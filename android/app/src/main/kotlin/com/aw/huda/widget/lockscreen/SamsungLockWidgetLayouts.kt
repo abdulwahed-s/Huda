@@ -9,7 +9,7 @@ import android.os.Bundle
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
-import com.aw.huda.MainActivity
+import com.aw.huda.HudaActivity
 import com.aw.huda.R
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import java.util.Locale
@@ -39,7 +39,7 @@ internal object SamsungLockWidgetLayouts {
     fun bindTap(context: Context, views: RemoteViews, uri: String) {
         views.setOnClickPendingIntent(
             R.id.samsung_lock_root,
-            HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse(uri)),
+            HomeWidgetLaunchIntent.getActivity(context, HudaActivity::class.java, Uri.parse(uri)),
         )
     }
 

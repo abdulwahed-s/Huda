@@ -8,7 +8,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import androidx.annotation.RequiresApi
-import com.aw.huda.MainActivity
+import com.aw.huda.HudaActivity
 import com.aw.huda.R
 import com.aw.huda.countdown.PrayerCountdownStrings
 import com.aw.huda.widget.prayer.PrayerGarlandFormat
@@ -35,7 +35,7 @@ class HudaTileService : TileService() {
         super.onClick()
 
         // The prayer widget's launch, so Huda opens Prayer Times the same way.
-        val intent = Intent(this, MainActivity::class.java).apply {
+        val intent = Intent(this, HudaActivity::class.java).apply {
             action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION
             data = Uri.parse(DEEP_LINK)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

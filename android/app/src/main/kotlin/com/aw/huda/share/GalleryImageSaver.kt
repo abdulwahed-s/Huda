@@ -342,7 +342,7 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
         }
     }
 
-    /** Forwarded from `MainActivity.onRequestPermissionsResult`. */
+    /** Forwarded from `HudaActivity.onRequestPermissionsResult`. */
     fun onPermissionResult(requestCode: Int, grantResults: IntArray): Boolean {
         if (requestCode != PERMISSION_REQUEST_CODE) return false
         pendingVideo?.let { video ->

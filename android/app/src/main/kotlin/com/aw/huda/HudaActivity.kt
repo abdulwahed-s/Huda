@@ -1,6 +1,8 @@
 package com.aw.huda
 
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import com.aw.huda.prayer.HudaPrayerNotificationsPlugin
 import com.ryanheise.audioservice.AudioServiceActivity
@@ -16,6 +18,7 @@ import com.aw.huda.miqaat.MiqaatLockMethodHandler
 import com.aw.huda.share.GalleryImageSaver
 import com.aw.huda.video.VideoEncoderChannel
 import com.aw.huda.video.VideoJobsChannel
+import com.aw.huda.icon.HudaAppIcon
 import com.aw.huda.shortcuts.HudaShortcuts
 import com.aw.huda.location.LocationSource
 import com.aw.huda.location.LocationSupport
@@ -25,7 +28,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class MainActivity : AudioServiceActivity() {
+/**
+ * Huda's one app activity. Launchers open it through the entries (aliases) in
+ * the manifest, one per app-icon colour; Huda's own is called `MainActivity`,
+ * this class's name in older versions, so icons already on a home screen stay.
+ */
+class HudaActivity : AudioServiceActivity() {
     private val CHANNEL = "com.aw.huda/widget"
     private val LOCATION_CHANNEL = "com.aw.huda/location"
     private val LOCATION_UPDATES_CHANNEL = "com.aw.huda/location_updates"
@@ -49,6 +57,20 @@ class MainActivity : AudioServiceActivity() {
         val tapped = shortcuts.onNewIntent(intent)
         super.onNewIntent(intent)
         if (tapped) shortcutsChannel?.invokeMethod("pending", null)
+    }
+
+    /** Flutter reads its settings from the component that was launched; an alias has none of its own. */
+    override fun getMetaData(): Bundle? = packageManager
+        .getActivityInfo(ComponentName(this, HudaActivity::class.java), PackageManager.GET_META_DATA).metaData
+
+    override fun onStart() {
+        super.onStart()
+        HudaAppIcon.onShown()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) HudaAppIcon.onHidden(applicationContext)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -87,6 +109,12 @@ class MainActivity : AudioServiceActivity() {
             // The cached audio engine may already be running Dart, so it won't ask on its own.
             if (shortcuts.hasPending) channel.invokeMethod("pending", null)
         }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.aw.huda/app_icon")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "set") result.success(HudaAppIcon.choose(applicationContext, call.arguments as? String))
+                else result.notImplemented()
+            }
 
         val locationSource = LocationSource(applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LOCATION_CHANNEL)

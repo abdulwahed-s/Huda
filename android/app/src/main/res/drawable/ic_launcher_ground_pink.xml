@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The pink palette's chrome, for the "My color" app icon. Written by local/ld/app-icon/build.py. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="#601048" android:endColor="#300824" />
+</shape>

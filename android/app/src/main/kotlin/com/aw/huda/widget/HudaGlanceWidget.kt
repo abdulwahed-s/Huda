@@ -24,7 +24,7 @@ import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
-import com.aw.huda.MainActivity
+import com.aw.huda.HudaActivity
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 
 class HudaGlanceWidget : GlanceAppWidget() {
@@ -74,7 +74,7 @@ class HudaGlanceWidget : GlanceAppWidget() {
             snapshot.translation,
             snapshot.surahName,
         ).joinToString(". ")
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
+        val launchIntent = Intent(context, HudaActivity::class.java).apply {
             // home_widget only reports taps carrying its launch action; a plain
             // VIEW opened the app without reaching the Quran.
             action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION

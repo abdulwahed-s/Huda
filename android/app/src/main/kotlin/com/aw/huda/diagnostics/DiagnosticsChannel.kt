@@ -42,7 +42,7 @@ internal object DiagnosticsChannel {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    /** From `MainActivity.configureFlutterEngine`, after the plugins registered. */
+    /** From `HudaActivity.configureFlutterEngine`, after the plugins registered. */
     fun register(engine: FlutterEngine, context: Context) {
         val app = context.applicationContext ?: context
         // Chain check: a plugin may have replaced the default handler while

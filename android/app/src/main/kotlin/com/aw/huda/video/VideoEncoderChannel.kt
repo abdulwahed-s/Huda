@@ -41,7 +41,7 @@ class VideoEncoderChannel private constructor(private val messenger: BinaryMesse
         private const val FRAMES_PREFIX = "com.aw.huda/video/frames/"
         private val nextId = AtomicInteger(1)
 
-        /** From `MainActivity.configureFlutterEngine`; call [dispose] on cleanup. */
+        /** From `HudaActivity.configureFlutterEngine`; call [dispose] on cleanup. */
         fun register(messenger: BinaryMessenger): VideoEncoderChannel =
             VideoEncoderChannel(messenger)
 

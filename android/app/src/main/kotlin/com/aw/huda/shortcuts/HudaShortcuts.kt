@@ -5,12 +5,19 @@ import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.Log
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.aw.huda.HudaActivity
 import com.aw.huda.R
+import com.aw.huda.icon.HudaAppIcon
 import com.aw.huda.widget.prayer.PrayerGarlandFormat
 import com.aw.huda.widget.prayer.PrayerTimeFormatter
 import com.aw.huda.widget.prayer.PrayerWidgetCalculator
@@ -81,6 +88,24 @@ internal object HudaShortcuts {
         }
     }
 
+    /**
+     * The app icon changed its launcher entry. Shortcuts hang from an entry
+     * and go with it, so they are published again on the new one, and pinned
+     * copies older versions aimed at the old entry open Huda itself.
+     */
+    fun onIconChanged(context: Context) {
+        prefs(context).edit().remove(K_PUBLISHED).apply()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) runCatching {
+            val manager = context.getSystemService(ShortcutManager::class.java)
+            val pinned = manager.pinnedShortcuts.mapNotNull { shortcut ->
+                val id = shortcut.id.takeIf { it in ids } ?: legacy[shortcut.id] ?: return@mapNotNull null
+                ShortcutInfo.Builder(context, shortcut.id).setIntent(open(context, id)).build()
+            }
+            if (pinned.isNotEmpty()) manager.updateShortcuts(pinned)
+        }.onFailure { Log.w(TAG, "Updating pinned shortcuts failed", it) }
+        refresh(context, foreground = true)
+    }
+
     /** Notes a tap so launchers can rank Huda's shortcuts. */
     fun reportUsed(context: Context, id: String) {
         runCatching { ShortcutManagerCompat.reportShortcutUsed(context, id) }
@@ -124,7 +149,9 @@ internal object HudaShortcuts {
     }
 
     private fun publish(context: Context, lines: List<ShortcutLine>, foreground: Boolean): Boolean {
-        val signature = lines.joinToString("\u001f") { "${it.id}\u001e${it.label}\u001e${it.short}\u001e${it.icon}" }
+        val signature = lines.joinToString("\u001f", postfix = "\u001f${HudaAppIcon.shown(context)}") {
+            "${it.id}\u001e${it.label}\u001e${it.short}\u001e${it.icon}"
+        }
         val store = prefs(context)
         val unchanged = store.getString(K_PUBLISHED, null) == signature &&
             ShortcutManagerCompat.getDynamicShortcuts(context).isNotEmpty()
@@ -142,19 +169,52 @@ internal object HudaShortcuts {
         return ok
     }
 
+    /** Opens the activity itself, not the launcher entry, which changes with the app icon. */
+    private fun open(context: Context, id: String) = Intent(context, HudaActivity::class.java)
+        .setAction(Intent.ACTION_RUN)
+        .putExtra(EXTRA_SHORTCUT, id)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
     private fun info(context: Context, line: ShortcutLine, rank: Int): ShortcutInfoCompat {
-        val intent = (context.packageManager.getLaunchIntentForPackage(context.packageName)
-            ?: Intent().setComponent(ComponentName(context, "com.aw.huda.MainActivity")))
-            .setAction(Intent.ACTION_RUN)
-            .putExtra(EXTRA_SHORTCUT, line.id)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val entry = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
+        val ground = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) HudaAppIcon.ground(context) else null
         return ShortcutInfoCompat.Builder(context, line.id)
             .setShortLabel(line.short)
             .setLongLabel(line.label)
-            .setIcon(IconCompat.createWithResource(context, icon(line.icon)))
-            .setIntent(intent)
+            .setIcon(
+                if (ground == null) {
+                    IconCompat.createWithResource(context, icon(line.icon))
+                } else {
+                    IconCompat.createWithAdaptiveBitmap(onGround(context, ground, glyph(line.icon)))
+                },
+            )
+            .setIntent(open(context, line.id))
+            .apply { entry?.let(::setActivity) }
             .setRank(rank)
             .build()
+    }
+
+    /** The shortcut's gold glyph on the app icon's palette. */
+    private fun onGround(context: Context, ground: Drawable, glyph: Int): Bitmap {
+        val size = (108 * context.resources.displayMetrics.density).toInt()
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        for (layer in listOf(ground, context.getDrawable(glyph))) {
+            layer?.setBounds(0, 0, size, size)
+            layer?.draw(canvas)
+        }
+        return bitmap
+    }
+
+    private fun glyph(name: String): Int = when (name) {
+        "prayer" -> R.drawable.shortcut_glyph_prayer
+        "athkar" -> R.drawable.shortcut_glyph_athkar
+        "tasbih" -> R.drawable.shortcut_glyph_tasbih
+        "ramadan" -> R.drawable.shortcut_glyph_ramadan
+        "recitation" -> R.drawable.shortcut_glyph_recitation
+        "radio" -> R.drawable.shortcut_glyph_radio
+        "audiobook" -> R.drawable.shortcut_glyph_audiobook
+        else -> R.drawable.shortcut_glyph_quran
     }
 
     private fun icon(name: String): Int = when (name) {

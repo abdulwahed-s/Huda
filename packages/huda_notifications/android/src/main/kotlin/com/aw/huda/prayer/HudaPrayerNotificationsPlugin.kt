@@ -263,7 +263,7 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
             if (intent.action == LEGACY_TAP_ACTION) "payload" else ReminderScheduler.TAP_EXTRA
 
         // Android can recreate an activity with a fresh copy of its original launch intent.
-        // MainActivity calls this before engine attachment; new onNewIntent selections still run.
+        // HudaActivity calls this before engine attachment; new onNewIntent selections still run.
         fun discardRestoredNavigation(intent: Intent, state: Bundle?) {
             if (state == null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) return
             intent.removeExtra(PRAYER_NAVIGATION)

@@ -12,7 +12,7 @@ import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import com.aw.huda.MainActivity
+import com.aw.huda.HudaActivity
 import com.aw.huda.R
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import com.aw.huda.widget.lockscreen.SamsungLockWidgetRegistry
@@ -484,7 +484,7 @@ internal object PrayerWidgetUpdater {
     private fun buildLaunchIntent(context: Context): PendingIntent {
         return HomeWidgetLaunchIntent.getActivity(
             context,
-            MainActivity::class.java,
+            HudaActivity::class.java,
             Uri.parse(DEEP_LINK),
         )
     }

@@ -12,7 +12,7 @@ class PrayerWidgetReceiver : SamsungPrayerReceiver() {
             // HomeWidget also sends this with an empty home-ID array in headless
             // engines. Native lock widgets must still receive that refresh.
             AppWidgetManager.ACTION_APPWIDGET_UPDATE -> {
-                // Settings committed by a headless engine arrive here, not on MainActivity.
+                // Settings committed by a headless engine arrive here, not on HudaActivity.
                 runCatching { PrayerCountdownController.refresh(context) }
                     .onFailure { android.util.Log.w("PrayerCountdown", "refresh failed", it) }
                 refresh(context, "home/bridge update")

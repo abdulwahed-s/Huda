@@ -196,7 +196,7 @@ class VideoRenderService : Service() {
             action: String? = null,
             actionPayload: String? = null,
         ): PendingIntent {
-            val intent = Intent(context, com.aw.huda.MainActivity::class.java)
+            val intent = Intent(context, com.aw.huda.HudaActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP)
             intent.action = "com.aw.huda.video.OPEN"
