@@ -21,7 +21,6 @@ import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/widget_lantern_tokens.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/quran/quran.dart' show prepareVerses;
-import 'package:huda/core/utils/first_moments.dart' show FirstMoments;
 import 'package:huda/cubit/theme/theme_cubit.dart';
 import 'package:huda/presentation/widgets/design/huda_beat.dart';
 
