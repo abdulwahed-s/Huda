@@ -66,9 +66,9 @@ class RenderHudaAhead extends RenderProxyBox {
     if (kIsWeb || !attached || !hasSize || size.isEmpty) return;
     final stills = RenderHudaStill._ahead = [], layer = OffsetLayer();
     try {
-      final context = PaintingContext(layer, Offset.zero & size);
+      final context = _StillContext(layer, Offset.zero & size);
       paint(context, Offset.zero);
-      context.stopRecordingIfNeeded();
+      context.finish();
     } finally {
       RenderHudaStill._ahead = null;
     }
@@ -86,6 +86,12 @@ class RenderHudaAhead extends RenderProxyBox {
     (await last.toImage(1, 1)).dispose();
     last.dispose();
   }
+}
+
+class _StillContext extends PaintingContext {
+  _StillContext(super.containerLayer, super.estimatedBounds);
+
+  void finish() => stopRecordingIfNeeded();
 }
 
 class HudaStills {
@@ -369,9 +375,9 @@ class RenderHudaStill extends RenderProxyBox with WidgetsBindingObserver {
       _changed = false;
       if (_before case (final before, final area, final parts) when !_moves && _ahead == null) {
         _beneath?.dispose();
-        final apart = PaintingContext(_beneath = OffsetLayer(), Offset.zero & size);
+        final apart = _StillContext(_beneath = OffsetLayer(), Offset.zero & size);
         super.paint(apart, Offset.zero);
-        apart.stopRecordingIfNeeded();
+        apart.finish();
         _stretched(context.canvas, before, area, parts, offset);
         return _later(settle);
       }
