@@ -11,6 +11,7 @@ import 'package:huda/core/theme/app_fonts.dart';
 import 'package:huda/core/theme/huda_haptics_setting.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/theme/huda_text_scale.dart';
+import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/core/theme/huda_time_format.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:huda/core/mixins/safe_emit.dart';
@@ -108,6 +109,37 @@ class ThemeCubit extends Cubit<ThemeState>
     return value.clamp(_minScale, _maxScale);
   }
 
+  static ({
+    AppColorTheme colorTheme,
+    HudaDetails? details,
+    String fontFamily,
+    bool pureBlack,
+  })
+  _savedLook(CacheHelper prefs) => (
+    colorTheme: switch (prefs.getDataString(key: _colorThemeKey)) {
+      final saved? => AppColors.fromStorage(saved),
+      null => AppColors.defaultTheme,
+    },
+    details: HudaDetails.fromStorage(
+      prefs.getDataString(key: HudaDetails.storageKey),
+    ),
+    fontFamily: AppFonts.sanitize(
+      prefs.getDataString(key: _fontKey) ?? AppFonts.amiri,
+    ),
+    pureBlack: prefs.getData(key: _pureBlackKey) == true,
+  );
+
+  static void prepare(CacheHelper prefs, Brightness brightness) {
+    final look = _savedLook(prefs);
+    HudaTheme.build(
+      colorTheme: look.colorTheme,
+      details: look.details,
+      brightness: brightness,
+      fontFamily: look.fontFamily,
+      pureBlack: brightness == Brightness.dark && look.pureBlack,
+    );
+  }
+
   Future<void> _loadSettings() async {
     final prefs = getIt<CacheHelper>();
     final savedMode = prefs.getDataString(key: _themeKey);
@@ -124,12 +156,9 @@ class ThemeCubit extends Cubit<ThemeState>
       }
       await prefs.saveData(key: _scaleRelativeKey, value: true);
     }
-    final savedColorTheme = prefs.getDataString(key: _colorThemeKey);
-    final savedFont =
-        AppFonts.sanitize(prefs.getDataString(key: _fontKey) ?? AppFonts.amiri);
+    final look = _savedLook(prefs);
     final savedHaptics =
         prefs.getData(key: HudaHapticsSetting.storageKey) != false;
-    final savedPureBlack = prefs.getData(key: _pureBlackKey) == true;
     final savedNumerals = HudaNumerals.fromStorage(
       prefs.getDataString(key: HudaNumerals.storageKey),
       legacyWidget: prefs.getDataString(key: HudaNumerals.legacyWidgetKey),
@@ -151,22 +180,15 @@ class ThemeCubit extends Cubit<ThemeState>
       themeMode = ThemeMode.system;
     }
 
-    AppColorTheme colorTheme = AppColors.defaultTheme;
-    if (savedColorTheme != null) {
-      colorTheme = AppColors.fromStorage(savedColorTheme);
-    }
-
     isDark = themeMode == ThemeMode.dark;
     emit(ThemeState(
       themeMode: themeMode,
       textScaleFactor: savedScale,
-      colorTheme: colorTheme,
-      savedDetails: HudaDetails.fromStorage(
-        prefs.getDataString(key: HudaDetails.storageKey),
-      ),
-      fontFamily: savedFont,
+      colorTheme: look.colorTheme,
+      savedDetails: look.details,
+      fontFamily: look.fontFamily,
       hapticsEnabled: savedHaptics,
-      pureBlack: savedPureBlack,
+      pureBlack: look.pureBlack,
       numerals: savedNumerals,
       timeFormat: savedTimeFormat,
       iconFollowsColor: savedIconFollowsColor,

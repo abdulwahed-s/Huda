@@ -1,4 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, visibleForTesting;
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/app_fonts.dart';
@@ -6,8 +8,14 @@ import 'package:huda/core/theme/huda_engraving.dart';
 import 'package:huda/core/theme/huda_lantern_border.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/presentation/widgets/design/huda_cover.dart';
 
 abstract final class HudaTheme {
+  static final _made = <Object, ThemeData>{};
+  static const _most = 16;
+  @visibleForTesting
+  static int get debugKept => _made.length;
+
   static ThemeData build({
     required AppColorTheme colorTheme,
     required Brightness brightness,
@@ -15,6 +23,37 @@ abstract final class HudaTheme {
     String fontFamily = AppFonts.amiri,
     bool onChrome = false,
     bool pureBlack = false,
+  }) {
+    final key = (
+      colorTheme,
+      brightness,
+      details ?? HudaDetails.startOf(colorTheme),
+      fontFamily,
+      onChrome,
+      pureBlack,
+      defaultTargetPlatform,
+    );
+    final theme =
+        _made.remove(key) ??
+        _make(
+          colorTheme: colorTheme,
+          brightness: brightness,
+          details: details,
+          fontFamily: fontFamily,
+          onChrome: onChrome,
+          pureBlack: pureBlack,
+        );
+    if (_made.length >= _most) _made.remove(_made.keys.first);
+    return _made[key] = theme;
+  }
+
+  static ThemeData _make({
+    required AppColorTheme colorTheme,
+    required Brightness brightness,
+    required HudaDetails? details,
+    required String fontFamily,
+    required bool onChrome,
+    required bool pureBlack,
   }) {
     final black = pureBlack && brightness == Brightness.dark;
     final palette = AppColors.getColorScheme(colorTheme);
@@ -99,12 +138,24 @@ abstract final class HudaTheme {
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-          TargetPlatform.fuchsia: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.android: HudaPageTransitions(
+            PredictiveBackPageTransitionsBuilder(),
+          ),
+          TargetPlatform.fuchsia: HudaPageTransitions(
+            FadeForwardsPageTransitionsBuilder(),
+          ),
+          TargetPlatform.iOS: HudaPageTransitions(
+            CupertinoPageTransitionsBuilder(),
+          ),
+          TargetPlatform.macOS: HudaPageTransitions(
+            CupertinoPageTransitionsBuilder(),
+          ),
+          TargetPlatform.windows: HudaPageTransitions(
+            FadeForwardsPageTransitionsBuilder(),
+          ),
+          TargetPlatform.linux: HudaPageTransitions(
+            FadeForwardsPageTransitionsBuilder(),
+          ),
         },
       ),
       cardTheme: CardThemeData(
