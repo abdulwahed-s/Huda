@@ -1,11 +1,12 @@
 import 'dart:math' as math;
-import 'dart:ui' show Vertices, VertexMode;
+import 'dart:ui' show Image, PictureRecorder, PointMode, Vertices, VertexMode;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Image;
 import 'package:huda/core/services/prayer_alerts/prayer_alert_settings.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/data/models/home/home_preferences.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 import 'package:huda/presentation/widgets/home/home_identity.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_motion.dart';
 import 'package:huda/presentation/widgets/surah/quran_mushaf_page_view.dart';
@@ -79,7 +80,8 @@ class OnboardingIllustration extends StatefulWidget {
 }
 
 class _IllustrationState extends State<OnboardingIllustration>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  final _stamps = ArtStamps();
   late final _entrance = AnimationController(vsync: this);
   late final _response = AnimationController(vsync: this, value: 1);
   late final _travel = AnimationController(vsync: this, value: _target);
@@ -107,8 +109,20 @@ class _IllustrationState extends State<OnboardingIllustration>
   };
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.inactive) _stamps.clear();
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _stamps.ratio = MediaQuery.devicePixelRatioOf(context);
     _still = MediaQuery.disableAnimationsOf(context);
     final language = Localizations.localeOf(context).languageCode;
     if (_still) {
@@ -200,6 +214,8 @@ class _IllustrationState extends State<OnboardingIllustration>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _stamps.clear();
     _entrance.dispose();
     _response.dispose();
     _travel.dispose();
@@ -227,13 +243,14 @@ class _IllustrationState extends State<OnboardingIllustration>
       rtl: Directionality.of(context) == TextDirection.rtl,
       detail: detail,
       ambient: detail && !_still ? widget.ambient : null,
+      stamps: _stamps,
     );
     return ExcludeSemantics(
       child: RepaintBoundary(
         child: ClipRect(
           child: CustomPaint(
             foregroundPainter: layer(detail: true),
-            child: RepaintBoundary(
+            child: HudaStill(
               child: CustomPaint(
                 painter: layer(detail: false),
                 isComplex: true,
@@ -273,6 +290,7 @@ class _IllustrationPainter extends CustomPainter {
     required this.rtl,
     required this.detail,
     required this.ambient,
+    required this.stamps,
   }) : super(
          repaint: ambient == null
              ? frames
@@ -281,6 +299,7 @@ class _IllustrationPainter extends CustomPainter {
 
   final bool detail;
   final Animation<double>? ambient;
+  final ArtStamps stamps;
 
   final OnboardingStep step;
   final List<double> weights;
@@ -304,6 +323,13 @@ class _IllustrationPainter extends CustomPainter {
       previous,
       rtl,
       phase: ambient?.value,
+      stamps:
+          detail && ambient != null ||
+              entrance.value < 1 ||
+              response.value < 1 ||
+              travel.isAnimating
+          ? stamps
+          : null,
     );
     canvas.save();
     canvas.translate(size.width / 2, size.height / 2);

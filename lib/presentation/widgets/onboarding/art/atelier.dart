@@ -34,6 +34,7 @@ class _Studio {
     this.previous,
     this.rtl, {
     this.phase,
+    this.stamps,
   });
 
   final Canvas canvas;
@@ -42,6 +43,26 @@ class _Studio {
   final OnboardingArt art, previous;
   final bool rtl;
   final double? phase;
+
+  final ArtStamps? stamps;
+
+  void _stamp(
+    Object key,
+    Rect box,
+    void Function(_Studio studio) paint, {
+    double full = 1,
+  }) {
+    final stamps = this.stamps;
+    if (stamps == null) return paint(this);
+    stamps._put(
+      canvas,
+      key,
+      box,
+      (canvas) =>
+          paint(_Studio(canvas, dark, base, 1, 1, 0, art, previous, false)),
+      full,
+    );
+  }
 
   double sway(int waves, [double offset = 0]) =>
       phase == null ? 0 : math.sin(_tau * (waves * phase! + offset));
@@ -258,13 +279,18 @@ class _Studio {
     int count = 96,
     double opacity = .54,
   }) {
+    final small = <Offset>[], large = <Offset>[];
     for (var i = 0; i < count; i++) {
       final a = i * _tau / count + (rtl ? -1 : 1) * (1 - rise) * .27;
-      dot(
-        x + math.cos(a) * rx,
-        y + math.sin(a) * ry,
-        i % 8 == 0 ? 1.48 : .73,
-        _tint(_gold, opacity),
+      (i % 8 == 0 ? large : small).add(
+        Offset(x + math.cos(a) * rx, y + math.sin(a) * ry),
+      );
+    }
+    for (final (dots, radius) in [(small, .73), (large, 1.48)]) {
+      canvas.drawPoints(
+        PointMode.points,
+        dots,
+        stroke(_tint(_gold, opacity), radius * 2),
       );
     }
   }
@@ -273,5 +299,56 @@ class _Studio {
     for (final side in [-1.0, 1.0]) {
       at(0, 0, paint, sx: side);
     }
+  }
+}
+
+class ArtStamps {
+  double ratio = 1;
+  final _made = <Object, (Image, double)>{};
+
+  void _put(
+    Canvas canvas,
+    Object key,
+    Rect box,
+    void Function(Canvas canvas) paint,
+    double full,
+  ) {
+    final m = canvas.getTransform();
+    final scale = math.sqrt((m[0] * m[5] - m[1] * m[4]).abs()) * ratio * full;
+    if (scale < .01) return;
+    var made = _made[key];
+    if (made == null || made.$2 < scale) {
+      made?.$1.dispose();
+      final sharp = scale * 1.5;
+      final recorder = PictureRecorder();
+      paint(
+        Canvas(recorder)
+          ..scale(sharp)
+          ..translate(-box.left, -box.top),
+      );
+      final picture = recorder.endRecording();
+      made = _made[key] = (
+        picture.toImageSync(
+          (box.width * sharp).ceil(),
+          (box.height * sharp).ceil(),
+        ),
+        sharp,
+      );
+      picture.dispose();
+    }
+    final (image, sharp) = made;
+    canvas.drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, box.width * sharp, box.height * sharp),
+      box,
+      Paint()..filterQuality = FilterQuality.low,
+    );
+  }
+
+  void clear() {
+    for (final (image, _) in _made.values) {
+      image.dispose();
+    }
+    _made.clear();
   }
 }

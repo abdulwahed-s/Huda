@@ -11,6 +11,7 @@ import 'package:huda/cubit/onboarding/onboarding_environment.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/notifications/notification_access_controller.dart';
 import 'package:huda/presentation/widgets/onboarding/art/illustration.dart';
@@ -306,7 +307,7 @@ class OnboardingStepFrame extends StatelessWidget {
                       right: 0,
                       height: 42,
                       child: IgnorePointer(
-                        child: RepaintBoundary(
+                        child: HudaStill(
                           child: CustomPaint(painter: PetalBorderPainter()),
                         ),
                       ),
@@ -398,7 +399,7 @@ class _PaneStepState extends State<_PaneStep> {
                     veiled(widget.heading),
                     const SizedBox(
                       height: 32,
-                      child: RepaintBoundary(
+                      child: HudaStill(
                         child: CustomPaint(
                           painter: PetalBorderPainter(corners: false),
                         ),
@@ -828,11 +829,18 @@ class _LitButton extends StatelessWidget {
                 if (busy == null && states.contains(WidgetState.disabled)) {
                   return child!;
                 }
-                return RepaintBoundary(
-                  child: CustomPaint(
-                    painter: PetalButtonPainter(reach: reach, rtl: rtl),
-                    child: child,
-                  ),
+                return Stack(
+                  fit: StackFit.passthrough,
+                  children: [
+                    Positioned.fill(
+                      child: HudaStill(
+                        child: CustomPaint(
+                          painter: PetalButtonPainter(reach: reach, rtl: rtl),
+                        ),
+                      ),
+                    ),
+                    child!,
+                  ],
                 );
               },
             );

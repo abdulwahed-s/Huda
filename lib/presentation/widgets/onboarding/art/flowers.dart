@@ -17,33 +17,34 @@ extension _Flowers on _Studio {
     at(
       x,
       y,
-      () {
-        final shape = _start(0, 0)
-          ..quadraticBezierTo(-20, -24, -8, -55)
-          ..quadraticBezierTo(-3, -69, -8, -82)
-          ..quadraticBezierTo(18, -49, 6, -23)
-          ..close();
-        draw(shape, pigment);
-        draw(shape, _brass, 1.1);
-        draw(
-          _start(-8, -79)
-            ..quadraticBezierTo(1, -52, -4, -32)
-            ..lineTo(0, -2)
-            ..quadraticBezierTo(-21, -31, -8, -57),
-          _tint(_indigo, .28),
-        );
-        draw(
-          _start(0, 0)
-            ..quadraticBezierTo(-6, -19, -3, -41)
-            ..quadraticBezierTo(1, -65, -8, -82),
-          _brass,
-          1.25,
-        );
-        for (var i = 0; i < 7; i++) {
-          final y = -14.0 - i * 6;
-          line(-3, y, i > 4 ? 3 : 5, y - 8, _tint(_cream, .72), .82);
-        }
-      },
+      () =>
+          _stamp(('leaf', pigment), const Rect.fromLTRB(-24, -86, 22, 4), (s) {
+            final shape = _start(0, 0)
+              ..quadraticBezierTo(-20, -24, -8, -55)
+              ..quadraticBezierTo(-3, -69, -8, -82)
+              ..quadraticBezierTo(18, -49, 6, -23)
+              ..close();
+            s.draw(shape, pigment);
+            s.draw(shape, _brass, 1.1);
+            s.draw(
+              _start(-8, -79)
+                ..quadraticBezierTo(1, -52, -4, -32)
+                ..lineTo(0, -2)
+                ..quadraticBezierTo(-21, -31, -8, -57),
+              _tint(_indigo, .28),
+            );
+            s.draw(
+              _start(0, 0)
+                ..quadraticBezierTo(-6, -19, -3, -41)
+                ..quadraticBezierTo(1, -65, -8, -82),
+              _brass,
+              1.25,
+            );
+            for (var i = 0; i < 7; i++) {
+              final y = -14.0 - i * 6;
+              s.line(-3, y, i > 4 ? 3 : 5, y - 8, _tint(_cream, .72), .82);
+            }
+          }),
       scale: size,
       angle: angle,
       sx: reverse ? -1 : 1,
@@ -62,6 +63,25 @@ extension _Flowers on _Studio {
   }) {
     final t = _open(_phase(time, delay, .96));
     if (t == 0) return;
+    at(
+      x,
+      y,
+      () {
+        glow(0, 0, 53, 53, _gold, warmth * .6);
+        _stamp(
+          ('bloom', pigment, count, heart),
+          const Rect.fromLTRB(-34, -34, 34, 34),
+          (s) => s._petals(pigment, count, heart),
+          full: 1 / t,
+        );
+        glint(0, 0, warmth);
+      },
+      angle: (1 - t) * -35 + light * 5,
+      scale: size * t * (1 + warmth * .08),
+    );
+  }
+
+  void _petals(Color pigment, int count, Color heart) {
     final petal = _start(0, 0)
       ..cubicTo(-7, -5, -14, -20, -8, -27)
       ..quadraticBezierTo(-4, -31, 0, -28)
@@ -77,115 +97,117 @@ extension _Flowers on _Studio {
       ..quadraticBezierTo(-7, -13, 0, -17)
       ..quadraticBezierTo(7, -13, 4, -5)
       ..close();
-    at(
-      x,
-      y,
-      () {
-        glow(0, 0, 53, 53, _gold, warmth * .6);
-        radial(count, () {
-          draw(petal, pigment);
-          draw(petal, _gold, 1.15);
-          draw(
-            _start(0, -6)
-              ..quadraticBezierTo(-10, -19, -4, -25)
-              ..lineTo(0, -21)
-              ..lineTo(4, -25)
-              ..quadraticBezierTo(10, -19, 0, -6),
-            _tint(_paper, .3),
-          );
-          draw(vein, _cream, .86);
-        });
-        radial(count, () {
-          draw(scallop, heart);
-          draw(scallop, _cream, .92);
-        });
-        dot(0, 0, 10, _indigo);
-        dot(0, 0, 10, _gold, 1.45);
-        dot(0, 0, 3.9, _gold);
-        radial(10, () => dot(0, 7, 1.12, _cream));
-        glint(0, 0, warmth);
-      },
-      angle: (1 - t) * -35 + light * 5,
-      scale: size * t * (1 + warmth * .08),
-    );
+    radial(count, () {
+      draw(petal, pigment);
+      draw(petal, _gold, 1.15);
+      draw(
+        _start(0, -6)
+          ..quadraticBezierTo(-10, -19, -4, -25)
+          ..lineTo(0, -21)
+          ..lineTo(4, -25)
+          ..quadraticBezierTo(10, -19, 0, -6),
+        _tint(_paper, .3),
+      );
+      draw(vein, _cream, .86);
+    });
+    radial(count, () {
+      draw(scallop, heart);
+      draw(scallop, _cream, .92);
+    });
+    dot(0, 0, 10, _indigo);
+    dot(0, 0, 10, _gold, 1.45);
+    dot(0, 0, 3.9, _gold);
+    radial(10, () => dot(0, 7, 1.12, _cream));
   }
 
   void tulip(double x, double y, double angle, double size, Color tone) {
     at(
       x,
       y,
-      () {
-        final body = _start(0, 0)
-          ..quadraticBezierTo(-38, -11, -8, -56)
-          ..lineTo(1, -81)
-          ..quadraticBezierTo(4, -55, 14, -44)
-          ..quadraticBezierTo(33, -9, 0, 0);
-        draw(body, _coral);
-        draw(body, _brass, 1.2);
-        draw(
-          _start(-1, -3)
-            ..quadraticBezierTo(-14, -27, 0, -65)
-            ..quadraticBezierTo(10, -22, -1, -3),
-          tone,
-        );
-        sides(() {
-          final part = _start(0, -1)
-            ..quadraticBezierTo(-17, -44, -35, -67)
-            ..quadraticBezierTo(-20, -46, -25, -29)
-            ..quadraticBezierTo(-27, -6, 0, -1);
-          draw(part, tone);
-          draw(part, _brass, 1.6);
-          draw(
-            _start(-2, -4)
-              ..quadraticBezierTo(-20, -18, -25, -42)
-              ..moveTo(-10, -6)
-              ..quadraticBezierTo(-24, -17, -23, -33),
-            _gold,
-            1.15,
-          );
-          draw(
-            _start(0, 0)
-              ..quadraticBezierTo(-18, 0, -26, -16)
-              ..quadraticBezierTo(-7, -14, 0, 0),
-            _jade,
-          );
-        });
-        jewel(0, -3, 5, 11, _jade);
-      },
+      () => _stamp(
+        ('tulip', tone),
+        const Rect.fromLTRB(-42, -86, 42, 12),
+        (s) => s._tulip(tone),
+      ),
       scale: size,
       angle: angle + light * 3,
     );
+  }
+
+  void _tulip(Color tone) {
+    final body = _start(0, 0)
+      ..quadraticBezierTo(-38, -11, -8, -56)
+      ..lineTo(1, -81)
+      ..quadraticBezierTo(4, -55, 14, -44)
+      ..quadraticBezierTo(33, -9, 0, 0);
+    draw(body, _coral);
+    draw(body, _brass, 1.2);
+    draw(
+      _start(-1, -3)
+        ..quadraticBezierTo(-14, -27, 0, -65)
+        ..quadraticBezierTo(10, -22, -1, -3),
+      tone,
+    );
+    sides(() {
+      final part = _start(0, -1)
+        ..quadraticBezierTo(-17, -44, -35, -67)
+        ..quadraticBezierTo(-20, -46, -25, -29)
+        ..quadraticBezierTo(-27, -6, 0, -1);
+      draw(part, tone);
+      draw(part, _brass, 1.6);
+      draw(
+        _start(-2, -4)
+          ..quadraticBezierTo(-20, -18, -25, -42)
+          ..moveTo(-10, -6)
+          ..quadraticBezierTo(-24, -17, -23, -33),
+        _gold,
+        1.15,
+      );
+      draw(
+        _start(0, 0)
+          ..quadraticBezierTo(-18, 0, -26, -16)
+          ..quadraticBezierTo(-7, -14, 0, 0),
+        _jade,
+      );
+    });
+    jewel(0, -3, 5, 11, _jade);
   }
 
   void fern(double x, double y, double angle, double size, Color tone) {
     at(
       x,
       y,
-      () {
-        draw(_start(0, 0)..quadraticBezierTo(-24, -65, 0, -110), _brass, 1.9);
-        final bud = _start(0, 0)
-          ..quadraticBezierTo(-6, -15, 4, -26)
-          ..quadraticBezierTo(13, -8, 0, 0);
-        for (var i = 1; i < 9; i++) {
-          final t = i / 10;
-          at(
-            -48 * t * (1 - t),
-            -106 * t,
-            () => sides(() {
-              at(0, 0, () {
-                draw(bud, tone);
-                draw(bud, _brass, .9);
-                line(0, 1, 4, -22, _gold, .93);
-              }, angle: 30 + t * 38);
-            }),
-            scale: 1 - t * .55,
-          );
-        }
-        dot(0, -110, 3, _brass);
-      },
+      () => _stamp(
+        ('fern', tone),
+        const Rect.fromLTRB(-46, -116, 46, 6),
+        (s) => s._fern(tone),
+      ),
       scale: size,
       angle: angle,
     );
+  }
+
+  void _fern(Color tone) {
+    draw(_start(0, 0)..quadraticBezierTo(-24, -65, 0, -110), _brass, 1.9);
+    final bud = _start(0, 0)
+      ..quadraticBezierTo(-6, -15, 4, -26)
+      ..quadraticBezierTo(13, -8, 0, 0);
+    for (var i = 1; i < 9; i++) {
+      final t = i / 10;
+      at(
+        -48 * t * (1 - t),
+        -106 * t,
+        () => sides(() {
+          at(0, 0, () {
+            draw(bud, tone);
+            draw(bud, _brass, .9);
+            line(0, 1, 4, -22, _gold, .93);
+          }, angle: 30 + t * 38);
+        }),
+        scale: 1 - t * .55,
+      );
+    }
+    dot(0, -110, 3, _brass);
   }
 
   void frontispiece() {
