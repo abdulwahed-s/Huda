@@ -129,11 +129,8 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
       final session = await AudioSession.instance;
       await session.configure(const AudioSessionConfiguration.speech());
 
-      audioPlayer.playbackEventStream.listen(
-        (event) {},
-        onError: (Object e, StackTrace stackTrace) {
-          debugPrint('A stream error occurred: $e');
-        },
+      audioPlayer.errorStream.listen(
+        (e) => debugPrint('A stream error occurred: $e'),
       );
       audioPlayer.setLoopMode(LoopMode.off);
 
@@ -150,8 +147,8 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
       }
 
       try {
-        await audioPlayer.setAudioSource(
-          ConcatenatingAudioSource(children: playList),
+        await audioPlayer.setAudioSources(
+          playList,
           initialIndex: initialIndex,
         );
       } catch (e) {

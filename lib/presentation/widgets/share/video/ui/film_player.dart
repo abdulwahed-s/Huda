@@ -61,18 +61,13 @@ class StudioAudio extends ChangeNotifier {
       if (turn != _turn) return false;
       await player.setVolume(1);
       await player.setLoopMode(LoopMode.off);
-      await player.setAudioSource(
-        // ignore: deprecated_member_use
-        ConcatenatingAudioSource(
-          children: [
-            for (final (i, clip) in clips.indexed)
-              AudioSource.file(
-                clip.path,
-                tag: MediaItem(id: '$_owner-$i', title: title),
-              ),
-          ],
-        ),
-      );
+      await player.setAudioSources([
+        for (final (i, clip) in clips.indexed)
+          AudioSource.file(
+            clip.path,
+            tag: MediaItem(id: '$_owner-$i', title: title),
+          ),
+      ]);
       if (turn != _turn) return false;
       _clips = clips;
       return true;

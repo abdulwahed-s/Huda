@@ -126,19 +126,16 @@ class AudiobookPlayerCubit extends Cubit<AudiobookPlayerState>
       final session = await AudioSession.instance;
       await session.configure(const AudioSessionConfiguration.speech());
 
-      audioPlayer.playbackEventStream.listen(
-        (event) {},
-        onError: (Object e, StackTrace stackTrace) {
-          debugPrint('Audiobook stream error: $e');
-        },
+      audioPlayer.errorStream.listen(
+        (e) => debugPrint('Audiobook stream error: $e'),
       );
       audioPlayer.setLoopMode(LoopMode.off);
 
       await audioServiceReady;
 
       try {
-        await audioPlayer.setAudioSource(
-          ConcatenatingAudioSource(children: playList),
+        await audioPlayer.setAudioSources(
+          playList,
           initialIndex: initialIndex,
           initialPosition: initialPosition ?? Duration.zero,
         );

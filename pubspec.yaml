@@ -30,12 +30,12 @@ dependencies:
   flutter_markdown_plus: ^1.1.0
 
   # Audio
-  just_audio: ^0.9.42
-  just_audio_background: ^0.0.1-beta.13
+  just_audio: ^0.10.6
+  just_audio_background: ^0.0.1-beta.17
   just_audio_media_kit: ^2.1.0
   media_kit_libs_windows_audio: ^1.0.9
-  media_kit_libs_linux: ^1.0.9
-  audio_session: ^0.1.21
+  media_kit_libs_linux: ^1.2.1
+  audio_session: ^0.2.4
 
   # Networking & backend
   connectivity_plus: ^7.3.2

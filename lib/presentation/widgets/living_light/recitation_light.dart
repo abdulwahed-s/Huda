@@ -121,7 +121,7 @@ class RecitationLight extends LightSource {
         );
       case null:
         // Left behind by its page: nothing else can pause it.
-        final tag = player.sequenceState?.currentSource?.tag;
+        final tag = player.sequenceState.currentSource?.tag;
         if (player.processingState == ProcessingState.idle ||
             tag is! MediaItem) {
           _orphan = false;
