@@ -32,6 +32,7 @@ extension Lettering on Sketch {
     double height = 1.42,
     double spacing = 0,
     List<Shadow>? shadows,
+    bool onlyShadows = false,
   }) => memo(
     (
       'plain',
@@ -43,6 +44,7 @@ extension Lettering on Sketch {
       height,
       spacing,
       shadows?.length,
+      onlyShadows,
     ),
     () {
       final rtl = arabicScript(text);
@@ -61,7 +63,7 @@ extension Lettering on Sketch {
                 fontSize: size,
                 height: height,
                 letterSpacing: rtl ? 0 : spacing,
-                color: color(colour, a),
+                color: onlyShadows ? const Color(0x00000000) : color(colour, a),
                 fontStyle: face == FilmFonts.italic
                     ? FontStyle.italic
                     : FontStyle.normal,
@@ -82,6 +84,46 @@ extension Lettering on Sketch {
       return b.build()..layout(ParagraphConstraints(width: width));
     },
   );
+
+  void shaded(
+    String text,
+    double size,
+    double width,
+    Offset at, {
+    int colour = 0,
+    double a = 1,
+    String face = FilmFonts.regular,
+    double height = 1.42,
+    double spacing = 0,
+    required List<Shadow>? shadows,
+  }) {
+    Paragraph set({bool only = false}) => plain(
+      text,
+      size,
+      width,
+      colour: colour,
+      a: a,
+      face: face,
+      height: height,
+      spacing: spacing,
+      shadows: only ? shadows : null,
+      onlyShadows: only,
+    );
+    final corner = at - Offset(width / 2, 0);
+    if (shadows != null && shadows.isNotEmpty) {
+      final key = (text, size, width, a, face, height, spacing);
+      wordShade((key, shadows.first), corner, () {
+        final para = set(only: true), wide = para.longestLine;
+        final soft = shadows.map((s) => s.blurRadius).reduce(max) * 2;
+        return (
+          (c) => c.drawParagraph(para, Offset.zero),
+          Rect.fromLTWH((width - wide) / 2, 0, wide, para.height)
+              .inflate(size * .6 + soft),
+        );
+      });
+    }
+    c.drawParagraph(set(), corner);
+  }
 
   void say(
     String text,
@@ -105,7 +147,6 @@ extension Lettering on Sketch {
       face: face,
       height: height,
       spacing: spacing,
-      shadows: shadows,
     );
     final top = y - size * height / 2, wide = para.longestLine;
     final all = box(x - wide / 2, top, wide, para.height);
@@ -113,7 +154,17 @@ extension Lettering on Sketch {
     veil(
       all.inflate(size * .5 + 40),
       a,
-      () => c.drawParagraph(para, p(x - width / 2, top)),
+      () => shaded(
+        text,
+        size,
+        width,
+        p(x, top),
+        colour: colour,
+        face: face,
+        height: height,
+        spacing: spacing,
+        shadows: shadows,
+      ),
     );
   }
 

@@ -1,14 +1,20 @@
+import 'dart:async';
 import 'dart:math' hide e;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:ui' hide Gradient, Image, TextStyle, window;
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:huda/presentation/widgets/design/huda_beat.dart' show letFramesPass;
+
+import 'picture_area.dart';
 
 const tau = pi * 2;
 const honey = 0xe9ba62, light = 0xffedaf, bronze = 0x92602b;
 
 const leafWidth = 540.0, leafHeight = 960.0;
 
-double clamp(double x) => x.clamp(0.0, 1.0);
+double clamp(double x) => x < 0 ? 0 : x > 1 ? 1 : x;
 double mix(double a, double b, double f) => a + (b - a) * f;
 double s(double x) => x * x * (3 - 2 * x);
 double out(double x) => 1 - pow(1 - clamp(x), 3).toDouble();
@@ -76,8 +82,10 @@ Path d(String data) => _paths.putIfAbsent(data, () {
 typedef Standing = ({List<Rect> places, double from, double to});
 
 class Sketch {
-  Sketch(FilmPalette palette)
-    : gold = palette.gold,
+  Sketch(FilmPalette palette, {Sketch? sharing})
+    : _shades = sharing?._shades ?? _Shades(),
+      _shares = sharing != null,
+      gold = palette.gold,
       gleam = palette.gleam,
       ink = palette.ink,
       accent = palette.accent,
@@ -248,22 +256,154 @@ class Sketch {
     void Function() f, [
     double scale = 2,
   ]) async {
-    final previous = _hasCanvas ? c : null;
-    final r = PictureRecorder();
+    final before = _baking, done = Completer<void>();
+    _baking = done.future;
+    await before;
+    await letFramesPass();
+    try {
+      await _bake(id, area, f, scale);
+    } finally {
+      done.complete();
+    }
+  }
+
+  Future<void> _baking = Future.value();
+
+  Future<void> _bake(
+    String id,
+    Rect area,
+    void Function() f,
+    double scale,
+  ) async {
     final k = scale * bakeQuality;
-    c = Canvas(r)
-      ..scale(k)
-      ..translate(-area.left, -area.top);
-    _hasCanvas = true;
-    f();
+    final width = max(1, (area.width * k).round());
+    final height = max(1, (area.height * k).round());
+    ui.Image? under;
+    late PictureRecorder r;
+    late Canvas sheet;
+    late int level;
+    void open() {
+      r = PictureRecorder();
+      sheet = Canvas(r);
+      if (under case final under?) {
+        sheet.drawImage(under, Offset.zero, Paint()..blendMode = BlendMode.src);
+      }
+      sheet
+        ..scale(k)
+        ..translate(-area.left, -area.top);
+      level = sheet.getSaveCount();
+    }
+
+    open();
+    Iterator<void>? steps;
+    double piece = 1000;
+    bool rests() => sheet.getSaveCount() == level && _given[sheet] == null;
+    bool draw() {
+      final previous = _hasCanvas ? c : null, time = t, spent = Stopwatch()
+        ..start();
+      c = sheet;
+      _hasCanvas = true;
+      try {
+        if (steps == null) {
+          final Object? whole = (f as Object? Function())();
+          if (whole is! Iterable<void>) return true;
+          steps = whole.iterator;
+        }
+        while (steps!.moveNext()) {
+          if (spent.elapsedMicroseconds < piece) continue;
+          if (rests() || spent.elapsedMilliseconds >= 4) return false;
+        }
+        return true;
+      } finally {
+        if (previous != null) c = previous;
+        t = time;
+      }
+    }
+
+    while (!draw()) {
+      if (rests()) {
+        final watch = Stopwatch()..start(), before = under;
+        final pic = r.endRecording();
+        try {
+          under = await pic.toImage(width, height);
+        } finally {
+          pic.dispose();
+          before?.dispose();
+        }
+        piece = nextPiece(piece, watch.elapsedMicroseconds / 1000);
+        open();
+      }
+      await letFramesPass();
+    }
     final pic = r.endRecording();
-    if (previous != null) c = previous;
-    final image = await pic.toImage(
-      max(1, (area.width * k).round()),
-      max(1, (area.height * k).round()),
-    );
-    pic.dispose();
-    keep(id, area, image);
+    try {
+      keep(
+        id,
+        area,
+        under == null || _given[sheet] != null
+            ? await _inStrips(pic, width, height)
+            : await pic.toImage(width, height),
+      );
+    } finally {
+      pic.dispose();
+      under?.dispose();
+    }
+  }
+
+  @visibleForTesting
+  static double nextPiece(double piece, double took) =>
+      (piece * (5 / max(1, took)).clamp(.4, 1.5)).clamp(150, 4000);
+
+  static const _atOnce = 16000;
+
+  @visibleForTesting
+  static int nextStrip(int rows, double took, {required int least}) =>
+      max(least, (rows * (11 / max(1, took)).clamp(.4, 1.5)).round());
+
+  static Future<ui.Image> _inStrips(Picture pic, int width, int height) async {
+    final across = width > height, long = across ? width : height;
+    final n = min((pic.approximateBytesUsed / _atOnce).ceil(), min(160, long ~/ 8));
+    if (n < 2) return pic.toImage(width, height);
+    const more = 4;
+    Rect part(int from, int to) => across
+        ? Rect.fromLTRB(from.toDouble(), 0, to.toDouble(), height.toDouble())
+        : Rect.fromLTRB(0, from.toDouble(), width.toDouble(), to.toDouble());
+    final strips = <(ui.Image, Rect, Offset)>[], least = max(8, long ~/ 160);
+    int from = 0, rows = max(least, long ~/ n);
+    try {
+      while (from < long) {
+        final to = min(long, from + rows);
+        final watch = Stopwatch()..start();
+        final drawn = part(max(0, from - more), min(long, to + more));
+        strips.add((
+          await pictureArea(pic, drawn),
+          part(from, to),
+          drawn.topLeft,
+        ));
+        rows = nextStrip(rows, watch.elapsedMicroseconds / 1000, least: least);
+        from = to;
+        await Future<void>.delayed(const Duration(milliseconds: 12));
+      }
+      final r = PictureRecorder(), sheet = Canvas(r);
+      for (final (strip, area, at) in strips) {
+        sheet.drawImageRect(
+          strip,
+          area.shift(-at),
+          area,
+          Paint()..blendMode = BlendMode.src,
+        );
+      }
+      final whole = r.endRecording();
+      try {
+        return await whole.toImage(width, height);
+      } finally {
+        whole.dispose();
+      }
+    } finally {
+      for (final (strip, _, _) in strips) {
+        strip.dispose();
+      }
+    }
   }
 
   void keep(String id, Rect area, ui.Image image) {
@@ -274,10 +414,14 @@ class Sketch {
 
   bool _hasCanvas = false;
 
+  static final _given = Expando<bool>();
+
   void begin(Canvas canvas, double time) {
     c = canvas;
+    _given[canvas] = true;
     _hasCanvas = true;
     _leaf = canvas.getTransform();
+    if (!_shares) _shades.grid = max(.1, sqrt(_leaf[0] * _leaf[0] + _leaf[1] * _leaf[1]));
     t = time;
   }
 
@@ -310,6 +454,45 @@ class Sketch {
     );
   }
 
+  final _Shades _shades;
+  final bool _shares;
+
+  void wordShade(
+    Object id,
+    Offset at,
+    (void Function(Canvas c), Rect area) Function() set,
+  ) {
+    final grid = _shades.grid;
+    final kept = _shades.kept.remove((id, grid)) ?? () {
+      final (draw, area) = set();
+      final wide = max(1, (area.width * grid).ceil());
+      final high = max(1, (area.height * grid).ceil());
+      final r = PictureRecorder();
+      draw(
+        Canvas(r)
+          ..scale(grid)
+          ..translate(-area.left, -area.top),
+      );
+      final picture = r.endRecording();
+      try {
+        return (
+          picture.toImageSync(wide, high),
+          area.topLeft & Size(wide / grid, high / grid),
+        );
+      } finally {
+        picture.dispose();
+      }
+    }();
+    _shades.keep((id, grid), kept);
+    final (image, area) = kept;
+    c.drawImageRect(
+      image,
+      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+      area.shift(at),
+      Paint()..filterQuality = FilterQuality.low,
+    );
+  }
+
   void dropLayer(String id) {
     layers.remove(id)?.dispose();
     bounds.remove(id);
@@ -321,5 +504,25 @@ class Sketch {
     }
     layers.clear();
     bounds.clear();
+    _shades.clear();
+  }
+}
+
+class _Shades {
+  static const _most = 32;
+
+  double grid = 1;
+  final kept = <Object, (ui.Image, Rect)>{};
+
+  void keep(Object id, (ui.Image, Rect) shade) {
+    if (kept.length >= _most) kept.remove(kept.keys.first)!.$1.dispose();
+    kept[id] = shade;
+  }
+
+  void clear() {
+    for (final (image, _) in kept.values) {
+      image.dispose();
+    }
+    kept.clear();
   }
 }

@@ -311,7 +311,13 @@ class Verse {
 
   late final List<VersePage> pages;
 
-  late final _Told _told = k.memo(('told', ayat, at), () => _Told(k, ayat, at));
+  late final _Told _told = _measured(k, ayat, at);
+
+  static _Told _measured(Sketch k, List<SpokenAyah> ayat, double at) =>
+      k.memo(('told', ayat, at), () => _Told(k, ayat, at));
+
+  static void measureWords(Sketch k, List<SpokenAyah> ayat, double at) =>
+      _measured(k, ayat, at);
 
   List<double> get starts => _told.starts;
   double get end => _told.end;
@@ -488,24 +494,28 @@ class Verse {
       k.group(() {
         k.c.translate(x - line.width / 2, y);
         k.veil(box(-60, -size * 1.4, line.width + 120, size * 2.8), a, () {
-          if (look.shadow > 0) _put(_edge(line));
+          if (look.shadow > 0) _shade(line);
           timed ? _lit(line, time) : _clear(line, time);
         });
       });
     }
   }
 
-  void _put(Paragraph para) => k.c.drawParagraph(
-    para,
-    p(para.longestLine - _sheet, size * .28 - para.alphabeticBaseline),
-  );
+  void _put(Paragraph para) => k.c.drawParagraph(para, _place(para));
 
-  Paragraph _edge(VerseLine line) => k.memo(('edge', line), () {
+  Offset _place(Paragraph para) =>
+      p(para.longestLine - _sheet, size * .28 - para.alphabeticBaseline);
+
+  void _shade(VerseLine line) => k.wordShade(('edge', line), Offset.zero, () {
     Shadow soft(double a, double blur) =>
         Shadow(color: color(look.shadowColor, a), blurRadius: blur);
-    return _shape(
+    final para = _shape(
       line.text,
       shadows: [soft(.62, look.shadow), soft(.5, look.shadow * .32)],
+    );
+    return (
+      (c) => c.drawParagraph(para, _place(para)),
+      box(-60, -size * 1.4, line.width + 120, size * 2.8),
     );
   });
 
