@@ -5,6 +5,7 @@ import 'package:huda/core/services/hijri_calendar_service.dart';
 import 'package:huda/core/services/local_recurring_fasting_event_calculator.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
 import 'package:huda/data/models/islamic_event_config.dart';
+import 'package:huda/core/utils/first_moments.dart';
 
 typedef RemoteIslamicEventLoader = Future<IslamicEventConfig?> Function();
 
@@ -84,6 +85,7 @@ class IslamicEventService {
   }
 
   Future<IslamicEventConfig?> _fetchFromSupabase() async {
+    await FirstMoments.over;
     final response = await Supabase.instance.client
         .from('islamic_events')
         .select()

@@ -94,6 +94,7 @@ class PrayerNotificationPlanner {
       scheduleTimeZoneName,
     );
     final candidates = <PrayerNotificationEvent>[];
+    final signature = configuration.signature;
 
     final sourceMargin = configuration.androidEnabledPrayers == null ? 1 : 8;
     final lastInputDate = DateTime(
@@ -185,7 +186,7 @@ class PrayerNotificationPlanner {
           windowsSilent: windowsSettings?.configured == true ? true : null,
           locationRevision: location.revision,
           scheduleRevision: scheduleRevision,
-          configurationSignature: configuration.signature,
+          configurationSignature: signature,
         );
         if (!event.scheduledInstantUtc.isAfter(nowUtc) ||
             event.scheduledInstantUtc.isAfter(requestedThrough)) {
@@ -209,7 +210,7 @@ class PrayerNotificationPlanner {
 
     return PrayerNotificationPlan(
       events: List.unmodifiable(events),
-      configurationSignature: configuration.signature,
+      configurationSignature: signature,
       requestedThrough: requestedThrough,
       locationRevision: location.revision,
       scheduleRevision: scheduleRevision,

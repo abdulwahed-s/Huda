@@ -371,6 +371,8 @@ class PrayerTimesCalculator {
     }
   }
 
+  static final _hijri = UmmAlQuraCalendar();
+
   static DailyPrayerTimes compute(
     Coordinates coordinates,
     DateTime date, {
@@ -388,7 +390,7 @@ class PrayerTimesCalculator {
       highLatitudeRule: highLatitudeRule,
       customAngles: customAngles,
       isRamadan:
-          UmmAlQuraCalendar()
+          _hijri
               .toHijriDateTime(DateTime(date.year, date.month, date.day, 12))
               .date
               .month ==
