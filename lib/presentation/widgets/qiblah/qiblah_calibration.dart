@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_calm_loop.dart';
 
 class QiblahCalibrationCard extends StatefulWidget {
   const QiblahCalibrationCard({super.key});
@@ -11,27 +13,24 @@ class QiblahCalibrationCard extends StatefulWidget {
   State<QiblahCalibrationCard> createState() => _QiblahCalibrationCardState();
 }
 
-class _QiblahCalibrationCardState extends State<QiblahCalibrationCard>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _trace = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2200),
+class _QiblahCalibrationCardState extends State<QiblahCalibrationCard> {
+  final _trace = ValueNotifier<double>(0);
+  late final _loop = HudaCalmLoop(
+    (seconds) => _trace.value = (_trace.value + seconds / 2.2) % 1,
+    step: const Duration(microseconds: 33333),
   );
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _trace
-        ..stop()
-        ..value = 0.3;
-    } else if (!_trace.isAnimating) {
-      _trace.repeat();
-    }
+    final still = MediaQuery.disableAnimationsOf(context);
+    if (still) _trace.value = 0.3;
+    _loop.run(!still && TickerMode.valuesOf(context).enabled);
   }
 
   @override
   void dispose() {
+    _loop.dispose();
     _trace.dispose();
     super.dispose();
   }
@@ -62,14 +61,11 @@ class _QiblahCalibrationCardState extends State<QiblahCalibrationCard>
               child: SizedBox.square(
                 dimension: 56,
                 child: RepaintBoundary(
-                  child: AnimatedBuilder(
-                    animation: _trace,
-                    builder: (context, _) => CustomPaint(
-                      painter: _FigureEightPainter(
-                        progress: _trace.value,
-                        color: gilt,
-                        stroke: tokens.stroke.fine,
-                      ),
+                  child: CustomPaint(
+                    painter: _FigureEightPainter(
+                      progress: _trace,
+                      color: gilt,
+                      stroke: tokens.stroke.fine,
                     ),
                   ),
                 ),
@@ -108,9 +104,9 @@ class _FigureEightPainter extends CustomPainter {
     required this.progress,
     required this.color,
     required this.stroke,
-  });
+  }) : super(repaint: progress);
 
-  final double progress;
+  final ValueListenable<double> progress;
   final Color color;
   final double stroke;
 
@@ -134,7 +130,7 @@ class _FigureEightPainter extends CustomPainter {
         ..strokeWidth = stroke
         ..color = color.withValues(alpha: 0.3),
     );
-    final head = progress * 2 * math.pi;
+    final head = progress.value * 2 * math.pi;
     const steps = 24;
     for (var i = 0; i < steps; i++) {
       final f = (i + 1) / steps;
