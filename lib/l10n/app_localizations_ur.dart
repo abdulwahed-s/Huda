@@ -3099,6 +3099,29 @@ class AppLocalizationsUr extends AppLocalizations {
   String get whatsNew520Feature5 => 'خرابیوں کی اصلاح اور استحکام میں بہتری۔';
 
   @override
+  String get whatsNew530Feature1 =>
+      'کسی کو مبارکباد دینی ہو یا تسلی؟ انہیں ایک کارڈ بھیجیں۔';
+
+  @override
+  String get whatsNew530Feature2 => 'کسی آیت کی ویڈیو بنائیں اور شیئر کریں۔';
+
+  @override
+  String get whatsNew530Feature3Mobile =>
+      'پانچ نئے رنگوں میں سے چنیں، اور ایپ آئیکن بھی اس سے ملائیں۔';
+
+  @override
+  String get whatsNew530Feature3Desktop =>
+      'Huda کے لیے پانچ نئے رنگوں میں سے چنیں۔';
+
+  @override
+  String get whatsNew530Feature4 =>
+      'ورش یا قالون تلاش کر رہے ہیں؟ اب آپ قاریوں کو روایت کے لحاظ سے فلٹر کر سکتے ہیں۔';
+
+  @override
+  String get whatsNew530Feature5 =>
+      'Huda اب تیزی سے کھلتا ہے اور زیادہ روانی سے چلتا ہے۔';
+
+  @override
   String showingDownloadedBooks(int count) {
     return '$count ڈاؤن لوڈ کی گئی کتابیں دکھا رہا ہے';
   }

@@ -3149,6 +3149,30 @@ class AppLocalizationsFr extends AppLocalizations {
       'Corrections de bugs et amélioration de la stabilité.';
 
   @override
+  String get whatsNew530Feature1 =>
+      'Quelqu’un à féliciter ou à réconforter ? Envoyez-lui une carte.';
+
+  @override
+  String get whatsNew530Feature2 =>
+      'Transformez un verset en vidéo et partagez-la.';
+
+  @override
+  String get whatsNew530Feature3Mobile =>
+      'Choisissez parmi cinq nouvelles couleurs, et assortissez l’icône de l’app.';
+
+  @override
+  String get whatsNew530Feature3Desktop =>
+      'Choisissez parmi cinq nouvelles couleurs pour Huda.';
+
+  @override
+  String get whatsNew530Feature4 =>
+      'Vous cherchez Warsh ou Qaloun ? Vous pouvez désormais filtrer les récitateurs par riwaya.';
+
+  @override
+  String get whatsNew530Feature5 =>
+      'Huda s’ouvre plus vite et gagne en fluidité.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Affichage de $count livres téléchargés';
   }

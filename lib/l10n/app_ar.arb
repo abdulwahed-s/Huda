@@ -1533,6 +1533,12 @@
   "whatsNew520Feature3": "يظهر اسم «الجمعة» الآن يوم الجمعة، والعدّ التنازلي يتحرك مباشرة.",
   "whatsNew520Feature4": "نمطان متجدّدان للرئيسية، ويمكنك الآن تعديل قائمة مهام الأمس.",
   "whatsNew520Feature5": "إصلاحات للأخطاء وتحسينات في الثبات.",
+  "whatsNew530Feature1": "تريد أن تهنّئ أحدًا أو تواسيه؟ أرسل إليه بطاقة.",
+  "whatsNew530Feature2": "حوّل آية إلى فيديو وشاركها.",
+  "whatsNew530Feature3Mobile": "اختر من خمسة ألوان جديدة، واجعل أيقونة التطبيق تناسبها.",
+  "whatsNew530Feature3Desktop": "اختر من خمسة ألوان جديدة لهُدَى.",
+  "whatsNew530Feature4": "تبحث عن رواية ورش أو قالون؟ يمكنك الآن تصفية القرّاء حسب الرواية.",
+  "whatsNew530Feature5": "هُدَى يفتح أسرع ويتحرك بسلاسة أكبر.",
   "showingDownloadedBooks": "عرض {count} من الكتب المحمّلة",
   "@showingDownloadedBooks": {
     "description": "Shows the number of available downloaded books",

@@ -5823,6 +5823,42 @@ abstract class AppLocalizations {
   /// **'Bug fixes and stability improvements.'**
   String get whatsNew520Feature5;
 
+  /// What's new for v5.3.0 (greeting cards)
+  ///
+  /// In en, this message translates to:
+  /// **'Someone to congratulate or comfort? Send them a card.'**
+  String get whatsNew530Feature1;
+
+  /// What's new for v5.3.0 (ayah videos, not shown on Linux)
+  ///
+  /// In en, this message translates to:
+  /// **'Turn an ayah into a video and share it.'**
+  String get whatsNew530Feature2;
+
+  /// What's new for v5.3.0 (new colors and app icon, Android and iOS)
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from five new colors, and let the app icon match.'**
+  String get whatsNew530Feature3Mobile;
+
+  /// What's new for v5.3.0 (new colors, desktop)
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from five new colors for Huda.'**
+  String get whatsNew530Feature3Desktop;
+
+  /// What's new for v5.3.0 (filter reciters by riwaya)
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for Warsh or Qalun? You can now filter reciters by riwaya.'**
+  String get whatsNew530Feature4;
+
+  /// What's new for v5.3.0 (speed)
+  ///
+  /// In en, this message translates to:
+  /// **'Huda opens faster and moves more smoothly.'**
+  String get whatsNew530Feature5;
+
   /// Shows the number of available downloaded books
   ///
   /// In en, this message translates to:

@@ -2794,6 +2794,30 @@
   "@whatsNew520Feature5": {
     "description": "What's new feature 5 for v5.2.0 (bug fixes)"
   },
+  "whatsNew530Feature1": "Someone to congratulate or comfort? Send them a card.",
+  "@whatsNew530Feature1": {
+    "description": "What's new for v5.3.0 (greeting cards)"
+  },
+  "whatsNew530Feature2": "Turn an ayah into a video and share it.",
+  "@whatsNew530Feature2": {
+    "description": "What's new for v5.3.0 (ayah videos, not shown on Linux)"
+  },
+  "whatsNew530Feature3Mobile": "Pick from five new colors, and let the app icon match.",
+  "@whatsNew530Feature3Mobile": {
+    "description": "What's new for v5.3.0 (new colors and app icon, Android and iOS)"
+  },
+  "whatsNew530Feature3Desktop": "Pick from five new colors for Huda.",
+  "@whatsNew530Feature3Desktop": {
+    "description": "What's new for v5.3.0 (new colors, desktop)"
+  },
+  "whatsNew530Feature4": "Looking for Warsh or Qalun? You can now filter reciters by riwaya.",
+  "@whatsNew530Feature4": {
+    "description": "What's new for v5.3.0 (filter reciters by riwaya)"
+  },
+  "whatsNew530Feature5": "Huda opens faster and moves more smoothly.",
+  "@whatsNew530Feature5": {
+    "description": "What's new for v5.3.0 (speed)"
+  },
   "showingDownloadedBooks": "Showing {count} downloaded books",
   "@showingDownloadedBooks": {
     "description": "Shows the number of available downloaded books",

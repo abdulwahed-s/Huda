@@ -3116,6 +3116,29 @@ class AppLocalizationsRu extends AppLocalizations {
       'Исправления ошибок и повышение стабильности.';
 
   @override
+  String get whatsNew530Feature1 =>
+      'Хотите кого-то поздравить или поддержать? Отправьте открытку.';
+
+  @override
+  String get whatsNew530Feature2 => 'Превратите аят в видео и поделитесь им.';
+
+  @override
+  String get whatsNew530Feature3Mobile =>
+      'Выберите один из пяти новых цветов и подберите к нему значок приложения.';
+
+  @override
+  String get whatsNew530Feature3Desktop =>
+      'Выберите один из пяти новых цветов для Huda.';
+
+  @override
+  String get whatsNew530Feature4 =>
+      'Ищете Варш или Калун? Теперь чтецов можно отобрать по ривайяту.';
+
+  @override
+  String get whatsNew530Feature5 =>
+      'Huda открывается быстрее и работает плавнее.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Показано $count загруженных книг';
   }

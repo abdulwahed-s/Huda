@@ -3098,6 +3098,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatsNew520Feature5 => 'Bug fixes and stability improvements.';
 
   @override
+  String get whatsNew530Feature1 =>
+      'Someone to congratulate or comfort? Send them a card.';
+
+  @override
+  String get whatsNew530Feature2 => 'Turn an ayah into a video and share it.';
+
+  @override
+  String get whatsNew530Feature3Mobile =>
+      'Pick from five new colors, and let the app icon match.';
+
+  @override
+  String get whatsNew530Feature3Desktop =>
+      'Pick from five new colors for Huda.';
+
+  @override
+  String get whatsNew530Feature4 =>
+      'Looking for Warsh or Qalun? You can now filter reciters by riwaya.';
+
+  @override
+  String get whatsNew530Feature5 =>
+      'Huda opens faster and moves more smoothly.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Showing $count downloaded books';
   }

@@ -3107,6 +3107,29 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hata düzeltmeleri ve kararlılık iyileştirmeleri.';
 
   @override
+  String get whatsNew530Feature1 =>
+      'Birini tebrik etmek veya teselli etmek mi istiyorsunuz? Bir kart gönderin.';
+
+  @override
+  String get whatsNew530Feature2 => 'Bir ayeti videoya dönüştürüp paylaşın.';
+
+  @override
+  String get whatsNew530Feature3Mobile =>
+      'Beş yeni renkten birini seçin, uygulama simgesi de ona uysun.';
+
+  @override
+  String get whatsNew530Feature3Desktop =>
+      'Huda için beş yeni renkten birini seçin.';
+
+  @override
+  String get whatsNew530Feature4 =>
+      'Verş veya Kâlûn mu arıyorsunuz? Artık karileri rivayete göre filtreleyebilirsiniz.';
+
+  @override
+  String get whatsNew530Feature5 =>
+      'Huda daha hızlı açılıyor ve daha akıcı çalışıyor.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'İndirilen $count kitap gösteriliyor';
   }

@@ -3107,6 +3107,29 @@ class AppLocalizationsBn extends AppLocalizations {
   String get whatsNew520Feature5 => 'বাগ সংশোধন ও স্থিতিশীলতার উন্নতি।';
 
   @override
+  String get whatsNew530Feature1 =>
+      'কাউকে শুভেচ্ছা বা সান্ত্বনা জানাতে চান? একটি কার্ড পাঠান।';
+
+  @override
+  String get whatsNew530Feature2 => 'একটি আয়াতকে ভিডিও বানিয়ে শেয়ার করুন।';
+
+  @override
+  String get whatsNew530Feature3Mobile =>
+      'পাঁচটি নতুন রঙ থেকে বেছে নিন, অ্যাপ আইকনও মিলিয়ে নিন।';
+
+  @override
+  String get whatsNew530Feature3Desktop =>
+      'Huda-র জন্য পাঁচটি নতুন রঙ থেকে বেছে নিন।';
+
+  @override
+  String get whatsNew530Feature4 =>
+      'ওয়ারশ বা কালুন খুঁজছেন? এখন রেওয়ায়েত অনুযায়ী কারি বাছাই করা যায়।';
+
+  @override
+  String get whatsNew530Feature5 =>
+      'Huda এখন আরও দ্রুত খোলে ও আরও মসৃণভাবে চলে।';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'ডাউনলোড করা $count বই দেখানো হচ্ছে';
   }

@@ -3071,6 +3071,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whatsNew520Feature5 => 'إصلاحات للأخطاء وتحسينات في الثبات.';
 
   @override
+  String get whatsNew530Feature1 =>
+      'تريد أن تهنّئ أحدًا أو تواسيه؟ أرسل إليه بطاقة.';
+
+  @override
+  String get whatsNew530Feature2 => 'حوّل آية إلى فيديو وشاركها.';
+
+  @override
+  String get whatsNew530Feature3Mobile =>
+      'اختر من خمسة ألوان جديدة، واجعل أيقونة التطبيق تناسبها.';
+
+  @override
+  String get whatsNew530Feature3Desktop => 'اختر من خمسة ألوان جديدة لهُدَى.';
+
+  @override
+  String get whatsNew530Feature4 =>
+      'تبحث عن رواية ورش أو قالون؟ يمكنك الآن تصفية القرّاء حسب الرواية.';
+
+  @override
+  String get whatsNew530Feature5 => 'هُدَى يفتح أسرع ويتحرك بسلاسة أكبر.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'عرض $count من الكتب المحمّلة';
   }

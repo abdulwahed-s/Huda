@@ -3113,6 +3113,30 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pembaikan pepijat dan peningkatan kestabilan.';
 
   @override
+  String get whatsNew530Feature1 =>
+      'Ingin mengucapkan tahniah atau takziah kepada seseorang? Hantarkan kad.';
+
+  @override
+  String get whatsNew530Feature2 =>
+      'Jadikan satu ayat sebagai video dan kongsikannya.';
+
+  @override
+  String get whatsNew530Feature3Mobile =>
+      'Pilih daripada lima warna baharu, dan padankan ikon aplikasi.';
+
+  @override
+  String get whatsNew530Feature3Desktop =>
+      'Pilih daripada lima warna baharu untuk Huda.';
+
+  @override
+  String get whatsNew530Feature4 =>
+      'Mencari Warsy atau Qalun? Kini anda boleh menapis qari mengikut riwayat.';
+
+  @override
+  String get whatsNew530Feature5 =>
+      'Huda dibuka lebih pantas dan bergerak lebih lancar.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Menunjukkan $count buku yang dimuat turun';
   }
