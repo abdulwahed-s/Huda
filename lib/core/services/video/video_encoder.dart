@@ -41,6 +41,8 @@ abstract interface class VideoSession {
   Future<void> cancel();
 }
 
+abstract interface class Nv12VideoSession implements VideoSession {}
+
 abstract interface class ResumableVideoSession implements VideoSession {
   Future<int> resume();
 }
@@ -208,6 +210,8 @@ final class _ChannelVideoEncoder implements VideoEncoder {
     }
     final make = reply?['resumable'] == true
         ? _ResumableChannelVideoSession.new
+        : defaultTargetPlatform == TargetPlatform.android
+        ? _Nv12ChannelVideoSession.new
         : _ChannelVideoSession.new;
     return make(
       id: id,
@@ -216,6 +220,19 @@ final class _ChannelVideoEncoder implements VideoEncoder {
       frameLimit: (duration * fps - 1e-6).ceil(),
     );
   }
+}
+
+final class _Nv12ChannelVideoSession extends _ChannelVideoSession
+    implements Nv12VideoSession {
+  _Nv12ChannelVideoSession({
+    required super.id,
+    required super.frames,
+    required super.frameBytes,
+    required super.frameLimit,
+  });
+
+  @override
+  bool _fits(int bytes) => bytes == frameBytes * 3 ~/ 8 || super._fits(bytes);
 }
 
 final class _ResumableChannelVideoSession extends _ChannelVideoSession
@@ -277,10 +294,12 @@ base class _ChannelVideoSession implements VideoSession {
   bool _done = false;
   VideoEncoderException? _failure;
 
+  bool _fits(int bytes) => bytes == frameBytes;
+
   @override
   Future<void> addFrame(Uint8List rgba) async {
     _throwIfUnusable();
-    if (rgba.lengthInBytes != frameBytes) {
+    if (!_fits(rgba.lengthInBytes)) {
       throw VideoEncoderException(
         VideoEncoderError.invalidArgument,
         'A frame must be $frameBytes bytes, got ${rgba.lengthInBytes}.',

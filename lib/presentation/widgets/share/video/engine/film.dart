@@ -3,8 +3,11 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:huda/presentation/widgets/design/huda_beat.dart' show letFramesPass;
 
 import 'grain.dart';
+import 'nv12.dart';
+import 'picture_area.dart';
 import 'sketch.dart';
 
 class FilmAudioCue {
@@ -91,6 +94,10 @@ abstract class Film {
 
   void paint(ui.Canvas canvas, ui.Size size, double t);
 
+  GrainLayer? get grain => null;
+  void paintBare(ui.Canvas canvas, ui.Size size, double t) =>
+      paint(canvas, size, t);
+
   void dispose();
 }
 
@@ -124,6 +131,12 @@ class FilmOpening implements Film {
   @override
   void paint(ui.Canvas canvas, ui.Size size, double t) =>
       whole.paint(canvas, size, t);
+
+  @override
+  GrainLayer? get grain => whole.grain;
+  @override
+  void paintBare(ui.Canvas canvas, ui.Size size, double t) =>
+      whole.paintBare(canvas, size, t);
 
   @override
   void dispose() => whole.dispose();
@@ -237,31 +250,26 @@ abstract class FilmStage extends Sketch {
   late ui.Image logo, texture;
 
   double get grainOpacity => .67;
+  GrainLayer get grainLayer => (texture: texture, strength: grainOpacity);
 
   Future<void> loadAssets() async {
     logo = await FilmAssets.logo();
     texture = await FilmAssets.grain();
+    await letFramesPass();
   }
 
   void paintFrame(
     ui.Canvas canvas,
     ui.Size size,
     double time,
-    void Function() f,
-  ) {
+    void Function() f, {
+    bool bare = false,
+  }) {
     canvas.save();
     canvas.scale(size.width / leafWidth, size.height / leafHeight);
     begin(canvas, time);
     f();
-    c.drawImageRect(
-      texture,
-      const ui.Rect.fromLTWH(0, 0, 1080, 1920),
-      box(0, 0, leafWidth, leafHeight),
-      ui.Paint()
-        ..color = color(0xffffff, grainOpacity)
-        ..filterQuality = ui.FilterQuality.low
-        ..blendMode = ui.BlendMode.softLight,
-    );
+    if (!bare) GrainLight.paintOn(c, box(0, 0, leafWidth, leafHeight), grainLayer);
     canvas.restore();
   }
 }
@@ -316,6 +324,13 @@ class SceneFilm extends Film {
   }
 
   @override
+  GrainLayer? get grain => _baked > 0 ? scene.grainLayer : null;
+
+  @override
+  void paintBare(ui.Canvas canvas, ui.Size size, double t) =>
+      scene.paintFrame(canvas, size, t, scene.paintScene, bare: true);
+
+  @override
   void dispose() => scene.disposeLayers();
 }
 
@@ -325,8 +340,11 @@ class FilmFrames {
     required this.width,
     required this.height,
     this.fps = 30,
+    this.packer,
   });
   final Film film;
+
+  final Nv12Packer? packer;
   final int width, height, fps;
 
   int get count => (film.duration * fps).round();
@@ -340,7 +358,131 @@ class FilmFrames {
     return readPrepared(t);
   }
 
+  bool ahead = false;
+
+  int pieces = 1;
+
+  Future<void> Function([double needs])? pace;
+
+  double piecing = 0;
+
+  static double _most(double before, double took) =>
+      took > before ? took : before + (took - before) * .1;
+
+  (int, Future<ui.Image>)? _next;
+
+  void drop() {
+    final next = _next;
+    _next = null;
+    next?.$2.then((image) => image.dispose(), onError: (Object _) {});
+  }
+
+  GrainLayer? get _grain => packer?.grains ?? false ? film.grain : null;
+
+  Future<ui.Image> _packed(Nv12Packer packer, double t) async {
+    final grain = _grain, image = await _picture(t, bare: grain != null);
+    try {
+      return await packer.pack(image, grain: grain);
+    } finally {
+      image.dispose();
+    }
+  }
+
+  Future<Uint8List> _readPacked(Nv12Packer packer, double t) async {
+    final i = (t * fps).round();
+    final ui.Image image;
+    if (_next case (final next, final painted) when next == i) {
+      _next = null;
+      image = await painted;
+    } else {
+      drop();
+      image = await _packed(packer, t);
+    }
+    try {
+      if (ahead && i + 1 < count) {
+        final then = time(i + 1);
+        _next = (
+          i + 1,
+          () async {
+            await pace?.call();
+            await film.ensure(then);
+            return _packed(packer, then);
+          }(),
+        );
+      }
+      return await packer.read(image);
+    } finally {
+      image.dispose();
+    }
+  }
+
+  late final _whole = Uint8List(width * height * 3 ~/ 2);
+  int _reading = 0;
+
+  Future<Uint8List> _readPieces(Nv12Packer packer, double t) async {
+    drop();
+    final grain = _grain, bytes = _whole, mine = ++_reading;
+    final painted = _painted(t, bare: grain != null);
+    try {
+      await _eachPiece(packer, painted, grain, bytes, () => mine == _reading);
+    } finally {
+      painted.dispose();
+    }
+    return bytes;
+  }
+
+  Future<void> _eachPiece(
+    Nv12Packer packer,
+    ui.Picture painted,
+    GrainLayer? grain,
+    Uint8List bytes,
+    bool Function() wanted,
+  ) async {
+    final pieces = this.pieces;
+    for (var i = 0; i < pieces; i++) {
+      final top = height * i ~/ pieces & ~1;
+      final end = i == pieces - 1 ? height : height * (i + 1) ~/ pieces & ~1;
+      await pace?.call(piecing);
+      final watch = Stopwatch()..start();
+      final image = await pictureArea(
+        painted,
+        ui.Rect.fromLTRB(
+          0,
+          top.toDouble(),
+          width.toDouble(),
+          end.toDouble(),
+        ),
+      );
+      final ui.Image packed;
+      try {
+        packed = await packer.pack(image, grain: grain, top: top, of: height);
+      } finally {
+        image.dispose();
+      }
+      try {
+        final piece = await packer.read(packed);
+        piecing = _most(piecing, watch.elapsedMicroseconds / 1000);
+        if (!wanted()) return;
+        final luma = width * (end - top);
+        bytes
+          ..setRange(width * top, width * end, piece)
+          ..setRange(
+            width * height + width * top ~/ 2,
+            width * height + width * end ~/ 2,
+            piece,
+            luma,
+          );
+      } finally {
+        packed.dispose();
+      }
+    }
+  }
+
   Future<Uint8List> readPrepared(double t) async {
+    if (packer case final packer?) {
+      final whole = pieces <= 1 || _next?.$1 == (t * fps).round();
+      return whole ? _readPacked(packer, t) : _readPieces(packer, t);
+    }
     final image = await _picture(t);
     try {
       final data = await image.toByteData(
@@ -357,11 +499,23 @@ class FilmFrames {
     return _picture(t);
   }
 
-  Future<ui.Image> _picture(double t) async {
+  double painting = 0;
+
+  ui.Picture _painted(double t, {bool bare = false}) {
+    final watch = Stopwatch()..start();
     final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder);
-    film.paint(canvas, ui.Size(width.toDouble(), height.toDouble()), t);
-    final pic = recorder.endRecording();
+    (bare ? film.paintBare : film.paint)(
+      ui.Canvas(recorder),
+      ui.Size(width.toDouble(), height.toDouble()),
+      t,
+    );
+    final picture = recorder.endRecording();
+    painting = _most(painting, watch.elapsedMicroseconds / 1000);
+    return picture;
+  }
+
+  Future<ui.Image> _picture(double t, {bool bare = false}) async {
+    final pic = _painted(t, bare: bare);
     try {
       return await pic.toImage(width, height);
     } finally {

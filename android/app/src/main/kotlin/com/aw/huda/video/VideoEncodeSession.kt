@@ -241,6 +241,7 @@ internal class VideoEncodeSession private constructor(
     private val lock = ReentrantLock()
     private val cancelled = AtomicBoolean(false)
     private val converter = Bt709Converter(config.width, config.height)
+    private val writer = Nv12Writer(config.width, config.height)
     private val frameBytes = config.width * config.height * 4
     private val info = MediaCodec.BufferInfo()
     private val muxer: MediaMuxer
@@ -289,7 +290,8 @@ internal class VideoEncodeSession private constructor(
 
     fun addFrame(rgba: ByteBuffer) = lock.withLock {
         checkOpen()
-        if (rgba.remaining() != frameBytes) {
+        val packed = rgba.remaining() == writer.frameBytes
+        if (!packed && rgba.remaining() != frameBytes) {
             throw VideoEncodeException("invalid_argument", "A frame must be $frameBytes bytes, got ${rgba.remaining()}")
         }
         if (frames >= config.frameLimit) return@withLock
@@ -307,7 +309,12 @@ internal class VideoEncodeSession private constructor(
             }
             val image = codec.getInputImage(index)
                 ?: throw VideoEncodeException("codec", "$codecName gave no input image")
-            converter.convert(rgba, image)
+            if (packed) {
+                val (y, u, v) = image.planes.map { Nv12Writer.Plane(it.buffer, it.rowStride, it.pixelStride) }
+                writer.write(rgba, y, u, v)
+            } else {
+                converter.convert(rgba, image)
+            }
             codec.queueInputBuffer(index, 0, config.width * config.height * 3 / 2, pts, 0)
             frames++
             drainVideo(false)
