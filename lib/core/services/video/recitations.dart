@@ -17,8 +17,10 @@ import 'video_audio.dart';
 /// and where the reciter goes back to say some words again.
 class Recitation {
   /// Throws when [packed] isn't a complete one.
-  factory Recitation.read(List<int> packed) {
-    final bytes = Uint8List.fromList(gzip.decode(packed));
+  factory Recitation.read(List<int> packed) =>
+      Recitation.unpacked(Uint8List.fromList(gzip.decode(packed)));
+
+  factory Recitation.unpacked(Uint8List bytes) {
     final pauses = Uint32List(ayat), lengths = Uint32List(ayat);
     int at = ayat;
     for (final row in [pauses, lengths]) {
@@ -85,7 +87,9 @@ class Recitation {
 /// 100 KB, and kept.
 abstract final class Recitations {
   static const own = VideoReciter.alafasyId;
-  static const asset = 'assets/json/recitation_alafasy.gz';
+
+  /// Not packed: F-Droid builds no source that has a .gz in it.
+  static const asset = 'assets/json/recitation_alafasy.dat';
   static const hosted = {
     'ar.husary',
     'ar.abdulbasitmurattal',
@@ -126,8 +130,8 @@ abstract final class Recitations {
     try {
       final Recitation? found;
       if (id == own) {
-        found = Recitation.read(
-          (await rootBundle.load(asset)).buffer.asUint8List(),
+        found = Recitation.unpacked(
+          Uint8List.sublistView(await rootBundle.load(asset)),
         );
       } else if (hosted.contains(id)) {
         final file = File(p.join((await folder()).path, '$id.v1.gz'));
