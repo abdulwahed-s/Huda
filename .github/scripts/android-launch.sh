@@ -110,9 +110,6 @@ run_scenario() {
   local scenario=$1 log=$2
   local driver=(flutter drive)
   if [[ "$scenario" == fresh ]]; then driver+=(-v); fi
-  # Impeller's OpenGL gradients crash the emulator's SwiftShader, and the whole
-  # emulator with it: https://github.com/flutter/flutter/issues/192736.
-  driver+=(--no-enable-impeller)
   timeout 20s "$adb" -s "$serial" shell pm clear com.aw.huda &&
     HUDA_EXPECT_LAUNCH_CASE="$scenario" timeout 6m "${driver[@]}" \
       --no-pub -d "$serial" --flavor foss --keep-app-running --use-application-binary="$apk" \

@@ -83,6 +83,16 @@ jobs:
             exit 1
           fi
       - run: flutter pub get
+      # Impeller's OpenGL gradients crash the emulator's SwiftShader, and the
+      # whole emulator with it: https://github.com/flutter/flutter/issues/192736.
+      # audio_service creates the engine without the launch flags, so only the
+      # manifest can turn Impeller off. This changes the test APK and no other.
+      - name: Turn Impeller off in the launch APK
+        run: |
+          manifest=android/app/src/debug/AndroidManifest.xml
+          sed -i.bak 's|^</manifest>|<application><meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="false"/></application>\n&|' "$manifest"
+          rm "$manifest.bak"
+          grep -q EnableImpeller "$manifest"
       - name: Build reusable launch APK
         run: >-
           flutter build apk --debug --flavor foss --target-platform android-x64
