@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/utils/language_names.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'download_action_button.dart';
+import 'package:huda/presentation/widgets/design/closed_menu.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/data/models/edition_model.dart' as edition;
 import 'package:huda/data/models/tafsir_model.dart' as tafsir;
-import 'package:locale_names/locale_names.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/surah/offline_content_banner.dart';
 
@@ -71,7 +72,7 @@ class TranslationWidget extends StatelessWidget {
         : translationSources;
     String languageName(String code) {
       try {
-        return Locale.fromSubtags(languageCode: code).nativeDisplayLanguage;
+        return languageNameIn(Locale(code), code);
       } catch (_) {
         return code;
       }
@@ -100,6 +101,7 @@ class TranslationWidget extends StatelessWidget {
           elevation: 3,
           hint: Text(hint),
           items: items,
+          selectedItemBuilder: closedMenu(items, value),
           onChanged: onChanged,
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'download_action_button.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/presentation/widgets/design/closed_menu.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/data/models/edition_model.dart' as edition;
@@ -67,6 +68,14 @@ class TafsirWidget extends StatelessWidget {
       text ??= ayat.isEmpty ? null : ayat.first.text;
       text ??= l10n.tafsirNotAvailable;
     }
+    final sources = [
+      DropdownMenuItem<String?>(value: null, child: Text(l10n.none)),
+      for (final source in tafsirSources)
+        DropdownMenuItem<String?>(
+          value: source.identifier,
+          child: Text('${source.name}', overflow: TextOverflow.ellipsis),
+        ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -88,20 +97,8 @@ class TafsirWidget extends StatelessWidget {
                 ).colorScheme.surfaceContainerLow,
                 elevation: 3,
                 hint: Text(l10n.selectTafsirSource),
-                items: [
-                  DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text(l10n.none),
-                  ),
-                  for (final source in tafsirSources)
-                    DropdownMenuItem<String?>(
-                      value: source.identifier,
-                      child: Text(
-                        '${source.name}',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                ],
+                items: sources,
+                selectedItemBuilder: closedMenu(sources, selectedTafsirId),
                 onChanged: (value) {
                   if (value != null) onTafsirSelected(value);
                 },

@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/utils/language_names.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/presentation/widgets/design/closed_menu.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/data/models/edition_model.dart' as edition;
-import 'package:locale_names/locale_names.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/surah/offline_content_banner.dart';
 
@@ -45,11 +46,20 @@ class ReaderSelectionWidget extends StatelessWidget {
     final scheme = theme.colorScheme;
     String languageName(String code) {
       try {
-        return Locale.fromSubtags(languageCode: code).nativeDisplayLanguage;
+        return languageNameIn(Locale(code), code);
       } catch (_) {
         return code;
       }
     }
+
+    final languages = [
+      DropdownMenuItem<String?>(value: null, child: Text(l10n.allLanguages)),
+      for (final language in availableLanguages)
+        DropdownMenuItem<String?>(
+          value: language,
+          child: Text(languageName(language)),
+        ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,17 +89,8 @@ class ReaderSelectionWidget extends StatelessWidget {
                   ).colorScheme.surfaceContainerLow,
                   elevation: 3,
                   hint: Text(l10n.filterByLanguage),
-                  items: [
-                    DropdownMenuItem<String?>(
-                      value: null,
-                      child: Text(l10n.allLanguages),
-                    ),
-                    for (final language in availableLanguages)
-                      DropdownMenuItem<String?>(
-                        value: language,
-                        child: Text(languageName(language)),
-                      ),
-                  ],
+                  items: languages,
+                  selectedItemBuilder: closedMenu(languages, selectedLanguage),
                   onChanged: onLanguageSelected,
                 ),
               ),
@@ -116,6 +117,7 @@ class ReaderSelectionWidget extends StatelessWidget {
             constraints: const BoxConstraints(maxHeight: 280),
             child: ListView.separated(
               shrinkWrap: true,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(40),
               itemCount: readers.length,
               separatorBuilder: (_, _) => SizedBox(height: space.xs),
               itemBuilder: (context, index) {
