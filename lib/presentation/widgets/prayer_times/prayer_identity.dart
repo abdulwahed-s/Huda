@@ -13,6 +13,7 @@ import 'package:huda/core/utils/hijri_date_utils.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/data/models/countdown_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_sky.dart';
 
 export 'package:huda/presentation/widgets/prayer_times/prayer_sky.dart';
@@ -52,6 +53,7 @@ class PrayerSkyBand extends StatelessWidget {
       child: ClipRRect(
         borderRadius: radius,
         child: HudaNight(
+          ground: false,
           child: Stack(
             children: [
               Positioned.fill(
@@ -455,15 +457,18 @@ class _Words extends StatelessWidget {
               ],
             );
           }
-          final words = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              eyebrow,
-              title,
-              SizedBox(height: tokens.space.xxs),
-              detail,
-            ],
+          final words = HudaStill(
+            bleed: 20,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                eyebrow,
+                title,
+                SizedBox(height: tokens.space.xxs),
+                detail,
+              ],
+            ),
           );
           if (remaining == null) return words;
           final scale = MediaQuery.textScalerOf(context).scale(1);

@@ -1,10 +1,14 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
+import 'package:huda/presentation/widgets/design/huda_calm_loop.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
 
 
@@ -359,11 +363,120 @@ class _Seq {
   }
 }
 
+class _StarMesh {
+  static var _at = Float32List(16384);
+  static var _tones = Int32List(8192);
+  static var _corners = Uint16List(32768);
+  int _points = 0, _count = 0;
+
+  static int _tone(Color c, double alpha) =>
+      (c.a * alpha * 255).round() << 24 | c.toARGB32() & 0xffffff;
+
+  static final _around = <int, Float64List>{};
+  static Float64List _circle(int sides) => _around[sides] ??= () {
+    final step = 2 * math.pi / sides, all = Float64List(sides * 2);
+    for (var i = 0; i < sides; i++) {
+      all[2 * i] = math.cos(i * step);
+      all[2 * i + 1] = math.sin(i * step);
+    }
+    return all;
+  }();
+
+  void _room(int points, int corners) {
+    if (_points + points > _tones.length) {
+      _at = Float32List(_at.length * 2)..setAll(0, _at);
+      _tones = Int32List(_tones.length * 2)..setAll(0, _tones);
+    }
+    if (_count + corners > _corners.length) {
+      _corners = Uint16List(_corners.length * 2)..setAll(0, _corners);
+    }
+  }
+
+  void _point(double x, double y, int tone) {
+    _at[2 * _points] = x;
+    _at[2 * _points + 1] = y;
+    _tones[_points++] = tone;
+  }
+
+  void dot(Offset o, double r, Color c, double alpha, {int sides = 8}) {
+    _room(sides + 1, sides * 3);
+    final tone = _tone(c, alpha), step = 2 * math.pi / sides;
+    final reach = r * math.sqrt(step / math.sin(step));
+    final around = _circle(sides), middle = _points;
+    _point(o.dx, o.dy, tone);
+    for (var i = 0; i < sides; i++) {
+      _point(o.dx + reach * around[2 * i], o.dy + reach * around[2 * i + 1], tone);
+      _corners[_count++] = middle;
+      _corners[_count++] = middle + 1 + i;
+      _corners[_count++] = middle + 1 + (i + 1) % sides;
+    }
+  }
+
+  void bar(Offset o, double x, double y, Color c, double alpha) {
+    _room(4, 6);
+    final tone = _tone(c, alpha), first = _points;
+    _point(o.dx - x, o.dy - y, tone);
+    _point(o.dx + x, o.dy - y, tone);
+    _point(o.dx + x, o.dy + y, tone);
+    _point(o.dx - x, o.dy + y, tone);
+    for (final corner in const [0, 1, 2, 0, 2, 3]) {
+      _corners[_count++] = first + corner;
+    }
+  }
+
+  void draw(Canvas canvas) {
+    final all = ui.Vertices.raw(
+      ui.VertexMode.triangles,
+      Float32List.sublistView(_at, 0, _points * 2),
+      colors: Int32List.sublistView(_tones, 0, _points),
+      indices: Uint16List.sublistView(_corners, 0, _count),
+    );
+    canvas.drawVertices(all, BlendMode.dst, Paint());
+    all.dispose();
+  }
+}
+
 class _LifePainter extends CustomPainter {
   _LifePainter(this.sky, this.phase) : super(repaint: phase);
 
   final _Sky sky;
   final ValueNotifier<double> phase;
+
+  static List<(Offset, double, double, double, double)> _stars = const [];
+  static (double, double, double)? _starsFor;
+
+  static List<(Offset, double, double, double, double)> _starsOf(
+    double w,
+    double h,
+    double horizon,
+  ) {
+    if (_starsFor == (w, h, horizon)) return _stars;
+    _starsFor = (w, h, horizon);
+    final rnd = _Seq(11), count = (w * h / 520).clamp(24, 420).toInt();
+    return _stars = [
+      for (var i = 0; i < count; i++) _star(rnd, w, horizon),
+    ];
+  }
+
+  static (Offset, double, double, double, double) _star(
+    _Seq rnd,
+    double w,
+    double horizon,
+  ) {
+    final p = Offset(
+      rnd.next() * w,
+      math.pow(rnd.next(), 1.4) * horizon * 0.95,
+    );
+    final kind = rnd.next();
+    final fade = (1 - p.dy / horizon).clamp(0.0, 1.0);
+    return (
+      p,
+      kind,
+      fade * (0.35 + 0.65 * rnd.next()),
+      0.4 + rnd.next() * 1.2,
+      rnd.next() * math.pi * 2,
+    );
+  }
 
   static double meteorStart(int k) => 2.0 + (k * 2.7) % 3.5;
   static const meteorPeriod = 8.0;
@@ -443,18 +556,10 @@ class _LifePainter extends CustomPainter {
     }
 
     if (sky.stars > 0.02) {
-      final rnd = _Seq(11);
-      final count = (w * h / 520).clamp(24, 420).toInt();
-      for (var i = 0; i < count; i++) {
-        final p = Offset(
-          rnd.next() * w,
-          math.pow(rnd.next(), 1.4) * horizon * 0.95,
-        );
-        final kind = rnd.next();
-        final fade = (1 - p.dy / horizon).clamp(0.0, 1.0);
-        final base = sky.stars * fade * (0.35 + 0.65 * rnd.next());
-        final pace = 0.4 + rnd.next() * 1.2;
-        final offset = rnd.next() * math.pi * 2;
+      final mesh = _StarMesh();
+      final on = t.onChrome, pale = sky.paleLight;
+      for (final (p, kind, light, pace, offset) in _starsOf(w, h, horizon)) {
+        final base = sky.stars * light;
         final flare = math
             .pow(math.max(0, math.sin(time * 0.23 * pace + offset * 3)), 40)
             .toDouble();
@@ -463,35 +568,20 @@ class _LifePainter extends CustomPainter {
                 .clamp(0.0, 1.0);
         if (kind > 0.975 || flare > 0.3 && kind > 0.85) {
           final big = kind > 0.975 ? 1.0 : flare;
-          canvas.drawCircle(
-            p,
-            4 * big + 3 * flare,
-            Paint()..color = sky.paleLight.withValues(alpha: 0.18 * a),
-          );
+          mesh.dot(p, 4 * big + 3 * flare, pale, 0.18 * a, sides: 20);
           final length =
               (4 + 1.5 * math.sin(time * pace * 0.7 + offset)) * big +
               5 * flare;
-          final spark = Paint()
-            ..strokeWidth = 0.7
-            ..color = t.onChrome.withValues(alpha: 0.75 * a);
-          canvas.drawLine(p - Offset(length, 0), p + Offset(length, 0), spark);
-          canvas.drawLine(p - Offset(0, length), p + Offset(0, length), spark);
-          canvas.drawCircle(
-            p,
-            1.4,
-            Paint()..color = t.onChrome.withValues(alpha: a),
-          );
+          mesh
+            ..bar(p, length, 0.35, on, 0.75 * a)
+            ..bar(p, 0.35, length, on, 0.75 * a)
+            ..dot(p, 1.4, on, a, sides: 12);
         } else {
-          canvas.drawCircle(
-            p,
-            kind > 0.82 ? 0.95 : 0.55,
-            Paint()
-              ..color = t.onChrome.withValues(
-                alpha: (kind > 0.82 ? 0.8 : 0.5) * a,
-              ),
-          );
+          final bright = kind > 0.82;
+          mesh.dot(p, bright ? 0.95 : 0.55, on, (bright ? 0.8 : 0.5) * a);
         }
       }
+      mesh.draw(canvas);
     }
 
     final dark = ((sky.stars - 0.3) / 0.4).clamp(0.0, 1.0);
@@ -827,10 +917,9 @@ class _PrayerSkyState extends State<PrayerSky>
   final _phase = ValueNotifier<double>(0);
   double _reveal = 0;
   late double _shown = widget.hour;
-  Duration _last = Duration.zero;
   Duration _lastFrame = Duration.zero;
 
-  static const _frame = Duration(milliseconds: 42);
+  late final _life = HudaCalmLoop((seconds) => _phase.value += seconds);
 
   void _tick(Duration elapsed) {
     final dt = (elapsed - _lastFrame).inMicroseconds / 1e6;
@@ -848,10 +937,10 @@ class _PrayerSkyState extends State<PrayerSky>
           : _shown + gap * math.min(1, dt * 2.4);
       changed = true;
     }
-    if (changed) setState(() {});
-    if (elapsed - _last >= _frame) {
-      _last = elapsed;
-      _phase.value = elapsed.inMicroseconds / 1e6;
+    if (changed) {
+      setState(() {});
+    } else {
+      _ticker.stop();
     }
   }
 
@@ -864,13 +953,19 @@ class _PrayerSkyState extends State<PrayerSky>
       _reveal = 1;
       _shown = widget.hour;
     }
+    _life.run(!still);
     if (still) {
       if (_ticker.isActive) _ticker.stop();
-    } else if (!_ticker.isActive) {
-      _lastFrame = Duration.zero;
-      _last = Duration.zero;
-      _ticker.start();
+    } else {
+      _move();
     }
+  }
+
+  void _move() {
+    if (_ticker.isActive) return;
+    if (_reveal >= 1 && (widget.hour - _shown).abs() <= 1e-4) return;
+    _lastFrame = Duration.zero;
+    _ticker.start();
   }
 
   @override
@@ -898,7 +993,11 @@ class _PrayerSkyState extends State<PrayerSky>
   @override
   void didUpdateWidget(covariant PrayerSky oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_ticker.isActive) _shown = widget.hour;
+    if (_life.moving || _ticker.isActive) {
+      _move();
+    } else {
+      _shown = widget.hour;
+    }
   }
 
   @override
@@ -908,6 +1007,7 @@ class _PrayerSkyState extends State<PrayerSky>
       _handoffHour = _shown - PrayerSky.replay * (1 - eased);
       _handoffAt = DateTime.now();
     }
+    _life.dispose();
     _ticker.dispose();
     _phase.dispose();
     super.dispose();
@@ -927,11 +1027,11 @@ class _PrayerSkyState extends State<PrayerSky>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          RepaintBoundary(child: CustomPaint(painter: _BackPainter(sky))),
+          HudaStill(child: CustomPaint(painter: _BackPainter(sky))),
           RepaintBoundary(
             child: CustomPaint(painter: _LifePainter(sky, _phase)),
           ),
-          RepaintBoundary(child: CustomPaint(painter: _FrontPainter(sky))),
+          HudaStill(child: CustomPaint(painter: _FrontPainter(sky))),
           if (widget.veil)
             const RepaintBoundary(child: CustomPaint(painter: _VeilPainter())),
         ],
@@ -977,23 +1077,25 @@ class _VeilPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0x47000000),
-            Color(0x14000000),
-            Color(0x00000000),
-            Color(0x00000000),
-            Color(0x5C000000),
-          ],
-          stops: [0, 0.32, 0.5, 0.7, 1],
-        ).createShader(rect),
-    );
+    final paint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0x47000000),
+          Color(0x14000000),
+          Color(0x00000000),
+          Color(0x00000000),
+          Color(0x5C000000),
+        ],
+        stops: [0, 0.32, 0.5, 0.7, 1],
+      ).createShader(Offset.zero & size);
+    canvas
+      ..drawRect(Rect.fromLTRB(0, 0, size.width, size.height * 0.5), paint)
+      ..drawRect(
+        Rect.fromLTRB(0, size.height * 0.7, size.width, size.height),
+        paint,
+      );
   }
 
   @override

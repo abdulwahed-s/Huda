@@ -14,6 +14,7 @@ import 'package:huda/core/services/get_current_location.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_identity.dart';
 import 'package:huda/core/services/desktop_prayer_settings_navigation.dart';
@@ -516,7 +517,14 @@ class _PrayerLoadedViewState extends State<_PrayerLoadedView> {
         for (final (i, child) in children.nonNulls.indexed) ...[
           if (i > 0 && child is! PrayerAttentionStrip)
             SizedBox(height: space.md),
-          HudaReveal(index: i, child: child),
+          HudaReveal(
+            index: i,
+            child: identical(child, times) ||
+                    identical(child, alerts) ||
+                    identical(child, settings)
+                ? HudaStill(child: child)
+                : child,
+          ),
         ],
       ],
     );

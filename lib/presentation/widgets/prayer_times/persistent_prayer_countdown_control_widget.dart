@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/core/services/android_prayer_countdown.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -350,13 +351,15 @@ class _StyleChoice extends StatelessWidget {
     final gold = colors.primary;
     Widget thread({bool cells = false}) => SizedBox(
       height: cells ? 12 : 10,
-      child: CustomPaint(
-        painter: _ThreadSketch(
-          gold: gold,
-          muted: palette.muted,
-          rtl: Directionality.of(context) == TextDirection.rtl,
+      child: HudaStill(
+        child: CustomPaint(
+          painter: _ThreadSketch(
+            gold: gold,
+            muted: palette.muted,
+            rtl: Directionality.of(context) == TextDirection.rtl,
+          ),
+          size: Size.infinite,
         ),
-        size: Size.infinite,
       ),
     );
     Widget lead(double widthFactor) => Row(
