@@ -34,6 +34,7 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/data/services/location_service.dart';
 import 'package:huda/core/errors/location_failures.dart';
 import 'package:huda/core/services/prayer_widget_service.dart';
+import 'package:huda/core/utils/first_moments.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/core/mixins/safe_emit.dart';
 
@@ -343,7 +344,9 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
       _issues.add(PrayerWorkflowIssue.storage);
     }
     _knownPersistedIssues.addAll(_issues);
-    _observeConnectivity();
+    FirstMoments.after(() {
+      if (!isClosed) _observeConnectivity();
+    });
   }
 
   PrayerLocationCoordinator? get _coordinator {
@@ -1019,10 +1022,10 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
   }
 
   void loadCachedPrayerTimes() {
-    unawaited(_checkConnectivity());
+    if (!FirstMoments.running) unawaited(_checkConnectivity());
     if (_display != null) {
       _renderDisplay();
-      unawaited(_reevaluateCachedLocation());
+      FirstMoments.after(() => unawaited(_reevaluateCachedLocation()));
       return;
     }
     if (state is PrayerTimesLoading) return;
@@ -1212,6 +1215,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
 
     try {
       final position = await _currentLocationProvider();
+      if (isClosed || epoch != _displayEpoch) return;
       if (_coordinator != null) {
         unawaited(_lookUpPlace(position.latitude, position.longitude));
         final result = await _coordinator!.submit(
