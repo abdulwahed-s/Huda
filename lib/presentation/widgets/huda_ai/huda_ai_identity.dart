@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/feature_identity.dart';
+import 'package:huda/presentation/widgets/design/huda_calm_loop.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 
 final FeatureIdentity hudaAiIdentity = FeatureIdentity(
@@ -194,14 +195,20 @@ class _HudaAiNoorState extends State<HudaAiNoor> with TickerProviderStateMixin {
     duration: HudaAiNoor.entranceDuration,
     value: widget.entrance ? 0 : 1,
   );
-  bool _still = false;
+  bool _still = false, _awake = true;
+
+  late final _breath = HudaCalmLoop(
+    (seconds) => _loop.value = (_loop.value + seconds / (HudaAiNoor.loop.inMilliseconds / 1000)) % 1,
+  );
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _still = MediaQuery.disableAnimationsOf(context);
+    _awake = TickerMode.valuesOf(context).enabled;
     if (_still) {
       _loop.stop();
+      _breath.run(false);
       _settle.value = 1;
       _amount.value = 0;
     } else {
@@ -221,20 +228,22 @@ class _HudaAiNoorState extends State<HudaAiNoor> with TickerProviderStateMixin {
 
   void _sync() {
     if (_still) return;
-    if (widget.gathering || widget.breathing) {
-      if (!_loop.isAnimating) _loop.repeat();
-    }
     if (widget.gathering) {
+      _breath.run(false);
+      if (!_loop.isAnimating) _loop.repeat();
       _amount.forward();
     } else {
       _amount.reverse().whenComplete(() {
-        if (mounted && !widget.gathering && !widget.breathing) _loop.stop();
+        if (!mounted || widget.gathering || _still) return;
+        _loop.stop();
+        _breath.run(widget.breathing && _awake);
       });
     }
   }
 
   @override
   void dispose() {
+    _breath.dispose();
     _loop.dispose();
     _amount.dispose();
     _settle.dispose();

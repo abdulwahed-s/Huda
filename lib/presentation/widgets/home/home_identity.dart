@@ -11,6 +11,8 @@ import 'package:huda/presentation/widgets/cards/cards_identity.dart';
 import 'package:huda/presentation/widgets/checklist/checklist_identity.dart';
 import 'package:huda/presentation/widgets/design/feature_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
+import 'package:huda/presentation/widgets/design/huda_first_screen.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/hadith/hadith_identity.dart';
 import 'package:huda/presentation/widgets/hijri_calendar/calendar_identity.dart';
@@ -112,7 +114,9 @@ class _HomeLamplighterState extends State<HomeLamplighter>
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _controller.forward();
+      HudaFirstScreen.whenSeen(() {
+        if (mounted) _controller.forward();
+      });
     });
   }
 
@@ -222,11 +226,19 @@ class HomePlate extends StatelessWidget {
             children: [
               FadeTransition(
                 opacity: ReverseAnimation(light),
-                child: Ornament(painter: art(unlit)),
+                child: HudaStill(
+                  settle: Duration.zero,
+                  bleed: 8,
+                  child: Ornament(painter: art(unlit)),
+                ),
               ),
               FadeTransition(
                 opacity: light,
-                child: Ornament(painter: art(lit)),
+                child: HudaStill(
+                  settle: Duration.zero,
+                  bleed: 8,
+                  child: Ornament(painter: art(lit)),
+                ),
               ),
             ],
           ),
@@ -235,9 +247,7 @@ class HomePlate extends StatelessWidget {
     );
     final plate = DecoratedBox(
       decoration: face,
-      child: round
-          ? ClipOval(child: inner)
-          : ClipRRect(borderRadius: radius, child: inner),
+      child: round ? ClipOval(child: inner) : inner,
     );
     final rimColor = tokens.gilt.withValues(
       alpha: highlighted ? 0.8 : (round ? 0.5 : 0.18),
@@ -254,7 +264,10 @@ class HomePlate extends StatelessWidget {
       ),
       child: plate,
     );
-    final square = AspectRatio(aspectRatio: 1, child: rimmed);
+    final square = AspectRatio(
+      aspectRatio: 1,
+      child: _PlateAtRest(light: light, child: rimmed),
+    );
     final size = this.size;
     return ExcludeSemantics(
       child: size == null
@@ -262,6 +275,60 @@ class HomePlate extends StatelessWidget {
           : SizedBox.square(dimension: size, child: square),
     );
   }
+}
+
+class _PlateAtRest extends StatefulWidget {
+  const _PlateAtRest({required this.light, required this.child});
+
+  final Animation<double> light;
+  final Widget child;
+
+  @override
+  State<_PlateAtRest> createState() => _PlateAtRestState();
+}
+
+class _PlateAtRestState extends State<_PlateAtRest> {
+  late bool _changes = _changing;
+
+  bool get _changing => widget.light.value > 0 && widget.light.value < 1;
+
+  void _look() {
+    if (_changes != _changing) setState(() => _changes = _changing);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.light.addListener(_look);
+  }
+
+  @override
+  void didUpdateWidget(_PlateAtRest old) {
+    super.didUpdateWidget(old);
+    if (old.light == widget.light) return;
+    old.light.removeListener(_look);
+    widget.light.addListener(_look);
+    _changes = _changing;
+  }
+
+  @override
+  void dispose() {
+    widget.light.removeListener(_look);
+    super.dispose();
+  }
+
+  bool get _last {
+    final light = widget.light;
+    return light is CurvedAnimation && light.parent.value == 1;
+  }
+
+  @override
+  Widget build(BuildContext context) => HudaStill(
+    settle: Duration(milliseconds: _last ? 150 : 30),
+    bleed: 1,
+    live: _changes,
+    child: widget.child,
+  );
 }
 
 class HomeEntryMark extends StatelessWidget {
@@ -323,21 +390,24 @@ class HomeLogo extends StatelessWidget {
           child: OverflowBox(
             maxWidth: side,
             maxHeight: side,
-            child: Stack(
-              children: [
-                if (!ink)
-                  Opacity(
-                    opacity: 0.5,
-                    child: ImageFiltered(
-                      imageFilter: ImageFilter.blur(
-                        sigmaX: height / 10,
-                        sigmaY: height / 10,
+            child: HudaStill(
+              bleed: height * .4,
+              child: Stack(
+                children: [
+                  if (!ink)
+                    Opacity(
+                      opacity: 0.5,
+                      child: ImageFiltered(
+                        imageFilter: ImageFilter.blur(
+                          sigmaX: height / 10,
+                          sigmaY: height / 10,
+                        ),
+                        child: glyph(),
                       ),
-                      child: glyph(),
                     ),
-                  ),
-                glyph(),
-              ],
+                  glyph(),
+                ],
+              ),
             ),
           ),
         ),

@@ -35,6 +35,7 @@ import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/home/home_content.dart';
 import 'package:huda/presentation/widgets/home/home_identity.dart';
 import 'package:huda/presentation/widgets/privacy/foss_crash_reporting_consent_prompt.dart';
+import 'package:huda/core/utils/first_moments.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key, this.startupDialogs = true});
@@ -83,6 +84,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
 
     _isStartupDialogSequenceRunning = true;
     try {
+      await FirstMoments.over;
+      if (!mounted) return;
       final showedCrashConsent =
           await FossCrashReportingConsentPrompt.showIfNeeded(context);
       if (showedCrashConsent || !mounted) return;

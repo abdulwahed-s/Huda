@@ -18,6 +18,7 @@ import 'package:huda/data/models/countdown_model.dart';
 import 'package:huda/data/models/home/home_preferences.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
+import 'package:huda/presentation/widgets/design/huda_first_screen.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
@@ -222,7 +223,9 @@ class _HomeGalleryState extends State<HomeGallery>
 
     final start = widget.skip.clamp(0, all.length);
     final end = math.min(all.length, start + (widget.take ?? all.length));
-    final tiles = all.sublist(start, end);
+    final tiles = [
+      for (var i = start; i < end; i++) HudaFirstTool(index: i, child: all[i]),
+    ];
     final localKit = kitIndex >= start && kitIndex < end
         ? kitIndex - start
         : -1;
@@ -873,8 +876,22 @@ class HomeNextPrayerLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
-      builder: (context, state) {
+    return BlocSelector<PrayerTimesCubit, PrayerTimesState, Object?>(
+      selector: (state) {
+        if (state is! PrayerTimesLoaded) return null;
+        DateTime? at(Prayer prayer) => PrayerTimesCalculator.adjustedInstantFor(
+          state.prayerTimes,
+          prayer,
+          state.offsets,
+        );
+        return (
+          homeNextPrayer(context, state),
+          (at(Prayer.dhuhr), at(Prayer.asr), at(Prayer.maghrib), at(Prayer.isha)),
+          context.read<PrayerTimesCubit>().prayerTimeZoneId,
+        );
+      },
+      builder: (context, _) {
+        final state = context.read<PrayerTimesCubit>().state;
         if (state is! PrayerTimesLoaded) return const SizedBox.shrink();
         return HomeNextPrayerBuilder(
           state: state,

@@ -61,7 +61,6 @@ class _PrayerTodayHomeState extends State<PrayerTodayHome> {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
     final fold = FoldInfo.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final page = Theme.of(context).brightness;
@@ -83,6 +82,7 @@ class _PrayerTodayHomeState extends State<PrayerTodayHome> {
         ),
       );
     } else if (HomePanes.applies(context)) {
+      final media = MediaQuery.of(context);
       final width = media.size.width;
       final heroWidth = fold.splitsHorizontally
           ? (rtl ? width - fold.end : fold.start)
@@ -252,17 +252,17 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final media = MediaQuery.of(context);
+    final insets = MediaQuery.paddingOf(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final gutter = tokens.space.gutter(media.size.width);
+    final gutter = tokens.space.gutter(MediaQuery.sizeOf(context).width);
     final padding = EdgeInsetsDirectional.fromSTEB(
-      gutter + (rtl ? media.padding.right : media.padding.left),
-      media.padding.top + tokens.space.sm,
-      gutter + (rtl ? media.padding.left : media.padding.right),
+      gutter + (rtl ? insets.right : insets.left),
+      insets.top + tokens.space.sm,
+      gutter + (rtl ? insets.left : insets.right),
       mode == _HeroMode.column
           ? tokens.space.md
           : tokens.space.lg +
-                (mode == _HeroMode.pane ? media.padding.bottom : 0),
+                (mode == _HeroMode.pane ? insets.bottom : 0),
     );
     final content = BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
       builder: (context, state) => LayoutBuilder(
