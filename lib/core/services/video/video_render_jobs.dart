@@ -205,7 +205,7 @@ class VideoJob {
     required this.id,
     required this.kind,
     required this.title,
-    required this.quality,
+    required this._quality,
     required this.createdAt,
     this.request,
     VideoJobState state = const VideoJobState.queued(),
@@ -214,7 +214,11 @@ class VideoJob {
   final String id;
   final VideoKind kind;
   final String title;
-  final VideoQuality quality;
+
+  /// What was asked for, or [VideoQuality.fast] once this device's encoder
+  /// turned the full size down.
+  VideoQuality get quality => _quality;
+  VideoQuality _quality;
   final DateTime createdAt;
 
   /// Null for jobs restored from an earlier launch.
@@ -253,6 +257,10 @@ class VideoJob {
 
   /// Frames per part when split (the surfaces' segmented bar).
   List<int>? _partFrames;
+
+  /// Pictures the writer has taken for the part in hand. [VideoJobState.frame]
+  /// is what is shown, a little behind.
+  int _written = 0;
 
   /// The bar's share taken by preparing the recitation.
   double _base = 0;
@@ -1235,15 +1243,19 @@ class VideoRenderJobs {
       } else {
         parts = [film];
       }
-      final width = request.quality.width, height = request.quality.height;
+      final width = j.quality.width, height = j.quality.height;
       const fps = VideoQuality.fps;
       final counts = [
         for (final f in parts)
           FilmFrames(f, width: width, height: height, fps: fps).count,
       ];
       final total = counts.fold<int>(0, (a, b) => a + b);
-      final prior = _rate(request.kind, request.quality, request.painting);
-      final eta = RenderEta(prior: prior?.$1, priorOverhead: prior?.$2);
+      RenderEta newEta() {
+        final prior = _rate(request.kind, j.quality, request.painting);
+        return RenderEta(prior: prior?.$1, priorOverhead: prior?.$2);
+      }
+
+      var eta = newEta();
       final base = request.silent ? 0.0 : .05;
       j._partFrames = counts.length > 1 ? List.unmodifiable(counts) : null;
       j._base = base;
@@ -1293,6 +1305,18 @@ class VideoRenderJobs {
               eta.rewarm();
               continue;
             }
+            // The encoder can't write the full size: the same video in 720p
+            // is better than none. Only before any part is done, so that
+            // all parts have one size.
+            if (outputs.isEmpty &&
+                !j._cancelRequested &&
+                _tooLarge(j, e)) {
+              await _abort(session);
+              debugPrint('Video jobs: ${j.id} goes on in 720p after $e');
+              j._quality = VideoQuality.fast;
+              eta = newEta();
+              continue;
+            }
             rethrow;
           }
         }
@@ -1305,7 +1329,7 @@ class VideoRenderJobs {
 
       // 3. Done.
       if (j._cancelRequested) throw const _CancelledSignal();
-      _storeRate(request, eta);
+      _storeRate(request, j.quality, eta);
       _set(
         j,
         j.value.copyWith(
@@ -1385,6 +1409,18 @@ class VideoRenderJobs {
     }
   }
 
+  /// Whether [e] says that this device's encoder can't make [j] at its size,
+  /// and a smaller one is left to try. Some encoders accept a size and then
+  /// fail on the first pictures.
+  static bool _tooLarge(VideoJob j, VideoEncoderException e) =>
+      j.quality != VideoQuality.fast &&
+      switch (e.error) {
+        VideoEncoderError.unsupported ||
+        VideoEncoderError.encoderUnavailable => true,
+        VideoEncoderError.codec => j._written < VideoQuality.fps,
+        _ => false,
+      };
+
   (VideoJobFailure, String?) _classify(Object e) => switch (e) {
     _JobFailure(:final failure, :final message) => (failure, message),
     _Stalled() => (VideoJobFailure.encoderStalled, '$e'),
@@ -1437,7 +1473,7 @@ class VideoRenderJobs {
     required void Function(VideoSession) onSession,
   }) async {
     final request = j.request!;
-    final width = request.quality.width, height = request.quality.height;
+    final width = j.quality.width, height = j.quality.height;
     double progressAt(int done) =>
         base + (1 - base) * (before + done) / max(1, total);
     Duration? etaFor(int done) => eta.remaining(
@@ -1445,6 +1481,7 @@ class VideoRenderJobs {
       parts: remainingParts + (done == 0 ? 1 : 0),
     );
 
+    j._written = 0;
     // Opening: prepare (bake) + encoder open. Windows validates every clip
     // in open, which can take seconds for a whole surah: keep it visible.
     _set(
@@ -1637,6 +1674,7 @@ class VideoRenderJobs {
       final (rgba, stalled) = await _frame(j, renderer, i);
       if (j._cancelRequested) throw const _CancelledSignal();
       await _watch(j, session.addFrame(rgba), encoderTimeout, 'frame $i');
+      j._written = i + 1;
       eta.frame(
         elapsed.elapsedMicroseconds / 1000,
         interrupted: waited || stalled || epoch != _lifecycleEpoch,
@@ -1911,14 +1949,14 @@ class VideoRenderJobs {
   /// Activity's 50 × 89 pt poster at 3×, the Windows toast).
   static const coverWidth = 216, coverHeight = 384;
 
-  void _storeRate(VideoRenderRequest request, RenderEta eta) {
+  void _storeRate(
+    VideoRenderRequest request,
+    VideoQuality quality,
+    RenderEta eta,
+  ) {
     final ms = eta.learned;
     if (ms == null) return;
-    for (final key in _rateKeys(
-      request.kind,
-      request.quality,
-      request.painting,
-    )) {
+    for (final key in _rateKeys(request.kind, quality, request.painting)) {
       _rates[key] = {
         'ms': double.parse(ms.toStringAsFixed(2)),
         if (eta.overhead != null)
