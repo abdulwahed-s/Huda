@@ -151,8 +151,8 @@ class SummitPage extends CardPage {
       16 * exp(-pow((x - 70) / 110, 2).toDouble()) -
       12 * exp(-pow((x - 480) / 120, 2).toDouble());
 
-  void _foot() {
-    meadow(
+  Iterable<void> _foot() sync* {
+    yield* meadowSteps(
       _ground,
       const [0xc6cf94, 0x97b472, 0x6d985c, 0x4a7a50],
       12,
@@ -170,6 +170,7 @@ class SummitPage extends CardPage {
       grad(0, 716, 0, 1050, const [0xe6eee6, 0x9ccad4, 0x5b9fc0, 0x3a7aa4]),
     );
     for (int i = 0; i < 46; i++) {
+      yield null;
       final y = 744 + pow(r.nextDouble(), .8) * 300,
           s = r.nextBool() ? 1.0 : -1.0,
           m = _mid(y.toDouble()),
@@ -188,6 +189,7 @@ class SummitPage extends CardPage {
       );
     }
     for (int i = 0; i < 26; i++) {
+      yield null;
       final s = i.isEven,
           x = s ? r.nextDouble() * 186 : 372 + r.nextDouble() * 170,
           y = _ground(x) + 10 + r.nextDouble() * 58,
@@ -215,6 +217,7 @@ class SummitPage extends CardPage {
             );
     }
     for (int i = 0; i < 130; i++) {
+      yield null;
       final x = r.nextDouble() * 560 - 10,
           y = 800 + r.nextDouble() * 220,
           z = .6 + (y - 790) / 190;

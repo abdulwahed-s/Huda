@@ -114,8 +114,8 @@ class KitePage extends CardPage {
       726 - 26 * sin(x * .0085 + .5) + 5 * sin(x * .031);
   static double _near(double x) => 806 + 34 * sin(x * .0072 + 3.6);
 
-  void _land() {
-    meadow(
+  Iterable<void> _land() sync* {
+    yield* meadowSteps(
       (x) => 700 - 13 * sin(x * .012 + 2.2),
       [0xd9dfa0, 0xa9c288, 0x86ab78],
       3,
@@ -123,6 +123,7 @@ class KitePage extends CardPage {
     );
     final r = Random(5);
     for (int i = 0; i < 26; i++) {
+      yield null;
       final x = r.nextDouble() * 560 - 10;
       roundTree(
         x,
@@ -136,8 +137,9 @@ class KitePage extends CardPage {
         side: -1,
       );
     }
-    meadow(_crest, [0xd7dc86, 0x9dbb62, 0x6c9a55], 4, deep: 120);
+    yield* meadowSteps(_crest, [0xd7dc86, 0x9dbb62, 0x6c9a55], 4, deep: 120);
     for (final (i, x) in const [92.0, 108.0, 176.0, 192.0].indexed) {
+      yield null;
       cypress(
         x,
         _crest(x) + 5,
@@ -194,7 +196,7 @@ class KitePage extends CardPage {
       ..close();
     path(way, grad(0, 740, 0, 900, [0xfff4d8, 0xf5dcb0]));
     path(way, 0xffffff, 1, .6);
-    meadow(
+    yield* meadowSteps(
       _near,
       [0xc9d36f, 0x7fae54, 0x4b8449],
       6,

@@ -97,9 +97,9 @@ class ArbourPage extends CardPage {
     ]);
   }
 
-  void _garden() {
+  Iterable<void> _garden() sync* {
     final r = Random(7);
-    meadow(
+    yield* meadowSteps(
       (x) => 742 - 16 * sin(x * .009 + .6),
       const [0xe9b48a, 0xc79a74, 0xa58a6a],
       2,
@@ -107,6 +107,7 @@ class ArbourPage extends CardPage {
       strokes: 300,
     );
     for (int i = 0; i < 26; i++) {
+      yield null;
       final x = i * 23.0 - 12 + r.nextDouble() * 12;
       roundTree(
         x,
@@ -125,6 +126,7 @@ class ArbourPage extends CardPage {
       (520.0, 160.0),
       (498.0, 120.0),
     ]) {
+      yield null;
       cypress(
         x,
         780,
@@ -136,7 +138,7 @@ class ArbourPage extends CardPage {
         side: 1,
       );
     }
-    meadow(
+    yield* meadowSteps(
       _ground,
       const [0xc9c07a, 0x93a868, 0x5f8a58, 0x3d6a4c],
       6,
@@ -148,6 +150,7 @@ class ArbourPage extends CardPage {
     );
     shade(276, 906, 330, 40, .30, 9, 0x2a2434);
     for (int i = 0; i < 70; i++) {
+      yield null;
       final x = r.nextDouble() * 560 - 10,
           y = 812 + r.nextDouble() * 210,
           z = .5 + (y - 800) / 190;

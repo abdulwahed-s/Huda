@@ -127,8 +127,8 @@ class WheelPage extends CardPage {
     ]);
   }
 
-  void _gardens() {
-    meadow(
+  Iterable<void> _gardens() sync* {
+    yield* meadowSteps(
       (x) => 748 - 8 * sin(x * .012 + 1),
       const [0xd9d98c, 0xa7c178, 0x7da565],
       5,
@@ -137,7 +137,9 @@ class WheelPage extends CardPage {
     );
     final r = Random(6);
     for (int j = 0; j < 2; j++) {
+      yield null;
       for (int i = 0; i < 22; i++) {
+        yield null;
         final x = r.nextDouble() * 580 - 20,
             y = 752 + j * 20 - 8 * sin(x * .012 + 1);
         roundTree(
@@ -163,6 +165,7 @@ class WheelPage extends CardPage {
       (22.0, 96.0),
       (4.0, 118.0),
     ]) {
+      yield null;
       cypress(
         x,
         776,

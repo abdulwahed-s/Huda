@@ -199,9 +199,10 @@ class ThawPage extends CardPage {
 
   static double _everywhere(double x, double y) => 1 - smooth(470, 620, y);
 
-  void _spring() {
+  Iterable<void> _spring() sync* {
     final r = Random(17);
     for (int i = 0; i < 30; i++) {
+      yield null;
       final x = i * 19.0 - 6 + r.nextDouble() * 8, h = 34 + r.nextDouble() * 42;
       if ((x - 270).abs() < 46) continue;
       cypress(
@@ -215,7 +216,7 @@ class ThawPage extends CardPage {
         side: -1,
       );
     }
-    meadow(
+    yield* meadowSteps(
       _crest,
       const [0xcfdc9a, 0x9cc276, 0x6ba262, 0x3f8052],
       5,
@@ -233,9 +234,11 @@ class ThawPage extends CardPage {
       grad(0, _top, 0, 980, [0xd8ecee, 0x8fc6d0, 0x3f8fa6, 0x1d6480]),
     );
     for (int j = 0; j < 9; j++) {
+      yield null;
       final y = _top + 14 + 310 * pow((j + .5) / 9, 1.5).toDouble(),
           z = .4 + 1.5 * _deep(y);
       for (final s in const [-1.0, 1.0]) {
+        yield null;
         final edge = _middle(y) + s * (_half(y) + 5 * z),
             out = s < 0 ? -10.0 : 550.0;
         if ((out - edge) * s < 8) continue;
@@ -251,6 +254,7 @@ class ThawPage extends CardPage {
           w: 1.1 * z,
         );
         for (int i = 0; i < 9 + j; i++) {
+          yield null;
           final x = edge + s * r.nextDouble() * (out - edge).abs(),
               yy = y + r.nextDouble() * 20 - 8;
           _crocus(

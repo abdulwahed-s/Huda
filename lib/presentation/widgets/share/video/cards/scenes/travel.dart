@@ -51,11 +51,12 @@ class TravelPage extends JourneyPage {
     ]);
   }
 
-  void _valley() {
+  Iterable<void> _valley() sync* {
     double y1(double x) => 716 - 14 * sin(x * .011 + .2) + 4 * sin(x * .032);
     slope(y1, [0xecc588, 0xb9b06c, 0x7d975e], 3);
     final r = Random(6);
     for (int i = 0; i < 34; i++) {
+      yield null;
       final x = r.nextDouble() * 560 - 10;
       roundTree(
         x,
@@ -103,6 +104,7 @@ class TravelPage extends JourneyPage {
     });
     path(road, 0xffffff, 1.2, .7);
     for (int i = 0; i < 11; i++) {
+      yield null;
       final x = i < 6 ? 14 + i * 24.0 : 440 + (i - 6) * 24.0;
       cypress(
         x,
@@ -123,9 +125,10 @@ class TravelPage extends JourneyPage {
     [0x5a78c8, 0xa3bdf0, 0xe9f1ff],
   ];
 
-  void _verge() {
+  Iterable<void> _verge() sync* {
     final r = Random(12);
     for (final s in const [-1.0, 1.0]) {
+      yield null;
       final f = Path()
         ..moveTo(270 + s * 340, 1200)
         ..lineTo(270 + s * 340, 838)
@@ -152,6 +155,7 @@ class TravelPage extends JourneyPage {
         w: 2.2,
       );
       for (int i = 0; i < 26; i++) {
+        yield null;
         final x = 270 + s * (130 + r.nextDouble() * 190),
             yy = y(x) + 6 + r.nextDouble() * 40,
             h = 24 + r.nextDouble() * 32;

@@ -123,8 +123,8 @@ class CrossingPage extends CardPage {
 
   static double _crest(double x) => 664 + 9 * sin(x * .014 + .8);
 
-  void _land() {
-    meadow(
+  Iterable<void> _land() sync* {
+    yield* meadowSteps(
       _crest,
       const [0xd6dca6, 0xb3cb85, 0x87ad68, 0x5f8f56],
       7,
@@ -138,7 +138,9 @@ class CrossingPage extends CardPage {
       (110.0, 706.0, 60.0),
       (60.0, 726.0, 90.0),
     ]) {
+      yield null;
       for (int i = 0; i < 6; i++) {
+        yield null;
         final yy = y + i * 3.6;
         path(
           'M ${x - w / 2} $yy Q $x ${yy - 3} ${x + w / 2} $yy',
@@ -172,6 +174,7 @@ class CrossingPage extends CardPage {
       grad(0, 694, 0, 712, const [0xfff0cc, 0xaad2d2, 0x78b2be]),
     );
     for (int i = 0; i < 14; i++) {
+      yield null;
       final x = 372 + r.nextDouble() * 160, y = 698 + r.nextDouble() * 10;
       line(x, y, x + 8 + r.nextDouble() * 14, y, 0xffffff, 1, .7);
     }
@@ -185,6 +188,7 @@ class CrossingPage extends CardPage {
       (544.0, 734.0, 66.0),
       (346.0, 728.0, 52.0),
     ]) {
+      yield null;
       x.round() % 3 == 0
           ? cypress(
               x,
@@ -241,6 +245,7 @@ class CrossingPage extends CardPage {
       }
     });
     for (int i = 0; i < 160; i++) {
+      yield null;
       final x = r.nextDouble() * 560 - 10,
           y = 760 + r.nextDouble() * 270,
           z = .5 + (y - 750) / 200;

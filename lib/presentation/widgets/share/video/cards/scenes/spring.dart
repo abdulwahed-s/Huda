@@ -238,8 +238,8 @@ class SpringPage extends CardPage {
     ]);
   }
 
-  void _green() {
-    meadow(
+  Iterable<void> _green() sync* {
+    yield* meadowSteps(
       _crest,
       const [0xdfe39c, 0xb0cd74, 0x7db45e, 0x4b8f4e],
       5,
@@ -254,6 +254,7 @@ class SpringPage extends CardPage {
     path(_water(1, 5), 0x6d5a3c);
     path(_water(1), 0x4f93a0);
     for (int j = 0; j < 10; j++) {
+      yield null;
       final f = (j + .5) / 10,
           y = _top + 20 + 320 * pow(f, 1.5).toDouble(),
           z = .42 + 1.35 * f;
@@ -269,6 +270,7 @@ class SpringPage extends CardPage {
         w: 1.1 * z,
       );
       for (int i = 0; i < 16; i++) {
+        yield null;
         final x = r.nextDouble() * 560 - 10, yy = y + r.nextDouble() * 20 - 8;
         if (_off(x, yy) < .03) continue;
         final h = 15 * z;
