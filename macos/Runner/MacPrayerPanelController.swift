@@ -159,6 +159,7 @@ final class MacPrayerPanelController: ObservableObject {
     return "\(format.number(seconds / 60, minimumDigits: 2)):\(format.number(seconds % 60, minimumDigits: 2))"
   }
   var progress: Double { min(1, max(0, 1 - remaining / total)) }
+  var localeCode: String { configuration.locale }
   var isRightToLeft: Bool { PrayerMenuBarController.usesRightToLeftLayout(for: configuration.locale) }
   var dayText: String {
     format.date(prayerTime, zone: zone, template: "EEEEdMMMM")
