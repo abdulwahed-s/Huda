@@ -115,69 +115,72 @@ class LookTile extends StatelessWidget {
         label: name,
         hint: available ? null : l.videoNeedsMushaf,
         excludeSemantics: true,
-        child: InkWell(
-          key: ValueKey('video_look_${look.name}'),
-          borderRadius: BorderRadius.circular(9),
-          onTap: () => _choose(context),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedContainer(
-                duration: tokens.motion.of(context, tokens.motion.short),
-                width: width + _ring * 2,
-                padding: const EdgeInsets.all(_ring - 2),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(9),
-                  border: Border.all(
-                    color: chosen ? accent : accent.withValues(alpha: 0),
-                    width: 2,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            key: ValueKey('video_look_${look.name}'),
+            borderRadius: BorderRadius.circular(9),
+            onTap: () => _choose(context),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: tokens.motion.of(context, tokens.motion.short),
+                  width: width + _ring * 2,
+                  padding: const EdgeInsets.all(_ring - 2),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(
+                      color: chosen ? accent : accent.withValues(alpha: 0),
+                      width: 2,
+                    ),
                   ),
-                ),
-                child: available
-                    ? VideoStill(
-                        stillKey: (
-                          'look',
-                          look,
-                          look.mushaf ? maker.mushaf?.pack : null,
-                          (maker.subject as QuranVideoSubject).surah,
-                          maker.lookAyah,
-                          digits.system,
-                          l.localeName,
-                        ),
-                        film: () => maker.lookFilm(l, digits, look),
-                        time: (film) => (film as QuranFilm).page.still,
-                        width: 192,
-                        radius: 5,
-                      )
-                    : ClipRRect(
-                        borderRadius: BorderRadius.circular(5),
-                        child: AspectRatio(
-                          aspectRatio: 9 / 16,
-                          child: Image.asset(
-                            'assets/images/video_mushaf.webp',
-                            fit: BoxFit.cover,
-                            opacity: const AlwaysStoppedAnimation(.45),
+                  child: available
+                      ? VideoStill(
+                          stillKey: (
+                            'look',
+                            look,
+                            look.mushaf ? maker.mushaf?.pack : null,
+                            (maker.subject as QuranVideoSubject).surah,
+                            maker.lookAyah,
+                            digits.system,
+                            l.localeName,
+                          ),
+                          film: () => maker.lookFilm(l, digits, look),
+                          time: (film) => (film as QuranFilm).page.still,
+                          width: 192,
+                          radius: 5,
+                        )
+                      : ClipRRect(
+                          borderRadius: BorderRadius.circular(5),
+                          child: AspectRatio(
+                            aspectRatio: 9 / 16,
+                            child: Image.asset(
+                              'assets/images/video_mushaf.webp',
+                              fit: BoxFit.cover,
+                              opacity: const AlwaysStoppedAnimation(.45),
+                            ),
                           ),
                         ),
-                      ),
-              ),
-              const SizedBox(height: _under),
-              Text(
-                name,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textScaler: TextScaler.noScaling,
-                style: _style(context).copyWith(
-                  fontSize: _size(context, width),
-                  color: chosen
-                      ? accent
-                      : available
-                      ? theme.colorScheme.onSurface
-                      : theme.colorScheme.onSurfaceVariant,
                 ),
-              ),
-            ],
+                const SizedBox(height: _under),
+                Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textScaler: TextScaler.noScaling,
+                  style: _style(context).copyWith(
+                    fontSize: _size(context, width),
+                    color: chosen
+                        ? accent
+                        : available
+                        ? theme.colorScheme.onSurface
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

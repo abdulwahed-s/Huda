@@ -133,7 +133,9 @@ class _VideoJobViewState extends State<VideoJobView> {
   }
 
   void _watch(VideoJob job) {
+    _shown = _shownOf(job.value);
     videoJobsOnScreen.value = {...videoJobsOnScreen.value, job.id};
+    _jobs.watched.add(job.id);
     job.state.addListener(_changed);
     _art.addListener(_artChanged);
   }
@@ -143,6 +145,7 @@ class _VideoJobViewState extends State<VideoJobView> {
     _art.removeListener(_artChanged);
     _art.releaseIfUnused();
     videoJobsOnScreen.value = {...videoJobsOnScreen.value}..remove(job.id);
+    _jobs.watched.remove(job.id);
   }
 
   void _artChanged() {
@@ -191,8 +194,24 @@ class _VideoJobViewState extends State<VideoJobView> {
       }
       _phase = phase;
     }
-    setState(() {});
+    final shown = _shownOf(_job.value);
+    if (shown == _shown) return;
+    setState(() => _shown = shown);
   }
+
+  Object _shownOf(VideoJobState s) => s.phase.finished
+      ? s
+      : (s.phase, s.part, s.parts, s.finishing, s.opening, s.pause, _job.partPlan);
+  Object? _shown;
+
+  _ProgressWords? _said;
+
+  Widget _live(Widget Function(VideoJobState s) build) => RepaintBoundary(
+    child: ValueListenableBuilder(
+      valueListenable: _job.state,
+      builder: (_, s, _) => build(s),
+    ),
+  );
 
   void _checkFailureSeen() {
     if (_job.value.phase != VideoJobPhase.failed || !_jobs.lifecycle.visible) {
@@ -438,10 +457,10 @@ class _VideoJobViewState extends State<VideoJobView> {
     VideoJobState s,
   ) {
     final split = s.parts > 1;
-    final paint = split
+    double paint(VideoJobState s) => split
         ? (s.frames > 0 ? s.frame / s.frames : 0.0)
         : s.progress;
-    final (status, eta) = switch (s.phase) {
+    (String, String) words(VideoJobState s) => switch (s.phase) {
       VideoJobPhase.queued => (l.videoQueued, ''),
       VideoJobPhase.preparingAudio => (l.videoPreparingAudio, ''),
       VideoJobPhase.paused => (l.videoPausedShort, ''),
@@ -460,21 +479,27 @@ class _VideoJobViewState extends State<VideoJobView> {
     final wide = _wide(context);
     return (
       l.videoMaking,
-      PaintedReveal(
-        key: const ValueKey('video_reveal'),
-        image: _posterOf(s.part),
-        progress: paint,
+      _live(
+        (s) => PaintedReveal(
+          key: const ValueKey('video_reveal'),
+          image: _posterOf(s.part),
+          progress: paint(s),
+          corner: context.tokens.radius.sm,
+        ),
       ),
       [
         if (_back)
           _Hint(l.videoIosBack, icon: Icons.play_circle_outline_rounded),
-        _Progress(
-          status: status,
-          eta: eta,
-          value: s.phase == VideoJobPhase.queued || s.finishing
-              ? null
-              : s.progress,
-        ),
+        _live((s) {
+          final said = words(s);
+          if (said != _said?.words) _said = _ProgressWords(said);
+          return _Progress(
+            words: _said!,
+            value: s.phase == VideoJobPhase.queued || s.finishing
+                ? null
+                : s.progress,
+          );
+        }),
         if (_ask) _AskCard(onAnswer: (allow) => unawaited(_answerAsk(allow))),
         if (ios && !_back)
           _Hint(
@@ -482,20 +507,22 @@ class _VideoJobViewState extends State<VideoJobView> {
             icon: ipad ? Icons.tablet_mac_rounded : Icons.phone_iphone_rounded,
           ),
         if (wide && split)
-          _PartsProgress(
-            rows: [
-              for (var i = 0; i < s.parts; i++)
-                (
-                  _posterOf(i),
-                  l.videoPart(digits.n(i + 1)),
-                  _secondsOf(i),
-                  i < s.part
-                      ? 1.0
-                      : i == s.part
-                      ? paint
-                      : 0.0,
-                ),
-            ],
+          _live(
+            (s) => _PartsProgress(
+              rows: [
+                for (var i = 0; i < s.parts; i++)
+                  (
+                    _posterOf(i),
+                    l.videoPart(digits.n(i + 1)),
+                    _secondsOf(i),
+                    i < s.part
+                        ? 1.0
+                        : i == s.part
+                        ? paint(s)
+                        : 0.0,
+                  ),
+              ],
+            ),
           ),
       ],
       [
@@ -644,7 +671,12 @@ class _VideoJobViewState extends State<VideoJobView> {
         f != VideoJobFailure.encoderUnavailable;
     return (
       l.videoNotMade,
-      PaintedReveal(image: _posterOf(0), progress: 0, dim: true),
+      PaintedReveal(
+        image: _posterOf(0),
+        progress: 0,
+        dim: true,
+        corner: context.tokens.radius.sm,
+      ),
       [
         HudaStatusBanner(
           status: HudaStatus.failed,
@@ -682,7 +714,12 @@ class _VideoJobViewState extends State<VideoJobView> {
     final again = widget.onMakeAgain ?? (_canAgain ? () => _again() : null);
     return (
       l.videoCancelled,
-      PaintedReveal(image: _posterOf(0), progress: 0, dim: true),
+      PaintedReveal(
+        image: _posterOf(0),
+        progress: 0,
+        dim: true,
+        corner: context.tokens.radius.sm,
+      ),
       [
         Text(
           l.videoCancelledBody,
@@ -772,7 +809,7 @@ class _JobFrame extends StatelessWidget {
         ),
       ),
     );
-    final film = FilmStage(child: stage);
+    final film = FilmStage(clips: false, child: stage);
     final staged = stage is FilmStage ? stage : film;
     return LayoutBuilder(
       builder: (context, box) {
@@ -907,17 +944,15 @@ class _Poster extends StatelessWidget {
 }
 
 class _Progress extends StatelessWidget {
-  const _Progress({required this.status, required this.eta, this.value});
-  final String status, eta;
+  const _Progress({required this.words, this.value});
+  final _ProgressWords words;
   final double? value;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final tokens = context.tokens;
-    final dark = theme.brightness == Brightness.dark;
-    const tab = [FontFeature.tabularFigures()];
+    final (status, eta) = words.words;
     return Semantics(
       liveRegion: true,
       label: eta.isEmpty ? status : '$status, $eta',
@@ -927,45 +962,58 @@ class _Progress extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            spacing: 12,
-            children: [
-              Flexible(
-                child: Text(
-                  status,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontFeatures: tab,
-                  ),
-                ),
-              ),
-              if (eta.isNotEmpty)
-                Flexible(
-                  child: Text(
-                    eta,
-                    textAlign: TextAlign.end,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontFeatures: tab,
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          words,
           const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
               value: value,
               minHeight: 5,
-              color: dark ? tokens.gilt : scheme.primary,
+              color: theme.brightness == Brightness.dark
+                  ? context.tokens.gilt
+                  : scheme.primary,
               backgroundColor: scheme.outlineVariant.withValues(alpha: .6),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ProgressWords extends StatelessWidget {
+  const _ProgressWords(this.words);
+  final (String status, String eta) words;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (status, eta) = words;
+    const tab = [FontFeature.tabularFigures()];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: 12,
+      children: [
+        Flexible(
+          child: Text(
+            status,
+            style: theme.textTheme.titleSmall?.copyWith(fontFeatures: tab),
+          ),
+        ),
+        if (eta.isNotEmpty)
+          Flexible(
+            child: Text(
+              eta,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontFeatures: tab,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
