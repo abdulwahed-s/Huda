@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
-import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:huda/presentation/widgets/design/huda_motion.dart';
-import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
+import 'package:huda/presentation/widgets/settings/settings_choice_cells.dart';
 
-/// Settings › Appearance › Numerals: each choice shows its own digits.
+/// Settings › Numbers and time › Numerals: each choice shows its own digits.
 class NumeralsPicker extends StatelessWidget {
   const NumeralsPicker({
     super.key,
@@ -19,59 +17,35 @@ class NumeralsPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final space = context.tokens.space;
     final theme = Theme.of(context);
     final language = Localizations.localeOf(context).languageCode;
 
-    Widget sample(HudaNumerals numerals) {
+    SettingsChoiceCell cell(HudaNumerals numerals, String label) {
       final digits = numerals.resolve(language);
-      // Urdu's own 4, 6 and 7 are what set it apart from Persian.
-      final text = digits == DigitSystem.urdu ? '۴۶۷' : digits.digits('123');
-      return SizedBox(
-        width: 52,
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          textDirection: TextDirection.ltr,
-          style: digits.style(
-            theme.textTheme.titleMedium!.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w700,
-            ),
+      return SettingsChoiceCell(
+        key: ValueKey('settings-numerals-${numerals.name}'),
+        // Urdu's own 4, 6 and 7 are what set it apart from Persian.
+        sample: digits == DigitSystem.urdu ? '۴۶۷' : digits.digits('123'),
+        sampleStyle: digits.style(
+          theme.textTheme.titleMedium!.copyWith(
+            color: theme.colorScheme.primary,
           ),
         ),
+        label: label,
+        description: numerals == HudaNumerals.automatic
+            ? l10n.numeralsAutomaticDescription
+            : null,
+        selected: selected == numerals,
+        onTap: () => onSelected(numerals),
       );
     }
 
-    final options = [
-      (HudaNumerals.automatic, l10n.numeralsAutomatic),
-      (HudaNumerals.western, l10n.numeralsWestern),
-      (HudaNumerals.arabicIndic, l10n.numeralsArabicIndic),
-      (HudaNumerals.urdu, l10n.numeralsUrdu),
-      (HudaNumerals.bengali, l10n.numeralsBengali),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final (i, (numerals, title)) in options.indexed) ...[
-          if (i > 0) SizedBox(height: space.xs),
-          HudaChoiceRow(
-            key: ValueKey('settings-numerals-${numerals.name}'),
-            title: title,
-            subtitle: numerals == HudaNumerals.automatic
-                ? l10n.numeralsAutomaticDescription
-                : null,
-            leading: ExcludeSemantics(child: sample(numerals)),
-            selected: selected == numerals,
-            onTap: () {
-              if (numerals == selected) return;
-              HudaHaptics.selection(context);
-              onSelected(numerals);
-            },
-          ),
-        ],
-      ],
-    );
+    return SettingsChoiceCells([
+      cell(HudaNumerals.automatic, l10n.numeralsAutomatic),
+      cell(HudaNumerals.western, l10n.numeralsWestern),
+      cell(HudaNumerals.arabicIndic, l10n.numeralsArabicIndic),
+      cell(HudaNumerals.urdu, l10n.numeralsUrdu),
+      cell(HudaNumerals.bengali, l10n.numeralsBengali),
+    ]);
   }
 }

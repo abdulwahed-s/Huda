@@ -1987,6 +1987,15 @@ class AppLocalizationsMs extends AppLocalizations {
   String get inkTheme => 'dakwat';
 
   @override
+  String get settingsText => 'Teks';
+
+  @override
+  String get settingsNumbersAndTime => 'Angka dan masa';
+
+  @override
+  String get settingsColor => 'Warna';
+
+  @override
   String get colorDetails => 'Butiran';
 
   @override
@@ -2019,14 +2028,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Hantar maklum balas atau laporkan masalah';
 
   @override
-  String get feedbackAndIssueActionSubtitle =>
-      'Laporkan masalah, cadangkan penambahbaikan atau kongsi komen';
-
-  @override
   String get rateOurApp => 'Nilai Aplikasi Kami';
-
-  @override
-  String get rateAppDescription => 'Bantu orang lain menemui aplikasi ini';
 
   @override
   String get batteryOptimizationExemptionGranted =>
@@ -3416,15 +3418,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get settingsAppFont => 'Fon Aplikasi';
 
   @override
-  String get settingsAppFontDescription =>
-      'Fon yang digunakan di seluruh antara muka aplikasi';
-
-  @override
   String get settingsSystemFont => 'Lalai Sistem';
-
-  @override
-  String get settingsSystemFontDescription =>
-      'Menggunakan fon lalai peranti anda';
 
   @override
   String surahNumberBadge(int number) {
@@ -7596,18 +7590,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get settingsPrivacy => 'Privasi';
 
   @override
-  String get settingsTextSizeRelative => 'Berbanding saiz teks peranti anda';
-
-  @override
   String get settingsHapticFeedback => 'Maklum balas haptik';
-
-  @override
-  String get settingsHapticFeedbackDescription =>
-      'Getaran lembut apabila anda mengira, menukar atau menyelesaikan sesuatu';
-
-  @override
-  String get settingsWidgetsSubtitle =>
-      'Ayat dan waktu solat di skrin utama anda';
 
   @override
   String get widgetPreview => 'Pratonton';
@@ -7890,10 +7873,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get windowsExitAsk => 'Tanya sebelum keluar';
 
   @override
-  String get numeralsDescription =>
-      'Digit untuk waktu dan kiraan detik di seluruh aplikasi';
-
-  @override
   String get numeralsAutomatic => 'Automatik';
 
   @override
@@ -7946,10 +7925,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get timeFormat => 'Format masa';
-
-  @override
-  String get timeFormatDescription =>
-      'Cara waktu dipaparkan di seluruh aplikasi';
 
   @override
   String get timeFormatAutomaticDescription => 'Mengikut peranti';

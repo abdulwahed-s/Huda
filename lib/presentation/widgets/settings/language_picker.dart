@@ -37,9 +37,9 @@ class LanguageRow extends StatelessWidget {
       key: const ValueKey('settings-language'),
       icon: Icons.translate_rounded,
       title: l10n.language,
-      subtitle: nativeLanguageName(locale.languageCode),
+      value: nativeLanguageName(locale.languageCode),
       trailing: Icon(
-        Icons.unfold_more_rounded,
+        Icons.chevron_right_rounded,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
       onTap: () => _choose(context, locale),

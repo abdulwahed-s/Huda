@@ -1983,6 +1983,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get inkTheme => 'mürekkep';
 
   @override
+  String get settingsText => 'Metin';
+
+  @override
+  String get settingsNumbersAndTime => 'Rakamlar ve saat';
+
+  @override
+  String get settingsColor => 'Renk';
+
+  @override
   String get colorDetails => 'Ayrıntılar';
 
   @override
@@ -2015,15 +2024,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Geri bildirim gönderin veya sorun bildirin';
 
   @override
-  String get feedbackAndIssueActionSubtitle =>
-      'Bir sorun bildirin, iyileştirme önerin veya yorum paylaşın';
-
-  @override
   String get rateOurApp => 'Uygulamamızı Değerlendirin';
-
-  @override
-  String get rateAppDescription =>
-      'Başkalarının bu uygulamayı keşfetmesine yardımcı olun';
 
   @override
   String get batteryOptimizationExemptionGranted =>
@@ -3411,15 +3412,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsAppFont => 'Uygulama Yazı Tipi';
 
   @override
-  String get settingsAppFontDescription =>
-      'Uygulama arayüzünde kullanılan yazı tipi';
-
-  @override
   String get settingsSystemFont => 'Sistem Varsayılanı';
-
-  @override
-  String get settingsSystemFontDescription =>
-      'Cihazınızın varsayılan yazı tipini kullanır';
 
   @override
   String surahNumberBadge(int number) {
@@ -7557,18 +7550,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsPrivacy => 'Gizlilik';
 
   @override
-  String get settingsTextSizeRelative => 'Cihazınızın metin boyutuna göre';
-
-  @override
   String get settingsHapticFeedback => 'Dokunsal geri bildirim';
-
-  @override
-  String get settingsHapticFeedbackDescription =>
-      'Sayarken, bir şeyi değiştirirken veya bitirirken hafif titreşimler';
-
-  @override
-  String get settingsWidgetsSubtitle =>
-      'Ana ekranınızda bir ayet ve namaz vakitleri';
 
   @override
   String get widgetPreview => 'Önizleme';
@@ -7846,10 +7828,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get windowsExitAsk => 'Çıkmadan önce sor';
 
   @override
-  String get numeralsDescription =>
-      'Uygulama genelinde saat ve geri sayım rakamları';
-
-  @override
   String get numeralsAutomatic => 'Otomatik';
 
   @override
@@ -7902,9 +7880,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get timeFormat => 'Saat biçimi';
-
-  @override
-  String get timeFormatDescription => 'Saatlerin uygulama genelinde gösterimi';
 
   @override
   String get timeFormatAutomaticDescription => 'Cihaz ayarını izler';

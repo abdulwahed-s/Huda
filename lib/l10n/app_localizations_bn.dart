@@ -1983,6 +1983,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get inkTheme => 'কালি';
 
   @override
+  String get settingsText => 'লেখা';
+
+  @override
+  String get settingsNumbersAndTime => 'সংখ্যা ও সময়';
+
+  @override
+  String get settingsColor => 'রং';
+
+  @override
   String get colorDetails => 'ডিটেইলস';
 
   @override
@@ -2015,14 +2024,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get feedbackAndIssueActionTitle => 'মতামত পাঠান বা সমস্যা জানান';
 
   @override
-  String get feedbackAndIssueActionSubtitle =>
-      'সমস্যা জানান, উন্নতির প্রস্তাব দিন বা মন্তব্য শেয়ার করুন';
-
-  @override
   String get rateOurApp => 'আমাদের অ্যাপ রেট করুন';
-
-  @override
-  String get rateAppDescription => 'অন্যদের এই অ্যাপ খুঁজে পেতে সাহায্য করুন';
 
   @override
   String get batteryOptimizationExemptionGranted =>
@@ -3412,14 +3414,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settingsAppFont => 'অ্যাপ ফন্ট';
 
   @override
-  String get settingsAppFontDescription => 'অ্যাপ ইন্টারফেসে ব্যবহৃত ফন্ট';
-
-  @override
   String get settingsSystemFont => 'সিস্টেম ডিফল্ট';
-
-  @override
-  String get settingsSystemFontDescription =>
-      'আপনার ডিভাইসের ডিফল্ট ফন্ট ব্যবহার করে';
 
   @override
   String surahNumberBadge(int number) {
@@ -7561,18 +7556,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settingsPrivacy => 'গোপনীয়তা';
 
   @override
-  String get settingsTextSizeRelative => 'আপনার ডিভাইসের লেখার আকারের তুলনায়';
-
-  @override
   String get settingsHapticFeedback => 'হ্যাপটিক ফিডব্যাক';
-
-  @override
-  String get settingsHapticFeedbackDescription =>
-      'গোনা, কিছু বদলানো বা শেষ করার সময় হালকা কম্পন';
-
-  @override
-  String get settingsWidgetsSubtitle =>
-      'হোম স্ক্রিনে একটি আয়াত ও নামাজের সময়';
 
   @override
   String get widgetPreview => 'প্রিভিউ';
@@ -7851,9 +7835,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get windowsExitAsk => 'বন্ধ করার আগে জিজ্ঞেস করুন';
 
   @override
-  String get numeralsDescription => 'অ্যাপ জুড়ে সময় ও কাউন্টডাউনের অঙ্ক';
-
-  @override
   String get numeralsAutomatic => 'স্বয়ংক্রিয়';
 
   @override
@@ -7906,9 +7887,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get timeFormat => 'সময়ের ফরম্যাট';
-
-  @override
-  String get timeFormatDescription => 'পুরো অ্যাপে সময় কীভাবে দেখানো হবে';
 
   @override
   String get timeFormatAutomaticDescription => 'ডিভাইস অনুসরণ করে';

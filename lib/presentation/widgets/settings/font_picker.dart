@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/app_fonts.dart';
-import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:huda/presentation/widgets/design/huda_motion.dart';
-import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
+import 'package:huda/presentation/widgets/settings/settings_choice_cells.dart';
 
 class FontPicker extends StatelessWidget {
   final String selectedFont;
@@ -18,7 +16,6 @@ class FontPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final space = context.tokens.space;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final system =
@@ -36,34 +33,21 @@ class FontPicker extends StatelessWidget {
       color: scheme.onSurface,
     );
 
-    void choose(String font) {
-      if (font == selectedFont) return;
-      HudaHaptics.selection(context);
-      onFontSelected(font);
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        HudaChoiceRow(
-          key: const ValueKey('settings-font-amiri'),
-          title: 'Amiri',
-          subtitle: l10n.sampleTextPreview,
-          titleStyle: amiri,
-          selected: selectedFont == AppFonts.amiri,
-          onTap: () => choose(AppFonts.amiri),
-        ),
-        SizedBox(height: space.xs),
-        HudaChoiceRow(
-          key: const ValueKey('settings-font-system'),
-          title: l10n.settingsSystemFont,
-          subtitle: l10n.settingsSystemFontDescription,
-          titleStyle: system,
-          selected: selectedFont == AppFonts.system,
-          onTap: () => choose(AppFonts.system),
-        ),
-      ],
-    );
+    return SettingsChoiceCells([
+      SettingsChoiceCell(
+        key: const ValueKey('settings-font-amiri'),
+        label: 'Amiri',
+        labelStyle: amiri,
+        selected: selectedFont == AppFonts.amiri,
+        onTap: () => onFontSelected(AppFonts.amiri),
+      ),
+      SettingsChoiceCell(
+        key: const ValueKey('settings-font-system'),
+        label: l10n.settingsSystemFont,
+        labelStyle: system,
+        selected: selectedFont == AppFonts.system,
+        onTap: () => onFontSelected(AppFonts.system),
+      ),
+    ]);
   }
 }

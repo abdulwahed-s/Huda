@@ -1982,6 +1982,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inkTheme => 'ink';
 
   @override
+  String get settingsText => 'Text';
+
+  @override
+  String get settingsNumbersAndTime => 'Numbers and time';
+
+  @override
+  String get settingsColor => 'Color';
+
+  @override
   String get colorDetails => 'Details';
 
   @override
@@ -2013,14 +2022,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackAndIssueActionTitle => 'Send feedback or report a problem';
 
   @override
-  String get feedbackAndIssueActionSubtitle =>
-      'Report a problem, suggest an improvement, or share a comment';
-
-  @override
   String get rateOurApp => 'Rate Our App';
-
-  @override
-  String get rateAppDescription => 'Help others discover this app';
 
   @override
   String get batteryOptimizationExemptionGranted =>
@@ -3403,14 +3405,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAppFont => 'App Font';
 
   @override
-  String get settingsAppFontDescription => 'Font used across the app interface';
-
-  @override
   String get settingsSystemFont => 'System Default';
-
-  @override
-  String get settingsSystemFontDescription =>
-      'Uses your device\'s default font';
 
   @override
   String surahNumberBadge(int number) {
@@ -7577,18 +7572,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacy => 'Privacy';
 
   @override
-  String get settingsTextSizeRelative => 'Relative to your device\'s text size';
-
-  @override
   String get settingsHapticFeedback => 'Haptic feedback';
-
-  @override
-  String get settingsHapticFeedbackDescription =>
-      'Gentle vibrations when you count, switch or finish something';
-
-  @override
-  String get settingsWidgetsSubtitle =>
-      'A verse and prayer times on your home screen';
 
   @override
   String get widgetPreview => 'Preview';
@@ -7869,10 +7853,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get windowsExitAsk => 'Ask before exiting';
 
   @override
-  String get numeralsDescription =>
-      'Digits for times and countdowns across the app';
-
-  @override
   String get numeralsAutomatic => 'Automatic';
 
   @override
@@ -7928,9 +7908,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeFormat => 'Time format';
-
-  @override
-  String get timeFormatDescription => 'How times are shown across the app';
 
   @override
   String get timeFormatAutomaticDescription => 'Follows the device';

@@ -12,11 +12,16 @@ class ColorThemePicker extends StatelessWidget {
 
   final bool showHeader;
 
+  /// False for five small colors in a row without their names, where the
+  /// chosen one is named above them.
+  final bool showNames;
+
   const ColorThemePicker({
     super.key,
     required this.selectedTheme,
     required this.onThemeSelected,
     this.showHeader = true,
+    this.showNames = true,
   });
 
   @override
@@ -25,6 +30,7 @@ class ColorThemePicker extends StatelessWidget {
       selectedTheme: selectedTheme,
       onThemeSelected: onThemeSelected,
       showHeader: showHeader,
+      showNames: showNames,
     );
   }
 }
@@ -34,11 +40,13 @@ class _ColorThemePickerBody extends StatelessWidget {
     required this.selectedTheme,
     required this.onThemeSelected,
     required this.showHeader,
+    required this.showNames,
   });
 
   final AppColorTheme selectedTheme;
   final Function(AppColorTheme) onThemeSelected;
   final bool showHeader;
+  final bool showNames;
 
   @override
   Widget build(BuildContext context) {
@@ -52,24 +60,30 @@ class _ColorThemePickerBody extends StatelessWidget {
     final grid = LayoutBuilder(
       builder: (context, constraints) {
         final minTile = 64 * scale;
-        var columns = ((constraints.maxWidth + space.sm) / (minTile + space.sm))
-            .floor()
-            .clamp(3, 8);
-        if (fold.hasFold && columns.isOdd && columns > 3) columns--;
+        final gap = showNames ? space.sm : space.xxs;
+        var columns = showNames
+            ? ((constraints.maxWidth + space.sm) / (minTile + space.sm))
+                  .floor()
+                  .clamp(3, 8)
+            : 5;
+        if (showNames && fold.hasFold && columns.isOdd && columns > 3) {
+          columns--;
+        }
         final themes = AppColors.availableThemes;
         final rows = <Widget>[];
         for (var i = 0; i < themes.length; i += columns) {
-          if (i > 0) rows.add(SizedBox(height: space.sm));
+          if (i > 0) rows.add(SizedBox(height: gap));
           rows.add(
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (var j = 0; j < columns; j++) ...[
-                  if (j > 0) SizedBox(width: space.sm),
+                  if (j > 0) SizedBox(width: gap),
                   Expanded(
                     child: i + j < themes.length
                         ? _Swatch(
                             theme: themes[i + j],
+                            showName: showNames,
                             selected: themes[i + j] == selectedTheme,
                             onTap: () => onThemeSelected(themes[i + j]),
                           )
@@ -141,11 +155,13 @@ class _ColorThemePickerBody extends StatelessWidget {
 class _Swatch extends StatelessWidget {
   const _Swatch({
     required this.theme,
+    required this.showName,
     required this.selected,
     required this.onTap,
   });
 
   final AppColorTheme theme;
+  final bool showName;
   final bool selected;
   final VoidCallback onTap;
 
@@ -158,11 +174,56 @@ class _Swatch extends StatelessWidget {
     final name = AppColors.getThemeName(theme, context);
     final duration = tokens.motion.of(context, tokens.motion.short);
     final radius = BorderRadius.circular(tokens.radius.md + 4);
+    final swatch = AnimatedContainer(
+      duration: duration,
+      padding: EdgeInsets.all(selected ? 3 : 0),
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(
+          color: selected
+              ? page.colorScheme.primary
+              : page.colorScheme.outlineVariant,
+          width: selected ? 2 : 1,
+        ),
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(tokens.radius.md),
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [palette.primary, palette.primaryVariant],
+          ),
+        ),
+        child: AnimatedSwitcher(
+          duration: duration,
+          child: selected
+              ? Center(
+                  key: const ValueKey('check'),
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: palette.primary,
+                    ),
+                  ),
+                )
+              : const SizedBox.expand(),
+        ),
+      ),
+    );
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
       button: true,
       label: name,
+      onTap: onTap,
       excludeSemantics: true,
       child: HudaPressable(
         child: InkWell(
@@ -172,67 +233,30 @@ class _Swatch extends StatelessWidget {
             padding: EdgeInsets.all(space.xxs),
             child: Column(
               children: [
-                AspectRatio(
-                  aspectRatio: 1,
-                  child: AnimatedContainer(
-                    duration: duration,
-                    padding: EdgeInsets.all(selected ? 3 : 0),
-                    decoration: BoxDecoration(
-                      borderRadius: radius,
-                      border: Border.all(
+                if (showName)
+                  AspectRatio(aspectRatio: 1, child: swatch)
+                else
+                  Tooltip(
+                    message: name,
+                    excludeFromSemantics: true,
+                    child: SizedBox.square(dimension: 48, child: swatch),
+                  ),
+                if (showName) ...[
+                  SizedBox(height: space.xs),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: page.textTheme.labelMedium?.copyWith(
                         color: selected
-                            ? palette.primary
-                            : page.colorScheme.outlineVariant,
-                        width: selected ? 2 : 1,
-                      ),
-                    ),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(tokens.radius.md),
-                        gradient: LinearGradient(
-                          begin: AlignmentDirectional.topStart,
-                          end: AlignmentDirectional.bottomEnd,
-                          colors: [palette.primary, palette.primaryVariant],
-                        ),
-                      ),
-                      child: AnimatedSwitcher(
-                        duration: duration,
-                        child: selected
-                            ? Center(
-                                key: const ValueKey('check'),
-                                child: Container(
-                                  width: 26,
-                                  height: 26,
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.check_rounded,
-                                    size: 18,
-                                    color: palette.primary,
-                                  ),
-                                ),
-                              )
-                            : const SizedBox.expand(),
+                            ? page.colorScheme.onSurface
+                            : page.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
-                ),
-                SizedBox(height: space.xs),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    textAlign: TextAlign.center,
-                    style: page.textTheme.labelMedium?.copyWith(
-                      color: selected
-                          ? page.colorScheme.onSurface
-                          : page.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
+                ],
               ],
             ),
           ),

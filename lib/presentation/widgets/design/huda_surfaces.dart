@@ -155,6 +155,7 @@ class HudaSettingsRow extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
+    this.value,
     this.subtitle,
     this.trailing,
     this.onTap,
@@ -163,6 +164,10 @@ class HudaSettingsRow extends StatelessWidget {
 
   final IconData icon;
   final String title;
+
+  /// What is chosen, at the end of the title's line, or under it when both
+  /// don't fit.
+  final String? value;
   final String? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -170,15 +175,32 @@ class HudaSettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final subtitle = this.subtitle;
+    final value = this.value;
     return MediaQuery.removePadding(
       context: context,
       removeLeft: true,
       removeRight: true,
       child: ListTile(
         leading: HudaIconMark(icon),
-        title: Text(title),
+        title: value == null
+            ? Text(title)
+            : Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: context.tokens.space.sm,
+                children: [
+                  Text(title),
+                  Text(
+                    value,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
         subtitle: subtitle == null ? null : Text(subtitle),
         trailing: trailing,
         onTap: onTap,

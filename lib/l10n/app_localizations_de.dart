@@ -2003,6 +2003,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inkTheme => 'tinte';
 
   @override
+  String get settingsText => 'Text';
+
+  @override
+  String get settingsNumbersAndTime => 'Zahlen und Uhrzeit';
+
+  @override
+  String get settingsColor => 'Farbe';
+
+  @override
   String get colorDetails => 'Details';
 
   @override
@@ -2035,14 +2044,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Feedback senden oder Problem melden';
 
   @override
-  String get feedbackAndIssueActionSubtitle =>
-      'Melden Sie ein Problem, schlagen Sie eine Verbesserung vor oder teilen Sie einen Kommentar';
-
-  @override
   String get rateOurApp => 'Bewerte unsere App';
-
-  @override
-  String get rateAppDescription => 'Hilf anderen, diese App zu entdecken';
 
   @override
   String get batteryOptimizationExemptionGranted =>
@@ -3449,14 +3451,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAppFont => 'App-Schriftart';
 
   @override
-  String get settingsAppFontDescription => 'Schriftart für die App-Oberfläche';
-
-  @override
   String get settingsSystemFont => 'Systemstandard';
-
-  @override
-  String get settingsSystemFontDescription =>
-      'Verwendet die Standardschriftart deines Geräts';
 
   @override
   String surahNumberBadge(int number) {
@@ -7683,18 +7678,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsPrivacy => 'Datenschutz';
 
   @override
-  String get settingsTextSizeRelative => 'Relativ zur Textgröße deines Geräts';
-
-  @override
   String get settingsHapticFeedback => 'Haptisches Feedback';
-
-  @override
-  String get settingsHapticFeedbackDescription =>
-      'Sanfte Vibrationen beim Zählen, Umschalten oder Abschließen';
-
-  @override
-  String get settingsWidgetsSubtitle =>
-      'Ein Vers und die Gebetszeiten auf deinem Startbildschirm';
 
   @override
   String get widgetPreview => 'Vorschau';
@@ -7979,10 +7963,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get windowsExitAsk => 'Vor dem Beenden fragen';
 
   @override
-  String get numeralsDescription =>
-      'Ziffern für Zeiten und Countdowns in der ganzen App';
-
-  @override
   String get numeralsAutomatic => 'Automatisch';
 
   @override
@@ -8038,10 +8018,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timeFormat => 'Zeitformat';
-
-  @override
-  String get timeFormatDescription =>
-      'So werden Uhrzeiten in der ganzen App angezeigt';
 
   @override
   String get timeFormatAutomaticDescription => 'Folgt dem Gerät';

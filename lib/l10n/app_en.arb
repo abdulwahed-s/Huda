@@ -1724,6 +1724,18 @@
   "petrolTheme": "petrol",
   "silverTheme": "silver",
   "inkTheme": "ink",
+  "settingsText": "Text",
+  "@settingsText": {
+    "description": "Settings: the row and sheet for text size and app font"
+  },
+  "settingsNumbersAndTime": "Numbers and time",
+  "@settingsNumbersAndTime": {
+    "description": "Settings: the row and sheet for the digits (numerals) and the 12- or 24-hour clock"
+  },
+  "settingsColor": "Color",
+  "@settingsColor": {
+    "description": "Settings › Color theme: heading of the palette choice, with the chosen color beside it"
+  },
   "colorDetails": "Details",
   "@colorDetails": {
     "description": "Settings › Appearance: heading of the choice for the logo, small titles, icons and lines (my color, gold, silver, rose gold, copper)"
@@ -1740,9 +1752,7 @@
   "shareYourThoughts": "General Feedback",
   "feedbackDescription": "Share a comment about your experience",
   "feedbackAndIssueActionTitle": "Send feedback or report a problem",
-  "feedbackAndIssueActionSubtitle": "Report a problem, suggest an improvement, or share a comment",
   "rateOurApp": "Rate Our App",
-  "rateAppDescription": "Help others discover this app",
   "batteryOptimizationExemptionGranted": "Battery optimization exemption granted",
   "batteryOptimizationExemptionDenied": "Battery optimization exemption denied",
   "notificationsWillWorkReliably": "Notifications will work reliably",
@@ -3248,17 +3258,9 @@
   "@settingsAppFont": {
     "description": "Settings section header for the app-wide UI font"
   },
-  "settingsAppFontDescription": "Font used across the app interface",
-  "@settingsAppFontDescription": {
-    "description": "Settings subtitle describing the app-wide UI font picker"
-  },
   "settingsSystemFont": "System Default",
   "@settingsSystemFont": {
     "description": "App font option that uses the device's default font"
-  },
-  "settingsSystemFontDescription": "Uses your device's default font",
-  "@settingsSystemFontDescription": {
-    "description": "Subtitle for the system default font option"
   },
   "surahNumberBadge": "Surah {number}",
   "@surahNumberBadge": {
@@ -7038,14 +7040,8 @@
   "@settingsGeneral": {},
   "settingsPrivacy": "Privacy",
   "@settingsPrivacy": {},
-  "settingsTextSizeRelative": "Relative to your device's text size",
-  "@settingsTextSizeRelative": {},
   "settingsHapticFeedback": "Haptic feedback",
   "@settingsHapticFeedback": {},
-  "settingsHapticFeedbackDescription": "Gentle vibrations when you count, switch or finish something",
-  "@settingsHapticFeedbackDescription": {},
-  "settingsWidgetsSubtitle": "A verse and prayer times on your home screen",
-  "@settingsWidgetsSubtitle": {},
   "widgetPreview": "Preview",
   "@widgetPreview": {},
   "widgetResetDone": "Widget reset to its defaults",
@@ -7217,10 +7213,6 @@
   "windowsCloseKeepsPrayers": "Prayer times and alerts carry on from the taskbar.",
   "@windowsCloseKeepsPrayers": {"description": "Reassurance in the Windows close dialog: the taskbar companion keeps running"},
   "windowsExitAsk": "Ask before exiting",
-  "numeralsDescription": "Digits for times and countdowns across the app",
-  "@numeralsDescription": {
-    "description": "Settings › Appearance: note under the Numerals picker"
-  },
   "numeralsAutomatic": "Automatic",
   "@numeralsAutomatic": {
     "description": "Numerals choice: digits follow the app language"
@@ -7278,8 +7270,6 @@
   },
   "timeFormat": "Time format",
   "@timeFormat": {"description": "Settings › Appearance: label of the app-wide 12/24-hour choice"},
-  "timeFormatDescription": "How times are shown across the app",
-  "@timeFormatDescription": {"description": "Note under the Time format label"},
   "timeFormatAutomaticDescription": "Follows the device",
   "@timeFormatAutomaticDescription": {"description": "Subtitle of the Automatic time format: uses the device's 12/24-hour setting"},
   "timeAm": "AM",

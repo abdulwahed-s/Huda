@@ -1971,6 +1971,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inkTheme => 'حبري';
 
   @override
+  String get settingsText => 'النص';
+
+  @override
+  String get settingsNumbersAndTime => 'الأرقام والوقت';
+
+  @override
+  String get settingsColor => 'اللون';
+
+  @override
   String get colorDetails => 'التفاصيل';
 
   @override
@@ -2002,14 +2011,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get feedbackAndIssueActionTitle => 'إرسال ملاحظة أو الإبلاغ عن مشكلة';
 
   @override
-  String get feedbackAndIssueActionSubtitle =>
-      'أبلغ عن مشكلة، أو اقترح تحسيناً، أو شاركنا تعليقاً';
-
-  @override
   String get rateOurApp => 'قيّم التطبيق';
-
-  @override
-  String get rateAppDescription => 'ساعد الآخرين على اكتشاف هذا التطبيق';
 
   @override
   String get batteryOptimizationExemptionGranted =>
@@ -3374,13 +3376,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAppFont => 'خط التطبيق';
 
   @override
-  String get settingsAppFontDescription => 'الخط المستخدم في واجهة التطبيق';
-
-  @override
   String get settingsSystemFont => 'الخط الافتراضي للنظام';
-
-  @override
-  String get settingsSystemFontDescription => 'يستخدم الخط الافتراضي لجهازك';
 
   @override
   String surahNumberBadge(int number) {
@@ -7548,17 +7544,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsPrivacy => 'الخصوصية';
 
   @override
-  String get settingsTextSizeRelative => 'نسبةً إلى حجم النص في جهازك';
-
-  @override
   String get settingsHapticFeedback => 'الاهتزاز عند اللمس';
-
-  @override
-  String get settingsHapticFeedbackDescription =>
-      'اهتزازات خفيفة عند العدّ أو التبديل أو إتمام شيء';
-
-  @override
-  String get settingsWidgetsSubtitle => 'آية ومواقيت الصلاة على شاشتك الرئيسية';
 
   @override
   String get widgetPreview => 'معاينة';
@@ -7838,10 +7824,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get windowsExitAsk => 'السؤال قبل الإنهاء';
 
   @override
-  String get numeralsDescription =>
-      'الأرقام المستخدمة للأوقات والعدّ التنازلي في التطبيق';
-
-  @override
   String get numeralsAutomatic => 'تلقائي';
 
   @override
@@ -7906,9 +7888,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get timeFormat => 'تنسيق الوقت';
-
-  @override
-  String get timeFormatDescription => 'طريقة عرض الأوقات في التطبيق كله';
 
   @override
   String get timeFormatAutomaticDescription => 'تتبع إعداد الجهاز';

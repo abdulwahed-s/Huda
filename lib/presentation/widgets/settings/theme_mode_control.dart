@@ -19,7 +19,7 @@ class ThemeModeControl extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final third = constraints.maxWidth / 3;
-        final icons = third >= 124 * scale;
+        final icons = third >= 148 * scale;
         final stacked = third < 80 * scale;
         return SegmentedButton<ThemeMode>(
           key: const ValueKey('settings-theme-mode'),

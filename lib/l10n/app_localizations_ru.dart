@@ -1994,6 +1994,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get inkTheme => 'чернильный';
 
   @override
+  String get settingsText => 'Текст';
+
+  @override
+  String get settingsNumbersAndTime => 'Цифры и время';
+
+  @override
+  String get settingsColor => 'Цвет';
+
+  @override
   String get colorDetails => 'Детали';
 
   @override
@@ -2026,15 +2035,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отправить отзыв или сообщить о проблеме';
 
   @override
-  String get feedbackAndIssueActionSubtitle =>
-      'Сообщите о проблеме, предложите улучшение или поделитесь мнением';
-
-  @override
   String get rateOurApp => 'Оцените наше приложение';
-
-  @override
-  String get rateAppDescription =>
-      'Помогите другим открыть для себя это приложение';
 
   @override
   String get batteryOptimizationExemptionGranted =>
@@ -3420,15 +3421,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAppFont => 'Шрифт приложения';
 
   @override
-  String get settingsAppFontDescription =>
-      'Шрифт, используемый в интерфейсе приложения';
-
-  @override
   String get settingsSystemFont => 'Системный по умолчанию';
-
-  @override
-  String get settingsSystemFontDescription =>
-      'Использует стандартный шрифт вашего устройства';
 
   @override
   String surahNumberBadge(int number) {
@@ -7646,18 +7639,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsPrivacy => 'Конфиденциальность';
 
   @override
-  String get settingsTextSizeRelative =>
-      'Относительно размера текста на устройстве';
-
-  @override
   String get settingsHapticFeedback => 'Тактильный отклик';
-
-  @override
-  String get settingsHapticFeedbackDescription =>
-      'Лёгкая вибрация при счёте, переключении и завершении';
-
-  @override
-  String get settingsWidgetsSubtitle => 'Аят и время намаза на главном экране';
 
   @override
   String get widgetPreview => 'Предпросмотр';
@@ -7938,10 +7920,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get windowsExitAsk => 'Спрашивать перед выходом';
 
   @override
-  String get numeralsDescription =>
-      'Цифры для времени и обратного отсчёта во всём приложении';
-
-  @override
   String get numeralsAutomatic => 'Автоматически';
 
   @override
@@ -8003,10 +7981,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get timeFormat => 'Формат времени';
-
-  @override
-  String get timeFormatDescription =>
-      'Как показывается время во всём приложении';
 
   @override
   String get timeFormatAutomaticDescription => 'Как на устройстве';

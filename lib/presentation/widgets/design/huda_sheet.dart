@@ -18,6 +18,7 @@ Future<T?> showHudaSheet<T>({
   bool sideSheet = false,
   bool expand = false,
   bool hug = false,
+  bool tall = false,
   WidgetBuilder? footer,
   Widget Function(BuildContext context, Widget frame)? backdrop,
 }) {
@@ -148,9 +149,9 @@ Future<T?> showHudaSheet<T>({
       builder: (context) => onSide(
         context,
         _AboveKeyboard(
-          // Pickers built to be tall (expand) may rise higher than content
-          // sheets, but neither covers the whole screen.
-          heightFactor: expand ? 0.9 : 0.75,
+          // Pickers built to be tall (expand, tall) may rise higher than
+          // content sheets, but none covers the whole screen.
+          heightFactor: expand || tall ? 0.9 : 0.75,
           top: top,
           child: Builder(
             builder: (context) => HudaSheetFrame(

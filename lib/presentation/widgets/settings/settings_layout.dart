@@ -208,3 +208,58 @@ class _SettingsTabletopState extends State<SettingsTabletop> {
     );
   }
 }
+
+/// The name of a choice inside a settings sheet, with what is chosen at its
+/// end.
+class SettingsLabel extends StatelessWidget {
+  const SettingsLabel(
+    this.title, {
+    super.key,
+    this.value,
+    this.valueKey,
+    this.action,
+  });
+
+  final String title;
+  final String? value;
+  final Key? valueKey;
+
+  /// A small button before the [value].
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.tokens.space;
+    final theme = Theme.of(context);
+    final value = this.value;
+    return Padding(
+      padding: EdgeInsets.only(bottom: space.xs),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: space.sm,
+        children: [
+          Text(title, style: theme.textTheme.titleSmall),
+          if (value != null || action != null)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ?action,
+                if (value != null)
+                  Flexible(
+                    child: Text(
+                      value,
+                      key: valueKey,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}

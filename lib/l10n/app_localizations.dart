@@ -3837,6 +3837,24 @@ abstract class AppLocalizations {
   /// **'ink'**
   String get inkTheme;
 
+  /// Settings: the row and sheet for text size and app font
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get settingsText;
+
+  /// Settings: the row and sheet for the digits (numerals) and the 12- or 24-hour clock
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers and time'**
+  String get settingsNumbersAndTime;
+
+  /// Settings › Color theme: heading of the palette choice, with the chosen color beside it
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get settingsColor;
+
   /// Settings › Appearance: heading of the choice for the logo, small titles, icons and lines (my color, gold, silver, rose gold, copper)
   ///
   /// In en, this message translates to:
@@ -3897,23 +3915,11 @@ abstract class AppLocalizations {
   /// **'Send feedback or report a problem'**
   String get feedbackAndIssueActionTitle;
 
-  /// No description provided for @feedbackAndIssueActionSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Report a problem, suggest an improvement, or share a comment'**
-  String get feedbackAndIssueActionSubtitle;
-
   /// No description provided for @rateOurApp.
   ///
   /// In en, this message translates to:
   /// **'Rate Our App'**
   String get rateOurApp;
-
-  /// No description provided for @rateAppDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Help others discover this app'**
-  String get rateAppDescription;
 
   /// No description provided for @batteryOptimizationExemptionGranted.
   ///
@@ -6345,23 +6351,11 @@ abstract class AppLocalizations {
   /// **'App Font'**
   String get settingsAppFont;
 
-  /// Settings subtitle describing the app-wide UI font picker
-  ///
-  /// In en, this message translates to:
-  /// **'Font used across the app interface'**
-  String get settingsAppFontDescription;
-
   /// App font option that uses the device's default font
   ///
   /// In en, this message translates to:
   /// **'System Default'**
   String get settingsSystemFont;
-
-  /// Subtitle for the system default font option
-  ///
-  /// In en, this message translates to:
-  /// **'Uses your device\'s default font'**
-  String get settingsSystemFontDescription;
 
   /// Surah number badge in the app bar
   ///
@@ -13347,29 +13341,11 @@ abstract class AppLocalizations {
   /// **'Privacy'**
   String get settingsPrivacy;
 
-  /// No description provided for @settingsTextSizeRelative.
-  ///
-  /// In en, this message translates to:
-  /// **'Relative to your device\'s text size'**
-  String get settingsTextSizeRelative;
-
   /// No description provided for @settingsHapticFeedback.
   ///
   /// In en, this message translates to:
   /// **'Haptic feedback'**
   String get settingsHapticFeedback;
-
-  /// No description provided for @settingsHapticFeedbackDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Gentle vibrations when you count, switch or finish something'**
-  String get settingsHapticFeedbackDescription;
-
-  /// No description provided for @settingsWidgetsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A verse and prayer times on your home screen'**
-  String get settingsWidgetsSubtitle;
 
   /// No description provided for @widgetPreview.
   ///
@@ -13851,12 +13827,6 @@ abstract class AppLocalizations {
   /// **'Ask before exiting'**
   String get windowsExitAsk;
 
-  /// Settings › Appearance: note under the Numerals picker
-  ///
-  /// In en, this message translates to:
-  /// **'Digits for times and countdowns across the app'**
-  String get numeralsDescription;
-
   /// Numerals choice: digits follow the app language
   ///
   /// In en, this message translates to:
@@ -13922,12 +13892,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time format'**
   String get timeFormat;
-
-  /// Note under the Time format label
-  ///
-  /// In en, this message translates to:
-  /// **'How times are shown across the app'**
-  String get timeFormatDescription;
 
   /// Subtitle of the Automatic time format: uses the device's 12/24-hour setting
   ///

@@ -1986,6 +1986,15 @@ class AppLocalizationsUr extends AppLocalizations {
   String get inkTheme => 'سیاہی';
 
   @override
+  String get settingsText => 'متن';
+
+  @override
+  String get settingsNumbersAndTime => 'اعداد اور وقت';
+
+  @override
+  String get settingsColor => 'رنگ';
+
+  @override
   String get colorDetails => 'تفصیلات';
 
   @override
@@ -2017,14 +2026,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get feedbackAndIssueActionTitle => 'رائے بھیجیں یا مسئلہ رپورٹ کریں';
 
   @override
-  String get feedbackAndIssueActionSubtitle =>
-      'مسئلہ رپورٹ کریں، بہتری تجویز کریں یا اپنی رائے دیں';
-
-  @override
   String get rateOurApp => 'ہماری ایپ کو ریٹ کریں';
-
-  @override
-  String get rateAppDescription => 'دوسروں کو یہ ایپ دریافت کرنے میں مدد کریں';
 
   @override
   String get batteryOptimizationExemptionGranted =>
@@ -3404,15 +3406,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get settingsAppFont => 'ایپ فونٹ';
 
   @override
-  String get settingsAppFontDescription =>
-      'ایپ کے انٹرفیس میں استعمال ہونے والا فونٹ';
-
-  @override
   String get settingsSystemFont => 'سسٹم ڈیفالٹ';
-
-  @override
-  String get settingsSystemFontDescription =>
-      'آپ کے آلے کا ڈیفالٹ فونٹ استعمال کرتا ہے';
 
   @override
   String surahNumberBadge(int number) {
@@ -7564,18 +7558,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get settingsPrivacy => 'رازداری';
 
   @override
-  String get settingsTextSizeRelative => 'آپ کے آلے کے متن کے سائز کے لحاظ سے';
-
-  @override
   String get settingsHapticFeedback => 'لمسی ارتعاش';
-
-  @override
-  String get settingsHapticFeedbackDescription =>
-      'گنتی کرنے، کچھ بدلنے یا مکمل کرنے پر ہلکی ارتعاش';
-
-  @override
-  String get settingsWidgetsSubtitle =>
-      'آپ کی ہوم اسکرین پر ایک آیت اور نماز کے اوقات';
 
   @override
   String get widgetPreview => 'پیش منظر';
@@ -7854,9 +7837,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get windowsExitAsk => 'بند کرنے سے پہلے پوچھیں';
 
   @override
-  String get numeralsDescription => 'ایپ میں اوقات اور الٹی گنتی کے ہندسے';
-
-  @override
   String get numeralsAutomatic => 'خودکار';
 
   @override
@@ -7912,9 +7892,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get timeFormat => 'وقت کا فارمیٹ';
-
-  @override
-  String get timeFormatDescription => 'پوری ایپ میں وقت کیسے دکھایا جائے';
 
   @override
   String get timeFormatAutomaticDescription => 'آلے کی ترتیب کے مطابق';
