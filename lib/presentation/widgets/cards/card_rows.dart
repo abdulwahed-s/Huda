@@ -9,6 +9,7 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/cards/card_shelves.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import '../design/huda_motion.dart';
+import '../design/huda_still.dart';
 import 'card_print.dart';
 import 'cards_screen.dart' show shelfTitle;
 import 'envelope.dart';
@@ -26,14 +27,14 @@ class _CardRowsState extends State<CardRows> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return SliverLayoutBuilder(builder: (context, box) {
-      final plan = _Plan.of(context, box.crossAxisExtent);
+    return SliverWidthBuilder(builder: (context, across) {
+      final plan = _Plan.of(context, across);
       return SliverList.builder(
         itemCount: CardShelf.values.length,
         itemBuilder: (context, i) {
           final shelf = CardShelf.values[i];
           return Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : box.crossAxisExtent >= 1000 ? t.space.huge : t.space.xxxl),
+            padding: EdgeInsets.only(top: i == 0 ? 0 : across >= 1000 ? t.space.huge : t.space.xxxl),
             child: _Row(
               key: ValueKey('row-${shelf.name}'),
               shelf: shelf,
@@ -235,7 +236,7 @@ class _RowState extends State<_Row> with SingleTickerProviderStateMixin {
         final v = _go.value;
         final mouth = _part(v, 0, _mouth, Curves.linear);
         Widget paper(double open, MomentPart? part, [Widget? child]) =>
-            RepaintBoundary(child: CustomPaint(size: envelope, painter: MomentEnvelope(ink, rtl: rtl, open: open, part: part, name: written), child: child));
+            HudaStill(bleed: 4, child: CustomPaint(size: envelope, painter: MomentEnvelope(ink, rtl: rtl, open: open, part: part, name: written), child: child));
         return SizedBox(
           height: top + (full - top) * _part(v, .14, .80),
           child: Stack(

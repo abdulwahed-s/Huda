@@ -16,8 +16,10 @@ import 'package:huda/data/models/cards/sent_cards.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:hijri_plus/hijri_plus.dart' show HijriDate;
 import '../design/huda_app_bars.dart';
+import '../design/huda_cover.dart';
 import '../design/huda_motion.dart';
 import '../design/huda_search_field.dart';
+import '../design/huda_still.dart';
 import '../design/huda_surfaces.dart';
 import '../home/home_actions.dart' show HomeClock;
 import 'card_editor.dart';
@@ -145,6 +147,7 @@ class _CardsScreenState extends State<CardsScreen>
     _scroll.addListener(_scrolled);
     SentCards.notifier.addListener(_sentOne);
     HomeClock.minutes.addListener(_keepHour);
+    HudaSheetRoute.leaving.addListener(_hide);
   }
 
   @override
@@ -164,7 +167,10 @@ class _CardsScreenState extends State<CardsScreen>
     final current = ModalRoute.isCurrentOf(context) ?? true;
     if (current && !_current) _later();
     _current = current;
+    _hide();
   }
+
+  void _hide() => CardPrints.hide(context, !_current || HudaSheetRoute.leaves);
 
   void _entered(AnimationStatus status) {
     if (status == AnimationStatus.completed) _later();
@@ -231,6 +237,8 @@ class _CardsScreenState extends State<CardsScreen>
     _soon?.cancel();
     _entrance?.removeStatusListener(_entered);
     HomeClock.minutes.removeListener(_keepHour);
+    HudaSheetRoute.leaving.removeListener(_hide);
+    CardPrints.hide(context, false);
     SentCards.notifier.removeListener(_sentOne);
     _going.dispose();
     _play?.dispose();
@@ -424,19 +432,22 @@ class _CardsScreenState extends State<CardsScreen>
               child: _Reachable(
                 label: l.cardsTree,
                 onOpen: () => _openTree(m, own, today),
-                child: TreeScene(
-                  key: const ValueKey('cards-tree'),
-                  play: _play!,
-                  look: own,
-                  place: m.place,
-                  size: Size(width, m.height),
-                  live: _current && !_treeOpen && _inView,
-                  scrolls: true,
-                  onTap: (at, on) {
-                    if (!_play!.over(at)) return;
-                    if (on == TreeGrip.trunk) _play!.shake();
-                    _openTree(m, own, today);
-                  },
+                child: ListenableBuilder(
+                  listenable: HudaSheetRoute.leaving,
+                  builder: (context, _) => TreeScene(
+                    key: const ValueKey('cards-tree'),
+                    play: _play!,
+                    look: own,
+                    place: m.place,
+                    size: Size(width, m.height),
+                    live: _current && !_treeOpen && _inView && !HudaSheetRoute.leaves,
+                    scrolls: true,
+                    onTap: (at, on) {
+                      if (!_play!.over(at)) return;
+                      if (on == TreeGrip.trunk) _play!.shake();
+                      _openTree(m, own, today);
+                    },
+                  ),
                 ),
               ),
             ),
@@ -822,7 +833,7 @@ class _Shelf extends StatelessWidget {
                       SizedBox(
                         width: 66,
                         height: 44,
-                        child: CustomPaint(painter: MomentEnvelope(EnvelopeInk.of(t, night: th.brightness == Brightness.dark, dress: EnvelopeDress.shelf(shelf)))),
+                        child: HudaStill(bleed: 4, child: CustomPaint(painter: MomentEnvelope(EnvelopeInk.of(t, night: th.brightness == Brightness.dark, dress: EnvelopeDress.shelf(shelf))))),
                       ),
                       SizedBox(width: t.space.sm),
                       Flexible(child: Text(title, style: th.textTheme.titleMedium)),
@@ -959,9 +970,9 @@ class CardShelfPage extends StatelessWidget {
       body: CustomScrollView(slivers: [
         SliverPadding(
           padding: EdgeInsets.fromLTRB(gutter, t.space.xs, gutter, t.space.xl),
-          sliver: SliverLayoutBuilder(builder: (context, box) {
+          sliver: SliverWidthBuilder(builder: (context, across) {
             final hinge = fold.splitsHorizontally ? fold.end - fold.start : 0.0;
-            final fit = AdaptiveGrid.columns(width: box.crossAxisExtent - hinge, minTileWidth: min, spacing: gap, maxColumns: 4, preferEven: fold.hasFold);
+            final fit = AdaptiveGrid.columns(width: across - hinge, minTileWidth: min, spacing: gap, maxColumns: 4, preferEven: fold.hasFold);
             var n = fit;
             if (width >= 600 && !fold.hasFold) {
               int blank(int n) => (n - shelf.ids.length % n) % n;
@@ -969,7 +980,7 @@ class CardShelfPage extends StatelessWidget {
                 if (blank(c) < blank(n)) n = c;
               }
             }
-            final tile = (box.crossAxisExtent - hinge - gap * (n - 1)) / n;
+            final tile = (across - hinge - gap * (n - 1)) / n;
             return SliverList.builder(
               itemCount: (shelf.ids.length / n).ceil(),
               itemBuilder: (_, r) => Padding(
@@ -1032,7 +1043,7 @@ class _Others extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(width: w, height: w * .64, child: CustomPaint(painter: MomentEnvelope(EnvelopeInk.of(t, night: th.brightness == Brightness.dark, dress: EnvelopeDress.shelf(s)), rtl: Directionality.of(context) == TextDirection.rtl))),
+                  SizedBox(width: w, height: w * .64, child: HudaStill(bleed: 4, child: CustomPaint(painter: MomentEnvelope(EnvelopeInk.of(t, night: th.brightness == Brightness.dark, dress: EnvelopeDress.shelf(s)), rtl: Directionality.of(context) == TextDirection.rtl)))),
                   SizedBox(height: t.space.xs),
                   Text(shelfTitle(l, s), style: th.textTheme.titleSmall),
                   Text(

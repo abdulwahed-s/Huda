@@ -15,15 +15,31 @@ import '../share/share_style.dart';
 import '../share/styles/print_style.dart';
 import 'card_editor.dart';
 import 'cards_identity.dart';
+import 'cards_screen.dart' show CardsScreen;
 import 'envelope.dart';
 
 typedef OpenCard = void Function(String id, {String? wording});
 
 abstract final class CardPrints {
   static final _done = <String, Uint8List>{};
-  static final _running = <String, Future<Uint8List?>>{};
+  static final _running = <(String, Element?), Future<Uint8List?>>{};
   static Future<void> _queue = Future.value();
   static const _most = 120;
+
+  static final _hidden = <Element, Completer<void>>{};
+
+  static void hide(BuildContext page, bool hidden) => hidden
+      ? _hidden.putIfAbsent(page as Element, Completer.new)
+      : _hidden.remove(page)?.complete();
+
+  static Element? _page(BuildContext context) {
+    Element? page;
+    context.visitAncestorElements((e) {
+      if (e.widget is CardsScreen) page = e;
+      return page == null;
+    });
+    return page;
+  }
 
   static (String key, CardShareContent card, PrintStyle style) _what(BuildContext context, String id, String? wording) {
     final options = CardWording.available(id);
@@ -41,24 +57,36 @@ abstract final class CardPrints {
   static Future<Uint8List?> of(BuildContext context, String id, String? wording) {
     final (key, card, style) = _what(context, id, wording);
     if (_done[key] case final ready?) return Future.value(ready);
-    return _running.putIfAbsent(key, () {
-      final request = _queue.then<Uint8List?>((_) async {
+    final page = _page(context), what = (key, page);
+    return _running.putIfAbsent(
+      what,
+      () => _print(context, page, key, id, card, style).whenComplete(() {
+        _running.remove(what);
+      }),
+    );
+  }
+
+  static Future<Uint8List?> _print(BuildContext context, Element? page, String key, String id, CardShareContent card, PrintStyle style) async {
+    while (true) {
+      await _hidden[page]?.future;
+      final before = _queue, turn = Completer<void>();
+      _queue = turn.future;
+      await before;
+      try {
         if (!context.mounted) return null;
-        try {
-          final layout = await measureShareSeries(context: context, style: style, content: card, format: id == '15' ? ShareFormat.card : ShareFormat.post);
-          if (!context.mounted || layout.tooLong) return null;
-          final bytes = await ShareImageCapture.capturePng(context: context, card: layout.page(style, card, 0), width: 360, pixelRatio: 1.4);
-          if (_done.length >= _most) _done.remove(_done.keys.first);
-          return _done[key] = bytes;
-        } catch (_) {
-          return null;
-        }
-      }).whenComplete(() {
-        _running.remove(key);
-      });
-      _queue = request.then((_) {});
-      return request;
-    });
+        if (_done[key] case final ready?) return ready;
+        if (_hidden.containsKey(page)) continue;
+        final layout = await measureShareSeries(context: context, style: style, content: card, format: id == '15' ? ShareFormat.card : ShareFormat.post);
+        if (!context.mounted || layout.tooLong) return null;
+        final bytes = await ShareImageCapture.capturePng(context: context, card: layout.page(style, card, 0), width: 360, pixelRatio: 1.4);
+        if (_done.length >= _most) _done.remove(_done.keys.first);
+        return _done[key] = bytes;
+      } catch (_) {
+        return null;
+      } finally {
+        turn.complete();
+      }
+    }
   }
 }
 
