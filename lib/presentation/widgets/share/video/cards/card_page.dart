@@ -2,6 +2,7 @@ import 'dart:math' hide e;
 import 'dart:ui' hide Gradient, Image, TextStyle, window;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:huda/presentation/widgets/design/huda_beat.dart' show letFramesPass;
 
 import '../../../../../data/models/cards/card_wording.dart';
 import '../engine/film.dart';
@@ -252,30 +253,44 @@ abstract class CardPage extends FilmScene {
 
   @override
   Future<void> prepare() async {
-    if (recited) recital;
-    if (!messageFirst) split;
+    if (recited) {
+      Verse.measureWords(this, text.ayat, voiceAt);
+      await letFramesPass();
+      recital;
+      await letFramesPass();
+    }
+    if (!messageFirst) {
+      split;
+      await letFramesPass();
+    }
     for (final old in _borrowed) {
       old
         ..bakeQuality = bakeQuality
         ..t = 0;
     }
     await prepareWorld();
+    for (final time in [0.0, if (!messageFirst) letter + 1.6]) {
+      await letFramesPass();
+      _wordsAt(time);
+    }
+    await letFramesPass();
     standing;
     t = 0;
   }
 
+  List<Rect> _wordsAt(double time) {
+    final sheet = PictureRecorder(), out = told = <Rect>[];
+    begin(Canvas(sheet), time);
+    paintWords();
+    told = null;
+    sheet.endRecording().dispose();
+    return out;
+  }
+
   @override
   late final List<Standing> standing = () {
-    List<Rect> at(double time) {
-      final sheet = PictureRecorder(), out = told = <Rect>[];
-      begin(Canvas(sheet), time);
-      paintWords();
-      told = null;
-      sheet.endRecording().dispose();
-      return out;
-    }
-
     const always = 1e9;
+    final at = _wordsAt;
     final stays = messageFirst && !recited, turn = letter + _firstPage;
     return <Standing>[
       (places: at(0), from: -9, to: stays ? always : hold),
@@ -437,16 +452,23 @@ abstract class CardPage extends FilmScene {
         face: FilmFonts.bold,
         height: 1.2,
         spacing: .2,
-        shadows: edge,
       );
       final wide = para.longestLine, logoWide = z * 1.7, gap = z * .62;
       final half = (wide + gap * 2 + logoWide) / 2, way = text.rtl ? 1 : -1;
       mark(logo, 270 + way * (half - logoWide / 2), y + .5, logoWide, ink, .85);
       final rule = 270 + way * (half - logoWide - gap);
       line(rule, y - z * .37, rule, y + z * .37, ink, .8, .45);
-      c.drawParagraph(
-        para,
-        p(270 - way * (half - wide / 2) - 210, y - para.height / 2),
+      shaded(
+        text.reference,
+        z,
+        420,
+        p(270 - way * (half - wide / 2), y - para.height / 2),
+        colour: ink,
+        a: .94,
+        face: FilmFonts.bold,
+        height: 1.2,
+        spacing: .2,
+        shadows: edge,
       );
     });
   }

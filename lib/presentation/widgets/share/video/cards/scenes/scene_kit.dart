@@ -18,7 +18,35 @@ extension SceneKit on Sketch {
     double foot = 1100,
     double left = -10,
     double right = 550,
-  }) {
+  }) => meadowSteps(
+    y,
+    k,
+    seed,
+    deep: deep,
+    hi: hi,
+    lo: lo,
+    strokes: strokes,
+    z: z,
+    rim: rim,
+    foot: foot,
+    left: left,
+    right: right,
+  ).forEach((_) {});
+
+  Iterable<void> meadowSteps(
+    double Function(double x) y,
+    List<int> k,
+    int seed, {
+    double deep = 130,
+    int hi = 0xfff3c4,
+    int lo = 0x55704a,
+    int strokes = 900,
+    double z = 1,
+    double rim = .5,
+    double foot = 1100,
+    double left = -10,
+    double right = 550,
+  }) sync* {
     final f = Path()..moveTo(left, foot);
     double top = double.infinity;
     for (double x = left; x <= right; x += 3) {
@@ -30,24 +58,26 @@ extension SceneKit on Sketch {
       ..close();
     path(f, grad(0, top, 0, top + deep, k));
     final r = Random(seed);
-    mask(f, () {
-      for (int i = 0; i < strokes; i++) {
-        final x = left + r.nextDouble() * (right - left);
-        final yy = y(x) + pow(r.nextDouble(), 1.7) * deep * 1.4;
-        final near = (yy - top) / deep;
-        final lean = (y(x + 4) - y(x)) / 4;
-        final l = (3 + r.nextDouble() * 9) * z * (.6 + near);
-        line(
-          x,
-          yy,
-          x + l,
-          yy + lean * l - .5,
-          i % 3 == 0 ? hi : lo,
-          (.5 + r.nextDouble()) * z * (.6 + near * .6),
-          .10 + r.nextDouble() * .20,
-        );
-      }
-    });
+    c.save();
+    c.clipPath(f);
+    for (int i = 0; i < strokes; i++) {
+      if (i % 60 == 0) yield null;
+      final x = left + r.nextDouble() * (right - left);
+      final yy = y(x) + pow(r.nextDouble(), 1.7) * deep * 1.4;
+      final near = (yy - top) / deep;
+      final lean = (y(x + 4) - y(x)) / 4;
+      final l = (3 + r.nextDouble() * 9) * z * (.6 + near);
+      line(
+        x,
+        yy,
+        x + l,
+        yy + lean * l - .5,
+        i % 3 == 0 ? hi : lo,
+        (.5 + r.nextDouble()) * z * (.6 + near * .6),
+        .10 + r.nextDouble() * .20,
+      );
+    }
+    c.restore();
     if (rim > 0) path(f, hi, 1, rim);
   }
 
