@@ -9,6 +9,7 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.*
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 internal class PrayerNotificationRuntime private constructor(val context: Context) {
@@ -95,14 +96,20 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
             PrayerCapabilities.read(context), pending, store.dao.latest(10).map { it.data() }, active,
             liveSession, store.text("repair").ifBlank { null }, navigationToken, plans.preparing())
     }
-    fun ownedRows() = store.dao.events().filter { row ->
-        row.epoch == epoch() && (row.purpose != "prayer" || store.dao.owner(row.id)?.let {
-            it.backend == "native" && it.generation == row.generation
-        } == true)
+    fun ownedRows(): List<AlarmRow> {
+        val owners = store.dao.owners().associateBy { it.id }
+        return store.dao.events().filter { row ->
+            row.epoch == epoch() && (row.purpose != "prayer" || owners[row.id]?.let {
+                it.backend == "native" && it.generation == row.generation
+            } == true)
+        }
     }
-    fun ownedFuture() = ownedRows().filter {
-        it.utcMillis > nowMillis() && it.registration == "registered" &&
-            (it.purpose != "prayer" || store.dao.claim(it.id) == null)
+    fun ownedFuture(): List<AlarmRow> {
+        val claimed = store.dao.claimedIds().toHashSet()
+        return ownedRows().filter {
+            it.utcMillis > nowMillis() && it.registration == "registered" &&
+                (it.purpose != "prayer" || it.id !in claimed)
+        }
     }
     private fun committedAlarms(): Long {
         val q = store.read("quota", QuotaData::class.java) ?: QuotaData(100, 30, 8, 4, 1)
@@ -242,10 +249,23 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
                     .setInputData(workDataOf("maxAppend" to 5, "repair" to false)).build())
         } catch (_: IllegalStateException) { store.putText("repair", "renewalUnavailable"); emit("snapshotChanged") }
     }
+    private val repairAsked = AtomicBoolean()
+    private var repaired: RepairMoment? = null
+
     fun requestRepair() {
+        if (!repairAsked.compareAndSet(false, true)) return
         maintenance.execute {
-            try { initialize(); plans.repair(preserveDispatchWindow = true); enqueueRenewal() }
+            repairAsked.set(false)
+            val moment = RepairMoment(android.os.SystemClock.elapsedRealtime(), System.currentTimeMillis(), alarms.exactAllowed())
+            if (repaired?.covers(moment) == true) return@execute
+            val usual = Process.getThreadPriority(Process.myTid())
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND + Process.THREAD_PRIORITY_MORE_FAVORABLE)
+            try {
+                initialize(); plans.repair(preserveDispatchWindow = true); enqueueRenewal()
+                repaired = moment.takeIf { store.text("repair").isBlank() }
+            }
             catch (failure: Exception) { PrayerDiagnostics.report("prayer_repair_failed", failure); emit("snapshotChanged", mapOf("reason" to "storageUnavailable")) }
+            finally { Process.setThreadPriority(usual) }
         }
     }
     fun syncAdvance(): Unit = synchronized(advanceLock) {

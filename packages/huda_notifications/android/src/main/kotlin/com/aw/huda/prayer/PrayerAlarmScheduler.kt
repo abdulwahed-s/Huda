@@ -18,10 +18,12 @@ internal class PrayerAlarmScheduler(private val context: Context) {
     private fun pending(row: AlarmRow, flags: Int = PendingIntent.FLAG_UPDATE_CURRENT) =
         PendingIntent.getBroadcast(context, row.id.toInt(), intent(row), flags or PendingIntent.FLAG_IMMUTABLE)
 
+    fun exactAllowed() = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
+
     fun register(row: AlarmRow): AlarmRow {
         require(row.utcMillis > System.currentTimeMillis()) { "deadlineProtected" }
         val intent = pending(row)
-        if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) {
+        if (exactAllowed()) {
             try {
                 alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, row.utcMillis, intent)
                 return row.copy(precision = "exact", registration = "registered")

@@ -253,23 +253,26 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
         runtime.recoverInterruptedSession()
         val now = runtime.nowMillis()
         var repairError: String? = null
+        val before = dao.claimedIds().toHashSet()
+        fun claimed(row: AlarmRow) = row.id in before ||
+            row.utcMillis <= now + CLAIMED_MEANWHILE_MS && dao.claim(row.id) != null
         for (row in runtime.ownedRows()) {
             if (android.os.SystemClock.elapsedRealtime() >= deadlineElapsed) {
                 repairError = "coverageRepairIncomplete"
                 break
             }
             if (row.registration in listOf("consumed", "cancelled", "rollbackCancelled")) continue
-            if (preserveDispatchWindow && row.registration == "registered" && dao.claim(row.id) == null &&
+            if (preserveDispatchWindow && row.registration == "registered" && !claimed(row) &&
                 row.utcMillis <= now && now - row.utcMillis <= PrayerRules.LATE_WINDOW_MS) continue
-            if (dao.claim(row.id) != null || row.utcMillis <= now) {
-                if (row.purpose == "prayer" && dao.claim(row.id) == null && row.utcMillis <= now) {
+            if (claimed(row) || row.utcMillis <= now) {
+                if (row.purpose == "prayer" && !claimed(row) && row.utcMillis <= now) {
                     runtime.claim(row, "native", "skippedLate", "recoveryPastDue", null)
                     if (runtime.livePolicy.values["showMissedSummary"] == true) runtime.notifications.summary(row, "recoveryPastDue")
                 }
                 scheduler.cancel(row)
                 dao.putEvent(row.copy(registration = "consumed"))
             } else {
-                try { dao.putEvent(scheduler.register(row)) }
+                try { scheduler.register(row).let { if (it != row) dao.putEvent(it) } }
                 catch (failure: Exception) { PrayerDiagnostics.report("prayer_alarm_repair_register_failed", failure); dao.putEvent(row.copy(registration = "uncertain")); repairError = "registrationFailed" }
             }
         }
@@ -293,4 +296,6 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
         runCatching { runtime.sahur.sync() }
         runtime.emit("planChanged")
     }
+
+    private companion object { const val CLAIMED_MEANWHILE_MS = 10 * 60_000L }
 }

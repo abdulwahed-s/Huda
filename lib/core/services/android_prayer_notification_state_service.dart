@@ -24,6 +24,7 @@ class AndroidPrayerNotificationStateService extends ChangeNotifier {
   Stream<Map<String, Object?>> get events => _events.stream;
   Future<void>? _refreshing;
   Timer? _reconnect;
+  Timer? _soon;
   bool _needsRefresh = false;
   String? _preemptedSessionId;
   bool _disposed = false;
@@ -47,7 +48,18 @@ class AndroidPrayerNotificationStateService extends ChangeNotifier {
     _subscription = platform.events.listen(
       (event) {
         _events.add(event);
-        if (event['type'] != 'flipProbe') unawaited(refresh());
+        switch (event['type']) {
+          case 'flipProbe':
+            break;
+          case 'snapshotChanged' || 'planChanged' || 'migrationChanged'
+              when event['navigationToken'] == null:
+            _soon ??= Timer(const Duration(milliseconds: 150), () {
+              _soon = null;
+              if (!_disposed) unawaited(refresh());
+            });
+          default:
+            unawaited(refresh());
+        }
       },
       onError: (Object streamError) {
         error = streamError;
@@ -116,6 +128,7 @@ class AndroidPrayerNotificationStateService extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _reconnect?.cancel();
+    _soon?.cancel();
     unawaited(_subscription?.cancel());
     audioCoordinator.unregister(AudioCoordinator.adhan);
     unawaited(_events.close());

@@ -66,10 +66,12 @@ internal interface PrayerDao {
     @Query("SELECT * FROM events ORDER BY utcMillis, id") fun events(): List<AlarmRow>
     @Query("DELETE FROM events WHERE `key` = :key") fun deleteEvent(key: String)
     @Query("SELECT * FROM owners WHERE id = :id") fun owner(id: Long): OwnerRow?
+    @Query("SELECT * FROM owners") fun owners(): List<OwnerRow>
     @Insert(onConflict = OnConflictStrategy.REPLACE) fun putOwner(row: OwnerRow)
     @Insert(onConflict = OnConflictStrategy.REPLACE) fun putAlias(row: AliasRow)
     @Query("SELECT * FROM aliases WHERE legacyId = :id") fun alias(id: Long): AliasRow?
     @Query("SELECT * FROM claims WHERE id = :id") fun claim(id: Long): ClaimRow?
+    @Query("SELECT id FROM claims") fun claimedIds(): List<Long>
     @Insert(onConflict = OnConflictStrategy.IGNORE) fun insertClaim(row: ClaimRow): Long
     @Update fun updateClaim(row: ClaimRow)
     @Query("SELECT * FROM claims WHERE cursor > :cursor ORDER BY cursor LIMIT :limit")

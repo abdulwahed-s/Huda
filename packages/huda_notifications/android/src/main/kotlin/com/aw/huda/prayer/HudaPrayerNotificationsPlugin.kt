@@ -93,7 +93,7 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
                 }
                 Result.failure(FlutterError(code, "Prayer operation could not be completed.", mapOf("recoverable" to (code != "unsupportedContract"))))
             }
-            runtime.main.post { callback(result) }
+            callback(result)
         }
     }
     private fun <T> foreground(callback: (Result<T>) -> Unit, action: (Activity) -> T) {
