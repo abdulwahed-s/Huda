@@ -57,7 +57,9 @@ class HadithEntry {
       }
       if (grade != null) break;
     }
-    final title = _trim(HadithTextFormatter.format(en?.chapterTitle ?? '').runs);
+    final title = _trim(
+      HadithTextFormatter.format(en?.chapterTitle ?? '').runs,
+    );
     final arabicTitle = _trim(
       HadithTextFormatter.format(ar?.chapterTitle ?? '').runs,
     );
@@ -189,7 +191,10 @@ class HadithRunsText extends StatelessWidget {
             TextSpan(
               text: run.text,
               style: TextStyle(
-                fontWeight: run.bold && !run.matn ? FontWeight.w700 : null,
+                // Its colour is close to a narrator's in most palettes.
+                fontWeight: run.quran || run.bold && !run.matn
+                    ? FontWeight.w700
+                    : null,
                 fontStyle: run.italic ? FontStyle.italic : null,
                 color: run.narrator
                     ? scheme.primary
@@ -290,9 +295,8 @@ class HadithGrade extends StatelessWidget {
       gradedBy,
       arabic: Localizations.localeOf(context).languageCode == 'ar',
     );
-    final rule = OrnamentStyle.of(
-      context,
-    ).copyWith(stroke: tokens.stroke.hairline);
+    final rule = OrnamentStyle.of(context)
+        .copyWith(stroke: tokens.stroke.hairline);
     Widget band(bool leading) => Expanded(
       child: SizedBox(
         height: 12,

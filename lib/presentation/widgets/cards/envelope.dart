@@ -39,19 +39,20 @@ class EnvelopeInk {
   factory EnvelopeInk.of(HudaTokens t, {bool onChrome = false, bool night = false, EnvelopeDress dress = EnvelopeDress.jumuah}) {
     if (dress != EnvelopeDress.jumuah) return _dressed(dress, night: night);
     final body = onChrome ? _mix(t.chromeEnd, Colors.white, .10) : t.chromeEnd;
+    // Gold's own saturation is 0.6; a quieter metal (silver) stays quieter,
+    // or it would turn blue.
+    final gilt = HSLColor.fromColor(t.gilt);
+    Color metal(double saturation, double lightness) => gilt
+        .withSaturation((saturation * gilt.saturation / .6).clamp(0.0, .7))
+        .withLightness(lightness)
+        .toColor();
     return EnvelopeInk(
       deep: _mix(t.chrome, Colors.black, .42),
       body: body,
       lift: _mix(body, Colors.white, .20),
       gold: t.gilt,
-      goldDark: HSLColor.fromColor(t.gilt)
-          .withSaturation(.62)
-          .withLightness(.29)
-          .toColor(),
-      wax: HSLColor.fromColor(t.gilt)
-          .withSaturation(.60)
-          .withLightness(.58)
-          .toColor(),
+      goldDark: metal(.62, .29),
+      wax: metal(.60, .58),
       ivory: _mix(t.gilt, Colors.white, .86),
       shadow: _mix(t.chrome, Colors.black, .7),
       onPaper: t.onChrome,

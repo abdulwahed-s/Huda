@@ -23,7 +23,7 @@ class MediaArtwork {
   MediaArtwork._(this._dir, this._look);
 
   static const _size = 512.0;
-  static const _version = 1;
+  static const _version = 2;
 
   final Directory _dir;
   final _ArtLook _look;
@@ -346,7 +346,13 @@ class _ArtLook {
       cache?.getDataString(key: HudaNumerals.storageKey),
       legacyWidget: cache?.getDataString(key: HudaNumerals.legacyWidgetKey),
     ).resolve(language);
-    final t = WidgetLanternTokens.of(palette, Brightness.dark);
+    final t = WidgetLanternTokens.of(
+      palette,
+      Brightness.dark,
+      HudaDetails.fromStorage(
+        cache?.getDataString(key: HudaDetails.storageKey),
+      ),
+    );
     return _ArtLook(
       top: Color.lerp(t.chrome, const Color(0xFF000000), .45)!,
       bottom: Color.lerp(t.chromeEnd, const Color(0xFF000000), .35)!,
@@ -354,7 +360,9 @@ class _ArtLook {
       gilt: t.gilt,
       ink: t.onChrome,
       digits: digits,
-      key: '${WidgetLanternTokens.hex(t.chrome).substring(1)}_${digits.name}',
+      key:
+          '${WidgetLanternTokens.hex(t.chrome).substring(1)}_'
+          '${WidgetLanternTokens.hex(t.gilt).substring(1)}_${digits.name}',
     );
   }
 }

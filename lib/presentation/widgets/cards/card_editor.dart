@@ -372,12 +372,14 @@ class CardWordings extends StatelessWidget {
                 child: Material(
                   key: ValueKey('wording-${w.id}'),
                   color: on && choose
-                      ? tokens.lit.withValues(alpha: .08)
+                      ? scheme.primary.withValues(alpha: .08)
                       : scheme.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: radius,
                     side: BorderSide(
-                      color: on && choose ? tokens.lit : scheme.outlineVariant,
+                      color: on && choose
+                          ? scheme.primary
+                          : scheme.outlineVariant,
                       width: on && choose
                           ? tokens.stroke.fine
                           : tokens.stroke.hairline,
@@ -440,7 +442,7 @@ class CardWordings extends StatelessWidget {
                               on
                                   ? Icons.radio_button_checked_rounded
                                   : Icons.radio_button_unchecked_rounded,
-                              color: on ? tokens.lit : scheme.outline,
+                              color: on ? scheme.primary : scheme.outline,
                             ),
                           ],
                         ],

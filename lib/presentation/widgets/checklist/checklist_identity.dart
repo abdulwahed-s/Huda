@@ -22,6 +22,12 @@ class ChecklistInlay {
     required this.fillet,
     required this.open,
     required this.heart,
+    required this.seal,
+    required this.heartSeal,
+    required this.crown,
+    required this.crownEdge,
+    required this.crownMark,
+    required this.crownHeart,
     required this.glint,
   });
 
@@ -29,6 +35,14 @@ class ChecklistInlay {
     final scheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
     final dark = Theme.of(context).brightness == Brightness.dark;
+    // Details in the primary's own hue ("My color", gold on Gold) can't tell
+    // a month from a week, nor a mark from its ground: there each turns the
+    // other way round in lightness.
+    final kin = _sameHue(tokens.ornament, scheme.primary);
+    final cut = dark
+        ? scheme.onPrimary
+        : Color.lerp(tokens.gilt, Colors.white, 0.2)!;
+    final mark = dark ? tokens.gilt : scheme.primary;
     return ChecklistInlay(
       deep: scheme.primary,
       light: Color.alphaBlend(
@@ -38,8 +52,24 @@ class ChecklistInlay {
       fillet: tokens.ornament,
       open: tokens.ornament.withValues(alpha: dark ? 0.55 : 0.5),
       heart: tokens.ornament,
+      seal: kin ? cut : tokens.ornament,
+      heartSeal: kin ? cut : scheme.primary.withValues(alpha: 0.85),
+      crown: !kin
+          ? tokens.ornament
+          : dark
+          ? tokens.lit
+          : tokens.gilt,
+      crownEdge: kin ? tokens.ornament : scheme.primary.withValues(alpha: 0.5),
+      crownMark: kin ? mark : scheme.surfaceContainerLow,
+      crownHeart: kin ? mark : scheme.primary,
       glint: Colors.white.withValues(alpha: dark ? 0.55 : 0.7),
     );
+  }
+
+  static bool _sameHue(Color a, Color b) {
+    final red = (a.r - a.g) - (b.r - b.g);
+    final blue = (a.b - a.g) - (b.b - b.g);
+    return red * red + blue * blue < 0.04;
   }
 
   final Color deep;
@@ -47,6 +77,16 @@ class ChecklistInlay {
   final Color fillet;
   final Color open;
   final Color heart;
+
+  /// The marks cut into a week ([deep]) and into the star's [heart].
+  final Color seal;
+  final Color heartSeal;
+
+  /// A full month, its edge, its four petals and their heart.
+  final Color crown;
+  final Color crownEdge;
+  final Color crownMark;
+  final Color crownHeart;
   final Color glint;
 }
 
@@ -251,7 +291,7 @@ class ChecklistStarPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = fine
-          ..color = inlay.deep.withValues(alpha: 0.85),
+          ..color = inlay.heartSeal,
       );
     }
 
@@ -296,6 +336,7 @@ class ChecklistStarPainter extends CustomPainter {
       old.textDirection != textDirection ||
       old._style?.color != _style?.color ||
       old.inlay?.deep != inlay?.deep ||
+      old.inlay?.heartSeal != inlay?.heartSeal ||
       old.inlay?.fillet != inlay?.fillet;
 }
 

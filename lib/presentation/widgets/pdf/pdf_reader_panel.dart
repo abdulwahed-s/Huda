@@ -472,7 +472,7 @@ class _Pages extends StatelessWidget {
                         borderRadius: BorderRadius.circular(tokens.radius.sm),
                         border: Border.all(
                           color: current
-                              ? tokens.lit
+                              ? theme.colorScheme.primary
                               : theme.colorScheme.outlineVariant,
                           width: current ? 2 : 1,
                         ),

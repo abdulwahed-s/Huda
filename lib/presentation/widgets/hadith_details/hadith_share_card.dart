@@ -49,6 +49,7 @@ class HadithShareStyle extends ShareStyle {
       final state = context.read<ThemeCubit>().state;
       return HudaTheme.build(
         colorTheme: state.colorTheme,
+        details: state.savedDetails,
         brightness: Brightness.light,
         fontFamily: state.fontFamily,
       );
@@ -81,7 +82,9 @@ class HadithShareStyle extends ShareStyle {
     TextStyle? mark(Set<ShareMark> marks) => marks.isEmpty
         ? null
         : TextStyle(
-            fontWeight: marks.contains(ShareMark.strong)
+            fontWeight:
+                marks.contains(ShareMark.strong) ||
+                    marks.contains(ShareMark.quran)
                 ? FontWeight.w700
                 : null,
             fontStyle: marks.contains(ShareMark.emphasis)

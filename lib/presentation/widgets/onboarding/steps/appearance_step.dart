@@ -81,6 +81,7 @@ class _ThemeModeChoice extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     ThemeData build(Brightness brightness) => HudaTheme.build(
       colorTheme: state.colorTheme,
+      details: state.savedDetails,
       brightness: brightness,
       fontFamily: state.fontFamily,
     );

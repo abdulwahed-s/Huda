@@ -9,8 +9,8 @@ import 'package:huda/presentation/widgets/checklist/checklist_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 
 /// How a streak reads on the day card: this week's stars, then a sebka
-/// lattice where every full week is one cell and every four weeks one gilt
-/// month cell.
+/// lattice where every full week is one cell and every four weeks one
+/// month cell, crowned in the details (gold by default).
 @immutable
 class ChecklistRun {
   const ChecklistRun(this.days);
@@ -225,7 +225,6 @@ class _ChecklistStreakRecordState extends State<ChecklistStreakRecord>
               builder: (context, _) => CustomPaint(
                 painter: _RecordPainter(
                   inlay: inlay,
-                  surface: theme.colorScheme.surfaceContainerLow,
                   days: widget.streak,
                   open: !widget.complete,
                   today: _todayShown,
@@ -444,7 +443,6 @@ const Curve _pop = ElasticOutCurve(0.55);
 class _RecordPainter extends CustomPainter {
   const _RecordPainter({
     required this.inlay,
-    required this.surface,
     required this.days,
     required this.open,
     required this.today,
@@ -458,7 +456,6 @@ class _RecordPainter extends CustomPainter {
   });
 
   final ChecklistInlay inlay;
-  final Color surface;
   final int days;
   final bool open;
   final double today;
@@ -500,8 +497,8 @@ class _RecordPainter extends CustomPainter {
       old.textDirection != textDirection ||
       old.digits != digits ||
       old.inlay.deep != inlay.deep ||
-      old.inlay.fillet != inlay.fillet ||
-      old.surface != surface;
+      old.inlay.crown != inlay.crown ||
+      old.inlay.fillet != inlay.fillet;
 }
 
 /// One paint of the record.
@@ -1342,20 +1339,22 @@ class _Frame {
               ..strokeWidth = 1
               ..color = inlay.fillet.withValues(alpha: alpha),
           );
-        // Seven stars became this: a small gilt heptagram at its heart.
-        _heptagram(c, h * 0.17, inlay.fillet.withValues(alpha: alpha));
+        // Seven stars became this: a small heptagram cut into its heart.
+        _heptagram(c, h * 0.17, inlay.seal.withValues(alpha: alpha));
       case _K.month:
         canvas
           ..drawPath(
             path,
-            Paint()..color = inlay.fillet.withValues(alpha: alpha),
+            Paint()..color = inlay.crown.withValues(alpha: alpha),
           )
           ..drawPath(
             path,
             Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = 0.8
-              ..color = inlay.deep.withValues(alpha: 0.5 * alpha),
+              ..color = inlay.crownEdge.withValues(
+                alpha: inlay.crownEdge.a * alpha,
+              ),
           );
         // Four weeks, four petals.
         for (var i = 0; i < 4; i++) {
@@ -1372,20 +1371,18 @@ class _Frame {
               width: h * 0.12 * grow,
               height: h * 0.065 * grow,
             ),
-            Paint()..color = surface.withValues(alpha: alpha),
+            Paint()..color = inlay.crownMark.withValues(alpha: alpha),
           );
           canvas.restore();
         }
         canvas.drawCircle(
           c,
           h * 0.045,
-          Paint()..color = inlay.deep.withValues(alpha: alpha),
+          Paint()..color = inlay.crownHeart.withValues(alpha: alpha),
         );
     }
     if (rotation != 0) canvas.restore();
   }
-
-  Color get surface => p.surface;
 
   void _heptagram(Offset c, double r, Color color) {
     final path = Path();
@@ -1445,6 +1442,12 @@ class _Frame {
     fillet: inlay.fillet.withValues(alpha: inlay.fillet.a * a),
     open: inlay.open.withValues(alpha: inlay.open.a * a),
     heart: inlay.heart.withValues(alpha: inlay.heart.a * a),
+    seal: inlay.seal.withValues(alpha: inlay.seal.a * a),
+    heartSeal: inlay.heartSeal.withValues(alpha: inlay.heartSeal.a * a),
+    crown: inlay.crown.withValues(alpha: inlay.crown.a * a),
+    crownEdge: inlay.crownEdge.withValues(alpha: inlay.crownEdge.a * a),
+    crownMark: inlay.crownMark.withValues(alpha: inlay.crownMark.a * a),
+    crownHeart: inlay.crownHeart.withValues(alpha: inlay.crownHeart.a * a),
     glint: inlay.glint.withValues(alpha: inlay.glint.a * a),
   );
 

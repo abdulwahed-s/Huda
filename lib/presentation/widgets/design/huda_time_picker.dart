@@ -1173,7 +1173,7 @@ class _DayPathPainter extends CustomPainter {
         p.onChrome.withValues(alpha: 0.26),
         ink,
       )!;
-      sun = Color.lerp(p.light ? sun : p.gilt, p.dusk, _phase(at).dusk)!;
+      sun = Color.lerp(p.light ? sun : p.sun, p.dusk, _phase(at).dusk)!;
       moon = Color.lerp(moon, p.onChrome, p.light ? ink : 1)!;
       breathe = 1 + sky.amp * 0.07 * math.sin(sky.t * 1.25);
       turn = sky.amp * sky.t * 0.1;
@@ -1249,13 +1249,14 @@ class _DayPathPainter extends CustomPainter {
 
 // ---------------------------------------------------------------- the sky
 
-/// The colours the sky is made of, all from the theme: the gilt by day, the
-/// gilt turned warmer at dawn and dusk, the chrome at night.
+/// The colours the sky is made of, all from the theme: the sunlight by day,
+/// turned warmer at dawn and dusk, the chrome at night.
 @immutable
 class _SkyPalette {
   const _SkyPalette({
     required this.surface,
     required this.gilt,
+    required this.sun,
     required this.dusk,
     required this.chrome,
     required this.chromeEnd,
@@ -1267,14 +1268,16 @@ class _SkyPalette {
   factory _SkyPalette.of(BuildContext context) {
     final tokens = context.tokens;
     final theme = Theme.of(context);
-    final gilt = HSLColor.fromColor(tokens.gilt);
+    final sun = HSLColor.fromColor(tokens.sunlight);
     return _SkyPalette(
       surface: theme.colorScheme.surfaceContainerLow,
       gilt: tokens.gilt,
-      dusk: gilt
-          .withHue((gilt.hue - 22) % 360)
-          .withSaturation((gilt.saturation * 1.15).clamp(0.0, 1.0))
-          .withLightness(gilt.lightness * 0.9)
+      sun: tokens.sunlight,
+      dusk: sun
+          // Orange, whatever metal the sun is: copper would turn red.
+          .withHue((sun.hue - 22).clamp(18, 40).toDouble())
+          .withSaturation((sun.saturation * 1.15).clamp(0.0, 1.0))
+          .withLightness(sun.lightness * 0.9)
           .toColor(),
       chrome: tokens.pureBlack ? theme.colorScheme.surface : tokens.chrome,
       chromeEnd: tokens.chromeEnd,
@@ -1286,6 +1289,7 @@ class _SkyPalette {
 
   final Color surface;
   final Color gilt;
+  final Color sun;
   final Color dusk;
   final Color chrome;
   final Color chromeEnd;
@@ -1326,12 +1330,12 @@ class _SkyLook {
     return _SkyLook._(
       phase: phase,
       top: blend(
-        _Oklab.mix(p.surface, p.gilt, light ? 0.34 : 0.18),
+        _Oklab.mix(p.surface, p.sun, light ? 0.34 : 0.18),
         _Oklab.mix(p.chrome, p.surface, light ? 0.4 : 0.15),
         p.chrome,
       ),
       horizon: blend(
-        _Oklab.mix(p.surface, p.gilt, light ? 0.14 : 0.08),
+        _Oklab.mix(p.surface, p.sun, light ? 0.14 : 0.08),
         _Oklab.mix(p.surface, p.dusk, light ? 0.6 : 0.42),
         nightHorizon,
       ),
@@ -1635,7 +1639,7 @@ class _SkyPainter extends CustomPainter {
     );
 
     final up = _sunHeight(minute);
-    final glow = Color.lerp(p.gilt, p.dusk, phase.dusk)!;
+    final glow = Color.lerp(p.sun, p.dusk, phase.dusk)!;
     final breathe = 1 + sky.amp * 0.07 * math.sin(sky.t * 1.25);
     void radial(Offset centre, double radius, Color color, double alpha) {
       if (alpha <= 0.002 || radius <= 0) return;

@@ -118,31 +118,31 @@ class PrayerSkyScope extends InheritedWidget {
   final nightTop = Color.lerp(t.chromeEnd, Colors.black, 0.4)!;
   final keys = <(double, Color, Color, double)>[
     (0, nightTop, t.chrome, 1),
-    (d.fajr - 0.4, nightTop, Color.lerp(t.chrome, t.gilt, 0.08)!, 0.9),
+    (d.fajr - 0.4, nightTop, Color.lerp(t.chrome, t.sunlight, 0.08)!, 0.9),
     (
       d.fajr + 0.5,
       Color.lerp(t.chrome, Colors.black, 0.25)!,
-      Color.lerp(t.chrome, t.gilt, 0.42)!,
+      Color.lerp(t.chrome, t.sunlight, 0.42)!,
       0.45,
     ),
-    (d.sunrise, t.chrome, Color.lerp(t.gilt, red, 0.18)!, 0.1),
+    (d.sunrise, t.chrome, Color.lerp(t.sunlight, red, 0.18)!, 0.1),
     (
       d.sunrise + 1.2,
       Color.lerp(t.chrome, t.onChrome, 0.06)!,
-      Color.lerp(t.chrome, t.gilt, 0.5)!,
+      Color.lerp(t.chrome, t.sunlight, 0.5)!,
       0,
     ),
     (
       d.dhuhr,
       Color.lerp(t.chrome, t.onChrome, 0.14)!,
-      Color.lerp(t.gilt, t.onChrome, 0.25)!,
+      Color.lerp(t.sunlight, t.onChrome, 0.25)!,
       0,
     ),
-    (d.asr, t.chrome, Color.lerp(t.chrome, t.gilt, 0.7)!, 0),
+    (d.asr, t.chrome, Color.lerp(t.chrome, t.sunlight, 0.7)!, 0),
     (
       d.maghrib - 0.4,
       Color.lerp(t.chrome, red, 0.12)!,
-      Color.lerp(t.gilt, red, 0.4)!,
+      Color.lerp(t.sunlight, red, 0.4)!,
       0,
     ),
     (
@@ -151,7 +151,7 @@ class PrayerSkyScope extends InheritedWidget {
       Color.lerp(t.chrome, red, 0.45)!,
       0.2,
     ),
-    (d.isha, nightTop, Color.lerp(t.chrome, t.gilt, 0.12)!, 0.8),
+    (d.isha, nightTop, Color.lerp(t.chrome, t.sunlight, 0.12)!, 0.8),
     (24, nightTop, t.chrome, 1),
   ];
   final h = hour.clamp(0.0, 24.0);
@@ -185,8 +185,8 @@ class _Sky {
     top = colors.top;
     bottom = colors.bottom;
     stars = colors.stars;
-    warmLight = Color.lerp(tokens.gilt, red, 0.32)!;
-    paleLight = Color.lerp(tokens.gilt, tokens.onChrome, 0.55)!;
+    warmLight = Color.lerp(tokens.sunlight, red, 0.32)!;
+    paleLight = Color.lerp(tokens.sunlight, tokens.onChrome, 0.55)!;
     final h = this.hour;
     dawn =
         _ramp(h, times.fajr - 0.2, times.fajr + 0.5) *

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:intl/intl.dart' show Bidi;
 
@@ -29,7 +30,7 @@ class ShareImagePalette {
     required this.accentInk,
   });
 
-  factory ShareImagePalette.fromSeed(Color seed) {
+  factory ShareImagePalette.fromSeed(Color seed, {required Color details}) {
     final hsl = HSLColor.fromColor(seed);
     final saturation = math.min(hsl.saturation, 0.6);
     HSLColor tone(double lightness, [double? maxSaturation]) => hsl
@@ -40,7 +41,7 @@ class ShareImagePalette {
       backgroundTop: tone(0.2).toColor(),
       backgroundBottom: tone(0.085).toColor(),
       glow: tone(0.42).toColor(),
-      gold: const Color(0xFFD9B872),
+      gold: details,
       paper: const Color(0xFFFFFCF4),
       ink: tone(0.14, 0.3).toColor(),
       inkMuted: tone(0.32, 0.18).toColor(),
@@ -49,7 +50,10 @@ class ShareImagePalette {
   }
 
   static ShareImagePalette of(BuildContext context) =>
-      ShareImagePalette.fromSeed(Theme.of(context).colorScheme.primary);
+      ShareImagePalette.fromSeed(
+        Theme.of(context).colorScheme.primary,
+        details: context.tokens.gilt,
+      );
 }
 
 class BrandedShareFrame extends StatelessWidget {

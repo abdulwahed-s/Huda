@@ -79,7 +79,7 @@ Color petalSelection(ColorScheme scheme) => Color.alphaBlend(
   scheme.surfaceContainerLowest,
 );
 
-/// A section heading between tapered gold rules. The words can wrap.
+/// A section heading between tapered rules in the palette's details. The words can wrap.
 class PetalHeading extends StatelessWidget {
   const PetalHeading(this.text, {super.key});
   final String text;
@@ -87,9 +87,7 @@ class PetalHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final gold = theme.brightness == Brightness.dark
-        ? context.tokens.gilt
-        : const Color(0xff825826);
+    final gold = context.tokens.ornament;
     Widget rule(bool end) => Container(
       width: 32,
       height: 1,
@@ -194,9 +192,8 @@ class PetalChoice extends StatelessWidget {
                   foregroundDecoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(radius - 3.25),
                     border: Border.all(
-                      color: const Color(
-                        0xffd1a358,
-                      ).withValues(alpha: selected ? (solid ? .98 : .64) : 0),
+                      color: (solid ? tokens.gilt : tokens.ornament)
+                          .withValues(alpha: selected ? (solid ? .98 : .64) : 0),
                       width: .85,
                     ),
                   ),
@@ -227,16 +224,21 @@ class PetalSeal extends StatelessWidget {
       curve: motion.standard,
       builder: (context, progress, _) => CustomPaint(
         size: Size.square(size),
-        painter: _SealPainter(colors.primary, colors.onPrimary, progress),
+        painter: _SealPainter(
+          colors.primary,
+          colors.onPrimary,
+          Color.lerp(context.tokens.gilt, colors.primary, .15)!,
+          progress,
+        ),
       ),
     );
   }
 }
 
 class _SealPainter extends CustomPainter {
-  const _SealPainter(this.fill, this.ink, this.progress);
+  const _SealPainter(this.fill, this.ink, this.edge, this.progress);
 
-  final Color fill, ink;
+  final Color fill, ink, edge;
   final double progress;
 
   static final Path _flower = _makeFlower();
@@ -264,7 +266,7 @@ class _SealPainter extends CustomPainter {
     canvas.drawPath(
       _flower,
       Paint()
-        ..color = const Color(0xffddb674).withValues(alpha: progress)
+        ..color = edge.withValues(alpha: progress)
         ..style = PaintingStyle.stroke
         ..strokeWidth = .9,
     );
@@ -287,6 +289,7 @@ class _SealPainter extends CustomPainter {
   bool shouldRepaint(_SealPainter oldDelegate) =>
       fill != oldDelegate.fill ||
       ink != oldDelegate.ink ||
+      edge != oldDelegate.edge ||
       progress != oldDelegate.progress;
 }
 
@@ -307,7 +310,7 @@ class PetalAlertIcon extends StatelessWidget {
         builder: (context, t, _) => SizedBox.square(
           dimension: 44,
           child: CustomPaint(
-            painter: _Rays(t),
+            painter: _Rays(t, context.tokens.ornament),
             child: Icon(
               icon,
               size: 26,
@@ -321,13 +324,14 @@ class PetalAlertIcon extends StatelessWidget {
 }
 
 class _Rays extends CustomPainter {
-  const _Rays(this.t);
+  const _Rays(this.t, this.color);
   final double t;
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     if (t == 0) return;
     final pen = Paint()
-      ..color = const Color(0xffbd8939).withValues(alpha: t)
+      ..color = color.withValues(alpha: t)
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round;
     canvas.save();
@@ -345,5 +349,6 @@ class _Rays extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Rays oldDelegate) => t != oldDelegate.t;
+  bool shouldRepaint(_Rays oldDelegate) =>
+      t != oldDelegate.t || color != oldDelegate.color;
 }

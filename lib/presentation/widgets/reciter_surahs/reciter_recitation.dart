@@ -700,7 +700,7 @@ class RecitationSurahRow extends StatelessWidget {
             child: CircularProgressIndicator(
               value: progress,
               strokeWidth: 2.5,
-              color: tokens.lit,
+              color: scheme.primary,
               backgroundColor: scheme.outlineVariant,
             ),
           ),
