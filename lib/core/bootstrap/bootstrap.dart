@@ -20,6 +20,10 @@ import 'package:huda/core/services/quick_actions_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/widget_lantern_tokens.dart';
 import 'package:huda/core/theme/app_colors.dart';
+import 'package:huda/core/quran/quran.dart' show prepareVerses;
+import 'package:huda/core/utils/first_moments.dart' show FirstMoments;
+import 'package:huda/cubit/theme/theme_cubit.dart';
+import 'package:huda/presentation/widgets/design/huda_beat.dart';
 
 String? _findLinuxLibmpv() {
   final snap = Platform.environment['SNAP'];
@@ -81,9 +85,24 @@ Future<String> initCriticalAndGetRoute({
     _criticalBudget,
   );
 
+  await _prepareFirstScreen();
+
   final onboardingCompleted =
       getIt<CacheHelper>().getData(key: 'onboarding_completed') as bool?;
   return (onboardingCompleted == true) ? AppRoute.home : AppRoute.onboarding;
+}
+
+Future<void> _prepareFirstScreen() async {
+  final prefs = getIt<CacheHelper>();
+  for (final work in [
+    () => ThemeCubit.prepare(prefs, Brightness.light),
+    () => ThemeCubit.prepare(prefs, Brightness.dark),
+    prepareVerses,
+  ]) {
+    await letFramesPass();
+    work();
+  }
+  await letFramesPass();
 }
 
 const Duration _criticalBudget = Duration(seconds: 8);
@@ -159,6 +178,24 @@ Future<T> withinActiveBudget<T>(
   return completer.future;
 }
 
+final _firstScreen = Completer<void>();
+
+void firstScreenDrawn() {
+  if (!_firstScreen.isCompleted) _firstScreen.complete();
+}
+
+Future<T> afterFirstScreen<T>(
+  Future<T> Function() work, {
+  Duration rest = Duration.zero,
+}) => Future.any([
+  _firstScreen.future,
+  Future<void>.delayed(const Duration(seconds: 1)),
+]).then((_) => rest > Duration.zero ? Future<void>.delayed(rest) : null).then((_) => work());
+
+const lampsLit = Duration(milliseconds: 1450);
+
+const _homeSettled = Duration(milliseconds: 2400);
+
 bool _backgroundInitStarted = false;
 
 void _startBackgroundInit() {
@@ -169,29 +206,38 @@ Future<void> _runBackgroundInit() async {
   if (_backgroundInitStarted) return;
   _backgroundInitStarted = true;
 
-  audioServiceReady = _guard(
-    'JustAudioBackground',
-    () => JustAudioBackground.init(
-      androidNotificationChannelId: 'com.huda.audio',
-      androidNotificationChannelName: 'Quran Player',
-      androidNotificationOngoing: true,
-      androidNotificationIcon: 'drawable/ic_notification_quran',
-      notificationColor: _audioAccent(),
+  audioServiceReady = afterFirstScreen(
+    () => _guard(
+      'JustAudioBackground',
+      () => JustAudioBackground.init(
+        androidNotificationChannelId: 'com.huda.audio',
+        androidNotificationChannelName: 'Quran Player',
+        androidNotificationOngoing: true,
+        androidNotificationIcon: 'drawable/ic_notification_quran',
+        notificationColor: _audioAccent(),
+      ),
+      const Duration(seconds: 10),
     ),
-    const Duration(seconds: 10),
+    rest: lampsLit,
   );
 
   await Future.wait([
     _guard('Supabase', _initializeSupabase, const Duration(seconds: 10)),
-    _guard(
-      'Notifications',
-      initializeNotifications,
-      const Duration(seconds: 8),
+    afterFirstScreen(
+      () => _guard(
+        'Notifications',
+        initializeNotifications,
+        const Duration(seconds: 8),
+      ),
+      rest: _homeSettled,
     ),
-    _guard(
-      'PrayerWidget',
-      PrayerWidgetService.initialize,
-      const Duration(seconds: 8),
+    afterFirstScreen(
+      () => _guard(
+        'PrayerWidget',
+        PrayerWidgetService.initialize,
+        const Duration(seconds: 8),
+      ),
+      rest: _homeSettled,
     ),
   ]);
 

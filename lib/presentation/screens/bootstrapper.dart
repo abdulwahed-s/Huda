@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -9,17 +11,22 @@ import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
 import 'package:huda/core/localization/localizations_delegates.dart';
+import 'package:huda/core/routes/app_route.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/core/utils/first_moments.dart';
+import 'package:huda/core/utils/memory_calm.dart';
 import 'package:huda/core/utils/restart_huda.dart';
 import 'package:huda/cubit/localization/localization_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/screens/app.dart';
 import 'package:huda/presentation/screens/error.dart' show setCustomErrorWidget;
+import 'package:huda/presentation/widgets/design/huda_first_screen.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 import 'package:huda/presentation/widgets/error/system_identity.dart';
 
 const Color _bootBackground = Color(0xFF1D1914);
@@ -50,6 +57,9 @@ class _BootstrapperState extends State<Bootstrapper> {
   bool _retrying = false;
   AppLifecycleListener? _resumeRetry;
 
+  final _memory = MemoryCalm.brief()..hold();
+  Timer? _settled, _lit;
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +68,10 @@ class _BootstrapperState extends State<Bootstrapper> {
 
   @override
   void dispose() {
+    _settled?.cancel();
+    _lit?.cancel();
+    FirstMoments.endAtOnce();
+    _memory.release();
     _resumeRetry?.dispose();
     super.dispose();
   }
@@ -83,6 +97,7 @@ class _BootstrapperState extends State<Bootstrapper> {
       _retrying = retry;
       if (!retry) _error = null;
     });
+    FirstMoments.begin();
 
     widget
         .initialize()
@@ -93,11 +108,18 @@ class _BootstrapperState extends State<Bootstrapper> {
             _retrying = false;
             _initialRoute = route;
           });
+          if (route != AppRoute.home) {
+            FirstMoments.endAtOnce();
+            WidgetsBinding.instance.endOfFrame.then((_) => firstScreenDrawn());
+          }
+          _settled = Timer(const Duration(seconds: 2), _memory.release);
         })
         .catchError((Object e, StackTrace stack) {
           final steps = BootTimings.critical.summary;
           debugPrint('Critical bootstrap failed: $e ($steps)');
           debugPrintStack(stackTrace: stack);
+          _memory.release();
+          FirstMoments.endAtOnce();
           if (!mounted) return;
           if (!_onScreen) {
             _retryWhenOnScreen();
@@ -116,13 +138,22 @@ class _BootstrapperState extends State<Bootstrapper> {
         });
   }
 
+  void _homeShown() {
+    firstScreenDrawn();
+    _lit = Timer(lampsLit + const Duration(milliseconds: 150), FirstMoments.end);
+  }
+
+  final _logo = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
-    if (_initialRoute != null) {
-      return widget.buildApp(initialRoute: _initialRoute!);
+    final route = _initialRoute;
+    if (route != null && route != AppRoute.home) {
+      return widget.buildApp(initialRoute: route);
     }
 
     final app = MaterialApp(
+      key: _logo,
       debugShowCheckedModeBanner: false,
       theme: bootTheme(),
       localizationsDelegates: hudaLocalizationsDelegates,
@@ -131,7 +162,12 @@ class _BootstrapperState extends State<Bootstrapper> {
           ? BootRetry(onRetry: () => _runGate(retry: true), retrying: _retrying)
           : const BootSplash(),
     );
-    return app;
+    if (route == null) return app;
+    return HudaFirstScreen(
+      logo: app,
+      onShown: _homeShown,
+      child: widget.buildApp(initialRoute: route),
+    );
   }
 }
 
@@ -161,6 +197,7 @@ class BootSplash extends StatelessWidget {
                 const SizedBox(height: 40),
                 HudaLampSpinner(
                   size: 26,
+                  step: const Duration(milliseconds: 33),
                   color: Colors.white.withValues(alpha: 0.7),
                 ),
               ],
@@ -291,17 +328,19 @@ class _BootLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: _bootGilt.createShader,
-      child: Image.asset(
-        _bootLogo,
-        width: size,
-        height: size,
-        errorBuilder: (_, _, _) => SizedBox(
+    return HudaStill(
+      child: ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: _bootGilt.createShader,
+        child: Image.asset(
+          _bootLogo,
           width: size,
           height: size,
-          child: Icon(Icons.mosque, size: size * 0.6, color: Colors.white70),
+          errorBuilder: (_, _, _) => SizedBox(
+            width: size,
+            height: size,
+            child: Icon(Icons.mosque, size: size * 0.6, color: Colors.white70),
+          ),
         ),
       ),
     );

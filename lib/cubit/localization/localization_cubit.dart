@@ -10,6 +10,7 @@ import 'package:huda/core/services/prayer_widget_service.dart';
 import 'package:huda/core/notifications/notification_orchestrator.dart';
 import 'package:huda/core/notifications/reminder_model.dart';
 import 'package:huda/core/services/sahur_alarm_gateway.dart';
+import 'package:huda/core/utils/first_moments.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:huda/core/mixins/safe_emit.dart';
@@ -67,6 +68,7 @@ class LocalizationCubit extends Cubit<LocalizationState>
       final locale = Locale(savedLocale, '');
       if (supportedLocales.contains(locale)) {
         emit(LocalizationState(locale: locale));
+        if (!await _stillAfterFirstMoments(locale)) return;
         try {
           await _persistSelectedLocale(savedLocale);
           await QuranWidgetService.onLocaleChanged();
@@ -89,6 +91,7 @@ class LocalizationCubit extends Cubit<LocalizationState>
     if (supportedSystemLocale.languageCode != 'en') {
       emit(LocalizationState(locale: supportedSystemLocale));
     }
+    if (!await _stillAfterFirstMoments(state.locale)) return;
     try {
       await _persistSelectedLocale(supportedSystemLocale.languageCode);
       await _reconcilePrayerPresentation('system-locale-selected');
@@ -96,6 +99,11 @@ class LocalizationCubit extends Cubit<LocalizationState>
     } catch (error) {
       debugPrint('Could not persist system locale: $error');
     }
+  }
+
+  Future<bool> _stillAfterFirstMoments(Locale locale) async {
+    if (FirstMoments.over case final over?) await over;
+    return !isClosed && state.locale == locale;
   }
 
   Future<void> setLocale(Locale locale) async {

@@ -52,6 +52,7 @@ import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/localization/localizations_delegates.dart';
 import 'package:huda/presentation/widgets/windows_exit/windows_exit_dialog.dart';
 import 'package:huda/presentation/widgets/home/windows_tray_glyphs.dart';
+import 'package:huda/core/utils/first_moments.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/data/api/radio_services.dart';
 import 'package:huda/data/repository/radio_repository.dart';
@@ -114,17 +115,19 @@ class _AppState extends State<App> {
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && HudaPrayerNotifications.isSupported) {
-        unawaited(
-          getIt<AndroidPrayerNotificationStateService>()
-              .initialize()
-              .catchError((Object error) {
-                debugPrint(
-                  'Android prayer state initialization failed: $error',
-                );
-              }),
-        );
-      }
+      FirstMoments.after(() {
+        if (mounted && HudaPrayerNotifications.isSupported) {
+          unawaited(
+            getIt<AndroidPrayerNotificationStateService>()
+                .initialize()
+                .catchError((Object error) {
+                  debugPrint(
+                    'Android prayer state initialization failed: $error',
+                  );
+                }),
+          );
+        }
+      });
     });
     unawaited(MacPrayerMenuBridge.install(openSettings: _openPrayerSettings));
     final linuxTray = LinuxPrayerTrayBridge.install(
@@ -176,16 +179,18 @@ class _AppState extends State<App> {
             }),
       );
     }
-    unawaited(
-      Future.wait([linuxTray, windowsTaskbar])
-          .then((_) {
-            return PrayerIqamahSync.publish(
-              PrayerIqamahSettings.fromCache(getIt<CacheHelper>()),
-            );
-          })
-          .catchError((Object error) {
-            debugPrint('Iqamah display sync failed: $error');
-          }),
+    FirstMoments.after(
+      () => unawaited(
+        Future.wait([linuxTray, windowsTaskbar])
+            .then((_) {
+              return PrayerIqamahSync.publish(
+                PrayerIqamahSettings.fromCache(getIt<CacheHelper>()),
+              );
+            })
+            .catchError((Object error) {
+              debugPrint('Iqamah display sync failed: $error');
+            }),
+      ),
     );
   }
 
@@ -401,21 +406,23 @@ class _AppState extends State<App> {
                       numerals: themeState.numerals,
                       timeFormat: themeState.timeFormat,
                       use24HourClock: use24HourClock,
-                      child: MediaQuery(
-                        data: MediaQuery.of(context).copyWith(
-                          alwaysUse24HourFormat: use24HourClock,
-                          textScaler: CombinedTextScaler(
-                            device: MediaQuery.textScalerOf(context),
-                            factor: themeState.textScaleFactor.isFinite
-                                ? themeState.textScaleFactor.clamp(0.5, 2.0)
-                                : 1.0,
+                      child: Builder(
+                        builder: (context) => MediaQuery(
+                          data: MediaQuery.of(context).copyWith(
+                            alwaysUse24HourFormat: use24HourClock,
+                            textScaler: CombinedTextScaler(
+                              device: MediaQuery.textScalerOf(context),
+                              factor: themeState.textScaleFactor.isFinite
+                                  ? themeState.textScaleFactor.clamp(0.5, 2.0)
+                                  : 1.0,
+                            ),
                           ),
-                        ),
-                        child: IOSFoldDisplayFeatures(
-                          child: LivingLight(
-                            navigatorKey: App.navigatorKey,
-                            sources: _lightSources,
-                            child: child ?? const SizedBox.shrink(),
+                          child: IOSFoldDisplayFeatures(
+                            child: LivingLight(
+                              navigatorKey: App.navigatorKey,
+                              sources: _lightSources,
+                              child: child ?? const SizedBox.shrink(),
+                            ),
                           ),
                         ),
                       ),
@@ -450,7 +457,8 @@ class _PrayerLocationLifecycleState extends State<_PrayerLocationLifecycle>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
+      FirstMoments.after(() {
+        if (!mounted) return;
         final cubit = context.read<PrayerTimesCubit>();
         final monitor = getIt<PrayerLocationMonitor>();
         unawaited(
@@ -467,7 +475,7 @@ class _PrayerLocationLifecycleState extends State<_PrayerLocationLifecycle>
         );
         unawaited(cubit.consumeQueuedNativeLocationCandidate());
         unawaited(cubit.refreshAutomaticLocationIfNeeded());
-      }
+      });
     });
     _foregroundValidationTimer = Timer.periodic(const Duration(minutes: 30), (
       _,

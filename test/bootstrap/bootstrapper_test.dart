@@ -66,6 +66,7 @@ void main() {
 
     second.complete(AppRoute.onboarding);
     await tester.pump();
+    await tester.pump();
     expect(find.byKey(_destination), findsOneWidget);
     expect(find.byType(BootRetry), findsNothing);
     expect(_handledReasons, isEmpty);

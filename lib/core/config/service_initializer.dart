@@ -19,6 +19,7 @@ import 'package:huda/core/services/quran_widget_service.dart';
 import 'package:huda/core/services/service_initialization_tracker.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/sahur_alarm_gateway.dart';
+import 'package:huda/core/utils/first_moments.dart';
 import 'package:huda/core/utils/performance_utils.dart';
 import 'package:huda/cubit/surah/surah_cubit.dart';
 import 'package:huda/core/utils/platform_utils.dart';
@@ -41,7 +42,11 @@ Future<void> initializeCriticalServices() async {
       getIt<ChatHistoryRepository>().initialize,
     );
     await steps.time('hijri', getIt<HijriCalendarService>().initialize);
-    unawaited(getIt<HijriCalendarService>().refreshAutomaticAdjustmentIfDue());
+    FirstMoments.after(
+      () => unawaited(
+        getIt<HijriCalendarService>().refreshAutomaticAdjustmentIfDue(),
+      ),
+    );
     tracker.markServiceReady('cache');
   });
 }

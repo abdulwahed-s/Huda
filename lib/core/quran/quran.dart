@@ -9,6 +9,8 @@ final Map<(int, int), Map> _versesByReference = {
     (verse['surah_number'] as int, verse['verse_number'] as int): verse,
 };
 
+void prepareVerses() => _versesByReference.length;
+
 Map _verseRecord(int surahNumber, int verseNumber) {
   final record = _versesByReference[(surahNumber, verseNumber)];
   if (record == null) {
