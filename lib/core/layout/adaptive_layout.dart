@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -227,6 +228,32 @@ abstract final class AdaptiveGrid {
   }
 }
 
+class SliverWidthBuilder extends AbstractLayoutBuilder<double> {
+  const SliverWidthBuilder({super.key, required this.builder});
+
+  @override
+  final Widget Function(BuildContext context, double width) builder;
+
+  @override
+  RenderAbstractLayoutBuilderMixin<double, RenderSliver> createRenderObject(
+    BuildContext context,
+  ) => _RenderSliverWidthBuilder();
+}
+
+class _RenderSliverWidthBuilder extends RenderProxySliver
+    with
+        RenderObjectWithLayoutCallbackMixin,
+        RenderAbstractLayoutBuilderMixin<double, RenderSliver> {
+  @override
+  double get layoutInfo => constraints.crossAxisExtent;
+
+  @override
+  void performLayout() {
+    runLayoutCallback();
+    super.performLayout();
+  }
+}
+
 class SliverAdaptiveGrid extends StatelessWidget {
   const SliverAdaptiveGrid({
     super.key,
@@ -250,10 +277,10 @@ class SliverAdaptiveGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final fold = FoldInfo.of(context);
     final foldGap = fold.splitsHorizontally ? fold.end - fold.start : 0.0;
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
+    return SliverWidthBuilder(
+      builder: (context, width) {
         final columns = AdaptiveGrid.columns(
-          width: constraints.crossAxisExtent - foldGap,
+          width: width - foldGap,
           minTileWidth: minTileWidth,
           spacing: spacing,
           maxColumns: maxColumns,
