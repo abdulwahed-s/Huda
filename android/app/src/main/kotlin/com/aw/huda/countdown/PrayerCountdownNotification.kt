@@ -30,6 +30,7 @@ import com.aw.huda.widget.prayer.PrayerKind
 import com.aw.huda.widget.prayer.PrayerGarlandFormat
 import com.aw.huda.widget.prayer.PrayerGarlandColors
 import com.aw.huda.miqaat.MiqaatLockLook
+import com.aw.huda.prayer.openAppIntent
 
 /** Builds the countdown in the user's style. Nothing here schedules or posts. */
 internal object PrayerCountdownNotification {
@@ -368,7 +369,7 @@ internal object PrayerCountdownNotification {
         runCatching { PrayerGarlandFormat(context, snapshot) }.getOrNull()?.takeIf { it.language == language }
 
     private fun tapIntent(context: Context): PendingIntent? {
-        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+        val intent = context.openAppIntent() ?: return null
         intent.action = "com.aw.huda.countdown.OPEN"
         intent.data = Uri.parse("huda-countdown://open")
         intent.putExtra(TAP_EXTRA, TAP_PAYLOAD)

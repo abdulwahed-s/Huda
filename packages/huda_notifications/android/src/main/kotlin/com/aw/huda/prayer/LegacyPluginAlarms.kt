@@ -189,7 +189,7 @@ internal object LegacyPluginAlarms {
             .setShowWhen(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
         if (entry.has("color")) builder.setColor(entry.optInt("color"))
-        context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launch ->
+        context.openAppIntent()?.let { launch ->
             launch.action = "com.aw.huda.reminder.OPEN"
             launch.data = Uri.parse("huda-legacy://open/$id")
             entry.optString("payload").takeIf { it.isNotBlank() }?.let { launch.putExtra(ReminderScheduler.TAP_EXTRA, it) }

@@ -33,7 +33,7 @@ internal class PrayerNotifications(private val runtime: PrayerNotificationRuntim
         // Android excludes the ordinary launcher before the first credential
         // unlock. Optional navigation must not prevent a Direct Boot alarm from
         // promoting its service or posting its terminal/silent notification.
-        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+        val intent = context.openAppIntent() ?: return null
         intent.putExtra("hudaPrayerNavigation", token).putExtra("occurrenceId", occurrenceId)
         intent.action = "com.aw.huda.prayer.OPEN"
         intent.data = Uri.parse("huda-prayer://open/$token")

@@ -173,7 +173,7 @@ internal class ReminderScheduler(private val runtime: PrayerNotificationRuntime)
     }
 
     private fun tap(rule: ReminderData): PendingIntent? {
-        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+        val intent = context.openAppIntent() ?: return null
         intent.action = "com.aw.huda.reminder.OPEN"
         intent.data = Uri.parse("huda-reminder://open/${rule.id}")
         intent.putExtra(TAP_EXTRA, rule.payload)
