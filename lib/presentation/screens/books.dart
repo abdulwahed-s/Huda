@@ -426,10 +426,10 @@ class _Covers extends StatelessWidget {
     );
     const maxColumns = 8;
     final fold = FoldInfo.of(context);
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
+    return SliverWidthBuilder(
+      builder: (context, across) {
         final foldGap = fold.splitsHorizontally ? fold.end - fold.start : 0.0;
-        final available = constraints.crossAxisExtent - foldGap;
+        final available = across - foldGap;
         final columns = AdaptiveGrid.columns(
           width: available,
           minTileWidth: minTileWidth,

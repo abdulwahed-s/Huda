@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/book_progress_service.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -25,10 +26,9 @@ class BooksPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final space = context.tokens.space;
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
+    return SliverWidthBuilder(
+      builder: (context, width) {
         final insets = MediaQuery.paddingOf(context);
-        final width = constraints.crossAxisExtent;
         final gutter = space.gutter(width);
         final extra = math.max(0.0, (width - maxWidth) / 2);
         return SliverPadding(

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/utils/language_names.dart';
 import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -6,7 +7,6 @@ import 'package:huda/presentation/widgets/books/books_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
-import 'package:locale_names/locale_names.dart';
 
 String bookLanguageName(
   BuildContext context,
@@ -14,7 +14,7 @@ String bookLanguageName(
   String? fallback,
 }) {
   if (code.isEmpty) return '';
-  final name = Locale(code).displayLanguageIn(Localizations.localeOf(context));
+  final name = languageNameIn(Localizations.localeOf(context), code);
   if (name.isEmpty || name == code) {
     return fallback != null && fallback.isNotEmpty
         ? fallback
