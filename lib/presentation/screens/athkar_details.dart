@@ -481,8 +481,7 @@ class _AthkarDetailsState extends State<AthkarDetails> {
               audio: AthkarCardAudio(
                 current: _audio.playingIndex == i,
                 playing: _audio.isPlaying,
-                position: _audio.position,
-                duration: _audio.duration,
+                time: _audio.time,
               ),
               onCount: () => _count(i),
               onUnfold: () => setState(() => _folded.remove(i)),

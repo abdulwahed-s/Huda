@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/services/audio_coordinator.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/athkar_detail_model.dart';
@@ -16,25 +18,25 @@ class AthkarCardAudio {
   const AthkarCardAudio({
     this.current = false,
     this.playing = false,
-    this.position = Duration.zero,
-    this.duration = Duration.zero,
+    this.time = const AlwaysStoppedAnimation((
+      position: Duration.zero,
+      duration: Duration.zero,
+    )),
   });
 
   final bool current;
   final bool playing;
-  final Duration position;
-  final Duration duration;
+  final ValueListenable<PlayTime> time;
 
   @override
   bool operator ==(Object other) =>
       other is AthkarCardAudio &&
       other.current == current &&
       other.playing == playing &&
-      other.position == position &&
-      other.duration == duration;
+      other.time == time;
 
   @override
-  int get hashCode => Object.hash(current, playing, position, duration);
+  int get hashCode => Object.hash(current, playing, time);
 }
 
 class AthkarDhikrCard extends StatelessWidget {
@@ -232,7 +234,6 @@ class _AudioRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final playing = audio.current && audio.playing;
-    final total = audio.duration.inMilliseconds;
     final muted = theme.textTheme.labelMedium?.copyWith(
       color: scheme.onSurfaceVariant,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -255,32 +256,42 @@ class _AudioRow extends StatelessWidget {
               ),
             ),
           )
-        else ...[
-          HudaRollingText(
-            pieces: CountdownFormat.media(
-              audio.position,
-              digits: DigitSystem.of(context),
-            ),
-            style: DigitSystem.of(context).style(muted!),
-            countsDown: false,
-            spring: HudaSpring.focus,
-          ),
+        else
           Expanded(
-            child: SliderSemantics(child: Slider(
+            child: ValueListenableBuilder(
+              valueListenable: audio.time,
+              builder: (context, at, _) => _progress(context, at, muted!),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _progress(BuildContext context, PlayTime at, TextStyle muted) {
+    final digits = DigitSystem.of(context);
+    final total = at.duration.inMilliseconds;
+    return Row(
+      children: [
+        HudaRollingText(
+          pieces: CountdownFormat.media(at.position, digits: digits),
+          style: digits.style(muted),
+          countsDown: false,
+          spring: HudaSpring.focus,
+        ),
+        Expanded(
+          child: SliderSemantics(
+            child: Slider(
               max: total <= 0 ? 1 : total.toDouble(),
               value: total <= 0
                   ? 0
-                  : audio.position.inMilliseconds.clamp(0, total).toDouble(),
+                  : at.position.inMilliseconds.clamp(0, total).toDouble(),
               onChanged: total <= 0 || onSeek == null
                   ? null
                   : (value) => onSeek!(Duration(milliseconds: value.round())),
-            )),
+            ),
           ),
-          Text(
-            formatAudioDuration(audio.duration, DigitSystem.of(context)),
-            style: DigitSystem.of(context).style(muted),
-          ),
-        ],
+        ),
+        Text(formatAudioDuration(at.duration, digits), style: digits.style(muted)),
       ],
     );
   }

@@ -31,18 +31,18 @@ class AthkarAudio extends ChangeNotifier {
 
     _durationSubscription = _player.durationStream.listen((value) {
       if (!_coordinator.isOwner(AudioCoordinator.athkar)) return;
-      if (value != null) {
-        duration = value;
-        notifyListeners();
-      }
+      if (value != null) time.value = (position: position, duration: value);
     });
 
     _positionSubscription = _player.positionStream.listen((value) {
       if (!_coordinator.isOwner(AudioCoordinator.athkar)) return;
+      final step = value - position;
+      if (step >= Duration.zero && step < _smallestStep) return;
       position = value;
-      notifyListeners();
     });
   }
+
+  static const _smallestStep = Duration(milliseconds: 33);
 
   final String? Function(int index) audioAt;
 
@@ -53,8 +53,13 @@ class AthkarAudio extends ChangeNotifier {
 
   int? playingIndex;
   bool isPlaying = false;
-  Duration duration = Duration.zero;
-  Duration position = Duration.zero;
+  final time = ValueNotifier<PlayTime>((
+    position: Duration.zero,
+    duration: Duration.zero,
+  ));
+  Duration get position => time.value.position;
+  set position(Duration v) =>
+      time.value = (position: v, duration: time.value.duration);
   bool _disposed = false;
 
   StreamSubscription<PlayerState>? _playerStateSubscription;
@@ -123,6 +128,7 @@ class AthkarAudio extends ChangeNotifier {
     _playerStateSubscription?.cancel();
     _durationSubscription?.cancel();
     _positionSubscription?.cancel();
+    time.dispose();
     super.dispose();
   }
 }

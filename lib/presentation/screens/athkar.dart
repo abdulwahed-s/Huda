@@ -345,10 +345,9 @@ class _AthkarPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final space = context.tokens.space;
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
+    return SliverWidthBuilder(
+      builder: (context, width) {
         final insets = MediaQuery.paddingOf(context);
-        final width = constraints.crossAxisExtent;
         final gutter = space.gutter(width);
         final extra = math.max(0.0, (width - AthkarScreen.maxContentWidth) / 2);
         return SliverPadding(
