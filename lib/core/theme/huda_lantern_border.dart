@@ -74,11 +74,9 @@ class HudaLanternBorder extends OutlinedBorder {
     final reach = rings
         ? math.min(rect.width / 3, h * 0.6)
         : math.min(rect.width / 2, h * 1.15);
-    canvas
-      ..save()
-      ..clipRRect(_outer(rect));
-    HudaEngraving.paint(
+    HudaEngraving.paintIn(
       canvas,
+      _outer(rect),
       pattern: pattern ?? HudaPattern.today(),
       center: center,
       reach: reach,
@@ -86,7 +84,6 @@ class HudaLanternBorder extends OutlinedBorder {
       cell: rings ? reach / 2.6 : h * 0.42,
       rings: rings,
     );
-    canvas.restore();
   }
 
   @override

@@ -1,8 +1,9 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/painting.dart';
+import 'package:flutter/scheduler.dart';
 
 enum HudaPattern {
   hexafoil,
@@ -90,6 +91,103 @@ abstract final class HudaEngraving {
       line.color = color.withValues(alpha: color.a * alpha);
       canvas.drawCircle(center, r, line);
     }
+  }
+
+  static void paintIn(
+    Canvas canvas,
+    RRect surface, {
+    required HudaPattern pattern,
+    required Offset center,
+    required double reach,
+    required Color color,
+    double? cell,
+    bool rings = true,
+  }) {
+    if (reach <= 0 || color.a == 0) return;
+    void draw(Canvas canvas, Offset by) {
+      canvas
+        ..save()
+        ..clipRRect(surface.shift(by));
+      paint(canvas, pattern: pattern, center: center + by, reach: reach, color: color, cell: cell, rings: rings);
+      canvas.restore();
+    }
+
+    final edge = surface.outerRect;
+    final reached = Rect.fromCircle(center: center, radius: reach + 1).intersect(edge);
+    if (reached.isEmpty) return;
+    final views = SchedulerBinding.instance.platformDispatcher.views;
+    final ratio = views.isEmpty ? 1.0 : views.first.devicePixelRatio;
+    double low(double v) => (v * ratio + .001).floorToDouble() / ratio;
+    double high(double v) => (v * ratio - .001).ceilToDouble() / ratio;
+    final area = Rect.fromLTRB(low(reached.left), low(reached.top), high(reached.right), high(reached.bottom));
+    final round = [
+      surface.tlRadiusX, surface.trRadiusX, surface.blRadiusX, surface.brRadiusX,
+      surface.tlRadiusY, surface.trRadiusY, surface.blRadiusY, surface.brRadiusY,
+    ].reduce(math.max);
+    int near(double by) => by > round ? 1 << 20 : (by * 64).round();
+    int at(double v) => (v * 64).round();
+    final key = Object.hashAll([
+      pattern, color, rings, ratio, at(reach), at(cell ?? -1),
+      at(area.width), at(area.height), at(center.dx - area.left), at(center.dy - area.top),
+      near(area.left - edge.left), near(edge.right - area.right),
+      near(area.top - edge.top), near(edge.bottom - area.bottom),
+      surface.tlRadius, surface.trRadius, surface.blRadius, surface.brRadius,
+    ]);
+    final image = _plate(key, area.size, ratio, (canvas) => draw(canvas, -area.topLeft));
+    if (image == null) return draw(canvas, Offset.zero);
+    canvas.drawImageRect(
+      image,
+      Offset.zero & (area.size * ratio),
+      area,
+      Paint()..filterQuality = FilterQuality.low,
+    );
+  }
+
+  static const _mostPixels = 1500000;
+  static final _plates = <int, ui.Image>{};
+  static Duration? _made;
+
+  static ui.Image? _plate(int key, Size size, double ratio, void Function(Canvas canvas) draw) {
+    final kept = _live ? null : _plates.remove(key);
+    if (kept != null) return _plates[key] = kept;
+    final width = (size.width * ratio).round(), height = (size.height * ratio).round();
+    final now = SchedulerBinding.instance.currentSystemFrameTimeStamp, made = _made;
+    _made = now;
+    final grows = made != null && now != made && now - made < const Duration(milliseconds: 60);
+    if (kIsWeb || _live || grows || width * height > _mostPixels / 3) return null;
+    final recorder = ui.PictureRecorder();
+    draw(Canvas(recorder)..scale(ratio));
+    final picture = recorder.endRecording();
+    final image = _plates[key] = picture.toImageSync(width, height);
+    picture.dispose();
+    var pixels = _plates.values.fold(0, (sum, i) => sum + i.width * i.height);
+    while (pixels > _mostPixels) {
+      final old = _plates.remove(_plates.keys.first)!;
+      pixels -= old.width * old.height;
+      old.dispose();
+    }
+    return image;
+  }
+
+  @visibleForTesting
+  static int get plates => _plates.length;
+
+  static bool _live = false;
+
+  @visibleForTesting
+  static void live(VoidCallback paint) {
+    _live = true;
+    paint();
+    _live = false;
+  }
+
+  @visibleForTesting
+  static void forget() {
+    for (final image in _plates.values) {
+      image.dispose();
+    }
+    _plates.clear();
+    _made = null;
   }
 
   static double _quantize(double v) => (v * 2).roundToDouble() / 2;
@@ -284,17 +382,14 @@ class HudaSurfaceBorder extends OutlinedBorder {
     final rtl = textDirection == TextDirection.rtl;
     final x = rtl ? rect.left + 4 : rect.right - 4;
     final y = atBottom ? rect.bottom - 4 : rect.top + 4;
-    canvas
-      ..save()
-      ..clipPath(getOuterPath(rect, textDirection: textDirection));
-    HudaEngraving.paint(
+    HudaEngraving.paintIn(
       canvas,
+      borderRadius.resolve(textDirection).toRRect(rect),
       pattern: pattern ?? HudaPattern.today(),
       center: Offset(x, y),
       reach: reach,
       color: color,
     );
-    canvas.restore();
   }
 
   HudaSurfaceBorder _with({

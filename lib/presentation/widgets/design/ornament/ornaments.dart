@@ -212,17 +212,23 @@ class StarFieldPainter extends CustomPainter {
     canvas.clipRect(rect);
     final cols = (size.width / module).ceil() + 1;
     final rows = (size.height / module).ceil() + 1;
+    final all = Path();
+    final star = OrnamentGeometry.khatam(Offset.zero, module * 0.36);
+    final cross = OrnamentGeometry.polygon(
+      Offset(module / 2, module / 2),
+      module * 0.16,
+      sides: 4,
+      rotation: 0,
+    );
     for (var y = 0; y <= rows; y++) {
       for (var x = 0; x <= cols; x++) {
-        final center = Offset(x * module, y * module);
-        style.draw(canvas, OrnamentGeometry.khatam(center, module * 0.36));
-        final cross = center + Offset(module / 2, module / 2);
-        style.draw(
-          canvas,
-          OrnamentGeometry.polygon(cross, module * 0.16, sides: 4, rotation: 0),
-        );
+        final at = Offset(x * module, y * module);
+        all
+          ..addPath(star, at)
+          ..addPath(cross, at);
       }
     }
+    style.draw(canvas, all);
     canvas.restore();
     if (fade != null) {
       canvas.drawRect(
