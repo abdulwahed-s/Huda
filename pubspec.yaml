@@ -175,6 +175,10 @@ flutter:
   generate: true
   uses-material-design: true
 
+  shaders:
+    - shaders/grain.frag
+    - shaders/nv12.frag
+
   assets:
     - assets/geography/countries_50m.json
     - assets/images/
