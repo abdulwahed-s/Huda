@@ -1,20 +1,61 @@
 import 'dart:async';
-import 'dart:isolate';
 import 'dart:math' hide e;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:ui' show Rect;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:huda/core/utils/in_background.dart';
+
 import 'sketch.dart';
 
 class Noise {
-  Noise(int seed) {
-    final r = Random(seed);
-    for (int i = 0; i < _v.length; i++) {
-      _v[i] = r.nextDouble();
-    }
+  Noise(int seed) : _v = _kept.remove(seed) ?? _table(seed) {
+    _kept[seed] = _v;
+    if (_kept.length > 4) _kept.remove(_kept.keys.first);
   }
-  final _v = Float64List(65536);
+
+  final Float64List _v;
+
+  static final _kept = <int, Float64List>{};
+
+  static Float64List _table(int seed) {
+    final r = Random(seed), v = Float64List(65536);
+    if (_likeRandom(seed, v)) return v;
+    for (int i = 0; i < v.length; i++) {
+      v[i] = r.nextDouble();
+    }
+    return v;
+  }
+
+  static bool _likeRandom(int seed, Float64List v) {
+    const low = 0xffffffff, by = 0xffffda61;
+    int n = ~seed + (seed << 21);
+    n ^= n >>> 24;
+    n *= 265;
+    n ^= n >>> 14;
+    n *= 21;
+    n ^= n >>> 28;
+    n += n << 31;
+    if (n == 0) n = 0x5a17;
+    for (int i = 0; i < 4; i++) {
+      n = by * (n & low) + (n >>> 32);
+    }
+    for (int i = 0; i < v.length; i++) {
+      n = by * (n & low) + (n >>> 32);
+      final high = n & 0x3ffffff;
+      n = by * (n & low) + (n >>> 32);
+      v[i] = (high * 0x8000000 + (n & 0x7ffffff)) / 0x20000000000000;
+    }
+    final r = Random(seed);
+    for (int i = 0; i < 8; i++) {
+      if (v[i] != r.nextDouble()) return false;
+    }
+    return true;
+  }
+
+  @visibleForTesting
+  static bool likeRandom(int seed, Float64List v) => _likeRandom(seed, v);
 
   double at(double x, double y) {
     final ix = x.floor(), iy = y.floor();
@@ -133,6 +174,40 @@ class Rgb {
       (clamp(b) * 255).round();
 }
 
+class Paintbrush {
+  double r = 0, g = 0, b = 0;
+
+  void dip(Rgb o) {
+    r = o.r;
+    g = o.g;
+    b = o.b;
+  }
+
+  void mix(Rgb o, double f) {
+    r += (o.r - r) * f;
+    g += (o.g - g) * f;
+    b += (o.b - b) * f;
+  }
+
+  void screen(Rgb o, double a) {
+    r = 1 - (1 - r) * (1 - o.r * a);
+    g = 1 - (1 - g) * (1 - o.g * a);
+    b = 1 - (1 - b) * (1 - o.b * a);
+  }
+
+  void times(double f) {
+    r *= f;
+    g *= f;
+    b *= f;
+  }
+
+  int argb(double a) =>
+      (clamp(a) * 255).round() << 24 |
+      (clamp(r) * 255).round() << 16 |
+      (clamp(g) * 255).round() << 8 |
+      (clamp(b) * 255).round();
+}
+
 class Ramp {
   Ramp(List<(double, int)> stops)
     : _at = [for (final v in stops) v.$1],
@@ -182,7 +257,7 @@ class _PixelJob {
     return out;
   }
 
-  static Future<Uint8List> run(_PixelJob job) => Isolate.run(job.compute);
+  static Future<Uint8List> run(_PixelJob job) => inBackground(job.compute);
 }
 
 Future<void> bakePixels(
@@ -245,7 +320,7 @@ class _LayersJob {
   }
 
   static Future<List<Uint8List>> run(_LayersJob job) =>
-      Isolate.run(job.compute);
+      inBackground(job.compute);
 }
 
 Future<void> bakeLayers(

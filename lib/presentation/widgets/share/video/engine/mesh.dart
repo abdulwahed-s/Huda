@@ -5,11 +5,12 @@ class Mesh {
   Mesh(this.cols, this.rows)
     : assert(cols * rows <= 65536),
       xy = Float32List(cols * rows * 2),
-      uv = Float32List(cols * rows * 2),
       ink = Int32List(cols * rows);
   final int cols, rows;
 
-  final Float32List xy, uv;
+  final Float32List xy;
+
+  late final uv = Float32List(cols * rows * 2);
   final Int32List ink;
 
   void put(int col, int row, double x, double y, int argb) {
@@ -21,17 +22,22 @@ class Mesh {
 
   static final _triangles = <(int, int), Uint16List>{};
   static Uint16List _of(int cols, int rows) =>
-      _triangles[(cols, rows)] ??= Uint16List.fromList([
-        for (int r = 0; r < rows - 1; r++)
-          for (int c = 0; c < cols - 1; c++) ...[
-            r * cols + c,
-            r * cols + c + 1,
-            r * cols + c + cols,
-            r * cols + c + 1,
-            r * cols + c + cols + 1,
-            r * cols + c + cols,
-          ],
-      ]);
+      _triangles[(cols, rows)] ??= trianglesOf(cols, rows);
+
+  static Uint16List trianglesOf(int cols, int rows) {
+    final out = Uint16List((rows - 1) * (cols - 1) * 6);
+    int o = 0;
+    for (int r = 0; r < rows - 1; r++) {
+      for (int c = 0; c < cols - 1; c++, o += 6) {
+        final a = r * cols + c, b = a + cols;
+        out[o] = a;
+        out[o + 1] = out[o + 3] = a + 1;
+        out[o + 2] = out[o + 5] = b;
+        out[o + 4] = b + 1;
+      }
+    }
+    return out;
+  }
 
   void draw(Canvas canvas, [Shader? texture]) {
     final v = Vertices.raw(

@@ -1,7 +1,8 @@
-import 'dart:isolate';
 import 'dart:math' hide e;
 import 'dart:typed_data';
 import 'dart:ui' hide Gradient, Image, TextStyle, window;
+
+import 'package:huda/core/utils/in_background.dart';
 
 import 'ground.dart';
 import 'noise.dart';
@@ -304,7 +305,7 @@ class _Range {
   final Rgb haze, snowLight, snowShade;
   final Noise _n, _m;
 
-  static Future<Uint8List> run(_Range range) => Isolate.run(range._picture);
+  static Future<Uint8List> run(_Range range) => inBackground(range._picture);
 
   static const _rows = 190, _deep = 150.0, _tilt = .22;
 

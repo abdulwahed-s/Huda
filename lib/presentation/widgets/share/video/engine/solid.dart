@@ -134,7 +134,7 @@ class LightMap {
           continue;
         }
         final over = _near[iy * _n + ix] - d;
-        on += over <= 0 ? 1 : max(0, 1 - over * 9) * .8;
+        on += over <= 0 ? 1.0 : max(0.0, 1 - over * 9) * .8;
       }
     }
     return on / 25;

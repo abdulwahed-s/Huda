@@ -1,7 +1,8 @@
-import 'dart:isolate';
 import 'dart:math' hide e;
 import 'dart:typed_data';
 import 'dart:ui' hide Gradient, Image, TextStyle, window;
+
+import 'package:huda/core/utils/in_background.dart';
 
 import 'noise.dart';
 import 'sketch.dart';
@@ -111,7 +112,7 @@ class _Ground {
   int get width => (area.$3 * scale).round();
   int get height => (area.$4 * scale).round();
 
-  static Future<Uint8List> run(_Ground job) => Isolate.run(job._picture);
+  static Future<Uint8List> run(_Ground job) => inBackground(job._picture);
 
   Uint8List _picture() {
     final out = ColumnPicture(width, height);
