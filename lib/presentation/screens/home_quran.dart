@@ -7,7 +7,7 @@ import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/insets.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
 import 'package:huda/core/layout/window_class.dart';
-import 'package:huda/core/quran/surah_builder.dart';
+import 'package:huda/core/quran/quran_text.dart' show quranText;
 import 'package:huda/core/services/reading_position_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -17,6 +17,7 @@ import 'package:huda/data/models/quran_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/screens/surah_screen.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
+import 'package:huda/presentation/widgets/design/huda_beat.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_search_field.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
@@ -74,19 +75,48 @@ class _HomeQuranState extends State<HomeQuran> {
     context.read<QuranCubit>().loadQuran();
   }
 
+  static Future<List<(_AyahHit, String)>>? _searchable;
+
+  static Future<List<(_AyahHit, String)>> _allAyat() =>
+      _searchable ??= () async {
+        final all = <(_AyahHit, String)>[], work = Stopwatch()..start();
+        try {
+          for (final verse in quranText) {
+            if (work.elapsed > pieceOfWork) {
+              await letFramesPass();
+              work.reset();
+            }
+            final text = verse['content'] as String;
+            all.add((
+              (
+                surah: verse['surah_number'] as int,
+                ayah: verse['verse_number'] as int,
+                text: text,
+              ),
+              TextUtils.removeDiacriticsAndNormalize(text),
+            ));
+          }
+        } catch (error) {
+          _searchable = null;
+          debugPrint('Quran search over ayat failed: $error');
+        }
+        return all;
+      }();
+
   void _onSearch(String query) {
     _debounce?.cancel();
     if (query.trim().isEmpty) {
       _applySearch('');
       return;
     }
+    unawaited(_allAyat());
     _debounce = Timer(
       const Duration(milliseconds: 300),
       () => _applySearch(query),
     );
   }
 
-  void _applySearch(String query) {
+  Future<void> _applySearch(String query) async {
     final state = context.read<QuranCubit>().state;
     final surahs = state is QuranLoaded ? state.surahs : const <QuranModel>[];
     final q = query.trim();
@@ -98,7 +128,6 @@ class _HomeQuranState extends State<HomeQuran> {
       });
       return;
     }
-    final lower = q.toLowerCase();
     final surahHits = surahs.where((s) {
       return s.number.toString().contains(q) ||
           QuranSurahRef.matches(
@@ -108,32 +137,21 @@ class _HomeQuranState extends State<HomeQuran> {
           );
     }).toList();
 
-    final ayahHits = <_AyahHit>[];
     final matched = {for (final s in surahHits) s.number};
     final arabicQuery = TextUtils.removeDiacriticsAndNormalize(q);
-    try {
-      final ayat = SurahBuilder.buildAllSurahAyahs();
-      for (final entry in ayat.entries) {
-        if (ayahHits.length >= _maxAyahHits) break;
-        if (matched.contains(entry.key)) continue;
-        for (final ayah in entry.value) {
-          if (ayahHits.length >= _maxAyahHits) break;
-          final text = ayah.text;
-          if (text == null) continue;
-          if (TextUtils.removeDiacriticsAndNormalize(
-                text,
-              ).contains(arabicQuery) ||
-              text.toLowerCase().contains(lower)) {
-            ayahHits.add((
-              surah: entry.key,
-              ayah: ayah.numberInSurah ?? 0,
-              text: text,
-            ));
-          }
-        }
+    final ayat = await _allAyat();
+    if (!mounted || _search.text.trim() != q) return;
+    final ayahHits = <_AyahHit>[], work = Stopwatch()..start();
+    for (final (hit, folded) in ayat) {
+      if (matched.contains(hit.surah) || !folded.contains(arabicQuery)) {
+        if (work.elapsed <= pieceOfWork) continue;
+        await letFramesPass();
+        if (!mounted || _search.text.trim() != q) return;
+        work.reset();
+        continue;
       }
-    } catch (error) {
-      debugPrint('Quran search over ayat failed: $error');
+      ayahHits.add(hit);
+      if (ayahHits.length >= _maxAyahHits) break;
     }
 
     setState(() {
@@ -294,6 +312,20 @@ class _HomeQuranState extends State<HomeQuran> {
       ),
     );
 
+    Widget found(int count, int before, IndexedWidgetBuilder builder) =>
+        _Arriving(
+          key: ValueKey(('found', before == 0, _query)),
+          count: count,
+          before: before,
+          builder: (context, count, tile) => SliverAdaptiveGrid(
+            minTileWidth: _minTileWidth(context),
+            spacing: space.sm,
+            itemCount: count,
+            itemBuilder: tile,
+          ),
+          tile: builder,
+        );
+
     switch (state) {
       case QuranError():
         return [
@@ -349,8 +381,9 @@ class _HomeQuranState extends State<HomeQuran> {
         return [
           if (surahHits.isNotEmpty) ...[
             label(l10n.surahsLabel),
-            grid(
+            found(
               surahHits.length,
+              0,
               (context, i) => QuranSurahTile(
                 surah: QuranSurahRef.of(surahHits[i], language),
                 onTap: (tile) => _open(tile, surahHits[i]),
@@ -359,7 +392,7 @@ class _HomeQuranState extends State<HomeQuran> {
           ],
           if (ayahHits.isNotEmpty) ...[
             label(l10n.quranAyatSection),
-            grid(ayahHits.length, (context, i) {
+            found(ayahHits.length, surahHits.length, (context, i) {
               final (:hit, :surah) = ayahHits[i];
               return QuranAyahHitTile(
                 surah: QuranSurahRef.of(surah, language),
@@ -381,6 +414,66 @@ class _HomeQuranState extends State<HomeQuran> {
   }
 }
 
+class _Arriving extends StatefulWidget {
+  const _Arriving({
+    super.key,
+    required this.count,
+    required this.before,
+    required this.builder,
+    required this.tile,
+  });
+
+  final int count;
+
+  final int before;
+  final Widget Function(BuildContext context, int count, IndexedWidgetBuilder tile) builder;
+  final IndexedWidgetBuilder tile;
+
+  @override
+  State<_Arriving> createState() => _ArrivingState();
+}
+
+class _ArrivingState extends State<_Arriving> {
+  static const _screenful = 10;
+
+  late int _come = -widget.before;
+  final _tiles = <int, Widget>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _next();
+  }
+
+  void _next() {
+    if (_come >= widget.count) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _come = _come + widget.before >= _screenful ? widget.count : _come + 1);
+      _next();
+    });
+  }
+
+  @override
+  void didUpdateWidget(_Arriving old) {
+    super.didUpdateWidget(old);
+    _tiles.clear();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _tiles.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(
+    context,
+    _come.clamp(0, widget.count),
+    (context, i) => _tiles[i] ??= widget.tile(context, i),
+  );
+}
+
 class _Page extends StatelessWidget {
   const _Page({required this.children, this.tight = false});
 
@@ -391,9 +484,8 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final space = context.tokens.space;
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.crossAxisExtent;
+    return SliverWidthBuilder(
+      builder: (context, width) {
         final gutter = space.gutter(width);
         final extra = math.max(0.0, (width - HomeQuran.maxContentWidth) / 2);
         final side = gutter + extra;

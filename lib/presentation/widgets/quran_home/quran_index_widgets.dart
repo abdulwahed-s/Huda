@@ -70,19 +70,31 @@ class QuranSurahRef {
     final q = query.trim();
     if (q.isEmpty) return true;
     if ('$number' == q) return true;
-    final model = number >= 1 && number <= index.length
-        ? index[number - 1]
-        : null;
-    return TextUtils.searchMatches(q, [
-      ...extra,
-      model?.name,
-      model?.englishName,
-      model?.englishNameTranslation,
-      model?.transliteration,
-      ...?model?.names?.values,
-      ...?model?.translits?.values,
-    ]);
+    final needle = TextUtils.searchFold(q);
+    if (needle.isEmpty) return true;
+    return extra.any(
+          (name) =>
+              name != null && TextUtils.searchFold(name).contains(needle),
+        ) ||
+        (number >= 1 &&
+            number <= index.length &&
+            _searchNames[number - 1].any((name) => name.contains(needle)));
   }
+
+  static final List<List<String>> _searchNames = [
+    for (final surah in index)
+      [
+        for (final name in {
+          ?surah.name,
+          ?surah.englishName,
+          ?surah.englishNameTranslation,
+          ?surah.transliteration,
+          ...?surah.names?.values,
+          ...?surah.translits?.values,
+        })
+          TextUtils.searchFold(name),
+      ],
+  ];
 
   String meta(AppLocalizations l10n, [HudaFormat? format]) {
     final count = l10n.verseCountLabel(ayat);

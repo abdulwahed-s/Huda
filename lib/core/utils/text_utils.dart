@@ -1,37 +1,59 @@
+import 'dart:typed_data';
+
 class TextUtils {
   static String removeDiacriticsAndNormalize(String input) {
-    final diacriticRegex = RegExp(r'[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED]');
-    String result = input.replaceAll(diacriticRegex, '');
-
-    result = result.replaceAll('ٱ', 'ا');
-    result = result.replaceAll('أ', 'ا');
-    result = result.replaceAll('إ', 'ا');
-    result = result.replaceAll('آ', 'ا');
-    result = result.replaceAll('ؤ', 'و');
-    result = result.replaceAll('ئ', 'ي');
-    result = result.replaceAll('ى', 'ي');
-    result = result.replaceAll('ة', 'ه');
-    result = result.replaceAll('\u0640', '');
-    result = result.replaceAll('ی', 'ي');
-    result = result.replaceAll('ك', 'ك');
-    result = result.replaceAll(
-        '\u0670', '');
-
-    result = result.replaceAll(RegExp(r'\s+'), ' ').trim();
-
-    return result;
+    final units = Uint16List(input.length);
+    var length = 0;
+    var spaced = false;
+    for (var i = 0; i < input.length; i++) {
+      var unit = input.codeUnitAt(i);
+      if (unit > 0x20 && unit < 0x7f) {
+        spaced = false;
+      } else if (_isMark(unit)) {
+        continue;
+      } else if (_isSpace(unit)) {
+        if (spaced) continue;
+        spaced = true;
+        unit = 0x20;
+      } else {
+        spaced = false;
+        unit = switch (unit) {
+          0x0671 || 0x0623 || 0x0625 || 0x0622 => 0x0627,
+          0x0624 => 0x0648,
+          0x0626 || 0x0649 || 0x06cc => 0x064a,
+          0x0629 => 0x0647,
+          _ => unit,
+        };
+      }
+      units[length++] = unit;
+    }
+    return String.fromCharCodes(units, 0, length).trim();
   }
+
+  static bool _isMark(int unit) =>
+      (unit >= 0x064b && unit <= 0x065f) ||
+      (unit >= 0x06d6 && unit <= 0x06ed) ||
+      (unit >= 0x0610 && unit <= 0x061a) ||
+      unit == 0x0640 ||
+      unit == 0x0670;
+
+  static bool _isSpace(int unit) =>
+      unit == 0x20 ||
+      (unit >= 0x09 && unit <= 0x0d) ||
+      unit == 0xa0 ||
+      unit == 0x1680 ||
+      (unit >= 0x2000 && unit <= 0x200a) ||
+      unit == 0x2028 ||
+      unit == 0x2029 ||
+      unit == 0x202f ||
+      unit == 0x205f ||
+      unit == 0x3000 ||
+      unit == 0xfeff;
 
   static List<(int, int)> normalizedMatchRanges(String text, String query) {
     final needle = removeDiacriticsAndNormalize(query.toLowerCase());
     if (needle.isEmpty) return const [];
 
-    bool dropped(int unit) =>
-        (unit >= 0x0610 && unit <= 0x061A) ||
-        (unit >= 0x064B && unit <= 0x065F) ||
-        (unit >= 0x06D6 && unit <= 0x06ED) ||
-        unit == 0x0640 ||
-        unit == 0x0670;
     const folded = {
       'ٱ': 'ا',
       'أ': 'ا',
@@ -52,7 +74,7 @@ class TextUtils {
     if (lower.length != text.length) return const [];
     for (var i = 0; i < lower.length; i++) {
       final unit = lower.codeUnitAt(i);
-      if (dropped(unit)) continue;
+      if (_isMark(unit)) continue;
       final char = lower[i];
       if (space.hasMatch(char)) {
         if (lastWasSpace) continue;
@@ -74,7 +96,7 @@ class TextUtils {
       if (at < 0) break;
       final start = origin[at];
       var end = origin[at + needle.length - 1] + 1;
-      while (end < text.length && dropped(text.codeUnitAt(end))) {
+      while (end < text.length && _isMark(text.codeUnitAt(end))) {
         end++;
       }
       ranges.add((start, end));
@@ -85,11 +107,14 @@ class TextUtils {
 
   static String searchFold(String text) {
     final folded = removeDiacriticsAndNormalize(text.toLowerCase());
-    final buffer = StringBuffer();
-    for (final ch in folded.split('')) {
-      buffer.write(_latinFold[ch] ?? ch);
+    final units = Uint16List(folded.length);
+    var length = 0;
+    for (var i = 0; i < folded.length; i++) {
+      final unit = folded.codeUnitAt(i);
+      if (_isSpace(unit) || _searchSeparators.contains(unit)) continue;
+      units[length++] = unit < 0x80 ? unit : _latinFold[unit] ?? unit;
     }
-    return buffer.toString().replaceAll(_searchSeparators, '');
+    return String.fromCharCodes(units, 0, length);
   }
 
   static bool searchMatches(String query, Iterable<String?> candidates) {
@@ -116,12 +141,12 @@ class TextUtils {
     'z': 'ẓž',
   };
 
-  static final Map<String, String> _latinFold = {
+  static final Map<int, int> _latinFold = {
     for (final MapEntry(:key, :value) in _latinAccents.entries)
-      for (final ch in value.split('')) ch: key,
+      for (final unit in value.codeUnits) unit: key.codeUnitAt(0),
   };
 
-  static final _searchSeparators = RegExp(r"[\s\-'’‘`ʿʾ.]");
+  static final _searchSeparators = "-'’‘`ʿʾ.".codeUnits.toSet();
 
   static int getLevenshteinDistance(String s1, String s2) {
     if (s1 == s2) return 0;
