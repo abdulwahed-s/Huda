@@ -72,7 +72,7 @@ dependencies:
   # Notifications & background work
   huda_notifications:
     path: packages/huda_notifications
-  workmanager: ^0.9.0+2
+  workmanager: ^0.10.11
 
   # Permissions
   permission_handler: ^13.1.1
@@ -80,7 +80,7 @@ dependencies:
   # Device & platform integration
   device_info_plus: ^13.3.0
   package_info_plus: ^10.2.2
-  home_widget: ^0.10.0
+  home_widget: ^0.11.0
   restart_app: ^1.11.0
   wakelock_plus: ^1.8.2
   vibration: ^3.3.0
