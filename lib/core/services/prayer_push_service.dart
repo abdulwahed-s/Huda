@@ -173,7 +173,6 @@ class PrayerPushService implements PrayerPushSynchronizer, PrayerPushRetirer {
     });
   }
 
-  @visibleForTesting
   static bool hasLegacyEnrollmentEvidence(CacheHelper cache) => [
     _deviceTokenKey,
     _lastSyncAcknowledgementKey,
