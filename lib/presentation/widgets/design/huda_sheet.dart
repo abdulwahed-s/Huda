@@ -8,6 +8,7 @@ import 'package:huda/core/theme/huda_engraving.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
+import 'package:huda/presentation/widgets/design/huda_cover.dart';
 import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 
 Future<T?> showHudaSheet<T>({
@@ -131,12 +132,10 @@ Future<T?> showHudaSheet<T>({
     final top = column == null
         ? statusBar
         : math.max(statusBar, SideChrome.freeTop(context, column));
-    return showModalBottomSheet<T>(
+    return Navigator.of(context).push(HudaSheetRoute<T>(
       context: context,
       barrierColor: scrim,
       sheetAnimationStyle: style,
-      isScrollControlled: true,
-      showDragHandle: false,
       constraints: BoxConstraints(
         maxWidth: 640,
         maxHeight: math.max(0, size.height - top - 8),
@@ -160,7 +159,7 @@ Future<T?> showHudaSheet<T>({
           ),
         ),
       ),
-    );
+    ));
   }
   return showDialog<T>(
     context: context,
