@@ -11,6 +11,7 @@ import 'package:huda/core/services/prayer_time_zone_service.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:crypto/crypto.dart';
+import 'package:huda/core/utils/in_background.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:synchronized/synchronized.dart';
@@ -321,12 +322,12 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
     try {
       final contents = await file.readAsString();
       if (_useValidationWorker) {
-        return await Isolate.run(() {
+        return await inBackground(() {
           PrayerTimeZoneService.initializeDatabase();
           return PrayerReliabilityState.tryParse(_verifiedStateJson(contents));
         });
       }
-      final stateValue = await Isolate.run(() => _verifiedStateJson(contents));
+      final stateValue = await inBackground(() => _verifiedStateJson(contents));
       return PrayerReliabilityState.tryParse(stateValue);
     } catch (_) {
       return null;
@@ -364,7 +365,7 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
   @override
   Future<void> write(PrayerReliabilityState state) async {
     final envelope = _useValidationWorker
-        ? await Isolate.run(() {
+        ? await inBackground(() {
             PrayerTimeZoneService.initializeDatabase();
             return _validateAndEncode(state);
           })
@@ -385,7 +386,7 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
     if (PrayerReliabilityState.tryParse(stateJson) == null) {
       throw StateError('Refusing to persist invalid prayer reliability state');
     }
-    return Isolate.run(() => _encodeEnvelope(stateJson));
+    return inBackground(() => _encodeEnvelope(stateJson));
   }
 
   Future<void> _writeEnvelope(String envelope) async {
