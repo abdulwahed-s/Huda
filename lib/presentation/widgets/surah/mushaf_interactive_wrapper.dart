@@ -54,8 +54,11 @@ class MushafInteractiveWrapper extends StatefulWidget {
   final (int, int)? flashAyah;
   final VoidCallback? onFlashShown;
 
+  final Key? pagesKey;
+
   const MushafInteractiveWrapper({
     super.key,
+    this.pagesKey,
     required this.surah,
     required this.surahNumber,
     required this.initialPageNumber,
@@ -88,10 +91,6 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
         StateValidatorsMixin {
   @override
   int? playingAyahIndex;
-  @override
-  Duration currentPosition = Duration.zero;
-  @override
-  Duration totalDuration = Duration.zero;
   @override
   bool isUserSeeking = false;
 
@@ -257,9 +256,11 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
                     : 0;
 
                 return QuranMushafPageView(
-                  key: ValueKey(
-                    '${widget.mode}_${widget.layout}_${widget.flipDirection}',
-                  ),
+                  key:
+                      widget.pagesKey ??
+                      ValueKey(
+                        '${widget.mode}_${widget.layout}_${widget.flipDirection}',
+                      ),
                   initialPageNumber: widget.initialPageNumber,
                   mode: widget.mode,
                   layout: widget.layout,
@@ -311,8 +312,9 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
                 ayah: playingAyahIndex! + 1,
                 total: widget.surah.ayahs?.length ?? 0,
                 playing: isAudioPlaying,
-                position: currentPosition,
-                duration: totalDuration,
+                time: _appBarVisible
+                    ? ayahTime
+                    : AlwaysStoppedAnimation(ayahTime.value),
                 onPrevious: playingAyahIndex! > 0 ? _previousAyah : null,
                 onPlayPause: _togglePlayPause,
                 onNext:
@@ -562,8 +564,7 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
                         surahEnglishName: widget.surah.englishName,
                         audioPlayer: audioPlayer,
                         playingAyahIndex: playingAyahIndex,
-                        currentPosition: currentPosition,
-                        totalDuration: totalDuration,
+                        ayahTime: ayahTime,
                         isUserSeeking: isUserSeeking,
                         selectedReaderId: selectedReaderId,
                         selectedLanguage: selectedLanguage,
@@ -709,8 +710,7 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
                     surahEnglishName: quran.getSurahNameEnglish(surahNum),
                     audioPlayer: audioPlayer,
                     playingAyahIndex: playingAyahIndex,
-                    currentPosition: currentPosition,
-                    totalDuration: totalDuration,
+                    ayahTime: ayahTime,
                     isUserSeeking: isUserSeeking,
                     selectedReaderId: selectedReaderId,
                     selectedLanguage: selectedLanguage,

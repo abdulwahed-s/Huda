@@ -28,10 +28,20 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
   bool isLoadingAudio = false;
   String? selectedReaderId;
 
-  Duration currentPosition = Duration.zero;
-  Duration totalDuration = Duration.zero;
+  final ayahTime = ValueNotifier<PlayTime>((
+    position: Duration.zero,
+    duration: Duration.zero,
+  ));
+  Duration get currentPosition => ayahTime.value.position;
+  set currentPosition(Duration v) =>
+      ayahTime.value = (position: v, duration: totalDuration);
+  Duration get totalDuration => ayahTime.value.duration;
+  set totalDuration(Duration v) =>
+      ayahTime.value = (position: currentPosition, duration: v);
   bool isUserSeeking = false;
   bool isAudioPlaying = false;
+
+  static const _smallestStep = Duration(milliseconds: 33);
 
   StreamSubscription? _playerStateSubscription;
   StreamSubscription<Duration>? _positionSubscription;
@@ -74,24 +84,15 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
 
     _positionSubscription = audioPlayer.positionStream.listen((position) {
       if (!_audioCoordinator.isOwner(AudioCoordinator.surahAyah)) return;
-      if (!isUserSeeking && mounted) {
-        setState(() {
-          currentPosition = position;
-        });
-
-        safeModalSetState();
-      }
+      if (isUserSeeking || !mounted) return;
+      final step = position - currentPosition;
+      if (step >= Duration.zero && step < _smallestStep) return;
+      currentPosition = position;
     });
 
     _durationSubscription = audioPlayer.durationStream.listen((duration) {
       if (!_audioCoordinator.isOwner(AudioCoordinator.surahAyah)) return;
-      if (duration != null && mounted) {
-        setState(() {
-          totalDuration = duration;
-        });
-
-        safeModalSetState();
-      }
+      if (duration != null && mounted) totalDuration = duration;
     });
   }
 
@@ -327,6 +328,7 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
     _playerStateSubscription?.cancel();
     _positionSubscription?.cancel();
     _durationSubscription?.cancel();
+    ayahTime.dispose();
     super.dispose();
   }
 }

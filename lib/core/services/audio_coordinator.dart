@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+typedef PlayTime = ({Duration position, Duration duration});
+
 class AudioCoordinator {
   static const String quranPlayer = 'quranPlayer';
   static const String quranRadio = 'quranRadio';

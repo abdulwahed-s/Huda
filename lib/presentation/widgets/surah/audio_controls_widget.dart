@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/core/services/audio_coordinator.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/slider_semantics.dart';
 import 'package:just_audio/just_audio.dart';
@@ -9,8 +11,8 @@ class AudioControlsWidget extends StatelessWidget {
   final AudioPlayer audioPlayer;
   final int currentIndex;
   final int totalAyahs;
-  final Duration currentPosition;
-  final Duration totalDuration;
+
+  final ValueListenable<PlayTime>? time;
   final bool isPlaying;
   final VoidCallback onPlayPause;
   final VoidCallback? onPrevious;
@@ -24,8 +26,7 @@ class AudioControlsWidget extends StatelessWidget {
     required this.audioPlayer,
     required this.currentIndex,
     required this.totalAyahs,
-    required this.currentPosition,
-    required this.totalDuration,
+    required this.time,
     required this.isPlaying,
     required this.onPlayPause,
     this.onPrevious,
@@ -42,43 +43,59 @@ class AudioControlsWidget extends StatelessWidget {
     return '$minutes:$seconds';
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget _progress(BuildContext context, PlayTime at) {
     final space = context.tokens.space;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final times = theme.textTheme.bodySmall?.copyWith(
-      color: scheme.onSurfaceVariant,
+      color: theme.colorScheme.onSurfaceVariant,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (totalDuration.inMilliseconds > 0) ...[
-          SliderSemantics(child: Slider(
-            value:
-                (currentPosition.inMilliseconds / totalDuration.inMilliseconds)
-                    .clamp(0.0, 1.0),
-            onChanged: (value) {
-              onUserSeekingChanged(true);
-              onSeek(value);
-            },
-            onChangeEnd: (_) => onUserSeekingChanged(false),
-          )),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: space.md),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(_formatDuration(context, currentPosition), style: times),
-                Text(_formatDuration(context, totalDuration), style: times),
-              ],
+        RepaintBoundary(
+          child: SliderSemantics(
+            child: Slider(
+              value: (at.position.inMilliseconds / at.duration.inMilliseconds)
+                  .clamp(0.0, 1.0),
+              onChanged: (value) {
+                onUserSeekingChanged(true);
+                onSeek(value);
+              },
+              onChangeEnd: (_) => onUserSeekingChanged(false),
             ),
           ),
-          SizedBox(height: space.xs),
-        ],
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: space.md),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(_formatDuration(context, at.position), style: times),
+              Text(_formatDuration(context, at.duration), style: times),
+            ],
+          ),
+        ),
+        SizedBox(height: space.xs),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final space = context.tokens.space;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (time case final time?)
+          ValueListenableBuilder(
+            valueListenable: time,
+            builder: (context, at, _) => at.duration.inMilliseconds > 0
+                ? _progress(context, at)
+                : const SizedBox(),
+          ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

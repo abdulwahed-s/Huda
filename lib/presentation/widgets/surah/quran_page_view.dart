@@ -115,10 +115,6 @@ class _QuranPageViewState extends State<QuranPageView>
   @override
   int? playingAyahIndex;
   @override
-  Duration currentPosition = Duration.zero;
-  @override
-  Duration totalDuration = Duration.zero;
-  @override
   bool isUserSeeking = false;
 
   @override
@@ -590,8 +586,7 @@ class _QuranPageViewState extends State<QuranPageView>
                         ayah: playing + 1,
                         total: ayat.length,
                         playing: isAudioPlaying,
-                        position: currentPosition,
-                        duration: totalDuration,
+                        time: ayahTime,
                         onPrevious: playing > 0 ? _previousAyah : null,
                         onPlayPause: _togglePlayPause,
                         onNext: playing < ayat.length - 1 ? _nextAyah : null,
@@ -1109,8 +1104,7 @@ class _QuranPageViewState extends State<QuranPageView>
                           surahEnglishName: widget.surah.englishName,
                           audioPlayer: audioPlayer,
                           playingAyahIndex: playingAyahIndex,
-                          currentPosition: currentPosition,
-                          totalDuration: totalDuration,
+                          ayahTime: ayahTime,
                           isUserSeeking: isUserSeeking,
                           selectedReaderId: selectedReaderId,
                           selectedLanguage: selectedLanguage,

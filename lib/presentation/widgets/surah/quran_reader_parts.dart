@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/quran/quran_display.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/core/services/audio_coordinator.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_identity.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_index_widgets.dart';
@@ -450,8 +451,7 @@ class QuranPlayerBar extends StatelessWidget {
     required this.ayah,
     required this.total,
     required this.playing,
-    required this.position,
-    required this.duration,
+    required this.time,
     required this.onPrevious,
     required this.onPlayPause,
     required this.onNext,
@@ -461,8 +461,7 @@ class QuranPlayerBar extends StatelessWidget {
   final int ayah;
   final int total;
   final bool playing;
-  final Duration position;
-  final Duration duration;
+  final ValueListenable<PlayTime> time;
   final VoidCallback? onPrevious;
   final VoidCallback onPlayPause;
   final VoidCallback? onNext;
@@ -482,16 +481,24 @@ class QuranPlayerBar extends StatelessWidget {
     final scheme = theme.colorScheme;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final insets = MediaQuery.paddingOf(context);
-    final progress = duration.inMilliseconds <= 0
-        ? 0.0
-        : (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0);
     return Material(
       key: const ValueKey('quran-player'),
       color: scheme.surfaceContainer,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LinearProgressIndicator(value: progress, minHeight: 2),
+          RepaintBoundary(
+            child: ValueListenableBuilder(
+              valueListenable: time,
+              builder: (context, at, _) => LinearProgressIndicator(
+                value: at.duration.inMilliseconds <= 0
+                    ? 0
+                    : (at.position.inMilliseconds / at.duration.inMilliseconds)
+                          .clamp(0.0, 1.0),
+                minHeight: 2,
+              ),
+            ),
+          ),
           Padding(
             padding: EdgeInsets.fromLTRB(
               space.sm + insets.left,
@@ -514,14 +521,20 @@ class QuranPlayerBar extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (duration > Duration.zero)
-                        Text(
-                          '${_time(position)} / ${_time(duration)}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
+                      ValueListenableBuilder(
+                        valueListenable: time,
+                        builder: (context, at, _) => at.duration > Duration.zero
+                            ? Text(
+                                '${_time(at.position)} / ${_time(at.duration)}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              )
+                            : const SizedBox(),
+                      ),
                     ],
                   ),
                 ),

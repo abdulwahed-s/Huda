@@ -451,8 +451,12 @@ class _QuranMushafPageViewState extends State<QuranMushafPageView>
       }
     }
     final shouldBeDouble = _calculateIsDoubleMode(context);
+    final opensElsewhere =
+        oldWidget.initialPageNumber != widget.initialPageNumber &&
+        _toControllerPage(widget.initialPageNumber, shouldBeDouble) !=
+            _toControllerPage(_currentPage, shouldBeDouble);
     if (oldWidget.mode != widget.mode ||
-        oldWidget.initialPageNumber != widget.initialPageNumber ||
+        opensElsewhere ||
         oldWidget.layout != widget.layout ||
         oldWidget.flipDirection != widget.flipDirection ||
         _currentIsDoubleMode != shouldBeDouble) {

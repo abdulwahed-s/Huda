@@ -119,6 +119,18 @@ class _SurahScreenState extends State<SurahScreen> with WidgetsBindingObserver {
 
   void _flashShown() => _flashPending = false;
 
+  Object? _pagesOf;
+  GlobalKey _pages = GlobalKey();
+
+  GlobalKey get _pagesKey {
+    final wanted = (_readingMode, _mushafLayout, _mushafFlipDirection);
+    if (_pagesOf != wanted) {
+      _pagesOf = wanted;
+      _pages = GlobalKey();
+    }
+    return _pages;
+  }
+
   static const Map<String, String> _fonts = {
     'Amiri': 'Amiri',
     'IndoPak': 'IndoPak',
@@ -567,6 +579,7 @@ class _SurahScreenState extends State<SurahScreen> with WidgetsBindingObserver {
                   key: ValueKey(
                     '${_readingMode}_${_mushafLayout}_${_mushafFlipDirection}_$_surahNumber',
                   ),
+                  pagesKey: _pagesKey,
                   surah: state.surah,
                   surahNumber: _surahNumber,
                   title: QuranSurahRef.number(_visibleSurah(), language).title,
@@ -586,9 +599,7 @@ class _SurahScreenState extends State<SurahScreen> with WidgetsBindingObserver {
                 );
               }
               return QuranMushafPageView(
-                key: ValueKey(
-                  '${_readingMode}_${_mushafLayout}_$_mushafFlipDirection',
-                ),
+                key: _pagesKey,
                 flashAyah: _mushafFlash,
                 onFlashShown: _flashShown,
                 initialPageNumber: _currentMushafPage,

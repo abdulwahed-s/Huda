@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'quran_range.dart';
 import 'package:huda/core/theme/huda_format.dart';
+import 'package:huda/core/services/audio_coordinator.dart';
 import 'package:huda/data/models/ayah_audio_range.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +16,7 @@ import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_identity.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_index_widgets.dart';
+import 'package:huda/core/utils/in_background.dart';
 import 'package:huda/data/models/surah_model.dart';
 import 'package:huda/data/models/edition_model.dart' as edition;
 import 'package:huda/data/models/surah_audio_model.dart' as audio;
@@ -30,6 +32,9 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/core/routes/app_route.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
 import 'package:huda/core/quran/quran_display.dart';
+
+Map<String, dynamic> _readMatchingAyahs(String text) =>
+    json.decode(text) as Map<String, dynamic>;
 
 class AyahBottomSheetModalTabbed extends StatefulWidget {
   final void Function(String? translation, String? tafsir)? onShare;
@@ -50,8 +55,7 @@ class AyahBottomSheetModalTabbed extends StatefulWidget {
   final String? surahEnglishName;
   final AudioPlayer audioPlayer;
   final int? playingAyahIndex;
-  final Duration currentPosition;
-  final Duration totalDuration;
+  final ValueListenable<PlayTime> ayahTime;
   final bool isUserSeeking;
   final String? selectedReaderId;
   final String? selectedLanguage;
@@ -128,8 +132,7 @@ class AyahBottomSheetModalTabbed extends StatefulWidget {
     this.surahEnglishName,
     required this.audioPlayer,
     required this.playingAyahIndex,
-    required this.currentPosition,
-    required this.totalDuration,
+    required this.ayahTime,
     required this.isUserSeeking,
     required this.selectedReaderId,
     required this.selectedLanguage,
@@ -197,6 +200,8 @@ class _AyahBottomSheetModalTabbedState
   bool _isKhatmaEnd = false;
   int _selectedTabIndex = 0;
 
+  bool _filled = false;
+
   bool _readersRetried = false;
   bool _tafsirRetried = false;
   bool _translationRetried = false;
@@ -206,6 +211,9 @@ class _AyahBottomSheetModalTabbedState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _filled = true);
+    });
     _checkAyahPlayability();
     _checkKhatmaEndStatus();
   }
@@ -253,7 +261,9 @@ class _AyahBottomSheetModalTabbedState
       final jsonString = await rootBundle.loadString(
         'assets/json/matching-ayah.json',
       );
-      final data = json.decode(jsonString) as Map<String, dynamic>;
+      final data = await inBackground(
+        () => _readMatchingAyahs(jsonString),
+      );
       if (mounted) {
         setState(() {
           _matchingAyahsData = data;
@@ -297,6 +307,7 @@ class _AyahBottomSheetModalTabbedState
       (Icons.compare_arrows_rounded, l10n.quranSimilarTab),
     ];
     final Widget content = switch (_selectedTabIndex) {
+      _ when !_filled => const SizedBox.shrink(),
       1 => _buildTafsirTab(widget.availableTafsirSources),
       2 => _buildTranslationTab(availableTranslationLanguages),
       3 => _buildBookmarkTab(),
@@ -477,12 +488,7 @@ class _AyahBottomSheetModalTabbedState
                               widget.audioRange!.startIndex +
                               1
                         : widget.totalAyahs,
-                    currentPosition: isCurrentAyah
-                        ? widget.currentPosition
-                        : Duration.zero,
-                    totalDuration: isCurrentAyah
-                        ? widget.totalDuration
-                        : Duration.zero,
+                    time: isCurrentAyah ? widget.ayahTime : null,
                     isPlaying: isPlaying,
                     onPlayPause: () => widget.onPlayPause(
                       widget.audioRange != null &&
