@@ -14,10 +14,13 @@ class Garden {
   double get h => s.height;
   late final Color ink = m.mat[0], red = m.mat[1], blue = m.mat[2], sky = m.mat[3], green = m.mat[4], white = m.mat[5], joint = m.mat[6];
 
-  void paint() {
+  Iterable<void> steps() sync* {
     _tile();
-    if (!fit.tight) _tall(fit.story ? h - 500 : h - (h < 400 ? 330 : 400));
+    yield null;
+    if (!fit.tight) yield* _tall(fit.story ? h - 500 : h - (h < 400 ? 330 : 400));
+    yield null;
     fit.tight ? _border() : _edge();
+    yield null;
     _gloss();
   }
 
@@ -182,7 +185,7 @@ class Garden {
   Offset _end(Pts p) => p.last;
   double _dir(Pts p) => atan2(p.last.dy - p[p.length - 3].dy, p.last.dx - p[p.length - 3].dx) + pi / 2;
 
-  void _tall(double top) {
+  Iterable<void> _tall(double top) sync* {
     final y = h - 9, x = w / 2, deep = fit.art, small = h < 400, mid_ = fit.mid;
     final r = y - top, k = mid_ ? .80 : small ? .92 : 1.0, q_ = min(1.0, deep / 118);
     final left = (Pen(x - 4, y)..c(x - 50, y - deep * .66, 36, y - deep * .34, 27, y - r * .46)..c(24, y - r * .60, 21, y - r * .66, mid_ ? 25 : 25.5, y - r * .80)).pts;
@@ -192,14 +195,17 @@ class Garden {
     final high = mid_ ? .18 : .38, mid = (Pen(x, y)..c(x - 3, y - deep * high * .5, x + 6, y - deep * high * .8, x + 1, y - deep * high)).pts;
     final sweep = (Pen(x + 24, y - 1)..c(x + 96, y - 5, w - 24, y - deep * .30, w - 19, y - deep * 1.02)..c(w - 16, y - deep * 1.30, w - 18, y - deep * 1.55, w - 26, y - deep * 1.80)).pts;
     _saz(_even(sweep, 44), 16 * k, true);
+    yield null;
     final low = (Pen(x - 22, y - 1)..c(x - 80, y - 3, x - 122, y - 10, 23, y - deep * .62)).pts;
     _saz(_even(low, 34), 14 * k, false);
     for (final p in [l2, r2, mid, left, right]) {
       _stem(p, 2.5);
+      yield null;
     }
     for (final (p, t, turn, long) in [(left, .40, -.5, 30.0), (left, .50, .8, 26.0), (left, .62, -.6, 28.0), (left, .74, .7, 24.0), (left, .88, -.5, 22.0), (right, .50, -.5, 25.0), (right, .62, .6, 24.0), (right, .74, -.7, 26.0), (right, .88, .5, 15.0), (l2, .62, -.9, 26.0), (l2, .5, .7, 22.0), (r2, .52, .2, 26.0), (r2, .7, 1.0, 20.0)]) {
       final i = (t * (p.length - 1)).round();
       _blade(p[i], long * k * (mid_ && (p == l2 || p == r2) ? .5 : mid_ ? .60 : .54), atan2(p[i].dy - p[i - 1].dy, p[i].dx - p[i - 1].dx) + pi / 2 + turn, turn * 9);
+      yield null;
     }
     void side(Pts p, double t, Offset to, double turn, double z, void Function() draw) {
       final a = p[(t * (p.length - 1)).round()], b = a + to;
@@ -208,21 +214,32 @@ class Garden {
       _put(b, turn, z * k, draw);
     }
     side(right, .52, const Offset(-3, -25), -.3, .54, _rose);
+    yield null;
     _put(_end(left), _dir(left) * .4, (mid_ ? .92 : .80) * k, _tulip);
+    yield null;
     _put(_end(right), _dir(right) * .5, .62 * k, _carnation);
+    yield null;
     _put(_end(l2), -1.02, 1.30 * k * q_, _carnation);
+    yield null;
     _put(_end(r2), .92, 1.22 * k * q_, () => _tulip(blue, red));
+    yield null;
     if (fit.mid) {
       _put(_end(mid) + const Offset(0, 3), 0, 1.05, () => _spring(8));
     } else {
       _put(_end(mid), .03, min(1.22 * k, (deep * .60 - 9) / 47), _tulip);
     }
     _put(left[(left.length * .70).round()] + const Offset(3, -2), .5, 1.1 * k, () => _spring(7));
+    yield null;
     _put(right[(right.length * .80).round()] + const Offset(-3, 2), 0, 1.1 * k, () => _spring(7));
+    yield null;
     _put(Offset(x - 46, y - deep * .24), -.25, 1.05 * k, _rose);
+    yield null;
     _put(Offset(x + 42, y - deep * .20), .3, .98 * k, _rose);
+    yield null;
     _put(Offset(x - 116, y - deep * .20), -.62, .84 * k, _hyacinth);
+    yield null;
     _put(Offset(x + 110, y - deep * .30), .5, 1.0 * k, () => _spring(8));
+    yield null;
     _tuft(x, y, mid_ ? .82 : 1.1);
   }
 

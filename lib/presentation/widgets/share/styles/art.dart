@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'blossom.dart';
 import 'fit.dart';
+import 'kept_art.dart';
 import 'kit.dart';
 import 'lanterns.dart';
 import 'marble.dart';
@@ -59,7 +60,7 @@ void motif(
   c.restore();
 }
 
-class Scene extends CustomPainter {
+class Scene extends KeptPainter {
   Scene(
     this.d,
     this.m,
@@ -73,7 +74,10 @@ class Scene extends CustomPainter {
   final bool rtl;
   final LatticePattern pattern;
   @override
-  void paint(Canvas c, Size s) {
+  Object key(Size s) => (d, m, rtl, pattern, s, fit.key);
+
+  @override
+  Iterable<void> draw(Canvas c, Size s) sync* {
     c.save();
     c.clipRect(Offset.zero & s);
     final turn = !rtl && (d == Design.sprigs || d == Design.iznik) || rtl == false && d == Design.mashrabiya;
@@ -83,21 +87,21 @@ class Scene extends CustomPainter {
     }
     switch (d) {
       case Design.sprigs:
-        Blossom(c, s, m, fit).paint();
+        yield* Blossom(c, s, m, fit).steps();
       case Design.garland:
-        Lanterns(c, s, m, fit).paint();
+        yield* Lanterns(c, s, m, fit).steps();
       case Design.tiles:
-        Zellige(c, s, m, fit).paint();
+        yield* Zellige(c, s, m, fit).steps();
       case Design.plaster:
-        Relief(c, s, m, fit).paint();
+        yield* Relief(c, s, m, fit).steps();
       case Design.ebru:
         Marble(c, s, m, fit).paint();
       case Design.iznik:
-        Garden(c, s, m, fit).paint();
+        yield* Garden(c, s, m, fit).steps();
       case Design.dome:
-        Vault(c, s, m, fit).paint();
+        yield* Vault(c, s, m, fit).steps();
       case Design.mashrabiya:
-        Screen(c, s, m, fit, pattern).paint();
+        yield* Screen(c, s, m, fit, pattern).steps();
       case Design.letter || Design.sadu || Design.paper || Design.asiri || Design.khayamiya:
         throw StateError('A craft paints its own page');
     }

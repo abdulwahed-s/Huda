@@ -74,12 +74,14 @@ class Relief {
 
   Pts opening(double d, double deep) => [Offset(side - d, sill), ...lobed(d, deep), Offset(w - side + d, sill)];
 
-  void paint() {
+  Iterable<void> steps() sync* {
     _wall();
+    yield null;
     _field();
-    _spandrels();
-    _stones();
-    _columns();
+    yield null;
+    yield* _spandrels();
+    yield* _stones();
+    yield* _columns();
     grain(c, s, shade, shine, a: m.dark ? .10 : .13, per: .014);
   }
 
@@ -119,14 +121,16 @@ class Relief {
 
   static final _drop = (Pen(0, 0)..c(-.62, -.35, -.42, -.85, 0, -1.2)..c(.42, -.85, .62, -.35, 0, 0)).pts;
 
-  void _raise(List<Pts> shapes, Color body, {double w = 1.5, double drop = 1.4, List<Pts> veins = const []}) {
+  Iterable<void> _raise(List<Pts> shapes, Color body, {double w = 1.5, double drop = 1.4, List<Pts> veins = const []}) sync* {
     final path = outlines(shapes);
     c.drawPath(path.shift(Offset(drop * .75, drop)), fillOf(shade, .62));
     c.drawPath(path.shift(Offset(drop * .35, drop * .45)), fillOf(shade, .55));
     c.drawPath(path, fillOf(body));
+    yield null;
     final mesh = Mesh();
-    for (final p in shapes) {
+    for (final (i, p) in shapes.indexed) {
       mesh.bevel(p, w, shine, shade, from: light, power: .95);
+      if (i % 6 == 5) yield null;
     }
     mesh.draw(c);
     if (veins.isNotEmpty) {
@@ -139,13 +143,14 @@ class Relief {
     }
   }
 
-  void _stones() {
+  Iterable<void> _stones() sync* {
     final deep = tight ? 7.0 : 10.0, lip = deep + (tight ? 2 : 3), top = lip + ring;
     final seat = [...[for (var i = 0; i <= 160; i++) at(i / 160, top + 1.2)], ...lobed(0, deep).reversed];
     c.drawPath(outline(seat).shift(const Offset(1.6, 2.6)), soft(shade, .5, 2.2));
     c.drawPath(outline(seat), fillOf(lerp(ground, shade, .5)));
     final mesh = Mesh(), carved = <Pts>[], veins = <Pts>[], eyes = Path();
     for (var i = 0; i < lobes; i++) {
+      yield null;
       final a = i / lobes, b = (i + 1) / lobes, g = .8 / _length;
       final plain = i.isOdd == (lobes ~/ 2).isOdd ? false : true;
       final stoneShape = <Offset>[
@@ -179,7 +184,8 @@ class Relief {
     final sunk = Mesh();
     c.drawPath(eyes, lineOf(shade, .5, .6));
     sunk.draw(c);
-    _raise(carved, lerp(stone, shine, .28), w: tight ? .8 : 1.25, drop: tight ? .8 : 1.25, veins: veins);
+    yield* _raise(carved, lerp(stone, shine, .28), w: tight ? .8 : 1.25, drop: tight ? .8 : 1.25, veins: veins);
+    yield null;
     final roll = [for (var i = 0; i <= 160; i++) at(i / 160, top)], over = [for (var i = 0; i <= 160; i++) at(i / 160, top + (tight ? 2.4 : 3.6))];
     final body = [...roll, ...over.reversed];
     c.drawPath(outline(body).shift(const Offset(.9, 1.5)), soft(shade, .45, 1));
@@ -187,7 +193,7 @@ class Relief {
     (Mesh()..bevel(body, tight ? 1.1 : 1.7, shine, shade)).draw(c);
   }
 
-  void _spandrels() {
+  Iterable<void> _spandrels() sync* {
     final deep = tight ? 7.0 : 10.0, top = deep + (tight ? 2 : 3) + ring + (tight ? 2.4 : 3.6);
     final f = tight ? 3.0 : 5.0;
     for (final right in [false, true]) {
@@ -203,7 +209,8 @@ class Relief {
       c.save();
       c.clipPath(path);
       final size = (at(.25, top) - Offset(f, f)).distance;
-      _vine(size, f, from);
+      yield null;
+      yield* _vine(size, f, from);
       c.restore();
       c.drawPath(path.shift(Offset(from.dx * -.6, .6)), lineOf(shine, .8, .8));
       c.drawPath(path, lineOf(shade, .7, .55));
@@ -211,7 +218,7 @@ class Relief {
     }
   }
 
-  void _vine(double size, double f, Offset from) {
+  Iterable<void> _vine(double size, double f, Offset from) sync* {
     final shapes = <Pts>[], veins = <Pts>[], stems = <Pts>[];
     void spiral(Offset o, double r, double start, double turns, bool left) {
       final spine = <Offset>[];
@@ -241,18 +248,35 @@ class Relief {
     }
     final k = size * .56;
     spiral(Offset(f + k * .95, f + k * .88), k * .80, pi * .35, 1.55, true);
+    yield null;
     spiral(Offset(f + k * .55, f + k * 2.35), k * .50, -pi * .5, 1.35, false);
+    yield null;
     spiral(Offset(f + k * 2.45, f + k * .48), k * .46, pi * .9, 1.35, true);
+    yield null;
     spiral(Offset(f + k * 3.75, f + k * .28), k * .30, 0, 1.2, false);
+    yield null;
     spiral(Offset(f + k * .34, f + k * 3.6), k * .32, -pi * .5, 1.2, true);
+    yield null;
     final body = lerp(stone, shine, .2);
     final hold = [...stems, ...shapes], path = outlines(hold);
     c.drawPath(path.shift(Offset(from.dx * -2, 1.5)), fillOf(shade, .6));
     c.drawPath(outlines(stems), fillOf(body));
-    (Mesh()..let((e) => stems.forEach((p) => e.bevel(p, .8, shine, shade, from: from)))).draw(c);
+    yield null;
+    final mesh = Mesh();
+    for (final p in stems) {
+      mesh.bevel(p, .8, shine, shade, from: from);
+      yield null;
+    }
+    mesh.draw(c);
     c.drawPath(outlines(shapes).shift(Offset(from.dx * -1.1, .9)), fillOf(shade, .55));
     c.drawPath(outlines(shapes), fillOf(body));
-    (Mesh()..let((e) => shapes.forEach((p) => e.bevel(p, tight ? .8 : 1.3, shine, shade, from: from)))).draw(c);
+    yield null;
+    for (final (i, p) in shapes.indexed) {
+      mesh.bevel(p, tight ? .8 : 1.3, shine, shade, from: from);
+      if (i % 6 == 5) yield null;
+    }
+    mesh.draw(c);
+    yield null;
     final v = Path();
     for (final p in veins) {
       v.addPolygon(p, false);
@@ -260,14 +284,14 @@ class Relief {
     c.drawPath(v, lineOf(shade, .5, .55));
   }
 
-  void _columns() {
+  Iterable<void> _columns() sync* {
     final r = tight ? 2.7 : 4.9, cap = tight ? 14.0 : 28.0, foot = tight ? 8.0 : 15.0;
     final cube = tight ? 1.35 : 1.75, bell = tight ? 1.22 : 1.5;
     for (final right in [false, true]) {
       final x = right ? w - side + r + .5 : side - r - .5, d = right ? -1.0 : 1.0;
       final jamb = right ? Rect.fromLTRB(w - side, spring, w, sill) : Rect.fromLTRB(0, spring, side, sill);
       c.drawRect(jamb, ramp(jamb.topLeft, jamb.topRight, right ? [lerp(stone, shade, .22), lerp(stone, shade, .1)] : [stone, lerp(stone, shade, .28)]));
-      _band(Rect.fromLTRB(right ? w - side + 2 * r + (tight ? 2.5 : 3) : (tight ? 2.0 : 4.0), spring + cap * .62, right ? w - (tight ? 2.0 : 4.0) : side - 2 * r - (tight ? 2.5 : 3), sill - foot * .6));
+      yield* _band(Rect.fromLTRB(right ? w - side + 2 * r + (tight ? 2.5 : 3) : (tight ? 2.0 : 4.0), spring + cap * .62, right ? w - (tight ? 2.0 : 4.0) : side - 2 * r - (tight ? 2.5 : 3), sill - foot * .6));
       final shaft = Rect.fromLTRB(x - r * .8, spring + cap - 2, x + r * .8, sill - foot + 2);
       c.drawRect(shaft.shift(Offset(right ? (tight ? 1.8 : 3.2) : -1.5, 1)), soft(shade, .5, tight ? 1.2 : 2));
       c.drawRect(shaft, ramp(shaft.topLeft, shaft.topRight, [lerp(other, shade, .25), lerp(other, shine, .75), lerp(other, shine, .2), lerp(other, shade, .35), lerp(other, shade, .75), lerp(other, shade, .5)], const [0, .22, .42, .66, .92, 1]));
@@ -282,16 +306,17 @@ class Relief {
       c.drawPath(outline(cup).shift(const Offset(1.2, 1.4)), soft(shade, .5, 1.2));
       c.drawPath(outline(cup), ramp(Offset(x - r * 1.5, 0), Offset(x + r * 1.5, 0), [lerp(stone, shade, .15), lerp(stone, shine, .7), stone, lerp(stone, shade, .55)], const [0, .28, .55, 1]));
       final leaves = <Pts>[for (var i = -1; i <= 1; i++) move(_drop, Offset(x + i * r * .82, y - .5), sx: r * .42, sy: cap * .33)];
-      _raise(leaves, lerp(stone, shine, .2), w: .8, drop: .8);
+      yield* _raise(leaves, lerp(stone, shine, .2), w: .8, drop: .8);
       final block = Rect.fromLTRB(x - r * cube, spring - .5, x + r * cube, y - cap * .52);
       c.drawRect(block.shift(const Offset(1, 1.6)), soft(shade, .55, 1.2));
       c.drawRect(block, ramp(block.topLeft, block.bottomRight, [lerp(stone, shine, .6), stone, lerp(stone, shade, .3)]));
       final box = [block.topLeft, block.topRight, block.bottomRight, block.bottomLeft];
       (Mesh()..bevel(box, 1.1, shine, shade)).draw(c);
-      _raise([for (final i in [-1.0, 1.0]) move(leaf(r * 1.35, r * .3, -pi / 2 + i * .2, i * 2.6), Offset(x + i * .4, block.bottom - 1.2))], lerp(stone, shine, .3), w: .7, drop: .6);
+      yield* _raise([for (final i in [-1.0, 1.0]) move(leaf(r * 1.35, r * .3, -pi / 2 + i * .2, i * 2.6), Offset(x + i * .4, block.bottom - 1.2))], lerp(stone, shine, .3), w: .7, drop: .6);
       drum(sill - foot, foot * .28, r * 1.02, stone);
       drum(sill - foot * .72, foot * .28, r * (tight ? 1.15 : 1.3), stone);
       c.drawRect(Rect.fromLTRB(x - r * cube, sill - foot * .42, x + r * cube, sill + .5), ramp(Offset(x - r * 1.7, 0), Offset(x + r * 1.7, 0), [lerp(stone, shine, .3), lerp(stone, shine, .5), lerp(stone, shade, .4)]));
+      yield null;
       if (d == 0) break;
     }
     final rest = Rect.fromLTRB(0, sill, w, h);
@@ -301,7 +326,7 @@ class Relief {
     c.drawRect(Rect.fromLTWH(0, sill + 6, w, .8), fillOf(shine, .7));
   }
 
-  void _band(Rect r) {
+  Iterable<void> _band(Rect r) sync* {
     if (r.width < 3 || r.height < 20) return;
     c.drawRect(r, fillOf(ground));
     c.save();
@@ -320,13 +345,9 @@ class Relief {
         ..add(move(leaf(k * 1.05, k * .19, -pi / 2 + sgn * .1, -sgn * 2.9), o))
         ..add(move(leaf(k * .6, k * .14, -pi / 2 + sgn * .9, -sgn * 1.9), o + Offset(sgn * k * .1, -dy * .1)));
     }
-    _raise(shapes, lerp(stone, shine, .15), w: k * .07, drop: k * .07);
+    yield* _raise(shapes, lerp(stone, shine, .15), w: k * .07, drop: k * .07);
     c.restore();
     c.drawRect(r, lineOf(shade, .6, .6));
     c.drawLine(r.bottomLeft + const Offset(0, .7), r.bottomRight + const Offset(0, .7), lineOf(shine, .7, .8));
   }
-}
-
-extension Let<T> on T {
-  void let(void Function(T) f) => f(this);
 }

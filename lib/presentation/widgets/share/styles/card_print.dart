@@ -169,7 +169,7 @@ Widget cardPage(
   Widget text,
   Design d,
   Palette m,
-  LatticePattern pattern,
+  CustomPainter painter,
   bool ruqaa,
   String? sender,
   String? recipient, [
@@ -179,13 +179,7 @@ Widget cardPage(
   final fit = Fit.of(d, spec.format, card, signed: sender != null || recipient != null, reach: reach);
   final family = ar && ruqaa ? 'ArefRuqaa' : 'Amiri';
   return CustomPaint(
-    painter: Scene(
-      d,
-      m,
-      Directionality.of(context) == TextDirection.rtl,
-      pattern: pattern,
-      fit: fit,
-    ),
+    painter: painter,
     child: Padding(
       padding: EdgeInsetsDirectional.fromSTEB(fit.start, fit.top, fit.end, fit.bottom),
       child: Column(

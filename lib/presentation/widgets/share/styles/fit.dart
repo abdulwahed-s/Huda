@@ -28,6 +28,8 @@ class Fit {
 
   final double art;
 
+  Object get key => (tight, mid, story, top, bottom, start, end, title, gap, art);
+
   bool free(Offset p, Size s) {
     final side = min(start, end) - (tight ? 12 : 5);
     return p.dx < side || p.dx > s.width - side || p.dy < top - 3 || p.dy > s.height - bottom + 3;

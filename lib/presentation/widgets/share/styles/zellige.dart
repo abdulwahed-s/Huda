@@ -17,22 +17,29 @@ class Zellige {
   static const light = Offset(-.55, -.83);
   static const _angle = 67.5 * pi / 180;
 
-  void paint() {
+  Iterable<void> steps() sync* {
     _wall();
+    yield null;
     final foot = h - fit.art;
     if (fit.tight) {
-      _mosaic(Rect.fromLTRB(0, foot, w, h), Offset(w / 2, foot + fit.art / 2 + 1), 49);
-      _mosaic(Rect.fromLTRB(0, 0, w, 12.4), Offset(w / 2, -1), 34);
+      yield* _mosaic(Rect.fromLTRB(0, foot, w, h), Offset(w / 2, foot + fit.art / 2 + 1), 49);
+      yield* _mosaic(Rect.fromLTRB(0, 0, w, 12.4), Offset(w / 2, -1), 34);
       _rail(foot, 2.6);
+      yield null;
       _rail(13.4, 2.1);
+      yield null;
       _merlons(foot - 1.3, 7.6, 9.8);
+      yield null;
     } else {
       final l = fit.story ? 150.0 : 128.0;
-      _mosaic(Rect.fromLTRB(0, foot, w, h), Offset(w / 2, foot + l * .5 + 3), l);
-      _mosaic(Rect.fromLTRB(0, 0, w, fit.story ? 74 : h < 400 ? 13.5 : 17), Offset(w / 2, fit.story ? 17 : -1), fit.story ? 128 : h < 400 ? 36 : 44);
+      yield* _mosaic(Rect.fromLTRB(0, foot, w, h), Offset(w / 2, foot + l * .5 + 3), l);
+      yield* _mosaic(Rect.fromLTRB(0, 0, w, fit.story ? 74 : h < 400 ? 13.5 : 17), Offset(w / 2, fit.story ? 17 : -1), fit.story ? 128 : h < 400 ? 36 : 44);
       _rail(foot, 3.6);
+      yield null;
       _rail(fit.story ? 75 : h < 400 ? 14.5 : 18, h < 400 ? 2.2 : 2.6);
+      yield null;
       _merlons(foot - 1.8, 11.6, 15.2);
+      yield null;
     }
     grain(c, s, Colors.black, Colors.white, a: .05, per: .012);
   }
@@ -78,7 +85,7 @@ class Zellige {
     dark.draw(c);
   }
 
-  void _mosaic(Rect clip, Offset at, double l) {
+  Iterable<void> _mosaic(Rect clip, Offset at, double l) sync* {
     c.save();
     c.clipRect(clip);
     c.drawRect(clip, fillOf(grout));
@@ -158,8 +165,10 @@ class Zellige {
         rose(o, mid, meet, [a * .50, a * .355, a * .235], [g(odd ? 2 : 1), black, g(odd ? 1 : 3), g(3)]);
         final hub = [for (var k = 0; k < 16; k++) pol(o, a * (k.isEven ? .165 : .118), k * pi / 8)];
         piece(hub, g(odd ? 3 : 2));
+        yield null;
         final f = o + Offset(a, a), p = .3827 * e, q = 1.0898 * e;
         final (om, ox) = cast([f + Offset(q, -p), f + Offset(q, p), f + Offset(p, q), f + Offset(-p, q), f + Offset(-q, p), f + Offset(-q, -p), f + Offset(-p, -q), f + Offset(p, -q)]);
+        yield null;
         rose(f, om, ox, [e * .52], [g(4), strap]);
         piece([for (var k = 0; k < 16; k++) pol(f, e * (k.isEven ? .40 : .30), k * pi / 8 + pi / 8)], g(1));
         for (var k = 0; k < 4; k++) {
@@ -168,15 +177,19 @@ class Zellige {
           final (tm, tx) = cast([turn(-p, q), turn(p, q), turn(0, a - e / 2)]);
           piece([tm[0], tx[0], tm[1], tx[1], tm[2], tx[2]], g(3));
         }
+        yield null;
       }
     }
-    for (final (o, pts) in corners.values) {
+    for (final (i, (o, pts)) in corners.values.indexed) {
+      if (i % 12 == 11) yield null;
       if (pts.length < 5) continue;
       pts.sort((p, q) => (p - o).direction.compareTo((q - o).direction));
       final d = o - at, near = min((d.dx / a - (d.dx / a).round()).abs(), (d.dy / a - (d.dy / a).round()).abs());
       piece(pts, near < .02 ? g(5) : g(2));
     }
+    yield null;
     mesh.draw(c);
+    yield null;
     lines(c, straps, lineOf(grout, l * .030 + .8, .85));
     lines(c, straps, lineOf(strap, l * .030));
     if (!fine) lines(c, [for (final p in straps) p + const Offset(-.4, -.5)], lineOf(Colors.white, .5, .55));

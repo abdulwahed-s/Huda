@@ -21,11 +21,14 @@ class Vault {
 
   Offset at(double ring, double a) => pol(o, r * ring, a);
 
-  void paint() {
+  Iterable<void> steps() sync* {
     _room();
+    yield null;
     _drum();
-    _cells();
+    yield null;
+    yield* _cells();
     _light();
+    yield null;
     grain(c, s, Colors.black, Colors.white, a: .05, per: .012);
   }
 
@@ -78,7 +81,7 @@ class Vault {
 
   static double lerpD(double a, double b, double t) => a + (b - a) * t;
 
-  void _cells() {
+  Iterable<void> _cells() sync* {
     c.drawCircle(o, r * _foot, fillOf(night));
     final rings = [for (var i = 0; i <= _tiers; i++) (_eye * pow(_foot / _eye, i / _tiers) + lerpD(_eye, _foot, i / _tiers)) / 2];
     final mesh = Mesh(), ribs = <Offset>[], drops = <Pts>[];
@@ -125,6 +128,7 @@ class Vault {
       }
       mesh.draw(c);
       ribs.clear();
+      yield null;
       drops.clear();
     }
     final eye = [for (var i = 0; i < 2 * _n; i++) pol(o, r * (_eye - .012) * (i.isEven ? 1 : .93), i * pi / _n - pi / 2)];

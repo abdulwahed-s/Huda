@@ -272,6 +272,8 @@ abstract class ShareStyle {
   Future<VoidCallback> holdPage(ShareContent content, SharePage page) async =>
       () {};
 
+  Future<void> prepare(BuildContext context, SharePageSpec spec) async {}
+
   Widget scope(BuildContext context, Widget child) => child;
 
   ShareBlock block(

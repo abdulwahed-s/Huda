@@ -15,7 +15,9 @@ import 'art.dart';
 import 'card_print.dart';
 import 'crafts/core.dart' show Art, CraftGround, Frame;
 import 'fit.dart';
+import 'kept_art.dart';
 import 'kit.dart';
+import 'marble.dart';
 import 'palette.dart';
 import 'quran_layout.dart';
 
@@ -47,6 +49,13 @@ class PrintStyle extends ShareStyle {
   final Design design;
   final Palette mood;
   Art? get craft => design.craft;
+
+  @override
+  Future<void> prepare(BuildContext context, SharePageSpec spec) async {
+    final page = Size(ShareFormat.width, spec.height), art = _ground(context, spec);
+    if (design == Design.ebru) await Marble.prepare(mood, page);
+    await KeptArt.prepare(art, page);
+  }
   final LatticePattern pattern;
   final Set<ShareFont> loaded;
   final String? sender, recipient;
@@ -459,20 +468,14 @@ class PrintStyle extends ShareStyle {
     final c = spec.content;
     if (craft case final art?) return _craftPage(context, spec, text, art);
     if (c is CardShareContent) {
-      return cardPage(context, spec, c, text, design, mood, pattern,
+      return cardPage(context, spec, c, text, design, mood, _ground(context, spec),
           loaded.contains(ShareFont.ruqaa), sender, recipient, reach);
     }
     final language = Localizations.localeOf(context).languageCode;
     final long = !_short(c);
     final fit = Fit.of(design, spec.format, c, signed: sender != null, reach: reach);
     return CustomPaint(
-      painter: Scene(
-        design,
-        mood,
-        Directionality.of(context) == TextDirection.rtl,
-        pattern: pattern,
-        fit: fit,
-      ),
+      painter: _ground(context, spec),
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(fit.start, fit.top, fit.end, fit.bottom),
         child: Column(
@@ -542,18 +545,32 @@ class PrintStyle extends ShareStyle {
     }();
   }
 
+  Frame _frame(BuildContext context, SharePageSpec spec, Art art) => Frame(
+    Size(ShareFormat.width, spec.height),
+    spec.format,
+    Directionality.of(context) == TextDirection.rtl,
+    _load(context, spec.format, spec.content, art),
+    cards: spec.content is CardShareContent,
+    index: spec.index,
+  );
+
+  KeptPainter _ground(BuildContext context, SharePageSpec spec) {
+    if (craft case final art?) return CraftGround(art, _frame(context, spec, art), mood);
+    final signed = sender != null || spec.content is CardShareContent && recipient != null;
+    return Scene(
+      design,
+      mood,
+      Directionality.of(context) == TextDirection.rtl,
+      pattern: pattern,
+      fit: Fit.of(design, spec.format, spec.content, signed: signed, reach: reach),
+    );
+  }
+
   Widget _craftPage(BuildContext context, SharePageSpec spec, Widget text, Art art) {
     final c = spec.content;
     final language = Localizations.localeOf(context).languageCode;
     final fmt = context.hudaFormat;
-    final f = Frame(
-      Size(ShareFormat.width, spec.height),
-      spec.format,
-      Directionality.of(context) == TextDirection.rtl,
-      _load(context, spec.format, c, art),
-      cards: c is CardShareContent,
-      index: spec.index,
-    );
+    final f = _frame(context, spec, art);
     final r = art.room(f);
     final title = c is CardShareContent ? c.title : _headingText(c, language);
     final rtl = c is CardShareContent ? f.rtl : shareTextDirection(title) == TextDirection.rtl;
@@ -562,7 +579,7 @@ class PrintStyle extends ShareStyle {
     final side = art.start ? AlignmentDirectional.centerStart : Alignment.center;
     final accent = font('Amiri', size: 12, height: 1.2, color: art.footInk(mood), inherit: false);
     return CustomPaint(
-      painter: CraftGround(art, f, mood),
+      painter: _ground(context, spec),
       child: Stack(
         children: [
           Positioned.fromRect(

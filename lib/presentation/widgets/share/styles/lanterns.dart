@@ -19,11 +19,13 @@ class Lanterns {
   late final Paint metal = ramp(const Offset(-30, 0), const Offset(30, 0), [shade, brass, shine, brass, lerp(brass, shine, .55), shade], const [0, .2, .4, .62, .8, 1]);
   late final Paint band = ramp(const Offset(-30, 0), const Offset(30, 0), [lerp(shade, brass, .3), shine, brass, lerp(brass, shine, .6), shade], const [0, .33, .58, .78, 1]);
 
-  void paint() {
+  Iterable<void> steps() sync* {
     final story = fit.story, tight = fit.tight, d = fit.art;
     _air();
+    yield null;
     final line = h - (story ? 122 : tight ? 11 : fit.bottom - 14);
     _pond(line);
+    yield null;
     double cord(double x) => (tight ? (story ? 5 : 3) : 10) + (story ? 14 : 0) + (tight ? (story ? 9 : 5) : 20) * (1 - pow((x - w / 2) / (w / 2), 2).toDouble());
     final hung = tight && story
         ? const [(180.0, .69, .34, 1), (92.0, .67, .35, 1), (268.0, .67, .35, 0), (38.0, 1.0, .66, 0), (322.0, 1.0, .66, 2)]
@@ -42,6 +44,7 @@ class Lanterns {
       if (hung.any((e) => (e.$1 - x).abs() < (tight ? 14 : 13))) continue;
       if (tight && !story && (x < 84 || x > w - 84)) continue;
       _cup(Offset(x, cord(x)), tight ? (story ? .62 : .42) : .95, glass[i % 3]);
+      if (i % 3 == 2) yield null;
     }
     for (final (x, y, z, k) in hung) {
       final foot = d * y, top = cord(x), head = foot - 121 * z;
@@ -55,6 +58,7 @@ class Lanterns {
         default: _lamp();
       }
       c.restore();
+      yield null;
     }
     grain(c, s, Colors.black, Colors.white, a: m.dark ? .05 : .05, per: .012);
   }

@@ -15,10 +15,11 @@ class Screen {
   double get h => s.height;
   late final Color lit = m.mat[0], wood = m.mat[1], shade = m.mat[2], near = m.mat[3], far = m.mat[4], ray = m.mat[5];
 
-  void paint() {
+  Iterable<void> steps() sync* {
     _wall();
-    _cast();
-    _window();
+    yield null;
+    yield* _cast();
+    yield* _window();
     grain(c, s, shade, Colors.white, a: m.dark ? .06 : .08, per: .014);
   }
 
@@ -81,10 +82,12 @@ class Screen {
     return out;
   }
 
-  void _cast() {
+  Iterable<void> _cast() sync* {
     final all = <Pts>[], long = fit.tight ? 1.05 : fit.story ? 1.35 : 1.12;
     for (final bay in bays) {
-      for (final p in _holes(bay)) {
+      yield null;
+      for (final (i, p) in _holes(bay).indexed) {
+        if (i % 12 == 11) yield null;
         final q = [for (final z in p) if (z.dx > bay.left - 2) Offset(edge + 3 + (bay.right - z.dx).clamp(0, 900) * long, z.dy.clamp(bay.top, bay.bottom) + (bay.right - z.dx) * .55 + (fit.tight ? 6 : 14))];
         if (q.length > 3) all.add(q);
       }
@@ -98,6 +101,7 @@ class Screen {
     c.saveLayer(Rect.fromLTRB(edge, 0, min(w, edge + reach + 12), h), Paint());
     c.drawRect(Rect.fromLTRB(edge, 0, edge + reach, h), ramp(Offset(edge, 0), Offset(edge + reach, 0), [shade.withValues(alpha: m.dark ? .46 : .30), shade.withValues(alpha: m.dark ? .16 : .11), shade.withValues(alpha: 0)], const [0, .5, 1]));
     c.drawPath(outlines(near_), light(m.dark ? .78 : 1, fit.tight ? .6 : 1.0));
+    yield null;
     c.drawPath(outlines(far_), light(m.dark ? .70 : 1, fit.tight ? 1.0 : 1.9));
     c.drawRect(Rect.fromLTRB(edge, 0, w, h), ramp(Offset.zero, Offset(0, h), [for (final a in const [.55, 1.0, .88, .42]) Colors.black.withValues(alpha: a)], const [0, .34, .62, 1])..blendMode = BlendMode.dstIn);
     c.drawRect(words.inflate(fit.tight ? 11 : soften * 2.4), fillOf(Colors.black)..blendMode = BlendMode.dstOut..maskFilter = MaskFilter.blur(BlurStyle.normal, soften));
@@ -106,7 +110,7 @@ class Screen {
   }
 
 
-  void _window() {
+  Iterable<void> _window() sync* {
     final box = Rect.fromLTRB(0, 0, edge, h);
     c.drawRect(box, ramp(Offset(0, 0), Offset(edge * .4, h), [near, lerp(near, far, .45), far], const [0, .42, 1]));
     final sun = Offset(edge * .30, h * .27);
@@ -115,7 +119,7 @@ class Screen {
     for (final bay in bays) {
       c.save();
       c.clipRect(bay);
-      _turnings(bay);
+      yield* _turnings(bay);
       c.restore();
     }
     _frame(box);
@@ -173,7 +177,7 @@ class Screen {
   static const _plain = [(0.0, .52), (.12, .52), (.12, .74), (.20, .74), (.20, .44), (.5, .62), (.80, .44), (.80, .74), (.88, .74), (.88, .52), (1.0, .52)];
   static const _long = [(0.0, .6), (.05, .6), (.05, .95), (.09, .95), (.09, .45), (.16, .42), (.24, .86), (.30, .95), (.36, .86), (.43, .44), (.47, .44), (.47, .86), (.53, .86), (.53, .44), (.57, .44), (.64, .86), (.70, .95), (.76, .86), (.84, .42), (.91, .45), (.91, .95), (.95, .95), (.95, .6), (1.0, .6)];
 
-  void _turnings(Rect r) {
+  Iterable<void> _turnings(Rect r) sync* {
     final mesh = Mesh(), k = pitch;
     switch (pattern) {
       case LatticePattern.honeycomb:
@@ -186,10 +190,12 @@ class Screen {
               _spindle(mesh, p, pol(o, a, (q + 1) * pi / 3), k * .125, _bead);
               if (q < 2) joints.add(p);
             }
+            yield null;
           }
         }
-        for (final p in joints) {
+        for (final (i, p) in joints.indexed) {
           _ball(mesh, p, k * .165);
+          if (i % 6 == 5) yield null;
         }
       case LatticePattern.sahrawi:
         final g = k * .74;
@@ -204,11 +210,12 @@ class Screen {
               } else {
                 _ball(mesh, o, k * (big ? .20 : .15));
               }
+              yield null;
             }
           }
         }
       case LatticePattern.quatrefoil:
-        _board(r);
+        yield* _board(r);
         return;
       case LatticePattern.basra:
         final a = k * .92, tall = k * 2.5;
@@ -223,6 +230,7 @@ class Screen {
                 mesh.fan(p, argb(lerp(wood, shade, .30)), argb(sgn < 0 ? lerp(wood, shade, .5) : lerp(wood, lit, .4)), Offset(x + sgn * a * .12, y - tall * .95));
               }
             }
+            yield null;
           }
         }
         mesh.draw(c);
@@ -235,14 +243,16 @@ class Screen {
     mesh.draw(c);
   }
 
-  void _board(Rect r) {
+  Iterable<void> _board(Rect r) sync* {
     final holes = _holes(r), cut = Path()..fillType = PathFillType.evenOdd..addRect(r.inflate(3));
     for (final p in holes) {
       cut.addPolygon(p, true);
     }
     c.drawPath(cut, ramp(r.topLeft, r.bottomRight, [lerp(wood, lit, .55), wood, lerp(wood, shade, .30)]));
+    yield null;
     final mesh = Mesh();
     for (final p in holes) {
+      yield null;
       final wide = inset(p, -k_);
       mesh.band(p, wide, (i) {
         final v = p[(i + 1) % p.length] - p[(i + p.length - 1) % p.length], q = (v.dy * -.5 - v.dx * -.85) / max(1e-6, v.distance);
@@ -259,6 +269,7 @@ class Screen {
       for (var j = -1; j * a * .5 < r.height + a; j++) {
         final o = r.topLeft + Offset((i + (j.isOdd ? .5 : 0)) * a + a / 2, j * a * .5);
         _ball(mesh, o, a * .065);
+        if (j % 4 == 3) yield null;
       }
     }
     mesh.draw(c);
