@@ -437,9 +437,9 @@ class SliverCrossAxisConstrained extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final extra = constraints.crossAxisExtent - maxCrossAxisExtent;
+    return SliverWidthBuilder(
+      builder: (context, width) {
+        final extra = width - maxCrossAxisExtent;
         if (extra <= 0) return sliver;
         return SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: extra / 2),

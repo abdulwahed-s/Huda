@@ -11,6 +11,7 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/screens/audiobook_now_playing_screen.dart';
 import 'package:huda/presentation/widgets/audio/audiobooks_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_audio_dock.dart';
+import 'package:huda/presentation/widgets/design/huda_cover.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/living_light/light_routes.dart';
@@ -33,7 +34,9 @@ Future<void> showAudiobookPlayer(BuildContext context) {
             BlocProvider.value(value: player),
             BlocProvider.value(value: bar),
           ],
-          child: const LightCover(child: AudiobookNowPlayingScreen()),
+          child: const HudaUncovered(
+            child: LightCover(child: AudiobookNowPlayingScreen()),
+          ),
         ),
       ),
       transitionsBuilder: (context, animation, _, child) {

@@ -12,6 +12,7 @@ import 'package:huda/cubit/quran_player/quran_player_cubit.dart';
 import 'package:huda/cubit/quran_player/quran_player_state.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
+import 'package:huda/presentation/widgets/design/huda_cover.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
@@ -44,7 +45,9 @@ Future<void> showQuranAudioPlayer(BuildContext context) {
             BlocProvider.value(value: player),
             BlocProvider.value(value: bar),
           ],
-          child: const LightCover(child: QuranAudioPlayerPage()),
+          child: const HudaUncovered(
+            child: LightCover(child: QuranAudioPlayerPage()),
+          ),
         ),
       ),
       transitionsBuilder: (context, animation, _, child) {

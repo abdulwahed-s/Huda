@@ -5,6 +5,7 @@ import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/audio/audiobooks_identity.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 
@@ -105,17 +106,19 @@ class _AudiobookSwatchState extends State<AudiobookSwatch>
     final label =
         widget.semanticLabel ??
         (chapters != null && chapters > 0 && widget.current != null
-            ? context.hudaFormat.localize(l10n.chapterProgress(widget.current! + 1, chapters))
+            ? context.hudaFormat.localize(
+                l10n.chapterProgress(widget.current! + 1, chapters),
+              )
             : null);
     final eyesHint = 5 + widget.seed.abs() % 3;
     final total = chapters ?? eyesHint;
     final art = AspectRatio(
       aspectRatio: AudiobookSwatch.aspect,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          RepaintBoundary(
-            child: CustomPaint(
+      child: HudaStill(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CustomPaint(
               painter: AudiobookClothPainter(
                 cloth: cloth,
                 thread: tokens.gilt,
@@ -123,9 +126,7 @@ class _AudiobookSwatchState extends State<AudiobookSwatch>
                 radius: tokens.radius.md,
               ),
             ),
-          ),
-          RepaintBoundary(
-            child: AnimatedBuilder(
+            AnimatedBuilder(
               animation: Listenable.merge([_weave, _slide]),
               builder: (context, _) {
                 final current = _shown;
@@ -154,8 +155,8 @@ class _AudiobookSwatchState extends State<AudiobookSwatch>
                 );
               },
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
     if (label == null) return ExcludeSemantics(child: art);

@@ -207,9 +207,9 @@ class _QuranRadioScreenState extends State<QuranRadioScreen>
         gutter + insets.right,
         0,
       ),
-      sliver: SliverLayoutBuilder(
-        builder: (context, constraints) {
-          final extra = constraints.crossAxisExtent - 1200;
+      sliver: SliverWidthBuilder(
+        builder: (context, width) {
+          final extra = width - 1200;
           return extra <= 0
               ? sliver
               : SliverPadding(

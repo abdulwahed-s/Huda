@@ -319,9 +319,13 @@ class AudiobookClothPainter extends CustomPainter {
       ..strokeWidth = 1
       ..color = thread.withValues(alpha: 0.06);
     final pitch = math.max(4.0, size.width / 60);
+    final threads = Path();
     for (var x = pitch / 2; x < size.width; x += pitch) {
-      canvas.drawLine(Offset(x, 0), Offset(x, clothHeight), warp);
+      threads
+        ..moveTo(x, 0)
+        ..lineTo(x, clothHeight);
     }
+    canvas.drawPath(threads, warp..style = PaintingStyle.stroke);
     final unit = clothHeight / 100;
     for (final y in [clothHeight * 0.13, clothHeight * 0.85]) {
       _border(canvas, size.width, y, unit);
@@ -334,21 +338,23 @@ class AudiobookClothPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..color = Color.lerp(cloth, thread, 0.55)!;
     final group = math.max(10.0, size.width / 14);
+    final tassels = Path(), knots = Path();
     for (var x = group / 2; x < size.width - group / 4; x += group) {
       for (var k = -1; k <= 1; k++) {
-        final top = Offset(x, fringeTop);
-        final bottom = Offset(
-          x + k * group * 0.16,
-          fringeTop + fringeLength * 0.92,
-        );
-        canvas.drawLine(top, bottom, line);
+        tassels
+          ..moveTo(x, fringeTop)
+          ..lineTo(x + k * group * 0.16, fringeTop + fringeLength * 0.92);
       }
-      canvas.drawCircle(
-        Offset(x, fringeTop + fringeLength * 0.18),
-        line.strokeWidth * 1.3,
-        Paint()..color = line.color,
+      knots.addOval(
+        Rect.fromCircle(
+          center: Offset(x, fringeTop + fringeLength * 0.18),
+          radius: line.strokeWidth * 1.3,
+        ),
       );
     }
+    canvas
+      ..drawPath(tassels, line..style = PaintingStyle.stroke)
+      ..drawPath(knots, Paint()..color = line.color);
   }
 
   void _border(Canvas canvas, double width, double y, double unit) {
@@ -374,17 +380,16 @@ class AudiobookClothPainter extends CustomPainter {
         canvas
           ..drawLine(Offset(0, y - h), Offset(width, y - h), paint)
           ..drawLine(Offset(0, y + h), Offset(width, y + h), paint);
+        final diamonds = Path();
         for (var x = w / 2; x < width; x += w) {
-          canvas.drawPath(
-            Path()
-              ..moveTo(x, y - h * 0.55)
-              ..lineTo(x + h * 0.55, y)
-              ..lineTo(x, y + h * 0.55)
-              ..lineTo(x - h * 0.55, y)
-              ..close(),
-            paint,
-          );
+          diamonds
+            ..moveTo(x, y - h * 0.55)
+            ..lineTo(x + h * 0.55, y)
+            ..lineTo(x, y + h * 0.55)
+            ..lineTo(x - h * 0.55, y)
+            ..close();
         }
+        canvas.drawPath(diamonds, paint);
       default:
         canvas
           ..drawLine(

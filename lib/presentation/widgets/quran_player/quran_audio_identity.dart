@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/feature_identity.dart';
+import 'package:huda/presentation/widgets/design/huda_calm_loop.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 
 final FeatureIdentity quranAudioIdentity = FeatureIdentity(
@@ -262,12 +264,9 @@ class QuranVoiceGlyph extends StatefulWidget {
   State<QuranVoiceGlyph> createState() => _QuranVoiceGlyphState();
 }
 
-class _QuranVoiceGlyphState extends State<QuranVoiceGlyph>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 6000),
-  );
+class _QuranVoiceGlyphState extends State<QuranVoiceGlyph> {
+  final _turn = ValueNotifier<double>(0);
+  late final _loop = HudaCalmLoop((seconds) => _turn.value = (_turn.value + seconds / 6) % 1);
 
   @override
   void didChangeDependencies() {
@@ -281,17 +280,15 @@ class _QuranVoiceGlyphState extends State<QuranVoiceGlyph>
     _sync();
   }
 
-  void _sync() {
-    final still = MediaQuery.disableAnimationsOf(context);
-    if (widget.playing && !still) {
-      if (!_turn.isAnimating) _turn.repeat();
-    } else {
-      _turn.stop();
-    }
-  }
+  void _sync() => _loop.run(
+    widget.playing &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        TickerMode.valuesOf(context).enabled,
+  );
 
   @override
   void dispose() {
+    _loop.dispose();
     _turn.dispose();
     super.dispose();
   }
@@ -301,14 +298,12 @@ class _QuranVoiceGlyphState extends State<QuranVoiceGlyph>
     final color = widget.color ?? Theme.of(context).colorScheme.primary;
     return ExcludeSemantics(
       child: RepaintBoundary(
-        child: RotationTransition(
-          turns: _turn,
-          child: CustomPaint(
-            size: Size.square(widget.size),
-            painter: _CurlPainter(
-              color: color,
-              stroke: context.tokens.stroke.fine,
-            ),
+        child: CustomPaint(
+          size: Size.square(widget.size),
+          painter: _CurlPainter(
+            turn: _turn,
+            color: color,
+            stroke: context.tokens.stroke.fine,
           ),
         ),
       ),
@@ -317,14 +312,20 @@ class _QuranVoiceGlyphState extends State<QuranVoiceGlyph>
 }
 
 class _CurlPainter extends CustomPainter {
-  const _CurlPainter({required this.color, required this.stroke});
+  _CurlPainter({required this.turn, required this.color, required this.stroke})
+    : super(repaint: turn);
 
+  final ValueListenable<double> turn;
   final Color color;
   final double stroke;
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
+    canvas
+      ..translate(c.dx, c.dy)
+      ..rotate(turn.value * 2 * math.pi)
+      ..translate(-c.dx, -c.dy);
     final r = size.shortestSide / 2 - stroke;
     const steps = 40;
     const turns = 1.6 * 2 * math.pi;
@@ -360,5 +361,5 @@ class _CurlPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CurlPainter old) =>
-      old.color != color || old.stroke != stroke;
+      old.turn != turn || old.color != color || old.stroke != stroke;
 }
