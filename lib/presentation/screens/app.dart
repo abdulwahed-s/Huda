@@ -29,7 +29,6 @@ import 'package:huda/core/services/widget_deep_link_handler.dart';
 import 'package:huda/core/services/native_alarm_look.dart';
 import 'package:huda/core/services/widget_lantern_tokens.dart';
 import 'package:huda/core/services/gemini_service.dart';
-import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/cubit/theme/theme_cubit.dart';
@@ -312,19 +311,14 @@ class _AppState extends State<App> {
                         MediaQuery.textScalerOf(context).scale(14) /
                         14 *
                         themeState.textScaleFactor;
-                    final palette = AppColors.getColorScheme(
-                      themeState.colorTheme,
-                    );
-                    final nativeTint =
-                        Theme.of(context).brightness == Brightness.dark
-                        ? palette.accent
-                        : palette.primary;
+                    final nativeTint = Theme.of(context).colorScheme.primary;
                     final menuL10n = AppLocalizations.of(context);
                     // The iOS alarm alert is always night, like the
                     // Android alarm screen: the dark Lantern tokens.
                     final alarmLantern = WidgetLanternTokens.of(
                       themeState.colorTheme,
                       Brightness.dark,
+                      themeState.savedDetails,
                     );
                     // Time format (Settings): resolved here once, and the
                     // MediaQuery below carries it to Material widgets.
@@ -340,6 +334,7 @@ class _AppState extends State<App> {
                           menuL10n,
                           themeMode: themeState.themeMode,
                           colorTheme: themeState.colorTheme,
+                          details: themeState.savedDetails,
                           fontFamily: themeState.fontFamily,
                           textScale: effectiveTextScale,
                           use24HourClock: use24HourClock,
@@ -379,6 +374,7 @@ class _AppState extends State<App> {
                             menuL10n.localeName.split('_').first,
                           ),
                           colorTheme: themeState.colorTheme,
+                          details: themeState.savedDetails,
                           pureBlack: themeState.pureBlack,
                         ),
                       );
@@ -387,6 +383,7 @@ class _AppState extends State<App> {
                           menuL10n,
                           primaryColor: nativeTint,
                           colorTheme: themeState.colorTheme,
+                          details: themeState.savedDetails,
                           pureBlack: themeState.pureBlack,
                         ),
                       );

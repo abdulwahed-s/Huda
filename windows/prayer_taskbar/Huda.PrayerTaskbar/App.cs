@@ -501,7 +501,7 @@ internal static class Prototype
         SchemaVersion = 1, Revision = 1, PublishedAtUtc = DateTimeOffset.UtcNow,
         Preferences = new TaskbarPreferences { Enabled = true, ShowTaskbarCountdown = true, ShowTrayIcon = true,
             StartWithWindows = false, Style = "iconNameCountdown", ShowSeconds = true },
-        Presentation = new Presentation { Locale = "en", Rtl = false, ThemeMode = "system", PrimaryColor = 0xFF3A5C95,
+        Presentation = new Presentation { Locale = "en", Rtl = false, ThemeMode = "system", PrimaryColor = 0xFF134E4A,
             FontFamily = "Amiri",
             Numerals = "western", Use24HourClock = true, Strings = new() {
                 ["fajr"] = "Fajr", ["sunrise"] = "Sunrise", ["dhuhr"] = "Dhuhr", ["asr"] = "Asr",

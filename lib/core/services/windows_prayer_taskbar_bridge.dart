@@ -650,6 +650,7 @@ abstract final class WindowsPrayerTaskbarBridge {
     required bool use24HourClock,
     required DigitSystem digits,
     AppColorTheme? colorTheme,
+    HudaDetails? details,
     bool pureBlack = false,
     String fontFamily = AppFonts.amiri,
   }) async {
@@ -671,10 +672,15 @@ abstract final class WindowsPrayerTaskbarBridge {
         palette: colorTheme == null
             ? null
             : {
-                'light': paletteTokens(colorTheme, Brightness.light),
+                'light': paletteTokens(
+                  colorTheme,
+                  Brightness.light,
+                  details: details,
+                ),
                 'dark': paletteTokens(
                   colorTheme,
                   Brightness.dark,
+                  details: details,
                   pureBlack: pureBlack,
                 ),
               },
@@ -753,10 +759,12 @@ abstract final class WindowsPrayerTaskbarBridge {
   static Map<String, Object> paletteTokens(
     AppColorTheme colorTheme,
     Brightness brightness, {
+    HudaDetails? details,
     bool pureBlack = false,
   }) {
     final theme = HudaTheme.build(
       colorTheme: colorTheme,
+      details: details,
       brightness: brightness,
       pureBlack: pureBlack,
     );

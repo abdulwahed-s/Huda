@@ -159,10 +159,12 @@ class MacPrayerMenuBridge {
   static Map<String, Object> _paletteTokens(
     AppColorTheme colorTheme,
     Brightness brightness, {
+    required HudaDetails? details,
     required bool pureBlack,
   }) {
     final theme = HudaTheme.build(
       colorTheme: colorTheme,
+      details: details,
       brightness: brightness,
       pureBlack: pureBlack,
     );
@@ -203,12 +205,13 @@ class MacPrayerMenuBridge {
     AppLocalizations l10n, {
     required Color primaryColor,
     required AppColorTheme colorTheme,
+    required HudaDetails? details,
     required bool pureBlack,
   }) async {
     if (!PlatformUtils.isMacOS) return;
     final colorValue = primaryColor.toARGB32();
     final presentationKey =
-        '${l10n.localeName}:$colorValue:${colorTheme.name}:$pureBlack';
+        '${l10n.localeName}:$colorValue:${colorTheme.name}:${details?.name}:$pureBlack';
     if (_publishedPresentation == presentationKey) return;
     _publishedPresentation = presentationKey;
     final strings = <String, String>{
@@ -290,11 +293,13 @@ class MacPrayerMenuBridge {
           'light': _paletteTokens(
             colorTheme,
             Brightness.light,
+            details: details,
             pureBlack: pureBlack,
           ),
           'dark': _paletteTokens(
             colorTheme,
             Brightness.dark,
+            details: details,
             pureBlack: pureBlack,
           ),
         },

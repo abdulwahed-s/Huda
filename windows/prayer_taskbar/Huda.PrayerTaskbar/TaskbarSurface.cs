@@ -232,16 +232,21 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
         // different theme from both Huda and Windows application windows.
         var theme = preferences.TransparentBackground ? TaskbarTheme() : Theme(config.Presentation.ThemeMode);
         var highContrast = _accessibility.HighContrast;
+        // The palette's tone for this background: its light shade on a dark
+        // taskbar, its deep one on a light taskbar.
+        var dark = theme == ElementTheme.Dark;
+        var palette = config.Presentation.Palette;
+        var primary = palette is null ? config.Presentation.PrimaryColor
+            : dark ? palette.Dark.Primary : palette.Light.Primary;
         _button!.RequestedTheme = theme;
         if (!highContrast && _appearance == preferences && _appearanceTheme == theme &&
-            _highContrast == highContrast && _primary == config.Presentation.PrimaryColor) return;
+            _highContrast == highContrast && _primary == primary) return;
         _appearance = preferences; _appearanceTheme = theme;
-        _highContrast = highContrast; _primary = config.Presentation.PrimaryColor;
-        var dark = theme == ElementTheme.Dark;
+        _highContrast = highContrast; _primary = primary;
         _foreground.Color = highContrast ? _systemColors.GetColorValue(UIColorType.Foreground)
             : preferences.TextColor switch {
                 "light" => Rgb(0xF5F5F5), "dark" => Rgb(0x202020),
-                "appColor" => Rgb(config.Presentation.PrimaryColor),
+                "appColor" => Rgb(primary),
                 _ => dark ? Rgb(0xF5F5F5) : Rgb(0x202020) };
         _background.Color = highContrast ? _systemColors.GetColorValue(UIColorType.Background)
             : preferences.TransparentBackground ? Microsoft.UI.Colors.Transparent

@@ -1,12 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_format.dart';
+import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_attention_strip.dart';
 import 'package:huda/core/services/windows_prayer_taskbar_bridge.dart';
+import 'package:huda/cubit/theme/theme_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_palette.dart';
 
@@ -334,9 +338,12 @@ class _WindowsPrayerTaskbarCardState extends State<WindowsPrayerTaskbarCard>
         dark ? const Color(0xFFF5F5F5) : const Color(0xFF202020),
       WindowsPrayerTaskbarTextColor.light => const Color(0xFFF5F5F5),
       WindowsPrayerTaskbarTextColor.dark => const Color(0xFF202020),
-      WindowsPrayerTaskbarTextColor.appColor => Theme.of(
-        context,
-      ).colorScheme.primary,
+      // As the companion writes it: the palette's light tone on a dark
+      // taskbar, its deep one on a light taskbar.
+      WindowsPrayerTaskbarTextColor.appColor => HudaTheme.colorScheme(
+        AppColors.getColorScheme(context.read<ThemeCubit>().state.colorTheme),
+        dark ? Brightness.dark : Brightness.light,
+      ).primary,
     };
     // Composed the way the companion composes it ("Asr in 42m 18s",
     // "Asr 3:42 PM"), in the app's digits and time format.

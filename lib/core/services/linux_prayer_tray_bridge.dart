@@ -17,7 +17,7 @@ import 'package:huda/core/services/prayer_schedule_configuration.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/app_fonts.dart';
-import 'package:huda/core/theme/app_theme.dart';
+import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_calendar_method_label.dart';
@@ -402,6 +402,7 @@ abstract final class LinuxPrayerTrayBridge {
     AppLocalizations l10n, {
     required ThemeMode themeMode,
     required AppColorTheme colorTheme,
+    HudaDetails? details,
     required String fontFamily,
     required double textScale,
     required bool use24HourClock,
@@ -415,6 +416,7 @@ abstract final class LinuxPrayerTrayBridge {
         l10n,
         themeMode: themeMode,
         colorTheme: colorTheme,
+        details: details,
         fontFamily: fontFamily,
         textScale: textScale,
         use24HourClock: use24HourClock,
@@ -432,6 +434,7 @@ abstract final class LinuxPrayerTrayBridge {
     AppLocalizations l10n, {
     required ThemeMode themeMode,
     required AppColorTheme colorTheme,
+    HudaDetails? details,
     required String fontFamily,
     required double textScale,
     required bool use24HourClock,
@@ -469,8 +472,14 @@ abstract final class LinuxPrayerTrayBridge {
       'use24HourClock': use24HourClock,
       'numerals': numerals,
       'tokens': {
-        'light': tokens(AppThemeHelper.getLightTheme(colorTheme, fontFamily)),
-        'dark': tokens(AppThemeHelper.getDarkTheme(colorTheme, fontFamily)),
+        for (final brightness in Brightness.values)
+          brightness.name: tokens(
+            HudaTheme.build(
+              colorTheme: colorTheme,
+              brightness: brightness,
+              details: details,
+            ),
+          ),
       },
       'strings': {
         'fajr': l10n.fajr,
