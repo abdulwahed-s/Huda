@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/services/crash_reporter.dart';
 import 'package:huda/core/services/crash_reporting_consent.dart';
 import 'package:huda/core/theme/huda_tokens.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_attention_strip.dart';

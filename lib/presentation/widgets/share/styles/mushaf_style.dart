@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/share_font_service.dart';
 import 'package:huda/l10n/app_localizations.dart';

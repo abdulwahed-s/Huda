@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/layout/fold.dart';
 
 /// Tabletop (a half-open horizontal fold): nothing may cross the band, so

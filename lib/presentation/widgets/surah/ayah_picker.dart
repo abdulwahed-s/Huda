@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/quran/quran_display.dart';
 import 'package:huda/core/services/video/video_translations.dart';
 import 'package:huda/core/theme/huda_format.dart';

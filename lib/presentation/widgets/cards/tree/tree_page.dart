@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:hijri_plus/hijri_plus.dart' show HijriDate, UnsupportedCalendarDateError;
 import 'package:huda/core/layout/fold.dart';

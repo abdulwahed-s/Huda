@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show mapEquals, setEquals;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
 import 'package:huda/core/quran/mushaf_page_content.dart';

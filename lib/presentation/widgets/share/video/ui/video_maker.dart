@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
 import 'package:huda/core/services/mushaf_pack_service.dart';

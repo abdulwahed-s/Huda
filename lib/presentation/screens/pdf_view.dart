@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dart_pdf_editor/dart_pdf_editor.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/services/book_progress_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/layout/fold.dart';

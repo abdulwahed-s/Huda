@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/home/home_preferences.dart';
 import 'package:huda/presentation/widgets/athkar/athkar_identity.dart';

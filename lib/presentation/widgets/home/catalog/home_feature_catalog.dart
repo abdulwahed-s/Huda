@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/routes/app_route.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/data/models/home/home_preferences.dart';

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show DisplayFeatureType;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/layout/window_class.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/services/prayer_display_name.dart';
 import 'package:huda/core/theme/huda_format.dart';

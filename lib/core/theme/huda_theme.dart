@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/app_fonts.dart';
 import 'package:huda/core/theme/huda_engraving.dart';
@@ -252,6 +252,8 @@ abstract final class HudaTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surfaceContainerLow,
+        // material_ui's own default is much lighter (32%).
+        barrierColor: Colors.black54,
         surfaceTintColor: Colors.transparent,
         shape: HudaSurfaceBorder(
           borderRadius: BorderRadius.circular(radius.xl),
@@ -277,6 +279,7 @@ abstract final class HudaTheme {
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surfaceContainerLow,
+        modalBarrierColor: Colors.black54,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         dragHandleColor: scheme.onSurfaceVariant.withValues(alpha: 0.4),

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' show max;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_theme_scope.dart';
 import 'package:huda/core/services/prayer_location_generation.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';

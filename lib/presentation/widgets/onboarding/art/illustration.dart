@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show Vertices, VertexMode;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alert_settings.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';

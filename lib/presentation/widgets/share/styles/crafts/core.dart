@@ -6,14 +6,14 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../share_pagination.dart';
 import '../craft.dart' show argb;
 import '../palette.dart';
 
 export 'dart:math';
-export 'package:flutter/material.dart';
+export 'package:material_ui/material_ui.dart';
 
 export '../../share_pagination.dart' show ShareFormat;
 export '../craft.dart' show argb, hex;

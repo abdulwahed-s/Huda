@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/core/utils/hadith_text_formatter.dart';
 import 'package:huda/data/models/hadith_details_model.dart' as details;

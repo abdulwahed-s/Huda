@@ -1,5 +1,5 @@
 import 'package:bloc/bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/data/models/bookmark_model.dart';
 import 'package:huda/core/services/bookmark_service.dart';
 import 'package:huda/core/mixins/safe_emit.dart';

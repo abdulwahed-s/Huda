@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/services/prayer_widget_service.dart';
 import 'package:huda/core/services/prayer_widget_style.dart';
 import 'package:huda/core/theme/app_colors.dart';

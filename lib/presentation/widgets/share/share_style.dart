@@ -7,7 +7,7 @@
 // controller (share_series.dart) renders the pages.
 //
 // The catalogue filters the available designs through [ShareStyle.fits].
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/presentation/widgets/share/share_image_frame.dart';
 import 'package:huda/presentation/widgets/share/share_pagination.dart';

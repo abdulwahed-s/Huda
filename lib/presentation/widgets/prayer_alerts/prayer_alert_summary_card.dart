@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/services/android_prayer_notification_state_service.dart';
 import 'package:huda/core/services/linux_prayer_notification_gateway.dart';
 import 'package:huda/core/services/mac_prayer_bridge.dart';

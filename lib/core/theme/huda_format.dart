@@ -1,6 +1,6 @@
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/theme/huda_time_format.dart';

@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:huda/core/services/prayer_iqamah_settings.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/notifications/reminder_rule_store.dart';

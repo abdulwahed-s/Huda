@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tools for painting materials: shapes as points, so that one outline can
 /// be filled, lit along its edge and given depth; and one mesh for many

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/services/desktop_quit_state.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/windows_prayer_experience.dart';

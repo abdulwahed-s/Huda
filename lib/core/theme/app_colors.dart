@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
 /// The palettes, in hue order (the picker shows them in this order).

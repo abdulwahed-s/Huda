@@ -22,10 +22,12 @@ dependencies:
   get_it: ^9.3.0
 
   # UI & rendering
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
   flutter_svg: ^2.5.1
   vector_graphics: ^1.3.2
   scrollable_positioned_list: ^0.3.8
-  flutter_markdown_plus: ^1.0.7
+  flutter_markdown_plus: ^1.1.0
 
   # Audio
   just_audio: ^0.9.42

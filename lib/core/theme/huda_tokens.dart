@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Spacing on a 4 px scale. Widgets pick by intent: `md` between related
 /// items, `xl` between sections, `xs` inside a control.

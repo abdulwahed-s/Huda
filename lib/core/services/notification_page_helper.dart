@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/notifications/notification_orchestrator.dart';
 import 'package:huda/core/notifications/notification_permissions.dart';
 import 'package:huda/core/notifications/reminder_preparation.dart';

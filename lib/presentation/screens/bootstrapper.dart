@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:huda/core/bootstrap/boot_timings.dart';
 import 'package:huda/core/bootstrap/bootstrap.dart';
@@ -9,6 +8,7 @@ import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
+import 'package:huda/core/localization/localizations_delegates.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_theme.dart';
@@ -130,12 +130,7 @@ class _BootstrapperState extends State<Bootstrapper> {
     final app = MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: bootTheme(),
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: hudaLocalizationsDelegates,
       supportedLocales: LocalizationCubit.supportedLocales,
       home: _error != null
           ? BootRetry(onRetry: () => _runGate(retry: true), retrying: _retrying)

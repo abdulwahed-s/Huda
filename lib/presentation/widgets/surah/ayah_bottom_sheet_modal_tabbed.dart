@@ -4,7 +4,7 @@ import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/data/models/ayah_audio_range.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/services/khatma_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:just_audio/just_audio.dart';

@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:huda/core/services/prayer_iqamah_settings.dart';
 import 'package:huda/core/services/prayer_iqamah_sync.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:huda/core/diagnostics/nav_observer.dart';
 import 'package:huda/core/notifications/notification_taps.dart';
 import 'package:huda/core/services/video/video_render_jobs.dart';
@@ -51,6 +50,7 @@ import 'package:huda/cubit/quran_radio/quran_radio_cubit.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/chat/chat_cubit.dart';
 import 'package:huda/core/cache/cache_helper.dart';
+import 'package:huda/core/localization/localizations_delegates.dart';
 import 'package:huda/presentation/widgets/windows_exit/windows_exit_dialog.dart';
 import 'package:huda/presentation/widgets/home/windows_tray_glyphs.dart';
 import 'package:huda/core/utils/platform_utils.dart';
@@ -290,12 +290,7 @@ class _AppState extends State<App> {
                   ),
                   themeAnimationStyle: HudaTheme.changeAnimation(context),
                   locale: localizationState.locale,
-                  localizationsDelegates: const [
-                    AppLocalizations.delegate,
-                    GlobalMaterialLocalizations.delegate,
-                    GlobalWidgetsLocalizations.delegate,
-                    GlobalCupertinoLocalizations.delegate,
-                  ],
+                  localizationsDelegates: hudaLocalizationsDelegates,
                   supportedLocales: LocalizationCubit.supportedLocales,
                   localeResolutionCallback: (locale, supportedLocales) {
                     if (locale != null) {

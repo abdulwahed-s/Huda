@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
 
 class AthkarTabletop extends TabletopSplit {

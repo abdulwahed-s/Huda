@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
 import 'package:huda/core/quran/quran_display.dart';
 import 'package:huda/core/services/quran_audio_progress_service.dart';

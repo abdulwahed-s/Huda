@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/share/share_image_frame.dart';
@@ -74,10 +74,14 @@ class HudaAiMarkdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: hudaAiTextDirection(data),
-    child: MarkdownBody(
-      data: data,
-      selectable: selectable,
-      styleSheet: hudaAiMarkdownStyle(context, body: body, ink: ink),
+    // flutter_markdown_plus still draws with Flutter's own Material library.
+    // ignore: deprecated_member_use
+    child: MaterialUiCompatibilityBridge(
+      child: MarkdownBody(
+        data: data,
+        selectable: selectable,
+        styleSheet: hudaAiMarkdownStyle(context, body: body, ink: ink),
+      ),
     ),
   );
 }

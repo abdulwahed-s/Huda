@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 
 /// The foot of a themed Home's hero on phones: a soft curve with a gilt rule, so the night

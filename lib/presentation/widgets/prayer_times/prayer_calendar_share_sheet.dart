@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hijri_plus/hijri_plus.dart' show UnsupportedCalendarDateError;
 import 'package:huda/core/services/share_font_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

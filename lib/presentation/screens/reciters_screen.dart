@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:huda/core/diagnostics/nav_observer.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../share_style.dart';
 import '../share_pagination.dart';
 import 'art.dart';
