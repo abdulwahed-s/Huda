@@ -10,6 +10,7 @@ import android.util.Log
 import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
@@ -58,6 +59,8 @@ internal class VideoEncodeSession private constructor(
         private const val MIME = MediaFormat.MIMETYPE_VIDEO_AVC
         private const val TIMEOUT_US = 10_000L
         private const val MAX_PENDING_SAMPLES = 240
+        private const val TRIAL_FRAMES = 3
+        private const val TRIAL_NS = 3_000_000_000L
 
         /**
          * About 0.16 bits per pixel per frame: 1080×1920@30 ≈ 10 Mb/s,
@@ -86,17 +89,23 @@ internal class VideoEncodeSession private constructor(
             return session
         }
 
-        /** Hardware encoders first; the first that accepts the format wins. */
+        /**
+         * Hardware encoders first; the first that accepts the format wins.
+         *
+         * What an encoder says about sizes is only a hint. MediaTek's asks for
+         * multiples of 16, which 1080 is not, and others list less than they
+         * do, yet both write 1080×1920 correctly. So a hardware encoder that
+         * doesn't list the size is still tried, and used only once [proves]
+         * has read that size back from a stream it made.
+         */
         private fun createEncoder(config: Config): Pair<MediaCodec, String> {
-            val candidates = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { info ->
-                info.isEncoder && info.supportedTypes.any { it.equals(MIME, ignoreCase = true) }
-            }.filter { info ->
-                runCatching {
-                    val caps = info.getCapabilitiesForType(MIME)
-                    caps.videoCapabilities?.isSizeSupported(config.width, config.height) == true &&
-                        caps.colorFormats.contains(MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
-                }.getOrDefault(false)
-            }.sortedBy { if (isSoftware(it)) 1 else 0 }
+            val candidates = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
+                .filter { info ->
+                    info.isEncoder && !isAlias(info) &&
+                        info.supportedTypes.any { it.equals(MIME, ignoreCase = true) }
+                }
+                .mapNotNull { candidate(it, config) }
+                .sortedBy { (if (it.software) 2 else 0) + (if (it.listed) 0 else 1) }
             if (candidates.isEmpty()) {
                 throw VideoEncodeException(
                     "unsupported",
@@ -104,10 +113,10 @@ internal class VideoEncodeSession private constructor(
                 )
             }
             var last: Throwable? = null
-            for (info in candidates) {
-                val caps = info.getCapabilitiesForType(MIME)
+            for ((info, caps, listed) in candidates) {
                 for (withProfile in listOf(true, false)) {
                     val format = videoFormat(config, caps, withProfile)
+                    if (!listed && !proves(info.name, format, config, withProfile)) continue
                     val codec = try {
                         MediaCodec.createByCodecName(info.name)
                     } catch (e: Exception) {
@@ -126,8 +135,94 @@ internal class VideoEncodeSession private constructor(
                     }
                 }
             }
-            throw VideoEncodeException("encoder_unavailable", "No H.264 encoder started: $last", last)
+            throw VideoEncodeException(
+                "encoder_unavailable",
+                "No H.264 encoder started for ${config.width}x${config.height}: $last",
+                last,
+            )
         }
+
+        private data class Candidate(
+            val info: MediaCodecInfo,
+            val caps: MediaCodecInfo.CodecCapabilities,
+            /** The encoder itself lists this size. */
+            val listed: Boolean,
+            val software: Boolean,
+        )
+
+        private fun candidate(info: MediaCodecInfo, config: Config): Candidate? = runCatching {
+            val caps = info.getCapabilitiesForType(MIME)
+            if (!caps.colorFormats.contains(MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)) {
+                return null
+            }
+            val listed = caps.videoCapabilities?.isSizeSupported(config.width, config.height) == true
+            val software = isSoftware(info)
+            // Beyond its list a software encoder is slow and soft: only as a
+            // last resort at 720p. At 1080p, 720p in hardware is better.
+            if (!listed && software && config.width > 720) return null
+            Candidate(info, caps, listed, software)
+        }.getOrNull()
+
+        private val proven = ConcurrentHashMap.newKeySet<String>()
+
+        /** Encodes a few empty pictures and reads their size from the stream. */
+        private fun proves(name: String, format: MediaFormat, config: Config, withProfile: Boolean): Boolean {
+            val key = "$name ${config.width}x${config.height} $withProfile"
+            if (key in proven) return true
+            var codec: MediaCodec? = null
+            val size = try {
+                codec = MediaCodec.createByCodecName(name)
+                codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                codec.start()
+                trialSize(codec, config)
+            } catch (e: Exception) {
+                Log.w(TAG, "trial $key: $e")
+                null
+            } finally {
+                runCatching { codec?.stop() }
+                runCatching { codec?.release() }
+            }
+            Log.i(TAG, "trial $key wrote $size")
+            return (size == config.width to config.height).also { if (it) proven.add(key) }
+        }
+
+        /** The written size, or null when no picture came out in time. */
+        private fun trialSize(codec: MediaCodec, config: Config): Pair<Int, Int>? {
+            val info = MediaCodec.BufferInfo()
+            val deadline = System.nanoTime() + TRIAL_NS
+            var size: Pair<Int, Int>? = null
+            var pictures = 0
+            var sent = 0
+            while (System.nanoTime() < deadline) {
+                if (sent <= TRIAL_FRAMES) {
+                    val index = codec.dequeueInputBuffer(TIMEOUT_US)
+                    if (index >= 0) {
+                        val pts = sent * 1_000_000L / config.fps
+                        if (sent == TRIAL_FRAMES) {
+                            codec.queueInputBuffer(index, 0, 0, pts, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                        } else {
+                            val image = codec.getInputImage(index) ?: return null
+                            if (image.width < config.width || image.height < config.height) return null
+                            codec.queueInputBuffer(index, 0, config.width * config.height * 3 / 2, pts, 0)
+                        }
+                        sent++
+                    }
+                }
+                val index = codec.dequeueOutputBuffer(info, TIMEOUT_US)
+                if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    size = codec.outputFormat.getByteBuffer("csd-0")?.let(H264Size::read)
+                } else if (index >= 0) {
+                    if (info.size > 0 && info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) pictures++
+                    codec.releaseOutputBuffer(index, false)
+                    if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) {
+                        return size.takeIf { pictures > 0 }
+                    }
+                }
+            }
+            return null
+        }
+
+        private fun isAlias(info: MediaCodecInfo): Boolean = Build.VERSION.SDK_INT >= 29 && info.isAlias
 
         private fun isSoftware(info: MediaCodecInfo): Boolean {
             if (Build.VERSION.SDK_INT >= 29) return info.isSoftwareOnly
@@ -330,7 +425,7 @@ internal class VideoEncodeSession private constructor(
                     if (++waits > 1000) throw VideoEncodeException("codec", "H.264 encoder never ended")
                 }
                 index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
-                    videoFormat = codec.outputFormat
+                    videoFormat = codec.outputFormat.also(::checkSize)
                     startMuxerIfReady()
                 }
                 index >= 0 -> {
@@ -346,6 +441,17 @@ internal class VideoEncodeSession private constructor(
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) videoEnded = true
                 }
             }
+        }
+    }
+
+    /** Before the file starts: a stream of another size would be a cut or stretched video. */
+    private fun checkSize(format: MediaFormat) {
+        val size = format.getByteBuffer("csd-0")?.let(H264Size::read) ?: return
+        if (size != config.width to config.height) {
+            throw VideoEncodeException(
+                "unsupported",
+                "$codecName wrote ${size.first}x${size.second} for ${config.width}x${config.height}",
+            )
         }
     }
 
