@@ -8,10 +8,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:huda/core/utils/first_moments.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/routes/app_route.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_beat.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/share/video/ui/video_texts.dart';
 
@@ -67,11 +69,25 @@ class LivingLightState extends State<LivingLight> {
   bool _covering = false;
   int? _told;
 
-  Timer? _pause;
+  Timer? _pause, _laying;
   int? _callback;
+
+  double _behind = 0;
   Duration? _last;
 
   LightRoutes get _routes => LightRoutes.observer;
+
+  void _loadGarden() {
+    if (!mounted) return;
+    GardenSheet.load()
+        .then((_) {
+          _soon();
+          return GardenScene.warmUp();
+        })
+        .catchError((Object e) {
+          debugPrint('Living light: $e');
+        });
+  }
 
   @override
   void initState() {
@@ -83,16 +99,7 @@ class LivingLightState extends State<LivingLight> {
     _routes.page.addListener(_pageChanged);
     LightCover.shown.addListener(_soon);
     _reading = _routes.reading;
-    if (GardenSheet.ready == null) {
-      GardenSheet.load()
-          .then((_) {
-            _soon();
-            return GardenScene.warmUp();
-          })
-          .catchError((Object e) {
-            debugPrint('Living light: $e');
-          });
-    }
+    if (GardenSheet.ready == null) FirstMoments.after(_loadGarden);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       for (final s in _sources) {
@@ -104,9 +111,8 @@ class LivingLightState extends State<LivingLight> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    MediaQuery.of(context);
-    Theme.of(context);
     final words = _words();
+    if (_onlyKeyboard(words)) return;
     if (words != null) {
       for (final s in _sources) {
         s.speak(words);
@@ -135,6 +141,26 @@ class LivingLightState extends State<LivingLight> {
     _hold.dispose();
     _inside.dispose();
     super.dispose();
+  }
+
+  MediaQueryData? _screen;
+  ThemeData? _theme;
+  LightWords? _said;
+
+  bool _onlyKeyboard(LightWords? words) {
+    MediaQueryData apart(MediaQueryData m) => m.copyWith(
+      viewInsets: m.viewInsets.bottom > 0 ? const EdgeInsets.only(bottom: 1) : EdgeInsets.zero,
+    );
+    final screen = MediaQuery.of(context), theme = Theme.of(context);
+    final before = _screen, said = _said;
+    final same = identical(theme, _theme) &&
+        identical(words?.l, said?.l) &&
+        words?.digits.system == said?.digits.system &&
+        words?.language == said?.language;
+    _screen = screen;
+    _theme = theme;
+    _said = words;
+    return same && before != null && before != screen && apart(before) == apart(screen);
   }
 
   LightWords? _words() {
@@ -402,7 +428,7 @@ class LivingLightState extends State<LivingLight> {
   }
 
   void _startClock() {
-    if (_callback != null || _pause != null || !_alive) return;
+    if (_callback != null || _pause != null || _laying != null || _rides || !_alive) return;
     if (!TickerMode.valuesOf(context).enabled) return;
     final yields =
         !scene.isOpen &&
@@ -412,22 +438,66 @@ class LivingLightState extends State<LivingLight> {
           (i) => i.kind == LightKind.video && i.state == LightState.working,
         );
     if ((scene.resting || yields) && _last != null) {
-      final hz = View.of(context).display.refreshRate;
-      final tick = 1000 / (hz >= 30 ? hz : 60);
+      final tick = 1000 / HudaBeat.hz;
       final every = scene.resting ? 120 : 50;
       final wait = yields ? (every / tick).round() * tick - 3 : 24.0;
       _pause = Timer(Duration(microseconds: (wait * 1000).round()), () {
         _pause = null;
-        _ask();
+        if (_laying == null) _join();
       });
+      if (!scene.calm) {
+        final next = (wait + 3) / 1000;
+        scene.tick(_behind + next, show: false);
+        _behind = -next;
+        _layOut();
+      }
     } else {
       _ask();
     }
   }
 
-  void _wake() {
+  void _layOut() {
+    bool moves() => SchedulerBinding.instance.hasScheduledFrame;
+    _laying = Timer(Duration(milliseconds: moves() ? 3 : 1), () {
+      _laying = null;
+      final next = HudaBeat.nextIn, left = next == null ? 9 : next.inMilliseconds;
+      if (!moves() && left < 5) {
+        _laying = Timer(next! + const Duration(milliseconds: 6), () {
+          _laying = null;
+          _layOut();
+        });
+        return;
+      }
+      if (!scene.layOut(Duration(milliseconds: moves() ? 2 : math.min(6, left - 3)))) return _layOut();
+      if (_pause == null) _join();
+    });
+  }
+
+  bool _rides = false;
+
+  void _join() {
+    if (HudaBeat.ride(_onRide)) {
+      _rides = true;
+    } else {
+      _ask();
+    }
+  }
+
+  void _onRide(Duration now) {
+    _rides = false;
+    if (_alive) _onFrame(now);
+  }
+
+  void _rest() {
     _pause?.cancel();
-    _pause = null;
+    _laying?.cancel();
+    _pause = _laying = null;
+    if (_rides) HudaBeat.alight(_onRide);
+    _rides = false;
+  }
+
+  void _wake() {
+    _rest();
     if (_callback == null && _alive) _ask();
   }
 
@@ -435,8 +505,8 @@ class LivingLightState extends State<LivingLight> {
       _callback = SchedulerBinding.instance.scheduleFrameCallback(_onFrame);
 
   void _stopClock() {
-    _pause?.cancel();
-    _pause = null;
+    _rest();
+    _behind = 0;
     if (_callback != null) {
       SchedulerBinding.instance.cancelFrameCallbackWithId(_callback!);
     }
@@ -462,7 +532,15 @@ class LivingLightState extends State<LivingLight> {
       }
     }
     if (fading && scene.lift > 0) scene.stir(.1);
-    scene.tick(dt);
+    final ready = _behind < 0 && scene.laidOut;
+    _behind += dt;
+    if (ready) {
+      _behind = math.max(0, _behind);
+      scene.reveal();
+    } else {
+      scene.tick(math.max(0, _behind));
+      _behind = 0;
+    }
     if (_covering && !_hidden && scene.lift <= .5) _soon();
     if (_items.isEmpty && scene.asleep) {
       _last = null;

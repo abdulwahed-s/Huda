@@ -196,6 +196,12 @@ class GardenScene {
   final _fallen = <_Fallen>[];
   int _seeds = 0, _nextId = 5000;
 
+  ui.Vertices? _shown;
+  Iterator<void>? _laying;
+  bool _fresh = false;
+
+  bool _ahead = false;
+
   ui.Picture? _ghost;
   double _ghostA = 0;
 
@@ -216,6 +222,8 @@ class GardenScene {
 
   void dispose() {
     _ghost?.dispose();
+    _shown?.dispose();
+    _shown = _laying = null;
     lifted.dispose();
     frame.dispose();
   }
@@ -422,6 +430,7 @@ class GardenScene {
   void stir([double seconds = 2.5]) {
     _busy = math.max(_busy, _t + seconds);
     _dirty = true;
+    _spoil();
   }
 
   void sync(List<LightItem> items) {
@@ -716,11 +725,12 @@ class GardenScene {
   }
 
   void _keepGhost() {
-    if (!_calm || _mesh.points == 0 || GardenSheet.ready == null) return;
+    final shown = _shown, sheet = GardenSheet.ready;
+    if (!_calm || shown == null || sheet == null) return;
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     paintAir(canvas);
-    _mesh.draw(canvas, GardenSheet.ready!);
+    GardenMesh.paint(canvas, shown, sheet);
     _ghost?.dispose();
     _ghost = recorder.endRecording();
     _ghostA = 1;
@@ -733,17 +743,48 @@ class GardenScene {
     }
     lifted.value = _lift;
     _dirty = true;
+    _spoil();
   }
 
-  void tick(double dt) {
+  void _spoil() {
+    _laying = null;
+    _fresh = _ahead = false;
+  }
+
+  void tick(double dt, {bool show = true}) {
+    _spoil();
+    _ahead = !show;
     for (var left = math.min(dt, .15); left > .0005; left -= .05) {
       _step(math.min(left, .05), false);
     }
     lifted.value = _lift;
     final still = _calm && !_dirty && _ghostA <= 0 && _lift == _goal;
     _dirty = false;
-    if (!still) frame.notify();
+    if (show && !still) frame.notify();
   }
+
+  bool layOut(Duration budget) {
+    final p = _colors;
+    if (p == null || _fresh) return true;
+    final flowers = _laying ??= _layOut(p).iterator, spent = Stopwatch()
+      ..start();
+    while (flowers.moveNext()) {
+      if (spent.elapsed >= budget) return false;
+    }
+    _keepLayout();
+    return true;
+  }
+
+  void _keepLayout() {
+    _shown?.dispose();
+    _shown = _mesh.take();
+    _laying = null;
+    _fresh = true;
+  }
+
+  bool get laidOut => _fresh;
+
+  void reveal() => frame.notify();
 
   bool get resting => _t >= _busy && _lift <= .5 && _goal <= 0;
 
@@ -1365,10 +1406,30 @@ class GardenScene {
   void paintFront(Canvas canvas, GardenSheet sheet) {
     final p = _colors;
     if (p == null) return;
+    if (!_fresh && (!_ahead || _shown == null)) {
+      for (final _ in _layOut(p)) {}
+      _keepLayout();
+    }
+    canvas.save();
+    if (quiet) canvas.clipRect(Rect.fromLTRB(0, _h - _foot - _lift + 1, _w, _h));
+    if (_shown case final shown?) GardenMesh.paint(canvas, shown, sheet);
+    canvas.restore();
+    if (_ghostA > 0 && _ghost != null) {
+      canvas.saveLayer(
+        Offset.zero & Size(_w, _h),
+        Paint()..color = Color.fromRGBO(0, 0, 0, smooth(0, 1, _ghostA)),
+      );
+      canvas.drawPicture(_ghost!);
+      canvas.restore();
+    }
+  }
+
+  Iterable<void> _layOut(GardenPalette p) sync* {
     _camera();
-    final m = _mesh..begin(), o = _o, k = m.k, w = _w;
+    final m = _mesh..begin(), o = _o, k = m.k;
     if (jobs.isNotEmpty || o > .01 || _gone.isNotEmpty || _any > .01) {
       _curtain(p, o);
+      yield null;
       final fine = o > .35, rs = quiet ? 1.25 : 1.05;
       final rh = quiet ? .7 : .58, r0 = quiet ? 20 : 26;
       for (final q in _wilds) {
@@ -1401,6 +1462,7 @@ class GardenScene {
         } else {
           plant.draw(m, p, fine: fine);
         }
+        yield null;
       }
       while (bi < _blades.length) {
         _blade(_blades[bi++], p, o);
@@ -1419,18 +1481,6 @@ class GardenScene {
         ..k = k
         ..ox = ox
         ..oy = oy;
-    }
-    canvas.save();
-    if (quiet) canvas.clipRect(Rect.fromLTRB(0, _h - _foot - _lift + 1, w, _h));
-    m.draw(canvas, sheet);
-    canvas.restore();
-    if (_ghostA > 0 && _ghost != null) {
-      canvas.saveLayer(
-        Offset.zero & Size(_w, _h),
-        Paint()..color = Color.fromRGBO(0, 0, 0, smooth(0, 1, _ghostA)),
-      );
-      canvas.drawPicture(_ghost!);
-      canvas.restore();
     }
   }
 

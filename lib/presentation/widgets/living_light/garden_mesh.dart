@@ -545,20 +545,20 @@ class GardenMesh {
 
   static final _paint = Paint();
 
-  void draw(Canvas canvas, GardenSheet sheet) {
-    if (_ni == 0) return;
-    final vertices = ui.Vertices.raw(
-      ui.VertexMode.triangles,
-      Float32List.sublistView(_xy, 0, _nv * 2),
-      textureCoordinates: Float32List.sublistView(_uv, 0, _nv * 2),
-      colors: Int32List.sublistView(_color, 0, _nv),
-      indices: Uint16List.sublistView(_index, 0, _ni),
-    );
-    canvas.drawVertices(
-      vertices,
-      BlendMode.modulate,
-      _paint..shader = sheet.shader,
-    );
-    vertices.dispose();
-  }
+  ui.Vertices? take() => _ni == 0
+      ? null
+      : ui.Vertices.raw(
+          ui.VertexMode.triangles,
+          Float32List.sublistView(_xy, 0, _nv * 2),
+          textureCoordinates: Float32List.sublistView(_uv, 0, _nv * 2),
+          colors: Int32List.sublistView(_color, 0, _nv),
+          indices: Uint16List.sublistView(_index, 0, _ni),
+        );
+
+  static void paint(Canvas canvas, ui.Vertices vertices, GardenSheet sheet) =>
+      canvas.drawVertices(
+        vertices,
+        BlendMode.modulate,
+        _paint..shader = sheet.shader,
+      );
 }
