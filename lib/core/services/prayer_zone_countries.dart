@@ -1,6 +1,6 @@
 
 abstract final class PrayerZoneCountries {
-  static const dataVersion = '2026c';
+  static const dataVersion = '2026f';
 
   static const Map<String, String> country = {
     'Africa/Abidjan': 'CI',

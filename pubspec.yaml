@@ -55,19 +55,19 @@ dependencies:
   # Prayer times & qibla
   prayer_time_plus: ^0.3.0
   hijri_plus: ^0.1.0
-  precise_compass: ^0.1.0
+  precise_compass: ^0.2.0
 
-  geolocator_platform_interface: ^4.2.6
-  geolocator_apple: ^2.3.13
-  geolocator_web: ^4.1.3
-  geolocator_windows: ^0.2.5
-  geocoding: ^4.0.0
+  geolocator_platform_interface: ^4.5.0
+  geolocator_apple: ^2.5.0
+  geolocator_web: ^4.2.0
+  geolocator_windows: ^0.3.1
+  geocoding: ^5.1.0
 
   # Date & time
   intl: ^0.20.2
   timezone: ^0.11.2
-  timezone_finder: 0.2.0
-  flutter_timezone: ^4.1.1
+  timezone_finder: 1.0.2
+  flutter_timezone: ^5.1.1
 
   # Notifications & background work
   huda_notifications:
@@ -75,7 +75,7 @@ dependencies:
   workmanager: ^0.9.0+2
 
   # Permissions
-  permission_handler: ^12.0.1
+  permission_handler: ^13.1.1
 
   # Device & platform integration
   device_info_plus: ^13.3.0

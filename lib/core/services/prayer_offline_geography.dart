@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:huda/core/services/prayer_zone_countries.dart';
 import 'package:timezone_finder/timezone_finder.dart' as finder;
 // The public API doesn't expose boundary rings; timezone_finder is pinned to
-// 0.2.0 in pubspec.yaml so this internal import can't drift silently.
+// 1.0.2 in pubspec.yaml so this internal import can't drift silently.
 // ignore: implementation_imports
 import 'package:timezone_finder/src/index/boundary_store.dart' show sharedIndex;
 
@@ -117,7 +117,7 @@ abstract final class PrayerOfflineGeography {
   }) {
     final zone = finder.findLocation(lon, lat)?.name;
     final source =
-        'timezone_finder-0.2.0/${finder.boundaryDataVersion}/policy-1';
+        'timezone_finder-1.0.2/${finder.boundaryDataVersion}/policy-1';
     if (zone == null) {
       return PrayerGeographicResult(source: source, reason: 'noBoundary');
     }

@@ -17,16 +17,28 @@ class HudaAndroidGeolocator extends GeolocatorPlatform {
     return enabled ?? false;
   }
 
+  /// Android answered the last request without showing its dialog. Its status
+  /// alone never says so (it stays "denied"), so the answer is kept until the
+  /// user goes to the settings, where they can change it.
+  bool _blocked = false;
+
   @override
   Future<LocationPermission> checkPermission() async {
-    final status = await ph.Permission.locationWhenInUse.status;
-    return _mapPermission(status);
+    final permission = _mapPermission(
+      await ph.Permission.locationWhenInUse.status,
+    );
+    return _blocked && permission == LocationPermission.denied
+        ? LocationPermission.deniedForever
+        : permission;
   }
 
   @override
   Future<LocationPermission> requestPermission() async {
-    final status = await ph.Permission.locationWhenInUse.request();
-    return _mapPermission(status);
+    final permission = _mapPermission(
+      await ph.Permission.locationWhenInUse.request(),
+    );
+    _blocked = permission == LocationPermission.deniedForever;
+    return permission;
   }
 
   @override
@@ -67,7 +79,10 @@ class HudaAndroidGeolocator extends GeolocatorPlatform {
   }
 
   @override
-  Future<bool> openAppSettings() => ph.openAppSettings();
+  Future<bool> openAppSettings() {
+    _blocked = false;
+    return ph.openAppSettings();
+  }
 
   @override
   Future<bool> openLocationSettings() async {

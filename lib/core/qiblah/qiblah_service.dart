@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:geocoding/geocoding.dart' show placemarkFromCoordinates;
+import 'package:geocoding/geocoding.dart' show Geocoding;
 import 'package:huda/core/services/geolocator.dart';
 import 'package:huda/core/services/prayer_location_coordinator.dart'
     show PrayerLocationMetadata;
@@ -186,8 +186,14 @@ class QiblahService {
         lastHeading = reading;
         emit();
       }, onError: controller.addError);
-      // The place's name is a courtesy: no name, no problem.
-      placemarkFromCoordinates(position.latitude, position.longitude)
+      // The place's name is a courtesy: no name, no problem. Windows and Linux
+      // have no geocoder, and there the constructor itself throws.
+      Future.sync(
+            () => Geocoding().placemarkFromCoordinates(
+              position.latitude,
+              position.longitude,
+            ),
+          )
           .timeout(const Duration(seconds: 8))
           .then((placemarks) {
             if (fix != position) return;

@@ -37,7 +37,9 @@ abstract final class PrayerTimeZoneService {
         }
       }
     }
-    final resolved = await (resolver ?? FlutterTimezone.getLocalTimezone)();
+    final resolved = resolver != null
+        ? await resolver()
+        : (await FlutterTimezone.getLocalTimezone()).identifier;
     return configureLocalTimeZone(resolved);
   }
 

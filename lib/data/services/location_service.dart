@@ -17,7 +17,7 @@ class LocationService {
 
   Future<List<Placemark>> getPlacemarks(double lat, double lon) async {
     if (PlatformUtils.isMobile) {
-      return await placemarkFromCoordinates(lat, lon);
+      return await Geocoding().placemarkFromCoordinates(lat, lon);
     } else {
       try {
         final placemarkModel = await _nominatimService.getPlacemark(lat, lon);

@@ -31,6 +31,10 @@ abstract final class NotificationPermissions {
   @visibleForTesting
   static PrayerHostApi android = PrayerHostApi();
 
+  /// Android refused the last request without showing its prompt. Its status
+  /// alone never says so, so the answer is kept until the settings open.
+  static bool _androidBlocked = false;
+
   /// Notifications are allowed (Android also needs the permission on 13+).
   static Future<bool> areEnabled() async => switch (_platform) {
     TargetPlatform.android => (await android.getCapabilities()).notifications,
@@ -53,7 +57,9 @@ abstract final class NotificationPermissions {
             return NotificationPermissionState.granted;
           }
           final status = await handler.Permission.notification.status;
-          return status.isPermanentlyDenied || status.isRestricted
+          return _androidBlocked ||
+                  status.isPermanentlyDenied ||
+                  status.isRestricted
               ? NotificationPermissionState.settingsOnly
               : NotificationPermissionState.promptable;
         case TargetPlatform.iOS || TargetPlatform.macOS:
@@ -83,7 +89,8 @@ abstract final class NotificationPermissions {
     switch (_platform) {
       case TargetPlatform.android:
         try {
-          await handler.Permission.notification.request();
+          final answer = await handler.Permission.notification.request();
+          _androidBlocked = answer.isPermanentlyDenied;
         } catch (error) {
           debugPrint('Unable to request notification permission: $error');
         }
@@ -110,6 +117,7 @@ abstract final class NotificationPermissions {
             ),
           );
         case TargetPlatform.android || TargetPlatform.iOS:
+          _androidBlocked = false;
           await handler.openAppSettings();
         default:
           break;
