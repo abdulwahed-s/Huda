@@ -2,8 +2,11 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:huda/core/services/prayer_zone_countries.dart';
+import 'package:huda/core/utils/in_background.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone_finder/timezone_finder.dart' as finder;
 // ignore: implementation_imports
 import 'package:timezone_finder/src/index/boundary_store.dart' show sharedIndex;
@@ -105,6 +108,48 @@ abstract final class PrayerOfflineGeography {
       return 'accuracyUnresolved';
     }
     return null;
+  }
+
+  static const _countriesAsset = 'assets/geography/countries_50m.json';
+
+  static Future<
+    ({PrayerGeographicResult? zone, PrayerGeographicResult? country})
+  >
+  locate(
+    double lat,
+    double lon, {
+    double? accuracyMeters,
+    bool manual = false,
+  }) async {
+    String? countries;
+    try {
+      countries = await rootBundle.loadString(_countriesAsset);
+    } catch (_) {}
+    return inBackground(() async {
+      tz_data.initializeTimeZones();
+      PrayerGeographicResult? zone, country;
+      try {
+        zone = timeZone(
+          lat,
+          lon,
+          accuracyMeters: accuracyMeters,
+          manual: manual,
+        );
+        if (countries != null) {
+          _countries = Future.value(_ringsOf(countries));
+          country = await resolveCountry(
+            lat,
+            lon,
+            accuracyMeters: accuracyMeters,
+            manual: manual,
+            zone: zone,
+          );
+        }
+      } catch (error) {
+        debugPrint('Place not worked out: $error');
+      }
+      return (zone: zone, country: country);
+    });
   }
 
   static PrayerGeographicResult timeZone(
@@ -281,33 +326,30 @@ abstract final class PrayerOfflineGeography {
   static Future<List<({String? code, List<PrayerBoundaryRing> rings})>>
   _loadCountries() async {
     try {
-      final data =
-          jsonDecode(
-                await rootBundle.loadString(
-                  'assets/geography/countries_50m.json',
-                ),
-              )
-              as Map;
-      return (data['features'] as List)
-          .map(
-            (feature) => (
-              code: feature['code'] as String?,
-              rings: (feature['rings'] as List)
-                  .map(
-                    (ring) => PrayerBoundaryRing([
-                      for (final point in ring as List) ...[
-                        (point[0] as num).toDouble(),
-                        (point[1] as num).toDouble(),
-                      ],
-                    ]),
-                  )
-                  .toList(growable: false),
-            ),
-          )
-          .toList(growable: false);
+      return _ringsOf(await rootBundle.loadString(_countriesAsset));
     } catch (_) {
       _countries = null;
       rethrow;
     }
   }
+
+  static List<({String? code, List<PrayerBoundaryRing> rings})> _ringsOf(
+    String json,
+  ) => ((jsonDecode(json) as Map)['features'] as List)
+      .map(
+        (feature) => (
+          code: feature['code'] as String?,
+          rings: (feature['rings'] as List)
+              .map(
+                (ring) => PrayerBoundaryRing([
+                  for (final point in ring as List) ...[
+                    (point[0] as num).toDouble(),
+                    (point[1] as num).toDouble(),
+                  ],
+                ]),
+              )
+              .toList(growable: false),
+        ),
+      )
+      .toList(growable: false);
 }

@@ -223,19 +223,13 @@ class PrayerLocationCoordinator {
     PrayerGeographicResult? zoneResult;
     PrayerGeographicResult? countryResult;
     try {
-      zoneResult = PrayerOfflineGeography.timeZone(
-        fix.latitude,
-        fix.longitude,
-        accuracyMeters: fix.accuracyMeters,
-        manual: mode == PrayerLocationMode.manual,
-      );
-      countryResult = await PrayerOfflineGeography.resolveCountry(
-        fix.latitude,
-        fix.longitude,
-        accuracyMeters: fix.accuracyMeters,
-        manual: mode == PrayerLocationMode.manual,
-        zone: zoneResult,
-      );
+      (zone: zoneResult, country: countryResult) =
+          await PrayerOfflineGeography.locate(
+            fix.latitude,
+            fix.longitude,
+            accuracyMeters: fix.accuracyMeters,
+            manual: mode == PrayerLocationMode.manual,
+          );
     } catch (_) {}
     var countryCode = countryResult?.verified == true
         ? countryResult!.value
