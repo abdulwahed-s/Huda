@@ -132,6 +132,7 @@ final class HudaVideoMacSurfaces {
     view.progress = progress
     view.segments = segments
     view.paused = paused
+    if let menu { view.gilt = menu.darkTokens.gilt }
     tile.display()
   }
 
@@ -151,7 +152,8 @@ final class HudaVideoDockView: NSView {
   var segments: [Double] = [1]
   var paused = false
 
-  private static let gilt = NSColor(srgbRed: 0xD9 / 255, green: 0xB5 / 255, blue: 0x6A / 255, alpha: 1)
+  /// The palette's details on the dark bar.
+  var gilt = PrayerMenuTokens.fallbackDark.gilt
 
   override func draw(_ dirtyRect: NSRect) {
     let bounds = self.bounds
@@ -174,7 +176,8 @@ final class HudaVideoDockView: NSView {
     let usable = inner.width - gap * CGFloat(parts.count - 1)
     var x = inner.minX
     var start = 0.0
-    let fill = paused ? Self.gilt.withAlphaComponent(0.45) : Self.gilt
+    let tone = NSColor(srgbRed: gilt.red, green: gilt.green, blue: gilt.blue, alpha: 1)
+    let fill = paused ? tone.withAlphaComponent(0.45) : tone
     for share in parts {
       let width = usable * CGFloat(share)
       let done = share > 0 ? min(max((progress - start) / share, 0), 1) : 0

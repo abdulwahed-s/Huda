@@ -9,6 +9,8 @@ import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 
+import 'huda_slate.dart';
+
 /// One tool under the stage: Verses (Names on a card), Reciter, Nature,
 /// Options.
 class VideoTool {
@@ -185,7 +187,7 @@ class ShareModeSwitch extends StatelessWidget {
       ButtonSegment(
         value: true,
         label: Text(film, maxLines: 1, softWrap: false),
-        icon: const Icon(Icons.movie_outlined, size: 18),
+        icon: HudaSlate(size: 18, closed: video),
       ),
     ],
     selected: {video},

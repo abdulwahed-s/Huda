@@ -63,6 +63,25 @@ enum HudaVideoCover {
   }
 }
 
+/// The app palette's night colours (`NativeMiqaatLook`'s `night` in Flutter)
+/// in the App Group: Huda writes them, the Live Activity reads them.
+enum HudaNightPalette {
+  private static let key = "huda_night_palette"
+  private static var defaults: UserDefaults? { UserDefaults(suiteName: HudaVideoCover.appGroup) }
+
+  static func store(_ colors: [String: String]) {
+    guard !colors.isEmpty, defaults?.dictionary(forKey: key) as? [String: String] != colors else { return }
+    defaults?.set(colors, forKey: key)
+  }
+
+  /// `#AARRGGBB` or `#RRGGBB` as 0xRRGGBB.
+  static func rgb(_ name: String) -> UInt? {
+    guard let hex = (defaults?.dictionary(forKey: key)?[name] as? String)?.dropFirst(),
+      hex.count == 8 || hex.count == 6 else { return nil }
+    return UInt(hex.suffix(6), radix: 16)
+  }
+}
+
 /// The intents' way into the app. The app sets the handlers; in the widget
 /// process they stay nil (the intents only run in the app there).
 enum HudaVideoIntentBridge {

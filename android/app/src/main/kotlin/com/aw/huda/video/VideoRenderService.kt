@@ -220,7 +220,7 @@ class VideoRenderService : Service() {
             val cancel = cancelIntent(context)
             return NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification_video)
-                .setColor(VideoSurfaceNotification.GILT)
+                .setColor(com.aw.huda.miqaat.MiqaatLockLook.notice(context))
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))

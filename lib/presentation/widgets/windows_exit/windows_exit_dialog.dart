@@ -11,6 +11,7 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
+import 'package:huda/presentation/widgets/share/video/ui/huda_slate.dart';
 import 'package:just_audio/just_audio.dart';
 
 /// Something that stops when Huda closes, in the order the dialog lists it.
@@ -367,7 +368,8 @@ class _WindowsExitDialogState extends State<WindowsExitDialog> {
     );
   }
 
-  static IconData _icon(WindowsExitLoss loss) => switch (loss) {
+  /// Null for a video, which has Huda's own slate.
+  static IconData? _icon(WindowsExitLoss loss) => switch (loss) {
     WindowsExitLoss.focus => Icons.center_focus_strong_rounded,
     WindowsExitLoss.adhan => Icons.volume_up_rounded,
     WindowsExitLoss.notifications => Icons.notifications_active_outlined,
@@ -377,7 +379,7 @@ class _WindowsExitDialogState extends State<WindowsExitDialog> {
     WindowsExitLoss.audiobook => Icons.headphones_rounded,
     WindowsExitLoss.audio => Icons.music_note_rounded,
     WindowsExitLoss.downloads => Icons.downloading_rounded,
-    WindowsExitLoss.video => Icons.movie_creation_outlined,
+    WindowsExitLoss.video => null,
   };
 
   String _text(
@@ -409,7 +411,7 @@ class _WindowsExitDialogState extends State<WindowsExitDialog> {
 class _LossRow extends StatelessWidget {
   const _LossRow({required this.icon, required this.text});
 
-  final IconData icon;
+  final IconData? icon;
   final String text;
 
   @override
@@ -431,7 +433,10 @@ class _LossRow extends StatelessWidget {
               color: scheme.primary.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 16, color: scheme.primary),
+            alignment: Alignment.center,
+            child: icon == null
+                ? HudaSlate(size: 16, color: scheme.primary)
+                : Icon(icon, size: 16, color: scheme.primary),
           ),
           SizedBox(width: tokens.space.sm),
           Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),

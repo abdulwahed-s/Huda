@@ -22,6 +22,7 @@ import 'package:huda/presentation/widgets/share/video/quran/quran_look.dart';
 import 'package:huda/presentation/widgets/surah/quran_range.dart';
 
 import 'film_player.dart';
+import 'huda_slate.dart';
 import 'video_art.dart';
 import 'video_job_view.dart';
 import 'video_kit.dart';
@@ -852,7 +853,7 @@ class _VideoStudioState extends State<VideoStudio>
     final onPressed = _starting ? null : _make;
     final icon = _starting
         ? HudaLampSpinner(size: 18, color: scheme.onPrimary)
-        : const Icon(Icons.movie_creation_outlined);
+        : const HudaSlate();
     if (long == null) {
       return FilledButton.icon(
         key: const ValueKey('video_make'),

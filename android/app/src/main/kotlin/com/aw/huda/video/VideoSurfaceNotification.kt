@@ -18,14 +18,16 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import com.aw.huda.R
+import com.aw.huda.miqaat.MiqaatLockLook
 
 /**
  * One render job as Android shows it (spec M3.2 `n1`–`n3`), from the Dart
  * `VideoSurface` map (`lib/core/services/video/video_surface.dart`).
  *
  * - **Android 16+** (API 36): `Notification.ProgressStyle`, segmented by part
- *   only when the user split the video, a film tracker riding the bar, and the
+ *   only when the user split the video, Huda's slate riding the bar, and the
  *   video's cover as the large icon, painted in as the video is (grey below,
  *   colour above). On 16 QPR1+ (36.1) it asks to be **promoted** (a Live
  *   Update: the status-bar chip with the time left) when the user allows it.
@@ -35,9 +37,6 @@ import com.aw.huda.R
  */
 internal object VideoSurfaceNotification {
     private const val TAG = "HudaVideo"
-
-    /** Huda's gilt (the brand gold), between the light and dark tones. */
-    const val GILT = 0xFFC9A24E.toInt()
 
     /** One job as Dart sent it. */
     data class Surface(
@@ -107,10 +106,11 @@ internal object VideoSurfaceNotification {
     ): Notification {
         val density = context.resources.displayMetrics.density
         val total = surface.segments.sum().coerceAtLeast(1)
+        val tone = MiqaatLockLook.notice(context)
         val style = Notification.ProgressStyle()
             .setStyledByProgress(true)
-            .setProgressSegments(surface.segments.map { Notification.ProgressStyle.Segment(it).setColor(GILT) })
-            .setProgressTrackerIcon(Icon.createWithBitmap(tracker(context, (24 * density).toInt())))
+            .setProgressSegments(surface.segments.map { Notification.ProgressStyle.Segment(it).setColor(tone) })
+            .setProgressTrackerIcon(Icon.createWithBitmap(tracker(context, (24 * density).toInt(), tone)))
         if (surface.progress < 0) {
             style.setProgressIndeterminate(true)
         } else {
@@ -118,7 +118,7 @@ internal object VideoSurfaceNotification {
         }
         val builder = Notification.Builder(context, VideoRenderService.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_video)
-            .setColor(GILT)
+            .setColor(tone)
             .setContentTitle(surface.headline)
             // "Al-Baqarah 255–257 · 1 min left" (the status only when there is one).
             .setContentText(surface.line)
@@ -149,7 +149,7 @@ internal object VideoSurfaceNotification {
         cancelIntent: PendingIntent,
     ): Notification = NotificationCompat.Builder(context, VideoRenderService.CHANNEL_ID)
         .setSmallIcon(R.drawable.ic_notification_video)
-        .setColor(GILT)
+        .setColor(MiqaatLockLook.notice(context))
         .setContentTitle(surface.headline)
         .setContentText(surface.line)
         .setProgress(1000, surface.progress.coerceIn(0, 1000), surface.progress < 0)
@@ -245,23 +245,24 @@ internal object VideoSurfaceNotification {
         return out
     }
 
-    private var trackerCache: Pair<Int, Bitmap>? = null
+    private var trackerCache: Triple<Int, Int, Bitmap>? = null
 
-    /** `n2`'s tracker: the film slate in a gilt disc. */
-    private fun tracker(context: Context, size: Int): Bitmap {
-        trackerCache?.let { if (it.first == size) return it.second }
+    /** `n2`'s tracker: Huda's slate in a disc of the palette's tone. */
+    private fun tracker(context: Context, size: Int, tone: Int): Bitmap {
+        trackerCache?.let { if (it.first == size && it.second == tone) return it.third }
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawOval(RectF(0f, 0f, size.toFloat(), size.toFloat()), Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = GILT
+            color = tone
         })
         ContextCompat.getDrawable(context, R.drawable.ic_notification_video)?.mutate()?.let { glyph ->
             val inset = (size * 0.22f).toInt()
             glyph.setBounds(inset, inset, size - inset, size - inset)
-            glyph.setTint(0xFF1B2A28.toInt())
+            // Dark on the light tone of night, light on the deep tone of day.
+            glyph.setTint(if (ColorUtils.calculateLuminance(tone) > 0.35) 0xFF1B1A17.toInt() else 0xFFF7F3EA.toInt())
             glyph.draw(canvas)
         }
-        trackerCache = size to bitmap
+        trackerCache = Triple(size, tone, bitmap)
         return bitmap
     }
 }

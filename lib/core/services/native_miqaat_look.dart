@@ -48,6 +48,12 @@ abstract final class NativeMiqaatLook {
       },
       // Android's countdown, video and Quran player notifications.
       'notice': WidgetLanternTokens.notices(palette),
+      // The video's Live Activity on iOS: always on the night chrome.
+      'night': {
+        'chrome': WidgetLanternTokens.hex(dark.chrome),
+        'chromeEnd': WidgetLanternTokens.hex(dark.chromeEnd),
+        'gilt': WidgetLanternTokens.hex(dark.gilt),
+      },
       // The iOS Screen Time shield follows the phone's light or dark look.
       'shield': {'dark': _shield(dark, true), 'light': _shield(light, false)},
       'strings': {

@@ -125,8 +125,12 @@ class VideoJobsChannel private constructor(
         val job = Regex("\"job\":\"([^\"]*)\"").find(call.argument<String>("payload").orEmpty())
             ?.groupValues?.get(1).orEmpty()
         val builder = NotificationCompat.Builder(context, VideoRenderService.CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification_video)
-            .setColor(VideoSurfaceNotification.GILT)
+            // Only a ready video has buttons (Share, Save): the closed slate.
+            .setSmallIcon(
+                if (call.argument<List<*>>("actions").isNullOrEmpty()) R.drawable.ic_notification_video
+                else R.drawable.ic_notification_video_ready,
+            )
+            .setColor(com.aw.huda.miqaat.MiqaatLockLook.notice(context))
             .setContentTitle(call.argument<String>("title").orEmpty())
             .setContentText(call.argument<String>("body").orEmpty())
             .setStyle(NotificationCompat.BigTextStyle().bigText(call.argument<String>("body").orEmpty()))

@@ -23,6 +23,7 @@ import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/share/huda_share_sheet.dart';
 import 'package:share_plus/share_plus.dart' show ShareResultStatus;
 
+import 'huda_slate.dart';
 import 'video_art.dart';
 import 'video_kit.dart';
 import 'video_maker.dart';
@@ -737,7 +738,7 @@ class _VideoJobViewState extends State<VideoJobView> {
                     HudaHaptics.selection(context);
                     again();
                   },
-            icon: const Icon(Icons.movie_creation_outlined),
+            icon: const HudaSlate(),
             label: Text(l.videoMakeAgain),
           ),
       ],

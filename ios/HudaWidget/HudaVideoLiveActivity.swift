@@ -10,10 +10,17 @@
   import SwiftUI
   import WidgetKit
 
+  /// The app palette's night chrome and details, which Huda keeps in the App
+  /// Group (`HudaNightPalette`); teal before its first sync. Read each time a
+  /// view draws, so the card follows a palette changed while a video is made.
   private enum VideoInk {
-    static let chromeA = Color(red: 0x16 / 255, green: 0x33 / 255, blue: 0x2F / 255)
-    static let chromeB = Color(red: 0x0B / 255, green: 0x1B / 255, blue: 0x19 / 255)
-    static let gilt = Color(red: 0xD9 / 255, green: 0xB5 / 255, blue: 0x6A / 255)
+    static var chromeA: Color { color("chromeEnd", 0x114642) }
+    static var chromeB: Color { color("chrome", 0x0B2D2B) }
+    static var gilt: Color { color("gilt", 0xDECB7C) }
+
+    private static func color(_ key: String, _ fallback: UInt) -> Color {
+      Color(hex: HudaNightPalette.rgb(key) ?? fallback)
+    }
     static let track = Color.white.opacity(0.2)
   }
 
@@ -339,7 +346,7 @@
         .frame(width: size, height: size)
         .background(
           RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-            .fill(plate ? Color(red: 0.08, green: 0.15, blue: 0.14) : .clear)
+            .fill(plate ? Color(hex: 0x231F19) : .clear)
         )
     }
   }

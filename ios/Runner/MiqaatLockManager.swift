@@ -281,6 +281,8 @@ class MiqaatLockManager: NSObject {
               let look = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               look["version"] as? Int == 1 else { return false }
         sharedDefaults?.set(json, forKey: "miqaat_shield_look")
+        // The video's Live Activity reads the palette from the widgets' group.
+        HudaNightPalette.store(look["night"] as? [String: String] ?? [:])
         return true
     }
 

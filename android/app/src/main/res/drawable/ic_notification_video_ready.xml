@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Huda's slate, closed: the video is ready (see ic_notification_video). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M2.6,5.2a1,1 0 0 1 1,-1H20.4a1,1 0 0 1 1,1V7.9H2.6zM6.2,4.2h2.1l-1.5,3.7h-2.1zM10.4,4.2h2.1l-1.5,3.7h-2.1zM14.6,4.2h2.1l-1.5,3.7h-2.1z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M2.6,8.9H21.4V19.7a2,2 0 0 1 -2,2H4.6a2,2 0 0 1 -2,-2zM9.86,12.35A2.1525,2.1525 0 0 1 14.14,12.35A2.1525,2.1525 0 0 1 15.46,16.43A2.1525,2.1525 0 0 1 12,18.94A2.1525,2.1525 0 0 1 8.54,16.43A2.1525,2.1525 0 0 1 9.86,12.35zM11,15.3a1,1 0 1,1 2,0a1,1 0 1,1 -2,0z" />
+</vector>
