@@ -33,6 +33,7 @@
 		A1DE0A1DE000000000000022 /* HudaVideoActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1DE0A1DE000000000000021 /* HudaVideoActivityController.swift */; };
 		A1DE0A1DE000000000000024 /* HudaVideoActivityShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1DE0A1DE000000000000023 /* HudaVideoActivityShared.swift */; };
 		5C0A7C0E2F8D4B1A00E1A002 /* HudaShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0A7C0E2F8D4B1A00E1A001 /* HudaShortcuts.swift */; };
+		5C0A7C0E2F8D4B1A00E1A012 /* HudaAppIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0A7C0E2F8D4B1A00E1A011 /* HudaAppIcon.swift */; };
 		7747CAEB38878EAC58A0CCFF /* ManagedSettings.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C282291A2F390CC600DE1448 /* ManagedSettings.framework */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		812A5363206DE59331E5C464 /* IOSPrayerCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68985B39C01DF8C9E188C5BA /* IOSPrayerCore.swift */; };
@@ -162,6 +163,7 @@
 		A1DE0A1DE000000000000021 /* HudaVideoActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HudaVideoActivityController.swift; sourceTree = "<group>"; };
 		A1DE0A1DE000000000000023 /* HudaVideoActivityShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HudaVideoActivityShared.swift; path = HudaWidget/HudaVideoActivityShared.swift; sourceTree = SOURCE_ROOT; };
 		5C0A7C0E2F8D4B1A00E1A001 /* HudaShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HudaShortcuts.swift; sourceTree = "<group>"; };
+		5C0A7C0E2F8D4B1A00E1A011 /* HudaAppIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HudaAppIcon.swift; sourceTree = "<group>"; };
 		7639391E0956FD26B262C4B9 /* HudaShieldAction.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = HudaShieldAction.entitlements; sourceTree = "<group>"; };
 		76F5C1567F673F5A7A766D9F /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
@@ -423,6 +425,7 @@
 				A1DE0A1DE000000000000021 /* HudaVideoActivityController.swift */,
 				A1DE0A1DE000000000000023 /* HudaVideoActivityShared.swift */,
 				5C0A7C0E2F8D4B1A00E1A001 /* HudaShortcuts.swift */,
+				5C0A7C0E2F8D4B1A00E1A011 /* HudaAppIcon.swift */,
 				C3MIQAAT12345678901235 /* MiqaatLockManager.swift */,
 				C3FAMACT12345678901235 /* FamilyActivityPickerView.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
@@ -863,6 +866,7 @@
 				A1DE0A1DE000000000000022 /* HudaVideoActivityController.swift in Sources */,
 				A1DE0A1DE000000000000024 /* HudaVideoActivityShared.swift in Sources */,
 				5C0A7C0E2F8D4B1A00E1A002 /* HudaShortcuts.swift in Sources */,
+				5C0A7C0E2F8D4B1A00E1A012 /* HudaAppIcon.swift in Sources */,
 				C3MIQAAT12345678901234 /* MiqaatLockManager.swift in Sources */,
 				C3FAMACT12345678901234 /* FamilyActivityPickerView.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
@@ -1065,6 +1069,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconBlue AppIconBrown AppIconGold AppIconGreen AppIconIndigo AppIconMaroon AppIconOlive AppIconOrange AppIconPetrol AppIconPink AppIconPurple AppIconRed AppIconSilver AppIconTeal";
 				ASSETCATALOG_COMPILER_APPICON_NAME = huda_icon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -1297,6 +1302,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconBlue AppIconBrown AppIconGold AppIconGreen AppIconIndigo AppIconMaroon AppIconOlive AppIconOrange AppIconPetrol AppIconPink AppIconPurple AppIconRed AppIconSilver AppIconTeal";
 				ASSETCATALOG_COMPILER_APPICON_NAME = huda_icon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -1327,6 +1333,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconBlue AppIconBrown AppIconGold AppIconGreen AppIconIndigo AppIconMaroon AppIconOlive AppIconOrange AppIconPetrol AppIconPink AppIconPurple AppIconRed AppIconSilver AppIconTeal";
 				ASSETCATALOG_COMPILER_APPICON_NAME = huda_icon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;

@@ -84,6 +84,9 @@ import workmanager_apple
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "HudaShortcuts") {
       HudaShortcuts.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "HudaAppIcon") {
+      HudaAppIcon.register(with: registrar)
+    }
     let messenger = engineBridge.applicationRegistrar.messenger()
     iosPrayerBridge = IOSPrayerBridge(messenger: messenger)
     reminderNotificationsChannel = ReminderNotificationsChannel.register(
