@@ -56,7 +56,7 @@
 
 * **Flutter SDK:** `3.50.4` (pinned in `.fvmrc`)
 * **Dart SDK:** Bundled with the pinned Flutter SDK
-* **Android builds:** JDK 17, Android SDK Platform 37.0, and Build Tools 37.0.0
+* **Android builds:** JDK 21, Android SDK Platform 37.0, and Build Tools 37.0.0
 
 ### Installation
 
