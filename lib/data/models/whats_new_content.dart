@@ -403,6 +403,43 @@ class WhatsNewContent {
       ],
       buttonText: (context) => AppLocalizations.of(context)!.gotIt,
     ),
+    '5.3.0': WhatsNewContent(
+      version: '5.3.0',
+      title: (context) => AppLocalizations.of(context)!.whatsNewTitle,
+      features: [
+        WhatsNewFeature(
+          title: (context) => AppLocalizations.of(context)!.whatsNew530Feature1,
+          icon: Icons.mail_outline_rounded,
+        ),
+        if (!PlatformUtils.isLinux)
+          WhatsNewFeature(
+            title: (context) =>
+                AppLocalizations.of(context)!.whatsNew530Feature2,
+            icon: Icons.movie_outlined,
+          ),
+        if (PlatformUtils.isMobile)
+          WhatsNewFeature(
+            title: (context) =>
+                AppLocalizations.of(context)!.whatsNew530Feature3Mobile,
+            icon: Icons.palette_outlined,
+          ),
+        if (PlatformUtils.isDesktop)
+          WhatsNewFeature(
+            title: (context) =>
+                AppLocalizations.of(context)!.whatsNew530Feature3Desktop,
+            icon: Icons.palette_outlined,
+          ),
+        WhatsNewFeature(
+          title: (context) => AppLocalizations.of(context)!.whatsNew530Feature4,
+          icon: Icons.person_search_outlined,
+        ),
+        WhatsNewFeature(
+          title: (context) => AppLocalizations.of(context)!.whatsNew530Feature5,
+          icon: Icons.speed_rounded,
+        ),
+      ],
+      buttonText: (context) => AppLocalizations.of(context)!.gotIt,
+    ),
   };
 
   static WhatsNewContent? getForVersion(String version) {
