@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
+import 'package:huda/core/utils/in_background.dart';
 import 'package:material_ui/material_ui.dart';
 import 'craft.dart';
 import 'fit.dart';
@@ -7,18 +9,12 @@ import 'palette.dart';
 
 enum _Pull { tide, comb, shawl, nest, swell }
 
-class Marble {
-  Marble(this.c, this.s, this.m, this.fit);
-  final Canvas c;
-  final Size s;
-  final Palette m;
-  final Fit fit;
-  double get w => s.width;
-  double get h => s.height;
+class _Bath {
+  _Bath(this.id, this.w, this.h);
+  final String id;
+  final double w, h;
 
-  static final _kept = <(String, Size), List<(int, Path)>>{};
-
-  late final _Pull pull = switch (m.id) {
+  late final _Pull pull = switch (id) {
     'rose' => _Pull.tide,
     'peacock' => _Pull.nest,
     'turquoise' => _Pull.comb,
@@ -30,7 +26,7 @@ class Marble {
   };
 
   late final List<(double, double, double, int)> _drops = () {
-    final r = Random(m.id.codeUnits.fold<int>(17, (a, b) => (a * 31 + b) & 0xffff)), out = <(double, double, double, int)>[];
+    final r = Random(id.codeUnits.fold<int>(17, (a, b) => (a * 31 + b) & 0xffff)), out = <(double, double, double, int)>[];
     const pad = 70.0;
     final k = (w + 2 * pad) * (h + 2 * pad) / 1e5;
     void round(int color, double per, double lo, double hi) {
@@ -97,15 +93,14 @@ class Marble {
     return Offset(x, y);
   }
 
-  List<(int, Path)> _made() {
-    final drops = _drops, n = drops.length, out = <(int, Path)>[];
+  List<(int, Float64List)> shapes() {
+    final drops = _drops, n = drops.length, out = <(int, Float64List)>[];
     final xs = Float64List(n), ys = Float64List(n), qs = Float64List(n);
     for (final (i, d) in drops.indexed) {
       xs[i] = d.$1;
       ys[i] = d.$2;
       qs[i] = d.$3;
     }
-    final seen = (Offset.zero & s).inflate(14);
     for (var i = 0; i < n; i++) {
       final (cx, cy, r2, color) = drops[i];
       final r = sqrt(r2);
@@ -136,20 +131,83 @@ class Marble {
         a = b;
         p = q;
       }
-      final path = outline(pts);
-      if (path.getBounds().overlaps(seen)) out.add((color, path));
+      final flat = Float64List(pts.length * 2);
+      for (final (k, p) in pts.indexed) {
+        flat[2 * k] = p.dx;
+        flat[2 * k + 1] = p.dy;
+      }
+      out.add((color, flat));
+    }
+    return out;
+  }
+}
+
+class Marble {
+  Marble(this.c, this.s, this.m, this.fit);
+  final Canvas c;
+  final Size s;
+  final Palette m;
+  final Fit fit;
+  double get w => s.width;
+  double get h => s.height;
+
+  static final _kept = <(String, Size), List<(int, Path)>>{};
+  static final _coming = <(String, Size), Future<void>>{};
+
+  @visibleForTesting
+  static bool has(Palette m, Size s) => _kept.containsKey((m.id, s));
+
+  @visibleForTesting
+  static void forget() => _kept.clear();
+
+  static Future<void> prepare(Palette m, Size s) {
+    final key = (m.id, s);
+    if (_kept.remove(key) case final made?) {
+      _kept[key] = made;
+      return Future.value();
+    }
+    return _coming.putIfAbsent(key, () async {
+      try {
+        final shapes = await _away(m.id, s.width, s.height);
+        final seen = (Offset.zero & s).inflate(14), out = <(int, Path)>[], busy = Stopwatch()..start();
+        for (final shape in shapes) {
+          if (_kept.containsKey(key)) return;
+          _path(shape, seen, out);
+          if (busy.elapsedMicroseconds < 2000) continue;
+          await Future<void>.delayed(const Duration(milliseconds: 2));
+          busy.reset();
+        }
+        if (!_kept.containsKey(key)) _keep(key, out);
+      } finally {
+        unawaited(_coming.remove(key));
+      }
+    });
+  }
+
+  static Future<List<(int, Float64List)>> _away(String id, double w, double h) => inBackground(() => _Bath(id, w, h).shapes());
+
+  static List<(int, Path)> _paths(List<(int, Float64List)> shapes, Size s) {
+    final seen = (Offset.zero & s).inflate(14), out = <(int, Path)>[];
+    for (final shape in shapes) {
+      _path(shape, seen, out);
     }
     return out;
   }
 
+  static void _path((int, Float64List) shape, Rect seen, List<(int, Path)> out) {
+    final (color, flat) = shape;
+    final path = outline([for (var i = 0; i < flat.length; i += 2) Offset(flat[i], flat[i + 1])]);
+    if (path.getBounds().overlaps(seen)) out.add((color, path));
+  }
+
+  static List<(int, Path)> _keep((String, Size) key, List<(int, Path)> made) {
+    if (_kept.length > 3) _kept.remove(_kept.keys.first);
+    return _kept[key] = made;
+  }
+
   void paint() {
-    final key = (m.id, s);
-    var made = _kept.remove(key);
-    if (made == null) {
-      made = _made();
-      if (_kept.length > 3) _kept.remove(_kept.keys.first);
-    }
-    _kept[key] = made;
+    final key = (m.id, s), before = _kept.remove(key);
+    final made = _keep(key, before ?? _paths(_Bath(m.id, w, h).shapes(), s));
     c.drawRect(Offset.zero & s, fillOf(m.mat[0]));
     for (final (color, path) in made) {
       c.drawPath(path, fillOf(m.mat[color]));

@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 import 'package:huda/core/quran/mushaf_pagination.dart';
 import 'package:huda/core/services/mushaf_pack_service.dart';
+import 'package:huda/core/utils/in_background.dart';
 import 'classic/classic.dart' show lantern;
 import 'palette.dart';
 
@@ -294,7 +295,7 @@ Future<({List<PrintedRun> runs, Uint8List pixels, int width, int height})> _scan
   bool lift,
 ) {
   final transfer = TransferableTypedData.fromList([bytes]);
-  return Isolate.run(() {
+  return inBackground(() {
     final rgba = transfer.materialize().asUint8List();
     final rows = List.filled(h, 0);
     int inkPixels = 0;
