@@ -5,9 +5,14 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:huda/core/utils/memory_calm.dart';
+import 'package:huda/presentation/widgets/design/huda_beat.dart';
 import 'package:huda/presentation/widgets/share/video/engine/film.dart';
+import 'package:huda/presentation/widgets/share/video/engine/film_turn.dart';
+import 'package:huda/presentation/widgets/share/video/engine/nv12.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -1008,7 +1013,7 @@ class VideoRenderJobs {
     final request = j.request!;
     final dirs = await _dirs;
     final outDir = Directory(p.join(dirs.cache.path, 'out', j.id));
-    final films = <Film>[];
+    final films = <Film>[], memory = MemoryCalm()..hold();
     VideoSession? session;
     try {
       if (!await _watch(j, _encoder.isSupported(), encoderTimeout, 'support')) {
@@ -1224,6 +1229,7 @@ class VideoRenderJobs {
         _notifyUnseenFailures();
       }
     } finally {
+      memory.release();
       _finishing = false;
       for (final f in films) {
         try {
@@ -1388,6 +1394,9 @@ class VideoRenderJobs {
       width: width,
       height: height,
       fps: VideoQuality.fps,
+      packer: session is Nv12VideoSession && Nv12Packer.fits(width, height)
+          ? await Nv12Packer.open()
+          : null,
     );
     eta.rewarm();
     var next = 0;
@@ -1462,6 +1471,9 @@ class VideoRenderJobs {
         _set(j, j.value.copyWith(finishing: false));
       }
     }
+    renderer
+      ..drop()
+      ..packer?.dispose();
     film.dispose();
     films.remove(film);
   }
@@ -1476,25 +1488,50 @@ class VideoRenderJobs {
     required void Function(int done) onFrame,
   }) async {
     var lastState = Stopwatch()..start();
-    for (var i = from; i < to; i++) {
-      if (j._cancelRequested) throw const _CancelledSignal();
-      final epoch = _lifecycleEpoch;
-      final elapsed = Stopwatch()..start();
-      final waited = await _gate(j);
-      if (j._cancelRequested) throw const _CancelledSignal();
-      await _polite();
-      final (rgba, stalled) = await _frame(j, renderer, i);
-      if (j._cancelRequested) throw const _CancelledSignal();
-      await _watch(j, session.addFrame(rgba), encoderTimeout, 'frame $i');
-      j._written = i + 1;
-      eta.frame(
-        elapsed.elapsedMicroseconds / 1000,
-        interrupted: waited || stalled || epoch != _lifecycleEpoch,
-      );
-      if (i == from || i == to - 1 || lastState.elapsedMilliseconds >= 200) {
-        lastState = Stopwatch()..start();
-        onFrame(i + 1);
+    final often = to < 20 * VideoQuality.fps ? 100 : 200;
+    var yielded = 0;
+    _ScreenPulse.watch();
+    Future<void> polite([double needs = 0]) async => yielded += await _polite(j, needs);
+    renderer.pace = polite;
+    FilmTurn.begin();
+    try {
+      for (var i = from; i < to; i++) {
+        if (j._cancelRequested) throw const _CancelledSignal();
+        await FilmTurn.give();
+        final epoch = _lifecycleEpoch;
+        final elapsed = Stopwatch()..start();
+        yielded = 0;
+        final waited = await _gate(j);
+        if (j._cancelRequested) throw const _CancelledSignal();
+        if (!renderer.ahead) await polite(renderer.painting);
+        final tell =
+            i == from || i == to - 1 || lastState.elapsedMilliseconds >= often;
+        final elsewhere =
+            lifecycle.foreground.value &&
+            (!watched.contains(j.id) || _ScreenPulse.within(300));
+        renderer
+          ..pieces = elsewhere ? pieces(max(4, renderer.pieces), renderer.piecing) : 1
+          ..ahead = !tell && !elsewhere;
+        final (rgba, stalled) = await _frame(j, renderer, i);
+        if (j._cancelRequested) throw const _CancelledSignal();
+        await _watch(j, session.addFrame(rgba), encoderTimeout, 'frame $i');
+        j._written = i + 1;
+        eta.frame(
+          elapsed.elapsedMicroseconds / 1000 - (yielded > 60 ? yielded : 0),
+          interrupted: waited || stalled || epoch != _lifecycleEpoch,
+        );
+        if (tell) {
+          lastState = Stopwatch()..start();
+          onFrame(i + 1);
+          if (watched.contains(j.id)) await _shown();
+        }
       }
+    } finally {
+      FilmTurn.end();
+      renderer
+        ..pace = null
+        ..ahead = false
+        ..drop();
     }
   }
 
@@ -1537,21 +1574,73 @@ class VideoRenderJobs {
     return true;
   }
 
-  Future<void> _polite() async {
+  final watched = <String>{};
+
+  @visibleForTesting
+  static int pieces(int now, double took) => took <= 0
+      ? 4
+      : took > 28
+      ? min(now + 1, 10)
+      : took * now / max(1, now - 1) < 20
+      ? max(now - 1, 4)
+      : now;
+
+  @visibleForTesting
+  static int patience(int restless) => max(300, 2500 - restless);
+
+  @visibleForTesting
+  static bool waitsOn(int restless, int waited, int sinceTouch) =>
+      waited < patience(restless) ||
+      sinceTouch < 1600 && restless + waited < 20000;
+
+  int _restless = 0;
+
+  static const _moving = 80;
+
+  static const _room = 20, _mostRoom = 36;
+
+  Future<int> _polite(VideoJob j, [double needs = 0]) async {
+    final waited = Stopwatch()..start();
+    final room = (needs.ceil() + 4).clamp(_room, _mostRoom);
+    var rested = false;
     if (lifecycle.foreground.value) {
       try {
         final scheduler = SchedulerBinding.instance;
-        if (scheduler.hasScheduledFrame) {
-          await scheduler.endOfFrame.timeout(
-            const Duration(milliseconds: 100),
-            onTimeout: () {},
-          );
-          return;
+        while (lifecycle.foreground.value &&
+            waitsOn(
+              _restless,
+              waited.elapsedMilliseconds,
+              _ScreenPulse.sinceTouch,
+            )) {
+          if (scheduler.hasScheduledFrame) {
+            await scheduler.endOfFrame.timeout(
+              const Duration(milliseconds: 100),
+              onTimeout: () {},
+            );
+          } else if (!watched.contains(j.id) && _ScreenPulse.within(_moving)) {
+            await Future<void>.delayed(const Duration(milliseconds: 8));
+          } else if (!watched.contains(j.id) && _ScreenPulse.dueWithin(room)) {
+            await Future<void>.delayed(const Duration(milliseconds: 4));
+          } else {
+            rested = true;
+            break;
+          }
         }
       } catch (_) {
       }
     }
+    _restless = rested ? 0 : _restless + waited.elapsedMilliseconds;
     await Future<void>.delayed(Duration.zero);
+    return waited.elapsedMilliseconds;
+  }
+
+  Future<void> _shown() async {
+    final scheduler = SchedulerBinding.instance;
+    if (!lifecycle.foreground.value || !scheduler.hasScheduledFrame) return;
+    const most = Duration(milliseconds: 100);
+    await scheduler.endOfFrame.timeout(most, onTimeout: () {});
+    if (kIsWeb || !lifecycle.foreground.value) return;
+    await _nudge().timeout(most).catchError((Object _) {});
   }
 
   @visibleForTesting
@@ -1798,5 +1887,39 @@ class VideoRenderJobs {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
     await _saving;
+  }
+}
+
+abstract final class _ScreenPulse {
+  static final _clock = Stopwatch()..start();
+  static final _frames = <int>[-1000, -1000, -1000];
+  static bool _watching = false;
+
+  static void watch() {
+    if (_watching) return;
+    _watching = true;
+    SchedulerBinding.instance.addPersistentFrameCallback((_) {
+      _frames
+        ..removeAt(0)
+        ..add(_clock.elapsedMilliseconds);
+    });
+    GestureBinding.instance.pointerRouter.addGlobalRoute((event) {
+      if (event is! PointerHoverEvent) _touched = _clock.elapsedMilliseconds;
+    });
+  }
+
+  static int _touched = -60000;
+
+  static int get sinceTouch => _clock.elapsedMilliseconds - _touched;
+
+  static bool within(int milliseconds) =>
+      _clock.elapsedMilliseconds - _frames.first < milliseconds;
+
+  static bool dueWithin(int milliseconds) {
+    if (HudaBeat.nextIn case final next?) return next.inMilliseconds < milliseconds;
+    final step = _frames[2] - _frames[1];
+    if (step > 200) return false;
+    final left = _frames[2] + step - _clock.elapsedMilliseconds;
+    return left > -milliseconds && left < milliseconds;
   }
 }

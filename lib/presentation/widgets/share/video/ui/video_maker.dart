@@ -14,10 +14,12 @@ import 'package:huda/core/services/video/word_times.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/cards/card_wording.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_beat.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/share/video/cards/card_catalog.dart';
 import 'package:huda/presentation/widgets/share/video/cards/card_film.dart';
 import 'package:huda/presentation/widgets/share/video/engine/film.dart';
+import 'package:huda/presentation/widgets/share/video/engine/film_turn.dart';
 import 'package:huda/presentation/widgets/share/video/quran/quran_film.dart';
 import 'package:huda/presentation/widgets/surah/quran_range.dart';
 
@@ -1020,6 +1022,14 @@ class VideoStill extends StatefulWidget {
     Film Function() make, {
     double Function(Film) time = videoStillTime,
     int width = 540,
+  }) async => (await _paintWhen(key, make, time: time, width: width))!;
+
+  static Future<ui.Image?> _paintWhen(
+    Object key,
+    Film Function() make, {
+    double Function(Film) time = videoStillTime,
+    int width = 540,
+    bool Function()? now,
   }) {
     final hit = _cache.remove(key);
     if (hit != null) {
@@ -1029,14 +1039,20 @@ class VideoStill extends StatefulWidget {
     final done = _queue.then((_) async {
       final again = _cache[key];
       if (again != null) return again.clone();
+      if (now != null) {
+        await letFramesPass();
+        if (!now()) return null;
+      }
       final film = make();
       try {
         await film.prepare(width: width);
-        final image = await FilmFrames(
+        if (now != null) await letFramesPass();
+        final frames = FilmFrames(
           film,
           width: width,
           height: (width * 16 / 9).round(),
-        ).picture(time(film));
+        );
+        final image = await FilmTurn.take(() => frames.picture(time(film)));
         _cache[key] = image;
         int held = _cache.values.fold(0, (n, i) => n + i.width * i.height);
         while (held > _most && _cache.length > 1) {
@@ -1104,17 +1120,45 @@ class _VideoStillState extends State<VideoStill> {
     _debounce = Timer(Duration(milliseconds: first ? 200 : 160), _paint);
   }
 
+  Completer<void>? _resting;
+
+  ValueNotifier<bool>? get _scrolls =>
+      Scrollable.maybeOf(context)?.position.isScrollingNotifier;
+
+  Future<void> _rest() async {
+    final scrolls = _scrolls;
+    if (scrolls == null || !scrolls.value) return;
+    final rest = _resting = Completer<void>();
+    void look() {
+      if (!scrolls.value && !rest.isCompleted) rest.complete();
+    }
+
+    scrolls.addListener(look);
+    await rest.future;
+    scrolls.removeListener(look);
+    _resting = null;
+  }
+
   Future<void> _paint() async {
     final key = widget.stillKey;
+    bool wanted() => mounted && key == widget.stillKey;
     try {
       final binding = WidgetsBinding.instance;
-      if (binding.hasScheduledFrame) await binding.endOfFrame;
-      final image = await VideoStill.paint(
-        key,
-        widget.film,
-        time: widget.time,
-        width: widget.width,
-      );
+      ui.Image? image;
+      while (image == null) {
+        await _rest();
+        if (binding.hasScheduledFrame) await binding.endOfFrame;
+        if (!wanted()) return;
+        image = await VideoStill._paintWhen(
+          key,
+          widget.film,
+          time: widget.time,
+          width: widget.width,
+          now: () => wanted() && _scrolls?.value != true,
+        );
+        if (!wanted()) break;
+      }
+      if (image == null) return;
       if (!mounted || key != widget.stillKey) {
         image.dispose();
         return;
@@ -1137,6 +1181,7 @@ class _VideoStillState extends State<VideoStill> {
   @override
   void dispose() {
     _debounce?.cancel();
+    if (_resting case final rest? when !rest.isCompleted) rest.complete();
     _image?.dispose();
     super.dispose();
   }
