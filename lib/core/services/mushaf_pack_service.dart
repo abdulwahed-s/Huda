@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart';
@@ -9,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart'
     show debugPrint, kIsWeb, visibleForTesting;
 import 'package:flutter/painting.dart' show Offset, Rect;
+import 'package:huda/core/utils/in_background.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:huda/core/cache/cache_helper.dart';
@@ -455,12 +455,12 @@ class MushafPackService {
   void dispose() => _stateController.close();
 }
 
-Future<Map<String, dynamic>> _readJsonInIsolate(String path) => Isolate.run(
+Future<Map<String, dynamic>> _readJsonInIsolate(String path) => inBackground(
   () => jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>,
 );
 
 Future<void> _extractInIsolate(String zipPath, String destPath) =>
-    Isolate.run(() => _extractZip(zipPath, destPath));
+    inBackground(() => _extractZip(zipPath, destPath));
 
 void _extractZip(String zipPath, String destPath) {
   final input = InputFileStream(zipPath);
