@@ -135,8 +135,18 @@ class HudaTokens extends ThemeExtension<HudaTokens> {
   /// the chrome, a step brighter at night so it stands off the page.
   final Color lit;
 
-  /// Lantern's gold, for ornament on [chrome].
+  /// The details, for ornament on [chrome]: gold, or what someone chose in
+  /// "Details" (`HudaDetails`).
   final Color gilt;
+
+  /// The sun in painted skies: the details when they are a warm metal (gold,
+  /// copper, rose gold), a soft gold otherwise. Dawn is never aqua or violet.
+  Color get sunlight {
+    final details = HSLColor.fromColor(gilt);
+    return details.hue <= 50 && details.saturation > 0.45
+        ? gilt
+        : const Color(0xFFE0C388);
+  }
 
   /// Ornament on ordinary surfaces: strong (frames, empty states) and
   /// quiet (beside text).

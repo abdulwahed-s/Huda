@@ -21,22 +21,32 @@ abstract final class HudaTheme {
   /// [pureBlack] (the "Pure black" setting, for OLED screens) applies to
   /// the dark theme only: the page is black, and night screens and
   /// landing bands fade from the palette into black.
+  ///
+  /// [details] is the saved "Details" choice; null for the palette's start.
   static ThemeData build({
     required AppColorTheme colorTheme,
     required Brightness brightness,
+    HudaDetails? details,
     String fontFamily = AppFonts.amiri,
     bool onChrome = false,
     bool pureBlack = false,
   }) {
     final black = pureBlack && brightness == Brightness.dark;
     final palette = AppColors.getColorScheme(colorTheme);
-    var scheme = colorScheme(palette, brightness, pureBlack: black);
+    final metal = details ?? HudaDetails.startOf(colorTheme);
+    var scheme = colorScheme(
+      palette,
+      brightness,
+      details: metal,
+      pureBlack: black,
+    );
     final family = AppFonts.resolve(fontFamily);
     final tokens = _tokens(
       palette,
       scheme,
+      details: metal,
       pureBlack: black,
-      night: () => _night(colorTheme, fontFamily, pureBlack: black),
+      night: () => _night(colorTheme, metal, fontFamily, pureBlack: black),
     );
     if (onChrome) {
       // Night pages are the chrome, not the neutral surface the scheme's
@@ -73,6 +83,10 @@ abstract final class HudaTheme {
     // The brighter end of the chrome, so lit controls stand off the page at
     // night too.
     final lit = tokens.lit;
+    // A control that is only a line or a dot (slider, progress, radio) has no
+    // warm label to carry it: at night it takes the palette's light tone,
+    // since the deepest chromes (Ink, Indigo) fade into the page.
+    final mark = brightness == Brightness.dark ? scheme.primary : lit;
     // Pressing a lit button deepens it (a lighter wash reads as disabled).
     final onChromeOverlay = WidgetStateProperty.resolveWith<Color?>(
       (states) => states.contains(WidgetState.pressed)
@@ -328,7 +342,7 @@ abstract final class HudaTheme {
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? lit
+              ? mark
               : scheme.onSurfaceVariant,
         ),
       ),
@@ -365,9 +379,9 @@ abstract final class HudaTheme {
       sliderTheme: SliderThemeData(
         trackHeight: 6,
         overlayShape: SliderComponentShape.noOverlay,
-        activeTrackColor: lit,
+        activeTrackColor: mark,
         inactiveTrackColor: scheme.surfaceContainerHighest,
-        thumbColor: lit,
+        thumbColor: mark,
         // No shadow: it draws a dark rim around the handle.
         thumbShape: const RoundSliderThumbShape(
           elevation: 0,
@@ -375,7 +389,7 @@ abstract final class HudaTheme {
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: lit,
+        color: mark,
         linearTrackColor: scheme.surfaceContainerHighest,
         circularTrackColor: Colors.transparent,
         // A rounded thread, not a square-ended bar.
@@ -441,11 +455,13 @@ abstract final class HudaTheme {
 
   static ThemeData _night(
     AppColorTheme colorTheme,
+    HudaDetails details,
     String fontFamily, {
     bool pureBlack = false,
   }) {
     final night = build(
       colorTheme: colorTheme,
+      details: details,
       brightness: Brightness.dark,
       fontFamily: fontFamily,
       onChrome: true,
@@ -473,9 +489,17 @@ abstract final class HudaTheme {
   static ColorScheme colorScheme(
     AppColorScheme palette,
     Brightness brightness, {
+    HudaDetails details = HudaDetails.gold,
     bool pureBlack = false,
   }) {
     final dark = brightness == Brightness.dark;
+    final gilt = giltFor(palette, details, dark: dark);
+    // Text on a block of details.
+    final onGilt = !dark
+        ? Colors.white
+        : details == HudaDetails.gold
+        ? const Color(0xFF241A00)
+        : Color.lerp(gilt, Colors.black, 0.86);
     final base = ColorScheme.fromSeed(
       seedColor: palette.primary,
       brightness: brightness,
@@ -504,8 +528,8 @@ abstract final class HudaTheme {
           base.primary.withValues(alpha: 0.16),
           page,
         ),
-        tertiary: giltFor(palette, dark: dark),
-        onTertiary: const Color(0xFF241A00),
+        tertiary: gilt,
+        onTertiary: onGilt,
       );
     }
     return base.copyWith(
@@ -529,52 +553,99 @@ abstract final class HudaTheme {
         base.primary.withValues(alpha: dark ? 0.16 : 0.10),
         neutral.surface,
       ),
-      tertiary: giltFor(palette, dark: dark),
-      onTertiary: dark ? const Color(0xFF241A00) : Colors.white,
+      tertiary: gilt,
+      onTertiary: onGilt,
     );
   }
 
-  /// Lantern's gilt, kept inside a gold band (36–48°): the palette only
-  /// nudges it a few degrees, so cool palettes don't turn lime or pink.
-  /// The light tone is dark enough for small text on white (AA); the dark
-  /// tone glows on the chrome.
-  static Color giltFor(AppColorScheme palette, {required bool dark}) {
+  /// The tone of [details] on this palette: a light one for night pages and
+  /// the chrome ([dark]; there [_readable] sees to small text), an ink for
+  /// light pages (AA).
+  static Color giltFor(
+    AppColorScheme palette,
+    HudaDetails details, {
+    required bool dark,
+  }) => switch (details) {
+    HudaDetails.own =>
+      (dark ? palette.own : palette.ownInk) ?? _gold(palette, dark: dark),
+    HudaDetails.gold => _gold(palette, dark: dark),
+    HudaDetails.silver => Color(dark ? 0xFFCDD4DC : 0xFF57606B),
+    HudaDetails.rose => Color(dark ? 0xFFEBB9AC : 0xFF8C4A3F),
+    HudaDetails.copper => Color(dark ? 0xFFE29A6E : 0xFF8A4A20),
+  };
+
+  /// Lantern's gold, kept inside a tight band (36–48°): the palette only
+  /// nudges it a few degrees, so cool palettes don't turn lime or pink. The
+  /// palettes without a hue leave it at 42°.
+  static Color _gold(AppColorScheme palette, {required bool dark}) {
     const lamp = 44.0;
     final hue = HSLColor.fromColor(palette.primary).hue;
     var delta = (hue - lamp) % 360;
     if (delta > 180) delta -= 360;
     return HSLColor.fromAHSL(
       1,
-      // A tight band (36–48°): green and teal palettes don't drift to
-      // chartreuse, red ones don't go orange.
-      lamp + (delta * 0.12).clamp(-8.0, 4.0),
+      palette.depth == PaletteDepth.standard
+          ? lamp + (delta * 0.12).clamp(-8.0, 4.0)
+          : 42,
       dark ? 0.6 : 0.62,
       dark ? 0.68 : 0.31,
     ).toColor();
   }
 
-  /// The chrome is the palette's hue at saturation ≤ 0.72. At night it sits
-  /// at L 0.11 → 0.17 (lit 0.26): any deeper and neighboring hues (red,
-  /// pink, orange) collapse into the same near-black (owner, 2026-11-13).
+  /// [tone], brightened just enough for [ratio] on [ground]: copper needs a
+  /// little more light on the day's chrome and on lit controls at night.
+  static Color _readable(Color tone, Color ground, double ratio) {
+    final on = ground.computeLuminance() + 0.05;
+    var hsl = HSLColor.fromColor(tone);
+    while ((hsl.toColor().computeLuminance() + 0.05) / on < ratio &&
+        hsl.lightness < 0.95) {
+      hsl = hsl.withLightness(hsl.lightness + 0.01);
+    }
+    return hsl.lightness == HSLColor.fromColor(tone).lightness
+        ? tone
+        : hsl.toColor();
+  }
+
+  /// The palette's hue at saturation ≤ 0.72.
+  static Color _chrome(AppColorScheme palette, double lightness) {
+    final hsl = HSLColor.fromColor(palette.primary);
+    return hsl
+        .withSaturation(hsl.saturation.clamp(0.0, 0.72))
+        .withLightness(lightness)
+        .toColor();
+  }
+
+  /// The chrome's ends, by the palette's [PaletteDepth]: top, then bottom.
+  static (Color, Color) chromeFor(AppColorScheme palette, {required bool dark}) {
+    final (top, bottom, _) = dark ? palette.depth.night : palette.depth.day;
+    return (_chrome(palette, top), _chrome(palette, bottom));
+  }
+
   static HudaTokens _tokens(
     AppColorScheme palette,
     ColorScheme scheme, {
+    required HudaDetails details,
     required ThemeData Function() night,
     bool pureBlack = false,
   }) {
     final dark = scheme.brightness == Brightness.dark;
-    final hsl = HSLColor.fromColor(palette.primary);
-    final saturation = hsl.saturation.clamp(0.0, 0.72);
-    Color deep(double lightness) =>
-        hsl.withSaturation(saturation).withLightness(lightness).toColor();
+    final (chrome, chromeEnd) = chromeFor(palette, dark: dark);
+    final lit = _chrome(
+      palette,
+      (dark ? palette.depth.night : palette.depth.day).$3,
+    );
     const onChrome = Color(0xFFF7F3EA);
     return HudaTokens(
-      chrome: deep(dark ? 0.11 : 0.14),
-      chromeEnd: deep(dark ? 0.17 : 0.22),
+      chrome: chrome,
+      chromeEnd: chromeEnd,
       onChrome: onChrome,
       onChromeMuted: onChrome.withValues(alpha: 0.72),
-      lit: deep(dark ? 0.26 : 0.22),
-      gilt: giltFor(palette, dark: true),
+      lit: lit,
+      gilt: _readable(
+        _readable(giltFor(palette, details, dark: true), chromeEnd, 4.55),
+        lit,
+        3.05,
+      ),
       ornament: scheme.tertiary,
       ornamentQuiet: scheme.tertiary.withValues(alpha: 0.2),
       night: night,

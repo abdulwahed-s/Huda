@@ -1975,6 +1975,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String get goldTheme => 'dorado';
 
   @override
+  String get maroonTheme => 'granate';
+
+  @override
+  String get oliveTheme => 'oliva';
+
+  @override
+  String get petrolTheme => 'petróleo';
+
+  @override
+  String get silverTheme => 'plateado';
+
+  @override
+  String get inkTheme => 'tinta';
+
+  @override
+  String get colorDetails => 'Detalles';
+
+  @override
+  String get detailsMyColor => 'mi color';
+
+  @override
+  String get detailsRoseGold => 'oro rosa';
+
+  @override
+  String get detailsCopper => 'cobrizo';
+
+  @override
   String get settingsPureBlack => 'Negro puro';
 
   @override

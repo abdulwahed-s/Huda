@@ -1719,6 +1719,21 @@
   "brown": "brown",
   "cream": "cream",
   "goldTheme": "gold",
+  "maroonTheme": "maroon",
+  "oliveTheme": "olive",
+  "petrolTheme": "petrol",
+  "silverTheme": "silver",
+  "inkTheme": "ink",
+  "colorDetails": "Details",
+  "@colorDetails": {
+    "description": "Settings › Appearance: heading of the choice for the logo, small titles, icons and lines (my color, gold, silver, rose gold, copper)"
+  },
+  "detailsMyColor": "my color",
+  "@detailsMyColor": {
+    "description": "Details choice: the light shade of the chosen color theme"
+  },
+  "detailsRoseGold": "rose gold",
+  "detailsCopper": "copper",
   "settingsPureBlack": "Pure black",
   "settingsPureBlackDescription": "A black background in dark mode, for OLED screens",
   "supportAndFeedback": "Support & Feedback",

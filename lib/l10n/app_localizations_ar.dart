@@ -1956,6 +1956,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goldTheme => 'ذهبي';
 
   @override
+  String get maroonTheme => 'عنابي';
+
+  @override
+  String get oliveTheme => 'زيتوني';
+
+  @override
+  String get petrolTheme => 'بترولي';
+
+  @override
+  String get silverTheme => 'فضي';
+
+  @override
+  String get inkTheme => 'حبري';
+
+  @override
+  String get colorDetails => 'التفاصيل';
+
+  @override
+  String get detailsMyColor => 'لوني';
+
+  @override
+  String get detailsRoseGold => 'ذهبي وردي';
+
+  @override
+  String get detailsCopper => 'نحاسي';
+
+  @override
   String get settingsPureBlack => 'أسود خالص';
 
   @override

@@ -34,6 +34,11 @@ abstract final class AppStateSnapshot {
     'orange',
     'gold',
     'brown',
+    'maroon',
+    'olive',
+    'petrol',
+    'silver',
+    'ink',
   };
 
   static const Set<String> _mushafModes = {

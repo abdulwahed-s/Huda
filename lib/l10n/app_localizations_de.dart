@@ -1988,6 +1988,33 @@ class AppLocalizationsDe extends AppLocalizations {
   String get goldTheme => 'gold';
 
   @override
+  String get maroonTheme => 'weinrot';
+
+  @override
+  String get oliveTheme => 'oliv';
+
+  @override
+  String get petrolTheme => 'petrol';
+
+  @override
+  String get silverTheme => 'silber';
+
+  @override
+  String get inkTheme => 'tinte';
+
+  @override
+  String get colorDetails => 'Details';
+
+  @override
+  String get detailsMyColor => 'meine Farbe';
+
+  @override
+  String get detailsRoseGold => 'roségold';
+
+  @override
+  String get detailsCopper => 'kupfer';
+
+  @override
   String get settingsPureBlack => 'Reines Schwarz';
 
   @override

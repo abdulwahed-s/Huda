@@ -1985,6 +1985,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get goldTheme => 'or';
 
   @override
+  String get maroonTheme => 'bordeaux';
+
+  @override
+  String get oliveTheme => 'olive';
+
+  @override
+  String get petrolTheme => 'pétrole';
+
+  @override
+  String get silverTheme => 'argent';
+
+  @override
+  String get inkTheme => 'encre';
+
+  @override
+  String get colorDetails => 'Détails';
+
+  @override
+  String get detailsMyColor => 'ma couleur';
+
+  @override
+  String get detailsRoseGold => 'or rose';
+
+  @override
+  String get detailsCopper => 'cuivre';
+
+  @override
   String get settingsPureBlack => 'Noir pur';
 
   @override

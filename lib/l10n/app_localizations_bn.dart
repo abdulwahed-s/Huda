@@ -1968,6 +1968,33 @@ class AppLocalizationsBn extends AppLocalizations {
   String get goldTheme => 'সোনালি';
 
   @override
+  String get maroonTheme => 'মেরুন';
+
+  @override
+  String get oliveTheme => 'জলপাই';
+
+  @override
+  String get petrolTheme => 'পেট্রোল নীল';
+
+  @override
+  String get silverTheme => 'রুপালি';
+
+  @override
+  String get inkTheme => 'কালি';
+
+  @override
+  String get colorDetails => 'ডিটেইলস';
+
+  @override
+  String get detailsMyColor => 'আমার রঙ';
+
+  @override
+  String get detailsRoseGold => 'রোজ গোল্ড';
+
+  @override
+  String get detailsCopper => 'তামাটে';
+
+  @override
   String get settingsPureBlack => 'খাঁটি কালো';
 
   @override

@@ -18,6 +18,13 @@ class ThemeState {
   final ThemeMode themeMode;
   final double textScaleFactor;
   final AppColorTheme colorTheme;
+
+  /// "Details" (Settings, Appearance): null until someone chooses, when each
+  /// palette keeps the details it starts on.
+  final HudaDetails? savedDetails;
+
+  HudaDetails get details => savedDetails ?? HudaDetails.startOf(colorTheme);
+
   final String fontFamily;
 
   /// The app's "Haptic feedback" switch (Settings).
@@ -37,6 +44,7 @@ class ThemeState {
     required this.themeMode,
     required this.textScaleFactor,
     required this.colorTheme,
+    this.savedDetails,
     required this.fontFamily,
     this.hapticsEnabled = true,
     this.pureBlack = false,
@@ -48,6 +56,7 @@ class ThemeState {
     ThemeMode? themeMode,
     double? textScaleFactor,
     AppColorTheme? colorTheme,
+    HudaDetails? savedDetails,
     String? fontFamily,
     bool? hapticsEnabled,
     bool? pureBlack,
@@ -58,6 +67,7 @@ class ThemeState {
       themeMode: themeMode ?? this.themeMode,
       textScaleFactor: textScaleFactor ?? this.textScaleFactor,
       colorTheme: colorTheme ?? this.colorTheme,
+      savedDetails: savedDetails ?? this.savedDetails,
       fontFamily: fontFamily ?? this.fontFamily,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       pureBlack: pureBlack ?? this.pureBlack,
@@ -153,6 +163,9 @@ class ThemeCubit extends Cubit<ThemeState>
       themeMode: themeMode,
       textScaleFactor: savedScale,
       colorTheme: colorTheme,
+      savedDetails: HudaDetails.fromStorage(
+        prefs.getDataString(key: HudaDetails.storageKey),
+      ),
       fontFamily: savedFont,
       hapticsEnabled: savedHaptics,
       pureBlack: savedPureBlack,
@@ -193,6 +206,16 @@ class ThemeCubit extends Cubit<ThemeState>
     await prefs.setString(_colorThemeKey, colorTheme.toString());
 
     emit(state.copyWith(colorTheme: colorTheme));
+
+    await _updateWidgetTheme();
+  }
+
+  /// The "Details" choice: what the logo, small titles, icons and lines are
+  /// made of, on every palette.
+  Future<void> setDetails(HudaDetails details) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(HudaDetails.storageKey, details.name);
+    emit(state.copyWith(savedDetails: details));
 
     await _updateWidgetTheme();
   }

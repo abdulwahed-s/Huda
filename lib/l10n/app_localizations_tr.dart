@@ -1968,6 +1968,33 @@ class AppLocalizationsTr extends AppLocalizations {
   String get goldTheme => 'altın';
 
   @override
+  String get maroonTheme => 'bordo';
+
+  @override
+  String get oliveTheme => 'zeytin';
+
+  @override
+  String get petrolTheme => 'petrol';
+
+  @override
+  String get silverTheme => 'gümüş';
+
+  @override
+  String get inkTheme => 'mürekkep';
+
+  @override
+  String get colorDetails => 'Ayrıntılar';
+
+  @override
+  String get detailsMyColor => 'benim rengim';
+
+  @override
+  String get detailsRoseGold => 'rose altın';
+
+  @override
+  String get detailsCopper => 'bakır';
+
+  @override
   String get settingsPureBlack => 'Saf siyah';
 
   @override

@@ -1971,6 +1971,33 @@ class AppLocalizationsUr extends AppLocalizations {
   String get goldTheme => 'سنہری';
 
   @override
+  String get maroonTheme => 'عنابی';
+
+  @override
+  String get oliveTheme => 'زیتونی';
+
+  @override
+  String get petrolTheme => 'پیٹرول نیلا';
+
+  @override
+  String get silverTheme => 'چاندی';
+
+  @override
+  String get inkTheme => 'سیاہی';
+
+  @override
+  String get colorDetails => 'تفصیلات';
+
+  @override
+  String get detailsMyColor => 'میرا رنگ';
+
+  @override
+  String get detailsRoseGold => 'گلابی سنہری';
+
+  @override
+  String get detailsCopper => 'تانبا';
+
+  @override
   String get settingsPureBlack => 'خالص سیاہ';
 
   @override

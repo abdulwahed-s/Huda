@@ -3807,6 +3807,60 @@ abstract class AppLocalizations {
   /// **'gold'**
   String get goldTheme;
 
+  /// No description provided for @maroonTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'maroon'**
+  String get maroonTheme;
+
+  /// No description provided for @oliveTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'olive'**
+  String get oliveTheme;
+
+  /// No description provided for @petrolTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'petrol'**
+  String get petrolTheme;
+
+  /// No description provided for @silverTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'silver'**
+  String get silverTheme;
+
+  /// No description provided for @inkTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'ink'**
+  String get inkTheme;
+
+  /// Settings › Appearance: heading of the choice for the logo, small titles, icons and lines (my color, gold, silver, rose gold, copper)
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get colorDetails;
+
+  /// Details choice: the light shade of the chosen color theme
+  ///
+  /// In en, this message translates to:
+  /// **'my color'**
+  String get detailsMyColor;
+
+  /// No description provided for @detailsRoseGold.
+  ///
+  /// In en, this message translates to:
+  /// **'rose gold'**
+  String get detailsRoseGold;
+
+  /// No description provided for @detailsCopper.
+  ///
+  /// In en, this message translates to:
+  /// **'copper'**
+  String get detailsCopper;
+
   /// No description provided for @settingsPureBlack.
   ///
   /// In en, this message translates to:

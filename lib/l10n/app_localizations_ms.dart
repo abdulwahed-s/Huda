@@ -1972,6 +1972,33 @@ class AppLocalizationsMs extends AppLocalizations {
   String get goldTheme => 'emas';
 
   @override
+  String get maroonTheme => 'merun';
+
+  @override
+  String get oliveTheme => 'zaitun';
+
+  @override
+  String get petrolTheme => 'biru petrol';
+
+  @override
+  String get silverTheme => 'perak';
+
+  @override
+  String get inkTheme => 'dakwat';
+
+  @override
+  String get colorDetails => 'Butiran';
+
+  @override
+  String get detailsMyColor => 'warna saya';
+
+  @override
+  String get detailsRoseGold => 'emas ros';
+
+  @override
+  String get detailsCopper => 'tembaga';
+
+  @override
   String get settingsPureBlack => 'Hitam tulen';
 
   @override

@@ -31,10 +31,10 @@ class WidgetLanternTokens {
   /// The lit tone (selected, primary action).
   final Color lit;
 
-  /// Gilt on the chrome (luminous gold).
+  /// The details (gold, or the "Details" choice) on the chrome.
   final Color gilt;
 
-  /// Gilt on the page (engraved gold, AA on the surface).
+  /// The details on the page (AA on the surface).
   final Color ornament;
 
   /// Warm off-white text on the chrome.
@@ -46,11 +46,13 @@ class WidgetLanternTokens {
 
   factory WidgetLanternTokens.of(
     AppColorTheme colorTheme,
-    Brightness brightness,
-  ) {
+    Brightness brightness, [
+    HudaDetails? details,
+  ]) {
     final theme = HudaTheme.build(
       colorTheme: colorTheme,
       brightness: brightness,
+      details: details,
     );
     final tokens = theme.extension<HudaTokens>()!;
     final scheme = theme.colorScheme;

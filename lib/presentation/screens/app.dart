@@ -279,11 +279,13 @@ class _AppState extends State<App> {
                   themeMode: themeState.themeMode,
                   theme: HudaTheme.build(
                     colorTheme: themeState.colorTheme,
+                    details: themeState.savedDetails,
                     brightness: Brightness.light,
                     fontFamily: themeState.fontFamily,
                   ),
                   darkTheme: HudaTheme.build(
                     colorTheme: themeState.colorTheme,
+                    details: themeState.savedDetails,
                     brightness: Brightness.dark,
                     fontFamily: themeState.fontFamily,
                     pureBlack: themeState.pureBlack,

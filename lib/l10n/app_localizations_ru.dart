@@ -1979,6 +1979,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get goldTheme => 'золотой';
 
   @override
+  String get maroonTheme => 'бордовый';
+
+  @override
+  String get oliveTheme => 'оливковый';
+
+  @override
+  String get petrolTheme => 'петроль';
+
+  @override
+  String get silverTheme => 'серебристый';
+
+  @override
+  String get inkTheme => 'чернильный';
+
+  @override
+  String get colorDetails => 'Детали';
+
+  @override
+  String get detailsMyColor => 'мой цвет';
+
+  @override
+  String get detailsRoseGold => 'розовое золото';
+
+  @override
+  String get detailsCopper => 'медный';
+
+  @override
   String get settingsPureBlack => 'Чисто чёрный';
 
   @override

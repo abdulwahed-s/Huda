@@ -1967,6 +1967,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goldTheme => 'gold';
 
   @override
+  String get maroonTheme => 'maroon';
+
+  @override
+  String get oliveTheme => 'olive';
+
+  @override
+  String get petrolTheme => 'petrol';
+
+  @override
+  String get silverTheme => 'silver';
+
+  @override
+  String get inkTheme => 'ink';
+
+  @override
+  String get colorDetails => 'Details';
+
+  @override
+  String get detailsMyColor => 'my color';
+
+  @override
+  String get detailsRoseGold => 'rose gold';
+
+  @override
+  String get detailsCopper => 'copper';
+
+  @override
   String get settingsPureBlack => 'Pure black';
 
   @override
