@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:huda/presentation/widgets/design/huda_beat.dart';
 
 import 'tree_painter.dart';
 import 'tree_play.dart';
@@ -35,10 +36,13 @@ class TreeScene extends StatefulWidget {
 
 class _TreeSceneState extends State<TreeScene> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final Ticker _ticker;
-  Timer? _breeze;
+  late final _breeze = HudaBeat(_blow, every: () => HudaBeat.refreshes(_slow));
   Duration _last = Duration.zero;
 
   static const _slow = Duration(milliseconds: 40);
+
+  double _owed = 0;
+  Timer? _between;
 
   int? _finger;
   Offset _was = Offset.zero;
@@ -86,7 +90,7 @@ class _TreeSceneState extends State<TreeScene> with SingleTickerProviderStateMix
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _breeze?.cancel();
+    _rest();
     _ticker.dispose();
     super.dispose();
   }
@@ -96,8 +100,7 @@ class _TreeSceneState extends State<TreeScene> with SingleTickerProviderStateMix
     final away = state != null && state != AppLifecycleState.resumed && state != AppLifecycleState.inactive;
     final on = widget.live && _shown && !away && !widget.play.still;
     if (on && widget.play.busy) {
-      _breeze?.cancel();
-      _breeze = null;
+      _rest();
       if (!_ticker.isActive) {
         _last = Duration.zero;
         _ticker.start();
@@ -105,15 +108,46 @@ class _TreeSceneState extends State<TreeScene> with SingleTickerProviderStateMix
     } else {
       if (_ticker.isActive) _ticker.stop();
       if (!on || widget.play.asleep) {
-        _breeze?.cancel();
-        _breeze = null;
-      } else {
-        _breeze ??= Timer.periodic(_slow, (_) {
-          widget.play.tick(_slow.inMicroseconds / 1e6);
-          if (widget.play.busy || widget.play.asleep) _keepTime();
-        });
+        _rest();
+      } else if (!_breeze.isActive) {
+        _last = Duration.zero;
+        _breeze.start();
       }
     }
+  }
+
+  void _rest() {
+    _breeze.stop();
+    _between?.cancel();
+    _between = null;
+    _owed = 0;
+    widget.play.art.drop();
+  }
+
+  void _blow(Duration at) {
+    final dt = (at - _last).inMicroseconds / 1e6;
+    _last = at;
+    if (dt > 0) {
+      _owed += math.min(dt, .1);
+      if (widget.play.art.ready) {
+        widget.play.turnPage();
+      } else {
+        widget.play.tick(math.max(.001, _owed));
+        _owed = 0;
+      }
+      if (widget.play.busy || widget.play.asleep) _keepTime();
+    }
+    _between?.cancel();
+    _between = _breeze.isActive ? Timer(const Duration(milliseconds: 4), _drawAhead) : null;
+  }
+
+  void _drawAhead() {
+    _between = null;
+    if (!mounted || !_breeze.isActive || SchedulerBinding.instance.hasScheduledFrame) return;
+    final play = widget.play, by = (_owed + HudaBeat.refreshes(_slow) / HudaBeat.hz).clamp(.001, .1);
+    play.tick(by, show: false);
+    _owed -= by;
+    if (!play.busy && !play.asleep) play.art.prepare(TreePainter(play, widget.look, widget.place));
   }
 
   void _beat(Duration at) {

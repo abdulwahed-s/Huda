@@ -17,7 +17,7 @@ Color treeMix(Color a, Color b, double k) => Color.lerp(a, b, k)!;
 
 @immutable
 class SkyInk {
-  const SkyInk._(
+  SkyInk._(
     this.low,
     this.sun,
     this.far,
@@ -34,7 +34,24 @@ class SkyInk {
 
   static double wrap(double hour) => ((hour % 5) + 5) % 5;
 
+  late final List<int> grain = () {
+    final deep = treeMix(bark[1], bark[2], .4);
+    return [
+      for (var i = 0; i <= 32; i++)
+        (i / 32 < .62 ? treeMix(bark[0], bark[1], treePart(i / 32, .1, .62)) : treeMix(bark[1], deep, treePart(i / 32, .62, 1))).toARGB32(),
+    ];
+  }();
+
+  static SkyInk? _last;
+  static double? _lastHour;
+
   static SkyInk at(double hour) {
+    if (hour == _lastHour) return _last!;
+    _lastHour = hour;
+    return _last = _at(hour);
+  }
+
+  static SkyInk _at(double hour) {
     final h = wrap(hour), i = h.floor() % 5;
     final a = _hours[i], b = _hours[(i + 1) % 5], k = treeEase(h - h.floor());
     if (k == 0) return a;

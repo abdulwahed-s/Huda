@@ -99,57 +99,63 @@ class _Mesh {
   void lift() => _on = false;
 
   void to(double px, double py, double qx, double qy, int inkP, int inkQ) {
-    if (_n + 4 > _most) return;
+    final n = _n;
+    if (n + 4 > _most) return;
+    final at = _at, ink = _ink, soft = _soft;
     final dx = px - qx, dy = py - qy, len = math.sqrt(dx * dx + dy * dy);
     if (len > 1e-6) {
       _ux = dx / len;
       _uy = dy / len;
     }
-    final fx = _ux * _soft, fy = _uy * _soft, o = _n * 2;
+    final ux = _ux, uy = _uy, o = n * 2;
     var a = inkP, b = inkQ;
-    if (len >= _soft * 2) {
-      _at[o] = px + fx;
-      _at[o + 1] = py + fy;
-      _at[o + 2] = px - fx;
-      _at[o + 3] = py - fy;
-      _at[o + 4] = qx + fx;
-      _at[o + 5] = qy + fy;
-      _at[o + 6] = qx - fx;
-      _at[o + 7] = qy - fy;
+    if (len >= soft * 2) {
+      final fx = ux * soft, fy = uy * soft;
+      at[o] = px + fx;
+      at[o + 1] = py + fy;
+      at[o + 2] = px - fx;
+      at[o + 3] = py - fy;
+      at[o + 4] = qx + fx;
+      at[o + 5] = qy + fy;
+      at[o + 6] = qx - fx;
+      at[o + 7] = qy - fy;
     } else {
-      final x = (px + qx) / 2, y = (py + qy) / 2, half = len / 2 + _soft;
-      _at[o] = x + _ux * half;
-      _at[o + 1] = y + _uy * half;
-      _at[o + 2] = _at[o + 4] = x;
-      _at[o + 3] = _at[o + 5] = y;
-      _at[o + 6] = x - _ux * half;
-      _at[o + 7] = y - _uy * half;
-      a = _fade(a, len / half);
-      b = _fade(b, len / half);
+      final x = (px + qx) / 2, y = (py + qy) / 2, half = len / 2 + soft, fx = ux * half, fy = uy * half;
+      at[o] = x + fx;
+      at[o + 1] = y + fy;
+      at[o + 2] = at[o + 4] = x;
+      at[o + 3] = at[o + 5] = y;
+      at[o + 6] = x - fx;
+      at[o + 7] = y - fy;
+      a = _fade(inkP, len / half);
+      b = inkQ == inkP ? a : _fade(inkQ, len / half);
     }
-    _ink[_n] = a & 0xffffff;
-    _ink[_n + 1] = a;
-    _ink[_n + 2] = b;
-    _ink[_n + 3] = b & 0xffffff;
+    ink[n] = a & 0xffffff;
+    ink[n + 1] = a;
+    ink[n + 2] = b;
+    ink[n + 3] = b & 0xffffff;
     if (_on) {
-      for (var i = _n - 4; i < _n - 1; i++) {
-        _order[_m] = i;
-        _order[_m + 1] = i + 1;
-        _order[_m + 2] = i + 4;
-        _order[_m + 3] = i + 1;
-        _order[_m + 4] = i + 5;
-        _order[_m + 5] = i + 4;
-        _m += 6;
+      final order = _order;
+      var m = _m;
+      for (var i = n - 4; i < n - 1; i++) {
+        order[m] = i;
+        order[m + 1] = i + 1;
+        order[m + 2] = i + 4;
+        order[m + 3] = i + 1;
+        order[m + 4] = i + 5;
+        order[m + 5] = i + 4;
+        m += 6;
       }
+      _m = m;
     }
-    _n += 4;
+    _n = n + 4;
     _on = true;
   }
 
   void along(double x, double y, double nx, double ny, double half, int ink) =>
       to(x + nx * half, y + ny * half, x - nx * half, y - ny * half, ink, ink);
 
-  static int _fade(int ink, double by) => (((ink >> 24) & 0xff) * by).round() << 24 | ink & 0xffffff;
+  static int _fade(int ink, double by) => (((ink >> 24) & 0xff) * by + .5).toInt() << 24 | ink & 0xffffff;
 
   void draw(Canvas c) {
     if (_m == 0) return;
@@ -164,8 +170,61 @@ class _Mesh {
   }
 }
 
+class TreePlate {
+  TreePlate(this._area, this._ratio, void Function(Canvas c) draw) {
+    final r = ui.PictureRecorder();
+    draw(Canvas(r));
+    _drawing = r.endRecording();
+  }
+
+  final Rect _area;
+  final double _ratio;
+  ui.Picture? _drawing;
+  ui.Image? _image;
+  int _shown = 0;
+
+  static const _settled = 3;
+
+  @visibleForTesting
+  bool get kept => _image != null;
+
+  void draw(Canvas c) {
+    final drawing = _drawing;
+    if (drawing != null) {
+      if (_area.isEmpty || ++_shown < _settled) {
+        c.drawPicture(drawing);
+        return;
+      }
+      _image = TreeArt._image((_area.width * _ratio).ceil(), (_area.height * _ratio).ceil(), (c) => c
+        ..scale(_ratio)
+        ..translate(-_area.left, -_area.top)
+        ..drawPicture(drawing));
+      drawing.dispose();
+      _drawing = null;
+    }
+    final image = _image!;
+    c.drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+      _area.topLeft & Size(image.width / _ratio, image.height / _ratio),
+      Paint()..filterQuality = FilterQuality.low,
+    );
+  }
+
+  void dispose() {
+    _drawing?.dispose();
+    _image?.dispose();
+    _drawing = null;
+    _image = null;
+  }
+}
+
 class TreeArt {
-  ui.Picture? _sky, _far, _near;
+  TreePlate? _sky, _far, _near;
+
+  @visibleForTesting
+  bool get kept => [_sky, _far, _near].every((p) => p?.kept ?? false);
+
   Object? _stillKey;
   ui.Image? _leaves, _halo;
   Object? _leafKey;
@@ -180,7 +239,29 @@ class TreeArt {
   Float32List _haloAt = Float32List(0), _haloFrom = Float32List(0);
   Int32List _haloInk = Int32List(0);
 
+  ui.Picture? _next;
+  Object? _nextFor;
+  Size? _shown;
+
+  bool get ready => _next != null;
+
+  void prepare(TreePainter painter) {
+    drop();
+    final size = _shown;
+    if (size == null) return;
+    final r = ui.PictureRecorder();
+    painter._draw(Canvas(r), size);
+    _next = r.endRecording();
+    _nextFor = (size, painter.look, painter.place);
+  }
+
+  void drop() {
+    _next?.dispose();
+    _next = _nextFor = null;
+  }
+
   void forget() {
+    drop();
     for (final p in [_sky, _far, _near]) {
       p?.dispose();
     }
@@ -382,6 +463,15 @@ class TreePainter extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
+    art._shown = s;
+    if (art._next case final next? when art._nextFor == (s, look, place)) {
+      return c.drawPicture(next);
+    }
+    art.drop();
+    _draw(c, s);
+  }
+
+  void _draw(Canvas c, Size s) {
     final ink = SkyInk.at(play.hour), now = SkyInk.light(play.hour);
     final set = _turned(s, now.night);
     final source = Offset.lerp(set.sun, set.moon, now.night)!;
@@ -406,13 +496,13 @@ class TreePainter extends CustomPainter {
     } else {
       c.clipRect(Offset.zero & s);
     }
-    c.drawPicture(art._sky!);
+    art._sky!.draw(c);
     _stars(c, s, set, ink, now.night);
     _clouds(c, s, set, ink, now.night);
-    c.drawPicture(art._far!);
+    art._far!.draw(c);
     _glints(c, s, set, ink, source);
     _rings(c, set, ink);
-    c.drawPicture(art._near!);
+    art._near!.draw(c);
     _grass(c, s, set, ink);
     if (look.shade > 0) {
       c.drawRect(Offset.zero & s, Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(s.width * look.shadeTo, 0), [for (final a in const [.94, .84, .42, 0.0]) look.top.withValues(alpha: a * look.shade)], const [0, .42, .74, 1]));
@@ -454,16 +544,14 @@ class TreePainter extends CustomPainter {
     for (final p in [art._sky, art._far, art._near]) {
       p?.dispose();
     }
-    ui.Picture record(void Function(Canvas c) draw) {
-      final r = ui.PictureRecorder();
-      draw(Canvas(r));
-      return r.endRecording();
-    }
+    final k = set.height / 300, q = look.ratio;
+    TreePlate plate(double top, double bottom, void Function(Canvas c) draw) =>
+        TreePlate(Rect.fromLTRB(0, (math.max(0, top) * q).floor() / q, s.width, math.min(s.height, bottom)), q, draw);
 
     art
-      .._sky = record((c) => _sky(c, s, set, ink, now))
-      .._far = record((c) => _far(c, s, set, ink))
-      .._near = record((c) => _near(c, s, set, ink, now.night, source));
+      .._sky = plate(0, s.height, (c) => _sky(c, s, set, ink, now))
+      .._far = plate(set.horizon - 44 * k - 1, _bank(set) + 6, (c) => _far(c, s, set, ink))
+      .._near = plate(set.horizon - 2 * k - 2, s.height, (c) => _near(c, s, set, ink, now.night, source));
   }
 
   void _sky(Canvas c, Size s, TreePlace set, SkyInk ink, ({double night, double day, double disc}) now) {
@@ -586,14 +674,14 @@ class TreePainter extends CustomPainter {
     final h = set.horizon, bank = _bank(set);
     final n = math.min(_Sown.glints.length, (s.width * .9).floor());
     final mesh = art._mesh..start(look.ratio);
-    final warm = ink.sun, cool = ink.water[2];
+    final warm = ink.sun.toARGB32() & 0xffffff, cool = ink.water[2].toARGB32() & 0xffffff;
     for (var i = 0; i < n; i++) {
       final (gx, v, gl) = _Sown.glints[i];
       final x = gx * s.width, y = h + 1 + v * (bank - h);
       final d = (x - source.dx) / (24 + 80 * v);
       final near = math.exp(-d * d), len = 1.3 + gl * (3 + 8 * v);
       final a = (.10 + .62 * near) * (.6 + .4 * math.sin(play.time * 1.3 + i * 1.7));
-      final tone = (i.isEven || near > .4 ? warm : cool).withValues(alpha: a).toARGB32(), half = v > .4 ? .52 : .33;
+      final tone = (a * 255 + .5).toInt() << 24 | (i.isEven || near > .4 ? warm : cool), half = v > .4 ? .52 : .33;
       mesh
         ..lift()
         ..along(x - len, y, 0, 1, half, tone)
@@ -670,12 +758,13 @@ class TreePainter extends CustomPainter {
   }
 
   void _taper(_Mesh to, int i, double flare, Offset b, double h, int Function(double x) bark) {
-    final pose = play.pose, n = flare > 0 ? 18 : 7;
+    final pose = play.pose, n = flare > 0 ? 18 : 7, w0 = pose.w0[i], w1 = pose.w1[i];
     to.lift();
     for (var j = 0; j <= n; j++) {
-      final u = j / n, a = pose.facing(i, math.min(u, .97)) - math.pi / 2;
-      final w = (ui.lerpDouble(pose.w0[i], pose.w1[i], u)! + flare * pose.w0[i] * math.exp(-u * 8)) / 2 * h;
-      final x = b.dx + pose.x(i, u) * h, y = b.dy + pose.y(i, u) * h, dx = math.cos(a) * w, dy = math.sin(a) * w;
+      final u = j / n;
+      pose.follow(i, u);
+      final w = (w0 * (1 - u) + w1 * u + (flare == 0 ? 0 : flare * w0 * math.exp(-u * 8))) / 2 * h;
+      final x = b.dx + pose.atX * h, y = b.dy + pose.atY * h, dx = pose.wayY * w, dy = -pose.wayX * w;
       to.to(x + dx, y + dy, x - dx, y - dy, bark(x + dx), bark(x - dx));
     }
   }
@@ -707,11 +796,7 @@ class TreePainter extends CustomPainter {
     _spread(c, 0, behind);
 
     final wide = .34 * size * h * (lit.dx > 0 ? -1 : 1);
-    final deep = treeMix(ink.bark[1], ink.bark[2], .4);
-    final tones = [
-      for (var i = 0; i <= 32; i++)
-        (i / 32 < .62 ? treeMix(ink.bark[0], ink.bark[1], treePart(i / 32, .1, .62)) : treeMix(ink.bark[1], deep, treePart(i / 32, .62, 1))).toARGB32(),
-    ];
+    final tones = ink.grain;
     int bark(double x) => tones[((1 - (x - b.dx) / wide) * 16).round().clamp(0, 32)];
     final wood = art._mesh..start(look.ratio);
     final full = (.42 + .58 * age) * size * h;
@@ -759,17 +844,18 @@ class TreePainter extends CustomPainter {
       for (var i = 0; i < pose.n; i++) {
         final d = pose.shape.limbs[i].depth;
         if (d > (rim ? 3 : 1) || pose.g[i] <= 0) continue;
-        final flare = d == 0 ? 1.15 : 0.0;
+        final flare = d == 0 ? 1.15 : 0.0, w0 = pose.w0[i], w1 = pose.w1[i];
         for (final k in rim ? const [.80] : const [.35, -.10, -.55]) {
           final lo = rim ? .04 : .06, hi = rim ? 1.0 : .86 - k.abs() * .4;
           mesh.lift();
           for (var j = 0; j <= 10; j++) {
-            final u = lo + (hi - lo) * j / 10, a = pose.facing(i, math.min(u, .97)) + math.pi / 2;
-            final w = (ui.lerpDouble(pose.w0[i], pose.w1[i], u)! + flare * pose.w0[i] * math.exp(-u * 8)) / 2;
-            final cos = math.cos(a), sin = math.sin(a);
+            final u = lo + (hi - lo) * j / 10;
+            pose.follow(i, u);
+            final w = (w0 * (1 - u) + w1 * u + (flare == 0 ? 0 : flare * w0 * math.exp(-u * 8))) / 2;
+            final cos = -pose.wayY, sin = pose.wayX;
             final z = w * (k + (rim ? 0 : .10 * math.sin(u * 13 + k * 7))) * side * (cos >= 0 ? 1 : -1);
             final half = (rim ? bold : fine) * (j == 0 || j == 10 ? .35 : 1);
-            mesh.along(b.dx + (pose.x(i, u) + cos * z) * h, b.dy + (pose.y(i, u) + sin * z) * h, cos, sin, half, rim ? light : dark);
+            mesh.along(b.dx + (pose.atX + cos * z) * h, b.dy + (pose.atY + sin * z) * h, cos, sin, half, rim ? light : dark);
           }
         }
       }

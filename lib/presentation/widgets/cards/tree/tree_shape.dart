@@ -3,8 +3,14 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 double treeEase(double t) => t * t * (3 - 2 * t);
-double treePart(double t, double a, double b) =>
-    ((t - a) / (b - a)).clamp(0.0, 1.0);
+double treePart(double t, double a, double b) {
+  final part = (t - a) / (b - a);
+  return part <= 0
+      ? 0
+      : part >= 1
+      ? 1
+      : part;
+}
 
 class Limb {
   Limb(this.parent, this.at, this.turn, this.len, this.bend, this.depth, this.birth, this.phase);
@@ -16,6 +22,34 @@ class Limb {
 
 Offset _dir(double a) => Offset(math.cos(a), math.sin(a));
 Offset _quad(Offset a, Offset b, Offset c, double u) => a * ((1 - u) * (1 - u)) + b * (2 * u * (1 - u)) + c * (u * u);
+
+class _Tips {
+  Float64List _at = Float64List(64);
+  int _n = 0;
+
+  void add(double x, double y) {
+    if (_n * 2 == _at.length) _at = Float64List(_n * 4)..setAll(0, _at);
+    _at[_n * 2] = x;
+    _at[_n++ * 2 + 1] = y;
+  }
+
+  double x(int k) => _at[k * 2];
+  double y(int k) => _at[k * 2 + 1];
+
+  double away(int k, double x, double y) {
+    final dx = _at[k * 2] - x, dy = _at[k * 2 + 1] - y;
+    return math.sqrt(dx * dx + dy * dy);
+  }
+
+  double nearest(double x, double y) {
+    var best = double.infinity;
+    for (var i = _n * 2 - 2; i >= 0; i -= 2) {
+      final dx = _at[i] - x, dy = _at[i + 1] - y, d = dx * dx + dy * dy;
+      if (d < best) best = d;
+    }
+    return math.sqrt(best);
+  }
+}
 
 class TreeShape {
   TreeShape._(this.limbs, this.slots);
@@ -31,7 +65,7 @@ class TreeShape {
   static TreeShape _grow(int seed) {
     final r = math.Random(seed);
     final limbs = <Limb>[];
-    final tips = <List<Offset>>[for (var i = 0; i < 6; i++) []];
+    final tips = [for (var i = 0; i < 6; i++) _Tips()];
     double rnd(double a, double b) => a + r.nextDouble() * (b - a);
 
     void add(int parent, double at, Offset from, double facing, double angle, int depth) {
@@ -42,7 +76,7 @@ class TreeShape {
       limbs.add(limb);
       final mid = from + _dir(angle + bend) * (len * .5);
       final tip = mid + _dir(angle - bend * 1.5) * (len * .5);
-      tips[depth].add(tip);
+      tips[depth].add(tip.dx, tip.dy);
       final end = (tip - mid).direction;
       final n = depth == 0 ? 2 : depth < 3 ? 4 : 5;
       for (var i = 0; i < n; i++) {
@@ -65,14 +99,11 @@ class TreeShape {
           var a = along + off;
           final up = -math.pi / 2;
           a += (up - a) * (depth < 3 ? .10 : .03);
-          final q = p + _dir(a) * (lengths[depth + 1] * 1.25);
-          var near = .5;
-          for (final o in tips[depth + 1]) {
-            near = math.min(near, (o - q).distance);
-          }
-          var v = near;
-          if (q.dy > -.36) v -= (q.dy + .36) * 4;
-          final e = Offset(q.dx / .50, (q.dy + .62) / .40).distance;
+          final far = lengths[depth + 1] * 1.25;
+          final x = p.dx + math.cos(a) * far, y = p.dy + math.sin(a) * far;
+          var v = math.min(.5, tips[depth + 1].nearest(x, y));
+          if (y > -.36) v -= (y + .36) * 4;
+          final e = Offset(x / .50, (y + .62) / .40).distance;
           if (e > 1) v -= (e - 1) * 1.1;
           if (v > score) (score, best) = (v, a);
         }
@@ -93,26 +124,25 @@ class TreeShape {
 
     add(-1, 0, Offset.zero, 0, -math.pi / 2 - .06, 0);
 
-    final last = <(int, Offset)>[];
-    var i = 0;
-    for (var k = 0; k < limbs.length; k++) {
-      if (limbs[k].depth == 5) last.add((k, tips[5][i++]));
-    }
+    final last = <int>[
+      for (var k = 0; k < limbs.length; k++)
+        if (limbs[k].depth == 5) k,
+    ];
+    final ends = tips[5], n = last.length;
     final slots = <int>[];
-    final gap = List.filled(last.length, 9.0);
+    final gap = Float64List(n)..fillRange(0, n, 9);
     var next = 0;
-    for (var k = 0; k < last.length; k++) {
-      final d = (last[k].$2 - const Offset(-.16, -.62)).distance;
-      if (d < (last[next].$2 - const Offset(-.16, -.62)).distance) next = k;
+    for (var k = 0; k < n; k++) {
+      if (ends.away(k, -.16, -.62) < ends.away(next, -.16, -.62)) next = k;
     }
-    while (slots.length < last.length) {
-      slots.add(last[next].$1);
-      final at = last[next].$2;
+    while (slots.length < n) {
+      slots.add(last[next]);
+      final x = ends.x(next), y = ends.y(next);
       gap[next] = -1;
-      for (var k = 0; k < last.length; k++) {
-        if (gap[k] >= 0) gap[k] = math.min(gap[k], (last[k].$2 - at).distance);
+      for (var k = 0; k < n; k++) {
+        if (gap[k] >= 0) gap[k] = math.min(gap[k], ends.away(k, x, y));
       }
-      for (var k = 0; k < last.length; k++) {
+      for (var k = 0; k < n; k++) {
         if (gap[k] > gap[next]) next = k;
       }
     }
@@ -177,6 +207,17 @@ class TreePose {
           (1 - u) * (my[i] - ay[i]) + u * (by[i] - my[i]),
           (1 - u) * (mx[i] - ax[i]) + u * (bx[i] - mx[i]),
         );
+
+  double atX = 0, atY = 0, wayX = 1, wayY = 0;
+  void follow(int i, double u) {
+    final q = 1 - u, x0 = ax[i], y0 = ay[i], x1 = mx[i], y1 = my[i], x2 = bx[i], y2 = by[i];
+    atX = x0 * q * q + x1 * 2 * u * q + x2 * u * u;
+    atY = y0 * q * q + y1 * 2 * u * q + y2 * u * u;
+    final v = u < .97 ? u : .97, w = 1 - v;
+    final dx = w * (x1 - x0) + v * (x2 - x1), dy = w * (y1 - y0) + v * (y2 - y1), len = math.sqrt(dx * dx + dy * dy);
+    wayX = len > 0 ? dx / len : 1;
+    wayY = len > 0 ? dy / len : 0;
+  }
 
   double bend(int i) => _off[i];
   double swing(int i) => _vel[i];

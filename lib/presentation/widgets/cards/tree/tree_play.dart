@@ -181,7 +181,15 @@ class TreePlay extends ChangeNotifier {
     return d - _whole / 2;
   }
 
-  void tick(double dt) {
+  @override
+  void notifyListeners() {
+    art.drop();
+    super.notifyListeners();
+  }
+
+  void turnPage() => super.notifyListeners();
+
+  void tick(double dt, {bool show = true}) {
     if (!still) time += dt;
     busy ? wake() : _quiet += dt;
     if (grip == TreeGrip.sky && _turned) {
@@ -212,7 +220,7 @@ class TreePlay extends ChangeNotifier {
         l.lit *= math.exp(-dt * .7);
       }
     }
-    notifyListeners();
+    if (show) notifyListeners();
   }
 
   static const ringLife = 2.6, petalLife = 34.0;

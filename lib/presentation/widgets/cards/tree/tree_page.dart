@@ -14,6 +14,8 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/core/utils/hijri_date_utils.dart';
 import 'package:huda/data/models/cards/sent_cards.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import '../../design/huda_cover.dart';
+import '../../design/huda_fade.dart';
 import '../../design/huda_motion.dart';
 import '../card_editor.dart';
 import '../card_print.dart';
@@ -94,6 +96,8 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
   int? _going;
   bool _current = true;
 
+  Widget? _front;
+
   List<SentCard> get _sent => SentCards.all;
   int get _first => widget.play.oldest;
   int _page(int card) => _sent.length - card;
@@ -123,7 +127,10 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
   }
 
   void _opened(AnimationStatus status) {
-    if (status == AnimationStatus.completed) _light();
+    if (status == AnimationStatus.completed) {
+      _front = null;
+      _light();
+    }
     if (status == AnimationStatus.reverse) {
       _pick.stop();
       widget.play.light();
@@ -542,21 +549,21 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
                       left: 0,
                       right: 0,
                       height: height,
-                      child: TreeScene(play: widget.play, look: look, place: place, size: Size(size.width, height), live: _current, onTap: _tap),
+                      child: HudaCover(child: TreeScene(play: widget.play, look: look, place: place, size: Size(size.width, height), live: _current, onTap: _tap)),
                     ),
                     if (v < .35)
                       Positioned(
                         top: 0,
                         left: 0,
                         right: 0,
-                        height: size.height,
-                        child: IgnorePointer(child: ExcludeSemantics(child: Opacity(opacity: 1 - v / .35, child: widget.front(context)))),
+                        height: math.min(size.height, widget.from.height - widget.scrolled),
+                        child: IgnorePointer(child: ExcludeSemantics(child: HudaFade(opacity: 1 - v / .35, child: _front ??= widget.front(context)))),
                       ),
                     if (show > 0)
                       Positioned.fill(
                         child: IgnorePointer(
                           ignoring: v < 1,
-                          child: Opacity(opacity: show, child: child),
+                          child: HudaFade(opacity: show, child: child!),
                         ),
                       ),
                     PositionedDirectional(
