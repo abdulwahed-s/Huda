@@ -4,7 +4,7 @@ import org.json.JSONObject
 
 /**
  * How Huda's native screens look and speak: the Miqaat lock screen, and the
- * palette's gold for the countdown notification. Sent by Huda
+ * palette's tone for the countdown, video and Quran player notifications. Sent by Huda
  * (`NativeMiqaatLook` in Flutter) from the palette, Pure black, language,
  * Numerals and Time format. Until Huda sends one, the screen uses Huda's
  * default palette and the phone's language ([fallback] strings).
@@ -21,11 +21,13 @@ internal class MiqaatLockLook private constructor(private val json: JSONObject?)
     val rtl get() = language in setOf("ar", "ur", "fa", "he")
 
     /**
-     * The app palette's gold for a dark or light phone (gilt or ornament),
-     * as sent for the shield; the countdown notification uses it too.
+     * The one tone of Huda's notifications: the palette's light shade on a
+     * dark phone, its lit tone on a light one (teal's before the first sync).
      */
-    fun gold(night: Boolean): Int? = json?.optJSONObject("shield")
-        ?.optJSONObject(if (night) "dark" else "light")?.optString("gilt")?.let { color(it) }
+    fun notice(night: Boolean): Int = json?.optJSONObject("notice")
+        ?.optString(if (night) "dark" else "light")?.let { color(it) }
+        ?: if (json == null) (if (night) FALLBACK_NOTICE_NIGHT else FALLBACK_NOTICE_DAY)
+        else if (night) colors.gilt else colors.lit
 
     /** The string Huda sent, or null to use the app's own resources. */
     fun string(key: String): String? = strings?.optString(key)?.takeIf { it.isNotEmpty() }
@@ -51,6 +53,9 @@ internal class MiqaatLockLook private constructor(private val json: JSONObject?)
         const val KEY = "look"
         private val zeros = mapOf("western" to '0', "arabicIndic" to '٠', "urdu" to '۰', "bengali" to '০')
 
+        private val FALLBACK_NOTICE_NIGHT = 0xFF9AD1CB.toInt()
+        private val FALLBACK_NOTICE_DAY = 0xFF165A56.toInt()
+
         /** Huda's default palette (teal), as `NativeMiqaatLook` derives it. */
         val fallbackColors = Colors(0xFF051413.toInt(), 0xFF071D1C.toInt(), 0xFF092724.toInt(), 0xFFADB376.toInt(),
             0xFFC7C99F.toInt(), 0xFF1A6B65.toInt(), 0xFF165954.toInt(), 0xFFF7F3EA.toInt(), 0xFFDECB7C.toInt(),
@@ -75,6 +80,13 @@ internal class MiqaatLockLook private constructor(private val json: JSONObject?)
             val json = JSONObject(raw)
             json.optInt("version") == 1 && json.optJSONObject("colors")?.let { parseColors(it) } != null
         }.getOrDefault(false)
+
+        /** [notice] of the stored look for the phone's shade as it is now. */
+        fun notice(context: android.content.Context): Int = stored(context).notice(isNight(context))
+
+        fun isNight(context: android.content.Context): Boolean =
+            context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
 
         /** The look Huda last sent (the app's palette, words and Numerals). */
         fun stored(context: android.content.Context) = parse(

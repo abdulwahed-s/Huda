@@ -17,7 +17,7 @@ import kotlin.math.sin
  * widget's (five round petals around a heart).
  */
 internal object PrayerCountdownThread {
-    data class Colors(val gold: Int, val muted: Int)
+    data class Colors(val tone: Int, val muted: Int)
 
     /**
      * [count] rosettes; [lit] is the one the timer is about; [now] is where
@@ -55,23 +55,23 @@ internal object PrayerCountdownThread {
         canvas.drawLine(at(0f), y, at(count - 1f), y, paint)
         val reach = now.coerceAtMost(count - 1f)
         if (reach > 0f) {
-            paint.color = withAlpha(colors.gold, 0.75f)
+            paint.color = withAlpha(colors.tone, 0.75f)
             canvas.drawLine(at(0f), y, at(reach), y, paint)
         }
         paint.style = Paint.Style.FILL
         for (i in 0 until count) {
             val x = at(i.toFloat())
             when {
-                i == lit -> rosette(canvas, paint, x, y, (if (compact) 7f else 8f) * density, colors.gold, 1f,
+                i == lit -> rosette(canvas, paint, x, y, (if (compact) 7f else 8f) * density, colors.tone, 1f,
                     halo = true, haloReach = if (compact) 1.25f else 2f)
-                i < lit -> rosette(canvas, paint, x, y, 5.5f * density, colors.gold, 0.6f)
+                i < lit -> rosette(canvas, paint, x, y, 5.5f * density, colors.tone, 0.6f)
                 else -> rosette(canvas, paint, x, y, 5.5f * density, colors.muted, 0.35f)
             }
         }
         // The light's leading point, between two rosettes.
         if (reach > 0f && reach < lit.toFloat()) {
             paint.shader = null
-            paint.color = colors.gold
+            paint.color = colors.tone
             canvas.drawCircle(at(reach), y, 2.6f * density, paint)
         }
         return bitmap
@@ -80,7 +80,7 @@ internal object PrayerCountdownThread {
     /** One lit rosette, for the start of the line. */
     fun single(colors: Colors, sizePx: Int): Bitmap {
         val bitmap = Bitmap.createBitmap(sizePx.coerceAtLeast(1), sizePx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-        rosette(Canvas(bitmap), Paint(Paint.ANTI_ALIAS_FLAG), sizePx / 2f, sizePx / 2f, sizePx * 0.46f, colors.gold, 1f)
+        rosette(Canvas(bitmap), Paint(Paint.ANTI_ALIAS_FLAG), sizePx / 2f, sizePx / 2f, sizePx * 0.46f, colors.tone, 1f)
         return bitmap
     }
 

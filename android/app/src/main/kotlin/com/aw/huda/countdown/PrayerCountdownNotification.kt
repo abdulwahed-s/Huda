@@ -9,17 +9,19 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.format.DateFormat
+import android.text.style.StyleSpan
 import android.view.View
 import android.widget.RemoteViews
 import com.aw.huda.R
-import com.aw.huda.widget.WidgetThemeColors
 import com.aw.huda.widget.prayer.PrayerTimeFormatter
 import com.aw.huda.widget.prayer.PrayerWidgetCalculator.PrayerEvent
 import com.aw.huda.widget.prayer.PrayerWidgetLocalization
@@ -28,7 +30,6 @@ import java.util.Date
 import java.util.Calendar
 import com.aw.huda.widget.prayer.PrayerKind
 import com.aw.huda.widget.prayer.PrayerGarlandFormat
-import com.aw.huda.widget.prayer.PrayerGarlandColors
 import com.aw.huda.miqaat.MiqaatLockLook
 import com.aw.huda.prayer.openAppIntent
 
@@ -97,8 +98,8 @@ internal object PrayerCountdownNotification {
     ): Notification {
         val language = settings.language
         val format = format(context, snapshot, language)
-        val colors = colors(context, snapshot)
-        val accent = colors.gold
+        val colors = colors(context)
+        val accent = colors.tone
         val prayer = name(content.focus.kind, content.focus.time, snapshot, language)
         val time = format?.time(content.focus.time) ?: clock(context, snapshot, content.focus.time, language)
         val tap = tapIntent(context)
@@ -184,8 +185,8 @@ internal object PrayerCountdownNotification {
 
     /**
      * Android 16's Live Update (system-drawn, C2): the whole day as the bar,
-     * a point at each prayer (gold once passed), the bar in the palette's
-     * gold, and a small rosette as the tracker.
+     * a point at each prayer (lit once passed), the bar in the palette's
+     * tone, and a small rosette as the tracker.
      */
     private fun applyProgressStyle(
         context: Context,
@@ -204,12 +205,12 @@ internal object PrayerCountdownNotification {
             Notification.ProgressStyle()
                 .setStyledByProgress(true)
                 .setProgressSegments(
-                    listOf(Notification.ProgressStyle.Segment(max).setColor(colors.gold)),
+                    listOf(Notification.ProgressStyle.Segment(max).setColor(colors.tone)),
                 )
                 .setProgressPoints(
                     content.rows.map {
                         Notification.ProgressStyle.Point(position(it.time.time).coerceIn(1, max - 1))
-                            .setColor(colors.gold)
+                            .setColor(colors.tone)
                     },
                 )
                 .setProgressTrackerIcon(Icon.createWithBitmap(tracker))
@@ -308,7 +309,16 @@ internal object PrayerCountdownNotification {
                 views.setViewVisibility(cell, View.GONE)
                 return@forEachIndexed
             }
-            views.setTextViewText(nameId, name(row.kind, row.time, snapshot, language))
+            val prayer = name(row.kind, row.time, snapshot, language)
+            // The prayer the timer is about is bold as well as coloured: by
+            // day the darkest tones are close to the shade's own ink.
+            views.setTextViewText(
+                nameId,
+                if (!row.highlighted) prayer
+                else SpannableString(prayer).apply {
+                    setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                },
+            )
             views.setTextViewText(
                 timeId,
                 format?.clockParts(row.time)?.first
@@ -316,9 +326,9 @@ internal object PrayerCountdownNotification {
                     else PrayerTimeFormatter.format12(row.time, false, snapshot.displayTimeZone),
             )
             val order = content.rows.indexOf(row)
-            // The prayer the timer is about in gold; the ones already passed muted.
+            // The prayer the timer is about in the tone; the ones already passed muted.
             val color = when {
-                row.highlighted -> colors.gold
+                row.highlighted -> colors.tone
                 order < lit -> colors.muted
                 else -> null
             }
@@ -344,23 +354,14 @@ internal object PrayerCountdownNotification {
     }
 
     /**
-     * The palette's gold for the phone's shade: the gilt on a dark one, the
-     * ornament gold on a light one (sent by the app with its native look),
-     * and a muted ink for prayers already passed.
+     * The palette's tone for the phone's shade ([MiqaatLockLook.notice]: the
+     * app's palette, even when the widgets wear their own theme), and a muted
+     * ink for prayers already passed.
      */
-    private fun colors(context: Context, snapshot: PrayerWidgetSnapshot): PrayerCountdownThread.Colors {
-        val night = context.resources.configuration.uiMode and
-                Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        // The app's palette (the widgets may wear their own theme), for the
-        // phone's shade, not the app's own appearance setting.
-        val widget = PrayerGarlandColors.parse(
-            snapshot.look.colors?.get(if (night) "dark" else "light")?.takeIf { it.isJsonObject }?.asJsonObject,
-        )
-        val gold = MiqaatLockLook.stored(context).gold(night) ?: widget?.gilt
-            ?: WidgetThemeColors.getThemeColors(snapshot.themeName, night).accent
+    private fun colors(context: Context): PrayerCountdownThread.Colors {
         return PrayerCountdownThread.Colors(
-            gold = gold,
-            muted = if (night) 0x8CFFFFFF.toInt() else 0x8A000000.toInt(),
+            tone = MiqaatLockLook.notice(context),
+            muted = if (MiqaatLockLook.isNight(context)) 0x8CFFFFFF.toInt() else 0x8A000000.toInt(),
         )
     }
 

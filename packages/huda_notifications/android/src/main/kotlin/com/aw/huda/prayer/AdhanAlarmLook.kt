@@ -15,7 +15,7 @@ import java.util.Locale
  * Huda's default palette, the language's own digits and its own words.
  */
 internal class AdhanAlarmLook private constructor(private val json: JSONObject?, val language: String) {
-    /** The night field, top to bottom; the lantern's light; Stop's lit tone; text and gilt. */
+    /** The night field, top to bottom; the lantern's light; Stop's lit tone; text and the palette's details. */
     data class Colors(val top: Int, val mid: Int, val bottom: Int, val glow: Int, val glowHi: Int,
         val lit: Int, val litEnd: Int, val ink: Int, val gilt: Int)
 
@@ -24,6 +24,14 @@ internal class AdhanAlarmLook private constructor(private val json: JSONObject?,
     private val words = NativeAlarmWords.forLocale(language)
 
     val colors: Colors = json?.optJSONObject("colors")?.let { parseColors(it) } ?: fallbackColors
+
+    /**
+     * The one tone of Huda's notifications: the palette's light shade on a
+     * dark phone, its lit tone on a light one. A look sent by an older Huda
+     * has none; its light tone serves until the app is next opened.
+     */
+    fun notice(night: Boolean): Int = json?.optJSONObject("notice")?.let { color(it.optString(if (night) "dark" else "light")) }
+        ?: if (json == null) (if (night) FALLBACK_NOTICE_NIGHT else FALLBACK_NOTICE_DAY) else if (night) colors.gilt else colors.lit
 
     /** western, arabicIndic, urdu or bengali. */
     val digits: String = json?.optString("digits")?.takeIf { it in zeros } ?: when (language) {
@@ -98,6 +106,9 @@ internal class AdhanAlarmLook private constructor(private val json: JSONObject?,
         /** Huda's default palette (teal), dark, as `NativeAlarmLook` derives it. */
         val fallbackColors = Colors(0xFF051413.toInt(), 0xFF071D1C.toInt(), 0xFF092724.toInt(), 0xFFADB376.toInt(),
             0xFFC7C99F.toInt(), 0xFF1A6B65.toInt(), 0xFF165954.toInt(), 0xFFF7F3EA.toInt(), 0xFFDECB7C.toInt())
+
+        private val FALLBACK_NOTICE_NIGHT = 0xFF9AD1CB.toInt()
+        private val FALLBACK_NOTICE_DAY = 0xFF165A56.toInt()
 
         private fun color(value: String?): Int? {
             val hex = value?.removePrefix("#") ?: return null

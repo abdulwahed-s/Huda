@@ -234,13 +234,14 @@ class MiqaatLockMethodHandler(private val activity: Activity) : MethodChannel.Me
         result.success(true)
     }
 
-    /** The native look ([MiqaatLockLook]): the lock screen's palette and words, the countdown's gold. */
+    /** The native look ([MiqaatLockLook]): the lock screen's palette and words, the notifications' tone. */
     private fun updateLook(call: MethodCall, result: MethodChannel.Result) {
         val json = call.argument<String>("json")
         if (json == null || !MiqaatLockLook.validate(json)) { result.error("INVALID_LOOK", "Unreadable look", null); return }
         prefs().edit().putString(MiqaatLockLook.KEY, json).commit()
-        // The countdown notification wears the same palette gold.
+        // The countdown and the Quran player's notification wear the palette's tone.
         val context = activity.applicationContext
+        runCatching { com.ryanheise.audioservice.QuranPlayerAccent.set(context, MiqaatLockLook.notice(context)) }
         CoroutineScope(Dispatchers.IO).launch {
             runCatching { com.aw.huda.countdown.PrayerCountdownController.refresh(context) }
         }

@@ -53,7 +53,7 @@ struct IOSPrayerAlarmScheduler {
           Color(red: Double($0 >> 16 & 0xFF) / 255, green: Double($0 >> 8 & 0xFF) / 255, blue: Double($0 & 0xFF) / 255)
         }
       }
-      let tint = color("tint") ?? Color(red: 0xDE / 255, green: 0xCB / 255, blue: 0x7C / 255)
+      let tint = color("tint") ?? Color(red: 0x95 / 255, green: 0xDA / 255, blue: 0xD3 / 255)
       let ink = color("ink") ?? Color(red: 0x0B / 255, green: 0x2D / 255, blue: 0x2B / 255)
       let open = AlarmButton(text: LocalizedStringResource(stringLiteral: event["openApp"] as? String ?? "Open Huda"),
         textColor: ink, systemImageName: "moon.stars.fill")

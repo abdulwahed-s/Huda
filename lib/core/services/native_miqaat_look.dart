@@ -23,24 +23,31 @@ abstract final class NativeMiqaatLook {
 
   static Map<String, Object?> payload({
     required AppColorTheme palette,
+    HudaDetails? details,
     required bool pureBlack,
     required AppLocalizations l10n,
     required HudaFormat format,
   }) {
-    final dark = WidgetLanternTokens.of(palette, Brightness.dark);
-    final light = WidgetLanternTokens.of(palette, Brightness.light);
+    final dark = WidgetLanternTokens.of(palette, Brightness.dark, details);
+    final light = WidgetLanternTokens.of(palette, Brightness.light, details);
     return {
       'version': version,
       'language': l10n.localeName.split(RegExp('[_-]')).first,
       'digits': format.digitSystem.name,
       'use24h': format.use24Hour,
       'colors': {
-        ...NativeAlarmLook.colors(palette, pureBlack: pureBlack),
+        ...NativeAlarmLook.colors(
+          palette,
+          details: details,
+          pureBlack: pureBlack,
+        ),
         // The door's leaves: the deep palette tone, a little darker.
         'wood': WidgetLanternTokens.hex(
           Color.lerp(dark.chrome, const Color(0xFF000000), 0.2)!,
         ),
       },
+      // Android's countdown, video and Quran player notifications.
+      'notice': WidgetLanternTokens.notices(palette),
       // The iOS Screen Time shield follows the phone's light or dark look.
       'shield': {'dark': _shield(dark, true), 'light': _shield(light, false)},
       'strings': {
@@ -110,6 +117,9 @@ abstract final class NativeMiqaatLook {
     );
     return payload(
       palette: AppColors.fromStorage(cache.getDataString(key: 'color_theme')),
+      details: HudaDetails.fromStorage(
+        cache.getDataString(key: HudaDetails.storageKey),
+      ),
       pureBlack: cache.getData(key: 'pure_black') == true,
       l10n: l10n,
       format: HudaFormat.fromSettings(l10n, cache),

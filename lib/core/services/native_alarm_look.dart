@@ -28,9 +28,10 @@ abstract final class NativeAlarmLook {
   /// Pure black drops the field to black and keeps the light.
   static Map<String, String> colors(
     AppColorTheme palette, {
+    HudaDetails? details,
     required bool pureBlack,
   }) {
-    final t = WidgetLanternTokens.of(palette, Brightness.dark);
+    final t = WidgetLanternTokens.of(palette, Brightness.dark, details);
     Color mix(Color a, Color b, double amount) => Color.lerp(a, b, amount)!;
     const black = Color(0xFF000000);
     final glow = mix(t.gilt, t.lit, 0.25);
@@ -55,6 +56,7 @@ abstract final class NativeAlarmLook {
   /// for [PrayerWidgetText.dayCount] days, as the prayer widget does.
   static Map<String, Object?> payload({
     required AppColorTheme palette,
+    HudaDetails? details,
     required bool pureBlack,
     required AppLocalizations l10n,
     required HudaFormat format,
@@ -77,7 +79,8 @@ abstract final class NativeAlarmLook {
       'language': language,
       'digits': format.digitSystem.name,
       'use24h': format.use24Hour,
-      'colors': colors(palette, pureBlack: pureBlack),
+      'colors': colors(palette, details: details, pureBlack: pureBlack),
+      'notice': WidgetLanternTokens.notices(palette),
       'strings': {
         'fajr': l10n.fajr,
         'dhuhr': l10n.dhuhr,
@@ -123,6 +126,9 @@ abstract final class NativeAlarmLook {
     }
     return payload(
       palette: AppColors.fromStorage(cache.getDataString(key: 'color_theme')),
+      details: HudaDetails.fromStorage(
+        cache.getDataString(key: HudaDetails.storageKey),
+      ),
       pureBlack: cache.getData(key: 'pure_black') == true,
       l10n: l10n,
       format: HudaFormat.fromSettings(l10n, cache),

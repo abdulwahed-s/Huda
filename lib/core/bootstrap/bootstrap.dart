@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -89,15 +88,19 @@ Future<String> initCriticalAndGetRoute({
 
 const Duration _criticalBudget = Duration(seconds: 8);
 
-/// The palette's gilt for the media notification; null (the system's) when
-/// settings aren't loaded yet.
+/// The palette's notification tone for the media notification; null (the
+/// system's) when settings aren't loaded yet. Android keeps it in step when
+/// the palette changes later (`QuranPlayerAccent.kt`).
 Color? _audioAccent() {
   try {
     if (!getIt.isRegistered<CacheHelper>()) return null;
     final palette = AppColors.fromStorage(
       getIt<CacheHelper>().getDataString(key: 'color_theme'),
     );
-    return WidgetLanternTokens.of(palette, Brightness.dark).gilt;
+    return WidgetLanternTokens.of(
+      palette,
+      WidgetsBinding.instance.platformDispatcher.platformBrightness,
+    ).notice;
   } catch (_) {
     return null;
   }
@@ -178,7 +181,7 @@ Future<void> _runBackgroundInit() async {
       androidNotificationChannelId: 'com.huda.audio',
       androidNotificationChannelName: 'Quran Player',
       androidNotificationOngoing: true,
-      // Huda's notification icon family and accent (the palette's gilt).
+      // Huda's notification icon family and tone.
       androidNotificationIcon: 'drawable/ic_notification_quran',
       notificationColor: _audioAccent(),
     ),

@@ -22,6 +22,7 @@ class WidgetLanternTokens {
     required this.surface,
     required this.onSurface,
     required this.onSurfaceVariant,
+    required this.notice,
   });
 
   /// The deep palette tone (chrome bands, plates) and its gradient end.
@@ -43,6 +44,10 @@ class WidgetLanternTokens {
   final Color surface;
   final Color onSurface;
   final Color onSurfaceVariant;
+
+  /// The one tone of Huda's notifications ("All colour", owner 2026-12-24):
+  /// the palette's light shade on a dark phone, its lit tone on a light one.
+  final Color notice;
 
   factory WidgetLanternTokens.of(
     AppColorTheme colorTheme,
@@ -66,6 +71,7 @@ class WidgetLanternTokens {
       surface: scheme.surface,
       onSurface: scheme.onSurface,
       onSurfaceVariant: scheme.onSurfaceVariant,
+      notice: brightness == Brightness.dark ? scheme.primary : tokens.lit,
     );
   }
 
@@ -79,6 +85,14 @@ class WidgetLanternTokens {
     'surface': hex(surface),
     'onSurface': hex(onSurface),
     'onSurfaceVariant': hex(onSurfaceVariant),
+    'notice': hex(notice),
+  };
+
+  /// The notification tones for a dark and a light phone, for the native
+  /// looks (`NativeAlarmLook`, `NativeMiqaatLook`).
+  static Map<String, String> notices(AppColorTheme palette) => {
+    for (final brightness in Brightness.values)
+      brightness.name: hex(WidgetLanternTokens.of(palette, brightness).notice),
   };
 
   /// `#AARRGGBB`, the form the native widgets parse.

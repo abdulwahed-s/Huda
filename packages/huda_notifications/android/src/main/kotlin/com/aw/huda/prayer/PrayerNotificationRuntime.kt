@@ -1,6 +1,7 @@
 package com.aw.huda.prayer
 
 import android.content.*
+import android.content.res.Configuration
 import android.os.*
 import android.util.AtomicFile
 import androidx.work.*
@@ -44,8 +45,10 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
     /** The alarm screen's look as Huda last sent it (see [AdhanAlarmLook]); read once, kept in memory. */
     @Volatile var alarmLook: String? = null
         private set
-    /** The one accent of every Huda notification: the palette's gold (the alarm look's gilt). */
-    fun accent(): Int = AdhanAlarmLook.parse(alarmLook, "en").colors.gilt
+    /** The one tone of every Huda notification, for the phone's dark or light shade ([AdhanAlarmLook.notice]). */
+    fun accent(): Int = AdhanAlarmLook.parse(alarmLook, "en").notice(
+        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES,
+    )
     fun storeAlarmLook(json: String) {
         AdhanAlarmLook.validate(json)
         store.putText(AdhanAlarmLook.KEY, json)
