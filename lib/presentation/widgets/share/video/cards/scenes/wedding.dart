@@ -157,7 +157,7 @@ class WeddingPage extends CardPage {
       ..close();
   }
 
-  void _trees() {
+  Iterable<void> _trees() sync* {
     final r = Random(20);
     rect(
       -60,
@@ -167,6 +167,7 @@ class WeddingPage extends CardPage {
       grad(0, 742, 0, 1010, [0xd9cf86, 0xa9b867, 0x6f9a58, 0x35704f]),
     );
     for (int i = 0; i < 2600; i++) {
+      yield null;
       final f = r.nextDouble(),
           x = -60 + r.nextDouble() * 660,
           y = 746 + f * 440;
@@ -181,6 +182,7 @@ class WeddingPage extends CardPage {
       );
     }
     for (int i = 0; i < 90; i++) {
+      yield null;
       final f = r.nextDouble();
       place(
         100 + r.nextDouble() * 340,
@@ -196,6 +198,7 @@ class WeddingPage extends CardPage {
       );
     }
     for (int i = 0; i < 22; i++) {
+      yield null;
       final x = -30 + i * 28.0 + r.nextDouble() * 12;
       roundTree(
         x,
@@ -210,12 +213,14 @@ class WeddingPage extends CardPage {
       );
     }
     for (final sx in const [-1.0, 1.0]) {
+      yield null;
       for (final (i, (dx, y, h)) in const [
         (238.0, 786.0, 196.0),
         (206.0, 792.0, 150.0),
         (270.0, 800.0, 236.0),
         (178.0, 796.0, 108.0),
       ].indexed) {
+        yield null;
         cypress(
           270 + sx * dx,
           y,
@@ -230,7 +235,9 @@ class WeddingPage extends CardPage {
     }
     _roses.begin(c, 0);
     for (final sx in const [-1.0, 1.0]) {
+      yield null;
       for (int i = 0; i < 7; i++) {
+        yield null;
         _roses.bush(
           270 + sx * (146 + i * 25.0),
           812 + 8 * sin(i * 1.7),
@@ -242,10 +249,11 @@ class WeddingPage extends CardPage {
     }
   }
 
-  void _pavilion() {
+  Iterable<void> _pavilion() sync* {
     final marble = grad(0, _top, 0, _floor, [0xfffcf4, 0xffeedb, 0xf6cdb6]);
     const rose = 0xb4546a, gold0 = 0xc58a3e, bright = 0xffe9b0;
     for (int i = 0; i < 4; i++) {
+      yield null;
       final w = 336 - i * 20.0, y = _floor + 27 - i * 9.0;
       rect(
         270 - w / 2,
@@ -292,6 +300,7 @@ class WeddingPage extends CardPage {
       grad(252, 0, 288, 0, [0xb9783a, 0xffe6a8, 0xd99a4c, 0x8f5528]),
     );
     for (int i = 0; i < 9; i++) {
+      yield null;
       _roses.leaf(270, _floor - 40, 27, -1.5 + i * .375, pale: i.isEven);
     }
     for (final (i, (x, y, z)) in const [
@@ -304,6 +313,7 @@ class WeddingPage extends CardPage {
       (279.0, 733.0, 8.0),
       (270.0, 757.0, 7.5),
     ].indexed) {
+      yield null;
       _roses.bloom(
         x,
         y,
@@ -314,6 +324,7 @@ class WeddingPage extends CardPage {
       );
     }
     for (final x in const [185.0, 355.0]) {
+      yield null;
       path(
         'M ${x - 9} $_floor L ${x + 9} $_floor L ${x + 11} ${_floor - 17} L ${x - 11} ${_floor - 17} Z',
         grad(x - 11, 0, x + 11, 0, [0x9c4a5c, 0xe39a94, 0x8a3c52]),
@@ -327,8 +338,10 @@ class WeddingPage extends CardPage {
       (224.0, 316.0),
       (316.0, 394.0),
     ]) {
+      yield null;
       final m = (l + r0) / 2, w = (r0 - l) / 2;
       for (final sx in const [-1.0, 1.0]) {
+        yield null;
         double fx(double f) => m + sx * w * f;
         final cloth = Path()
           ..moveTo(fx(1.05), _top)
@@ -347,6 +360,7 @@ class WeddingPage extends CardPage {
           ]),
         );
         for (int i = 0; i < 5; i++) {
+          yield null;
           final f = .24 + i * .16;
           path(
             Path()
@@ -383,6 +397,7 @@ class WeddingPage extends CardPage {
       grad(262, 0, 278, 0, [0x9c6430, bright, 0x9c6430]),
     );
     for (int i = -2; i <= 2; i++) {
+      yield null;
       dot(270 + i * 5.0, _top + 62 - i.abs() * 1.2, 2, 0xfffbe0);
     }
     final wall = Path.combine(
@@ -431,6 +446,7 @@ class WeddingPage extends CardPage {
       (270.0, 80.0, 176.0, 6),
       (355.0, 66.0, 168.0, 5),
     ]) {
+      yield null;
       final a = _arch(x, _floor, w, h, foils: f);
       group(() {
         c.clipRect(box(90, 560, 360, 138));
@@ -439,6 +455,7 @@ class WeddingPage extends CardPage {
       });
     }
     for (final x in _posts) {
+      yield null;
       const w = 12.0, head = 700.0;
       rect(
         x - w / 2,
@@ -453,6 +470,7 @@ class WeddingPage extends CardPage {
         ]),
       );
       for (double y = head + 12; y < _floor - 14; y += 7) {
+        yield null;
         path(
           Path()
             ..moveTo(x - w / 2, y + 5)
@@ -467,6 +485,7 @@ class WeddingPage extends CardPage {
         grad(x - 13, 0, x + 13, 0, [0xd49c88, 0xfffaf0, 0xffecd8, 0xc98f7c]),
       );
       for (int i = -2; i <= 2; i++) {
+        yield null;
         path(
           Path()
             ..moveTo(x + i * 2.0, head)
@@ -482,6 +501,7 @@ class WeddingPage extends CardPage {
         (_floor - 3, 11.0),
         (_floor - 9, 9.0),
       ]) {
+        yield null;
         rect(
           x - ww,
           y - 1.6,
@@ -506,6 +526,7 @@ class WeddingPage extends CardPage {
       grad(134, 0, 406, 0, [0x7e2c48, 0xa63f58, 0xb84c60, 0xa63f58, 0x7e2c48]),
     );
     for (int i = 0; i < 19; i++) {
+      yield null;
       final x = 141 + i * 14.33;
       place(x, _top - 16.5, 1, 0, () {
         path(star(i.isEven ? 5.6 : 3.4, 8, .62), bright);
@@ -523,6 +544,7 @@ class WeddingPage extends CardPage {
     );
     line(124, _top - 33, 416, _top - 33, 0xffffff, 1.4);
     for (int i = 0; i < 27; i++) {
+      yield null;
       place(129.5 + i * 10.8, _top - 33, 1, 0, () {
         path(
           'M -4.6 0 C -5.6 -5 -1.6 -6 0 -10.6 C 1.6 -6 5.6 -5 4.6 0 Z',
@@ -573,7 +595,9 @@ class WeddingPage extends CardPage {
           );
         });
     for (final x in const [150.0, 390.0]) {
+      yield null;
       for (final sx in const [-1.0, 1.0]) {
+        yield null;
         rect(
           x + sx * 13 - 2,
           _top - 62,
@@ -605,6 +629,7 @@ class WeddingPage extends CardPage {
       grad(218, 0, 322, 0, [0xe2b29c, 0xfffaf0, 0xffeeda, 0xd9a490]),
     );
     for (int i = 0; i < 9; i++) {
+      yield null;
       final x = 226.0 + i * 11;
       path(
         'M ${x - 3.4} ${_top - 36} L ${x - 3.4} ${_top - 48} Q ${x - 3} ${_top - 54} $x ${_top - 57} Q ${x + 3} ${_top - 54} ${x + 3.4} ${_top - 48} L ${x + 3.4} ${_top - 36} Z',
@@ -621,6 +646,7 @@ class WeddingPage extends CardPage {
     dome(270, _top - 68, 52, 8);
     _roses.begin(c, 0);
     for (int j = 0; j < 3; j++) {
+      yield null;
       swag(_posts[j], _top + 4, _posts[j + 1], _top + 4, 9, 9, (i, x, y, a) {
         _roses
           ..leaf(x, y, 11, a + (i.isEven ? .9 : 2.2), pale: i % 3 == 0)
@@ -635,7 +661,9 @@ class WeddingPage extends CardPage {
       }, thick: 0);
     }
     for (final x in _posts) {
+      yield null;
       for (int i = 0; i < 6; i++) {
+        yield null;
         _roses.leaf(x, _top + 4, 17, i * 1.05, pale: i.isEven);
       }
       _roses

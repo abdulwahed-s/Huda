@@ -151,7 +151,7 @@ class FastsPage extends CardPage {
     ]);
   }
 
-  void _shore() {
+  Iterable<void> _shore() sync* {
     final r = Random(31);
     void hill(double y, double amp, int k, int seed) {
       final f = Path()..moveTo(-10, 730);
@@ -172,6 +172,7 @@ class FastsPage extends CardPage {
 
     hill(706, 34, 0x2a4f70, 1);
     for (int i = 0; i < 70; i++) {
+      yield null;
       final x = r.nextDouble() * 560 - 10;
       final y =
           710 -
@@ -215,6 +216,7 @@ class FastsPage extends CardPage {
     rect(467, 650, 15, 3, 0xf4dcb4, .9);
     path('M 469 628 Q 470 618 474.5 611 Q 479 618 480 628 Z', 0x6d8ea2);
     for (final x in const [398.0, 412.0, 426.0, 440.0, 453.0]) {
+      yield null;
       path(
         Path()
           ..moveTo(x - 3.4, 713)
@@ -230,6 +232,7 @@ class FastsPage extends CardPage {
     _lamps.add(p(474.5, 640));
     rect(472.8, 636, 3.4, 8, 0xffd48a);
     for (int i = 0; i < 16; i++) {
+      yield null;
       final x = i < 8 ? -4 + i * 26.0 : 330 + (i - 8) * 30.0;
       roundTree(
         x,

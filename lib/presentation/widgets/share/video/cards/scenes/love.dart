@@ -132,7 +132,7 @@ class LovePage extends CardPage {
     ]);
   }
 
-  void _valley() {
+  Iterable<void> _valley() sync* {
     void ridge(double y0, double amp, double f0, double ph, List<int> k) {
       final f = Path()..moveTo(-10, 810);
       for (double x = -10; x <= 550; x += 3) {
@@ -148,6 +148,7 @@ class LovePage extends CardPage {
     ridge(668, 18, .010, 2.4, [0x4f3568, 0x85507c]);
     final r = Random(5);
     for (final (i, x) in const [352.0, 366.0, 380.0, 432.0, 446.0].indexed) {
+      yield null;
       cypress(
         x,
         668,
@@ -168,6 +169,7 @@ class LovePage extends CardPage {
     rect(401, 632, 3.6, 5, 0xffc873);
     ridge(700, 12, .012, 4.4, [0x35274f, 0x5a3a68]);
     for (int i = 0; i < 44; i++) {
+      yield null;
       final x = r.nextDouble() * 560 - 10, y = 702 - 12 * sin(x * .012 + 4.4);
       roundTree(
         x,

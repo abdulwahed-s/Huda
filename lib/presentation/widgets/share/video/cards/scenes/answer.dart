@@ -169,8 +169,8 @@ class AnswerPage extends CardPage {
       716 - 62 * exp(-pow((x - 150) / 130, 2).toDouble()) + 5 * sin(x * .03);
   static const _wx = 152.0, _wy = 622.0;
 
-  void _hill() {
-    meadow(
+  Iterable<void> _hill() sync* {
+    yield* meadowSteps(
       _crest,
       const [0x9a5f86, 0x744a78, 0x523865],
       3,
@@ -181,6 +181,7 @@ class AnswerPage extends CardPage {
     );
     final r = Random(7);
     for (int i = 0; i < 46; i++) {
+      yield null;
       final x = r.nextDouble() * 560 - 10;
       if ((x - _wx).abs() < 46) continue;
       roundTree(
@@ -201,6 +202,7 @@ class AnswerPage extends CardPage {
       (206.0, 52.0),
       (219.0, 40.0),
     ]) {
+      yield null;
       cypress(
         x,
         _crest(x) + 4,

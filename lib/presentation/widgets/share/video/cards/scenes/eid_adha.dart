@@ -140,9 +140,10 @@ class EidAdhaPage extends CardPage with EidGarland {
     ..begin(c, 0)
     ..palm(foot.dx, foot.dy, z, 0x1f6a4e, tilt);
 
-  void _trees() {
+  Iterable<void> _trees() sync* {
     final r = Random(8);
     for (int i = 0; i < 46; i++) {
+      yield null;
       final x = -14 + r.nextDouble() * 570, mid0 = (x - 270).abs() / 270;
       if (r.nextDouble() > .35 + .65 * mid0) continue;
       final deep = r.nextDouble();
@@ -293,7 +294,7 @@ class EidAdhaPage extends CardPage with EidGarland {
     }
   }
 
-  void _ground() {
+  Iterable<void> _ground() sync* {
     rect(
       -20,
       690,
@@ -304,6 +305,7 @@ class EidAdhaPage extends CardPage with EidGarland {
     dot(400, 700, 330, radial(400, 700, 330, [0xfff3a8, 0xffef9a], [.60, 0]));
     final r = Random(14);
     for (int i = 0; i < 2600; i++) {
+      yield null;
       final f = pow(r.nextDouble(), 1.5).toDouble(),
           y = 694 + f * 500,
           x = -20 + r.nextDouble() * 580;
@@ -357,6 +359,7 @@ class EidAdhaPage extends CardPage with EidGarland {
     );
     dot(410, 730, 260, radial(410, 730, 260, [0xfffbd0, 0xfff0a8], [.44, 0]));
     for (int i = 0; i < 4; i++) {
+      yield null;
       final x = 430 - i * 60.0;
       path(
         Path()

@@ -102,9 +102,10 @@ class ThanksPage extends CardPage {
     ]);
   }
 
-  void _orchard() {
+  Iterable<void> _orchard() sync* {
     final f = Path()..moveTo(-10, 830);
     for (double x = -10; x <= 550; x += 4) {
+      yield null;
       f.lineTo(x, 640 + 9 * sin(x * .012 + 1));
     }
     f
@@ -113,8 +114,10 @@ class ThanksPage extends CardPage {
     path(f, grad(0, 630, 0, 780, [0xe9d47c, 0xb9b85a, 0x6f8f45]));
     final r = Random(8);
     for (int j = 0; j < 4; j++) {
+      yield null;
       final y = 648 + j * j * 7.0 + j * 9, h = 34 + j * 17.0;
       for (double x = -20 + (j.isOdd ? h * .4 : 0); x < 570; x += h * .92) {
+        yield null;
         if ((x - 270).abs() < 26 + j * 20) continue;
         roundTree(
           x + r.nextDouble() * 5,

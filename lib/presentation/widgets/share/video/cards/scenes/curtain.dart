@@ -77,7 +77,7 @@ class CurtainPage extends CardPage {
     ]);
   }
 
-  void _view() {
+  Iterable<void> _view() sync* {
     rect(
       _l - 6,
       _top - 6,
@@ -97,7 +97,7 @@ class CurtainPage extends CardPage {
         const [1, .5, 0],
       ),
     );
-    meadow(
+    yield* meadowSteps(
       (x) => 700 - 20 * sin(x * .012 + .4),
       const [0xe3ddb8, 0xb9cda2, 0x9dbd90],
       3,
@@ -106,7 +106,7 @@ class CurtainPage extends CardPage {
       left: _l - 6,
       right: _r + 6,
     );
-    meadow(
+    yield* meadowSteps(
       (x) => 748 + 14 * sin(x * .010 + 2),
       const [0xe0e8a6, 0xafd084, 0x82b56e],
       4,
@@ -117,6 +117,7 @@ class CurtainPage extends CardPage {
     );
     final r = Random(5);
     for (int i = 0; i < 12; i++) {
+      yield null;
       final x = _l + i * 37.0;
       roundTree(
         x,
@@ -131,6 +132,7 @@ class CurtainPage extends CardPage {
       );
     }
     for (int i = 0; i < 70; i++) {
+      yield null;
       final x = _l + r.nextDouble() * (_r - _l),
           y = 776 + r.nextDouble() * 76,
           z = .5 + (y - 770) / 90;
@@ -157,6 +159,7 @@ class CurtainPage extends CardPage {
       hi: 0xe6c0ac,
     );
     for (int i = 0; i < 74; i++) {
+      yield null;
       final (o, _) = at[(i * at.length ~/ 74).clamp(0, at.length - 1)];
       blossom(
         o.dx + r.nextDouble() * 44 - 22,

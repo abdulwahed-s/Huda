@@ -144,7 +144,7 @@ class HajjPage extends CardPage {
     ]);
   }
 
-  void _hill() {
+  Iterable<void> _hill() sync* {
     final s = _stones..begin(c, 0);
     final cut = Path()
       ..moveTo(60, 190)
@@ -161,6 +161,7 @@ class HajjPage extends CardPage {
     });
     final r = Random(91);
     for (int i = 0; i < 24; i++) {
+      yield null;
       final y = 235 + i * 4.36;
       for (
         double x = 286 - i * 6.96 - 19 * sin(i * .27);
@@ -178,6 +179,7 @@ class HajjPage extends CardPage {
       }
     }
     for (int i = 0; i < 38; i++) {
+      yield null;
       final x = 282 + 17 * sin(i * .15) + i * 1.26, y = 237 + i * 2.61;
       line(x - 3.6, y, x + 5.4, y - .8, 0x8a5040, 3.4, .55);
       line(x - 3.6, y - 1, x + 5, y - 1.6, 0xffdfab, 1.3, .8);
