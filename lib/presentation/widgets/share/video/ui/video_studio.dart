@@ -168,8 +168,7 @@ class VideoStudio extends StatefulWidget {
   State<VideoStudio> createState() => _VideoStudioState();
 }
 
-class _VideoStudioState extends State<VideoStudio>
-    with TickerProviderStateMixin {
+class _VideoStudioState extends State<VideoStudio> {
   VideoRenderJobs get _jobs => widget.jobs ?? VideoRenderJobs.instance;
   VideoMaker? _maker;
   VideoMaker get maker => _maker!;
@@ -261,7 +260,6 @@ class _VideoStudioState extends State<VideoStudio>
     final digits = VideoDigits.of(context);
     HudaHaptics.selection(context);
     final player = FilmPlayer(
-      vsync: this,
       audio: _audio,
       muted: _muted,
       onEnd: _stop,
@@ -778,15 +776,16 @@ class _VideoStudioState extends State<VideoStudio>
               onTap: _play,
             )
           : ValueListenableBuilder(
-              valueListenable: player!.time,
-              builder: (context, t, _) => StagePill(
+              valueListenable: player!.seconds,
+              builder: (context, _, _) => StagePill(
                 key: const ValueKey('video_playing'),
                 icon: !playing
                     ? Icons.play_arrow_rounded
                     : _muted
                     ? Icons.volume_off_rounded
                     : Icons.volume_up_rounded,
-                text: '${videoClock(digits, t, down: true)} / $total',
+                text:
+                    '${videoClock(digits, player.time.value, down: true)} / $total',
                 tabular: true,
                 label: playing ? l.videoSound : l.videoPreview,
                 toggled: playing ? !_muted : null,
@@ -798,7 +797,13 @@ class _VideoStudioState extends State<VideoStudio>
       ],
       child: film == null
           ? picture
-          : Stack(fit: StackFit.expand, children: [picture, FilmView(player!)]),
+          : Stack(
+              fit: StackFit.expand,
+              children: [
+                Opacity(opacity: 0, alwaysIncludeSemantics: true, child: picture),
+                FilmView(player!),
+              ],
+            ),
     );
   }
 
