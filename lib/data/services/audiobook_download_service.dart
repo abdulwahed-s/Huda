@@ -13,7 +13,6 @@ class AudiobookDownloadService {
 
   Function(DownloadProgress)? onProgressUpdate;
 
-  /// What is downloading now, also shown by the light at the page's foot.
   final _shown = <int, ActiveDownload>{};
 
   static bool get isSupported => !kIsWeb;
@@ -44,7 +43,6 @@ class AudiobookDownloadService {
         try {
           localImagePath = await _downloadImage(offline.id, detail.image!);
         } catch (e) {
-          //
         }
       }
 
@@ -204,7 +202,6 @@ class AudiobookDownloadService {
           id, 'Download cancelled', 0.0, 0, 1, DownloadStatus.cancelled);
       await _offlineService.deleteAudiobook(id);
     } catch (e) {
-      //
     }
   }
 

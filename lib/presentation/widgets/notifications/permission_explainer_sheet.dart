@@ -11,8 +11,6 @@ Future<bool> showPermissionExplainer(
   required String message,
   String? continueLabel,
 }) async {
-  // App Review 5.1.1(iv): the system prompt always follows this message, so the
-  // sheet has a single "Continue" and can't be dismissed to delay the prompt.
   final result = await showModalBottomSheet<bool>(
     context: context,
     isDismissible: false,

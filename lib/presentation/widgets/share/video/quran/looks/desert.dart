@@ -10,8 +10,6 @@ import '../../engine/sky.dart';
 import '../../engine/strokes.dart';
 import '../quran_page.dart';
 
-/// The desert as the night ends. The dunes are ground lit by a low sun, and
-/// morning comes over them while the ayat are recited.
 class DesertPage extends QuranPage {
   DesertPage(QuranWords text)
     : super(
@@ -45,7 +43,6 @@ class DesertPage extends QuranPage {
 
   double get _day => e(1.5, duration * .96);
 
-  /// Clouds low in the sky, and at its sides: not behind the words.
   static double _overSand(double x, double y) =>
       smooth(480, 560, y) *
       (1 - smooth(630, 672, y)) *
@@ -157,7 +154,6 @@ class DesertPage extends QuranPage {
     final ramp = Ramp(tones), fog = Rgb.hex(haze), last = Rgb.hex(far);
     return Ground(
       (x, z) {
-        // Long crests across the wind, steep on the lee side.
         final warp = n.fbm(x * .012 + 9, z * .016, 3) * 5.2;
         final v = z * .052 + x * .017 + warp * .62, f = v - v.floorToDouble();
         final lean = f < .70
@@ -167,13 +163,11 @@ class DesertPage extends QuranPage {
             1.3 + 4.6 * smooth(.34, .70, m.fbm(x * .010 + 3, z * .012 + 7, 3));
         final small =
             .34 * sin(x * .19 + z * .11 + warp * 3) * n.at(x * .05, z * .05);
-        // A quiet hollow before us, and higher sand to the sides.
         final side =
             5.6 * smooth(10, 60, (x - z * .02).abs()) * smooth(14, 60, z);
         return lean * tall * smooth(5, 26, z) + small + side;
       },
       (at) {
-        // Ripples the wind left, only close to us.
         final x = at.x, z = at.z, close = 1 - smooth(22, 90, z);
         final wave = sin((z * 3.1 + x * .9 + 2.2 * n.at(x * .4, z * .4)) * 2.3);
         final v = clamp(
@@ -198,7 +192,6 @@ class DesertPage extends QuranPage {
     (44.0, -20.0),
   ];
 
-  /// A small walled inn with palms, seen across the sand.
   void _inn() {
     const wall = 0x8a5a68, dark = 0x3a2850, rim = 0xf6b98c;
     void palm(double x, double y, double h, double lean) {
@@ -269,7 +262,6 @@ class DesertPage extends QuranPage {
         rect(i, 6 - h, 3.2, 4, blend(wall, rim, .5));
       }
     }
-    // The gate, lit from the court.
     const gate = 'M 11 10 L 11 -16 Q 11 -26 20 -31 Q 29 -26 29 -16 L 29 10 Z';
     path(gate, grad(0, -31, 0, 10, [0xb0521c, 0xffb548, 0xfff0b8]));
     path(gate, rim, 1);
@@ -302,7 +294,6 @@ class DesertPage extends QuranPage {
     twinkle(box(10, 20, 520, 420), 31, 15, 1 - day);
     const sunX = 84.0;
     final glow = 672 - 20 * day;
-    // The light lies along the horizon; it leaves the words alone.
     place(
       sunX,
       glow,
@@ -328,7 +319,6 @@ class DesertPage extends QuranPage {
       c.translate(glide(1.4, 110) - 16, 0);
       layer('cloud', .9);
     });
-    // The inn stands where the far sand meets the sky.
     place(392, 688, .92, 0, () {
       layer('inn');
       for (final (i, (x, y)) in _lamps.indexed) {
@@ -339,7 +329,6 @@ class DesertPage extends QuranPage {
     });
     layer('sand at night');
     layer('sand by day', day);
-    // Sand smoking off the crests.
     final r = Random(9), smoke = Strokes();
     final ink = blend(0xb7a3c6, 0xffe9bd, day);
     for (int i = 0; i < 90; i++) {

@@ -46,9 +46,6 @@ internal object PrayerWidgetReliabilityManager {
 
     fun enqueueImmediateUpdate(context: Context) {
         try {
-            // Expedited work uses a foreground service before Android 12 and requires
-            // CoroutineWorker.getForegroundInfo(). A regular one-time job can refresh
-            // the widget without that foreground-service requirement.
             val request = OneTimeWorkRequestBuilder<PrayerWidgetReliabilityWorker>()
                 .build()
             WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(

@@ -1,7 +1,6 @@
 import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
-/// Short unit labels for countdowns (h / m / s and their translations).
 class CountdownUnits {
   const CountdownUnits(this.hour, this.minute, this.second);
 
@@ -25,16 +24,12 @@ enum CountdownRole {
   clock,
 }
 
-/// One number or unit of a countdown. Roles stay stable so the rolling text
-/// keeps unchanged digits still and eases a piece's width when it comes or
-/// goes (the hours in `1h 0m` → `59m`).
 class CountdownPiece {
   const CountdownPiece(this.role, this.text, {this.small = false});
 
   final CountdownRole role;
   final String text;
 
-  /// The seconds unit is a step smaller.
   final bool small;
 
   bool get unit =>
@@ -57,15 +52,11 @@ class CountdownPiece {
 }
 
 abstract final class CountdownFormat {
-  /// At or below this a countdown shows (and ticks) seconds.
   static const finalStretch = Duration(minutes: 10);
 
   static bool needsSeconds(Duration left) =>
       left > Duration.zero && left <= finalStretch;
 
-  /// Event countdown: `2h 14m`, `59m`; in the last ten minutes `9m 05s`,
-  /// then `42s` in the final minute. Minutes round up, so `1m` never shows
-  /// while less than a minute is left.
   static List<CountdownPiece> event(
     Duration left, {
     required CountdownUnits units,
@@ -98,8 +89,6 @@ abstract final class CountdownFormat {
     ];
   }
 
-  /// When the text of [event] next changes, measured from now. Used to tick
-  /// once a minute normally and once a second in the final stretch.
   static Duration untilNextChange(Duration left) {
     if (left <= Duration.zero) return Duration.zero;
     final step = needsSeconds(left)
@@ -111,7 +100,6 @@ abstract final class CountdownFormat {
     return Duration(microseconds: leftUs - (shown - 1) * stepUs);
   }
 
-  /// Media clock, counting up or down: `0:58`, `12:04`, `1:02:09`.
   static List<CountdownPiece> media(
     Duration at, {
     required DigitSystem digits,
@@ -124,8 +112,6 @@ abstract final class CountdownFormat {
     return digits.digits(s >= 3600 ? '${s ~/ 3600}:$mm:$ss' : '$mm:$ss');
   }
 
-  /// Focus timer (Miqaat lock), like the macOS Focus panel: `08:24`, always
-  /// with seconds; hours only past an hour (`1:05:00`).
   static List<CountdownPiece> focus(
     Duration left, {
     required DigitSystem digits,
@@ -138,7 +124,6 @@ abstract final class CountdownFormat {
     return [CountdownPiece(CountdownRole.clock, digits.digits(text))];
   }
 
-  /// The text as one plain string (for places that don't animate).
   static String plain(List<CountdownPiece> pieces) {
     final out = StringBuffer();
     for (final p in pieces) {
@@ -147,8 +132,6 @@ abstract final class CountdownFormat {
     return out.toString().trimRight();
   }
 
-  /// Screen-reader phrase at minute precision ("2 hours 14 minutes"); only
-  /// the final minute speaks seconds. Never announced as a live region.
   static String spoken(Duration left, AppLocalizations l10n) {
     final s = left.inMilliseconds <= 0
         ? 0

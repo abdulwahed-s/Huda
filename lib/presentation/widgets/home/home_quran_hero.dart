@@ -17,15 +17,11 @@ import 'package:huda/presentation/widgets/home/home_identity.dart';
 import 'package:huda/presentation/widgets/home/home_lit_hour.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_identity.dart';
 
-/// Today's ayah for the Quran journey hero: one of the curated verses the
-/// Quran widget uses (short enough to stand large, with translations),
-/// chosen by the local day, so it stays the same all day.
 abstract final class HomeTodayVerse {
   static Future<QuranWidgetCatalog>? _loading;
   static QuranWidgetCatalog? _catalog;
   static bool _failed = false;
 
-  /// The catalog once loaded (null before, or when it could not be read).
   static QuranWidgetCatalog? get catalog => _catalog;
   static bool get failed => _failed;
 
@@ -49,9 +45,6 @@ abstract final class HomeTodayVerse {
   }
 }
 
-/// The hero's ayah: the eyebrow with its surah and number, the Uthmani
-/// text large on the chrome with a soft gilt glow, then its translation and
-/// source (none in Arabic). Its words appear in turn once per launch.
 class HomeTodayAyah extends StatefulWidget {
   const HomeTodayAyah({
     super.key,
@@ -62,8 +55,6 @@ class HomeTodayAyah extends StatefulWidget {
 
   final HomeActions actions;
 
-  /// The day's ayah from the whole Qur'an, shown only if the curated set
-  /// cannot be read.
   final DailyAyah? fallback;
   final double fontSize;
 
@@ -139,7 +130,6 @@ class _HomeTodayAyahState extends State<HomeTodayAyah>
       ayah = widget.fallback!.ayahNumber;
       text = widget.fallback!.text;
     } else {
-      // The catalog is a small bundled asset: this is one frame at most.
       return SizedBox(height: widget.fontSize * 4);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -284,9 +274,6 @@ class _HomeTodayAyahState extends State<HomeTodayAyah>
   }
 }
 
-/// The way back in, right under the ayah: reading and listening side by
-/// side (stacked on narrow widths) in one gilt-edged bar, and the last radio
-/// station as a quiet line under it.
 class HomePickUpBar extends StatelessWidget {
   const HomePickUpBar({super.key, required this.state, required this.actions});
 
@@ -435,8 +422,6 @@ class HomePickUpBar extends StatelessWidget {
     }
   }
 
-  /// The surah being heard, from the reciter's list (the saved index is
-  /// the place in that list, not the surah's number).
   static int? _audioSurah(QuranAudioProgress audio) {
     try {
       final raw = audio.moshafSurahList;
@@ -463,8 +448,6 @@ class HomePickUpBar extends StatelessWidget {
   }
 }
 
-/// What the Quran journey reads from Home's data, so the hero can be drawn
-/// from the cubit's state or from fixtures alike.
 class HomeDashboardView {
   const HomeDashboardView({
     this.lastRead,
@@ -669,11 +652,6 @@ class _RadioLine extends StatelessWidget {
   }
 }
 
-/// The Khatma in the hero (owner's pick C2, 2026-12-12): an illuminated
-/// band between two gilt rules, today's juzʾ as a gold numeral in a
-/// double-ringed medallion, and beside it the day, today's portion, a fine
-/// bar, the days left and "Read today's portion". Without a plan, or with a
-/// finished one, one quiet invitation in a fine dashed frame.
 class HomeKhatmaBand extends StatelessWidget {
   const HomeKhatmaBand({
     super.key,
@@ -725,7 +703,6 @@ class HomeKhatmaBand extends StatelessWidget {
     final to = khatma.endSurah != null && khatma.endAyah != null
         ? place(khatma.endSurah!, khatma.endAyah!)
         : null;
-    // Read aloud as words; drawn with a gilt arrow between the two places.
     final portion = [
       format.localize(
         l10n.khatmaFromSurah(
@@ -861,7 +838,6 @@ class HomeKhatmaBand extends StatelessWidget {
   }
 }
 
-/// A gilt rule that fades in from both ends to a small five-petal rosette.
 class _GiltRule extends StatelessWidget {
   const _GiltRule();
 
@@ -1157,8 +1133,6 @@ class _DashedFrame extends CustomPainter {
       old.color != color || old.radius != radius;
 }
 
-/// The ۞ mark that opens a hizb in the mushaf: two squares turned to an
-/// eight-pointed star around a small circle.
 class _HizbStarPainter extends CustomPainter {
   const _HizbStarPainter({required this.color, this.fill});
 

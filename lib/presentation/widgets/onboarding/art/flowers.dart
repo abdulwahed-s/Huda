@@ -188,8 +188,6 @@ extension _Flowers on _Studio {
     );
   }
 
-  // A sweeping painted page edge. The two arrangements use different
-  // flowers and heights so that reversing the binding in RTL is visible.
   void frontispiece() {
     glow(0, -2, 178, 115, _brass, .24);
     dust(count: 28);
@@ -309,7 +307,6 @@ extension _Flowers on _Studio {
     }
   }
 
-  // Three flowers correspond in reading order to the three reminders.
   void garden() {
     glow(0, 14, 188, 103, _gold, .18);
     dust(seed: 87);
@@ -404,7 +401,6 @@ extension _Flowers on _Studio {
   }
 }
 
-/// The same hand-painted seal in the compact Skip all confirmation.
 class OnboardingFlower extends CustomPainter {
   const OnboardingFlower(this.color);
 

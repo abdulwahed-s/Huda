@@ -1,8 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui';
 
-/// A sheet of points with a colour each, drawn as one smooth surface. It holds
-/// plain numbers, so it can be worked out on another isolate.
 class Mesh {
   Mesh(this.cols, this.rows)
     : assert(cols * rows <= 65536),
@@ -11,7 +9,6 @@ class Mesh {
       ink = Int32List(cols * rows);
   final int cols, rows;
 
-  /// Two numbers for a point: its place, and its place in a texture.
   final Float32List xy, uv;
   final Int32List ink;
 
@@ -36,7 +33,6 @@ class Mesh {
           ],
       ]);
 
-  /// Draws it, coloured by its points alone or as a tint over [texture].
   void draw(Canvas canvas, [Shader? texture]) {
     final v = Vertices.raw(
       VertexMode.triangles,

@@ -170,8 +170,6 @@ class QuranAyahRosette extends StatelessWidget {
 
   final bool mushafDigits;
 
-  /// A surah's number outside the reader (index, lists): it follows the
-  /// Numerals setting. Verse markers leave it off and stay as they are.
   final bool followNumerals;
 
   final Color? color;
@@ -237,10 +235,6 @@ String quranNumber(BuildContext context, int number) {
   return String.fromCharCodes('$number'.codeUnits.map((c) => zero + c - 0x30));
 }
 
-/// Quran's mark: the {12/5} medallion distilled into a solid 12-point star
-/// with the ayah rosette at its heart, crisp from a 40 px Home plate up to
-/// the landing header. Draws in: the star traces point by point, its ground
-/// fills, the rosette closes, the heart lights.
 class QuranStarPainter extends CustomPainter {
   QuranStarPainter({
     required this.style,
@@ -253,7 +247,6 @@ class QuranStarPainter extends CustomPainter {
   final double _draw;
   final ValueListenable<double>? drawOf;
 
-  /// Space kept free under the star (the landing header's foot).
   final double foot;
 
   double get draw => drawOf?.value ?? _draw;

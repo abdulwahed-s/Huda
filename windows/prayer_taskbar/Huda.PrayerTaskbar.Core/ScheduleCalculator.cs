@@ -11,7 +11,6 @@ public sealed record ScheduleSnapshot(LocalDate Today, DailySchedule Daily,
 {
     public PrayerEvent? Next(Instant now) => Events.FirstOrDefault(item => item.Key != "sunrise" && item.Time > now);
 
-    // Match the Prayer Times page's per-prayer Iqamah windows at exact boundaries.
     public PrayerMoment? Moment(Instant now, IReadOnlyDictionary<string, int>? iqamahMinutes = null)
     {
         var started = Events.LastOrDefault(item => item.Key != "sunrise" && item.Time <= now);
@@ -83,7 +82,6 @@ public sealed class ScheduleCalculator(RamadanCalendar calendar)
         for (var index = 0; index < values.Length; index++)
         {
             var key = TaskbarConfiguration.PrayerKeys[index];
-            // Resolve wall components in the location zone before applying manual offsets.
             times[key] = values[index] is { } wall
                 ? LocationClock.Resolve(LocalDateTime.FromDateTime(wall.DateTime), zone) +
                     Duration.FromMinutes(settings.ManualOffsets[key])
@@ -113,7 +111,6 @@ public sealed class ScheduleCalculator(RamadanCalendar calendar)
     private static DateTimeOffset?[] BlendPolarDays(LocalDate date, CivilDay center,
         Func<LocalDate, CivilDay> solve, TimeSpan utcOffset)
     {
-        // Symmetric seven-day blend, using the center's offset and method parameters.
         const int radius = 3;
         var samples = Enumerable.Range(-radius, 2 * radius + 1).Select(delta =>
         {
@@ -143,7 +140,6 @@ public sealed class ScheduleCalculator(RamadanCalendar calendar)
 
     private static DateTimeOffset?[] CivilTimes(PrayerTimes raw)
     {
-        // PrayerTimePlus wraps night prayer minutes onto the input civil date.
         var halfDay = TimeSpan.FromHours(12);
         var fajr = raw.Fajr;
         if (fajr is { } dawn && raw.Sunrise is { } sunrise && dawn - sunrise > halfDay)
@@ -164,8 +160,6 @@ public sealed class ScheduleCalculator(RamadanCalendar calendar)
         var events = new List<PrayerEvent>();
         DailySchedule? daily = null;
         string? error = null;
-        // Huda allows manual offsets up to seven days. Include enough civil days to
-        // preserve yesterday/tomorrow selection even at those offset limits.
         var reach = 1 + (int)Math.Ceiling(config.Calculation!.ManualOffsets.Values
             .Max(value => Math.Abs((long)value)) / 1440.0);
         for (var offset = -reach; offset <= reach; offset++)

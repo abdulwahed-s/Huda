@@ -159,8 +159,6 @@ class _PdfViewState extends State<PdfView> {
     _readyForSaving = false;
     unawaited(
       _restoreReadingPosition().then((restored) {
-        // If the saved page could not be reached, saving would overwrite the
-        // stored progress with the cover. Leave it untouched instead.
         if (restored &&
             mounted &&
             identical(_initializedDocument, pendingDocument)) {
@@ -171,9 +169,6 @@ class _PdfViewState extends State<PdfView> {
     );
   }
 
-  /// Returns true once the viewer is at the saved position (or there was
-  /// nothing to restore). The viewer applies a restore only after it has laid
-  /// out, so a single request can land too late: confirm it and ask again.
   Future<bool> _restoreReadingPosition() async {
     if (widget.bookId == null) {
       return true;
@@ -220,7 +215,6 @@ class _PdfViewState extends State<PdfView> {
         await WidgetsBinding.instance.endOfFrame;
         return true;
       }
-      // Not laid out yet, or the first request was dropped: ask again.
       if (attempt % 5 == 4) await request();
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }

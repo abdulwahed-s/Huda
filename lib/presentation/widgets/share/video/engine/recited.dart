@@ -6,7 +6,6 @@ import 'ink.dart';
 import 'lettering.dart';
 import 'sketch.dart';
 
-/// The colours of recited words over one painting.
 class WordInk {
   const WordInk({
     required this.ink,
@@ -19,27 +18,19 @@ class WordInk {
     this.shadowColor = 0,
   });
 
-  /// Resting ink, the ink under the voice, and the light behind it.
   final int ink, lit, glow;
   final double glowAlpha;
 
-  /// Translation and reference.
   final int second;
 
-  /// Ayat that are not being recited, for a reciter without word times. A
-  /// solid colour: see-through letters darken where they join.
   final int dim;
 
-  /// A soft edge that keeps the words clear of a busy picture.
   final double shadow;
   final int shadowColor;
 }
 
-/// One word as it is recited: its place in the ayah, and its start and end in
-/// seconds from the start of the recording.
 typedef WordTime = (int word, double start, double end);
 
-/// An ayah and its recording.
 class SpokenAyah {
   const SpokenAyah(
     this.number,
@@ -51,12 +42,8 @@ class SpokenAyah {
   final String text;
   final double seconds;
 
-  /// The words of [text] in the order they are recited: a word comes again
-  /// where the reciter goes back to repeat a phrase after a breath. Empty when
-  /// this reciter's times aren't known.
   final List<WordTime> words;
 
-  /// Every word has its time.
   bool get timed {
     final n = text.split(' ').length;
     int next = 0;
@@ -73,20 +60,17 @@ class _Word {
   final int ayah;
   final String text;
 
-  /// Film time.
   final double start;
 
   late final bool closes = text.contains('﴿');
   late final bool rests = closes || 'ۖۗۘۙۚۛۜ'.contains(text[text.length - 1]);
 
-  /// "and", "so", "then": a line may end before it.
   late final bool joins = _joins.hasMatch(text);
   late final int letters = _letters.allMatches(text).length;
   static final _joins = RegExp('^(\u0648|\u0641|\u062b\u064f\u0645)');
   static final _letters = RegExp('[\u0621-\u064a\u0671]');
 }
 
-/// The words of recited ayat and when each is said, whatever their size.
 class _Told {
   _Told(Sketch k, List<SpokenAyah> ayat, double at) {
     double clock = at;
@@ -100,7 +84,6 @@ class _Told {
       }
       double letters = 0;
       for (int i = 0; i < tokens.length; i++) {
-        // Without times only for the order of things: nothing follows it.
         final start = from[i] ?? .1 + (a.seconds - .5) * letters / n;
         letters += tokens[i].length;
         words.add(
@@ -135,32 +118,22 @@ class _Told {
 
   final words = <_Word>[];
 
-  /// Film time where each ayah's recording starts, and where the last ends.
   final starts = <double>[];
   late final double end;
 
-  /// Every word in the order it is recited, by its place in the whole text,
-  /// in film time.
   final said = <WordTime>[];
 
-  /// Words that may not begin a page: the reciter goes back over them.
   final held = <int>{};
 
-  /// How long the reciter rests before a word, where he does.
   final rests = <int, double>{};
 
-  /// How wide each word is at size 100, and the space between two.
   late final List<double> wide;
   late final double space;
 }
 
-/// The light that goes with the voice along one line of words, however they
-/// came to stand there: set by us, or printed on a page.
 class VoiceLight {
   VoiceLight(this.said, this.visits, this._places);
 
-  /// The light on the [count] words from place [first] on, out of all that is
-  /// recited. [places] are their left and right edges.
   factory VoiceLight.of(
     List<WordTime> all,
     int first,
@@ -189,16 +162,12 @@ class VoiceLight {
     );
   }
 
-  /// What is recited on this line, in order, by the word's place on it.
   final List<WordTime> said;
 
-  /// From when to when the voice is here: once, or again after a repeat.
   final List<(double, double)> visits;
   final List<(double, double)> Function() _places;
   late final List<(double, double)> _boxes = _places();
 
-  /// Where the light is at [time], how wide it is and how bright. It stays
-  /// [inside] the edges of a word.
   (double, double, double) at(
     double time, {
     double inside = 10,
@@ -214,7 +183,6 @@ class VoiceLight {
         final b = _boxes[word];
         final next = i + 1 < said.length ? said[i + 1] : null;
         if (at >= (next?.$2 ?? to)) continue;
-        // During a breath the light goes back with him.
         return next != null && next.$1 <= word && at > to
             ? mix(
                 b.$1 + inside,
@@ -230,7 +198,6 @@ class VoiceLight {
       return _boxes[said.last.$1].$1 + inside;
     }
 
-    // A short glide keeps the light calm, and just ahead of the voice.
     double at = 0, wide = 0;
     const span = .34, lead = .14, steps = 9;
     for (int i = 0; i < steps; i++) {
@@ -241,7 +208,6 @@ class VoiceLight {
     }
     double on = 0;
     for (final (i, (from, to)) in visits.indexed) {
-      // Between two visits it is low, so the words it crosses stay unlit.
       double rise = .38, fall = .55;
       if (i > 0) rise = min(rise, (from - visits[i - 1].$2) * .5);
       if (i + 1 < visits.length) fall = min(fall, (visits[i + 1].$1 - to) * .5);
@@ -255,16 +221,13 @@ class VoiceLight {
   }
 }
 
-/// One line of recited words, shaped whole.
 class VerseLine {
   VerseLine._(this._verse, this._words, this._first);
   final Verse _verse;
   final List<_Word> _words;
 
-  /// The place of its first word in the whole text.
   final int _first;
 
-  /// Where the voice is on this line.
   late final VoiceLight _light = VoiceLight.of(
     _verse.said,
     _first,
@@ -274,15 +237,12 @@ class VerseLine {
 
   late final String text = _words.map((w) => w.text).join(' ');
 
-  /// When its first word starts, in film time.
   double get from => _words.first.start;
 
-  /// Whether the word at this place in the whole text is on this line.
   bool holds(int word) => word >= _first && word < _first + _words.length;
   late final Paragraph _shaped = _verse._shape(text);
   late final double width = _shaped.longestLine;
 
-  /// Each word's left and right edge, from the line's own left edge.
   late final List<(double, double)> _boxes = () {
     final left = Verse._sheet - width;
     int at = 0;
@@ -301,28 +261,21 @@ class VerseLine {
   }();
 }
 
-/// The lines that are on the screen together, or all of them where they flow.
 class VersePage {
   VersePage._(this.lines);
   final List<VerseLine> lines;
 
-  /// When its first word starts, and when the voice leaves it.
   double get from => lines.first.from;
   late final double until = lines
       .map((l) => l._light.visits.isEmpty ? from : l._light.visits.last.$2)
       .reduce(max);
 
-  /// The ayat it shows, whole or in part.
   late final Set<int> ayat = {
     for (final l in lines)
       for (final w in l._words) w.ayah,
   };
 }
 
-/// Recited text in whole lines, with a light that goes with the voice.
-///
-/// Everything is on the page from the start. With word times the light moves
-/// from word to word; without them the ayah being recited is the clear one.
 class Verse {
   Verse(
     this.k, {
@@ -348,15 +301,11 @@ class Verse {
   final Sketch k;
   final List<SpokenAyah> ayat;
 
-  /// Film time of the first recording's first sample.
   final double at;
   final double size, measure, step, x;
 
-  /// The most lines that are seen together.
   final int maxLines;
 
-  /// All lines are one long page that rises behind a window of [maxLines],
-  /// instead of pages that turn.
   final bool flows;
   final WordInk look;
 
@@ -364,22 +313,15 @@ class Verse {
 
   late final _Told _told = k.memo(('told', ayat, at), () => _Told(k, ayat, at));
 
-  /// Film time where each ayah's recording starts, and where the last ends.
   List<double> get starts => _told.starts;
   double get end => _told.end;
 
-  /// How well the lines break, and how well the pages turn; lower is better.
   late final double ease, turn;
 
-  /// Every ayah has the real times of its words.
   late final bool timed = ayat.every((a) => a.timed);
 
-  /// Every word in the order it is recited, by its place in the whole text,
-  /// in film time.
   List<WordTime> get said => _told.said;
 
-  /// When the voice comes to a line, and to which of them all: one after the
-  /// other, or back again where the reciter repeats.
   late final List<(double, int)> course = () {
     final lines = [for (final page in pages) ...page.lines];
     if (!timed) return [for (final (i, l) in lines.indexed) (l.from, i)];
@@ -394,7 +336,6 @@ class Verse {
     return out;
   }();
 
-  /// Lines are shaped on a sheet this wide, against its right edge.
   static const _sheet = 1600.0;
 
   Paragraph _shape(String text, {Shader? shader, List<Shadow>? shadows}) {
@@ -425,7 +366,6 @@ class Verse {
     return b.build()..layout(const ParagraphConstraints(width: _sheet));
   }
 
-  /// Breaks lines where the meaning pauses when that costs little.
   List<VerseLine> _lines() {
     final words = _told.words, n = words.length;
     final wide = [for (final w in _told.wide) w * size / 100];
@@ -451,7 +391,6 @@ class Verse {
                 : joins
                 ? -.45
                 : .35) +
-            // An ayah starts on a line of its own when it can.
             inside * 1.5 +
             (!last.rests && !joins && j < n && last.letters <= 3 ? .7 : 0) +
             (j - i == 1 && n > 3 ? .5 : 0);
@@ -469,9 +408,6 @@ class Verse {
     ];
   }
 
-  /// Pages end where the meaning allows a stop and the reciter really rests,
-  /// even if they differ in length. Without word times a page may only turn
-  /// between two ayat.
   void _pages(List<VerseLine> lines) {
     final m = lines.length;
     final _Told(:held, :rests) = _told;
@@ -511,21 +447,17 @@ class Verse {
     ];
   }
 
-  /// The reciter rests wherever a page turns.
   late final bool calm =
       !timed ||
       pages
           .skip(1)
           .every((page) => (_told.rests[page.lines.first._first] ?? 0) >= .2);
 
-  /// An ayah goes on from one page to the next.
   late final bool breaks = [
     for (int i = 1; i < pages.length; i++)
       pages[i - 1].ayat.last == pages[i].ayat.first,
   ].contains(true);
 
-  /// The moment close to [time] where a page turns, or else where the reciter
-  /// goes on after a rest; [time] itself when there is none.
   double pause(double time) {
     double? nearest(Iterable<double> all, double within) => all
         .where((at) => (at - time).abs() < within)
@@ -543,8 +475,6 @@ class Verse {
         time;
   }
 
-  /// Paints [page] centred on [centre]. [seen] says how much of a line is
-  /// there at a height.
   void paint(
     VersePage page,
     double centre,
@@ -582,7 +512,6 @@ class Verse {
   void _lit(VerseLine line, double time) {
     final (at, half, on) = line._light.at(time);
     if (on <= .003) return _put(line._shaped);
-    // The light lies behind the ink, never over it.
     k.place(at, -size * .06, 1, 0, () {
       final r = half + size * .95, a = look.glowAlpha * on;
       k.c.scale(1, .56);
@@ -616,8 +545,6 @@ class Verse {
     );
   }
 
-  /// No word times: the ayah being recited is the clear one, and at rest,
-  /// before and after the voice, all of it is clear.
   void _clear(VerseLine line, double time) {
     if (ayat.length == 1) return _put(line._shaped);
     final rest = max(

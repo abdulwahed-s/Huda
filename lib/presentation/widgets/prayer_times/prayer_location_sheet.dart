@@ -155,7 +155,6 @@ class _PrayerLocationSheetState extends State<PrayerLocationSheet>
       context,
       _cubit,
       service: widget.cityService,
-      // Show the city's times now; its alerts keep scheduling behind.
       onShown: () {
         if (mounted && _work == _Work.choosing) {
           setState(() => _work = _Work.idle);
@@ -163,7 +162,6 @@ class _PrayerLocationSheetState extends State<PrayerLocationSheet>
       },
     );
     if (!mounted) return;
-    // Another action may have started once the city was shown.
     if (_work != _Work.choosing && _work != _Work.idle) return;
     setState(() {
       if (!pick.picked) {

@@ -12,8 +12,6 @@ import 'card_editor.dart';
 import 'card_print.dart';
 import 'card_timing.dart';
 
-/// Opens the day's card; several, or a day that asks for a choice, are
-/// picked from their pictures first.
 void _open(BuildContext context, List<String> ids, {bool choose = false}) {
   if (ids.length == 1 && !choose) {
     openCard(context, ids.first);
@@ -67,8 +65,6 @@ class RamadanCardEntry extends StatelessWidget {
   );
 }
 
-/// The day's card on the calendar and the Ramadan page: words first, the
-/// card on its envelope at the end, standing a little out of the row.
 class CardEntry extends StatelessWidget {
   const CardEntry({super.key, required this.ids, this.choose = false});
   final List<String> ids;
@@ -85,7 +81,6 @@ class CardEntry extends StatelessWidget {
       final cw = wide ? 88.0 : 78.0;
       const up = 14.0;
       final room = CardOnEnvelope.room(cw);
-      // A day with several cards shows them, side by side, as many as fit.
       final shown = ids.take(box.maxWidth >= 680 ? 3 : box.maxWidth >= 520 ? 2 : 1).toList();
       final small = cw * .84;
       final artWidth = room.width + (shown.length - 1) * (small + t.space.xs);
@@ -161,7 +156,6 @@ class CardEntry extends StatelessWidget {
   }
 }
 
-/// Several cards for one day, as pictures.
 class _Choices extends StatelessWidget {
   const _Choices({required this.ids, required this.onPick});
   final List<String> ids;

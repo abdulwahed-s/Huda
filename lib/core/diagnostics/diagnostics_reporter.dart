@@ -27,14 +27,12 @@ import 'sender.dart';
 import 'session_store.dart';
 import 'unclean_exit.dart';
 
-/// A change in where an event is on its way to the server.
 class DeliveryUpdate {
   const DeliveryUpdate(this.eventId, this.state);
   final String eventId;
   final DeliveryState state;
 }
 
-/// Row for the legacy `error_reports` table (plan D10 shadow write).
 typedef LegacyInsert = Future<void> Function(Map<String, Object?> row);
 
 typedef TestQueueSnapshot = ({
@@ -43,8 +41,6 @@ typedef TestQueueSnapshot = ({
   Map<String, Object?> stats,
 });
 
-/// Everything the reporter needs from the outside, so tests can replace each
-/// piece. `CrashReporter` wires the production versions.
 class ReporterEnvironment {
   const ReporterEnvironment({
     required this.directory,
@@ -84,22 +80,18 @@ class ReporterEnvironment {
     this.nativeDiagnostics,
   });
 
-  /// `null` means diagnostics are unavailable here.
   final Future<Directory?> Function() directory;
   final Future<void> Function()? wipeStorage;
 
-  /// Production Android FOSS shares its consent decision between engines.
   final Future<ConsentGate> Function()? consentGate;
   final Future<ConsentDecision> Function(ConsentGate, bool)? persistConsent;
   final Future<bool> Function(ConsentDecision?)? discardConsent;
 
-  /// FOSS builds: nothing is written or sent until the person opts in.
   final bool requiresConsent;
   final Future<bool> Function() loadConsent;
   final Uri endpoint;
   final String apiKey;
 
-  /// Debug builds don't report; profile and release do.
   final bool isDebug;
   final Future<bool> Function()? isOnline;
   final Future<DeviceSnapshot> Function()? deviceSnapshot;
@@ -111,7 +103,6 @@ class ReporterEnvironment {
   consentLegacyInsert;
   final bool shadowLegacy;
 
-  /// An isolated test queue that only sends on explicit request.
   final ({String channel, String installId})? testScope;
   final HttpClientFactory? clientFactory;
   final DateTime Function()? now;
@@ -125,31 +116,18 @@ class ReporterEnvironment {
   final int sessionEventCap;
   final int maxHeld;
 
-  /// Settings by SharedPreferences key, for `app_state`/`runtime` (may throw
-  /// before preferences exist; that yields an empty block).
   final PreferenceReader? appPreferences;
 
-  /// This boot's time, and whether a debugger is attached. Native supplies
-  /// both in steps 4 to 5b; `null` (the default) means unknown, which keeps
-  /// the unclean-exit heuristic from flagging anything.
   final Future<DateTime?> Function()? bootTime;
   final Future<bool?> Function()? debuggerAttached;
 
-  /// Whether a native `clean_exit` hook exists on this platform (macOS, step
-  /// 5), which makes the heuristic eligible there.
   final bool nativeCleanExitSignal;
 
-  /// iOS/macOS: MetricKit delivers a crash at the next launch, at a time of
-  /// its choosing (often after the collector ran). A session the heuristic
-  /// would flag is therefore held for one more launch, so a crash record
-  /// that arrives late explains it instead of a false `oom`.
   final bool deferUncleanExitOneLaunch;
 
   final Duration sessionUrgentDelay;
   final Duration sessionRelaxedDelay;
 
-  /// The native crash records and process-state summary (Android from step
-  /// 4). `null` where there is no native side yet.
   final NativeDiagnostics? nativeDiagnostics;
 }
 
@@ -159,7 +137,6 @@ class _Entry {
   String? fingerprint;
   bool written = false;
 
-  /// Repeats seen but not yet recorded in the outbox.
   int unpersisted = 0;
   Timer? repeatTimer;
   final Completer<String?> done = Completer<String?>();
@@ -171,19 +148,11 @@ class _Held {
   final _Entry entry;
   final String quickKey;
 
-  /// Completes when the job scheduled before this one has passed its claim
-  /// step (or ended). Waiting for it makes the fingerprint claim happen in
-  /// report order, whatever order the async work finishes in.
   Future<void> turn = Future<void>.value();
 
-  /// Completed by this job right after its claim step (or when it ends).
   final Completer<void> claimed = Completer<void>();
 }
 
-/// The reporter (plan Phase 1 item 5). `report()` is synchronous at the call
-/// site and does almost nothing there; parsing, scrubbing, encoding and the
-/// file write run in `Timer.run`, inside a guarded zone so anything that goes
-/// wrong in there is counted and never re-enters the reporter.
 class DiagnosticsReporter {
   DiagnosticsReporter(this.env)
     : _now = env.now ?? DateTime.now,
@@ -203,8 +172,6 @@ class DiagnosticsReporter {
   String? _consentGeneration;
   bool _inReport = false;
 
-  /// Bumped when consent is withdrawn, so work that started before it can
-  /// tell it must not write.
   int _epoch = 0;
   Future<SendReport>? _activeFlush;
 
@@ -222,29 +189,20 @@ class DiagnosticsReporter {
   String? _sessionId;
   int _stored = 0;
 
-  // Session, health (plan Phase 2).
   SessionStore? _sessions;
   SessionRecorder? _recorder;
   HealthStore? _health;
   Future<void>? _sessionStart;
 
-  /// The running session start and examine, so `clearPending` can wait for
-  /// them (they re-check consent before each write, so they end quickly).
   Future<void>? _startFuture;
   Future<int>? _examining;
 
-  // Native records (plan Phase 4 item 8).
   Future<Set<String>>? _nativeRun;
   bool _desktopDrainActive = false;
   final Set<String> _nativeMatched = <String>{};
 
-  /// iOS/macOS: sessions whose run quit through `applicationWillTerminate`
-  /// (native `clean_exit`), for [examineSessions].
   final Set<String> _nativeCleanExits = <String>{};
 
-  /// iOS/macOS: suspect sessions inside the time range of a fatal MetricKit
-  /// crash that matched no session (probably that crash), for
-  /// [examineSessions]: no `oom` for them, and no credit.
   final Set<String> _nativeCrashWindows = <String>{};
   ProcessStateThrottle? _processState;
   DateTime? _sessionStartedAt;
@@ -274,13 +232,10 @@ class DiagnosticsReporter {
   bool _supabaseReady = false;
   final List<Map<String, Object?>> _shadowQueue = <Map<String, Object?>>[];
 
-  // ---- public surface ------------------------------------------------------
-
   Stream<DeliveryUpdate> get deliveryUpdates => _updates.stream;
 
   bool get isMainIsolate => _isMainIsolate;
 
-  /// The consent answer, or `null` until it has loaded.
   bool? get consentIfKnown => _consent;
 
   Future<PipelineStats?> get stats async {
@@ -293,7 +248,6 @@ class DiagnosticsReporter {
 
   void markMainIsolate() => _isMainIsolate = true;
 
-  /// Returns the event id, or `null` when nothing will be recorded.
   String? report(
     Object? error,
     StackTrace? stack, {
@@ -315,8 +269,6 @@ class DiagnosticsReporter {
     return entry?.id;
   }
 
-  /// Like [report], but completes after the event reached the outbox
-  /// (background isolates must not exit before that).
   Future<String?> reportAndWait(
     Object? error,
     StackTrace? stack, {
@@ -347,8 +299,6 @@ class DiagnosticsReporter {
     String reason = '',
     Map<String, Object?> extra = const {},
   }) {
-    // Every handled failure leaves a crumb, even when nothing is recorded
-    // (debug build, no consent): later events show it.
     try {
       final type = error.runtimeType.toString();
       Breadcrumbs.add('handled', reason.isEmpty ? type : '$reason ($type)');
@@ -362,12 +312,6 @@ class DiagnosticsReporter {
     );
   }
 
-  /// The event that was already created for [exception] (plan Phase 1 item 5).
-  ///
-  /// `FlutterError.onError` runs before `ErrorWidget.builder`, so the error
-  /// screen can find the event here. `Expando` throws for String, num, bool,
-  /// null and records, so those (and any `Expando` failure) fall back to the
-  /// last UI event recorded in the same frame.
   String? eventIdFor(Object? exception) {
     try {
       if (_consent == false || _wipePending != null) return null;
@@ -398,8 +342,6 @@ class DiagnosticsReporter {
     return _loadConsent();
   }
 
-  /// Waits (bounded) for events that are still being written, so a restart
-  /// doesn't lose the report.
   Future<void> awaitPendingWrites({
     Duration timeout = const Duration(milliseconds: 500),
   }) async {
@@ -426,11 +368,9 @@ class DiagnosticsReporter {
         }
         await persist();
       });
-      // A failed write is visible to its caller but doesn't block later choices.
       _persistConsent = saved.then<void>((_) {}, onError: (Object _) {});
     }
     if (!enabled) {
-      // Close the in-memory gate immediately, before SharedPreferences I/O.
       _consent = false;
       _consentLoad = Future<bool>.value(false);
       await Future.wait([saved, clearPending()]);
@@ -468,8 +408,6 @@ class DiagnosticsReporter {
           if (withdrawn) {
             await _startClearPending(wipeStorage: false);
           } else if (revision == _consentRevision) {
-            // Keep the existing grant if the platform rejected the decision.
-            // Its sender was stopped when withdrawal was requested.
             _sender = null;
             final current = await _readConsent();
             _consentLoad = Future<bool>.value(current);
@@ -481,8 +419,6 @@ class DiagnosticsReporter {
       final decision = await gate.locked(() async {
         final current = await gate.read();
         if (current != null && current.enabled) return current;
-        // A previous process may have died after persisting withdrawal,
-        // or a file may have been unavailable when it tried to erase it.
         await _wipeStorage(strict: true);
         return env.persistConsent!(gate, true);
       });
@@ -498,7 +434,6 @@ class DiagnosticsReporter {
     return saved;
   }
 
-  /// Delete everything we hold and forget this session's in-memory state.
   Future<void> clearPending() => _startClearPending();
 
   Future<void> _startClearPending({bool wipeStorage = true}) {
@@ -515,11 +450,6 @@ class DiagnosticsReporter {
   Future<void> _clearPending({required bool wipeStorage}) async {
     _flushTimer?.cancel();
     final ending = _endSession();
-    // Let events that are being built finish, and a send that is already in
-    // flight (both bounded, so the Settings toggle never hangs), and the
-    // statistics and health writes that are queued, so none of them recreates
-    // a file after the wipe. Jobs that start from here on see consent
-    // withdrawn.
     final health = _health;
     final stats = _stats;
     Future<bool> settle(Duration limit) async {
@@ -546,7 +476,6 @@ class DiagnosticsReporter {
     if (wipeStorage) await _wipeStorage();
     await _discardNative(onlyOff: !wipeStorage);
     if (!settled && wipeStorage) {
-      // An I/O operation already past its consent check may finish late.
       await settle(const Duration(seconds: 1));
       await _wipeStorage();
       await _discardNative(onlyOff: !wipeStorage);
@@ -588,7 +517,6 @@ class DiagnosticsReporter {
   }
 
   void _forgetStorage() {
-    // The next opt-in must build fresh storage and session state.
     _root = null;
     _outbox = null;
     _stats = null;
@@ -646,8 +574,6 @@ class DiagnosticsReporter {
     return work;
   }
 
-  /// Sends now. [force] ignores the backoff (the person tapped retry).
-  /// Returns `null` when nothing was attempted.
   Future<SendReport?> flush({bool force = false, Duration? budget}) async {
     if (env.testScope != null) return null;
     return _flush(force: force, budget: budget);
@@ -673,8 +599,6 @@ class DiagnosticsReporter {
     );
   }
 
-  /// Build twelve isolated, near-limit, schema-valid envelopes for the
-  /// sender's byte-budget test. The fixed payload contains no app/user data.
   Future<int> queueTestBatch() async {
     final scope = env.testScope;
     if (scope == null || !await canReport()) return 0;
@@ -720,7 +644,6 @@ class DiagnosticsReporter {
       if (!await canReport() || !_allows(epoch)) return null;
       final sender = await _senderOrNull();
       if (sender == null || !_allows(epoch)) return null;
-      // Nothing queued: no lease file, no connectivity check, no request.
       if (await _outbox?.count() == 0 && !(await _hasHeartbeatDue())) {
         return const SendReport(SendStatus.idle);
       }
@@ -751,7 +674,6 @@ class DiagnosticsReporter {
     }
   }
 
-  /// Writes the person's note for [eventId]; the sender posts it.
   Future<bool> submitFeedback(
     String eventId,
     String message, {
@@ -783,10 +705,8 @@ class DiagnosticsReporter {
     }
   }
 
-  /// App start: migrate the legacy queue, then flush.
   Future<void> startup() => _startup();
 
-  /// Resume trigger.
   void onResume() {
     if (_wipePending == null && _isMainIsolate) {
       if (_consent == false) {
@@ -803,7 +723,6 @@ class DiagnosticsReporter {
     _scheduleFlush();
   }
 
-  /// D10: the main isolate may write to legacy `error_reports` from now on.
   void supabaseReady() {
     _supabaseReady = true;
     final queued = List<Map<String, Object?>>.of(_shadowQueue);
@@ -812,8 +731,6 @@ class DiagnosticsReporter {
       unawaited(_shadowInsert(row));
     }
   }
-
-  // ---- report path ---------------------------------------------------------
 
   _Entry? _report(
     Object? error,
@@ -825,8 +742,6 @@ class DiagnosticsReporter {
     Map<String, Object?>? extra,
   }) {
     if (kIsWeb || env.isDebug) return null;
-    // Anything raised from inside the reporter's own zone must never come
-    // back as a report.
     if (Zone.current[_zoneKey] == true) return null;
     if (_inReport) return null;
     _inReport = true;
@@ -842,7 +757,6 @@ class DiagnosticsReporter {
         return existing;
       }
       if (_byQuickKey.length >= env.sessionEventCap * 4) {
-        // Storm of distinct errors: bounded memory, counted once we can.
         _count(PipelineStats.droppedCap);
         return null;
       }
@@ -872,8 +786,6 @@ class DiagnosticsReporter {
         if (_held.length < env.maxHeld) {
           _held.add(held);
         } else {
-          // Over the cap: forget it entirely, so the same error can still be
-          // reported later (once consent is known).
           _byQuickKey.remove(key);
           _byId.remove(entry.id);
           _delivery.remove(entry.id);
@@ -895,7 +807,6 @@ class DiagnosticsReporter {
     try {
       _ids[error!] = id;
     } catch (_) {
-      // String, num, bool, null, records: the same-frame fallback covers them.
     }
   }
 
@@ -931,8 +842,6 @@ class DiagnosticsReporter {
     }
   }
 
-  /// Notes one more repeat of [entry] (or, with [counted], schedules the
-  /// persistence of repeats already added to `unpersisted`).
   void _countRepeat(_Entry entry, {bool counted = false}) {
     if (!counted) entry.unpersisted += 1;
     if (!entry.written) return;
@@ -958,7 +867,6 @@ class DiagnosticsReporter {
 
   Future<void> _lastClaim = Future<void>.value();
 
-  /// How long a job waits for the job before it to claim (see `_Held.turn`).
   static const Duration _claimTurnTimeout = Duration(seconds: 3);
 
   void _schedule(_Held held) {
@@ -985,8 +893,6 @@ class DiagnosticsReporter {
     );
   }
 
-  /// Runs [job] off the call stack in a zone that swallows (and counts) its
-  /// own failures.
   void _guarded(Future<void> Function() job, {void Function()? onDone}) {
     runZonedGuarded(
       () {
@@ -1042,7 +948,6 @@ class DiagnosticsReporter {
     }
 
     final snapshot = await _device();
-    // Consent may have been withdrawn while the device lookup ran.
     if (!await canReport() || !_allows(epoch)) return;
     final installId = await _installId(root, epoch);
     if (installId == null) return;
@@ -1050,11 +955,6 @@ class DiagnosticsReporter {
     mergeLiveDevice(runtime, await _liveDevice());
     if (!_allows(epoch)) return;
 
-    // Claim in report order: the first-reported event of a fingerprint is the
-    // survivor, however long each job's async work took. Every job completes
-    // `claimed` (in `_process`'s finally at the latest); the timeout covers a
-    // job stuck in a platform call that never answers, so one stalled job
-    // can't hold up every later claim for the rest of the session.
     await held.turn.timeout(_claimTurnTimeout, onTimeout: () {});
     if (!await canReport() || !_allows(epoch)) return;
     final context = DiagnosticContext(
@@ -1077,12 +977,6 @@ class DiagnosticsReporter {
       occurrences: occurrences,
     );
 
-    // From here to the claim below there is no `await`, so two events of the
-    // same fingerprint can never both pass as "first" and the session cap
-    // can't be overshot by concurrent jobs.
-    //
-    // Same bug reached by a different quick key (different numbers in the
-    // message, say): fold into the first event of the session.
     final first = _byFingerprint[event.fingerprint];
     if (first != null && !identical(first, entry)) {
       _aliases[entry.id] = first.id;
@@ -1108,8 +1002,6 @@ class DiagnosticsReporter {
     if (event.kind == EventKind.flutterUiError) _countUiErrorSession();
 
     void release() {
-      // `clearPending` already reset the count and the fingerprint map for a
-      // withdrawn epoch: releasing into the new one would undercount it.
       if (epoch != _epoch) return;
       if (_stored > 0) _stored -= 1;
       if (identical(_byFingerprint[event.fingerprint], entry)) {
@@ -1135,7 +1027,6 @@ class DiagnosticsReporter {
       await _stats?.increment(PipelineStats.reporterErrors);
     }
     if (!_allows(epoch)) {
-      // Consent was withdrawn while this event was being built.
       release();
       return;
     }
@@ -1152,8 +1043,6 @@ class DiagnosticsReporter {
     _shadow(event);
   }
 
-  /// The native live values (memory, thermal, power, disk) for a Dart event;
-  /// `null` off the main isolate or when native doesn't answer in time.
   Future<Map<String, Object?>?> _liveDevice() async {
     final bridge = env.nativeDiagnostics;
     if (bridge == null || !_isMainIsolate) return null;
@@ -1188,7 +1077,6 @@ class DiagnosticsReporter {
       lifecycle: LiveState.lifecycle ?? _lifecycle(),
       preferences: env.appPreferences,
     );
-    // This reporter's own clock (tests, background isolates) wins.
     runtime['uptime_ms'] = _uptime.elapsedMilliseconds;
     if (_installAgeBucket != null) {
       runtime['install_age_bucket'] = _installAgeBucket;
@@ -1202,7 +1090,6 @@ class DiagnosticsReporter {
     return AppStateSnapshot.collect(read);
   }
 
-  /// `app` block plus what this run knows about updates.
   Map<String, Object?> _appBlock(Map<String, Object?> base) {
     final app = <String, Object?>{...base};
     if (_previousBuild != null) app['previous_build'] = _previousBuild;
@@ -1212,14 +1099,8 @@ class DiagnosticsReporter {
     return app;
   }
 
-  // ---- sessions, health (plan Phase 2) --------------------------------------
-
-  /// The main isolate's session id (also on every event).
   String get sessionId => _sessionId ??= _uuid.v4();
 
-  /// Only the main isolate owns the health counters: a headless background
-  /// engine neither counts nor sends a heartbeat (it would race the main
-  /// isolate's read-modify-write of the same file).
   HealthStore? get _mainHealth => _isMainIsolate ? _health : null;
 
   Future<bool> _hasHeartbeatDue() async {
@@ -1230,10 +1111,6 @@ class DiagnosticsReporter {
     }
   }
 
-  /// Starts the session file, once per consent epoch. Main isolate only,
-  /// consent first: without it nothing is written, and breadcrumbs stay in
-  /// memory. Everything here is off the startup path (it runs after the first
-  /// frame) and none of it throws.
   Future<void> beginSession() {
     if (!_isMainIsolate || kIsWeb) return Future<void>.value();
     return _sessionStart ??= (_startFuture = _beginSession());
@@ -1255,8 +1132,6 @@ class DiagnosticsReporter {
         return;
       }
       final snapshot = await _device();
-      // Every step below that writes is preceded by this check: a consent
-      // withdrawal mid-start must not bring a file back after the wipe.
       if (!alive()) {
         _sessionStart = null;
         return;
@@ -1319,9 +1194,6 @@ class DiagnosticsReporter {
         recorder.markDirty(urgent: true);
         _pushProcessState();
       };
-      // The session file first, then the summary naming it, then the count:
-      // a native crash in between is matched to this session (file or
-      // summary), so it is never counted as a session a second time.
       await recorder.writeNow();
       if (!alive()) return;
       _pushProcessState();
@@ -1363,8 +1235,6 @@ class DiagnosticsReporter {
           );
   }
 
-  /// The process-state summary (plan Phase 4 item 6): build (added natively),
-  /// session, foreground, route. On the session triggers, throttled to 1/s.
   void _pushProcessState() {
     try {
       final throttle = _processState;
@@ -1407,8 +1277,6 @@ class DiagnosticsReporter {
     );
   }
 
-  /// Lifecycle change from the app (see `CrashReporter`). `paused` and
-  /// `detached` are written immediately; `detached` is the clean exit.
   void noteLifecycle(String state) {
     try {
       LiveState.noteLifecycle(state);
@@ -1479,19 +1347,6 @@ class DiagnosticsReporter {
     } catch (_) {}
   }
 
-  /// Looks at the sessions earlier runs left behind: applies the unclean-exit
-  /// heuristic to each one nobody has examined, emits `oom` (suspected) for
-  /// the ones that qualify, credits `crashed_sessions`, and marks every one
-  /// examined so the rotation may delete it.
-  ///
-  /// [nativeMatched] lets steps 4 to 5b pass the ids of sessions a native
-  /// record already explained (they run the native collector first).
-  ///
-  /// [nativeCleanExits] names sessions whose run quit cleanly by the native
-  /// `clean_exit` hook (iOS/macOS `applicationWillTerminate`).
-  ///
-  /// [nativeCrashWindows] names suspect sessions an unmatched MetricKit crash
-  /// may explain (see [nativeCrashWindows]).
   Future<int> examineSessions({
     Set<String> nativeMatched = const {},
     Set<String> nativeCleanExits = const {},
@@ -1506,11 +1361,8 @@ class DiagnosticsReporter {
     return run;
   }
 
-  /// The native clean exits seen by [collectNative] so far.
   Set<String> get nativeCleanExits => _nativeCleanExits;
 
-  /// Suspect sessions inside an unmatched fatal MetricKit crash's time range,
-  /// seen by [collectNative] so far.
   Set<String> get nativeCrashWindows => _nativeCrashWindows;
 
   Future<int> _examineSessions(
@@ -1565,9 +1417,6 @@ class DiagnosticsReporter {
         }
         final matched = nativeMatched.contains(session.sessionId);
         final inCrashWindow = nativeCrashWindows.contains(session.sessionId);
-        // Held by an earlier launch, which already compared that launch's
-        // run with this session: only a clean exit or a crash record that
-        // arrived since can clear it now (fix round 1, M1).
         final deferredEarlier =
             session.deferredBy != null && session.deferredBy != sessionId;
         var verdict = deferredEarlier
@@ -1587,7 +1436,6 @@ class DiagnosticsReporter {
         if (!deferredEarlier &&
             verdict.suspected &&
             env.deferUncleanExitOneLaunch) {
-          // First launch to see it: wait one launch for a late crash record.
           session.deferredBy = sessionId;
           try {
             if (alive()) await store.write(session);
@@ -1597,9 +1445,6 @@ class DiagnosticsReporter {
         if (verdict.suspected) {
           installId ??= await _installId(_root!, epoch);
           if (installId == null || !alive()) return flagged;
-          // The id comes from the session id: if the `examined` rewrite below
-          // fails and the next launch emits this event again, it is the same
-          // event (same outbox file, same server row).
           final event = buildSuspectedOomEvent(
             session: session,
             eventId: _uuid.v5(
@@ -1614,7 +1459,6 @@ class DiagnosticsReporter {
           final json = event.toJson();
           shrinkEnvelope(json);
           if (!await outbox.writeEvent(json)) {
-            // Keep the evidence: not examined, so the next launch retries.
             continue;
           }
           flagged += 1;
@@ -1642,9 +1486,6 @@ class DiagnosticsReporter {
     return flagged;
   }
 
-  /// A headless background engine: one small file under `sessions/bg/` when
-  /// the task starts and one when it ends (own rotation, last 10). Never
-  /// touches `sessions/`, and the health counters don't count it.
   String? _backgroundId;
   SessionRecord? _backgroundRecord;
   int? _backgroundEpoch;
@@ -1661,8 +1502,6 @@ class DiagnosticsReporter {
       await _storage();
       final store = _sessions;
       if (store == null) return;
-      // A background task has seconds, not a device lookup: whatever the
-      // snapshot has not produced within 300 ms is left out.
       final snapshot = await _device().timeout(
         const Duration(milliseconds: 300),
         onTimeout: DeviceInfoCollector.minimal,
@@ -1718,10 +1557,6 @@ class DiagnosticsReporter {
     } catch (_) {}
   }
 
-  /// Bumps the day's `exit_counts` (native collectors in steps 4/5 use it).
-  /// Counted against today and the running build ([build] when the caller
-  /// knows it before the session has started): background kills are read at
-  /// the next launch, and today's row is the one that has sessions.
   Future<void> countExit(String name, {int by = 1, int? build}) async {
     try {
       if (!await canReport()) return;
@@ -1730,16 +1565,6 @@ class DiagnosticsReporter {
     } catch (_) {}
   }
 
-  // ---- native records (plan Phase 4 item 8) ---------------------------------
-
-  /// Collects the native inbox: maps every record to an envelope (matched to
-  /// the session it ended, attributed to the build that crashed), writes the
-  /// outbox, credits crashed sessions and exit counts, then acknowledges
-  /// (two-phase: only what reached the outbox is acknowledged). Returns the
-  /// ids of the sessions a native record explained, for [examineSessions].
-  ///
-  /// Main isolate only. Without consent (or in debug) native records are
-  /// discarded, never stored.
   Future<Set<String>> collectNative() {
     final running = _nativeRun;
     if (running != null) return running;
@@ -1763,8 +1588,6 @@ class DiagnosticsReporter {
         if (_wipePending == null) await _discardNative(onlyOff: !env.isDebug);
         return _nativeMatched;
       }
-      // Drain records made while reporting was disabled before collecting
-      // again. A failed or missing method must not expose those records.
       if (!await _nativeReady(epoch, retry: true)) return _nativeMatched;
       if (!_allows(epoch)) return _nativeMatched;
       bool alive() => _allows(epoch);
@@ -1801,8 +1624,6 @@ class DiagnosticsReporter {
       DesktopNativeMapping? desktopMapping;
 
       final acked = <String>[];
-      // A file is acknowledged only if every event built from it reached the
-      // outbox (one MetricKit payload can hold several diagnostics).
       final failed = <String>{};
       final exitCounts = <String, int>{...pending.exitCounts};
       final countFiles = <String>[];
@@ -1850,8 +1671,6 @@ class DiagnosticsReporter {
         countFiles.addAll(mapped.countFiles);
         acked.addAll(mapped.absorbedFiles);
         failed.addAll(mapped.deferredFiles);
-        // Whether or not the crash event reaches the outbox: its file stays
-        // in the inbox until it does, and these sessions are not an `oom`.
         _nativeCrashWindows.addAll(mapped.crashWindowSessions);
         if (mapped.unrecognizedFiles.isNotEmpty) {
           acked.addAll(mapped.unrecognizedFiles);
@@ -1874,9 +1693,6 @@ class DiagnosticsReporter {
             mapped.lockedReminderFiles.length,
           );
         }
-        // The outbox replaces by stable event ID. Reserve the pair before
-        // the first write so a partial read after an interruption cannot
-        // overwrite its merged envelope with the exception alone.
         if (!alive()) return _nativeMatched;
         final updates = mapped.exceptionMemos;
         final reservations = _reserveExceptionMemos(memos, updates);
@@ -1922,8 +1738,6 @@ class DiagnosticsReporter {
             await _stats?.increment(PipelineStats.reporterErrors);
             if (!alive()) return _nativeMatched;
           }
-          // Not written: keep the native files, the next launch retries
-          // with the same event id.
           final windowsWrite = desktopMapping?.windowsWrites[out.files.first];
           final persisted =
               linuxReceipts.contains(out.files.first) ||
@@ -1944,8 +1758,6 @@ class DiagnosticsReporter {
           written += 1;
           acked.addAll(out.files);
           final match = out.match;
-          // Only a death explains a session's end: a handled failure in it
-          // must not keep the unclean-exit heuristic from looking at it.
           if (match != null &&
               !out.nonFatal &&
               _sessionEndingKinds.contains(out.kind)) {
@@ -1998,8 +1810,6 @@ class DiagnosticsReporter {
           }
         }
         if (written > 0) _scheduleFlush();
-        // Counts of a file whose event failed wait for that file's next
-        // collect (fix round 1, m4).
         mapped.exitCountsByFile.forEach((file, counts) {
           if (failed.contains(file)) return;
           counts.forEach(
@@ -2027,8 +1837,6 @@ class DiagnosticsReporter {
         );
         if (written != true) return _nativeMatched;
       } else if (batch != null && health != null) {
-        // Counts and stats are one native batch: a repeat after a lost ack
-        // adds only what grew (fix round 2 #5).
         final statsDelta = await health.applyNativeBatch(
           batch: batch,
           counts: exitCounts,
@@ -2075,8 +1883,6 @@ class DiagnosticsReporter {
     return _nativeMatched;
   }
 
-  /// Native kinds that end the session they matched (the process died), for
-  /// [examineSessions]' `nativeMatched`. Not `native_handled`.
   static const Set<String> _sessionEndingKinds = {
     EventKind.nativeCrash,
     EventKind.jvmCrash,
@@ -2087,8 +1893,6 @@ class DiagnosticsReporter {
     EventKind.watchdog,
   };
 
-  /// iOS/macOS: NSException pairing state, bounded to 3 days and 16 records
-  /// across both confirmed writes and pending retries.
   static const String _memoFile = 'native_memos.json';
   static const Duration _memoAge = Duration(days: 3);
 
@@ -2099,8 +1903,6 @@ class DiagnosticsReporter {
     } on PathNotFoundException {
       return const [];
     }
-    // Let other I/O failures stop this collect. The file may contain a
-    // pending pair, so treating it as absent could undo its reservation.
     try {
       final json = jsonDecode(contents);
       if (json is! Map) return const [];
@@ -2127,9 +1929,6 @@ class DiagnosticsReporter {
   ) {
     const limit = 16;
     final previous = {for (final memo in kept) memo.id: memo};
-    // Hold pending reservations until they succeed or expire. Reserve space
-    // for this batch before filling the remaining slots with recent history.
-    // Inputs beyond the cap stay in the native inbox for a later collect.
     final reserved = {
       for (final memo in kept)
         if (memo.pendingWrite) memo.id: memo,
@@ -2183,8 +1982,6 @@ class DiagnosticsReporter {
     }
   }
 
-  /// FOSS without consent (and debug builds): native records are
-  /// acknowledged and discarded (principle 6).
   Future<bool> _discardNative({
     ConsentDecision? preparing,
     bool onlyOff = false,
@@ -2215,11 +2012,6 @@ class DiagnosticsReporter {
     }
   }
 
-  /// Crash-loop safety (plan Phase 4 item 9): if a fatal native record shows
-  /// the previous process died within 10 s of starting, collect and send now
-  /// instead of 3 s after the first frame, so the report gets out even if
-  /// this launch crashes the same way. Bounded to 2 s; never awaited by the
-  /// startup path.
   Future<bool> crashLoopCheck({
     Duration budget = const Duration(seconds: 2),
   }) async {
@@ -2272,7 +2064,6 @@ class DiagnosticsReporter {
       final refreshSummary = _nativeNeedsDiscard && _processState != null;
       _nativeNeedsDiscard = false;
       if (refreshSummary) {
-        // Android ignored the first process summary while discard was pending.
         _resetProcessState(epoch);
         _pushProcessState();
       }
@@ -2294,8 +2085,6 @@ class DiagnosticsReporter {
     if (ready) markReady();
     return ready;
   }
-
-  // ---- storage, sender, consent -------------------------------------------
 
   StorageMutation? _mutation(int epoch) {
     final loadGate = env.consentGate;
@@ -2412,7 +2201,7 @@ class DiagnosticsReporter {
         final gate = await loadGate();
         shared = await gate.read();
         if (shared == null) {
-          await env.loadConsent(); // Migrate a preexisting FOSS choice.
+          await env.loadConsent();
           shared = await gate.read();
         }
         saved = shared?.enabled == true;
@@ -2423,8 +2212,6 @@ class DiagnosticsReporter {
     if (revision == _consentRevision) {
       if (_consentGeneration != null &&
           _consentGeneration != shared?.generation) {
-        // A reused headless engine still has the old generation's stores.
-        // Any operation already awaiting I/O keeps those guarded objects.
         _epoch += 1;
         _sender?.cancel();
         _forgetReports();
@@ -2446,8 +2233,6 @@ class DiagnosticsReporter {
     try {
       final epoch = _epoch;
       if (!await canReport()) {
-        // Recover if the app was killed after saving the off decision but
-        // before deleting the old queue.
         if (_consent == false && _epoch == epoch) {
           final loadGate = env.consentGate;
           if (loadGate != null) {
@@ -2474,8 +2259,6 @@ class DiagnosticsReporter {
       if (_isMainIsolate) {
         await beginSession();
         if (!_allows(epoch)) return;
-        // Native records first, so a session they explain is not judged by
-        // the unclean-exit heuristic (plan Phase 2 item 2).
         final matched = await collectNative();
         if (!_allows(epoch)) return;
         await examineSessions(
@@ -2488,7 +2271,6 @@ class DiagnosticsReporter {
     } catch (_) {}
   }
 
-  /// Wraps the legacy SharedPreferences queue into schema 2 events (once).
   Future<int> migrateLegacy() =>
       env.testScope == null ? _trackWrite(_migrateLegacy()) : Future.value(0);
 
@@ -2498,8 +2280,6 @@ class DiagnosticsReporter {
       if (!await canReport() || !_allows(epoch)) return 0;
       final preferences =
           await (env.preferences ?? SharedPreferences.getInstance)();
-      // Nothing queued by an older version: no device lookup, no install id,
-      // no files. This is the case on every start after the first.
       if (!preferences.containsKey(kLegacyQueueKey)) return 0;
       final root = await _storage();
       final outbox = _outbox;
@@ -2566,7 +2346,6 @@ class DiagnosticsReporter {
   void _setDelivery(String eventId, DeliveryState state) {
     final canonical = _aliases[eventId] ?? eventId;
     final previous = _delivery[canonical];
-    // `sent` is final; never fall back from it.
     if (previous == DeliveryState.sent && state != DeliveryState.sent) return;
     _delivery[canonical] = state;
     if (_delivery.length > 200) _delivery.remove(_delivery.keys.first);
@@ -2578,7 +2357,6 @@ class DiagnosticsReporter {
     }
   }
 
-  /// Events still waiting when a send was skipped show as "will retry".
   void _markWaiting() {
     for (final entry in _delivery.entries.toList()) {
       if (entry.value == DeliveryState.saved ||
@@ -2587,8 +2365,6 @@ class DiagnosticsReporter {
       }
     }
   }
-
-  // ---- D10 shadow write ----------------------------------------------------
 
   void _shadow(DiagnosticEvent event) {
     if (env.testScope != null || !env.shadowLegacy || !_isMainIsolate) return;
@@ -2639,7 +2415,6 @@ class DiagnosticsReporter {
         }
       }
     } catch (_) {
-      // Never surfaced; counted so the comparison after a week is honest.
       if (_allows(epoch)) await _stats?.increment(PipelineStats.shadowFailed);
     }
   }
@@ -2653,7 +2428,6 @@ class DiagnosticsReporter {
   }
 }
 
-/// Hands the daily heartbeat to the sender and takes its outcome back.
 class _HeartbeatBridge implements HeartbeatSource {
   _HeartbeatBridge(this._reporter, this._epoch, this._health, this._stats);
 
@@ -2683,7 +2457,6 @@ class _HeartbeatBridge implements HeartbeatSource {
   }
 }
 
-/// `<1d | 1-7d | 7-30d | 30-90d | >90d`: bucketed, never a date.
 String installAgeBucket(Duration age) {
   final days = age.inHours / 24;
   if (days < 1) return '<1d';

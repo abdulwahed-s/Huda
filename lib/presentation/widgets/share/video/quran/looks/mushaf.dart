@@ -17,23 +17,18 @@ import '../mushaf_source.dart';
 import '../printed_page.dart';
 import '../quran_page.dart';
 
-/// An ayah as far as it is printed on one page.
 class _Part {
   _Part(this.place, this.lines, this.from, this.until, this._ink);
 
-  /// Its place in the passage.
   final int place;
   final List<Rect> lines;
   final Path Function() _ink;
   late final Path ink = _ink();
 
-  /// Film time.
   final double from, until;
 
-  /// The voice on each of its lines, when the times of its words are known.
   List<VoiceLight>? light;
 
-  /// When the voice comes to a line, and when it leaves it.
   (double, double) timeOf(int line) {
     if (light case final light?) {
       final visits = light[line].visits;
@@ -45,7 +40,6 @@ class _Part {
   }
 }
 
-/// The time spent on one page.
 class _Stay {
   _Stay(this.page, this.parts);
   final PrintedPage page;
@@ -53,32 +47,23 @@ class _Stay {
   double get from => parts.first.from;
   double get until => parts.last.until;
 
-  /// The passage's own ink on this page.
   late final Path ink = parts.fold(
     Path(),
     (all, part) => Path.combine(PathOperation.union, all, part.ink),
   );
 
-  /// How the view lies on the page as the voice comes and as it leaves, and
-  /// when it moves down in between.
   late double high, low;
   (double, double) down = (0, 0);
 }
 
-/// From one page to the next.
 class _Turn {
   _Turn(this.from, this.to, this.start, this.end);
   final _Stay from, to;
   final double start, end;
 
-  /// Two facing pages lie side by side; otherwise the leaf is turned.
   bool get across => from.page.right;
 }
 
-/// The printed Mushaf held close: the page is as wide as the phone, the
-/// passage is clear and the rest of the page quiet, with light along the line.
-/// The view goes down the page with the reciter and over to the facing page,
-/// and the leaf turns where it does in the book.
 class MushafPage extends QuranScene {
   MushafPage(QuranWords text, this.source)
     : super(
@@ -97,15 +82,11 @@ class MushafPage extends QuranScene {
   @override
   double get tail => 2.4;
 
-  // -------------------------------------------------- the pages and the time
-
   late final List<_Stay> _stays = _lay();
   late final List<_Turn> _turns = [
     for (int i = 1; i < _stays.length; i++) _turnOf(_stays[i - 1], _stays[i]),
   ];
 
-  /// Room over the first line of a page and under its last one, for the
-  /// reference; the page itself ends a little further out.
   static const _first = 184.0, _last = 704.0, _gap = 17.6;
   static const _head = 154.0, _foot = 176.0;
 
@@ -130,13 +111,11 @@ class MushafPage extends QuranScene {
         for (final l in lines) l.fold(0.0, (sum, r) => sum + r.width),
       ];
       final all = wide.fold(0.0, (a, b) => a + b);
-      // When he begins and ends inside the recording.
       final from = clock + (ayah.timed ? ayah.words.first.$2 : .1);
       final until =
           clock + (ayah.timed ? ayah.words.last.$3 : ayah.seconds - .35);
       double at = from;
       for (final (i, page) in printed.indexed) {
-        // Where an ayah goes on overleaf, its time is shared by its length.
         final to = at + (until - from) * wide[i] / all;
         if (stays.isEmpty || !identical(stays.last.page, page)) {
           stays.add(_Stay(page, []));
@@ -158,8 +137,6 @@ class MushafPage extends QuranScene {
     return stays;
   }
 
-  /// Over to the facing page while he is on his last word, or the leaf turned
-  /// once he has finished it.
   _Turn _turnOf(_Stay from, _Stay to) {
     final start = from.until + (from.page.right ? -.3 : .06);
     return _Turn(
@@ -170,9 +147,6 @@ class MushafPage extends QuranScene {
     );
   }
 
-  /// Chooses how the view lies on a page: with the reference over its first
-  /// line, or under its last. When the passage is longer than either shows,
-  /// it moves down once, while the voice is on the lines that both show.
   void _look(_Stay stay) {
     final page = stay.page;
     final high = _first - page.top, low = _last - _gap - page.bottom;
@@ -184,7 +158,6 @@ class MushafPage extends QuranScene {
     final top = lines.first.$1.top, bottom = lines.last.$1.bottom;
     double off(double view) => ((top + bottom) / 2 + view - 440).abs();
     final sees = [
-      // The whole of a short page fits under its reference.
       if (page.top + low < 30 && bottom + high <= 930) high,
       if (top + low >= 30) low,
     ]..sort((a, b) => off(a).compareTo(off(b)));
@@ -205,7 +178,6 @@ class MushafPage extends QuranScene {
     stay.down = (middle - long / 2, middle + long / 2);
   }
 
-  /// The pages, when they turn, and when the voice is on each line, for tests.
   @visibleForTesting
   List<
     ({int page, double from, double until, List<(Rect, double, double)> lines})
@@ -224,7 +196,6 @@ class MushafPage extends QuranScene {
       ),
   ];
 
-  /// How far a page is moved down in the picture at [time], for tests.
   @visibleForTesting
   double viewAt(double time) => _viewOf(_stayAt(time), time);
 
@@ -247,9 +218,6 @@ class MushafPage extends QuranScene {
     return _stays[i];
   }
 
-  // -------------------------------------------------------- what is prepared
-
-  /// The printed pages that are in view, or soon will be.
   final _prints = <int, ui.Image>{};
 
   @override
@@ -257,7 +225,6 @@ class MushafPage extends QuranScene {
     await Future.wait([
       bakePixels(this, 'paper', box(0, -1400, 540, 1412), 1, 71, _paper),
       bakePixels(this, 'stand', box(0, -100, 540, 180), 1, 71, _stand),
-      // Slow daylight across the page.
       bakePixels(this, 'day', box(-120, -60, 780, 1080), .25, 9, _day),
     ]);
     await ensure(0);
@@ -269,7 +236,6 @@ class MushafPage extends QuranScene {
     final turn = i < _turns.length && time > _turns[i].start - 4
         ? _turns[i]
         : null;
-    // Pages that only pass by are read small.
     final want = {
       stay.page.number: 1.0,
       if (turn != null) ...{
@@ -293,7 +259,6 @@ class MushafPage extends QuranScene {
     }
     if (turn == null || turn.across) return _dropLeaf();
     if (!layers.containsKey('leaf front')) {
-      // The leaf that turns, as it is seen before and after.
       final saved = t;
       Future<void> side(String id, _Stay stay, double time) {
         t = time;
@@ -343,7 +308,6 @@ class MushafPage extends QuranScene {
     }
   }
 
-  /// Finds the words of the passage on a printed page.
   Future<void> _find(_Stay stay) async {
     if (!source.madani) return;
     final parts = [
@@ -383,12 +347,10 @@ class MushafPage extends QuranScene {
       .965,
       .902,
     ).mix(const Rgb(.945, .886, .776), smooth(-820, 80, y) * .55);
-    // The paper turns away into the spine.
     final g = smooth(430, 556, x), edge = smooth(46, -14, x);
     return (v * (1 + fibre - .30 * g * g - .05 * edge), 1);
   }
 
-  /// Walnut, across the grain.
   static (Rgb, double) _stand(Noise n, double x, double y) {
     final v = n.fbm(x * .006, y * .11, 4), g = n.fbm(x * .02, y * .55, 2);
     final k = Rgb.hex(
@@ -404,8 +366,6 @@ class MushafPage extends QuranScene {
       .34 * smooth(.30, .70, n.fbm(d, (x - y) * .0022, 3)),
     );
   }
-
-  // ------------------------------------------------------------ the picture
 
   @override
   void paintScene() {
@@ -423,7 +383,6 @@ class MushafPage extends QuranScene {
       final stay = _stayAt(t);
       _book([(stay.page, stay, 0)], _viewOf(stay, t));
     }
-    // The leaf before this one has just been turned: its shadow leaves.
     final k = u(0, 1.15);
     if (k < 1) {
       final x = mix(70, 760, s(k));
@@ -442,8 +401,6 @@ class MushafPage extends QuranScene {
     }
   }
 
-  /// The open book under the view: pages by their place across it, and how far
-  /// up they are pushed.
   void _book(List<(PrintedPage, _Stay?, double)> pages, double view) {
     void each(void Function(PrintedPage, _Stay?) f) {
       for (final (page, stay, x) in pages) {
@@ -481,7 +438,6 @@ class MushafPage extends QuranScene {
     });
   }
 
-  /// Draws a page as if its spine were on the right.
   void _outward(PrintedPage page, void Function() f) => group(() {
     if (page.right) {
       c.translate(540, 0);
@@ -490,7 +446,6 @@ class MushafPage extends QuranScene {
     f();
   });
 
-  /// Where the paper ends: the leaves lying under it, and the stand.
   void _edge() {
     String curve(double y, double k) =>
         'Q 120 ${y - 3} 270 ${y + 1} Q 400 ${y + 5 - k * .4} 550 $y';
@@ -536,7 +491,6 @@ class MushafPage extends QuranScene {
       Paint()
         ..filterQuality = FilterQuality.medium
         ..color = color(0xffffff, a)
-        // The Tajweed print keeps its own colours.
         ..colorFilter = source.tinted
             ? ColorFilter.mode(color(_brown), BlendMode.srcIn)
             : null,
@@ -545,7 +499,6 @@ class MushafPage extends QuranScene {
       c.clipPath(where, doAntiAlias: false);
       ink(a);
     });
-    // A surah that begins with the passage has its heading and its basmala.
     final opens = stay != null && text.ayat.first.number == 1;
     for (final (surah, area) in page.banners) {
       _heading(surah, area, opens && surah == text.surah ? .9 : .32);
@@ -588,7 +541,6 @@ class MushafPage extends QuranScene {
     );
     final timed = stay.parts.every((part) => part.light != null);
     if (timed || text.ayat.length == 1) return only(clear, 1);
-    // Without the times of the words, the ayah he recites is the clear one.
     final waiting = <_Part>[];
     double all = 1;
     for (final part in stay.parts) {
@@ -623,16 +575,13 @@ class MushafPage extends QuranScene {
     }
   }
 
-  /// Before the voice and after it, all of the passage is clear.
   double get _rest =>
       max(1 - e(lead - .5, lead + .2), e(clipsEnd + .1, clipsEnd + .9));
 
-  /// How much the voice is on an ayah whose words have no times.
   double _on(_Part part) =>
       e(part.from - .45, part.from + .15) *
       (1 - e(part.until + .1, part.until + .7));
 
-  /// Light on the paper, under the ink.
   void _light(_Part part) {
     if (part.light case final light?) {
       for (final (i, line) in part.lines.indexed) {
@@ -685,7 +634,6 @@ class MushafPage extends QuranScene {
     }
   }
 
-  /// A surah's name in the space that the print leaves for it.
   void _heading(int surah, Rect area, double a) {
     veil(area.inflate(8), a, () {
       group(() {
@@ -700,7 +648,6 @@ class MushafPage extends QuranScene {
         place(0, 0, .972, 0, () => path(frame, line, .7, .7), .86);
         for (final side in [-1.0, 1.0]) {
           place(side * 154, 0, side, 0, () {
-            // One stem with two leaves on each side of the name.
             path('M -46 0 C -20 -15 8 14 40 0', line, 1.1);
             for (final (x, y, r) in [(-22.0, -5.0, -.5), (12.0, 5.0, 2.6)]) {
               place(x, y, 1, r, () {
@@ -724,8 +671,6 @@ class MushafPage extends QuranScene {
     });
   }
 
-  /// The ends of the page: its number, the reference signed with the Huda
-  /// mark, and at the end who recited.
   void _furniture(PrintedPage page, _Stay? stay) {
     final low = page.bottom + _gap, top = page.top;
     void rules(double y, double way) {
@@ -748,8 +693,6 @@ class MushafPage extends QuranScene {
     if (stay == null) return;
     final arabic = arabicScript(text.reference);
     final end = e(clipsEnd - .1, clipsEnd + .7);
-    // One that stays in view all the while; both only where the view moves
-    // from the first to the last.
     final moves = stay.high != stay.low, above = stay.high == _first - top;
     for (final y in [
       if (moves || !above) low + 116,
@@ -776,8 +719,6 @@ class MushafPage extends QuranScene {
     }
   }
 
-  // --------------------------------------------------------- the leaf turns
-
   static const _far = 1900.0, _slices = 49, _rows = 9;
   static final _same = Float64List(16)
     ..[0] = 1
@@ -785,22 +726,18 @@ class MushafPage extends QuranScene {
     ..[10] = 1
     ..[15] = 1;
 
-  /// The left leaf rises at its free edge, goes over, and comes down on the
-  /// right with the next page on its back; the view goes with it.
   void _turnLeaf(_Turn turn) {
     final q = u(turn.start, turn.end), f = s(q);
     final spine = 540 * (1 - f), view = _viewOf(turn.from, turn.start);
     PrintedPage? page(int n) => source.layout.pages.containsKey(n)
         ? memo(('page', n), () => PrintedPage(source, n))
         : null;
-    // The leaves under it and beside it.
     final under = page(turn.to.page.number + 1);
     final beside = page(turn.from.page.number - 1);
     _book([
       if (under != null) (under, null, spine - 540),
       if (beside != null) (beside, null, spine),
     ], view);
-    // The free edge goes ahead of the paper near the spine.
     final near = pi * s(clamp((q - .16) / .84)), free = pi * s(clamp(q / .84));
     final along = Float64List(_slices), up = Float64List(_slices);
     int bend = _slices;
@@ -817,7 +754,6 @@ class MushafPage extends QuranScene {
     }
     double seen(double at, double height, double centre) =>
         centre + (at - centre) * _far / (_far - height);
-    // Its shadow: first on the page under it, then on the one it falls on.
     final edge = seen(along.last, up.last, 270), high = sin(pi * q);
     void shadow(double x, double way, double a) => rect(
       way < 0 ? min(0, spine) : spine,
@@ -843,7 +779,6 @@ class MushafPage extends QuranScene {
       final mesh = Mesh(to - from + 1, _rows);
       for (int i = from; i <= to; i++) {
         final a = angle(i), away = i * step;
-        // Less light the more it stands up; a little warmth comes through.
         final v = 1 - (front ? .34 : .44) * pow(sin(a), 1.4);
         final tone = Rgb(v, v * .985, v * .955).argb();
         for (int r = 0; r < _rows; r++) {
@@ -863,7 +798,6 @@ class MushafPage extends QuranScene {
       mesh.draw(c, _leaf[id]);
     }
 
-    // From the spine outwards: what is further out lies over the rest.
     final rim = turn.from.page.bottom + _gap + _foot + view - 2;
     side('leaf front', 0, min(bend, _slices - 1), 0, min(960, rim));
     side('leaf back', bend, _slices - 1, 0, 960);

@@ -9,9 +9,6 @@ import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/home/home_gallery.dart';
 import 'package:huda/presentation/widgets/home/home_identity.dart';
 
-/// A small piece of Home above the color and number choices, so each change
-/// shows before the sheet closes: the logo and the real next prayer. Without
-/// prayer times it shows the day and the clock, never a made-up prayer.
 class SettingsLookBand extends StatelessWidget {
   const SettingsLookBand({super.key});
 

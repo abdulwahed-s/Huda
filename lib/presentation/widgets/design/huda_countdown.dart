@@ -8,19 +8,14 @@ import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
 
-/// A SwiftUI-style spring (response, damping fraction), so countdowns move
-/// like the macOS companion's.
 @immutable
 class HudaSpring {
   const HudaSpring(this.response, this.damping);
 
-  /// The macOS popover headline: large countdowns.
   static const headline = HudaSpring(0.7, 0.72);
 
-  /// The macOS Focus timer: small and inline countdowns.
   static const focus = HudaSpring(0.6, 0.75);
 
-  /// Tap counters (Tasbih and the like): quicker, so fast taps never lag.
   static const counter = HudaSpring(0.42, 0.82);
 
   final double response;
@@ -38,13 +33,6 @@ class HudaSpring {
   );
 }
 
-/// Rolling text for countdowns and counters: only the characters that change
-/// move (a short vertical slide with a fade and a light blur, on a spring);
-/// pieces that come or go ease their width. Digits keep left-to-right order
-/// inside right-to-left text. Reduce Motion gets a quick crossfade.
-///
-/// Stateless about time: give it new [pieces] and it animates the change.
-/// For a self-ticking countdown use [HudaCountdown].
 class HudaRollingText extends StatefulWidget {
   const HudaRollingText({
     super.key,
@@ -61,18 +49,13 @@ class HudaRollingText extends StatefulWidget {
   final List<CountdownPiece> pieces;
   final TextStyle style;
 
-  /// False swaps characters without motion (while scrubbing, say).
   final bool animate;
 
-  /// Defaults to the digits' colour mixed 40% toward
-  /// `onSurfaceVariant`-ish transparency; callers on chrome pass their own.
   final Color? unitColor;
 
-  /// Counting down, new digits arrive from above; counting up, from below.
   final bool countsDown;
   final HudaSpring spring;
 
-  /// Unit size relative to the digits (macOS: 22/58, seconds 18/58).
   final double unitScale;
   final double smallUnitScale;
 
@@ -81,7 +64,6 @@ class HudaRollingText extends StatefulWidget {
 }
 
 class _HudaRollingTextState extends State<HudaRollingText> {
-  /// Every role shown so far, so a piece that leaves can collapse in place.
   final _seen = <CountdownRole>{};
 
   @override
@@ -138,7 +120,6 @@ class _HudaRollingTextState extends State<HudaRollingText> {
   }
 }
 
-/// A piece that eases its width in and out when it appears or leaves.
 class _Piece extends StatefulWidget {
   const _Piece({
     super.key,
@@ -198,7 +179,6 @@ class _PieceState extends State<_Piece> with SingleTickerProviderStateMixin {
   );
 }
 
-/// One number: glyph slots keyed from the right, always left to right.
 class _Number extends StatefulWidget {
   const _Number({
     required this.text,
@@ -270,7 +250,6 @@ class _Glyph extends StatefulWidget {
   final String char;
   final bool animate;
 
-  /// Created after its number was first shown (`9` → `10`): grow in.
   final bool entering;
   final TextStyle style;
   final bool countsDown;
@@ -420,13 +399,6 @@ class _GlyphState extends State<_Glyph> with TickerProviderStateMixin {
         );
 }
 
-/// A self-ticking countdown to [target]: hours and minutes, ticking once a
-/// minute; in the last ten minutes minutes and seconds, ticking every second.
-///
-/// It rebuilds only itself, and stops ticking while hidden ([TickerMode]) or
-/// while the app isn't in the foreground; it resyncs on return. At zero it
-/// shows [arrival] (if given) with one [shine] crossing it, and calls
-/// [onArrived] once.
 class HudaCountdown extends StatefulWidget {
   const HudaCountdown({
     super.key,
@@ -505,7 +477,6 @@ class _HudaCountdownState extends State<HudaCountdown>
     _sync();
   }
 
-  /// Recompute now, then sleep until the text next changes.
   void _sync() {
     _timer?.cancel();
     _timer = null;
@@ -514,7 +485,6 @@ class _HudaCountdownState extends State<HudaCountdown>
     if (left == Duration.zero) {
       if (!_arrivedCalled) {
         _arrivedCalled = true;
-        // May run during build (didChangeDependencies): callers set state.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) widget.onArrived?.call();
         });
@@ -570,9 +540,6 @@ class _HudaCountdownState extends State<HudaCountdown>
   }
 }
 
-/// Arrival: [before] (the numerals) gives way to [after] (the moment's
-/// name); then one [shine] crosses it. Never loops. Reduce Motion gets a
-/// plain crossfade and no shine.
 class HudaArrival extends StatefulWidget {
   const HudaArrival({
     super.key,

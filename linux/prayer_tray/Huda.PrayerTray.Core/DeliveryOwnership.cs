@@ -4,7 +4,6 @@ using NodaTime;
 
 namespace Huda.PrayerTray.Core;
 
-// Linux flock(2), shared with the shell helper. FileStream.Lock uses another protocol.
 public sealed class DispatchLock : IDisposable
 {
     private readonly FileStream _file;
@@ -44,7 +43,6 @@ public sealed class LinuxOccurrenceLedger
     public LinuxOccurrenceLedger(string path)
     {
         _path = path;
-        // Corrupt history fails closed, never clears handled IDs.
         _entries = File.Exists(path) ? JsonSerializer.Deserialize<Dictionary<int, OccurrenceEffects>>(
             File.ReadAllText(path), TrayConfiguration.JsonOptions) ?? throw new InvalidDataException("Invalid prayer ledger.") : [];
         foreach (var id in _entries.Keys.ToArray())

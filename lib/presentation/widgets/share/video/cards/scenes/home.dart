@@ -9,19 +9,15 @@ import '../../engine/sketch.dart';
 import '../../engine/sky.dart';
 import 'journey.dart';
 
-/// The way home in the evening: the door open and the lamps being lit, from
-/// the door towards us. A new home is the same house in the morning.
 class HomePage extends JourneyPage {
   HomePage(super.text);
 
-  /// A new home.
   late final bool _morning = text.entry.id == '32';
 
   @override
   FilmNature get nature =>
       around(_morning ? NatureSound.birds : NatureSound.evening);
 
-  /// 0 in the last sun, 1 when the lamps are the light.
   double get _dusk => _morning ? 0 : e(.6, duration * .8);
 
   @override
@@ -33,14 +29,14 @@ class HomePage extends JourneyPage {
         _morning
             ? const [
                 (0, 0x6db7c9), (.30, 0xa4d5d3), (.54, 0xdcebd2),
-                (.72, 0xfdf0c6), (.88, 0xffdd9e), (1, 0xffcb88), //
+                (.72, 0xfdf0c6), (.88, 0xffdd9e), (1, 0xffcb88),
               ]
             : const [
                 (0, 0x7bb1c6),
                 (.28, 0xadcfcc),
                 (.50, 0xe2e0c4),
                 (.66, 0xfbdca8),
-                (.80, 0xffc187), (.92, 0xf79e78), (1, 0xe5857a), //
+                (.80, 0xffc187), (.92, 0xf79e78), (1, 0xe5857a),
               ],
         seed: 53,
       ),
@@ -106,7 +102,6 @@ class HomePage extends JourneyPage {
         );
       }
     }
-    // A few far houses.
     for (final (x, w, h) in const [
       (66.0, 22.0, 15.0),
       (92.0, 16.0, 21.0),
@@ -161,7 +156,6 @@ class HomePage extends JourneyPage {
         .14 + r.nextDouble() * .12,
       );
     }
-    // Parapet with stepped teeth.
     rect(x - 3, y - h - 7, w + 6, 8, _morning ? 0xfff3d8 : 0xf6cfa2);
     line(x - 3, y - h - 7, x + w + 3, y - h - 7, 0xfffbea, 1.6);
     line(x - 3, y - h + 1.4, x + w + 3, y - h + 1.4, 0x9c5c40, 1, .6);
@@ -214,7 +208,6 @@ class HomePage extends JourneyPage {
       line(x, y - h, x, y, 0x3f2a26, 2);
     });
     path(hole, 0x5b382a, 1.6);
-    // Shutters folded back.
     for (final s in const [-1.0, 1.0]) {
       final a = x + s * (w / 2 + 12);
       rect(
@@ -263,7 +256,6 @@ class HomePage extends JourneyPage {
 
   void _house() {
     final r = Random(9);
-    // Trees behind.
     cypress(
       -226,
       6,
@@ -317,12 +309,10 @@ class HomePage extends JourneyPage {
       wide: 1.0,
       side: 1,
     );
-    // Garden wall and low wing.
     _wall(120, 0, 190, 58);
     _wall(-310, 0, 120, 58);
     _wall(-204, 0, 96, 122);
     _window(-158, -34, 30, 48, flowers: true);
-    // The main house.
     _wall(-118, 0, 236, 214);
     rect(-118, -112, 236, 4, 0x9c5c40, .35);
     for (int i = 0; i < 11; i++) {
@@ -332,7 +322,6 @@ class HomePage extends JourneyPage {
     _window(-82, -138, 30, 50, flowers: true);
     _window(82, -138, 30, 50, flowers: true);
     _window(-82, -30, 26, 42);
-    // The wooden bay over the door.
     rect(
       -33,
       -198,
@@ -363,7 +352,6 @@ class HomePage extends JourneyPage {
         0x7a4426,
       );
     }
-    // The door in its tiles.
     path(_pointed(0, 0, 96, 122), 0x1c5f78);
     path(_pointed(0, 0, 96, 122), 0xfff3d8, 2.4);
     mask(_pointed(0, 0, 96, 122), () {
@@ -390,14 +378,12 @@ class HomePage extends JourneyPage {
       ),
     );
     mask(_pointed(0, 1, 60, 97), () {
-      // The hall behind: another arch, a lamp, a rug.
       path(_pointed(4, -14, 28, 58), _morning ? 0xfff6da : 0xfff8da, 0, .75);
       path(_pointed(4, -14, 28, 58), 0xc07a34, 1, .8);
       path('M -20 1 L -9 -14 L 17 -14 L 28 1 Z', 0xa8322c, 0, .85);
       line(4, -97, 4, -74, 0x7a4426, 1);
       dot(4, -71, 12, radial(4, -71, 12, [0xfffbe0, 0xffd070], [.95, 0]));
       dot(4, -71, 2.6, 0xffffff);
-      // The leaf, folded in.
       path(
         'M -30 1 L -30 -70 L -17 -60 L -17 -7 Z',
         grad(-30, 0, -17, 0, [0x0f4a58, 0x2b8a8e]),
@@ -409,7 +395,6 @@ class HomePage extends JourneyPage {
       );
     });
     path(_pointed(0, 1, 60, 97), 0x6a3820, 2);
-    // Steps.
     for (int i = 0; i < 3; i++) {
       final w = 58.0 + i * 17, y = i * 9.0;
       rect(
@@ -427,7 +412,6 @@ class HomePage extends JourneyPage {
       );
       line(-w, y, w, y, 0xffffff, 1.4, .9);
     }
-    // Pots.
     for (final s in const [-1.0, 1.0]) {
       place(s * 72, 20, 1.15, 0, () {
         oval(2, 0, 17, 4, 0x4a2a20, 0, .4);
@@ -460,7 +444,6 @@ class HomePage extends JourneyPage {
         }
       });
     }
-    // Flowers over the right shoulder of the house.
     _climber(
       'M 122 4 C 108 -50 126 -96 112 -140 C 104 -176 112 -200 92 -216 C 70 -228 50 -214 34 -222',
       17,
@@ -487,7 +470,6 @@ class HomePage extends JourneyPage {
     );
   }
 
-  /// Climbing flowers in loose heads along [shape].
   void _climber(
     String shape,
     int seed, {
@@ -539,7 +521,6 @@ class HomePage extends JourneyPage {
   }
 
   void _garden() {
-    // The lawn and the way to the door.
     path(
       'M -60 768 L 600 768 L 600 1220 L -60 1220 Z',
       grad(0, 768, 0, 1040, [0xa9b654, 0x6f944a, 0x3f6f45]),
@@ -578,7 +559,6 @@ class HomePage extends JourneyPage {
       ),
     );
     mask(way, () {
-      // Flagstones.
       for (int j = 0; j < 14; j++) {
         final f = j / 13,
             y = 790 + pow(f, 1.5).toDouble() * 330,
@@ -612,7 +592,6 @@ class HomePage extends JourneyPage {
         }
       }
     });
-    // Lavender and small flowers along both sides.
     for (final s in const [-1.0, 1.0]) {
       for (int i = 0; i < 260; i++) {
         final f = pow(r.nextDouble(), 1.2).toDouble(),
@@ -681,7 +660,6 @@ class HomePage extends JourneyPage {
     place(270, 772 + down, 1.10, 0, () {
       layer('house');
       if (n > 0) {
-        // Evening settles on the walls; the windows and lamps take over.
         for (final (x, y, w, h) in const [
           (-82.0, -138.0, 30.0, 50.0),
           (82.0, -138.0, 30.0, 50.0),
@@ -713,7 +691,6 @@ class HomePage extends JourneyPage {
           radial(0, -170, 70, [0xffc870, 0xff9a4a], [.36 * n, 0]),
         );
       }
-      // Light through the open door, on the steps and the path.
       final v = _morning ? .25 : .55 + .45 * n;
       dot(
         0,
@@ -747,7 +724,6 @@ class HomePage extends JourneyPage {
         });
       }
     });
-    // Small lamps along the way, lit from the door towards us.
     for (int i = 0; i < 5; i++) {
       final f = [.06, .20, .40, .66, .98][i],
           y = 800 + pow(f, 1.4).toDouble() * 260 + down,

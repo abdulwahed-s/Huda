@@ -41,8 +41,6 @@ class RamadanLoaded extends RamadanState {
   final int fastedCount;
   final int missedCount;
 
-  /// Whether the person opened (true) or closed (false) the nights of the
-  /// tracked Ramadan by hand outside Ramadan; null until they do.
   final bool? nightsOpen;
 
   RamadanLoaded({

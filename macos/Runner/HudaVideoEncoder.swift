@@ -1,34 +1,3 @@
-// Video sharing encoder for iOS and macOS: `com.aw.huda/video`
-// (`VideoEncoder` in Dart, lib/core/services/video/video_encoder.dart).
-//
-// The same file lives in `ios/Runner/` and `macos/Runner/`. Keep the two
-// byte-identical (platform code goes in `#if os(iOS)` / `#if os(macOS)`).
-//
-// Channel:
-// - `isSupported` → Bool.
-// - `open {outputPath, width, height, fps, duration, clips: [{path, at}],
-//   resumable}` → `{id, frames, resumable}`; `frames` is the session's
-//   binary channel.
-// - `finish {id}` → the output path once the MP4 is complete.
-// - `resume {id}` → the frames kept, after a resumable session lost its
-//   writer: the next frame sent must be that one.
-// - `cancel {id}` → nil; the partial file is deleted.
-//
-// Two writers:
-// - `HudaVideoSession` writes the MP4 in one go (macOS).
-// - `HudaSegmentedVideoSession` (`resumable`, iOS) keeps the finished work
-//   when iOS takes the hardware encoder away with the app in the
-//   background: the picture goes into short-lived segment files, and
-//   `finish` joins them without encoding the picture again.
-//
-// Frames arrive on the session channel as raw RGBA, one frame per message.
-// The handler swizzles them straight into a pooled BGRA CVPixelBuffer (the
-// one copy a frame needs; macOS message bytes are only valid during the
-// handler), then the session queue appends it and replies `[0]`, or `[1]` +
-// UTF-8 `code\nmessage` on failure. AVAssetWriter does H.264 (High, BT.709
-// tagged) and AAC-LC; the sound track is the clips at their offsets over
-// silence, 44.1 kHz stereo, always present.
-
 #if os(iOS)
 @preconcurrency import Flutter
 #else
@@ -55,7 +24,6 @@ enum HudaVideoChannel {
   }
 }
 
-/// Codes match `VideoEncoderError` in Dart.
 struct HudaVideoError: Error {
   let code: String
   let message: String
@@ -80,10 +48,6 @@ private final class HudaVideoRegistry: @unchecked Sendable {
   private var nextId = 1
   private let control = DispatchQueue(
     label: "com.aw.huda.video.control", qos: .userInitiated, attributes: .concurrent)
-  /// iOS runs frame handlers off the main thread. The macOS embedder has no
-  /// background task queues (its engine doesn't implement
-  /// `makeBackgroundTaskQueue` and throws if asked), so there they run on the
-  /// main thread.
   #if os(iOS)
     private lazy var frameQueue: (NSObjectProtocol & FlutterTaskQueue)? =
       messenger.makeBackgroundTaskQueue?()
@@ -138,8 +102,6 @@ private final class HudaVideoRegistry: @unchecked Sendable {
         }
         return
       }
-      // Channel handlers are registered on the main thread (the macOS
-      // embedder's handler table isn't locked).
       DispatchQueue.main.async {
         self.lock.lock()
         let id = self.nextId
@@ -177,7 +139,6 @@ private final class HudaVideoRegistry: @unchecked Sendable {
     return sessions.removeValue(forKey: id)
   }
 
-  // Main thread only. Keep cancellation reachable until finish replies.
   private var finishing: [Int: HudaVideoWriting] = [:]
 
   private func resumableSession(_ arguments: [String: Any]) -> HudaSegmentedVideoSession? {
@@ -203,8 +164,6 @@ private final class HudaVideoRegistry: @unchecked Sendable {
   }
 
   private func finish(_ arguments: [String: Any], _ result: @escaping FlutterResult) {
-    // A resumable session stays open until its file is complete: joining
-    // can lose its writer to the background as well.
     if let session = resumableSession(arguments) {
       session.finish { outcome in
         DispatchQueue.main.async {
@@ -251,10 +210,7 @@ private final class HudaVideoRegistry: @unchecked Sendable {
   }
 }
 
-/// One open MP4 being made.
 private protocol HudaVideoWriting: AnyObject, Sendable {
-  /// Handler thread: takes one RGBA frame, then calls [done] with nil
-  /// (taken) or an error.
   func accept(frame: Data, done: @escaping (HudaVideoError?) -> Void)
   func finish(_ done: @escaping (Result<String, HudaVideoError>) -> Void)
   func cancel(_ done: @escaping () -> Void)
@@ -307,12 +263,8 @@ private final class HudaVideoSession: HudaVideoWriting, @unchecked Sendable {
     }
   }
 
-  /// AVAssetWriter's H.264 and AAC encoders ship with every supported OS
-  /// version (hardware where present, software otherwise).
   static let isSupported = true
 
-  /// About 0.16 bits per pixel per frame: 1080×1920@30 ≈ 10 Mb/s,
-  /// 720×1280@30 ≈ 4.4 Mb/s.
   static func bitrate(width: Int, height: Int, fps: Int32) -> Int {
     min(max(width * height * Int(fps) * 16 / 100, 1_000_000), 40_000_000)
   }
@@ -356,13 +308,10 @@ private final class HudaVideoSession: HudaVideoWriting, @unchecked Sendable {
   private let audio: HudaAudioTimeline
   private let queue = DispatchQueue(label: "com.aw.huda.video.session", qos: .userInitiated)
   private let lock = NSLock()
-  // Guarded by `lock`.
   private var cancelled = false
   private var closed = false
   private var failure: HudaVideoError?
-  // Handler thread only (frames arrive in order on one channel).
   private var nextFrame = 0
-  // Session queue only.
   private var pendingAudio: CMSampleBuffer?
   private var audioFinished = false
 
@@ -430,8 +379,6 @@ private final class HudaVideoSession: HudaVideoWriting, @unchecked Sendable {
     return (cancelled, failure, closed)
   }
 
-  /// Handler thread: copies the frame into a pixel buffer now, appends on
-  /// the session queue, then calls [done] with nil (taken) or an error.
   func accept(frame: Data, done: @escaping (HudaVideoError?) -> Void) {
     let current = state()
     if let failure = current.failure { return done(failure) }
@@ -495,15 +442,12 @@ private final class HudaVideoSession: HudaVideoWriting, @unchecked Sendable {
       var destination = vImage_Buffer(
         data: base, height: height, width: width,
         rowBytes: CVPixelBufferGetBytesPerRow(buffer))
-      // RGBA → BGRA.
       let map: [UInt8] = [2, 1, 0, 3]
       return vImagePermuteChannels_ARGB8888(&source, &destination, map, vImage_Flags(kvImageNoFlags))
     }
     guard error == kvImageNoError else {
       throw HudaVideoError(code: "codec", message: "Pixel conversion failed (\(error)).")
     }
-    // Tag the RGB the same as the output so VideoToolbox converts with the
-    // BT.709 matrix and doesn't touch the transfer curve.
     CVBufferSetAttachment(
       buffer, kCVImageBufferColorPrimariesKey, kCVImageBufferColorPrimaries_ITU_R_709_2,
       .shouldPropagate)
@@ -516,8 +460,6 @@ private final class HudaVideoSession: HudaVideoWriting, @unchecked Sendable {
     return buffer
   }
 
-  /// Session queue. Keeps the audio about a second ahead so the writer's
-  /// interleaving never waits on it.
   private func append(_ buffer: CVPixelBuffer, index: Int) -> HudaVideoError? {
     let current = state()
     if let failure = current.failure { return failure }
@@ -557,17 +499,11 @@ private final class HudaVideoSession: HudaVideoWriting, @unchecked Sendable {
     }
   }
 
-  /// Appends one audio chunk if the input takes it; false when nothing was
-  /// appended (not ready, or the timeline is done).
   private func pumpAudioOnce() throws -> Bool {
     if audioFinished { return false }
     guard audioInput.isReadyForMoreMediaData else { return false }
     if pendingAudio == nil { pendingAudio = try audio.next() }
     guard let sample = pendingAudio else {
-      // The timeline is done (it runs ahead of the video). Mark the input
-      // finished now: an open audio input with no more samples makes the
-      // writer hold back the last second of video for interleaving, and
-      // `videoInput` never becomes ready again (found in phase 3).
       if audio.isDone {
         audioInput.markAsFinished()
         audioFinished = true
@@ -653,12 +589,10 @@ private final class HudaVideoSession: HudaVideoWriting, @unchecked Sendable {
     }
   }
 
-  /// Any thread: records the failure; the session queue cleans up.
   private func fail(_ error: HudaVideoError) {
     queue.async { self.failNow(error) }
   }
 
-  /// Session queue: stops the writer and deletes the partial file, once.
   private func failNow(_ error: HudaVideoError) {
     lock.lock()
     if closed {
@@ -675,28 +609,14 @@ private final class HudaVideoSession: HudaVideoWriting, @unchecked Sendable {
   }
 }
 
-/// The resumable writer (iOS). iOS takes the hardware encoder away when
-/// Huda goes to the background, and AVAssetWriter then fails for good
-/// (AVError -11847), so the picture is written as segments:
-///
-/// - Leaving the front closes the open segment at a frame boundary; the
-///   next frame opens another.
-/// - Segments are fragmented QuickTime files, so when iOS ends the writer
-///   before it could close, the frames up to the last fragment are still
-///   there. `resume` counts them and Dart goes on from the next frame.
-/// - `finish` joins the segments into the MP4. The compressed picture is
-///   copied as it is, with each frame's time counted from the film's start,
-///   and the sound is written once, as one track, so a join never moves it.
 private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Sendable {
   typealias Config = HudaVideoSession.Config
 
-  /// A closed segment: its first [frames] pictures count.
   private struct Segment {
     let url: URL
     let frames: Int
   }
 
-  /// The segment being written.
   private struct Open {
     let url: URL
     let writer: AVAssetWriter
@@ -711,12 +631,10 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
   private let pool: CVPixelBufferPool
   private let queue = DispatchQueue(label: "com.aw.huda.video.session", qos: .userInitiated)
   private let lock = NSLock()
-  // Guarded by `lock`.
   private var cancelled = false
   private var closed = false
   private var failure: HudaVideoError?
   private var nextFrame = 0
-  // Session queue only.
   private var segments: [Segment] = []
   private var open: Open?
   private var made = 0
@@ -745,7 +663,6 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
     } catch {
       throw HudaVideoError(code: "io", message: "Can't create \(folder.path): \(error)")
     }
-    // Open the first one now, so a missing encoder is reported by `open`.
     do {
       open = try openSegment(at: 0)
     } catch {
@@ -753,8 +670,6 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
       throw error
     }
     #if os(iOS)
-      // Resigning is the last moment the encoder surely works; entering the
-      // background catches what was painted in between.
       for name in [
         UIApplication.willResignActiveNotification, UIApplication.didEnterBackgroundNotification,
       ] {
@@ -792,8 +707,6 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
     if failure == nil { failure = error }
     lock.unlock()
   }
-
-  // ------------------------------------------------------------- frames
 
   func accept(frame: Data, done: @escaping (HudaVideoError?) -> Void) {
     let current = state()
@@ -858,19 +771,14 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
     throw failed(writer.error, "Writer failed")
   }
 
-  /// `interrupted` when iOS took the encoder away; the frames so far stay.
   private static func failed(_ error: Error?, _ what: String) -> HudaVideoError {
     let lost = error as NSError?
-    // `operationInterrupted` and `mediaServicesWereReset`, which only the
-    // iOS SDK names.
     let interrupted =
       lost?.domain == AVFoundationErrorDomain && [-11847, -11819].contains(lost?.code)
     return HudaVideoError(
       code: interrupted ? "interrupted" : HudaVideoSession.code(for: error, fallback: "codec"),
       message: "\(what): \(error.map { "\($0)" } ?? "unknown")")
   }
-
-  // ----------------------------------------------------------- segments
 
   private func openSegment(at frame: Int) throws -> Open {
     made += 1
@@ -881,7 +789,6 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
     } catch {
       throw HudaVideoError(code: "io", message: "Can't create \(url.path): \(error)")
     }
-    // About this much is lost when the writer goes without closing.
     writer.movieFragmentInterval = CMTime(value: 1, timescale: 1)
     let settings = HudaVideoSession.videoSettings(config)
     guard writer.canApply(outputSettings: settings, forMediaType: .video) else {
@@ -901,7 +808,6 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
     return Open(url: url, writer: writer, input: input, adaptor: adaptor, start: frame)
   }
 
-  /// Any thread: closes the open segment where it is.
   func checkpoint(_ done: @escaping () -> Void) {
     queue.async {
       let current = self.state()
@@ -914,9 +820,6 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
     }
   }
 
-  /// Session queue: closes the open segment and keeps its frames; when the
-  /// writer is already gone, what its fragments still hold. False when some
-  /// frames were lost.
   @discardableResult
   private func closeSegment() -> Bool {
     guard let segment = open else { return true }
@@ -949,9 +852,6 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
     return true
   }
 
-  /// The frames of a cut segment that can be used: the longest run from the
-  /// start, in decoding order, that is complete up to its last picture (so
-  /// no kept picture refers to one that is missing).
   private static func readable(_ url: URL, fps: Int32) -> Int {
     let asset = AVURLAsset(url: url)
     guard let track = asset.tracks(withMediaType: .video).first,
@@ -979,7 +879,6 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
     return Int((time.seconds * Double(fps)).rounded())
   }
 
-  /// After a failure: keeps what there is and says which frame comes next.
   func resume(_ done: @escaping (Result<Int, HudaVideoError>) -> Void) {
     queue.async {
       let current = self.state()
@@ -995,8 +894,6 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
       done(.success(kept))
     }
   }
-
-  // --------------------------------------------------------------- join
 
   func finish(_ done: @escaping (Result<String, HudaVideoError>) -> Void) {
     queue.async {
@@ -1128,11 +1025,7 @@ private final class HudaSegmentedVideoSession: HudaVideoWriting, @unchecked Send
   }
 }
 
-/// Where a joined film's pictures go, in frames.
 enum HudaVideoJoin {
-  /// How many of [times] (picture numbers in decoding order) form the
-  /// longest complete run from the start: after it, every picture below its
-  /// length is there and none above.
   static func closedRun(_ times: [Int]) -> Int {
     var highest = -1
     var best = 0
@@ -1144,20 +1037,14 @@ enum HudaVideoJoin {
     return best
   }
 
-  /// The decoding time of the [sample]th picture (in decoding order) of the
-  /// segment starting at [start], when the encoder reorders by [delay]
-  /// frames. One rule for every segment keeps it rising across joins.
   static func decodeFrame(start: Int, sample: Int, delay: Int) -> Int {
     start + sample - delay
   }
 }
 
-/// The segments' compressed pictures one after another, timed from the
-/// film's start.
 private struct HudaSegmentReader {
   let segments: [(url: URL, frames: Int)]
   let fps: Int32
-  /// The most frames an encoder here holds back for reordering.
   private static let delay = 2
 
   private var index = -1
@@ -1231,10 +1118,6 @@ private struct HudaSegmentReader {
   }
 }
 
-/// The film's sound as 44.1 kHz stereo float PCM: each clip decoded
-/// (AVAudioFile: MP3, M4A), resampled by AVAudioConverter, placed at its
-/// offset and mixed over silence for the full duration. Streams in 4096-frame
-/// chunks so a whole-surah film stays small in memory. Session queue only.
 private final class HudaAudioTimeline {
   static let rate = 44_100.0
   static let chunk = 4096
@@ -1294,7 +1177,6 @@ private final class HudaAudioTimeline {
     format = made
   }
 
-  /// The next chunk, or nil at the end.
   func next() throws -> CMSampleBuffer? {
     guard position < total else { return nil }
     let frames = Int(min(Int64(Self.chunk), total - position))
@@ -1345,7 +1227,6 @@ private final class HudaAudioTimeline {
   }
 }
 
-/// One clip, decoded and converted in order, 4096 frames at a time.
 private final class HudaClipSource {
   let start: Int64
   private let url: URL
@@ -1391,8 +1272,6 @@ private final class HudaClipSource {
     }
   }
 
-  /// Adds up to [frames] frames into the interleaved stereo [mix], from
-  /// frame [skip].
   func mix(into mix: UnsafeMutablePointer<Float>, skip: Int, frames: Int) throws {
     if finished { return }
     if file == nil { try open() }

@@ -11,8 +11,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// A child you love: a large kite and a small one that follows it wherever it
-/// goes, both tied to the same garden gate.
 class KitePage extends CardPage {
   KitePage(CardWords text)
     : super(
@@ -60,7 +58,7 @@ class KitePage extends CardPage {
     await Future.wait([
       washSky('sky', box(-10, -230, 560, 1090), const [
         (0, 0x5fa9c9), (.24, 0x8cc6d6), (.46, 0xbfe0dc), (.64, 0xe6efd6),
-        (.78, 0xfdebc4), (.90, 0xffd9a6), (1, 0xf9c38f), //
+        (.78, 0xfdebc4), (.90, 0xffd9a6), (1, 0xf9c38f),
       ], seed: 21),
       cloudBank(
         'cloud',
@@ -139,7 +137,6 @@ class KitePage extends CardPage {
       );
     }
     meadow(_crest, [0xd7dc86, 0x9dbb62, 0x6c9a55], 4, deep: 120);
-    // A small white house in its trees.
     for (final (i, x) in const [92.0, 108.0, 176.0, 192.0].indexed) {
       cypress(
         x,
@@ -187,7 +184,6 @@ class KitePage extends CardPage {
       seed: 12,
       side: -1,
     );
-    // The path to the gate.
     final way = Path()
       ..moveTo(138, y + 1)
       ..cubicTo(150, 760, 300, 744, 352, 780)
@@ -238,7 +234,6 @@ class KitePage extends CardPage {
     line(462, 868, 548, 822, 0x8a5a3c, 7);
     line(462, 866, 548, 820, 0xdcae78, 2.4);
     post(452, 776, 17);
-    // Where both strings are tied.
     for (int i = 0; i < 4; i++) {
       line(
         443.5,
@@ -306,7 +301,6 @@ class KitePage extends CardPage {
     }
   }
 
-  /// Paper on two sticks, with a star where they cross.
   void _kite(List<int> k) {
     const top = Offset(0, -56),
         right = Offset(46, -10),
@@ -370,7 +364,6 @@ class KitePage extends CardPage {
       path(star(6.4, 8, .6), 0xfff6df);
       dot(0, 0, 2, k[1]);
     });
-    // Tassels at both ends of the bow.
     for (final s in const [-1.0, 1.0]) {
       for (int i = 0; i < 5; i++) {
         path(
@@ -382,7 +375,6 @@ class KitePage extends CardPage {
     }
   }
 
-  /// Where the kite is at [at]; the small one is there a little later.
   Offset _flight(double at, double wide) => p(
     wide * (.62 * sin(at * .52 + .4) + .38 * sin(at * .93 + 2)),
     wide * .46 * (.6 * sin(at * .86 + 1.1) + .4 * sin(at * 1.37)),
@@ -401,7 +393,6 @@ class KitePage extends CardPage {
     final speed = (q - was) / .12;
     final lean = -.20 + (speed.dx / 260).clamp(-.45, .45) + .05 * sin(at * 2.1);
     final o = p(x, y) + q;
-    // The string runs down to the gate and hangs a little.
     final gate = _post + Offset(0, _down + 14);
     final tie = o + Offset(6 * z, 4 * z), m = (tie + gate) / 2;
     path(
@@ -417,7 +408,6 @@ class KitePage extends CardPage {
       .9,
       .75,
     );
-    // The tail follows the way the kite has flown.
     final foot = o + Offset(-sin(lean) * 74 * z, cos(lean) * 74 * z);
     final tail = <Offset>[];
     for (int i = 0; i <= 26; i++) {

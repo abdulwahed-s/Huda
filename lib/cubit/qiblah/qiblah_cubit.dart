@@ -11,18 +11,12 @@ class QiblahCubit extends Cubit<QiblahState>
     with SafeEmit<QiblahState> {
   QiblahCubit() : super(QiblahInitial());
 
-  /// Set once Qiblah has shown the system's location prompt.
   static const askedKey = 'qiblah_location_asked';
 
-  /// Checks location and loads the compass. The system prompt shows on the
-  /// first visit only; after that, only when the person taps "Allow
-  /// location" ([ask]), so opening Qiblah never nags.
   Future<void> loadQiblah({bool ask = false}) async {
     emit(QiblahLoading());
 
     try {
-      // Permission first: the prompt works with location off, so the user
-      // isn't sent to Settings before being asked.
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         final prefs = CacheHelper.sharedPreferences;

@@ -4,11 +4,6 @@ import 'craft.dart';
 import 'fit.dart';
 import 'palette.dart';
 
-/// A tile panel of Iznik: one tuft of tulips, carnations and a long toothed
-/// leaf, painted under the glaze, rising on both sides of the words.
-///
-/// mat: line, tomato red (it stands proud of the tile), cobalt, turquoise,
-/// green, white, joint.
 class Garden {
   Garden(this.c, this.s, this.m, this.fit);
   final Canvas c;
@@ -28,7 +23,6 @@ class Garden {
 
   void _tile() {
     c.drawRect(Offset.zero & s, ramp(Offset.zero, Offset(w * .6, h), [lerp(m.base, m.light, m.dark ? .06 : .7), m.base, lerp(m.base, m.edge, .7)], const [0, .5, 1]));
-    // The glaze pools a little bluer here and there.
     final r = Random(6);
     for (var i = 0; i < 10; i++) {
       final p = Offset(r.nextDouble() * w, r.nextDouble() * h), k = 40 + 60 * r.nextDouble();
@@ -38,8 +32,6 @@ class Garden {
 
   static const _cell = 90.0;
   void _gloss() {
-    // The panel is made of square tiles; the joints are lost where the
-    // words are and show again among the flowers.
     final dy = h / (h / _cell).round(), side = fit.tight ? 13 : 8, words = Rect.fromLTRB(fit.start - side, fit.top - 8, w - fit.end + side, h - fit.bottom + 8);
     final marks = <Offset>[], shine = <Offset>[];
     void joint_(Offset a, Offset b) {
@@ -69,7 +61,6 @@ class Garden {
     c.drawRect(r.deflate(k + 3.4), lineOf(sky, 1.5)..strokeJoin = StrokeJoin.miter);
   }
 
-  // Under-glaze colour: a soft pool of pigment inside one drawn line.
   void _enamel(Pts p, Color col, {double line = 1, bool raised = false}) {
     final path = outline(p), b = path.getBounds();
     if (raised) c.drawPath(path.shift(const Offset(.7, 1.1)), fillOf(m.dark ? Colors.black : ink, .28));
@@ -94,7 +85,6 @@ class Garden {
     return path;
   }
 
-  /// The long tulip of the Ottoman gardens: petals like daggers.
   void _tulip([Color? tint, Color? inner]) {
     final a = tint ?? red, b = inner ?? blue;
     for (final x in [-1.0, 1.0]) {
@@ -108,7 +98,6 @@ class Garden {
     c.drawCircle(const Offset(0, 0), 2.2, lineOf(ink, .8));
   }
 
-  /// A carnation seen from the side, toothed like a fan.
   void _carnation([Color? tint]) {
     final a = tint ?? red;
     for (final i in const [-3, 3, -2, 2, -1, 1, 0]) {
@@ -124,7 +113,6 @@ class Garden {
     c.drawLine(const Offset(0, -2), const Offset(0, -9), lineOf(white, .8, .8));
   }
 
-  /// A garden rose from above: two rows of petals.
   void _rose([Color? tint]) {
     final a = tint ?? sky;
     for (final (n, r, k, col) in [(8, 15.0, 7.0, a), (6, 8.6, 4.8, white)]) {
@@ -154,7 +142,6 @@ class Garden {
     c.drawCircle(Offset.zero, r * .30, lineOf(ink, r * .08));
   }
 
-  /// A spike of hyacinth.
   void _hyacinth() {
     c.drawLine(const Offset(0, 2), const Offset(0, -48), lineOf(green, 1.4));
     for (var i = 0; i < 8; i++) {
@@ -165,7 +152,6 @@ class Garden {
     }
   }
 
-  /// The toothed "saz" leaf, a line of blossom along its rib.
   void _saz(Pts spine, double wide, bool flowers) {
     final n = spine.length, a = <Offset>[], b = <Offset>[];
     for (var i = 0; i < n; i++) {
@@ -198,15 +184,12 @@ class Garden {
 
   void _tall(double top) {
     final y = h - 9, x = w / 2, deep = fit.art, small = h < 400, mid_ = fit.mid;
-    // Places are measured from the root; [r] is how high the sides climb.
     final r = y - top, k = mid_ ? .80 : small ? .92 : 1.0, q_ = min(1.0, deep / 118);
     final left = (Pen(x - 4, y)..c(x - 50, y - deep * .66, 36, y - deep * .34, 27, y - r * .46)..c(24, y - r * .60, 21, y - r * .66, mid_ ? 25 : 25.5, y - r * .80)).pts;
     final right = (Pen(x + 5, y)..c(x + 56, y - deep * .70, w - 33, y - deep * .42, w - 28, y - r * .36)..c(w - 25, y - r * .45, w - 25, y - r * .50, w - (mid_ ? 27 : 26), y - r * .56)).pts;
-    // In the middle picture they reach further out, clear of the last line.
     final far = fit.mid ? 1.26 : 1.0, up = fit.mid ? .22 : .46, l2 = (Pen(x - 2, y)..c(x - 22, y - deep * up, x - 58, y - deep * up, x - 84 * far, y - deep * .58)).pts;
     final r2 = (Pen(x + 2, y)..c(x + 18, y - deep * up, x + 44, y - deep * (up + .1), x + (mid_ ? 92 : 66), y - deep * .48)).pts;
     final high = mid_ ? .18 : .38, mid = (Pen(x, y)..c(x - 3, y - deep * high * .5, x + 6, y - deep * high * .8, x + 1, y - deep * high)).pts;
-    // The long leaves sweep up behind everything.
     final sweep = (Pen(x + 24, y - 1)..c(x + 96, y - 5, w - 24, y - deep * .30, w - 19, y - deep * 1.02)..c(w - 16, y - deep * 1.30, w - 18, y - deep * 1.55, w - 26, y - deep * 1.80)).pts;
     _saz(_even(sweep, 44), 16 * k, true);
     final low = (Pen(x - 22, y - 1)..c(x - 80, y - 3, x - 122, y - 10, 23, y - deep * .62)).pts;
@@ -214,12 +197,10 @@ class Garden {
     for (final p in [l2, r2, mid, left, right]) {
       _stem(p, 2.5);
     }
-    // Leaves and small flowers all the way up the climbing stems.
     for (final (p, t, turn, long) in [(left, .40, -.5, 30.0), (left, .50, .8, 26.0), (left, .62, -.6, 28.0), (left, .74, .7, 24.0), (left, .88, -.5, 22.0), (right, .50, -.5, 25.0), (right, .62, .6, 24.0), (right, .74, -.7, 26.0), (right, .88, .5, 15.0), (l2, .62, -.9, 26.0), (l2, .5, .7, 22.0), (r2, .52, .2, 26.0), (r2, .7, 1.0, 20.0)]) {
       final i = (t * (p.length - 1)).round();
       _blade(p[i], long * k * (mid_ && (p == l2 || p == r2) ? .5 : mid_ ? .60 : .54), atan2(p[i].dy - p[i - 1].dy, p[i].dx - p[i - 1].dx) + pi / 2 + turn, turn * 9);
     }
-    // A second flower leaves each climbing stem on its own stalk.
     void side(Pts p, double t, Offset to, double turn, double z, void Function() draw) {
       final a = p[(t * (p.length - 1)).round()], b = a + to;
       final q = (Pen(a.dx, a.dy)..q(a.dx + to.dx * .9, a.dy + to.dy * .25, b.dx, b.dy)).pts;
@@ -231,13 +212,11 @@ class Garden {
     _put(_end(right), _dir(right) * .5, .62 * k, _carnation);
     _put(_end(l2), -1.02, 1.30 * k * q_, _carnation);
     _put(_end(r2), .92, 1.22 * k * q_, () => _tulip(blue, red));
-    // In the middle picture the mark hangs low: a small flower stands under it.
     if (fit.mid) {
       _put(_end(mid) + const Offset(0, 3), 0, 1.05, () => _spring(8));
     } else {
       _put(_end(mid), .03, min(1.22 * k, (deep * .60 - 9) / 47), _tulip);
     }
-    // Smaller things in the gaps.
     _put(left[(left.length * .70).round()] + const Offset(3, -2), .5, 1.1 * k, () => _spring(7));
     _put(right[(right.length * .80).round()] + const Offset(-3, 2), 0, 1.1 * k, () => _spring(7));
     _put(Offset(x - 46, y - deep * .24), -.25, 1.05 * k, _rose);
@@ -247,8 +226,6 @@ class Garden {
     _tuft(x, y, mid_ ? .82 : 1.1);
   }
 
-  /// Long words: the garden gives way to a border of spring flowers on a
-  /// running stem, as tiled walls are edged.
   void _border() {
     const k = 11.6, half = k / 2;
     c.drawPath(Path()..fillType = PathFillType.evenOdd..addRect(Offset.zero & s)..addRect((Offset.zero & s).deflate(k)), ramp(Offset.zero, Offset(w, h), [lerp(blue, sky, .16), blue, lerp(blue, ink, .22)], const [0, .5, 1]));
@@ -266,7 +243,6 @@ class Garden {
           }
           hearts.addOval(Rect.fromCircle(center: o, radius: 1.55));
         }
-        // A pair of leaves curling away from the stem between two flowers.
         for (final e in [1.0, -1.0]) {
           final root = at(i + .5, 0), tip = at(i + .5 + e * .26, e * up * 4.4), side = at(i + .5 + e * .02, e * up * 4.6), low = at(i + .5 + e * .26, e * up * 1.0);
           leaves

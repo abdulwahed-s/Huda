@@ -30,13 +30,6 @@ import 'package:huda/presentation/widgets/prayer_times/prayer_identity.dart';
 import 'package:huda/presentation/widgets/home/special_event/day/day_home.dart';
 import 'package:huda/presentation/widgets/home/special_event/day/day_moment.dart';
 
-/// Prayer today, "the lit hour" (owner's pick, 2026-12-11): the time left
-/// is the hero in a halo of five petals of light; the moment's line and the
-/// day's timetable under it; then the event, the reading left off and the
-/// tools. One layout per class: a column on phones (the hero ending on a
-/// soft curve), one richer column on tall tablets, two panes split at the
-/// fold or beside the page on wide windows, and the hero above the fold on
-/// a tabletop.
 class PrayerTodayHome extends StatefulWidget {
   const PrayerTodayHome({
     super.key,
@@ -49,7 +42,6 @@ class PrayerTodayHome extends StatefulWidget {
   final List<HomeFeatureDefinition> more;
   final HomeActions actions;
 
-  /// The halo's petals take Home's first lamps; the plates follow.
   static const lampOffset = 5;
 
   @override
@@ -201,7 +193,6 @@ class _PrayerTodayHomeState extends State<PrayerTodayHome> {
     );
   }
 
-  /// The page under (or beside) the hero: the reading left off, the tools, and on wide windows the "View More" tools shown inline.
   Widget _page(
     BuildContext context, {
     required bool spansFold,
@@ -252,8 +243,6 @@ class _PrayerTodayHomeState extends State<PrayerTodayHome> {
   }
 }
 
-/// The hero on the night chrome: the logo, the place and its status, the
-/// halo with the time left, the moment's line and the timetable.
 class _Hero extends StatelessWidget {
   const _Hero({required this.actions, required this.mode});
 
@@ -406,7 +395,6 @@ class _Hero extends StatelessWidget {
             state: state,
             onOpen: actions.openPrayerTimes,
           );
-          // On a short window the line moves to the page beside the hero.
           final lineView =
               line == null ||
                   (mode == _HeroMode.pane &&
@@ -501,7 +489,6 @@ class _Unavailable extends StatelessWidget {
   }
 }
 
-/// On a tabletop the moment's line moves to the page under the fold.
 class _PageLine extends StatelessWidget {
   const _PageLine({required this.gap});
 
@@ -527,8 +514,6 @@ class _PageLine extends StatelessWidget {
   }
 }
 
-/// The reading left off, as one quiet card above the tools (the Quran comes
-/// first on this page). Hidden until something has been read.
 class _ContinueReading extends StatelessWidget {
   const _ContinueReading({required this.actions, required this.gap});
 

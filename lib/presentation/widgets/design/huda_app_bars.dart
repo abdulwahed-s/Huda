@@ -298,13 +298,9 @@ class HudaScaffold extends StatelessWidget {
   }
 }
 
-/// Something a landing band can open onto: it lowers the band's foot and
-/// draws the band's ground, with the title staying where it was.
 abstract interface class HudaLandingScene {
   Listenable get changes;
 
-  /// What to show now, or null for the plain band. [band] is the plain
-  /// band's height and [inset] the title's distance from the start edge.
   HudaLandingView? view(
     BuildContext context, {
     required double width,
@@ -313,13 +309,9 @@ abstract interface class HudaLandingScene {
   });
 }
 
-/// A [HudaLandingScene] at one moment. Equal views build the same.
 abstract interface class HudaLandingView {
-  /// How much taller the band is.
   double get extent;
 
-  /// A child of the band's [Stack]: [height] is the band's now, [floor] its
-  /// height as a toolbar, [scrolled] how far it has collapsed.
   Widget build(
     BuildContext context, {
     required double height,

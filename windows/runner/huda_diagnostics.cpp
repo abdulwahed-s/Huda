@@ -38,7 +38,7 @@ bool WriteAtomically(const std::wstring& path, const std::string& value) {
   DeleteFileW(tmp.c_str());
   return false;
 }
-}  // namespace huda_diag
+}
 
 namespace {
 constexpr UINT kReply = WM_APP + 0x65, kPing = WM_APP + 0x66;
@@ -115,7 +115,6 @@ std::vector<Entry> Entries(bool require_all = false) {
   if (ec) throw std::runtime_error("inbox unavailable");
   while (it != end) {
     const auto wide = it->path().filename().native();
-    // Never ask the STL to transcode a foreign NTFS name. Our names are ASCII.
     if (wide.size() <= 110 && std::all_of(wide.begin(), wide.end(),
         [](wchar_t c) { return static_cast<unsigned>(c) < 128; })) {
       std::string name;
@@ -151,13 +150,9 @@ void SetAnchor(JsonObject& state, const wchar_t* id, const wchar_t* time, const 
   String(state, time, std::to_string(anchor.time));
 }
 
-// Events copied into the native inbox are staged at a high-water mark. Only
-// ack of the entire stage advances the OS cursor. Partial ack survives restart.
 void FinishStage(JsonObject& state) {
   if (state.HasKey(L"pending_end") && !state.GetNamedObject(L"pending").Size()) {
     state.Insert(L"cursor", state.Lookup(L"pending_end"));
-    // An old pending batch can finish after upgrading. Its numeric cursor
-    // without a matching timestamp must be treated as unverified.
     if (state.HasKey(L"pending_time")) {
       state.Insert(L"cursor_time", state.Lookup(L"pending_time"));
       state.Remove(L"pending_time");
@@ -167,8 +162,6 @@ void FinishStage(JsonObject& state) {
   }
 }
 void RememberState(JsonArray& history, const JsonObject& old) {
-  // Re-entering the constructor after the history write and before replacing
-  // process_state sees the same row. Preserve genuinely conflicting versions.
   for (const auto& entry : history) {
     const auto row = entry.GetObject();
     if (row.GetNamedNumber(L"pid", 0) != old.GetNamedNumber(L"pid", 0) ||
@@ -232,8 +225,6 @@ class Store {
     if (method == "deviceSnapshot") return Value(DeviceSnapshot());
     if (method == "diagnosticsDir") return Value(winrt::to_string(directory));
     if (method == "discardPending") {
-      // Forget an offline cursor when the log can't be read. Next successful
-      // collection seeds at newest, including records produced while disabled.
       auto next = JsonObject::Parse(state_.Stringify());
       for (const auto& e : Entries(true)) Retire(next, e.name);
       next.Insert(L"discard_claims", JsonValue::CreateBooleanValue(true));
@@ -298,7 +289,7 @@ class Store {
   }
   void CommitRetirements(JsonObject& next) {
     FinishStage(next);
-    Commit(next);  // Positive ack, explicit discard or policy eviction precedes unlink.
+    Commit(next);
     Cleanup();
   }
   static void Retire(JsonObject& state, const std::string& name) {
@@ -345,8 +336,6 @@ class Store {
         const bool present = fs::exists(path, ec);
         if (ec) continue;
         auto json = present ? ReadFileBytes(path, kRead) : RecoverEvent(name);
-        // Only legacy filename-only stages can lose both copies. An exact OS
-        // query must confirm removal or reuse before counting retention loss.
         if (!present && json.empty()) expired.push_back(name);
         else if (!json.empty()) recovered.emplace(name, std::move(json));
       } catch (...) { Stat(state_, L"windows_eventlog_unavailable"); }
@@ -395,7 +384,7 @@ class Store {
         }
       } catch (...) { Stat(state_, L"windows_eventlog_unavailable"); }
     }
-    Save(Root(ledgerName), state_);  // Stage the complete projections before publishing inbox files.
+    Save(Root(ledgerName), state_);
     RepairPending();
     auto entries = Entries();
     const auto receipts = state_.GetNamedObject(L"receipts", JsonObject{});
@@ -426,12 +415,12 @@ class Store {
         returned_bytes += json.size();
         item[Value("json")] = Value(std::move(json));
       }
-      catch (const TooLarge&) { /* Dart counts and acknowledges unreadable files. */ }
+      catch (const TooLarge&) { }
       catch (...) { continue; }
       records.emplace_back(std::move(item));
     }
     for (auto v : state_.GetNamedArray(L"history", JsonArray{})) history.push_back(Decode(v));
-    history.push_back(Decode(current_));  // A recovered hang can be collected in the same run.
+    history.push_back(Decode(current_));
     return Value(Map{{Value("records"),Value(records)}, {Value("process_states"), Value(history)},
         {Value("stats"), Decode(state_.GetNamedObject(L"stats", JsonObject{}))},
         {Value("count_batch"), Value(static_cast<int64_t>(state_.GetNamedNumber(L"batch")))}});
@@ -442,8 +431,6 @@ class Store {
 
 uint64_t ActiveMs() {
   ULONGLONG ticks = 0;
-  // Excludes sleep and hibernation. A laptop waking up isn't a platform hang.
-  // https://learn.microsoft.com/windows/win32/api/realtimeapiset/nf-realtimeapiset-queryunbiasedinterrupttime
   return QueryUnbiasedInterruptTime(&ticks) ? ticks / 10000 : 0;
 }
 #ifdef HUDA_LAB
@@ -453,7 +440,6 @@ __declspec(noinline) int Recurse(volatile int* depth) {
   const auto i = static_cast<unsigned>(*depth) % sizeof(stack);
   stack[i] = static_cast<char>(*depth);
   ++*depth;
-  // An indirect volatile call prevents tail-recursion elimination.
   int (*volatile recurse)(volatile int*) = Recurse;
   return recurse(depth) + stack[i];
 }
@@ -466,7 +452,7 @@ void Trigger(int mode) {
   }
 }
 #endif
-}  // namespace
+}
 
 struct HudaDiagnostics::Worker {
   using Bytes = std::vector<uint8_t>;
@@ -517,8 +503,6 @@ struct HudaDiagnostics::Worker {
     while (!cv.wait_for(guard, std::chrono::seconds(1), [this]{ return stopping; })) {
       guard.unlock();
       const auto now = ActiveMs();
-      // A disabled owner during a modal dialog and a background/minimized app
-      // are ineligible. Modal message loops that pump the ping remain healthy.
       if (!now || !IsWindowEnabled(window) || IsIconic(window) || GetForegroundWindow() != window) {
         began = 0; reported = false; ping_pending.store(false);
       } else if (!ping_pending.exchange(true)) {

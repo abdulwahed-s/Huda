@@ -10,7 +10,6 @@ import 'light_item.dart';
 
 enum GardenButton { open, ready, retry, stop, reallyStop, keep }
 
-/// A button of one job, and where it stands in the open garden.
 @immutable
 class GardenButtonSpot {
   const GardenButtonSpot(
@@ -26,7 +25,6 @@ class GardenButtonSpot {
   final Rect rect;
   final TextStyle style;
 
-  /// The one that matters most is filled.
   bool get strong => switch (button) {
     GardenButton.open ||
     GardenButton.ready ||
@@ -36,13 +34,11 @@ class GardenButtonSpot {
   };
 }
 
-/// One line or number, already measured.
 class _Text {
   _Text(this.painter, this.at, [this.paint]);
   final TextPainter painter;
   final Offset at;
 
-  /// The very large type is shaded from the ink to its flower's colour.
   final Paint? paint;
 }
 
@@ -53,8 +49,6 @@ class GardenCellSpot {
   final List<_Text> _texts;
 }
 
-/// The words of the open garden, measured and placed. All of it is relative
-/// to the page's edge, which is where the garden begins.
 class GardenWords {
   GardenWords._(
     this.key,
@@ -65,7 +59,6 @@ class GardenWords {
     this._halo,
   );
 
-  /// Differs when the words change, and not when only a number moves on.
   final Object key;
   final List<GardenCellSpot> cells;
   final List<GardenButtonSpot> buttons;
@@ -73,8 +66,6 @@ class GardenWords {
   final GardenBlock block;
   final Color _halo;
 
-  /// Lays out [items] for a window of [size]. [asking] is the job whose
-  /// Stop waits for a yes.
   static GardenWords lay({
     required List<LightItem> items,
     required LightKind? asking,
@@ -89,7 +80,6 @@ class GardenWords {
     required String Function(double progress) number,
     required ({String open, String retry, String stop}) say,
   }) {
-    // Big type gives way first where the window is low or text is large.
     late GardenWords words;
     for (var fit = 1.0; fit > .42; fit -= .08) {
       words = _lay(
@@ -107,7 +97,6 @@ class GardenWords {
         say,
         fit,
       );
-      // Several flowers stand under their words, and need room for it.
       final spare = items.length == 1 ? 24 : 148;
       if (words.block.height + spare <= words.openTo) break;
     }
@@ -188,7 +177,6 @@ class GardenWords {
         ellipsis: lines == null ? null : '…',
       )..layout(minWidth: width ?? 0, maxWidth: width ?? double.infinity);
       var p = make(fs);
-      // A long word never breaks in two.
       while (width != null && p.minIntrinsicWidth > width && fs > 11) {
         p.dispose();
         p = make(fs -= .5);
@@ -227,7 +215,6 @@ class GardenWords {
         final free = text(word, fs);
         if (free.width > room) fs *= room / free.width;
         free.dispose();
-        // A book's long title goes on several lines instead of getting tiny.
         final least = (one ? 34.0 : 22.0) * math.min(ts, 1.3);
         final long = fs < least;
         final height = long ? 1.15 : 1.3;
@@ -353,7 +340,6 @@ class GardenWords {
         sized.add((b, label, bw, math.max(44, p.height + 12)));
         p.dispose();
       }
-      // Rows, as they fit.
       final rows = <List<(GardenButton, String, double, double)>>[];
       var used = 0.0;
       for (final b in sized) {

@@ -1,14 +1,8 @@
-// Linux run evidence. The monitor publishes the wait status and this child's
-// private sidecars together, by atomic rename. Only the complete outer file
-// is collected/acked. No raw maps, paths, or handler blobs leave this mapper.
 import 'dart:convert';
 
 import '../classify.dart';
 import '../dart_stack.dart';
 
-/// The desktop wire step passes [base] to the shared native _base and these
-/// fields to _envelope. That path owns session matching, scrubbing, envelope
-/// size limits, UUIDs and fingerprint hashing for all native platforms.
 class LinuxEvent {
   const LinuxEvent({
     required this.base,
@@ -36,8 +30,6 @@ class LinuxEvent {
   final int? uptimeMs;
 }
 
-/// Pipeline stats are tied to this immutable record's ack. An unreadable
-/// sidecar may coexist with a good event witnessed by the monitor.
 class LinuxMapping {
   const LinuxMapping({
     this.event,
@@ -98,8 +90,6 @@ List<Map<String, Object?>> _frames(
 ) {
   final images = modules?['images'];
   final maps = handler['maps'];
-  // backtrace() starts in our handler, then the signal trampoline. The
-  // interrupted PC from ucontext identifies the first *application* frame.
   final pc = _address(handler['pc']);
   final bt = handler['backtrace'];
   final trace = bt is List
@@ -164,8 +154,6 @@ List<Map<String, Object?>> _frames(
   return out;
 }
 
-/// Null means a different platform/companion owns [file]. Filenames are
-/// stable acknowledgement IDs, and no other records may confirm this run.
 LinuxMapping? mapLinuxRecord(String file, Map<String, Object?>? json) {
   if (!file.startsWith('exit-') &&
       !file.startsWith('handler-') &&
@@ -205,12 +193,8 @@ LinuxMapping? mapLinuxRecord(String file, Map<String, Object?>? json) {
   final base = <String, Object?>{
     'pid': pid,
     'timestamp': at,
-    // The same PID can span execs. The shared envelope path must keep both
-    // session and build unknown when no executable identified this image.
     if (!confirmedImage) 'image_confirmed': false,
     if (matchedState != null) 'process_state': matchedState,
-    // Before the first session summary the monitor still knows the version
-    // compiled into the witnessed child. Never read the collecting build.
     if (build is! int || build <= 0)
       if (recordedBuild is int && recordedBuild > 0) ...{
         'version_code': recordedBuild,
@@ -254,9 +238,6 @@ LinuxMapping? mapLinuxRecord(String file, Map<String, Object?>? json) {
   final handler = confirmedImage ? sidecar('handler_json') : null;
   final modules = handler == null ? null : sidecar('modules_json');
   final previous = modules?['previous_handlers'];
-  // A custom or ignored disposition can recover, even milliseconds before a
-  // second fatal delivery of the very same signal. waitpid witnesses only
-  // the last delivery. Attach the first handler's stack only for SIG_DFL.
   final defaultAction = previous is Map && previous['$sig'] == 'default';
   final handlerAt = handler?['timestamp'];
   final confirmed =
@@ -277,8 +258,6 @@ LinuxMapping? mapLinuxRecord(String file, Map<String, Object?>? json) {
   final abnormal = sig == 0 || sig == 9;
   final typeName = sig == 0 ? 'StartupExit' : signame;
   final siCode = confirmed ? handler['si_code'] as int : null;
-  // Without symbols, only leading libc frames in the SIGABRT raise/abort
-  // path can be identified as plumbing. Other libc faults retain their PC.
   final located = frames.where((f) => f['offset'] is int);
   final keys = sig == 6
       ? located.skipWhile((f) => f['module'] == 'libc.so.6')

@@ -4,9 +4,6 @@ import 'package:huda/core/utils/text_utils.dart';
 import 'package:huda/data/models/reciter_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
-/// The transmissions (riwayat) mp3quran has recitations of, in the order
-/// their chips are shown. [types] are its `moshaf_type` numbers: the ways
-/// (turuq) of one transmission count as that transmission.
 enum Riwaya {
   hafs([1], 'حفص', 'Hafs', {'ru': 'Хафс', 'ur': 'حفص', 'bn': 'হাফস'}),
   warsh([2, 10, 18], 'ورش', 'Warsh', {
@@ -117,9 +114,6 @@ enum Riwaya {
 
   bool holds(Moshaf moshaf) => types.contains(_typeOf(moshaf));
 
-  /// A reciter's moshaf carries the type and the style in one number: 21 is
-  /// type 2, style 1 and 181 is type 18, style 1. Only 120 breaks the rule:
-  /// it is type 1, style 20.
   static int? _typeOf(Moshaf moshaf) {
     final code = int.tryParse('${moshaf.moshafType}');
     if (code == null) return null;
@@ -127,15 +121,11 @@ enum Riwaya {
   }
 }
 
-/// The transmissions [reciters] have at least one recitation of.
 List<Riwaya> riwayatOf(List<Reciter> reciters) => [
   for (final riwaya in Riwaya.values)
     if (reciters.any((r) => r.moshaf.any(riwaya.holds))) riwaya,
 ];
 
-/// [reciters] with only the recitations that match. A search matches the
-/// reciter's name (all their recitations stay) or a recitation's own name,
-/// so "warsh" and "ورش" find the Warsh recitations in any language.
 List<Reciter> filterReciters(
   List<Reciter> reciters, {
   Riwaya? riwaya,
@@ -170,7 +160,6 @@ List<Reciter> filterReciters(
   return shown;
 }
 
-/// One row of chips: every transmission, or a single one.
 class RiwayaChips extends StatelessWidget {
   const RiwayaChips({
     super.key,

@@ -19,8 +19,6 @@ typedef OccasionReading = ({
   bool verse,
 });
 
-/// The sheet keeps this snapshot even if Home changes at Maghrib while the
-/// user is picking a wording or preparing an image.
 @immutable
 class HomeOccasion {
   const HomeOccasion._(this.theme, this.window, this.thursday);
@@ -40,7 +38,6 @@ class HomeOccasion {
   bool get afterAsr => window.fridayPeriod == FridayPeriod.afterAsr;
   List<String> get ids => window.cards;
 
-  /// Nothing Home shows would differ.
   bool sameAs(HomeOccasion other) =>
       other.theme == theme &&
       other.thursday == thursday &&
@@ -55,8 +52,6 @@ class HomeOccasion {
     for (final id in ids) ...CardWording.available(id),
   ];
 
-  /// A live Home event owns the slot. Only a Friday or a sacred-month
-  /// opening can stand alone. A print window can start before the occasion.
   static HomeOccasion? resolve({
     required HomeThemeId theme,
     required IslamicEventConfig? event,
@@ -67,15 +62,11 @@ class HomeOccasion {
     if (match != null) return HomeOccasion._(theme, match, false);
     if (event == null) return null;
 
-    // Recurring reminders are already bounded by Maghrib and Fajr in the
-    // event service. A confirmed event still has a reading and wording list
-    // when an adjusted prayer schedule is unavailable.
     final local = now.toLocal();
     HijriDate? hijri;
     try {
       hijri = hijriDateFromDateTime(local);
     } on UnsupportedCalendarDateError {
-      // Do not guess a day-specific suggestion outside the calendar range.
     }
     final kind = IslamicEventKind.tryParse(event.eventKey);
     final fast = kind?.isFast ?? false;

@@ -69,7 +69,6 @@ void main() {
       final initial = samples.map(tester.getRect).toList();
       expect(initial.first.top, initial.last.top);
       for (final i in [1, 0, 1]) {
-        // The whole card handles taps, including the non-interactive sample.
         await tester.tapAt(initial[i].center);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 55));

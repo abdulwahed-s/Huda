@@ -12,7 +12,6 @@ internal enum class PrayerCountdownStyle(val storage: String) {
     }
 }
 
-/** What the user chose in Huda. Dart writes these through shared_preferences. */
 internal data class PrayerCountdownSettings(
     val enabled: Boolean,
     val style: PrayerCountdownStyle,
@@ -24,7 +23,6 @@ internal data class PrayerCountdownSettings(
     companion object {
         private const val PREFIX = "flutter."
 
-        // Kept from the Dart foreground service so upgraders stay on.
         const val ENABLED_KEY = "persistent_prayer_countdown_enabled"
         const val STYLE_KEY = "prayer_countdown_style"
         const val LOCK_SCREEN_KEY = "prayer_countdown_lock_screen"

@@ -84,8 +84,6 @@ class QuranShareSheet extends StatefulWidget {
     this.title,
   });
 
-  /// The sheet's title: with it the sheet draws its own head, with the
-  /// Image | Video switch (see [ShareModes]).
   final String? title;
 
   final BuildContext screenContext;
@@ -98,7 +96,6 @@ class QuranShareSheet extends StatefulWidget {
   final String? translation;
   final String? tafsir;
 
-  /// The reciter and translation open in the reader, for videos.
   final String? readerId, translationId;
 
   @override
@@ -174,8 +171,6 @@ class _QuranShareSheetState extends State<QuranShareSheet> {
   String get _reference => _content.reference;
   String get _text => QuranRange.sharedText(_content, AppLocalizations.of(context)!);
 
-  /// Any From–To inside the surah is taken as is: the preview counts the
-  /// images per format and says so when one ayah can't fit a format.
   void _select(int a, int b, bool translation) {
     if (!_data.allows(a, b)) return;
     _trim?.cancel();
@@ -187,8 +182,6 @@ class _QuranShareSheetState extends State<QuranShareSheet> {
     _scheduleTrim();
   }
 
-  /// The video studio for the chosen ayat, with the reader's translation
-  /// and reciter, and every Mushaf edition (the open one first).
   Widget _video(BuildContext context, ValueChanged<VideoJob> started) {
     return VideoStudio(
       subject: QuranVideoSubject(

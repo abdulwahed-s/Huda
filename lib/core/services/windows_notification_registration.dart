@@ -1,9 +1,5 @@
 import 'package:flutter/services.dart';
 
-/// Huda's Windows notification identity. Toasts from Huda, its companion and
-/// older releases use it, so it must never change. The runner's toast
-/// activator (`windows/runner/windows_notification_activator.cpp`), the
-/// installer and the MSIX manifest use the same IDs.
 class WindowsNotificationIdentity {
   const WindowsNotificationIdentity({
     required this.appName,
@@ -14,13 +10,9 @@ class WindowsNotificationIdentity {
   final String appName;
   final String appUserModelId;
 
-  /// The toast activator's COM class ID.
   final String guid;
 }
 
-/// Registers Huda for toasts in installed and portable apps: the
-/// AppUserModelID, its Start menu shortcut and the toast activator's COM
-/// server. The runner receives the clicks.
 class WindowsNotificationRegistration {
   WindowsNotificationRegistration({
     MethodChannel? channel,
@@ -61,8 +53,6 @@ class WindowsNotificationRegistration {
     final setting = await _channel
         .invokeMethod<int>('settings', {'appId': settings.appUserModelId})
         .timeout(const Duration(seconds: 30));
-    // NotificationSetting.Enabled is 0. Every OS block and an absent response
-    // must prevent the app from claiming that notifications are permitted.
     return setting == 0;
   }
 }

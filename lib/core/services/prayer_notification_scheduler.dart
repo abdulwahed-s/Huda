@@ -333,9 +333,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
       var applied = LinuxPrayerTrayBridge.experience.value.configured
           ? LinuxPrayerTrayBridge.experience.value
           : LinuxPrayerExperience.read(cacheHelper);
-      // Prayers move to the companion by themselves, with the default (Silent)
-      // reminders, once it can take them; the editor only changes them. Until
-      // then the legacy helper keeps delivering.
       if (!applied.configured &&
           await LinuxPrayerNotificationGateway.canAdoptDefault()) {
         await LinuxPrayerTrayBridge.enableStartupOnce();
@@ -431,8 +428,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
           windowsExperience: windowsExperience,
           linuxExperience: linuxExperience,
         );
-    // Resolved once per reconcile; the final capability check degrades the
-    // result if the permission changes while events are being scheduled.
     final allowExact = await notifications.canScheduleExactNotifications();
 
     if (capacityPolicy.platform == HudaNotificationPlatform.linux) {
@@ -831,8 +826,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
               'A prayer became due during reconciliation; recovery will suppress replay.',
         );
       }
-      // Recovery diffs the OS pending list against the journaled desired
-      // events, so only uncertain outcomes are persisted, not every step.
       try {
         if (!await notifications.schedulePrayerEvent(
           event,
@@ -925,7 +918,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
     required String reason,
     required DateTime now,
   }) async {
-    // Import durable native attempts while holding the existing file mutation lock.
     var cursor = 0;
     while (true) {
       final page = await gateway.deliveryHistory(cursor);
@@ -970,7 +962,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
                 .convert(utf8.encode(interrupted.configurationSignature))
                 .toString() &&
         (accepted.state == 'activated' || accepted.state == 'finalized')) {
-      // Native activation is an execution fact even if the Dart commit/reply was interrupted.
       await _commit(
         session: session,
         target: target,
@@ -1007,7 +998,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
             session.state.committedDesiredEventDigest &&
         committedPlan.configurationDigest ==
             sha256.convert(utf8.encode(committed.signature)).toString()) {
-      // A failed CE write/reply after Dart commit must finish the same operation.
       await gateway.finalizeNativePlan(
         committedPlan,
         committed,
@@ -1031,7 +1021,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
       androidEnabledPrayers: policy.enabledPrayers,
     );
     final allPending = await notifications.pendingNotificationRequests();
-    // Sahur and reminders before prayers have their own native reservations.
     final standardCount = allPending
         .where(
           (request) =>
@@ -1086,7 +1075,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
               installed[event.id]?.outcome == 'registered',
         ) &&
         !activateTarget) {
-      // Adopt native coverage extensions with their accepted source revision.
       desired = desired
           .map(
             (event) => event.copyWith(scheduleRevision: plan.scheduleRevision),
@@ -1236,7 +1224,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
       'asr': l10n.asr,
       'maghrib': l10n.maghrib,
       'isha': l10n.isha,
-      // Friday's Dhuhr; the native side picks it by date.
       'jumuah': l10n.jumuah,
     };
     return {
@@ -1319,8 +1306,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
     );
     await _persistSuccess(signature, events, reason);
     await _publishCommittedWidget(session, acceptedTarget, signature);
-    // A new explicit choice made while the app had an older native snapshot
-    // wins after rebasing above the accepted background generation.
     if (adoptNative &&
         activatesCandidate &&
         !rebasedNativeCandidate &&
@@ -1375,9 +1360,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
     final gateway = macGateway ?? MacPrayerNotificationGateway();
     final receipt = await gateway.apply(configuration);
     final signature = '${configuration.signature}|mac:${receipt.revision}';
-    // Native readback can retain an imminent occurrence's captured policy and
-    // revision across publication. Shared storage acknowledges the current
-    // generation while preserving the actual OS identity and delivery instant.
     final events = gateway
         .acknowledgedEvents(receipt)
         .map(
@@ -1388,8 +1370,6 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
           ),
         )
         .toList(growable: false);
-    // A location is committed only after native publication is acknowledged.
-    // Queue failure remains distinct from valid calculation/service readiness.
     await _commit(
       session: session,
       target: target,

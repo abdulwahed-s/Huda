@@ -11,7 +11,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Local widget work gets a bounded broadcast lifetime, with durable work as recovery. */
 internal object WidgetBroadcastDispatcher {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private const val BUDGET_MILLIS = 8_000L
@@ -27,8 +26,6 @@ internal object WidgetBroadcastDispatcher {
         val appContext = context.applicationContext
         val finished = AtomicBoolean(false)
         val started = android.os.SystemClock.elapsedRealtime()
-        // This separate deadline releases the broadcast even if synchronous rendering
-        // does not cooperate with coroutine cancellation. The worker can recover it.
         val deadline = scope.launch {
             delay(BUDGET_MILLIS)
             if (finished.compareAndSet(false, true)) {

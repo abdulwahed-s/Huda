@@ -78,8 +78,6 @@ class MacPrayerStatus {
       : null;
 }
 
-/// Bounded v1 channel. Native acknowledgements, rather than saved UI drafts,
-/// determine the applied state. No method implicitly registers login startup.
 class MacPrayerBridge {
   static const channel = MethodChannel('com.aw.huda/mac_prayer_service');
   static final status = ValueNotifier(const MacPrayerStatus());
@@ -134,8 +132,6 @@ class MacPrayerBridge {
   ) => _mutations.synchronized(() async {
     settings.validate();
     final before = await refresh();
-    // Registration is its own explicit user command. A configuration publication
-    // cannot restore revoked consent during automatic reconciliation.
     final requestedStartup = settings.startAtLogin;
     final applied = await _call('setExperience', {
       'expectedRevision': before.revision,
@@ -191,8 +187,6 @@ class MacPrayerBridge {
       _call('requestNotifications');
   static String? _presentationKey;
 
-  /// The Numerals setting on the wire. "eastern" is Arabic-Indic, the name
-  /// older native builds know.
   static String numeralsToken(DigitSystem digits) => switch (digits) {
     DigitSystem.western => 'western',
     DigitSystem.arabicIndic => 'eastern',
@@ -219,7 +213,6 @@ class MacPrayerBridge {
       'asr': l10n.asr,
       'maghrib': l10n.maghrib,
       'isha': l10n.isha,
-      // Friday's Dhuhr; the native side picks it by date.
       'jumuah': l10n.jumuah,
     };
     await _call('setPresentation', {
@@ -262,8 +255,6 @@ class MacPrayerBridge {
         'setup': l10n.macPrayerMenuNeedsSetup,
         'renewalTitle': l10n.iosPrayerRenewalTitle,
         'renewalBody': l10n.iosPrayerRenewalBody,
-        // Huda's own day-period words: the native clock never uses the
-        // system's AM/PM, which is English for most of our languages.
         'am': l10n.timeAm,
         'pm': l10n.timePm,
         'timeWithPeriod': l10n.timeWithPeriod('{time}', '{period}'),

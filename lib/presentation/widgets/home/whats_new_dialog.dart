@@ -22,7 +22,6 @@ class WhatsNewDialog extends StatelessWidget {
         final scheme = theme.colorScheme;
         return HudaRevealScope(
           child: AlertDialog(
-            // A moment: good news, so the engraving opens wider.
             shape: HudaTheme.momentShape(theme),
             scrollable: true,
             icon: HudaLamp(

@@ -6,7 +6,6 @@ import 'package:hijri_plus/hijri_plus.dart';
 import 'package:huda/core/services/notification_ids.dart';
 import 'package:huda/data/models/hijri_event.dart';
 
-/// One delivery for a calendar event on its stored Hijri date.
 class CalendarReminder {
   const CalendarReminder({
     required this.eventId,
@@ -16,7 +15,6 @@ class CalendarReminder {
     this.color = const Color(0xFF2196F3),
   });
 
-  /// All-day events remind at 07:00 local time.
   factory CalendarReminder.forEvent(HijriEvent event, DateTime gregorianDay) {
     final start = event.isAllDay ? null : event.startTime;
     return CalendarReminder(
@@ -49,10 +47,7 @@ class CalendarReminder {
   });
 }
 
-/// Reads calendar events for the notification orchestrator, which plans and
-/// applies their reminders together with every other reminder.
 abstract final class CalendarNotificationService {
-  /// Reminders for the events the calendar page stores under `events`.
   static List<CalendarReminder> remindersFromStorage(
     String? stored,
     DateTime Function(HijriDate) toGregorian,

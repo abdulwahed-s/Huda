@@ -40,8 +40,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     vsync: this,
     value: 1,
   );
-  // A continuous phase keeps the breeze and light in sync between steps.
-  // Only the small moving details listen to this clock.
   late final _ambient = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 24),
@@ -129,8 +127,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     _syncMotion(state);
   }
 
-  // Sequence the preference writes, never the drawing. A second tap can
-  // reverse the language even when the previous reveal is still running.
   Future<void> _switchLanguage(Locale locale) {
     final languages = context.read<LocalizationCubit>();
     return _languageChange = _languageChange.then((_) async {
@@ -138,8 +134,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           languages.state.locale.languageCode == locale.languageCode) {
         return;
       }
-      // setLocale also updates widgets and schedules after emitting. Only
-      // the locale itself is needed here.
       final changed = Completer<void>();
       final listener = languages.stream.listen((state) {
         if (state.locale.languageCode == locale.languageCode &&
@@ -168,7 +162,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   Future<void> _finish() async {
     if (_cubit.state.finishing) return;
     HudaHaptics.medium(context);
-    // The route transition takes over as soon as the writes finish.
     try {
       await _cubit.finish();
     } catch (error) {

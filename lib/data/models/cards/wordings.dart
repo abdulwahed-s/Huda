@@ -1,4 +1,3 @@
-// Extracted from cards-texts.md and the bundled Uthmani text.
 import 'card_wording.dart';
 
 const cardWordings = <CardWording>[

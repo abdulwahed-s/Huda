@@ -1,22 +1,5 @@
 import { cors } from "../_shared/cors.ts";
 
-// Per-store "latest published version" lookup. The app sends its detected
-// store + identifier; we return that store's live version so a user is only
-// ever prompted toward a version their own store actually has.
-//
-// Version source by store:
-//   appStore / macAppStore -> iTunes Lookup JSON
-//   microsoftStore         -> DisplayCatalog JSON (version in MSIX full name)
-//   snap                   -> snapcraft.io info API (stable channel)
-//   appGallery             -> web gateway with interface-code handshake
-//   play                   -> store-listing HTML scrape (best-effort)
-//
-// Override valve (optional safety net, off by default): set the
-// VERSION_OVERRIDES secret to a JSON map, e.g.
-//   {"play":{"version":"3.5.4","enabled":true}}
-// An enabled override is returned verbatim and skips scraping — useful if a
-// store changes its format, fixable with no app release.
-
 interface UpdateResult {
   version: string | null;
   url: string | null;
@@ -67,12 +50,10 @@ Deno.serve(async (req) => {
         result = await fromSnap(id);
         break;
       default:
-        // unknown -> no result.
         break;
     }
     return json(result);
   } catch (e) {
-    // Fail safe: never surface an error as an "update available".
     return json({ ...empty(), error: String(e) });
   }
 });
@@ -100,7 +81,6 @@ function applyOverride(store: string): UpdateResult | null {
   return null;
 }
 
-// --- Apple App Store / Mac App Store (robust JSON) -------------------------
 async function fromApple(
   bundleId: string,
   country: string,
@@ -121,7 +101,6 @@ async function fromApple(
   };
 }
 
-// --- Google Play (best-effort scrape) --------------------------------------
 async function fromPlay(
   pkg: string,
   lang: string,
@@ -138,8 +117,6 @@ async function fromPlay(
   const html = await res.text();
 
   let version: string | null = null;
-  // Play embeds the version in a JS data blob; these patterns have proven the
-  // most durable. Any miss simply yields null (no prompt).
   for (
     const re of [
       /\[\[\["((?:\d+\.)+\d+)"\]\]/,
@@ -163,14 +140,6 @@ async function fromPlay(
   return { version, url: fallbackUrl, releaseNotes: notes };
 }
 
-// --- Huawei AppGallery -----------------------------------------------------
-// `id` here is the AppGallery content id (e.g. "C115050257"), not the package.
-// The web gateway needs a short-lived, User-Agent-bound interface code fetched
-// from /webedge/getInterfaceCode, then sent as the `Interface-Code` header
-// ("<code>_<timestamp>") on the detail call — the same handshake the website
-// performs. The detail JSON exposes the live marketing version as
-// `"versionName":"x.y.z"`. The "Update" button uses the appmarket:// deep link
-// from AppStoreInfo (we return url: null here).
 async function fromAppGallery(
   contentId: string,
   lang: string,
@@ -183,7 +152,6 @@ async function fromAppGallery(
       headers: { "User-Agent": UA, Referer: referer },
     });
     if (!codeRes.ok) return empty();
-    // Body is a quoted JWT string; strip the surrounding quotes.
     const code = (await codeRes.text()).trim().replace(/^"|"$/g, "");
     if (!code) return empty();
 
@@ -208,8 +176,6 @@ async function fromAppGallery(
   }
 }
 
-// --- Microsoft Store (DisplayCatalog JSON) ---------------------------------
-// The MSIX package full name embeds the version: Name_X.Y.Z.W_arch__publisher.
 async function fromMicrosoft(
   productId: string,
   country: string,
@@ -231,9 +197,6 @@ async function fromMicrosoft(
   }
 }
 
-// --- Snap Store (snapcraft.io info API) ------------------------------------
-// `id` is the snap name (e.g. "huda"). The stable channel's version is the
-// live published one. (Snaps auto-refresh, but we still surface it.)
 async function fromSnap(snapName: string): Promise<UpdateResult> {
   const storeUrl = `https://snapcraft.io/${snapName}`;
   try {

@@ -249,7 +249,6 @@ class QuranRadioCubit extends Cubit<QuranRadioState>
         jsonEncode(radioModel.toJson()),
       );
     } catch (e) {
-      //
     }
   }
 

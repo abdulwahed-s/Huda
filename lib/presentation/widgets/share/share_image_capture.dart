@@ -77,9 +77,6 @@ class ShareImageCapture {
     }
   }
 
-  /// Renders [page] at exactly [size] logical × [pixelRatio] and checks
-  /// the output: a share format is a pixel contract (1080×1350 and so on),
-  /// never "whatever the card came to".
   static Future<Uint8List> capturePage({
     required BuildContext context,
     required Widget page,
@@ -147,8 +144,6 @@ class ShareImageCapture {
     }
   }
 
-  /// Lays [child] out once off-screen, in the themes of [context], and
-  /// returns after that frame. Used to measure a page's text room.
   static Future<void> layoutOffstage({
     required BuildContext context,
     required Widget child,
@@ -168,8 +163,6 @@ class ShareImageCapture {
           maxWidth: size.width,
           minHeight: size.height,
           maxHeight: size.height,
-          // Keep the exact constraints for layout probes without painting
-          // a full background for a page that may never be requested.
           child: Offstage(
             child: themes.wrap(MediaQuery.withNoTextScaling(child: child)),
           ),
@@ -185,8 +178,6 @@ class ShareImageCapture {
     }
   }
 
-  /// Shares a series as several files in one share action.
-  /// Shares [pngs]; false when the person dismissed the share sheet.
   static Future<bool> sharePngs({
     required BuildContext context,
     required List<Uint8List> pngs,
@@ -213,8 +204,6 @@ class ShareImageCapture {
     return result.status != ShareResultStatus.dismissed;
   }
 
-  /// Shares PNG files already on disk (a long series is written page by
-  /// page, never held in memory at once).
   static Future<bool> shareFiles({
     required BuildContext context,
     required List<String> paths,

@@ -33,7 +33,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('Sohar uses the MWL reference Fajr and Muscat civil date', () {
-    // Same location and day as prayer_time_plus 0.3.0's reference fixture.
     final times = PrayerTimesCalculator.compute(
       Coordinates(24.3486, 56.6953, altitude: 5),
       DateTime.utc(2026, 6, 28),

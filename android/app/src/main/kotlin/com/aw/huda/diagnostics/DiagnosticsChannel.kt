@@ -20,34 +20,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * `com.aw.huda/diagnostics` (plan Phase 4 item 7). Native code captures,
- * persists and hands over; Dart maps, scrubs and sends (principle 2).
- *
- * - `collectPending` → `{records: [{file, json}], exit_counts, stats, lmk_report_supported, sdk_int}`
- *   (drains new `ApplicationExitInfo` records into the inbox first)
- * - `ack({files, exit_counts, stats})` → deletes those inbox files and takes
- *   the acknowledged counts out of the state file
- * - `discardPending` → FOSS without consent: moves the cursor past everything
- *   and deletes the inbox
- * - `setProcessState({session_id, foreground, route})`
- * - `crashLoopHint` → the fatal records in the inbox, from their file names
- * - `processInfo` → boot time, debugger, unlock state
- * - `deviceSnapshot` → memory, power, thermal, disk, GPU API levels, ABIs
- *
- * All work runs on `Dispatchers.IO`; replies go back on the main thread.
- */
 internal object DiagnosticsChannel {
     const val NAME = "com.aw.huda/diagnostics"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    /** From `HudaActivity.configureFlutterEngine`, after the plugins registered. */
     fun register(engine: FlutterEngine, context: Context) {
         val app = context.applicationContext ?: context
-        // Chain check: a plugin may have replaced the default handler while
-        // registering (plan Phase 4 item 2). `handler_replaced` counts any
-        // replacement, including one that delegates back to us.
         JvmCrashRecorder.verifyChain()
         MethodChannel(engine.dartExecutor.binaryMessenger, NAME).setMethodCallHandler { call, result ->
             scope.launch {
@@ -66,7 +45,6 @@ internal object DiagnosticsChannel {
         }
     }
 
-    /** Registered by the prayer plugin in UI and headless Flutter engines. */
     fun registerConsent(binding: FlutterPlugin.FlutterPluginBinding) {
         val app = binding.applicationContext
         val queue = binding.binaryMessenger.makeBackgroundTaskQueue()
@@ -118,9 +96,6 @@ internal object DiagnosticsChannel {
     }
 
     private fun collectPending(context: Context): Map<String, Any?> {
-        // `handler_replaced` counts every time the default handler was not
-        // ours: a replacement that delegates back to us is counted too (we
-        // can't see inside it), and it is wrapped again either way.
         JvmCrashRecorder.verifyChain()
         ExitInfoCollector.drain(context)
         val store = NativeDiagnostics.store(context) ?: return emptyMap()
@@ -135,9 +110,7 @@ internal object DiagnosticsChannel {
         for (entry in store.collectable(android.os.Process.myPid())) {
             when (val read = store.read(entry)) {
                 is InboxStore.Read.Text -> records.add(mapOf("file" to entry.name, "json" to read.text))
-                // Can never be read: Dart acknowledges it and counts a parse failure.
                 is InboxStore.Read.TooLarge -> records.add(mapOf("file" to entry.name, "json" to null, "reason" to "too_large"))
-                // An I/O error: left in the inbox for the next collect.
                 is InboxStore.Read.Failed -> {}
             }
         }
@@ -162,7 +135,6 @@ internal object DiagnosticsChannel {
         if (counts.isNotEmpty() || stats.isNotEmpty()) {
             synchronized(NativeStats.lock) {
                 val state = store.loadState()
-                // Counts and stats are one batch (fix round 2 #5).
                 state.acknowledgeBatch(counts, stats, batch)
                 store.saveState(state)
             }

@@ -4,8 +4,6 @@ import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
-/// Calendar words and numbers, on top of the app's [HudaFormat] (Numerals,
-/// Time format, app language).
 class CalendarFormat {
   CalendarFormat.of(BuildContext context)
     : l10n = AppLocalizations.of(context)!,
@@ -68,7 +66,6 @@ class CalendarFormat {
 
   String timeOf(DateTime date) => format.time(date);
 
-  /// Urdu shaping and the Bengali digits font for numbers in calendar text.
   TextStyle style(TextStyle base) => format.style(base);
 
   int get firstDayOfWeek => _material.firstDayOfWeekIndex;

@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 
-/// macOS counterpart to home_widget's App Group writer (the plugin has no macOS target).
 class MacWidgetBridge {
   MacWidgetBridge._();
 

@@ -130,7 +130,6 @@ class PrayerLocationMonitor {
           'locationMode': mode.name,
         });
       } on MissingPluginException {
-        // The native monitor is unavailable on unsupported/test platforms.
       } on PlatformException catch (error) {
         debugPrint('Could not synchronize prayer travel monitoring: $error');
       }
@@ -149,8 +148,6 @@ class PrayerLocationMonitor {
   }) async {
     final effectiveMode = mode ?? _mode;
     final enabled = preferenceEnabled;
-    // Support first: on a desktop the setting can't be turned on at all, so
-    // it can't be left on with no way to turn it off.
     if (!supportsTravelUpdates) {
       return PrayerLocationMonitoringStatus(
         preferenceEnabled: false,
@@ -226,9 +223,6 @@ class PrayerLocationMonitor {
       _positionSubscription = null;
       return;
     }
-    // On Windows, location calls can show the system prompt ("checkPermission"
-    // does; see get_current_location.dart), so touch nothing until the user
-    // has granted access through Huda: a fresh install would ask on Welcome.
     if (PlatformUtils.isWindows &&
         cacheHelper.getData(key: windowsLocationAccessGrantedKey) != true) {
       await _positionSubscription?.cancel();
@@ -271,8 +265,6 @@ class PrayerLocationMonitor {
         );
   }
 
-  /// Whether the place can follow the device while Huda is closed. Only
-  /// Android and iOS have a native monitor; desktops update when Huda runs.
   static bool get supportsTravelUpdates =>
       PlatformUtils.isAndroid || PlatformUtils.isIOS;
 

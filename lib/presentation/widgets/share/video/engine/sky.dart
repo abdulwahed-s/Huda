@@ -4,19 +4,11 @@ import 'dart:ui' hide Gradient, Image, TextStyle, window;
 import 'noise.dart';
 import 'sketch.dart';
 
-/// Where in a picture something may be, 0 to 1. Clouds are computed on
-/// another isolate, so it must be a static function.
 typedef Gate = double Function(double x, double y);
 
-/// A star that is large enough to be taken for a dot of a letter; [k] is its
-/// colour's place on the sheet.
 typedef _Star = ({double x, double y, double z, double a, int k});
 
-/// Skies, and what is in them: washes of colour, clouds, stars, the moon,
-/// the sun and its beams, and a few distant birds.
 extension SkyBrush on Sketch {
-  /// A sky painted in one wash: [stops] are its colours by height, uneven as
-  /// a hand would leave them, with faint [stroke]s on top.
   Future<void> washSky(
     String id,
     Rect area,
@@ -63,8 +55,6 @@ extension SkyBrush on Sketch {
     };
   }
 
-  /// Clouds in a few flat tones like gouache, lit from [sun]. More [cover]
-  /// leaves less cloud; [where] says in which part of the sky they may be.
   Future<void> cloudBank(
     String id,
     Rect area, {
@@ -115,7 +105,6 @@ extension SkyBrush on Sketch {
     final v = thick(x, y), need = cover + (1 - gate) * .10;
     final m = smooth(need - soft, need + soft, v) * smooth(0, .85, gate);
     if (m <= 0) return none;
-    // The side turned to the sun is lighter, in four steps.
     final lit = clamp(
       .5 +
           (v - thick(x + sun.$1 * 20, y + sun.$2 * 12)) * 5.2 -
@@ -125,7 +114,6 @@ extension SkyBrush on Sketch {
     return (ramp.read((step + smooth(.16, .84, q - step)) / 4), m * alpha);
   };
 
-  /// A night of stars, fewer towards the bottom.
   Future<void> starSheet(
     String id,
     Rect area, {
@@ -153,9 +141,6 @@ extension SkyBrush on Sketch {
     }
   });
 
-  /// A sky of stars with the river of the galaxy in it: bright clouds, dark
-  /// lanes, a warm heart. It runs through [centre] at the angle [lean], and
-  /// [fade] takes it away towards the horizon.
   Future<void> galaxy(
     String id,
     Rect area, {
@@ -208,7 +193,6 @@ extension SkyBrush on Sketch {
     dropLayer(river);
   }
 
-  /// A sheet of small stars, and beside it one large star of each colour.
   Future<void> _starry(
     String id,
     Rect area,
@@ -226,7 +210,6 @@ extension SkyBrush on Sketch {
     }, 3.4);
   }
 
-  /// The stars of a [starSheet] or a [galaxy].
   void stars(String id, [double a = 1]) {
     layer(id, a);
     final sheet = layers['$id large']!, k = sheet.height.toDouble();
@@ -243,9 +226,6 @@ extension SkyBrush on Sketch {
     }
   }
 
-  /// How brightly a star may shine at a point of the present drawing: not at
-  /// all beside a word. It is dim before the words come, and shines again
-  /// slowly when they have gone.
   double Function(double x, double y) get _clear {
     final near = [
       for (final words in standing)
@@ -285,7 +265,6 @@ extension SkyBrush on Sketch {
       if (body < .01) return (const Rgb(0, 0, 0), 0);
       final cloud = n.fbm(along * .012 + 7, off * .017, 6, .56);
       final fine = m.fbm(along * .05, off * .06, 4);
-      // Lanes of dust along the middle, with ragged edges.
       final lane = m.fbm(along * .010 + 30, off * .030 + 5, 6, .60);
       final dust =
           smooth(.47, .62, lane) *
@@ -311,8 +290,6 @@ extension SkyBrush on Sketch {
     };
   }
 
-  /// [lit] as far down as the light has come: its slanting, soft edge is at
-  /// [y] now.
   void litDownTo(
     double y,
     double soft,
@@ -340,7 +317,6 @@ extension SkyBrush on Sketch {
     c.restore();
   }
 
-  /// A few stars that breathe.
   void twinkle(Rect area, int seed, int count, [double a = 1]) {
     final r = Random(seed), clear = _clear;
     for (int i = 0; i < count; i++) {
@@ -359,7 +335,6 @@ extension SkyBrush on Sketch {
     }
   }
 
-  /// A full moon with its seas, of radius [r] round 0.
   Future<void> moonDisc(String id, double r, {required int seed}) => bakePixels(
     this,
     id,
@@ -391,8 +366,6 @@ extension SkyBrush on Sketch {
     };
   }
 
-  /// The [disc] of radius [r] in its [phase], 0 new to 1 full: lit on the
-  /// right while it grows, on the [left] while it wanes.
   void phasedMoon(
     String disc,
     double x,
@@ -418,7 +391,6 @@ extension SkyBrush on Sketch {
     );
   });
 
-  /// Slow, broad beams from a low sun.
   void beams(
     double x,
     double y,
@@ -447,7 +419,6 @@ extension SkyBrush on Sketch {
     }
   }
 
-  /// A sun with a wide, soft air around it.
   void sunOrb(
     double x,
     double y,
@@ -466,8 +437,6 @@ extension SkyBrush on Sketch {
     dot(x, y, r, core);
   }
 
-  /// A few birds, tiny and far away. With [away] from 0 to 1 they fly off
-  /// into the distance until they are too small to see.
   void farBirds(
     double x,
     double y, {
@@ -510,7 +479,6 @@ extension SkyBrush on Sketch {
   }
 }
 
-/// Measures along the galaxy and away from its spine, which bends a little.
 class _Along {
   _Along(this.x, this.y, double lean) : _cos = cos(lean), _sin = sin(lean);
   final double x, y, _cos, _sin;

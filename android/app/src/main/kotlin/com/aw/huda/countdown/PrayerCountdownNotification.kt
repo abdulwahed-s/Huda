@@ -33,15 +33,12 @@ import com.aw.huda.widget.prayer.PrayerGarlandFormat
 import com.aw.huda.miqaat.MiqaatLockLook
 import com.aw.huda.prayer.openAppIntent
 
-/** Builds the countdown in the user's style. Nothing here schedules or posts. */
 internal object PrayerCountdownNotification {
     const val CHANNEL_ID = "huda_prayer_countdown_v1"
 
-    // flutter_foreground_task's channel from releases before the native countdown.
     private const val LEGACY_CHANNEL_ID = "prayer_countdown_visible"
     const val NOTIFICATION_ID = 410_000_010
 
-    // Routed by NotificationTaps.routeForPayload, like a prayer notification.
     private const val TAP_EXTRA = "hudaReminderPayload"
     private const val TAP_PAYLOAD = """{"type":"prayer_time"}"""
 
@@ -57,7 +54,6 @@ internal object PrayerCountdownNotification {
     fun ensureChannel(context: Context, language: String) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java)
-        // Creating it again only renames it after a language change.
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
@@ -78,16 +74,10 @@ internal object PrayerCountdownNotification {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
                 Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1
 
-    /**
-     * Android's own template ticks the timer only in the header (and the
-     * Android 16 status-bar chip). Unless the user asked for that, Huda draws
-     * one worded timer in the body instead.
-     */
     fun usesSystemTemplate(settings: PrayerCountdownSettings): Boolean =
         settings.liveUpdate && settings.style != PrayerCountdownStyle.TIMETABLE &&
                 supportsLiveUpdate()
 
-    // setRequestPromotedOngoing (36.1) only runs when supportsLiveUpdate() is true.
     @SuppressLint("NewApi")
     fun build(
         context: Context,
@@ -112,7 +102,6 @@ internal object PrayerCountdownNotification {
         })
             .setSmallIcon(R.drawable.ic_stat_name)
             .setColor(accent)
-            // Says whether the timer counts down or up, wherever it is drawn.
             .setContentTitle(
                 PrayerCountdownStrings.phrase(
                     if (content.elapsed) "started_at_format" else "at_format",
@@ -149,8 +138,6 @@ internal object PrayerCountdownNotification {
                 line(context, R.layout.prayer_countdown_line, content, now, language, prayer, time, colors),
             )
 
-            // Collapsed: a compact thread that fits the card's capped height at
-            // full width; expanded: the full one.
             PrayerCountdownStyle.PROGRESS -> builder
                 .setCustomContentView(
                     line(context, R.layout.prayer_countdown_progress, content, now, language, prayer, time, colors)
@@ -183,11 +170,6 @@ internal object PrayerCountdownNotification {
         return builder.build()
     }
 
-    /**
-     * Android 16's Live Update (system-drawn, C2): the whole day as the bar,
-     * a point at each prayer (lit once passed), the bar in the palette's
-     * tone, and a small rosette as the tracker.
-     */
     private fun applyProgressStyle(
         context: Context,
         builder: Notification.Builder,
@@ -218,7 +200,6 @@ internal object PrayerCountdownNotification {
         )
     }
 
-    /** One ticking timer in words: "Asr in 1:23:45" or "Asr started 9:24 ago". */
     private fun line(
         context: Context,
         layout: Int,
@@ -234,14 +215,11 @@ internal object PrayerCountdownNotification {
             if (content.elapsed) "started_ago_format" else "in_format",
             language, prayer,
         )
-        // Chronometer bases are on the elapsed-realtime clock.
         val base = SystemClock.elapsedRealtime() + (content.focus.time.time - now.time)
         val rtl = PrayerWidgetLocalization.isRTL(language)
-        // The layout's right-aligned twin, not setGravity: that needs Android 12.
         val timer = if (rtl) R.id.countdown_timer_rtl else R.id.countdown_timer
         views.setChronometer(timer, base, format, true)
         views.setChronometerCountDown(timer, !content.elapsed)
-        // C2: one lit rosette before the words (right-most in Arabic and Urdu).
         val rosette = if (rtl) R.id.countdown_rosette_end else R.id.countdown_rosette_start
         views.setImageViewBitmap(
             rosette,
@@ -260,7 +238,6 @@ internal object PrayerCountdownNotification {
         return views
     }
 
-    /** The day's string of rosettes, lit up to now (C2). */
     private fun bindThread(
         context: Context,
         views: RemoteViews,
@@ -272,12 +249,9 @@ internal object PrayerCountdownNotification {
     ) {
         val rows = content.rows
         val lit = rows.indexOfFirst { it.highlighted }.takeIf { it >= 0 } ?: return
-        // Elapsed: the light stands at the prayer just called. Otherwise it is
-        // on its way from the previous rosette to the next.
         val reach = if (content.elapsed) lit.toFloat()
         else lit - 1 + content.progress(now) / PrayerCountdownContent.PROGRESS_MAX.toFloat()
         val metrics = context.resources.displayMetrics
-        // About the card's width; the ImageView scales it to fit exactly.
         val width = (minOf(metrics.widthPixels, (560 * metrics.density).toInt()) - 64 * metrics.density).toInt()
         views.setImageViewBitmap(
             R.id.countdown_thread,
@@ -310,8 +284,6 @@ internal object PrayerCountdownNotification {
                 return@forEachIndexed
             }
             val prayer = name(row.kind, row.time, snapshot, language)
-            // The prayer the timer is about is bold as well as coloured: by
-            // day the darkest tones are close to the shade's own ink.
             views.setTextViewText(
                 nameId,
                 if (!row.highlighted) prayer
@@ -326,7 +298,6 @@ internal object PrayerCountdownNotification {
                     else PrayerTimeFormatter.format12(row.time, false, snapshot.displayTimeZone),
             )
             val order = content.rows.indexOf(row)
-            // The prayer the timer is about in the tone; the ones already passed muted.
             val color = when {
                 row.highlighted -> colors.tone
                 order < lit -> colors.muted
@@ -345,7 +316,6 @@ internal object PrayerCountdownNotification {
             timeZone = snapshot.displayTimeZone,
         )
 
-    /** The prayer's name that day: Jumuʿah for a Friday Dhuhr in the prayer location's zone. */
     private fun name(kind: PrayerKind, at: Date, snapshot: PrayerWidgetSnapshot, language: String): String {
         val friday = Calendar.getInstance(snapshot.displayTimeZone).apply { time = at }
             .get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
@@ -353,11 +323,6 @@ internal object PrayerCountdownNotification {
         else PrayerWidgetLocalization.prayerName(kind, language)
     }
 
-    /**
-     * The palette's tone for the phone's shade ([MiqaatLockLook.notice]: the
-     * app's palette, even when the widgets wear their own theme), and a muted
-     * ink for prayers already passed.
-     */
     private fun colors(context: Context): PrayerCountdownThread.Colors {
         return PrayerCountdownThread.Colors(
             tone = MiqaatLockLook.notice(context),
@@ -365,7 +330,6 @@ internal object PrayerCountdownNotification {
         )
     }
 
-    /** The app's words (Numerals, 12/24 h, AM/PM) when they're in the countdown's language. */
     private fun format(context: Context, snapshot: PrayerWidgetSnapshot, language: String): PrayerGarlandFormat? =
         runCatching { PrayerGarlandFormat(context, snapshot) }.getOrNull()?.takeIf { it.language == language }
 

@@ -1,5 +1,3 @@
-// Portable part of the Windows Event Log projection. Only typed fields leave
-// this function. The same projection runs against synthetic XML fixtures on Mac.
 #include <algorithm>
 #include <cwchar>
 #include <cwctype>
@@ -30,11 +28,10 @@ wstring App(const wstring& raw) {
   return s == L"huda.exe" ? L"huda.exe" : s == L"huda.prayertaskbar.exe" ? L"Huda.PrayerTaskbar.exe" : L"";
 }
 void Data(wstring& xml, const wchar_t* key, const wstring& value) {
-  // All callers pass typed, alphabet-restricted values: never raw event text.
   if (!value.empty()) xml += wstring(L"<Data Name=\"") + key + L"\">" + value + L"</Data>";
 }
 
-}  // namespace
+}
 
 std::wstring ProjectFields(const std::wstring& id, const std::wstring& provider, const std::wstring& rawTime,
                            const std::wstring& systemPid, const std::map<std::wstring, std::wstring>& fields,
@@ -69,8 +66,6 @@ std::wstring ProjectFields(const std::wstring& id, const std::wstring& provider,
   } else if (managed) {
     std::wistringstream lines(field(L"Message", 0));
     wstring line;
-    // Only the runtime's application header identifies the publisher. An
-    // exception message from another program can contain a second such line.
     do { if (!std::getline(lines, line)) return {}; line = Trim(line); } while (line.empty());
     if (line.rfind(L"Application: ", 0) != 0) return {};
     app = App(Trim(line.substr(13)));
@@ -94,8 +89,6 @@ std::wstring ProjectFields(const std::wstring& id, const std::wstring& provider,
       }
     }
     if (app.empty()) return {};
-    // Here System/Execution is the runtime process that emitted 1026. In
-    // Application Error and WER it may be the reporting service instead.
     Data(data, L"ExecutionPid", Token(systemPid, L"0123456789"));
   } else {
     const auto kind = field(L"EventName", 2);
@@ -108,7 +101,6 @@ std::wstring ProjectFields(const std::wstring& id, const std::wstring& provider,
     if (kind == L"APPCRASH" || kind == L"BEX64") {
       Data(data, L"ModuleName", Token(Base(field(L"P4", 8)), atom));
       Data(data, L"ModuleVersion", Token(field(L"P5", 9), L"0123456789."));
-      // BEX64 uses P7 for the offset and P8 for the exception code.
       Data(data, L"ExceptionCode", Token(kind == L"BEX64" ? field(L"P8", 12) : field(L"P7", 11), hex));
       Data(data, L"FaultingOffset", Token(kind == L"BEX64" ? field(L"P7", 11) : field(L"P8", 12), hex));
     }
@@ -117,4 +109,4 @@ std::wstring ProjectFields(const std::wstring& id, const std::wstring& provider,
   return L"<Event><System><Provider Name=\"" + provider + L"\"/><EventID>" + id +
          L"</EventID><TimeCreated SystemTime=\"" + time + L"\"/></System><EventData>" + data + L"</EventData></Event>";
 }
-}  // namespace huda_diag
+}

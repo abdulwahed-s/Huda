@@ -1,10 +1,3 @@
-// Reconcile uses the verified active or staged location and the saved
-// calculation and delivery settings. It plans future alerts in the location
-// zone and reserves room for unrelated notifications. Under storage ownership
-// it journals the desired events before changing the queue, then verifies
-// readback before committing revisions, coverage and the widget projection.
-// Recovery diffs the journal against OS readback and suppresses elapsed IDs.
-// An incomplete operation must leave the previous committed coverage intact.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

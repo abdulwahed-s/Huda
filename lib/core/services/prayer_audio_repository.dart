@@ -10,13 +10,11 @@ import 'package:path/path.dart' as p;
 import 'package:synchronized/synchronized.dart';
 import 'package:huda/core/services/active_downloads.dart';
 
-/// Why a download stopped, in terms the user can act on.
 enum PrayerAudioDownloadFailure {
   network,
   server,
   integrity,
   storage,
-  /// The file arrived but this device couldn't prepare it for alerts.
   setup,
   canceled,
 }
@@ -58,7 +56,6 @@ class PrayerAudioDownloadException implements Exception {
   String toString() => 'PrayerAudioDownloadException($kind, $cause)';
 }
 
-/// Cancels one download without affecting the others.
 class PrayerAudioDownloadToken {
   final _canceled = Completer<void>();
 
@@ -70,7 +67,6 @@ class PrayerAudioDownloadToken {
   }
 }
 
-/// Downloads complete pairs before making a reciter selectable for offline use.
 class PrayerAudioRepository {
   PrayerAudioRepository({
     required this.cacheDirectory,
@@ -91,7 +87,6 @@ class PrayerAudioRepository {
   PrayerAudioCatalog? _bundledCatalog;
   bool _closed = false;
 
-  /// The last [loadCatalog] refresh failed, so the list may be out of date.
   bool catalogRefreshFailed = false;
 
   Future<PrayerAudioCatalog> loadCatalog({bool refresh = false}) async {
@@ -135,7 +130,6 @@ class PrayerAudioRepository {
         catalogRefreshFailed = false;
         return _catalog = await _withBuiltIn(catalog);
       } catch (_) {
-        /* Offline retains the last validated manifest. */
         catalogRefreshFailed = true;
       }
     }
@@ -201,7 +195,6 @@ class PrayerAudioRepository {
     }
   }
 
-  /// A saved version stays usable even after the public catalog moves forward.
   Future<bool> isSelectionReadyFields(
     String reciterId,
     String audioVersion,
@@ -283,7 +276,6 @@ class PrayerAudioRepository {
     await temporary.rename(manifest.path);
   }
 
-  /// Removes a downloaded recording. The built-in one stays.
   Future<void> delete(PrayerAudioReciter reciter, String version) =>
       _lock.synchronized(() async {
         if (reciter.isBundled) return;
@@ -291,7 +283,6 @@ class PrayerAudioRepository {
         if (await directory.exists()) await directory.delete(recursive: true);
       });
 
-  /// Throws [PrayerAudioDownloadException]; [token] cancels this download only.
   Future<void> ensureDownloaded(
     PrayerAudioReciter reciter,
     String version, {
@@ -385,7 +376,6 @@ class PrayerAudioRepository {
         }
         completed += received;
       }
-      // Settings are committed only after both verified files have been promoted.
       for (final temporary in temporaryFiles) {
         await temporary.rename(
           temporary.path.substring(

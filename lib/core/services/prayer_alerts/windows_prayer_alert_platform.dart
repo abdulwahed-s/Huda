@@ -7,8 +7,6 @@ import 'package:huda/core/services/windows_prayer_experience.dart';
 import 'package:huda/core/services/windows_prayer_taskbar_bridge.dart';
 import 'package:uuid/uuid.dart';
 
-/// Windows: toasts are silent; Huda's companion plays the adhan or shows
-/// Focus. Saving replaces the queued toasts only when their text changes.
 class WindowsPrayerAlertPlatform
     extends PrayerAlertPlatform<WindowsPrayerExperience> {
   final _test = DelayedPrayerTest();
@@ -24,7 +22,6 @@ class WindowsPrayerAlertPlatform
   @override
   Future<void> refresh() => WindowsPrayerTaskbarBridge.refreshStatus();
 
-  /// Per-prayer settings need a companion that knows them (version 3).
   static bool get _perPrayer =>
       WindowsPrayerTaskbarBridge.status.value.prayerExperienceVersion >= 3;
 
@@ -34,7 +31,6 @@ class WindowsPrayerAlertPlatform
         perPrayer: _perPrayer,
         perPrayerReciter: _perPrayer,
         beforeMinutes: _perPrayer ? const [5, 10, 15, 30] : const [],
-        // Reminders before prayers are shown by Huda's companion.
         needsCompanion: true,
         styles: const [
           PrayerAlertStyle.silent,
@@ -241,9 +237,7 @@ class WindowsPrayerAlertPlatform
     if (!status.helperAvailable) return PrayerTestOutcome.serviceNotRunning;
     if (!await _test.wait()) return PrayerTestOutcome.scheduled;
     try {
-      // The companion only accepts a plain GUID as a session id.
       final session = _testSession = const Uuid().v4();
-      // "With this prayer's settings": a Focus prayer's test opens Focus.
       final result = await WindowsPrayerTaskbarBridge.experienceCommand(
         effective.mode == WindowsPrayerReminderMode.focus
             ? 'previewFocus'

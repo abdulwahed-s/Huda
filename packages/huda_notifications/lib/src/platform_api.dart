@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 
 import 'prayer_api.g.dart';
 
-/// The event stream is advisory. Receipts, policy and history are durable.
 class HudaPrayerNotifications {
   HudaPrayerNotifications({PrayerHostApi? host}) : host = host ?? PrayerHostApi();
 

@@ -4,7 +4,6 @@ import 'package:huda/core/quran/surah_data.dart';
 import 'package:huda/core/quran/quran_text.dart';
 import 'package:huda/core/quran/sajdah_verses.dart';
 
-// The records are immutable. Build the index once for all text lookups.
 final Map<(int, int), Map> _versesByReference = {
   for (final Map verse in quranText)
     (verse['surah_number'] as int, verse['verse_number'] as int): verse,

@@ -12,7 +12,6 @@ import 'package:huda/presentation/widgets/share/video/quran/quran_film.dart';
 import 'video_maker.dart';
 import 'video_texts.dart';
 
-/// A look by its small picture and its name.
 class LookTile extends StatelessWidget {
   const LookTile({
     super.key,
@@ -25,7 +24,6 @@ class LookTile extends StatelessWidget {
   final QuranLook look;
   final ValueChanged<QuranLook> onChosen;
 
-  /// The picture's; the ring of the chosen one and its name need more.
   final double width;
 
   static const _ring = 4.5, _beside = 4.0, _under = 3.0;
@@ -36,8 +34,6 @@ class LookTile extends StatelessWidget {
 
   static (Object, double)? _measured;
 
-  /// The text size that is asked for, and how wide the names of all looks are
-  /// in it: each in two lines at most, with no word broken.
   static (double, double) _names(BuildContext context) {
     final l = AppLocalizations.of(context)!, style = _style(context);
     final size = MediaQuery.textScalerOf(context).scale(style.fontSize!);
@@ -73,14 +69,11 @@ class LookTile extends StatelessWidget {
     return (size, most);
   }
 
-  /// One size for all names, at which none is cut under pictures of [width].
   static double _size(BuildContext context, double width) {
     final (size, wide) = _names(context);
     return size * math.min(1, (span(width) - 2) / wide);
   }
 
-  /// How wide the pictures are in a row: a little wider than they must be
-  /// where the names need it.
   static double inRow(BuildContext context) =>
       (_names(context).$2 + 2 - span(0)).clamp(56, 84);
 
@@ -114,8 +107,6 @@ class LookTile extends StatelessWidget {
     return SizedBox(
       width: span(width),
       child: Semantics(
-        // No `button` flag: desktop engines rank it above checked state, so
-        // macOS read a plain button with no selection.
         container: true,
         selected: chosen,
         checked: chosen,
@@ -194,7 +185,6 @@ class LookTile extends StatelessWidget {
   }
 }
 
-/// Every look in a row under the film, one tap each.
 class LookStrip extends StatefulWidget {
   const LookStrip({super.key, required this.maker, required this.onChosen});
   final VideoMaker maker;
@@ -230,7 +220,6 @@ class _LookStripState extends State<LookStrip> {
     }
   }
 
-  /// Brings the chosen look into view, with a part of its neighbour.
   void _show({bool jump = false}) {
     if (!mounted || !_scroll.hasClients) return;
     final look = _seen = widget.maker.options.look;
@@ -264,7 +253,6 @@ class _LookStripState extends State<LookStrip> {
   Widget build(BuildContext context) => SizedBox(
     height: LookTile.height(context, _width),
     child: ScrollConfiguration(
-      // A mouse can drag it too.
       behavior: ScrollConfiguration.of(
         context,
       ).copyWith(dragDevices: {...PointerDeviceKind.values}, scrollbars: false),
@@ -286,7 +274,6 @@ class _LookStripState extends State<LookStrip> {
   );
 }
 
-/// Every look at once, for wide windows.
 class LookGrid extends StatelessWidget {
   const LookGrid({super.key, required this.maker, required this.onChosen});
   final VideoMaker maker;

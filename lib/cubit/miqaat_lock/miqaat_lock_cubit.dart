@@ -318,11 +318,9 @@ class MiqaatLockCubit extends Cubit<MiqaatLockState>
     return authorized;
   }
 
-  /// How many apps and categories are chosen in Screen Time (iOS).
   Future<({int apps, int categories})> iosSelectionCount() =>
       _repository.getIOSSelectionCount();
 
-  /// Opens Screen Time's app picker (iOS); true when apps were chosen.
   Future<bool> chooseIOSApps() => _repository.showFamilyActivityPicker();
 
   Future<MiqaatLockPermissions> _checkPermissions() async {

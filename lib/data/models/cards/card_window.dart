@@ -1,6 +1,5 @@
 import 'package:hijri_plus/hijri_plus.dart';
 
-/// Ordered editor choices, with the suggested card first.
 List<String> occasionCards(String event, {int day = 1, bool iftar = false}) {
   switch (event) {
     case 'friday':
@@ -57,7 +56,6 @@ class CardWindow {
 
   final int? month;
 
-  /// The day of the Hijri month, which turns at Maghrib.
   final int? day;
   final FridayPeriod fridayPeriod;
   final bool choose;
@@ -69,7 +67,6 @@ class CardWindow {
       event == banner || event == 'last_ten_ramadan' && banner == 'ramadan';
 
   static CardWindow? home(List<CardWindow> active, String? banner) {
-    // Advance Eid printing dates must never bring the greeting forward.
     for (final w in active) {
       if (w.matches(banner)) return w;
       if (banner == null && (w.event == 'sacred_month' || w.event == 'friday')) {
@@ -79,8 +76,6 @@ class CardWindow {
     return null;
   }
 
-  /// Local civil components come from the saved place. Compare instants for
-  /// Maghrib, including an evening that runs past civil midnight.
   static List<CardWindow> at({
     required DateTime local,
     required UmmAlQuraCalendar calendar,
@@ -90,8 +85,6 @@ class CardWindow {
     DateTime? asr,
   }) {
     if (maghrib == null) return const [];
-    // Manual offsets can move a prayer by several civil days. Its label
-    // still belongs to the source timetable, even across a DST change.
     final source = prayerDate ?? local;
     DateTime date(int delta) =>
         DateTime(source.year, source.month, source.day + delta);
@@ -118,7 +111,6 @@ class CardWindow {
           delta < const Duration(minutes: 30);
     }
 
-    // Only a fast on a Ramadan civil day can open the iftar choice.
     final iftar =
         m == 9 &&
         (near(maghrib) && (d > 1 || local.isBefore(maghrib)) ||

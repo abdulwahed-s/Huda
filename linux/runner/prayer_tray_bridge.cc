@@ -42,11 +42,10 @@ GDBusMethodInvocation* control_waiter = nullptr;
 GDBusMethodInvocation* migration_waiter = nullptr;
 guint control_wait_timeout = 0;
 guint migration_wait_timeout = 0;
-gint64 control_seen = 0;  // When the extension last long-polled (monotonic µs).
+gint64 control_seen = 0;
 
 void finish_wait(guint64 token, bool apply = false, bool enabled = false,
                  bool startup = false, bool update = false) {
-  // Called with control_mutex held. Returning a D-Bus invocation is thread safe.
   if (!control_waiter) return;
   g_dbus_method_invocation_return_value(control_waiter,
       g_variant_new("(tbbbb)", token, apply, enabled, startup, update));
@@ -107,7 +106,7 @@ void control_method(GDBusConnection* bus, const gchar* sender, const gchar*, con
       deliver_control_request();
       return;
     }
-    finish_wait(0); // A re-enabled extension replaces its cancelled long poll.
+    finish_wait(0);
     control_seen = g_get_monotonic_time();
     control_waiter = G_DBUS_METHOD_INVOCATION(g_object_ref(invocation));
     control_wait_timeout = g_timeout_add_seconds(20, [](gpointer) -> gboolean {
@@ -132,7 +131,6 @@ void control_method(GDBusConnection* bus, const gchar* sender, const gchar*, con
   g_dbus_method_invocation_return_value(invocation, nullptr);
 }
 
-// The enabled extension long-polls Huda while it runs; its last poll shows it is there.
 bool extension_connected() {
   std::lock_guard<std::mutex> guard(control_mutex);
   return control_waiter || (control_seen && g_get_monotonic_time() - control_seen < 30 * G_USEC_PER_SEC);
@@ -153,8 +151,6 @@ std::string bundle_directory() {
   return directory;
 }
 
-// The Snap's "Start at login": snapd runs huda.prayer-tray-login at login while
-// this file is in the Snap's own ~/.config/autostart (snapcraft.yaml, autostart).
 std::string snap_autostart() {
   const char* data = g_getenv("SNAP_USER_DATA");
   return std::string(data ? data : g_get_home_dir()) + "/.config/autostart/huda-prayer-tray.desktop";
@@ -176,10 +172,7 @@ void set_snap_startup(bool startup, std::string* error) {
     *error = failure ? failure->message : "Start at login could not be turned on";
 }
 
-// A call to the companion's name makes the session bus start the Snap's
-// service (snapcraft.yaml, activates-on); a Snap can't start a daemon itself.
 void activate_service(GDBusConnection* bus, std::string* error) {
-  // A just-started companion owns its name a moment before its objects exist.
   for (int attempt = 0; bus && attempt < 30; attempt++) {
     g_autoptr(GError) failure = nullptr;
     g_autoptr(GVariant) reply = g_dbus_connection_call_sync(bus, kBus, kPath, kInterface,
@@ -244,11 +237,7 @@ std::string experience_call(GDBusConnection* bus, const char* member, const char
 }
 
 bool stop_legacy() {
-  // The Snap can't stop its own daemon. The companion takes over under the
-  // helper's dispatch lock instead, and the helper then exits by itself.
   if (g_getenv("SNAP")) return true;
-  // The fixed service and fixed autostart entry only. Native activation verifies
-  // helper.lock independently, so a failed stop cannot activate dual delivery.
   run({"systemctl", "--user", "disable", "--now", "huda-prayer-notifications.service"});
   g_unlink((std::string(g_get_user_config_dir()) + "/autostart/huda-prayers.desktop").c_str());
   const std::string helper = std::string(g_get_user_data_dir()) + "/huda/prayer-notifications/notify-prayers.sh";
@@ -274,7 +263,6 @@ void initialize_files() {
   if (!g_getenv("SNAP") && g_file_test(helper.c_str(), G_FILE_TEST_IS_EXECUTABLE)) {
     const std::string units = std::string(g_get_user_config_dir()) + "/systemd/user";
     g_mkdir_with_parents(units.c_str(), 0700);
-    // Quote systemd's executable syntax, including percent specifiers in arbitrary bundle paths.
     auto quote = [](const std::string& value) {
       std::string result = "\"";
       for (char ch : value) {
@@ -286,13 +274,11 @@ void initialize_files() {
     };
     const std::string unit = "[Unit]\nDescription=Huda prayer display\nAfter=graphical-session.target\n"
         "PartOf=graphical-session.target\n[Service]\nType=simple\nExecStart=" + quote(helper) +
-        // Stop only the companion: a Huda window it opened from a notification keeps running.
         "\nKillMode=process" +
         "\nEnvironment=" + quote(std::string("XDG_DATA_HOME=") + g_get_user_data_dir()) +
         "\nRestart=on-failure\nRestartSec=2\n[Install]\nWantedBy=graphical-session.target\n";
     g_file_set_contents((units + "/" + kUnit).c_str(), unit.c_str(), -1, nullptr);
     run({"systemctl", "--user", "daemon-reload"});
-    // Fixed development desktop entry also lets Shell recover when the service is unavailable.
     const std::string desktop_dir = std::string(g_get_user_data_dir()) + "/applications";
     g_mkdir_with_parents(desktop_dir.c_str(), 0700);
     const std::string desktop = "[Desktop Entry]\nType=Application\nName=Huda\nExec=" +
@@ -318,8 +304,6 @@ void service_preferences(GDBusConnection* bus, bool enabled, bool startup,
     if (error->empty()) activate_service(bus, error);
   } else {
     if (update_startup) run({"systemctl", "--user", startup ? "enable" : "disable", kUnit}, error);
-    // Keep the disabled snapshot available; visibility and login registration
-    // are preferences, while an explicit session Quit stops the companion.
     run({"systemctl", "--user", "start", kUnit}, error);
   }
 }
@@ -334,7 +318,6 @@ FlValue* status(GDBusConnection* bus) {
   if (snapshot) {
     const gchar* json;
     g_variant_get(snapshot, "(&s)", &json);
-    // The Dart bridge decodes the coherent service readback instead of re-parsing JSON natively.
     set_string(result, "snapshot", json);
   }
   set_string(result, "extensionState", "missing");
@@ -348,7 +331,6 @@ FlValue* status(GDBusConnection* bus) {
     g_variant_lookup(dictionary, "state", "d", &state);
     g_variant_lookup(dictionary, "version", "d", &version);
     if (g_variant_n_children(dictionary) > 0)
-      // extensions.gnome.org numbers each upload, so any version from 1 on is compatible.
       set_string(result, "extensionState", version < 1 || state == 3 || state == 4 ?
           "incompatible" : state == 1 ? "enabled" : "disabled");
   }
@@ -402,7 +384,6 @@ void worker(GTask* task, gpointer, gpointer task_data, GCancellable*) {
     else if (g_str_equal(method, "experienceCommand"))
       receipt = experience_call(work->bus, "Command", fl_value_get_string(json), &error);
     else {
-      // Starting the standby process does not apply a draft's login registration.
       service_preferences(work->bus, boolean(args, "enabled"), false, false, &error);
       if (error.empty()) {
         for (int attempt = 0; attempt < 30; attempt++) {
@@ -418,7 +399,6 @@ void worker(GTask* task, gpointer, gpointer task_data, GCancellable*) {
             run({"systemctl", "--user", "is-enabled", "--quiet", kUnit});
         service_preferences(work->bus, boolean(args, "enabled"), boolean(args, "startAtLogin"),
             boolean(args, "updateStartup"), &error);
-        // A stopped shell may take a moment to release its lifetime flock.
         for (int attempt = 0; error.empty() && attempt < 20; attempt++) {
           receipt = experience_call(work->bus, "Activate", fl_value_get_string(json), &error);
           if (error.find("Legacy prayer dispatch is still running") == std::string::npos) break;
@@ -471,7 +451,6 @@ void worker(GTask* task, gpointer, gpointer task_data, GCancellable*) {
   g_task_return_pointer(task, result, reinterpret_cast<GDestroyNotify>(fl_value_unref));
 }
 
-// The page of a clicked notification goes to Flutter once it is ready.
 void send_tap(PrayerTrayBridge* bridge) {
   if (bridge->tap_pending.empty()) return;
   g_autoptr(FlValue) payload = fl_value_new_string(bridge->tap_pending.c_str());
@@ -514,12 +493,10 @@ void method_call(FlMethodChannel*, FlMethodCall* call, gpointer user_data) {
   });
   g_task_run_in_thread(task, worker);
 }
-}  // namespace
+}
 
 PrayerTrayBridge* prayer_tray_bridge_new(FlView* view, GApplication* application) {
   auto* bridge = new PrayerTrayBridge;
-  // GApplication owns its identity on its own connection. A separately cached
-  // connection can emit from another unique name and fail the Shell's sender filter.
   GDBusConnection* app_bus = g_application_get_dbus_connection(application);
   bridge->bus = app_bus ? G_DBUS_CONNECTION(g_object_ref(app_bus)) : nullptr;
   if (bridge->bus) {

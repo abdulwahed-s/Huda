@@ -50,8 +50,6 @@ class WindowsPrayerTaskbarPreferences {
 
   final Map<String, int> iqamahMinutes;
 
-  /// Exit asks first, naming what would stop. Turned off here or by the
-  /// dialog's "Don't ask again".
   final bool confirmExit;
   final bool showTaskbarCountdown, startWithWindows;
   final WindowsPrayerTaskbarStyle style;
@@ -59,8 +57,6 @@ class WindowsPrayerTaskbarPreferences {
   final bool transparentBackground, showIcon;
   final WindowsPrayerTaskbarTextColor textColor;
   final WindowsPrayerTaskbarTextSize textSize;
-  // Keep the schema-1 wire fields for older installations. The tray is now
-  // part of Huda's lifecycle and can only be closed through Exit.
   bool get enabled => true;
   bool get showTrayIcon => true;
 
@@ -160,7 +156,6 @@ class WindowsPrayerTaskbarStatus {
       prayerQueueError;
   final DateTime? prayerToastCoverageUntilUtc;
 
-  /// 3 and later: per-prayer settings and reminders before prayers.
   final int prayerExperienceVersion;
   bool get startupEnabled => startupState == 'enabled';
   bool get startupBlocked =>
@@ -193,8 +188,6 @@ abstract final class WindowsPrayerTaskbarBridge {
   static const channel = MethodChannel('com.aw.huda/windows_prayer_taskbar');
   static const preferencesKey = 'windows_prayer_taskbar_preferences_v1';
 
-  /// Set once reminders have turned on "Start with Windows", so it is never
-  /// turned on again against the user's choice.
   static const reminderStartupKey = 'windows_reminder_startup_enabled_v1';
   static const experienceApplyJournalKey = 'windows_prayer_experience_apply_v1';
   static final status = ValueNotifier(const WindowsPrayerTaskbarStatus());
@@ -205,7 +198,6 @@ abstract final class WindowsPrayerTaskbarBridge {
   static Map<String, Object?>? _notificationContract;
   static Future<void>? _installation;
 
-  /// The companion's own folder (`%LOCALAPPDATA%\Huda\PrayerTaskbar`).
   static String? _storagePath;
   static CacheHelper? _cache;
   static PrayerDisplaySnapshot? _display;
@@ -267,9 +259,7 @@ abstract final class WindowsPrayerTaskbarBridge {
         case 'openHuda':
           await openHuda();
         case 'requestExit':
-          // Without a handler the native side closes at once.
           if (requestExit == null) throw MissingPluginException();
-          // The question stays open after this call returns.
           unawaited(requestExit(call.arguments == true));
       }
     });
@@ -296,7 +286,6 @@ abstract final class WindowsPrayerTaskbarBridge {
             }
           }
         } on FormatException {
-          /* Publish a complete revision to repair the file. */
         }
       }
     } catch (error) {
@@ -315,7 +304,6 @@ abstract final class WindowsPrayerTaskbarBridge {
         final native = WindowsPrayerExperience.tryParse(
           persisted?['prayerExperience'],
         );
-        // The exchange may have committed just before the process terminated.
         loadedExperience =
             native != null &&
                 intended != null &&
@@ -358,13 +346,11 @@ abstract final class WindowsPrayerTaskbarBridge {
           final decoded = jsonDecode(cached);
           if (decoded is Map) preferences = decoded;
         } on FormatException {
-          /* Recover preferences from the shared exchange. */
         }
       }
       if (preferences == null &&
           persisted?['schemaVersion'] == 1 &&
           persisted?['preferences'] is Map) {
-        // Migrate between MSIX and Inno installations through Huda's exchange.
         preferences = persisted!['preferences'] as Map;
       }
       if (preferences != null) {
@@ -385,7 +371,6 @@ abstract final class WindowsPrayerTaskbarBridge {
     _preferences = _preferences.copyWith(
       iqamahMinutes: PrayerIqamahSettings.fromCache(cache).toMap(),
     );
-    // Navigation remains available even if one persisted input needs repair.
     try {
       await channel.invokeMethod<void>('ready');
     } catch (error) {
@@ -403,10 +388,8 @@ abstract final class WindowsPrayerTaskbarBridge {
     }
   }
 
-  /// The companion's folder, once installed; null elsewhere.
   static String? get storagePath => _storagePath;
 
-  /// The preferences as they are now, without waiting for the companion.
   static WindowsPrayerTaskbarPreferences get currentPreferences =>
       _preferences;
 
@@ -437,8 +420,6 @@ abstract final class WindowsPrayerTaskbarBridge {
       try {
         await _publish(force: true, updateStartup: true);
       } catch (error) {
-        // Windows did not accept the change: keep showing what is applied,
-        // not a preview of a setting that never took effect.
         _preferences = previous;
         try {
           await (_cache ?? getIt<CacheHelper>()).saveData(
@@ -481,13 +462,6 @@ abstract final class WindowsPrayerTaskbarBridge {
     });
   }
 
-  /// Publishes the reminder rules saved in [ReminderRuleStore] so the
-  /// companion renews their toasts while Huda is closed. Huda schedules the
-  /// toasts itself too, so false only means renewal waits for a later publish.
-  ///
-  /// The first time repeating reminders exist, "Start with Windows" is turned
-  /// on so renewal survives restarts. This happens once: a user who turns it
-  /// off afterwards, or blocks it in Windows settings, keeps that choice.
   static Future<bool> publishReminderRules() async {
     if (!PlatformUtils.isWindows || _installation == null) return false;
     await _installation;
@@ -592,7 +566,6 @@ abstract final class WindowsPrayerTaskbarBridge {
         key: WindowsPrayerExperience.preferencesKey,
         value: jsonEncode(previous.toMap()),
       );
-      // Recover any partial toast replacement before allowing companion renewal.
       await reconcile();
       if (hasCompanion) {
         try {
@@ -693,8 +666,6 @@ abstract final class WindowsPrayerTaskbarBridge {
     });
   }
 
-  /// The Numerals setting on the wire: "arabic" is Arabic-Indic and
-  /// "easternArabic" the Urdu digits, the names older companions know.
   static String digitSystemToken(DigitSystem digits) => switch (digits) {
     DigitSystem.western => 'western',
     DigitSystem.arabicIndic => 'arabic',
@@ -702,11 +673,6 @@ abstract final class WindowsPrayerTaskbarBridge {
     DigitSystem.bengali => 'bengali',
   };
 
-  /// The flyout and Focus engrave the day's pattern, as the app's surfaces
-  /// do. The lattices live in Dart, so each is rendered once per size as a
-  /// white mask (2x) into the companion's folder, `engravings/pattern@reach.png`,
-  /// and tinted there: 58 for the flyout, 150 for Focus. Files, not the pipe:
-  /// they're large and change only with this version.
   static const _engravingVersion = 1;
   static const _engravingReaches = [58, 150];
   static bool _engravingsPublished = false;
@@ -755,7 +721,6 @@ abstract final class WindowsPrayerTaskbarBridge {
     await stamp.writeAsString('$_engravingVersion', flush: true);
   }
 
-  /// The Lantern tokens the flyout and Focus are drawn with.
   static Map<String, Object> paletteTokens(
     AppColorTheme colorTheme,
     Brightness brightness, {
@@ -801,18 +766,14 @@ abstract final class WindowsPrayerTaskbarBridge {
     'rtl': const ['ar', 'ur'].contains(l10n.localeName.split('_').first),
     'themeMode': themeMode.name,
     'primaryColor': primaryColor.toARGB32(),
-    // Names every companion accepts; one from an earlier launch may still be
-    // running and rejects a value it doesn't know.
     'numerals': switch (digits) {
       DigitSystem.arabicIndic => 'arabic',
       DigitSystem.urdu => 'easternArabic',
       DigitSystem.western || DigitSystem.bengali => 'western',
     },
-    // The full choice, Bengali included; older companions ignore it.
     'digitSystem': digitSystemToken(digits),
     'use24HourClock': use24HourClock,
     'fontFamily': AppFonts.sanitize(fontFamily),
-    // The user's palette, light and dark; older companions ignore it.
     'palette': ?palette,
     'strings': {
       'prayerTimes': l10n.prayerTimes,
@@ -831,13 +792,10 @@ abstract final class WindowsPrayerTaskbarBridge {
       'asr': l10n.asr,
       'maghrib': l10n.maghrib,
       'isha': l10n.isha,
-      // Friday's Dhuhr; the native side picks it by date.
       'jumuah': l10n.jumuah,
-      // Huda's own day periods, never the culture's.
       'am': l10n.timeAm,
       'pm': l10n.timePm,
       'timeWithPeriod': l10n.timeWithPeriod('{time}', '{period}'),
-      // The almanac (flyout, taskbar text and Focus), as on the Mac.
       'nextPrayer': l10n.nextPrayer,
       'now': l10n.macPrayerMenuNow,
       'nameCountdown': l10n.macPrayerMenuNameCountdown('{prayer}', '{time}'),
@@ -854,10 +812,7 @@ abstract final class WindowsPrayerTaskbarBridge {
       'openSettings': l10n.macPrayerMenuOpenSettings,
       'attention': l10n.macPrayerMenuAttention,
       'emergencyExit': l10n.macPrayerEmergencyExit,
-      // An-Nisa 4:103, always in Arabic.
       'verse': l10n.macPrayerVerse,
-      // One line from the Qur'an or an authentic hadith for each moment of
-      // the day, always shown with its reference.
       'line.wudu': l10n.macPrayerMenuLineWudu,
       'source.wudu': l10n.macPrayerMenuSourceWudu,
       'line.adhan': l10n.macPrayerMenuLineAdhan,
@@ -932,7 +887,6 @@ abstract final class WindowsPrayerTaskbarBridge {
             ),
             customAngles: display.angles,
           );
-    // Explicit keys are the wire contract; enum names are local implementation details.
     final highLatitude = switch (display?.highLatitude) {
       'middleOfTheNight' => 'middle_of_night',
       'seventhOfTheNight' => 'seventh_of_night',
@@ -1015,7 +969,6 @@ abstract final class WindowsPrayerTaskbarBridge {
       prayerExperienceActiveFromUtc: _experienceActiveFrom,
       notificationContract: _notificationContract,
     );
-    // Repeating reminders whose toasts the companion keeps topped up.
     content['reminderRules'] = [
       for (final rule
           in _cache == null
@@ -1069,18 +1022,13 @@ abstract final class WindowsPrayerTaskbarBridge {
     }
   }
 
-  /// Stops the companion (taskbar, tray, Focus and the adhan) until Huda
-  /// opens again. Scheduled prayer notifications stay.
   static Future<void> stopCompanion() =>
       channel.invokeMethod<void>('stopCompanion');
 
-  /// Closes Huda without asking again.
   static Future<void> closeWindow() => channel.invokeMethod<void>('close');
 
-  /// Hides Huda's window; opening Huda again shows it.
   static Future<void> hideWindow() => channel.invokeMethod<void>('hide');
 
-  /// Brings Huda's window back and to the front.
   static Future<void> showWindow() => channel.invokeMethod<void>('show');
 
   static Future<void> openStartupSettings() =>

@@ -11,7 +11,6 @@ import 'package:huda/core/services/prayer_notification_models.dart';
 import 'package:huda/core/services/reminder_notification_content.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// A daily reminder, or a weekly one when [weekday] is set.
 class FixedReminder {
   const FixedReminder({
     required this.id,
@@ -30,7 +29,6 @@ class FixedReminder {
   final int? weekday;
 }
 
-/// What the user enabled, read from the settings pages' storage.
 class ReminderSettings {
   const ReminderSettings({
     this.fixed = const [],
@@ -38,10 +36,8 @@ class ReminderSettings {
     this.calendar = const [],
   });
 
-  /// Only enabled reminders.
   final List<FixedReminder> fixed;
 
-  /// Null when random Athkar are off.
   final int? randomAthkarMinutes;
   final List<CalendarReminder> calendar;
 
@@ -55,7 +51,6 @@ class ReminderSettings {
     calendar: calendar,
   );
 
-  /// Settings from the values the settings pages save under each key.
   factory ReminderSettings.fromValues(
     Object? Function(String key) read,
     ReminderNotificationContent content, {
@@ -161,27 +156,14 @@ class ReminderPlan {
 
   final ReminderChanges changes;
 
-  /// Queued notifications owned by the planned categories.
   final int ownedBefore;
   final int ownedAfter;
 
-  /// The Athkar frequency actually scheduled, or null when none are. Repeating
-  /// triggers can only express some frequencies, so it can differ from the
-  /// one requested.
   final int? athkarMinutes;
 
-  /// When repeating Athkar should get newly shuffled text.
   final DateTime? athkarReshuffleAt;
 }
 
-/// Turns settings into the reminder rules one platform should hold and the
-/// smallest set of changes from what it holds now. Pure: no I/O.
-///
-/// Every backend receives rules, never expanded instances: daily and weekly
-/// reminders repeat, calendar events happen once, and random Athkar are
-/// either one interval rule that picks its text at delivery or, on Apple
-/// platforms, a few repeating triggers. Each backend turns rules into what
-/// its operating system supports.
 class ReminderPlanner {
   ReminderPlanner({
     required this.policy,
@@ -198,15 +180,11 @@ class ReminderPlanner {
 
   final NotificationCapacityPolicy policy;
 
-  /// Random Athkar become repeating triggers (iOS, macOS) instead of one
-  /// interval rule.
   final bool repeatsAthkar;
   final String scheduleMode;
   final ReminderNotificationContent content;
   final tz.TZDateTime now;
 
-  /// The category owning [queued], or null for prayers and anything else
-  /// the orchestrator must leave alone.
   static ReminderCategory? ownerOf(QueuedNotification queued) {
     if (_payloadType(queued.payload) == 'calendar_event') {
       return ReminderCategory.calendar;
@@ -218,7 +196,6 @@ class ReminderPlanner {
       return ReminderCategory.reminder;
     }
     if (NotificationIds.isRandomAthkar(id)) {
-      // Old releases used 1104 and 1105 for reminders.
       return (id == 1104 || id == 1105) && !isAthkarPayload(queued.payload)
           ? ReminderCategory.reminder
           : ReminderCategory.randomAthkar;
@@ -233,8 +210,6 @@ class ReminderPlanner {
         'prayer_renewal',
       }.contains(_payloadType(queued.payload));
 
-  /// Plans [categories]; the others keep what they hold and still count
-  /// against the shared limit.
   ReminderPlan plan(
     ReminderSettings settings,
     List<QueuedNotification> inventory, {
@@ -265,7 +240,6 @@ class ReminderPlanner {
     int? athkarMinutes;
     DateTime? athkarReshuffle;
 
-    // Reminders, then the nearest calendar events, then random Athkar.
     for (final category
         in ReminderCategory.values.toList()
           ..sort((a, b) => _priority(a).compareTo(_priority(b)))) {
@@ -323,8 +297,6 @@ class ReminderPlanner {
     ReminderCategory.randomAthkar => 2,
   };
 
-  /// One repeating rule per reminder, soonest first, so a short budget
-  /// keeps the nearest deliveries.
   List<PlannedNotification> _fixed(List<FixedReminder> reminders) {
     final planned = <PlannedNotification>[];
     for (final reminder in reminders) {
@@ -370,7 +342,6 @@ class ReminderPlanner {
     for (final reminder
         in reminders.toList()..sort((a, b) => a.at.compareTo(b.at))) {
       if (!reminder.at.isAfter(now)) continue;
-      // Two events sharing an ID is unlikely; the nearer one wins.
       byId.putIfAbsent(
         reminder.id,
         () => PlannedNotification(
@@ -388,16 +359,12 @@ class ReminderPlanner {
     return byId.values.toList();
   }
 
-  /// Random Athkar as one rule: the backend delivers every [minutes] and
-  /// picks the text each time, so every Athkar is truly random.
   PlannedNotification _liveAthkar(int minutes) => PlannedNotification(
     id: NotificationIds.randomAthkarBase + 1,
     category: ReminderCategory.randomAthkar,
     style: ReminderStyle.athkar,
     title: content.randomAthkarTitle,
     body: '',
-    // Native backends treat this payload as opaque. Include the catalog so
-    // upgrades and language edits replace the rule even if its title is unchanged.
     payload: jsonEncode([
       liveAthkarPayloadVersion,
       minutes,
@@ -409,9 +376,6 @@ class ReminderPlanner {
     texts: content.randomAthkarTexts,
   );
 
-  /// Random Athkar as repeating triggers, which keep firing without Huda.
-  /// Text is shuffled once per window, so syncs within a window change
-  /// nothing and each window brings new text.
   ({List<PlannedNotification> desired, int? minutes, DateTime? reshuffleAt})
   _repeatingAthkar(int? requested, int capacity) {
     final pattern = requested == null
@@ -472,9 +436,6 @@ class ReminderPlanner {
     );
   }
 
-  /// The repeating pattern closest to [requested] minutes that fits in
-  /// [capacity] triggers: fixed minutes of every hour, or fixed times of
-  /// every day. Equally close patterns resolve to the less frequent one.
   static ({int minutes, int slots, bool hourly})? repeatingAthkarPattern(
     int requested,
     int capacity,
@@ -521,7 +482,6 @@ class ReminderPlanner {
     }
   }
 
-  /// Future local delivery times of a daily or weekly reminder.
   static List<tz.TZDateTime> recurringDates({
     required tz.TZDateTime now,
     required int hour,

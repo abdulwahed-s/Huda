@@ -582,7 +582,6 @@ def symbolication_row(row, offline):
 
 
 def reviewed_writes(staged, conflicts, targets):
-    # Seed any proposed oldest issue before assignments on its approved sources.
     for seed_pass in (True, False):
         staged.seek(0)
         for line in staged:

@@ -35,7 +35,6 @@ internal static class StartupRegistration
             var task = await StartupTask.GetAsync(TaskId);
             if (!enabled) task.Disable();
             else if (task.State == StartupTaskState.Disabled) await task.RequestEnableAsync();
-            // DisabledByUser and DisabledByPolicy belong to Windows, not Huda.
             return Name(task.State);
         }
         if (!enabled) { RemoveUnpackaged(); return "disabled"; }

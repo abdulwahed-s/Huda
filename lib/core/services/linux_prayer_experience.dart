@@ -8,7 +8,6 @@ enum LinuxPrayerFocusStyle { compact, immersive }
 const linuxPrayerKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const linuxPrayerAdvanceMinutes = [0, 5, 10, 15, 30];
 
-/// One prayer's own settings; anything null follows the defaults.
 class LinuxPrayerOverride {
   const LinuxPrayerOverride({
     this.off = false,
@@ -18,7 +17,6 @@ class LinuxPrayerOverride {
     this.advanceMinutes,
   });
 
-  /// No alert for this prayer.
   final bool off;
   final LinuxPrayerReminderMode? mode;
   final String? reciterId, audioVersion;
@@ -48,7 +46,6 @@ class LinuxPrayerOverride {
   }
 }
 
-/// The native service is the authority for these preferences, including startup.
 class LinuxPrayerExperience {
   const LinuxPrayerExperience({
     this.configured = false,
@@ -80,11 +77,9 @@ class LinuxPrayerExperience {
   final bool focusAudio, focusCommitment;
   final bool allowLockedAudio, quiet;
 
-  /// Minutes before each prayer for a quiet reminder; 0 for none.
   final int advanceMinutes;
   final Map<String, LinuxPrayerOverride> overrides;
 
-  /// The settings [prayer] uses: its own where set, otherwise these.
   LinuxPrayerExperience forPrayer(String prayer) {
     final own = overrides[prayer];
     if (own == null) return this;

@@ -1,5 +1,3 @@
-// Weekly only: TZ=UTC flutter test tools/prayer_sweep_test.dart.
-// Set HUDA_SWEEP_OUTPUT to emit inputs and Dart results for native tests.
 import 'dart:convert';
 import 'dart:io';
 
@@ -133,9 +131,6 @@ class _Findings {
   }
 }
 
-// If a calculated wall clock falls in a DST gap, the zone resolver shifts it
-// into the first interval after the transition. Remove that extra shift only
-// when it explains the daily jump, including the next day's return.
 int _springGapSeconds(tz.Location zone, DateTime instant) {
   final millis = instant.millisecondsSinceEpoch;
   final current = zone.lookupTimeZone(millis);
@@ -254,7 +249,6 @@ void main() {
                   if (utcStep.abs() <= 1200) continue;
                   var unexplained = utcStep;
                   final withRamadan = utcStep - ramadanStep;
-                  // The cap can absorb the interval change on both sides of Ramadan.
                   if (withRamadan.abs() < unexplained.abs()) {
                     unexplained = withRamadan;
                     if (unexplained.abs() <= 1200) {
@@ -276,9 +270,6 @@ void main() {
 
                   final twilight =
                       prayer == Prayer.fajr || prayer == Prayer.isha;
-                  // A solar-angle crossing speeds up near its limit. With the
-                  // midpoint rule it can also switch to the midpoint bound.
-                  // An hour still bounds this step near solar midnight.
                   if (twilight &&
                       city.lat.abs() >= 45 &&
                       unexplained.abs() <= 3600 &&

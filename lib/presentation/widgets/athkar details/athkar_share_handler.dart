@@ -10,8 +10,6 @@ import 'package:huda/presentation/widgets/share/share_style.dart';
 import 'package:huda/presentation/widgets/share/styles/catalogue.dart';
 import 'package:share_plus/share_plus.dart';
 
-// Pair ordinary parentheses first. Only adjacent pairs with matching depths
-// form a Hisn quotation. Some records also contain an orphan double delimiter.
 String _quoted(String text) {
   final stack = <int>[];
   final pairs = <int, int>{};
@@ -57,7 +55,6 @@ AthkarShareContent athkarImageContent({
   required bool showTranslation,
   required int repeat,
 }) {
-  // Decide on both original texts before changing the quote delimiters.
   final image = AthkarCountNotes.decide([arabic, translation], repeat: repeat);
   return AthkarShareContent(
     chapter: chapter,
@@ -126,9 +123,6 @@ class _AthkarShareSheetState extends State<AthkarShareSheet> {
       ? widget.title
       : widget.titleEn;
 
-  /// The image drops repeat-count notes («(ثلاث مرات)», "(three times)")
-  /// only where the ×N medallion says the same; shared and copied text keep
-  /// them.
   AthkarShareContent get _content => athkarImageContent(
     chapter: _chapter,
     arabic: widget.dhikr.arabicText ?? '',
@@ -140,8 +134,6 @@ class _AthkarShareSheetState extends State<AthkarShareSheet> {
   String _text({required bool showRepeat}) {
     final l10n = AppLocalizations.of(context)!;
     final original = [widget.dhikr.arabicText ?? '', if (_showTranslation) _translation];
-    // The image can replace a trailing note with a badge. Text keeps the
-    // note and only needs a generated count if no visible note replaced it.
     final decision = AthkarCountNotes.decide(
       original,
       repeat: widget.dhikr.repeat ?? 1,

@@ -10,9 +10,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// I say salam first: two windows face each other over a narrow lane, both
-/// dark. A lamp is carried to the one, and after a while the other answers;
-/// their light meets on the stones between them.
 class LanePage extends CardPage {
   LanePage(CardWords text)
     : super(
@@ -60,7 +57,6 @@ class LanePage extends CardPage {
   double get _down => mix(mix(0, 130, rise), 122, back);
   static const _vx = 270.0, _vy = 742.0;
 
-  /// When the lamps come: the first at once, the other in the ayah.
   double get _one => e(.2, 4.4);
   double get _two => e(duration * .46, duration * .46 + 4.6);
 
@@ -110,11 +106,9 @@ class LanePage extends CardPage {
     rect(60, 752, 420, 48, 0xc9a0a0);
   }
 
-  /// The two walls and the ground between them, all towards one point.
   void _lane() {
     final r = Random(7);
     Offset on(bool left, double u, double v) {
-      // u: 0 beside us, 1 at the lane's far end; v: 0 on the ground, 1 at the roof.
       final f = 1 / (1 + 12.75 * u);
       return p(_vx + (left ? -330 : 330) * f, _vy + f * mix(330, -278, v));
     }
@@ -134,7 +128,6 @@ class LanePage extends CardPage {
             : grad(550, 0, 324, 0, const [0x463e6c, 0x685a86, 0x967a94]),
       );
       mask(wall, () {
-        // Courses of stone.
         for (int j = 0; j < 22; j++) {
           final v0 = j / 22, v1 = (j + 1) / 22;
           double q = (j.isOdd ? .5 : 0) * .02;
@@ -157,7 +150,6 @@ class LanePage extends CardPage {
             q = q1;
           }
         }
-        // A softer band near the ground.
         path(
           Path()..addPolygon([
             on(left, 0, 0),
@@ -176,7 +168,6 @@ class LanePage extends CardPage {
         3,
         .8,
       );
-      // Further down the lane: doors under their lintels, and small windows.
       Path four(double u0, double u1, double v0, double v1) => Path()
         ..addPolygon([
           on(left, u0, v0),
@@ -195,7 +186,6 @@ class LanePage extends CardPage {
         path(four(u0 + .010, u1 - .010, .59, .62), 0xe0bda8);
       }
     }
-    // Paving.
     final floor = Path()
       ..addPolygon([
         on(true, 0, 0),
@@ -233,7 +223,6 @@ class LanePage extends CardPage {
     });
   }
 
-  /// The four corners of a window, in the order a picture is laid on it.
   static List<Offset> _window(bool left, [double grow = 0]) {
     final n = left ? 34.0 - grow : 506.0 + grow,
         f = left ? 132.0 + grow * .8 : 408.0 - grow * .8;
@@ -258,7 +247,6 @@ class LanePage extends CardPage {
     onQuad(100, 140, q[0], q[1], q[2], q[3], f);
   }
 
-  /// Frame, sill, open shutters and flowers of both windows.
   void _sills() {
     for (final left in const [true, false]) {
       _laid(left, () {
@@ -290,7 +278,6 @@ class LanePage extends CardPage {
         );
         rect(-4, 145, 108, 8, 0x2a2650, .34);
       });
-      // Flowers on the sill.
       final q = _window(left), r = Random(left ? 3 : 4);
       for (int i = 0; i < 34; i++) {
         final u = r.nextDouble(),
@@ -324,7 +311,6 @@ class LanePage extends CardPage {
     }
   }
 
-  /// What is seen in the window: dark glass, then the lamp and its warmth.
   void _room(bool left, double on) {
     _laid(left, () {
       final hole = Path()
@@ -337,7 +323,6 @@ class LanePage extends CardPage {
       path(hole, grad(0, 8, 0, 134, const [0x3a3866, 0x24244c]));
       group(() {
         c.clipPath(hole);
-        // The lamp is carried in from the side and set down in the middle.
         final x = mix(left ? -46 : 146, 50, on),
             y = 98 - 3 * sin(on * 9) * (1 - on),
             live = .94 + .06 * sin(t * 3.1 + (left ? 0 : 2));
@@ -361,7 +346,6 @@ class LanePage extends CardPage {
             58,
             radial(x, y, 58, const [0xfffbe4, 0xffdf94], [.95 * on, 0]),
           );
-          // The lamp: a foot, a glass belly and a flame.
           path(
             'M ${x - 12} 134 L ${x + 12} 134 L ${x + 7} 126 L ${x - 7} 126 Z',
             0x9a5a34,
@@ -387,7 +371,6 @@ class LanePage extends CardPage {
             0x9a5a34,
           );
         }
-        // Lattice in the upper part.
         for (int i = 0; i < 8; i++) {
           line(9 + i * 12.0, 4, 9 + i * 12.0, 50, 0x4a3450, 1.7, .9);
         }
@@ -413,7 +396,6 @@ class LanePage extends CardPage {
       c.translate(0, down);
       layer('end');
       layer('lane');
-      // The wall across gets the light of the window in front of it.
       void glow(bool left, double on) {
         if (on <= 0) return;
         final q = _window(left),
@@ -431,7 +413,6 @@ class LanePage extends CardPage {
             [.50 * on * live, .16 * on, 0],
           ),
         );
-        // On the stones in the middle of the lane.
         final s0 = left ? 1.0 : -1.0;
         group(() {
           c.translate(_vx - s0 * 34, 884);
@@ -485,7 +466,6 @@ class LanePage extends CardPage {
           ),
         );
       }
-      // A little dust in the light, where both lamps meet.
       final r = Random(6), both = min(one, two);
       for (int i = 0; i < 16; i++) {
         final f = (r.nextDouble() + t * .04) % 1,

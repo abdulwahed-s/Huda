@@ -7,8 +7,6 @@ import 'package:huda/presentation/widgets/quran_home/quran_index_widgets.dart';
 import 'light_item.dart';
 import 'light_source.dart';
 
-/// Downloads that go on after their page is left: the Mushafs, recitations,
-/// books and audiobooks. Several at once are one flower.
 class DownloadLight extends LightSource {
   DownloadLight({Iterable<MushafPackService> packs = const []}) {
     ActiveDownloads.named.addListener(_update);
@@ -17,7 +15,6 @@ class DownloadLight extends LightSource {
     }
   }
 
-  /// How long "Ready" stays before the flower folds away.
   static const farewell = Duration(seconds: 12);
 
   final _packs = <_Pack>[];
@@ -170,8 +167,6 @@ class _Download {
   final void Function()? stop, retry;
 }
 
-/// A Mushaf's pictures. Only a download started in this launch counts; the
-/// pack service can't stop one, so none is offered.
 class _Pack {
   _Pack(this.service, this.changed) {
     _news = service.stateStream.listen(_hear);

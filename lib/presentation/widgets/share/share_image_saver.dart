@@ -48,8 +48,6 @@ abstract final class ShareImageSaver {
     'ground': ground.toARGB32(),
   });
 
-  // Only a positive acknowledgement is success. A lost reply may follow
-  // a successful write, so don't claim the platform rejected it.
   static Future<({String? error, Size? display})> _write(
     String method, Map<String, Object> args,
   ) async {

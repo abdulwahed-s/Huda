@@ -1,5 +1,4 @@
 .huda-prayer-panel-box { spacing: 9px; }
-/* The logo is a 60x33 logotype: keep its aspect at a status icon's height. */
 .huda-prayer-panel-logo { width: 29px; height: 16px; background-size: contain; background-position: center; }
 .huda-prayer-panel-label { max-width: 260px; font-feature-settings: "tnum"; }
 .huda-prayer-content { spacing: 2px; padding: 4px 2px 2px; }

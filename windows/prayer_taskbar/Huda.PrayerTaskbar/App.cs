@@ -49,7 +49,7 @@ public sealed partial class App : Application
         UnhandledException += (_, args) =>
         {
             try { Program.Diagnostics?.Capture(args.Exception, "winui", fatal: false); }
-            catch { /* Preserve WinUI's original exception dispatch. */ }
+            catch { }
         };
         InitializeComponent();
         _store = store; _prototype = prototype; _smokeTest = smokeTest; _previewOutput = previewOutput;
@@ -146,9 +146,6 @@ public sealed partial class App : Application
         UpdatePlaybackControls();
     }
 
-    /// Without a taskbar (Explorer restarting, or still starting at sign-in)
-    /// Windows refuses every call for the icon, which must not end the
-    /// countdown and the adhan. The icon is put back once the taskbar is there.
     private void EnsureTray(string? tooltip = null)
     {
         if (_tray is null) return;
@@ -173,8 +170,6 @@ public sealed partial class App : Application
         var shifted = _previousTick != default && Math.Abs((now - _previousTick).TotalSeconds) >
             _timer.Interval.TotalSeconds + 5;
         _previousTick = now;
-        // Windows drops toasts that fell due while the PC slept or was off.
-        // Catch up once at start and after every clock gap (resume, clock change).
         if (!_caughtUp || shifted)
         {
             _caughtUp = true;
@@ -191,7 +186,6 @@ public sealed partial class App : Application
                 { _schedule = null; _runtimeError = error.Message; }
             }
         }
-        // The app's wording ("Asr in 1h 51m"); the old caption when there's no prayer to count to.
         var caption = _schedule is not null ? PrayerAlmanac.Caption(_configuration, _schedule, now) : null;
         var text = caption?.Text ?? CountdownFormatter.Text(_configuration, _schedule, now);
         _taskbar.Update(_configuration, text, caption);
@@ -209,7 +203,6 @@ public sealed partial class App : Application
         }
         foreach (var (prayer, minutes) in _due.PollAdvance(_configuration, deliverySchedule, now)) {
             try {
-                // Before-prayer reminders: the prayer's occurrence id plus 140,000,000.
                 if (_ledger.Claim(PrayerOccurrence.Id(prayer, _configuration.Location!.TimeZoneId) + 140_000_000, now))
                     ShowAdvance(prayer, minutes);
             } catch (Exception error) { _runtimeError = error.Message; }
@@ -218,8 +211,6 @@ public sealed partial class App : Application
         _toastQueue.Check(_configuration, now, _prototype);
     }
 
-    /// When a missed prayer's time ends: the next of Fajr, Sunrise, Dhuhr, Asr,
-    /// Maghrib and Isha after it (Fajr ends at sunrise, Isha at the next Fajr).
     private Instant? PrayerEnd(TaskbarConfiguration config, MissedToast prayer)
     {
         if (config.Location is not { } location || config.Calculation is null) return null;
@@ -229,7 +220,6 @@ public sealed partial class App : Application
             Instant? end = null;
             foreach (var day in new[] { date.PlusDays(-1), date, date.PlusDays(1) })
                 foreach (var time in _calculator.Calculate(config, day).Times.Values)
-                    // Huda and the companion may differ by seconds for the same prayer.
                     if (time is { } value && value > prayer.DueAt + NodaTime.Duration.FromMinutes(1) && (end is null || value < end))
                         end = value;
             return end;
@@ -254,7 +244,6 @@ public sealed partial class App : Application
         }
     }
 
-    /// A silent toast some minutes before a prayer; it goes away after half an hour.
     private void ShowAdvance(PrayerEvent prayer, int minutes)
     {
         if (_prototype && !Paths.TestToastQueue) return;
@@ -271,7 +260,6 @@ public sealed partial class App : Application
 
     private void UpdatePlaybackControls()
     {
-        // The menu decides what it shows when it opens; close one that no longer matches.
         _menu.Hide();
         _popup.UpdatePlayback(_configuration, _playback.Playing, _focus.Visible && _focus.CanDismiss);
         _focus.Update(_configuration, _playback.Playing);
@@ -283,8 +271,6 @@ public sealed partial class App : Application
         _popup.Show(_taskbar.Anchor);
     }
 
-    /// The places first, with the home plates' glyphs; then what's happening
-    /// now, only while it is; then Exit, unavailable while Focus can't be left.
     private void ShowMenu()
     {
         _popup.Hide();
@@ -340,7 +326,6 @@ public sealed partial class App : Application
             _configuration = _configuration with { Preferences = _configuration.Preferences with { Enabled = false } };
             _timer.Stop(); DisposeTray(); _taskbar.Update(_configuration, ""); _popup.Hide();
             _focus.End(); _playback.Stop(); await _toastQueue.Suspend();
-            // Send the acknowledgement before exiting the IPC server/message loop.
             var delay = _dispatcher.CreateTimer();
             delay.Interval = TimeSpan.FromMilliseconds(200); delay.IsRepeating = false;
             delay.Tick += (_, _) => Stop(); delay.Start();
@@ -377,15 +362,12 @@ public sealed partial class App : Application
             settings.Validate();
             var session = SessionArgument(arguments);
             _focus.End(); _playback.Stop(); _notificationPreview.Clear();
-            // Preview the prayer chosen in Try it, not whichever is next.
             var requested = arguments.TryGetProperty("prayer", out var key) ? key.GetString() : null;
             PrayerEvent PreviewPrayer() {
                 var now = SystemClock.Instance.GetCurrentInstant();
                 var upcoming = _schedule?.Events.Where(item => item.Time >= now).OrderBy(item => item.Time).ToArray() ?? [];
                 PrayerEvent? chosen = null;
                 if (requested is not null) {
-                    // Today's own time first, so a prayer that has already passed
-                    // does not borrow tomorrow's time from the upcoming list.
                     if (_schedule is { } schedule &&
                         schedule.Daily.Times.TryGetValue(requested, out var time) && time is { } at)
                         chosen = new PrayerEvent(requested, schedule.Daily.Date, at);
@@ -438,7 +420,6 @@ public sealed partial class App : Application
             tzdbVersion = LocationClock.DatabaseVersion,
             error = (_prototype && _store.Current is null ? null : _store.Error) ?? _runtimeError,
             prayerAudioPlaying = _playback.Playing, prayerFocusActive = _focus.Visible,
-            // 3: per-prayer settings and reminders before prayers.
             prayerExperienceVersion = 3,
             prayerFocusCanDismiss = _focus.CanDismiss,
             prayerFocusRemainingSeconds = _focus.RemainingSeconds,
@@ -465,8 +446,6 @@ public sealed partial class App : Application
         return session!;
     }
 
-    /// Huda asks first, naming what would stop, and stops this companion
-    /// itself once the user agrees. Cancelling leaves everything running.
     private void Quit()
     {
         if (!_focus.CanDismiss) return;

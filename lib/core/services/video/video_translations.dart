@@ -9,14 +9,11 @@ import 'package:huda/data/api/translation_services.dart';
 import 'package:huda/data/models/tafsir_model.dart';
 import 'package:huda/data/repository/translation_repository.dart';
 
-/// A surah's translation, as the Quran reader gets it.
 class VideoTranslation {
   const VideoTranslation(this.texts, {this.name, this.identifier});
 
-  /// By ayah number.
   final Map<int, String> texts;
 
-  /// The edition's name (for example `Saheeh International`).
   final String? name;
   final String? identifier;
 
@@ -28,39 +25,22 @@ class VideoTranslation {
   }
 }
 
-/// Translations for films, from the same source as the Quran reader: the
-/// reader's translation editions (alquran.cloud), read first from what the
-/// reader saved on the device (`QuranContentStore`), then fetched the way
-/// the reader fetches a surah it doesn't have.
-///
-/// Only an edition in the reader's [language] is used, so a film never
-/// carries another language's text as filler. Arabic has no meaning line.
-/// When nothing is available (offline, no edition in the language), the
-/// caller renders the Arabic alone, which the films lay out for.
 abstract final class VideoTranslations {
-  /// The reader's cached list of translation editions (`TranslationCubit`).
   static const listKey = 'translation_list';
 
-  /// How long a fetch may take before the film goes without it.
   static Duration timeout = const Duration(seconds: 8);
 
   @visibleForTesting
   static void forget() => _fetched.clear();
 
-  /// Test seam: the surah fetch (identifier, surah) → the API's JSON model.
   static Future<TafsirModel> Function(String id, int surah) fetch = (id, surah) =>
       TranslationRepository(
         translationServices: TranslationServices(),
       ).getSurahTranslation(id, surah);
 
-  /// The surahs fetched last, by surah and edition: the ayah picker searches
-  /// what the film already shows, and the studio doesn't ask twice.
   static final _fetched = <(int, String), VideoTranslation>{};
   static const _keep = 4;
 
-  /// [surah] in [language], or null. Without [online] only what is already
-  /// here is used: saved by the reader or fetched since Huda opened. [prefer] (the reader's open edition)
-  /// is tried first when it is in [language].
   static Future<VideoTranslation?> surah(
     int surah,
     String language, {
@@ -76,7 +56,6 @@ abstract final class VideoTranslations {
     ];
     String? nameOf(String id) =>
         editions.where((e) => e.$1 == id).firstOrNull?.$2;
-    // What the reader saved first: no network, no waiting.
     if (getIt.isRegistered<QuranContentStore>()) {
       final store = getIt<QuranContentStore>();
       for (final id in ids) {
@@ -115,8 +94,6 @@ abstract final class VideoTranslations {
     }
   }
 
-  /// Translation editions in [language] from the reader's cached list:
-  /// (identifier, name).
   static List<(String, String?)> _editions(String language) {
     try {
       final raw = CacheHelper.sharedPreferences.getString(listKey);
@@ -141,16 +118,11 @@ abstract final class VideoTranslations {
     }
   }
 
-  /// The Bangla edition lost the start of some character codes before it got
-  /// to the API: `সামর্থ?2470;াও` was `সামর্থ &#2470;াও`, `প্রজ্জ?482;িত` was
-  /// `প্রজ্জ&#2482;িত`.
   static final _brokenCode = RegExp(r'\?(2?)([45]\d\d);');
   static String _mended(Match m) =>
       '${m[1]!.isEmpty ? '' : ' '}'
       '${String.fromCharCode(2000 + int.parse(m[2]!))}';
 
-  /// The ayat of [surah] in [model], by number (positional when the API
-  /// leaves numbers out), as the reader reads them.
   static Map<int, String> numbered(TafsirModel? model, int surah) {
     final chapters = model?.data?.surahs ?? const <Surahs>[];
     final chapter = chapters.where((s) => s.number == surah).firstOrNull ??

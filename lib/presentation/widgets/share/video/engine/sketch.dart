@@ -3,17 +3,9 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:ui' hide Gradient, Image, TextStyle, window;
 
-/// The painting vocabulary shared by every film: easing, colour, the brush,
-/// vector shorthand, masks, the moving ink edge and baked layers.
-///
-/// All films are drawn on a 540 × 960 leaf. A [Sketch] holds the canvas and
-/// the clock of the frame being painted; worlds are written as extensions
-/// on a [Sketch] subclass and call these helpers unqualified.
-
 const tau = pi * 2;
 const honey = 0xe9ba62, light = 0xffedaf, bronze = 0x92602b;
 
-/// The leaf every film is composed on.
 const leafWidth = 540.0, leafHeight = 960.0;
 
 double clamp(double x) => x.clamp(0.0, 1.0);
@@ -40,8 +32,6 @@ Path star(double radius, int n, [double cut = .68]) {
   return shape..close();
 }
 
-/// One world's inks. [sheet] runs from the lit centre of the paper to its
-/// shaded edge.
 class FilmPalette {
   const FilmPalette({
     required this.gold,
@@ -55,14 +45,11 @@ class FilmPalette {
   final int gold, gleam, ink, accent, enamel;
   final List<int> sheet;
 
-  /// Dark paper: gilt, curls and marks take their moonlit variants.
   final bool night;
 }
 
 final _paths = <String, Path>{};
 
-/// Parses the mock's compact path language (`M`, `L`, `C`, `Q`, `Z`). The
-/// strings are constants in the worlds, so their paths are shared.
 Path d(String data) => _paths.putIfAbsent(data, () {
   var pat = Path(), v = data.split(' ');
   int i = 0;
@@ -86,7 +73,6 @@ Path d(String data) => _paths.putIfAbsent(data, () {
   return pat;
 });
 
-/// Words that stand somewhere on the leaf for a while.
 typedef Standing = ({List<Rect> places, double from, double to});
 
 class Sketch {
@@ -105,13 +91,10 @@ class Sketch {
   final List<int> sheet;
   final bool night;
 
-  /// Baked layers are drawn at this multiple of their nominal scale. 1 is
-  /// the reference (1080 × 1920); smaller outputs bake proportionally less.
   double bakeQuality = 1;
 
   final _memo = <Object, Object?>{};
 
-  /// Lazily computed, per film. Replaces the mocks' top-level finals.
   T memo<T>(Object key, T Function() make) =>
       _memo.containsKey(key) ? _memo[key] as T : _memo[key] = make();
 
@@ -259,7 +242,6 @@ class Sketch {
   final layers = <String, ui.Image>{};
   final bounds = <String, Rect>{};
 
-  /// Records [f] once into an image of [area] at [scale] pixels per unit.
   Future<void> bake(
     String id,
     Rect area,
@@ -284,7 +266,6 @@ class Sketch {
     keep(id, area, image);
   }
 
-  /// Makes [image] the layer [id], covering [area].
   void keep(String id, Rect area, ui.Image image) {
     layers.remove(id)?.dispose();
     layers[id] = image;
@@ -293,7 +274,6 @@ class Sketch {
 
   bool _hasCanvas = false;
 
-  /// Binds the canvas and clock of the frame being painted.
   void begin(Canvas canvas, double time) {
     c = canvas;
     _hasCanvas = true;
@@ -303,7 +283,6 @@ class Sketch {
 
   late Float64List _leaf;
 
-  /// Takes a point of the present drawing to its place on the leaf.
   Offset Function(double x, double y) get onLeaf {
     final m = c.getTransform(), l = _leaf;
     final whole = l[0] * l[5] - l[1] * l[4];
@@ -317,11 +296,8 @@ class Sketch {
     };
   }
 
-  /// All words of the film at about this moment. The stars keep away from
-  /// them: beside a letter, one would look like a dot of it.
   Iterable<Standing> get standing => const [];
 
-  /// While this is a list, every text that is drawn adds where it stands.
   List<Rect>? told;
 
   void layer(String id, [double a = 1]) {
@@ -334,7 +310,6 @@ class Sketch {
     );
   }
 
-  /// Releases one baked layer.
   void dropLayer(String id) {
     layers.remove(id)?.dispose();
     bounds.remove(id);

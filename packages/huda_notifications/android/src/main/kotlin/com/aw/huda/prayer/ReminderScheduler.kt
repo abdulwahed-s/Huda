@@ -8,16 +8,13 @@ import android.os.Build
 import java.time.*
 import kotlin.random.Random
 
-/** When reminders fire. Pure, so it is tested without Android. */
 internal object ReminderRules {
-    /** The first delivery strictly after [after], or null when a one-time reminder has passed. */
     fun next(rule: ReminderData, after: Long, zone: ZoneId): Long? = when (rule.kind) {
         "once" -> rule.utcMillis.takeIf { it > after }
         "daily", "weekly" -> {
             val hour = requireNotNull(rule.hour).toInt()
             val minute = requireNotNull(rule.minute).toInt()
             val start = Instant.ofEpochMilli(after).atZone(zone).toLocalDate()
-            // Eight days covers every weekday; DST gaps resolve forward.
             (0L..8L).asSequence()
                 .map { start.plusDays(it) }
                 .filter { rule.kind == "daily" || it.dayOfWeek.value.toLong() == rule.weekday }
@@ -33,7 +30,6 @@ internal object ReminderRules {
         else -> throw IllegalArgumentException("invalidReminder")
     }
 
-    /** How late a delivery may still be shown, e.g. after the device was off. */
     fun lateWindow(rule: ReminderData): Long = when (rule.kind) {
         "once" -> 12 * 3_600_000L
         "interval" -> requireNotNull(rule.intervalMinutes) * 60_000L
@@ -53,13 +49,6 @@ internal object ReminderRules {
     }
 }
 
-/**
- * Reminders, random Athkar and calendar events, owned by the app instead of
- * the notification plugin. Each reminder is one alarm: repeats re-arm after
- * every delivery, and random Athkar pick their text when they fire. Rules
- * live in the state table under `reminder:<id>`, so a reboot, time change or
- * update re-arms them without Flutter.
- */
 internal class ReminderScheduler(private val runtime: PrayerNotificationRuntime) {
     private val context = runtime.context
     private val alarms = context.getSystemService(AlarmManager::class.java)
@@ -71,7 +60,6 @@ internal class ReminderScheduler(private val runtime: PrayerNotificationRuntime)
         .mapNotNull { runtime.store.gson.fromJson(it.value, ReminderData::class.java) }
         .sortedBy { it.id }
 
-    /** Cancels first, then schedules; returns the IDs that were not accepted. */
     fun apply(batch: ReminderBatch): List<Long> {
         batch.cancel.forEach(::remove)
         val failed = mutableListOf<Long>()
@@ -88,15 +76,8 @@ internal class ReminderScheduler(private val runtime: PrayerNotificationRuntime)
         return failed
     }
 
-    /** Cancels every reminder, for an app-wide reset. */
     fun clear() = list().forEach { remove(it.id) }
 
-    /**
-     * Re-arms every stored reminder after a reboot, time change or update.
-     * A delivery missed while the device was off is still shown within its
-     * late window; one already delivered is never repeated, even when the
-     * clock moves back.
-     */
     fun repair() {
         for (rule in list()) {
             val after = maxOf(runtime.nowMillis() - ReminderRules.lateWindow(rule), lastDelivered(rule.id))
@@ -107,11 +88,9 @@ internal class ReminderScheduler(private val runtime: PrayerNotificationRuntime)
 
     fun deliver(id: Long, dueMillis: Long) {
         val rule = runtime.store.read("$KEY$id", ReminderData::class.java) ?: return
-        // A stale alarm from an earlier schedule of this ID.
         if (rule.utcMillis != dueMillis) return
         val now = runtime.nowMillis()
         if (now < rule.utcMillis) { arm(rule); return }
-        // Recorded before posting: a crash never shows the same delivery twice.
         if (rule.utcMillis > lastDelivered(id)) {
             runtime.store.putText("$DELIVERED$id", rule.utcMillis.toString())
             if (now - rule.utcMillis <= ReminderRules.lateWindow(rule)) post(rule)
@@ -125,7 +104,6 @@ internal class ReminderScheduler(private val runtime: PrayerNotificationRuntime)
     private fun arm(rule: ReminderData) {
         runtime.store.write("$KEY${rule.id}", rule)
         val intent = pending(rule.id, rule.utcMillis, PendingIntent.FLAG_UPDATE_CURRENT)!!
-        // Athkar are not time-critical; inexact alarms let Android batch them.
         val exact = rule.style != "athkar" && (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms())
         try {
             if (exact) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, rule.utcMillis, intent)
@@ -193,7 +171,6 @@ internal class ReminderScheduler(private val runtime: PrayerNotificationRuntime)
             .firstOrNull { it != 0 } ?: android.R.drawable.ic_popup_reminder
     }
 
-    /** Reuses existing channel IDs and sound settings. */
     private fun ensureChannel(id: String) {
         if (Build.VERSION.SDK_INT < 26 || manager.getNotificationChannel(id) != null) return
         val name = when (id) {
@@ -230,7 +207,6 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
                 runtime.reminders.deliver(intent.getLongExtra("id", -1), intent.getLongExtra("due", -1))
             } catch (failure: Exception) {
                 PrayerDiagnostics.report("reminder_delivery_failed", failure)
-                // Storage before the first unlock or a removed rule; repair re-arms later.
             } finally { pending.finish() }
         }
     }

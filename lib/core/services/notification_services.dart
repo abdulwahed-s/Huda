@@ -13,10 +13,6 @@ import 'package:huda/core/services/android_prayer_notification_gateway.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:huda/core/notifications/pending_notification.dart';
 
-/// Prayer notifications for the generic reconciler, on each platform's own
-/// backend: Android's native plans, Apple's runner channel, Windows' native
-/// worker. iOS, macOS and Linux prayers otherwise go through their own
-/// bridges in `PrayerNotificationScheduler`.
 class NotificationServices
     implements
         PrayerNotificationGateway,
@@ -110,7 +106,6 @@ class NotificationServices
         : 'android-inexact';
   }
 
-  /// Android prayers use the native package's own channels.
   Future<void> _createNotificationChannel() async {
     if (Platform.isAndroid) await androidPrayerGateway.initialize();
   }
@@ -140,7 +135,6 @@ class NotificationServices
         () => _windows.schedulePrayerEvent(event, allowExact: allowExact),
       );
     }
-    // Linux without its prayer service, and platforms without notifications.
     debugPrint('Prayer notifications are not available on this platform.');
     return false;
   }
@@ -181,7 +175,6 @@ class NotificationServices
       await androidPrayerGateway.cancelNotifications(
         unique.where(PrayerNotificationEvent.isPrayerId),
       );
-      // Prayers older releases scheduled through the plugin.
       await androidPrayerGateway.api.cancelLegacyNotifications(unique);
       return;
     }

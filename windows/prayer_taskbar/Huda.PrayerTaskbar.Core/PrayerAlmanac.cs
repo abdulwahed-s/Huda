@@ -2,28 +2,20 @@ using NodaTime;
 
 namespace Huda.PrayerTaskbar.Core;
 
-/// One piece of a rolling number: a digit (0–9), a unit ("h", "m"), or text.
 public sealed record AlmanacPiece(string Text, bool Digit = false, bool Unit = false, bool Small = false,
     bool Name = false, bool Break = false);
 
-/// The taskbar text as pieces, so the digits can roll and the name can shine.
 public sealed record AlmanacCaption(string Text, string Name, IReadOnlyList<AlmanacPiece> Pieces,
     double Progress, bool Approaching, bool Arriving, bool Elapsed)
 {
     public IReadOnlyList<AlmanacPiece> Stacked { get; init; } = Pieces;
 }
 
-/// The almanac's moments, shared by the flyout, the taskbar text and Focus.
-/// Ported from `PrayerMenuSnapshot` and `PrayerMenuPopover` on the Mac
-/// (macos/Runner/PrayerMenuBarController.swift).
 public static class PrayerAlmanac
 {
-    /// The prayer's name catches the light for two minutes as it comes in.
     public static readonly Duration Arrival = Duration.FromMinutes(2);
-    /// The last ten minutes count seconds and the diamond beats.
     public static readonly Duration Approach = Duration.FromMinutes(10);
 
-    /// The corner engraving for the day, as the app's `HudaPattern.forDay`.
     public static string Pattern(IsoDayOfWeek day) => day switch
     {
         IsoDayOfWeek.Saturday => "bone", IsoDayOfWeek.Sunday => "bird", IsoDayOfWeek.Monday => "tooth",
@@ -37,8 +29,6 @@ public static class PrayerAlmanac
     public static bool IsApproaching(PrayerMoment moment, Instant now) =>
         !moment.IsElapsed && moment.Prayer.Time - now <= Approach;
 
-    /// How far the gilt diamond has travelled from the previous prayer to this
-    /// one: 0 at the previous prayer, 1 when it comes in (and while it's current).
     public static double Progress(ScheduleSnapshot snapshot, PrayerMoment moment, Instant now)
     {
         if (moment.IsElapsed) return 1;
@@ -48,9 +38,6 @@ public static class PrayerAlmanac
         return span <= 0 ? 1 : Math.Clamp((now - previous.Time).TotalSeconds / span, 0, 1);
     }
 
-    /// The line from the Qur'an or Sunnah for this moment of the day (owner,
-    /// 2026-12-08: only the Qur'an and authentic hadith, each with its
-    /// reference). Null while the sun is rising, and when times are missing.
     public static string? LineKey(ScheduleSnapshot snapshot, Instant now, string zoneId,
         IReadOnlyDictionary<string, int>? iqamahMinutes = null)
     {
@@ -73,7 +60,6 @@ public static class PrayerAlmanac
         bool Within(Instant start, Instant end) => now >= start && now < end;
         var minute = Duration.FromMinutes(1);
         if (Within(End("fajr", fajr), sunrise)) return "morning";
-        // The sun is rising: no prayer is due, so nothing is suggested.
         if (Within(sunrise, sunrise + 20 * minute)) return null;
         if (Within(sunrise + 20 * minute, dhuhr - 45 * minute)) return friday ? "kahf" : "duha";
         if (Within(dhuhr - 45 * minute, dhuhr)) return friday ? "salawat" : "beforeDhuhr";
@@ -83,7 +69,6 @@ public static class PrayerAlmanac
         if (Within(End("maghrib", maghrib), isha)) return "afterMaghrib";
         var ishaEnd = End("isha", isha);
         if (Within(ishaEnd, ishaEnd + 120 * minute)) return "witr";
-        // The night runs from Maghrib to Fajr; its last third is for duʿa.
         Instant start, end;
         if (now < fajr) { start = On(today.PlusDays(-1), "maghrib") ?? maghrib - Duration.FromDays(1); end = fajr; }
         else if (now >= ishaEnd) { start = maghrib; end = On(today.PlusDays(1), "fajr") ?? fajr + Duration.FromDays(1); }
@@ -91,7 +76,6 @@ public static class PrayerAlmanac
         return now >= end - (end - start) / 3 ? "lastThird" : "kursi";
     }
 
-    /// "1h 51m", "8m": minutes rounded up, as the Mac menu bar counts.
     public static string Countdown(Duration left, PrayerFormat format)
     {
         var minutes = Math.Max(0, (long)Math.Ceiling(left.TotalMinutes - 1e-9));
@@ -100,11 +84,9 @@ public static class PrayerAlmanac
         return minutes >= 60 ? format.Number(minutes / 60) + p.Label("hourUnit") + " " + rest : rest;
     }
 
-    /// Time since a prayer began, in whole minutes: "12m".
     public static string Since(Duration elapsed, PrayerFormat format) =>
         Countdown(Duration.FromMinutes(Math.Max(0, Math.Floor(elapsed.TotalMinutes))), format);
 
-    /// Hours and minutes (minutes rounded up) as rolling pieces.
     public static IReadOnlyList<AlmanacPiece> HoursMinutes(Duration span, PrayerFormat format)
     {
         var minutes = Math.Max(0, (long)Math.Ceiling(span.TotalMinutes - 1e-9));
@@ -114,9 +96,6 @@ public static class PrayerAlmanac
         return pieces;
     }
 
-    /// The flyout's headline: what's left until the next prayer (minutes and
-    /// seconds in the last ten), until iqamah while a prayer is current, or the
-    /// time to or since a peeked prayer. Null while the name is shown instead.
     public static IReadOnlyList<AlmanacPiece>? Headline(PrayerMoment moment, Instant now, PrayerFormat format,
         Instant? peek = null)
     {
@@ -131,8 +110,6 @@ public static class PrayerAlmanac
         return pieces;
     }
 
-    /// The taskbar text: "Asr in 1h 51m" (the app's wording), "Asr +12m"
-    /// while it's current, the name alone as it comes in, or "Asr 3:11 PM".
     public static AlmanacCaption? Caption(TaskbarConfiguration config, ScheduleSnapshot snapshot, Instant now)
     {
         if (config.Location is not { } location || snapshot.Error is not null ||
@@ -157,7 +134,6 @@ public static class PrayerAlmanac
             Digits(time, seconds % 60, 2, format); time.Add(Unit(format, "secondUnit"));
         }
         else time.AddRange(HoursMinutes(moment.Prayer.Time - now, format));
-        // A space after each unit but the last: "1h 51m".
         var spaced = new List<AlmanacPiece>();
         for (var i = 0; i < time.Count; i++)
         {
@@ -183,7 +159,6 @@ public static class PrayerAlmanac
             }
         }
         var text = string.Concat(pieces.Select(piece => piece.Text));
-        // On a side taskbar: the name, then the time below it.
         IReadOnlyList<AlmanacPiece> stacked = arriving ? pieces
             : [new AlmanacPiece(name, Name: true), new AlmanacPiece("", Break: true), .. spaced];
         return new AlmanacCaption(text, name, pieces, Progress(snapshot, moment, now),
@@ -199,7 +174,6 @@ public static class PrayerAlmanac
             pieces.Add(new AlmanacPiece(digit.ToString(), Digit: true));
     }
 
-    /// Fills "{prayer} … {time}" templates: the text before, the prayer, between, the time, after.
     public static IReadOnlyList<(string Text, bool Prayer)> Fill(string template, string prayer, string time)
     {
         var parts = new List<(string, bool)>();
@@ -211,7 +185,6 @@ public static class PrayerAlmanac
             var next = a < 0 ? b : b < 0 ? a : Math.Min(a, b);
             if (next < 0) { parts.Add((rest, false)); break; }
             if (next > 0) parts.Add((rest[..next], false));
-            // Isolates keep a time's own order inside a right-to-left sentence.
             if (next == a) { parts.Add((prayer, true)); rest = rest[(next + 8)..]; }
             else { parts.Add(("⁨" + time + "⁩", false)); rest = rest[(next + 6)..]; }
         }

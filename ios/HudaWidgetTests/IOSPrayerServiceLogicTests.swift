@@ -48,10 +48,8 @@ final class IOSPrayerServiceLogicTests: XCTestCase {
   }
   func testAlarmAndFullGatesAndSilentSoundFallback() {
     var c = authorized
-    // Without the full recording (before iOS 26.1) it is still an alarm, short.
     var result = IOSPrayerEffectivePolicy.resolve(.fullAlarm, reciter: "huda-default", fallback: .short, capabilities: c)
     XCTAssertEqual(result.effective, .alarm); XCTAssertEqual(result.reason, "fullAudioUnavailable")
-    // A reciter without its own alarm file uses the default's whole adhan.
     c.installedFull["huda-default"] = "adhan_full.caf"
     result = IOSPrayerEffectivePolicy.resolve(.fullAlarm, reciter: "another-reciter", fallback: .short, capabilities: c)
     XCTAssertEqual(result.effective, .fullAlarm); XCTAssertEqual(result.sound, "adhan_full.caf")
@@ -59,7 +57,6 @@ final class IOSPrayerServiceLogicTests: XCTestCase {
     c.installedFull["another-reciter"] = "huda-v1-another-reciter-alarm-0123456789abcdef.caf"
     result = IOSPrayerEffectivePolicy.resolve(.fullAlarm, reciter: "another-reciter", fallback: .short, capabilities: c)
     XCTAssertEqual(result.sound, "huda-v1-another-reciter-alarm-0123456789abcdef.caf"); XCTAssertNil(result.reason)
-    // The opening-only alarm uses the padded clip so it plays once.
     c.customAlarmSound = true
     c.installedShort["another-reciter"] = "huda-v1-another-reciter-clip.wav"
     result = IOSPrayerEffectivePolicy.resolve(.alarm, reciter: "another-reciter", fallback: .short, capabilities: c)
@@ -126,7 +123,6 @@ final class IOSPrayerServiceLogicTests: XCTestCase {
     store.endExclusive(); try second.beginExclusive(); second.endExclusive()
   }
   func testWriterLockStaysOutOfSharedContainer() throws {
-    // A flock held in the App Group at suspension is a 0xdead10cc kill.
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: root) }
     let shared = root.appendingPathComponent("group"), local = root.appendingPathComponent("local")
@@ -173,7 +169,6 @@ final class IOSPrayerServiceLogicTests: XCTestCase {
     XCTAssertEqual(alarm.eventDictionary["ink"] as? String, "0b2d2b")
     XCTAssertEqual(alarm.eventDictionary["openApp"] as? String, "افتح هدى")
     XCTAssertNil(try XCTUnwrap(all.first { $0.policy.backend != "alarm" }).eventDictionary["tint"])
-    // A theme change alters the event, so the alarm is submitted again.
     let other = IOSPrayerPlanner.occurrences(schedule: try schedule(), experience: p, capabilities: authorized,
       now: now, revision: 1, signature: "fixture", strings: strings.merging(["alarmTint": "991b1b"]) { _, new in new })
     XCTAssertNotEqual(other.first { $0.key == alarm.key }?.eventJSON, alarm.eventJSON)

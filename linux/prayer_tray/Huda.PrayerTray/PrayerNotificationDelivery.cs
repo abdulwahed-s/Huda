@@ -53,8 +53,6 @@ internal sealed class PrayerNotificationDelivery(DBusConnection connection) : ID
         {
             if (owner is null)
             {
-                // GNOME 46 starts its notification proxy on the first client call.
-                // A missing owner is not yet evidence that desktop delivery is unavailable.
                 await connection.CallMethodAsync(BusCalls.Message(connection, Bus, Path, Bus, "GetCapabilities"),
                     static (message, _) => message.GetBodyReader().ReadArrayOfString()).WaitAsync(TimeSpan.FromSeconds(3));
                 owner = await BusCalls.Owner(connection, Bus);
@@ -79,8 +77,6 @@ internal sealed class PrayerNotificationDelivery(DBusConnection connection) : ID
         var actions = new List<string>();
         if (Capabilities.Contains("actions"))
         {
-            // A click opens Huda; at most one button. Dismissing Focus also stops
-            // its sound, so Stop only appears when there is nothing to dismiss.
             actions.AddRange(["default", labels["prayerSettings"]]);
             if (focus && config.Experience?.FocusCommitment != true)
                 actions.AddRange(["dismissFocus", labels.GetValueOrDefault("dismiss", "Dismiss")]);
@@ -106,10 +102,6 @@ internal sealed class PrayerNotificationDelivery(DBusConnection connection) : ID
         lock (_bindings) _bindings[id] = new(Owner, session, title, body, config, actions.ToArray());
         return id;
     }
-    /// <summary>
-    /// A reminder banner. Unlike prayer banners it keeps the desktop's sound,
-    /// since no companion audio replaces it. Activating it opens Huda.
-    /// </summary>
     public async Task<uint> NotifyReminder(string title, string body, string openLabel, TrayConfiguration config,
         string payload)
     {
@@ -165,7 +157,6 @@ internal sealed class PrayerNotificationDelivery(DBusConnection connection) : ID
             (pair.Value.Actions.Contains("stopAudio") || !keepFocus && pair.Value.Actions.Contains("dismissFocus"))).ToArray();
         foreach (var (id, binding) in matches)
         {
-            // Keep the history item, replacing only its obsolete live controls.
             try { await Notify(session, binding.Title, binding.Body, binding.Configuration, false,
                 keepFocus && binding.Actions.Contains("dismissFocus"), id); }
             catch (Exception error) when (error is DBusExceptionBase or IOException or TimeoutException) { Error = error.Message; }
@@ -202,11 +193,6 @@ internal sealed class PrayerNotificationDelivery(DBusConnection connection) : ID
     }
     private const string ReminderSession = "reminder";
 
-    /// <summary>
-    /// Passes the click's activation token on, so the desktop raises Huda and ends the
-    /// launch cursor. GTK 3 reads it from DESKTOP_STARTUP_ID, including when a second
-    /// launch hands over to a running Huda; newer toolkits read XDG_ACTIVATION_TOKEN.
-    /// </summary>
     private static void Activation(ProcessStartInfo info, string? token)
     {
         if (string.IsNullOrEmpty(token)) return;
@@ -214,7 +200,6 @@ internal sealed class PrayerNotificationDelivery(DBusConnection connection) : ID
         info.Environment["DESKTOP_STARTUP_ID"] = token;
     }
 
-    /// <summary>Opens Huda on the page of the clicked reminder (its payload).</summary>
     private static void OpenHuda(string? token, string? payload)
     {
         var app = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "..", "huda"));

@@ -17,10 +17,6 @@ internal static class PresentationAssets
 
     private static Uri AssetUri(string path)
     {
-        // ms-appx:/// is the package root. Inside Huda's MSIX the companion and
-        // its assets live in the prayer_taskbar subfolder, with no copies at the
-        // root, so root-style paths find neither the logo nor Amiri. Unpackaged
-        // runs resolve beside the executable.
         return new Uri("ms-appx:///" + (StartupRegistration.IsPackaged ? "prayer_taskbar/" : "") + path);
     }
 
@@ -29,8 +25,6 @@ internal static class PresentationAssets
 
     public static double FontSize(string family, double size) => family == "Amiri" ? size * 1.2 : size;
 
-    /// The almanac's type: Amiri, as the app's font setting says, or Segoe UI
-    /// Variable. Sizes are Amiri's; Segoe sets a little smaller for the same look.
     public static FontFamily AlmanacFont(Presentation presentation, bool bold = false, bool italic = false) =>
         presentation.FontFamily != "Amiri" ? SegoeVariable : italic && !presentation.Rtl ? AmiriItalic
             : bold ? AmiriBold : AmiriRegular;
@@ -51,8 +45,6 @@ internal static class PresentationAssets
     {
         block.FontFamily = Font(presentation.FontFamily, block.FontWeight.Weight >= 600);
         block.FontSize = FontSize(presentation.FontFamily, size);
-        // Amiri's generous font metrics otherwise add large gaps to compact rows.
-        // Block line height preserves a consistent baseline while allowing text scaling.
         if (presentation.FontFamily == "Amiri")
         {
             block.LineHeight = Math.Ceiling(block.FontSize * 1.4);

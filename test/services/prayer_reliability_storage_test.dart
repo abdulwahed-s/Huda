@@ -76,7 +76,6 @@ void main() {
 
       await expectLater(
         storage.runExclusive(() async {
-          // Linux locks the existing inode and keeps the file after release.
           if (!Platform.isLinux) {
             final owner = jsonDecode(await lock.readAsString()) as Map;
             expect(owner['pid'], pid);
@@ -233,8 +232,6 @@ void main() {
           isNull,
         );
 
-        // Write with the normal configuration to exercise the worker read even
-        // if worker serialization also develops a timezone regression.
         await storage.write(state);
         final worker = await AtomicPrayerReliabilityStorage.create(
           directory: directory,

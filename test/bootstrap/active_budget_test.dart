@@ -19,8 +19,6 @@ void main() {
       ).then<void>((_) {}, onError: (Object error) => failure = error);
 
       async.elapse(const Duration(seconds: 2));
-      // The process cannot run a timer while frozen. The next timer callback
-      // sees the entire jump on the monotonic clock.
       paused = const Duration(minutes: 4);
       async.elapse(const Duration(milliseconds: 250));
       expect(failure, isNull);

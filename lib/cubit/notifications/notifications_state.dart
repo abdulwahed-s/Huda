@@ -15,8 +15,6 @@ class NotificationPreferencesLoaded extends NotificationsState {
   final String checklistReminderTime;
   final int randomAthkarFrequency;
 
-  /// The frequency this device actually repeats Athkar at, when known. iOS
-  /// and macOS repeating triggers can only express some frequencies.
   final int? randomAthkarScheduledFrequency;
 
   final String kahfFridayTime;

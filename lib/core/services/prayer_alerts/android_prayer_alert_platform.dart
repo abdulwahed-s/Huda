@@ -6,8 +6,6 @@ import 'package:huda/core/services/android_prayer_notification_state_service.dar
 import 'package:huda/core/services/prayer_alerts/prayer_alert_platform.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alert_settings.dart';
 
-/// Android: the native policy saves at once; each prayer can differ in
-/// everything, including volume, length and the alarm screen.
 class AndroidPrayerAlertPlatform
     extends PrayerAlertPlatform<AndroidPrayerExperience> {
   AndroidPrayerAlertPlatform({required this.settings, required this.state}) {
@@ -53,8 +51,6 @@ class AndroidPrayerAlertPlatform
     final flip = state.snapshot?.capabilities.flipSensor ?? false;
     final phoneVolume = state.snapshot?.capabilities.alarmVolume;
     return PrayerAlertCapabilities(
-      // "Short" is not a separate style here: it is the "Opening only"
-      // length of the one Adhan style (the short recording).
       styles: const [PrayerAlertStyle.silent, PrayerAlertStyle.full],
       lengthOpening: true,
       styleNames: const {PrayerAlertStyle.full: 'prayerAlertStyleAdhan'},
@@ -67,8 +63,6 @@ class AndroidPrayerAlertPlatform
       volume: true,
       length: true,
       fadeIn: true,
-      // Delivered natively like the prayers, on the "Before prayer" channel,
-      // whose sound the user sets in Android's settings.
       beforeMinutes: AndroidPrayerExperience.advanceMinuteOptions
           .where((minutes) => minutes > 0)
           .toList(),
@@ -121,7 +115,6 @@ class AndroidPrayerAlertPlatform
       tuning: {
         for (final entry in own.entries)
           if (_tuningKeys.contains(entry.key)) entry.key: entry.value,
-        // The opening is this prayer's own length when its mode is short.
         if (own['mode'] == 'short') 'opening': true,
       },
       openingOnly: effective['mode'] == 'short',
@@ -136,7 +129,6 @@ class AndroidPrayerAlertPlatform
     final prayer = change.prayer;
     Map<String, Object?> values = switch (change) {
       SetPrayerAlertsEnabled(:final enabled) => {'enabled': enabled},
-      // Choosing Adhan again keeps "Opening only" if it was chosen.
       SetPrayerAlertStyle(:final style) when prayer == null => {
         'defaultMode':
             style == PrayerAlertStyle.full &&
@@ -161,13 +153,10 @@ class AndroidPrayerAlertPlatform
       },
       SetPrayerAlertVolume(:final volume) => {'volumeGain': volume},
       SetPrayerAlertLength(:final seconds, :final inherit) => {
-        // A length other than the opening plays the full recording.
         if (prayer == null && settings.values['defaultMode'] == 'short')
           'defaultMode': 'full',
         if (prayer != null && settings.overrideFor(prayer)['mode'] == 'short')
           'mode': inherit ? null : 'full',
-        // A prayer can't store "the whole recording" as empty; an hour is
-        // longer than any adhan.
         'stopAfterSeconds': inherit
             ? null
             : prayer != null
@@ -175,7 +164,6 @@ class AndroidPrayerAlertPlatform
             : seconds,
       },
       SetPrayerAlertFadeIn(:final seconds) => {'fadeInSeconds': seconds},
-      // For a prayer, null follows the default again.
       SetPrayerAlertBefore(:final minutes) => {
         'advanceMinutes': prayer == null ? minutes ?? 0 : minutes,
       },

@@ -8,10 +8,8 @@ class HadithTextRun {
   final bool narrator;
   final bool quran;
 
-  /// Inside `[prematn]`: the chain of narrators (isnad) before the text.
   final bool isnad;
 
-  /// Inside `[matn]`: the narration itself. It is also [bold].
   final bool matn;
 
   const HadithTextRun(

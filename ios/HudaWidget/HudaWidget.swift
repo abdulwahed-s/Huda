@@ -68,8 +68,6 @@ struct HudaWidgetProvider: TimelineProvider {
             )
         }
         #if os(macOS)
-        // Refresh the palette even if WidgetKit defers an explicit reload from
-        // the app. The next-hour entry still rotates the verse on schedule.
         completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(30 * 60))))
         #else
         completion(Timeline(entries: entries, policy: .atEnd))
@@ -96,13 +94,6 @@ private extension WidgetFamily {
     }
 }
 
-// MARK: - The view: gilt strapwork (owner pick, 2026-12-10)
-
-/// The surah's pattern carved as gilt-edged strapwork fills the widget; the
-/// ayah sits in a scalloped 12-lobed medallion opened in it and ends in its
-/// rosette; the surah's name sits once, in a cartouche on the crown. Mirrors
-/// `QuranWidgetRenderer.kt` and the Flutter preview (`quran_widget_preview.dart`),
-/// with geometry from `quran_widget_style.dart`.
 struct HudaWidgetEntryView: View {
     let entry: HudaWidgetEntry
 
@@ -211,8 +202,6 @@ struct HudaWidgetEntryView: View {
     }
 }
 
-/// The ground under everything: the palette's field. The system removes it in
-/// tinted and clear modes, where the ornament draws as lines.
 private struct QuranStrapBackground: View {
     let snapshot: QuranWidgetSnapshot
 
@@ -245,20 +234,16 @@ private extension WidgetFamily {
     }
 }
 
-// MARK: - Ornament
-
 private struct QuranStrapOrnament: View {
     let pattern: Int
     let frame: QuranStrapFrame
     let colors: QuranWidgetColorSet
     let fullColor: Bool
-    /// The name's cartouche, kept clear of the pattern.
     let cartouche: CGRect?
 
     var body: some View {
         ZStack {
             if fullColor {
-                // An elliptical glow on the medallion's box: centre (.5, .55), r .6.
                 Canvas { context, _ in
                     let toGlow = CGAffineTransform(translationX: frame.center.x, y: frame.center.y + 0.1 * frame.radiusY)
                         .scaledBy(x: 1, y: frame.radiusY / frame.radiusX)
@@ -289,13 +274,11 @@ private struct QuranStrapOrnament: View {
                         layer.stroke(pattern, with: .color(.primary.opacity(0.45)), style: StrokeStyle(
                             lineWidth: 0.9, lineCap: .round))
                     }
-                    // The medallion opens in the strapwork...
                     layer.blendMode = .clear
                     layer.fill(outer, with: .color(.black))
                     layer.blendMode = .normal
                     layer.stroke(outer, with: .color(fullColor ? colors.strapEdge : .primary.opacity(0.4)), lineWidth: 1)
                     layer.stroke(medallion, with: .color(fullColor ? colors.rim : .primary.opacity(0.8)), lineWidth: 1.3)
-                    // ...and the cartouche sits clear of everything on the crown.
                     if let cartouche {
                         layer.blendMode = .clear
                         layer.fill(Path(roundedRect: cartouche, cornerRadius: cartouche.height / 2), with: .color(.black))
@@ -315,12 +298,10 @@ private struct QuranStrapCartouche: View {
 
     static func isArabicScript(_ language: String) -> Bool { ["ar", "ur"].contains(language) }
 
-    /// Capitals by the app language's rules: the Turkish "i" becomes "İ".
     static func label(_ name: String, _ language: String) -> String {
         isArabicScript(language) ? name : name.uppercased(with: Locale(identifier: language))
     }
 
-    /// The cartouche's outer size (label, padding and both rings).
     static func size(name: String, language: String) -> CGSize {
         let arabicScript = isArabicScript(language)
         let font = arabicScript
@@ -354,9 +335,6 @@ private struct QuranStrapCartouche: View {
     }
 }
 
-/// Quran's 12-lobed ayah rosette with the ayah number, always in
-/// Arabic-Indic digits (it is part of the Quran text). Drawn once into a
-/// template image so it can sit inline at the end of the ayah.
 struct QuranRosetteMark: View {
     let number: Int
     let size: CGFloat
@@ -372,7 +350,6 @@ struct QuranRosetteMark: View {
                     let p0 = CGPoint(x: c.x + inner * cos(a0), y: c.y + inner * sin(a0))
                     let p1 = CGPoint(x: c.x + inner * cos(a1), y: c.y + inner * sin(a1))
                     if k == 0 { path.move(to: p0) } else { path.addLine(to: p0) }
-                    // The lobe: the arc of radius `lobe` from p0 to p1, bulging outward.
                     let chord = hypot(p1.x - p0.x, p1.y - p0.y) / 2
                     let mid = CGPoint(x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2)
                     let back = sqrt(max(0, lobe * lobe - chord * chord))
@@ -406,7 +383,6 @@ struct QuranRosetteMark: View {
         })
     }
 
-    /// An object-replacement character that CoreText lays out at `width`.
     static func placeholder(width: CGFloat, font: WidgetTextFont) -> NSAttributedString {
         let extent = UnsafeMutablePointer<CGFloat>.allocate(capacity: 1)
         extent.initialize(to: width)
@@ -441,10 +417,6 @@ struct QuranRosetteMark: View {
     }
 }
 
-// MARK: - Fitting
-
-/// Fits the ayah inside the medallion without ever cutting it: the
-/// translation shrinks first, then the ayah, then the translation drops.
 private struct QuranStrapTextLayout {
     let ayahSize: CGFloat
     let ayahFontName: String
@@ -465,8 +437,6 @@ private struct QuranStrapTextLayout {
         var ayahSize = ayahBase * snapshot.ayahTextScale
         var translationSize = translationBase * snapshot.translationTextScale
         var translation = snapshot.translation?.isEmpty == false ? snapshot.translation : nil
-        // A little narrower than the box: SwiftUI wraps Amiri slightly
-        // earlier than CoreText measures it.
         let width = max(1, frame.text.width * 0.93)
 
         func ayahHeight() -> CGFloat {
@@ -479,16 +449,10 @@ private struct QuranStrapTextLayout {
                 string: snapshot.verse.arabic + "\u{00A0}",
                 attributes: [.font: font, .paragraphStyle: style]
             )
-            // The rosette's room at the end of the line, as a run of its
-            // exact width (whitespace would hang past the edge unmeasured).
             text.append(QuranRosetteMark.placeholder(width: ayahSize * 1.12 + 2, font: font))
             return blockHeight(text, font: font, spacing: ayahSize * 0.12)
         }
-        // SwiftUI sets each line at the font's full line height plus the
-        // spacing; count lines without spacing, then add it back.
         func blockHeight(_ text: NSAttributedString, font: WidgetTextFont, spacing: CGFloat) -> CGFloat {
-            // Count lines the way CoreText wraps them, then set each at the
-            // font's full line height plus the spacing, as SwiftUI does.
             let setter = CTFramesetterCreateWithAttributedString(text as CFAttributedString)
             let path = CGPath(rect: CGRect(x: 0, y: 0, width: width, height: 100_000), transform: nil)
             let frame = CTFramesetterCreateFrame(setter, CFRange(location: 0, length: 0), path, nil)
@@ -518,7 +482,6 @@ private struct QuranStrapTextLayout {
             } else if translation != nil {
                 translation = nil
             } else if ayahSize > 11 {
-                // Never cut the ayah: keep shrinking past the usual floor.
                 ayahSize -= 0.5
             } else {
                 break
@@ -536,8 +499,6 @@ private struct QuranStrapTextLayout {
         )
     }
 }
-
-// MARK: - Geometry (mirrors quran_widget_style.dart)
 
 enum QuranStrapFamily { case small, medium, large }
 
@@ -590,9 +551,6 @@ enum QuranStrapGeometry {
         return path
     }
 
-    /// Thirteen patterns by Hankin's polygons-in-contact on Archimedean
-    /// tilings, in `QuranWidgetPattern`'s order; `QuranPatternCycle` picks one
-    /// per ayah.
     private static let patterns: [(tiling: String, contact: CGFloat, scale: CGFloat)] = [
         ("6.6.6", 60, 1.0), ("4.6.12", 52, 2.2), ("3.6.3.6", 60, 1.3), ("3.12.12", 66, 1.9), ("3.4.6.4", 58, 1.5),
         ("4.4.4.4", 67.5, 1.3), ("3.3.3.3.3.3", 70, 1.6), ("3.3.4.3.4", 50, 2.2), ("3.3.4.3.4", 72, 2.2),
@@ -652,9 +610,6 @@ enum QuranStrapGeometry {
         }
     }
 
-    /// The squares, then the equilateral triangles between them: on each
-    /// square edge, the outward triangle whose apex is another square's
-    /// corner. All wound the same way, so every ray turns inward.
     private static func withTriangles(_ squares: [[CGPoint]], s: CGFloat, _ f: ([CGPoint]) -> Void) {
         func key(_ p: CGPoint) -> String { "\(Int((p.x * 20).rounded())),\(Int((p.y * 20).rounded()))" }
         let corners = Set(squares.flatMap { $0.map(key) })
@@ -680,7 +635,6 @@ enum QuranStrapGeometry {
             return
         }
         if tiling == "3.3.4.3.4" {
-            // Snub square: squares turned ±15° alternately, triangles between.
             let s = l / ((sqrt(6) + sqrt(2)) / 2)
             var squares: [[CGPoint]] = []
             square(l: l, halfW: halfW, halfH: halfH) { p in
@@ -720,7 +674,7 @@ enum QuranStrapGeometry {
                         f(regular(mid(p, plus(p, q)), s / sqrt(2), 4, atan2(q.y, q.x) + 45 * deg))
                     }
                     for t in triangles { f(regular(centroid(t), s, 6, 0)) }
-                default: // 3.4.6.4
+                default:
                     let s = l / (1 + s3)
                     f(regular(p, s, 6, 30 * deg))
                     for q in [a1, a2, minus(a2, a1)] {

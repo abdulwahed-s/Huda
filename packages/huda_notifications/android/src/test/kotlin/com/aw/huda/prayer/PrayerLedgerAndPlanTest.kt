@@ -38,8 +38,6 @@ class PrayerLedgerAndPlanTest {
             "huda-default", 0.5, true, System.currentTimeMillis(), 1, null, null)
         val notification = runtime.notifications.foreground(session, "Fajr", "Prayer time")
         assertNotNull(notification.fullScreenIntent)
-        // Android may group this with existing prayer summaries. Group suppression
-        // would prevent the full-screen intent even on an eligible locked device.
         val grouped = Notification.Builder.recoverBuilder(runtime.context, notification)
             .setGroup("system.autogroup").build()
         assertEquals(Notification.GROUP_ALERT_ALL, grouped.groupAlertBehavior)
@@ -126,7 +124,6 @@ class PrayerLedgerAndPlanTest {
         try { runtime.plans.prepare(request(first, "stale")); fail("stale generation accepted") }
         catch (_: IllegalArgumentException) { }
         val imminent = first.copy(utcMillis = System.currentTimeMillis() + 30_000)
-        // Keep the canonical local date consistent when testing near midnight.
         val local = Instant.ofEpochMilli(imminent.utcMillis).atZone(ZoneOffset.UTC).toLocalDate()
         val changed = imminent.copy(id = PrayerOccurrenceIdentity.idFor(local, "fajr"), localDate = local.toString())
         assertEquals("deadlineProtected", runtime.plans.prepare(request(changed, "protected", generation = 1)).error)
@@ -278,8 +275,6 @@ class PrayerLedgerAndPlanTest {
         val first = event()
         finalizeFirst(first)
         runtime.plans.prepare(request(first, "pending", generation = 1))
-        // The deliberately incomplete CE envelope would fail if the worker used
-        // it during a staged Dart mutation. It must not touch that source at all.
         NativePrayerRenewal(runtime).extend(300)
         assertEquals("first", runtime.plans.active()!!.operationId)
         assertEquals("pending", runtime.plans.preparing()!!.operationId)
@@ -295,7 +290,6 @@ class PrayerLedgerAndPlanTest {
             .put("methodToken", "muslimWorldLeague").put("madhabToken", "shafi").put("highLatitudeRuleToken", "none")
             .put("customAngles", JSONObject().put("fajr", 18).put("maghrib", 0).put("isha", 17))
             .put("offsets", JSONObject())
-        // An arbitrary staged UTC instant is not a verified Fajr calculation.
         runtime.plans.finalize(FinalizeRequest("first", active.generation, "lat:23.588|lon:58.3829",
             configuration.toString(), batch.eventDigest))
         assertEquals("calculationParityUnavailable", runtime.store.text("repair"))
@@ -316,9 +310,6 @@ class PrayerLedgerAndPlanTest {
         assertNotNull(runtime.store.dao.claim(first.id))
     }
     @Test fun nativeCoverageRollsForNinetyDaysWithoutFlutterAndHonorsOffAndReducedQuota() = offMain {
-        // The runtime clock is injected, but AlarmManager registration still
-        // rejects deadlines before the real clock. Start tomorrow so this
-        // fixture remains valid when the suite runs after today's prayers.
         val base = Instant.now().atZone(ZoneOffset.UTC).toLocalDate().plusDays(1)
             .atStartOfDay(ZoneOffset.UTC).toInstant()
         var now = base
@@ -367,7 +358,6 @@ class PrayerLedgerAndPlanTest {
         assertTrue(runtime.ownedFuture().maxOf { it.utcMillis } > originalEnd + 50 * 86400_000L)
         assertEquals(147, runtime.plans.active()!!.quota)
         assertTrue(runtime.store.dao.history(0, 1000).isNotEmpty())
-        // Moving the wall clock backward cannot restore already consumed prayers.
         now = base
         runtime.plans.repair()
         assertTrue(runtime.ownedFuture().none { runtime.store.dao.claim(it.id) != null })

@@ -69,8 +69,6 @@ class MushafPageContent {
   }
 }
 
-/// Reader-local LRU of immutable content. Styles, fonts, recognizers and
-/// highlights are rebuilt from current settings, so they cannot become stale.
 class MushafPageContentCache {
   final int maxPages;
   final MushafPagination pagination;

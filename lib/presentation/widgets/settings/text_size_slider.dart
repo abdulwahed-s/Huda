@@ -32,7 +32,6 @@ class TextSizeControl extends StatelessWidget {
           l10n.textSize,
           value: value,
           valueKey: const ValueKey('settings-text-size-value'),
-          // Keeps its room, so the slider stays under the finger.
           action: Visibility(
             visible: !isDefault,
             maintainState: true,

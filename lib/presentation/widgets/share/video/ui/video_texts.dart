@@ -11,9 +11,6 @@ import 'package:huda/presentation/widgets/share/video/cards/card_film.dart'
     show CardGreeting;
 import 'package:huda/presentation/widgets/share/video/quran/quran_film.dart';
 
-/// Numbers in the reader's Numerals setting, for words the platform or a
-/// film shows (no bidi marks: films and notifications set their own
-/// direction).
 class VideoDigits {
   const VideoDigits(this.system);
   VideoDigits.of(BuildContext context) : system = DigitSystem.of(context);
@@ -22,21 +19,15 @@ class VideoDigits {
   String n(int value) => system.number(value);
   String text(String s) => system.localize(s);
 
-  /// Arabic-script digits take no `·` before them (house rule).
   bool get arabicScript =>
       system == DigitSystem.arabicIndic || system == DigitSystem.urdu;
 
-  /// A duration as the reader says it: `45 s`, `3 min`.
   String time(AppLocalizations l, Duration d) {
     if (d.inSeconds < 60) return text(l.videoSeconds(max(1, d.inSeconds)));
     return text(l.videoMinutes((d.inSeconds / 60).ceil()));
   }
 }
 
-/// The first words of a card's film: its greeting in Arabic, which every
-/// reader gets, and in the reader's language. Where the card's own name is
-/// only a label (`Salawat`), the day it is for greets instead, or words that
-/// are said to the person who gets it.
 CardGreeting cardGreeting(AppLocalizations l, String cardId) {
   final ar = lookupAppLocalizations(const Locale('ar'));
   final arabic =
@@ -58,7 +49,6 @@ CardGreeting cardGreeting(AppLocalizations l, String cardId) {
         '18' || '19' => l.cardsTitle35,
         _ => cardPresentation(l, cardId).$1,
       };
-  // Urdu often says it in the same words; once is enough then.
   String bare(String s) => s
       .replaceAll(RegExp('[\u064b-\u0652\u0670 ]'), '')
       .replaceAll('\u06a9', '\u0643')
@@ -69,7 +59,6 @@ CardGreeting cardGreeting(AppLocalizations l, String cardId) {
       : CardGreeting(arabic, here);
 }
 
-/// What a card's film says first when its title only names it.
 String? _firstWords(AppLocalizations l, String cardId) => switch (cardId) {
   '44' => l.videoGreeting44,
   '45' => l.videoGreeting45,
@@ -104,8 +93,6 @@ String? _firstWords(AppLocalizations l, String cardId) => switch (cardId) {
   _ => null,
 };
 
-/// Ayat by name in the reader's language and digits: `Al-Baqarah · 255–257`.
-/// Beside Arabic-script digits a middle dot would read as a zero.
 String videoReference(
   VideoDigits digits,
   String language,
@@ -122,11 +109,9 @@ String videoReference(
       : '$name · $span';
 }
 
-/// `Recited by Mishary Alafasy`, under the ayat when he has finished.
 String videoRecitedBy(AppLocalizations l, String reciter) =>
     '${l.videoFilmRecitedBy} $reciter';
 
-/// The notification words in the reader's language.
 class AppVideoJobTexts extends VideoJobTexts {
   const AppVideoJobTexts(this.l, this.digits);
   final AppLocalizations l;
@@ -160,7 +145,6 @@ class AppVideoJobTexts extends VideoJobTexts {
   @override
   String pausedBody(String title) => l.videoNotifyPausedBody(title);
 
-  // The system surfaces (phase 4c).
   @override
   String get makingTitle => l.videoMaking;
   @override
@@ -194,15 +178,11 @@ class AppVideoJobTexts extends VideoJobTexts {
   String get openFolder => l.videoOpenFolder;
 }
 
-/// Between facts on one line: ` · `, or two spaces in Arabic script (a
-/// middle dot beside Arabic-Indic digits reads as a zero).
 String videoSeparator(AppLocalizations l, VideoDigits digits) =>
     digits.arabicScript || const {'ar', 'ur'}.contains(l.localeName)
     ? '  '
     : ' · ';
 
-/// One line for a running job: where it is, the share done and the time
-/// left (never a number while estimating).
 String videoStatusLine(
   AppLocalizations l,
   VideoDigits digits,
@@ -231,7 +211,6 @@ String videoStatusLine(
   }
 }
 
-/// What went wrong, in one sentence, for a failed job.
 String videoFailureMessage(AppLocalizations l, VideoJobFailure? f) =>
     switch (f) {
       VideoJobFailure.offline => l.videoFailOffline,
@@ -245,8 +224,6 @@ String videoFailureMessage(AppLocalizations l, VideoJobFailure? f) =>
       _ => l.videoFailOther,
     };
 
-/// A film's length as a clock: `0:28`, `2:05:21`, in the reader's digits.
-/// [down] for a running clock, which has not reached the next second yet.
 String videoClock(VideoDigits digits, double seconds, {bool down = false}) {
   final s = down ? seconds.floor() : seconds.round();
   final zero = digits.n(0);
@@ -257,7 +234,6 @@ String videoClock(VideoDigits digits, double seconds, {bool down = false}) {
   return '${digits.n(s ~/ 60)}:${two(s % 60)}';
 }
 
-/// A longer duration as the reader says it: `45 s`, `3 min`, `1 h 30 min`.
 String videoDuration(AppLocalizations l, VideoDigits digits, Duration d) {
   if (d.inSeconds < 60) return digits.time(l, d);
   final minutes = (d.inMilliseconds / Duration.millisecondsPerMinute).ceil();
@@ -265,7 +241,6 @@ String videoDuration(AppLocalizations l, VideoDigits digits, Duration d) {
   return digits.text(l.videoHoursMinutes(minutes ~/ 60, minutes % 60));
 }
 
-/// A percentage in the reader's digits (`62%`, `٦٢٪`).
 String videoPercent(AppLocalizations l, VideoDigits digits, double progress) {
   final p = (progress.clamp(0.0, 1.0) * 100).floor();
   return l.videoPercent(digits.n(p));

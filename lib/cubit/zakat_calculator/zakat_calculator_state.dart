@@ -18,14 +18,10 @@ final class ZakatCalculatorLoaded extends ZakatCalculatorState {
   final double goldPricePerGram;
   final double silverPricePerGram;
 
-  /// Whether the market prices are current, updating, or failed to update
-  /// (then [priceDate] says how old they are).
   final ZakatPriceStatus priceStatus;
 
-  /// The day the market prices are from.
   final DateTime? priceDate;
 
-  /// A price the person typed instead of the market price.
   final bool goldIsManual;
   final bool silverIsManual;
 
@@ -41,7 +37,6 @@ final class ZakatCalculatorLoaded extends ZakatCalculatorState {
     this.silverIsManual = false,
   });
 
-  /// Whether the price the nisab is weighed with was typed.
   bool get nisabPriceIsManual =>
       nisabType == NisabType.gold ? goldIsManual : silverIsManual;
 
@@ -94,9 +89,6 @@ final class ZakatCalculatorError extends ZakatCalculatorState {
 
 enum NisabType { gold, silver }
 
-/// The market prices: [current] after an update this visit; [updating]
-/// while the automatic update runs; [failed] when it didn't (the prices
-/// shown are the last ones known); [retrying] after the person taps Retry.
 enum ZakatPriceStatus { current, updating, failed, retrying }
 
 enum AssetCategory {

@@ -62,7 +62,6 @@ abstract interface class SahurAlarmGateway {
   });
 }
 
-/// The native stores own renewal and playback; Flutter only publishes settings.
 class NativeSahurAlarmGateway implements SahurAlarmGateway {
   const NativeSahurAlarmGateway();
   static const channel = MethodChannel('com.aw.huda/sahur_alarm');

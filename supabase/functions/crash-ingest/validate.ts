@@ -1,21 +1,7 @@
-// Validation and normalization for crash-ingest (plan sections 4.1, 4.5, 4.7).
-//
-// The envelope rules mirror `validateEnvelope()` in
-// `lib/core/diagnostics/diagnostic_event.dart` and are pinned by
-// `tools/crash/fixtures/envelopes/{valid,invalid}`. A rejection here is
-// `permanent: true` (the client deletes the file), so only fixture-proven
-// malformations are rejected. Unknown fields and newer schema versions are
-// accepted and stored.
-
 import { capText, scrubTree } from "./scrub.ts";
 
 export const ENVELOPE_SCHEMA = 2;
 export const MAX_ENVELOPE_BYTES = 128 * 1024;
-/**
- * The client measures `utf8.encode(jsonEncode(json))`; `JSON.stringify` can
- * be a little longer (it escapes lone surrogates, for one). The slack keeps an
- * event the client accepted from being rejected here for a few bytes.
- */
 export const ENVELOPE_SIZE_SLACK = 4 * 1024;
 
 export const KINDS = new Set([
@@ -72,20 +58,12 @@ export function utf8Length(text: string): number {
   return new TextEncoder().encode(text).length;
 }
 
-// ---------------------------------------------------------------------------
-// Dart `DateTime.tryParse` (sdk/lib/core/date_time.dart): the same grammar,
-// out-of-range components overflow into the next one, and a result outside
-// +-8.64e15 ms is invalid. Without a zone Dart reads local time; the server
-// has no local zone, so it reads UTC.
-// ---------------------------------------------------------------------------
-
 const dartDate = new RegExp(
   String.raw`^([+-]?\d{4,6})-?(\d\d)-?(\d\d)` +
     String.raw`(?:[ T](\d\d)(?::?(\d\d)(?::?(\d\d)(?:[.,](\d+))?)?)?` +
     String.raw`( ?[zZ]| ?([-+])(\d\d)(?::?(\d\d))?)?)?$`,
 );
 
-/** Milliseconds since the epoch, or null when Dart's `tryParse` would fail. */
 export function parseDartDate(text: string): number | null {
   const m = dartDate.exec(text);
   if (m === null) return null;
@@ -113,10 +91,6 @@ export function parseDartDate(text: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-// ---------------------------------------------------------------------------
-// Envelopes
-// ---------------------------------------------------------------------------
-
 export interface Problem {
   reason: string;
   permanent: boolean;
@@ -126,7 +100,6 @@ function problem(reason: string): Problem {
   return { reason, permanent: true };
 }
 
-/** `null` when the envelope is acceptable. Same order as the Dart validator. */
 export function validateEnvelope(
   json: unknown,
   serializedBytes?: number,
@@ -207,12 +180,6 @@ function clampInt(
 const INT32_MAX = 2147483647;
 const EARLIEST = Date.UTC(2000, 0, 1);
 
-/**
- * The time stored in `occurred_at`. A device clock far off (before 2000 or
- * more than a day ahead) would still be a valid Dart date, but makes the
- * column useless or overflows Postgres: those fall back to the server time.
- * The original string stays in the payload.
- */
 export function storedOccurredAt(text: string, nowMs: number): string {
   const ms = parseDartDate(text);
   if (ms === null || ms < EARLIEST || ms > nowMs + 86_400_000) {
@@ -247,10 +214,6 @@ export interface EventArgs extends JsonObject {
   payload_bytes: number;
 }
 
-/**
- * Scrubs a validated envelope again (plan 4.4) and extracts the columns the
- * `crash_ingest_event` RPC stores. Lengths are capped, never rejected.
- */
 export function normalizeEvent(envelope: JsonObject, nowMs: number): {
   args: EventArgs;
   scrubRules: string[];
@@ -310,12 +273,6 @@ export function normalizeEvent(envelope: JsonObject, nowMs: number): {
   return { args, scrubRules: [...fired].sort() };
 }
 
-// ---------------------------------------------------------------------------
-// counts[] entries: {event_id, add, batch_seq}. `add` is the running total for
-// this batch_seq (the client grows the same file until it is acknowledged),
-// so the server applies only the part it hasn't applied yet.
-// ---------------------------------------------------------------------------
-
 export interface CountsArgs extends JsonObject {
   event_id: string;
   batch_seq: string;
@@ -348,12 +305,6 @@ export function validateCounts(
     },
   };
 }
-
-// ---------------------------------------------------------------------------
-// feedback[] entries: {feedback_id, event_id, message, contact_email?, created_at}.
-// The message is what the person typed to us on purpose; like the client, the
-// server stores it as written (capped), not scrubbed.
-// ---------------------------------------------------------------------------
 
 export interface FeedbackArgs extends JsonObject {
   feedback_id: string;
@@ -388,10 +339,6 @@ export function validateFeedback(
   };
 }
 
-// ---------------------------------------------------------------------------
-// health (plan 4.6): one heartbeat per request at most.
-// ---------------------------------------------------------------------------
-
 export interface HealthArgs extends JsonObject {
   install_id: string | null;
   day: string;
@@ -410,13 +357,6 @@ export interface HealthArgs extends JsonObject {
 const dayPattern = /^(\d{4})-(\d{2})-(\d{2})$/;
 const EARLIEST_DAY = "2020-01-01";
 
-/**
- * A request-size bound only: entries are kept in order while the object
- * stays within `maxBytes` of JSON text. The database fits what it stores to
- * the configured sizes itself (crash.fit_object: known keys first, and it
- * records how many keys it dropped), measuring jsonb text, so the two can't
- * disagree about a size.
- */
 function boundedObject(value: unknown, maxBytes: number): JsonObject | null {
   if (!isObject(value)) return null;
   const scrubbed = scrubTree(value, new Set()) as JsonObject;
@@ -482,7 +422,6 @@ export function validateHealth(
   };
 }
 
-/** Depth of a parsed JSON value, iteratively (a hostile body can't overflow the stack). */
 export function jsonDepthExceeds(value: unknown, limit: number): boolean {
   const stack: Array<[unknown, number]> = [[value, 0]];
   while (stack.length > 0) {

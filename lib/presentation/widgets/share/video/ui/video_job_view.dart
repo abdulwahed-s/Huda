@@ -30,15 +30,11 @@ import 'video_maker.dart';
 import 'video_studio.dart' show VideoFooter;
 import 'video_texts.dart';
 
-/// Whether this platform makes videos: Android, iOS, macOS and Windows
-/// (owner decision 5). Linux and the web hide Video.
 bool get canMakeVideos =>
     !kIsWeb && defaultTargetPlatform != TargetPlatform.linux;
 
-/// The job ids whose view is on screen now (the pill hides for them).
 final ValueNotifier<Set<String>> videoJobsOnScreen = ValueNotifier(const {});
 
-/// Opens one job on its own (from the pill or its notification).
 Future<void> showVideoJob(
   BuildContext context,
   VideoJob job, {
@@ -46,17 +42,15 @@ Future<void> showVideoJob(
 }) {
   return showHudaSheet<void>(
     context: context,
-    title: '', // The visible header owns the changing route name.
+    title: '',
     expand: true,
     maxDialogWidth: 760,
     builder: (_) => VideoJobView(job: job, jobs: jobs),
   );
 }
 
-/// The result plays in the platform's own player ([VideoShare.play]).
 bool get videoCanPlay => canMakeVideos;
 
-/// Where a saved video goes, in words.
 String videoSavedLabel(AppLocalizations l) => switch (defaultTargetPlatform) {
   TargetPlatform.iOS => l.videoSavedPhotos,
   TargetPlatform.macOS => l.videoSavedDownloads,
@@ -64,9 +58,6 @@ String videoSavedLabel(AppLocalizations l) => switch (defaultTargetPlatform) {
   _ => l.videoSavedGallery,
 };
 
-/// One video job, in the sheet that started it or on its own: the poster
-/// painted in as it is made, then the result (Play, Save, Share), or why
-/// it stopped and the fix on the button.
 class VideoJobView extends StatefulWidget {
   const VideoJobView({
     super.key,
@@ -78,14 +69,10 @@ class VideoJobView extends StatefulWidget {
   final VideoJob job;
   final VideoRenderJobs? jobs;
 
-  /// A card: "Back to cards" while it is made.
   final bool card;
 
-  /// Back to the studio that made it (cancelled). Without it, Make it
-  /// again starts the same video.
   final VoidCallback? onMakeAgain;
 
-  /// The "not now" answer to the notifications ask, kept on the device.
   static const askedKey = 'video_notifications_asked_v1';
 
   @override
@@ -121,8 +108,6 @@ class _VideoJobViewState extends State<VideoJobView> {
       if (_action != null) _arrived();
     });
     _phase = _job.value.phase;
-    // A notification's Share or Save button opened this: do it here, where
-    // its progress and outcome show.
     _action = _jobs.takeOpenAction(_job.id);
     if (!_phase!.finished) unawaited(_checkAsk());
     WidgetsBinding.instance.addPostFrameCallback((_) => _arrived());
@@ -193,7 +178,6 @@ class _VideoJobViewState extends State<VideoJobView> {
     final phase = _job.value.phase;
     if (phase != _phase) {
       if (_phase == VideoJobPhase.paused && !phase.finished) {
-        // Back from the background: say so once, briefly.
         _back = true;
         _backTimer?.cancel();
         _backTimer = Timer(const Duration(seconds: 8), () {
@@ -226,7 +210,6 @@ class _VideoJobViewState extends State<VideoJobView> {
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
-  /// Done: measure the parts and run a notification's action.
   void _arrived() {
     if (!mounted || _job.value.phase != VideoJobPhase.done) return;
     final outputs = _job.value.outputs;
@@ -258,8 +241,6 @@ class _VideoJobViewState extends State<VideoJobView> {
     super.dispose();
   }
 
-  // ------------------------------------------------------------ actions
-
   Future<void> _stop() async {
     final l = AppLocalizations.of(context)!;
     HudaHaptics.selection(context);
@@ -288,8 +269,6 @@ class _VideoJobViewState extends State<VideoJobView> {
     if (stop == true) await _jobs.cancel(_job.id);
   }
 
-  /// The same video again: the request kept in this launch, else the one
-  /// rebuilt from its recipe; [quality] for Try 720p.
   Future<void> _again({VideoQuality? quality}) async {
     if (_retrying) return;
     final l = AppLocalizations.of(context)!;
@@ -368,8 +347,6 @@ class _VideoJobViewState extends State<VideoJobView> {
     }
   }
 
-  /// Saves the parts not saved yet, one at a time; each counts only once
-  /// the platform confirms it.
   Future<void> _saveAll() async {
     if (_save == _Save.saving) return;
     HudaHaptics.selection(context);
@@ -401,7 +378,6 @@ class _VideoJobViewState extends State<VideoJobView> {
     final outputs = _job.value.outputs;
     if (part >= outputs.length) return;
     HudaHaptics.selection(context);
-    // The film has the recitation: nothing else recites under it.
     if (getIt.isRegistered<AudioCoordinator>()) {
       final audio = getIt<AudioCoordinator>();
       audio.requestAudio(AudioCoordinator.video);
@@ -417,8 +393,6 @@ class _VideoJobViewState extends State<VideoJobView> {
 
   void _close() => Navigator.of(context).maybePop();
 
-  // -------------------------------------------------------------- parts
-
   ui.Image? _posterOf(int part) {
     final parts = _art.parts;
     if (parts != null && part < parts.length) return parts[part];
@@ -431,8 +405,6 @@ class _VideoJobViewState extends State<VideoJobView> {
     final s = _seconds ?? _art.partSeconds;
     return s != null && part < s.length ? s[part] : null;
   }
-
-  // --------------------------------------------------------------- build
 
   @override
   Widget build(BuildContext context) {
@@ -604,12 +576,9 @@ class _VideoJobViewState extends State<VideoJobView> {
               )
             : null,
         end: [
-          // With parts, the strip gives each its time.
           if (first != null && n == 1)
             StagePill(text: videoClock(digits, first), tabular: true),
         ],
-        // The whole poster plays; the pill says so (and names it for
-        // screen readers).
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
@@ -753,12 +722,8 @@ class _VideoJobViewState extends State<VideoJobView> {
   );
 }
 
-/// (title, stage, body, footer, under the stage)
 typedef _Parts = (String, Widget, List<Widget>, List<Widget>, Widget?);
 
-/// The job's layout: its head, the film as large as the room allows, the
-/// lines under it and the pinned bar. Wide windows put the lines beside
-/// the film.
 class _JobFrame extends StatelessWidget {
   const _JobFrame({
     required this.title,
@@ -941,7 +906,6 @@ class _Poster extends StatelessWidget {
   }
 }
 
-/// Where the job is (the % or the part) and the time left, then the bar.
 class _Progress extends StatelessWidget {
   const _Progress({required this.status, required this.eta, this.value});
   final String status, eta;
@@ -1006,7 +970,6 @@ class _Progress extends StatelessWidget {
   }
 }
 
-/// A quiet line with an icon (the iOS pause, back from the background).
 class _Hint extends StatelessWidget {
   const _Hint(this.text, {required this.icon});
   final String text;
@@ -1033,8 +996,6 @@ class _Hint extends StatelessWidget {
   }
 }
 
-/// The notifications ask, the first time, under the bar: it never blocks
-/// the video.
 class _AskCard extends StatelessWidget {
   const _AskCard({required this.onAnswer});
   final ValueChanged<bool> onAnswer;
@@ -1089,7 +1050,6 @@ class _AskCard extends StatelessWidget {
   }
 }
 
-/// A split video's parts, each with its length; a tap plays one.
 class _PartsStrip extends StatelessWidget {
   const _PartsStrip({required this.parts, this.onTap});
   final List<(ui.Image?, String, String?)> parts;
@@ -1166,7 +1126,6 @@ class _PartsStrip extends StatelessWidget {
   }
 }
 
-/// Wide windows: each part of a split video, made, in progress or waiting.
 class _PartsProgress extends StatelessWidget {
   const _PartsProgress({required this.rows});
   final List<(ui.Image?, String, double?, double)> rows;

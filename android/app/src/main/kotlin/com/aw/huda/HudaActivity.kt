@@ -28,11 +28,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Huda's one app activity. Launchers open it through the entries (aliases) in
- * the manifest, one per app-icon colour; Huda's own is called `MainActivity`,
- * this class's name in older versions, so icons already on a home screen stay.
- */
 class HudaActivity : AudioServiceActivity() {
     private val CHANNEL = "com.aw.huda/widget"
     private val LOCATION_CHANNEL = "com.aw.huda/location"
@@ -59,7 +54,6 @@ class HudaActivity : AudioServiceActivity() {
         if (tapped) shortcutsChannel?.invokeMethod("pending", null)
     }
 
-    /** Flutter reads its settings from the component that was launched; an alias has none of its own. */
     override fun getMetaData(): Bundle? = packageManager
         .getActivityInfo(ComponentName(this, HudaActivity::class.java), PackageManager.GET_META_DATA).metaData
 
@@ -106,7 +100,6 @@ class HudaActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
             }
-            // The cached audio engine may already be running Dart, so it won't ask on its own.
             if (shortcuts.hasPending) channel.invokeMethod("pending", null)
         }
 
@@ -230,7 +223,6 @@ class HudaActivity : AudioServiceActivity() {
             }
         }
 
-        // Widget channel
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             CHANNEL
@@ -252,7 +244,6 @@ class HudaActivity : AudioServiceActivity() {
                     CoroutineScope(Dispatchers.IO).launch {
                         try {
                             val appCtx = applicationContext
-                            // Every committed prayer setting comes through here.
                             runCatching { PrayerCountdownController.refresh(appCtx) }
                                 .onFailure { android.util.Log.w("PrayerCountdown", "refresh failed", it) }
                             val update = PrayerWidgetUpdater.updateAll(appCtx)
@@ -316,13 +307,11 @@ class HudaActivity : AudioServiceActivity() {
             }
         }
 
-        // Miqaat Lock channel
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             MiqaatLockMethodHandler.CHANNEL_NAME
         ).setMethodCallHandler(MiqaatLockMethodHandler(this))
 
-        // Share sheets: "Save image" to Pictures/Huda.
         val gallery = GalleryImageSaver(this)
         galleryImageSaver = gallery
         galleryChannel = MethodChannel(
@@ -330,15 +319,11 @@ class HudaActivity : AudioServiceActivity() {
             GalleryImageSaver.CHANNEL_NAME,
         ).also { it.setMethodCallHandler(gallery) }
 
-        // Video sharing: native H.264 + AAC encoder (com.aw.huda/video) and the
-        // render jobs' foreground service (com.aw.huda/video_jobs). Both live
-        // with the engine, not this Activity, so a render survives it.
         videoChannel = VideoEncoderChannel.attach(flutterEngine)
         VideoJobsChannel.attach(flutterEngine, applicationContext)
 
         PrayerTravelReliabilityManager.sync(applicationContext)
 
-        // Crash-report collection (com.aw.huda/diagnostics).
         com.aw.huda.diagnostics.DiagnosticsChannel.register(flutterEngine, applicationContext)
     }
 
@@ -347,7 +332,6 @@ class HudaActivity : AudioServiceActivity() {
         galleryChannel = null
         galleryImageSaver?.detach()
         galleryImageSaver = null
-        // The video channels are disposed with the engine (EngineScoped).
         videoChannel = null
         shortcutsChannel?.setMethodCallHandler(null)
         shortcutsChannel = null
@@ -364,11 +348,6 @@ class HudaActivity : AudioServiceActivity() {
     }
 }
 
-/**
- * App-icon shortcut taps, recorded at the activity boundary so a tap that
- * restarts the activity (or arrives before Dart listens) isn't lost. Ids are
- * checked: the activity is exported, so other apps can send anything.
- */
 internal class PendingShortcuts {
     private val actions = arrayListOf<String>()
     val hasPending get() = actions.isNotEmpty()
@@ -382,7 +361,6 @@ internal class PendingShortcuts {
         }
     }
 
-    /** Whether [intent] was a shortcut tap. */
     fun onNewIntent(intent: Intent): Boolean {
         val action = shortcut(intent) ?: return false
         actions.add(action)

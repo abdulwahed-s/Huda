@@ -348,7 +348,6 @@ class WhatsNewContent {
                 AppLocalizations.of(context)!.whatsNew510Feature2iOS,
             icon: Icons.download_done_outlined,
           ),
-        // Only the FOSS build asks before sending crash reports.
         if (PlatformUtils.isAndroid && appFlavor == 'foss')
           WhatsNewFeature(
             title: (context) => AppLocalizations.of(

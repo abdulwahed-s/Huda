@@ -58,8 +58,6 @@ bool CompanionRunning() {
   return true;
 }
 
-// Overlapped I/O gives every frame an upper bound; a crashed or malicious peer
-// cannot block Flutter's UI or hold an installer indefinitely.
 bool Transfer(HANDLE pipe, void* data, DWORD size, bool write, ULONGLONG deadline) {
   auto* cursor = static_cast<char*>(data);
   while (size > 0) {
@@ -146,9 +144,6 @@ std::string ReadConfiguration(const std::wstring& directory) {
                  read == json.size() ? json : std::string();
 }
 
-// The companion reports its prayer experience version (3 today). Only a
-// companion older than version 2 predates the reminder modes and must be
-// replaced; a newer one must be kept, not restarted on every reload.
 bool CompanionSupportsPrayerExperience(const std::string& status) {
   static const std::regex version("\"prayerExperienceVersion\"\\s*:\\s*(\\d+)");
   std::smatch match;
@@ -182,7 +177,7 @@ int64_t Integer(const Map* map, const char* key) {
   if (const auto* number = std::get_if<int32_t>(value)) return *number;
   return 0;
 }
-}  // namespace
+}
 
 std::wstring PrayerTaskbarBridge::UserSid() {
   HANDLE raw_token = nullptr;
@@ -277,13 +272,11 @@ PrayerTaskbarBridge::PrayerTaskbarBridge(flutter::BinaryMessenger* messenger, HW
       return;
     }
     if (call.method_name() == "hide") {
-      // Closed while a video is being made: Huda works on without a window.
       ShowWindow(window_, SW_HIDE);
       result->Success();
       return;
     }
     if (call.method_name() == "show") {
-      // Closed from the taskbar while minimised: the question must be visible.
       if (IsIconic(window_) || !IsWindowVisible(window_)) ShowWindow(window_, SW_RESTORE);
       SetForegroundWindow(window_);
       result->Success();
@@ -399,10 +392,7 @@ bool PrayerTaskbarBridge::InterceptClose() {
   return true;
 }
 
-// exit: the tray's Exit, which also stops the companion. Otherwise the window's
-// close button: the companion keeps the prayers going.
 void PrayerTaskbarBridge::RequestExit(bool exit) {
-  // If Dart cannot answer, close rather than leave a window that won't close.
   channel_->InvokeMethod("requestExit", std::make_unique<Value>(exit),
       std::make_unique<flutter::MethodResultFunctions<Value>>(nullptr,
           [this](const std::string&, const std::string&, const Value*) { CloseNow(); },
@@ -435,8 +425,6 @@ void PrayerTaskbarBridge::ActivationServer() {
         { std::lock_guard<std::mutex> lock(mutex_); navigations_.push_back(action); }
         std::string response = "ok";
         if (Frame(activation_pipe_, response, true)) {
-          // DisconnectNamedPipe discards unread replies. Wait for the client
-          // to consume this acknowledgement, using the bounded frame reader.
           std::string acknowledgement;
           Frame(activation_pipe_, acknowledgement, false);
         }
@@ -503,8 +491,6 @@ std::string PrayerTaskbarBridge::HelperCommand(const std::wstring& arguments) {
   Handle instance(process.hProcess), thread(process.hThread);
   CloseHandle(writer.value); writer.value = nullptr;
   if (WaitForSingleObject(instance.value, 10000) != WAIT_OBJECT_0) {
-    // These short-lived startup utilities must not alter registration later
-    // after Flutter has reported that the operation failed.
     TerminateProcess(instance.value, 1);
     return {};
   }
@@ -531,7 +517,6 @@ PrayerTaskbarBridge::Reply PrayerTaskbarBridge::Execute(const Job& job) {
   Reply reply{job.id, {}, {}};
   if (job.method == "getStatus") { reply.json = Status(); return reply; }
   if (job.method == "stopCompanion") {
-    // Exit was confirmed: the companion stops with Huda until Huda opens again.
     auto stopped = CompanionRunning() ? Request(CompanionPipe(), "{\"command\":\"shutdown\"}") : "";
     for (int attempt = 0; stopped.empty() && CompanionRunning() && attempt < 10; ++attempt) {
       Sleep(100);
@@ -574,7 +559,6 @@ PrayerTaskbarBridge::Reply PrayerTaskbarBridge::Execute(const Job& job) {
       reply.error = "The Windows countdown companion did not acknowledge shutdown.";
       return reply;
     }
-    // Report saved preferences immediately; shutdown has acknowledged removal.
     auto startup = HelperCommand(L"--startup-state");
     if (startup.empty() || startup.front() != '{') startup = "{\"startupState\":\"unavailable\"}";
     reply.json = std::string("{\"helperAvailable\":") + (Exists(helper_) ? "true" : "false") +
@@ -583,8 +567,6 @@ PrayerTaskbarBridge::Reply PrayerTaskbarBridge::Execute(const Job& job) {
     return reply;
   }
   auto applied = Request(CompanionPipe(), "{\"command\":\"reload\"}");
-  // A companion from an earlier app launch may still be running after ordinary
-  // window close. Replace that legacy process before exposing the new modes.
   if (!applied.empty() && !CompanionSupportsPrayerExperience(applied)) {
     const auto stopped = Request(CompanionPipe(), "{\"command\":\"shutdown\"}");
     if (stopped.find("\"stopped\":true") == std::string::npos) {

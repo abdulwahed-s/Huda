@@ -164,8 +164,6 @@ class OnboardingProgressPainter extends CustomPainter {
     canvas.save();
     canvas.translate(size.width / 2, size.height / 2);
     if (rtl) canvas.scale(-1, 1);
-    // Optional steps can join while this row is on screen. Grow the
-    // last dot and its thread as the existing dots make room for it.
     for (var i = 0; i < total; i++) {
       final x = first + advance * math.min(i.toDouble(), total - 1);
       final visible = (total - i).clamp(0.0, 1.0);
@@ -202,8 +200,6 @@ class OnboardingProgressPainter extends CustomPainter {
       );
     }
 
-    // A single blossom rolls along the thread. One sixth of a turn
-    // brings the petals back to the same resting orientation at each dot.
     if (position > 0) {
       canvas.translate(flowerX, 0);
       canvas.scale(scale);

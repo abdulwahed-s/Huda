@@ -7,9 +7,6 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'grain.dart';
 import 'sketch.dart';
 
-/// One recorded clip in a film's sound track. Phase 3 resolves [id] to a
-/// file for the user's reciter. Clips are placed at [at] seconds; gaps and
-/// the tail are silence.
 class FilmAudioCue {
   const FilmAudioCue({
     required this.surah,
@@ -19,13 +16,10 @@ class FilmAudioCue {
   });
   final int surah, ayah;
 
-  /// Start, seconds from the first frame.
   final double at;
 
-  /// The measured clip length the picture was timed to.
   final double seconds;
 
-  /// `surah:ayah`, the key phase 3 maps to an audio file.
   String get id => '$surah:$ayah';
 
   double get end => at + seconds;
@@ -34,110 +28,72 @@ class FilmAudioCue {
   String toString() => 'FilmAudioCue($id @ $at + $seconds)';
 }
 
-/// The quiet sound of a painting's place, recorded in nature. Each is a small
-/// loop in `assets/audio/`; some have a beginning that is heard only once,
-/// when the film opens.
 enum NatureSound {
-  /// Water lapping at a quay.
   harbour,
 
-  /// A blackbird in a garden, wind in its leaves.
   birds(opens: true),
 
-  /// The same garden beside a stream.
   fountain(opens: true),
 
-  /// Birds far away at the end of the day.
   evening(opens: true),
 
-  /// A still, warm night.
   night,
 
-  /// Water poured into a glass, then the night.
   pour(opens: true, then: night),
 
-  /// Small waves at a shore by night.
   shore,
 
-  /// Rain that ends beside a waterfall, then one bird.
   waterfall(opens: true),
 
-  /// Wind over open land.
   plain,
 
-  /// A small stream.
   stream,
 
-  /// One wave after another on a beach.
   waves,
 
-  /// Wind in the leaves of a tree.
   leaves,
 
-  /// Rain on leaves.
   rain,
 
-  /// Water at a lake's edge, and wind.
   lake,
 
-  /// Wind high up.
   height,
 
-  /// A page that is turned, then leaves at a window.
   page(opens: true, then: leaves);
 
   const NatureSound({this.opens = false, this.then});
 
-  /// It has a beginning of its own.
   final bool opens;
 
-  /// The sound whose loop follows that beginning, when it isn't its own.
   final NatureSound? then;
 
   String get loop => 'assets/audio/nature_${(then ?? this).name}.mp3';
   String? get opening => opens ? 'assets/audio/nature_${name}_first.mp3' : null;
 }
 
-/// Which sound a film's place has and where it may be heard: never while a
-/// voice is.
 class FilmNature {
   const FilmNature(this.sound, this.spans);
   final NatureSound sound;
 
-  /// Film time without a voice.
   final List<(double, double)> spans;
 }
 
-/// A painted film: a duration, a sound plan and a picture for every time.
-///
-/// [prepare] must complete before [paint]. Films that stream large assets
-/// (the Mushaf pages) also need [ensure] before painting a time, and free
-/// what they no longer need there. Painting is synchronous and pure in `t`:
-/// any frame can be painted in any order once [ensure] has completed.
 abstract class Film {
-  /// Seconds. Frames are `t = i / fps` for `i < (duration * fps).round()`.
   double get duration;
 
-  /// Clips with their offsets. Empty for silent films.
   List<FilmAudioCue> get audio;
 
-  /// The sound of its place, when it has one.
   FilmNature? get nature => null;
 
-  /// Loads assets and bakes static layers at the output [width] (1080 is
-  /// full quality; 720 bakes smaller).
   Future<void> prepare({int width = 1080});
 
   Future<void> ensure(double t) async {}
 
-  /// Paints time [t] into a 9:16 [size] (any resolution).
   void paint(ui.Canvas canvas, ui.Size size, double t);
 
   void dispose();
 }
 
-/// The beginning of a film with its first [recordings] and then no more: what
-/// is played of a long one before it is made. Every picture is the film's own.
 class FilmOpening implements Film {
   FilmOpening(this.whole, int recordings)
     : audio = [...whole.audio.take(recordings)];
@@ -173,24 +129,14 @@ class FilmOpening implements Film {
   void dispose() => whole.dispose();
 }
 
-/// A film whose reading can be split at ayah ends (recitation and Mushaf).
 abstract interface class SplittableFilm implements Film {
-  /// Times (seconds from the first frame) where each ayah's recording ends.
-  /// A part may only end at one of these.
   List<double> get ayahEnds;
 
-  /// Groups the ayat into consecutive parts of about [target] seconds each,
-  /// never cutting an ayah. Every part has its own opening (or a short
-  /// continuation) and its own closing frame, so its real length includes
-  /// those; [target] bounds that real length where the ayat allow.
   List<FilmPart> planParts({double target = 60});
 
-  /// A film for one planned part, renderable on its own.
   Film part(FilmPart part);
 }
 
-/// Ayat `[first, last]` (indices into the passage, inclusive) of a split
-/// film. [index] is 0-based out of [count].
 class FilmPart {
   const FilmPart({
     required this.index,
@@ -201,7 +147,6 @@ class FilmPart {
   });
   final int index, count, first, last;
 
-  /// The part's real length with its opening and closing.
   final double duration;
 
   @override
@@ -209,12 +154,6 @@ class FilmPart {
       'FilmPart(${index + 1}/$count ayat $first..$last, ${duration.toStringAsFixed(2)} s)';
 }
 
-/// Groups clips back to back into parts. [overhead] gives a part's fixed
-/// time around its reading (opening, closing) for a part index.
-///
-/// Uses as few parts as fit [target], then evens them out so the last part
-/// is not a short remainder (an ayah longer than [target] gets its own
-/// part).
 List<FilmPart> planFilmParts(
   List<double> clips, {
   required double target,
@@ -262,17 +201,14 @@ List<FilmPart> planFilmParts(
   ];
 }
 
-/// Shared, decoded assets: the Huda mark and the paper grain.
 class FilmAssets {
   FilmAssets._();
 
-  /// Overridable for tests that read the files directly.
   static Future<Uint8List> Function(String asset) load = (asset) async =>
       (await rootBundle.load(asset)).buffer.asUint8List();
 
   static Future<ui.Image>? _logo;
 
-  /// `assets/images/huda.png` decoded at 160 px, tinted at draw time.
   static Future<ui.Image> logo() => _logo ??= () async {
     final codec = await ui.instantiateImageCodec(
       await load('assets/images/huda.png'),
@@ -295,13 +231,11 @@ class FilmAssets {
   }
 }
 
-/// A [Sketch] with the shared assets every film draws: the mark and grain.
 abstract class FilmStage extends Sketch {
   FilmStage(super.palette);
 
   late ui.Image logo, texture;
 
-  /// Grain strength in soft light over the finished frame.
   double get grainOpacity => .67;
 
   Future<void> loadAssets() async {
@@ -309,7 +243,6 @@ abstract class FilmStage extends Sketch {
     texture = await FilmAssets.grain();
   }
 
-  /// Paints the 540 × 960 composition then the grain, scaled to [size].
   void paintFrame(
     ui.Canvas canvas,
     ui.Size size,
@@ -333,8 +266,6 @@ abstract class FilmStage extends Sketch {
   }
 }
 
-/// A painting with its own length, words and sound: the body of a
-/// [SceneFilm].
 abstract class FilmScene extends FilmStage {
   FilmScene(super.palette);
 
@@ -342,21 +273,15 @@ abstract class FilmScene extends FilmStage {
   List<FilmAudioCue> get audio => const [];
   FilmNature? get nature => null;
 
-  /// Bakes the still layers and sets the words.
   Future<void> prepare();
 
-  /// Works out what the picture at [time] needs beyond them, for a painting
-  /// that can't be painted at once.
   Future<void> ensure(double time) async {}
   void paintScene();
 
-  /// Lighter than the older films: these paintings have their own texture.
   @override
   double get grainOpacity => .42;
 }
 
-/// A [FilmScene] as a film. Its first picture is the one a chat shows, so it
-/// is complete from the start.
 class SceneFilm extends Film {
   SceneFilm(this.scene);
   final FilmScene scene;
@@ -394,7 +319,6 @@ class SceneFilm extends Film {
   void dispose() => scene.disposeLayers();
 }
 
-/// Renders a film's frames as tightly packed straight RGBA8888.
 class FilmFrames {
   FilmFrames(
     this.film, {
@@ -409,7 +333,6 @@ class FilmFrames {
 
   double time(int i) => i / fps;
 
-  /// One frame, `width * height * 4` bytes.
   Future<Uint8List> frame(int i) => render(time(i));
 
   Future<Uint8List> render(double t) async {
@@ -417,8 +340,6 @@ class FilmFrames {
     return readPrepared(t);
   }
 
-  /// Only raster and readback may be retried. Page loading mutates the
-  /// Mushaf cache and must finish exactly once before any attempt.
   Future<Uint8List> readPrepared(double t) async {
     final image = await _picture(t);
     try {
@@ -431,7 +352,6 @@ class FilmFrames {
     }
   }
 
-  /// The frame at [t] as an image (for previews and PNG proofs).
   Future<ui.Image> picture(double t) async {
     await film.ensure(t);
     return _picture(t);
@@ -449,7 +369,6 @@ class FilmFrames {
     }
   }
 
-  /// Every frame in order, [from] inclusive to [to] exclusive.
   Stream<Uint8List> frames({int from = 0, int? to}) async* {
     for (int i = from; i < (to ?? count); i++) {
       yield await frame(i);

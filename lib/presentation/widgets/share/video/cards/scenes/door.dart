@@ -10,8 +10,6 @@ import '../../engine/strokes.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// Welcome: the two wings of a carved door swing open from a cool hall onto a
-/// garden in full light, and the light comes in over the floor.
 class DoorPage extends CardPage {
   DoorPage(CardWords text)
     : super(
@@ -147,7 +145,6 @@ class DoorPage extends CardPage {
         side: 1,
       );
     }
-    // An alley that leads to a fountain.
     for (int i = 0; i < 5; i++) {
       final z = 1.0 + i * .62, y = 676 + 150 / (2.9 - i * .55) - 40;
       for (final s in const [-1.0, 1.0]) {
@@ -209,7 +206,6 @@ class DoorPage extends CardPage {
         );
       }
     }
-    // The basin.
     oval(_mid, 758, 58, 14, 0xd8c49a);
     oval(_mid, 754, 58, 14, 0xfff6de);
     oval(
@@ -229,7 +225,6 @@ class DoorPage extends CardPage {
 
   void _portal() {
     final hole = _arch(0);
-    // Carved plaster round the opening, then a band of tiles.
     path(
       Path.combine(PathOperation.difference, _arch(52), hole),
       grad(90, 0, 450, 0, const [0xd3cfc0, 0xf6f0de, 0xe2ddcc]),
@@ -256,7 +251,6 @@ class DoorPage extends CardPage {
     path(_arch(10), 0xbdb8a6, 1, .9);
     path(hole, 0x4c3426, 8);
     path(hole, 0x8a6240, 4.5);
-    // A dado on both sides.
     for (final (a, b) in const [(-10.0, 93.0), (447.0, 550.0)]) {
       rect(a, _foot - 124, b - a, 124, 0x1f5a66);
       group(() {
@@ -326,7 +320,6 @@ class DoorPage extends CardPage {
     );
   }
 
-  /// One wing, 124 by 394; its hinge is on the left.
   void _wing() {
     rect(
       0,
@@ -389,7 +382,6 @@ class DoorPage extends CardPage {
           layer('garden');
           _fountain();
         });
-        // Both wings turn away from us, into the garden.
         for (final s in const [-1.0, 1.0]) {
           final hinge = s < 0 ? _l : _r,
               w = 124 * cos(a),
@@ -415,7 +407,6 @@ class DoorPage extends CardPage {
             );
           });
         }
-        // The brightness outside.
         rect(
           _l,
           _top,
@@ -426,7 +417,6 @@ class DoorPage extends CardPage {
       });
       layer('portal');
       layer('floor');
-      // Light on the floor: as wide as the door is open.
       final w0 = 118 * sin(a), w1 = 250 * sin(a) + 14;
       for (int k = 0; k < 4; k++) {
         path(
@@ -447,14 +437,12 @@ class DoorPage extends CardPage {
           ),
         );
       }
-      // And in the air of the hall.
       dot(
         _mid,
         640,
         380,
         radial(_mid, 640, 380, const [0xfff4cc, 0xffe9b0], [.26 * open, 0]),
       );
-      // Specks that float in it.
       final r = Random(12);
       for (int i = 0; i < 30; i++) {
         final f = (r.nextDouble() + t * (.012 + .012 * r.nextDouble())) % 1,

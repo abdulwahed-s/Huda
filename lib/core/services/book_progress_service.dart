@@ -3,8 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/services/service_locator.dart';
 
-/// A viewport is stored as page-relative fractions instead of pixels so a
-/// reader can resume correctly after a window-size or orientation change.
 class BookReadingViewport {
   const BookReadingViewport({
     required this.pageIndex,

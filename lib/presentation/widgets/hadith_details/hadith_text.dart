@@ -191,7 +191,6 @@ class HadithRunsText extends StatelessWidget {
             TextSpan(
               text: run.text,
               style: TextStyle(
-                // Its colour is close to a narrator's in most palettes.
                 fontWeight: run.quran || run.bold && !run.matn
                     ? FontWeight.w700
                     : null,

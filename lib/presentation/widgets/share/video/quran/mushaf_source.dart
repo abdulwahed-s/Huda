@@ -2,7 +2,6 @@ import 'dart:io';
 
 import '../../../../../core/services/mushaf_pack_service.dart';
 
-/// An installed Mushaf pack: the page layout and the page images.
 class MushafSource {
   MushafSource({
     required this.layout,
@@ -20,11 +19,8 @@ class MushafSource {
   final MushafPackLayout layout;
   final File Function(int page) file;
 
-  /// The KFGQPC Madani print, whose hand-checked gutters apply.
   final bool madani;
 
-  /// An ink mask the film colours (the ayah lights up as it is recited).
-  /// False: the Tajweed print, whose own colours stay as they are.
   final bool tinted;
 
   late final Map<(int, int), List<int>> _pages = () {
@@ -39,6 +35,5 @@ class MushafSource {
     return map;
   }();
 
-  /// Every page that prints part of the ayah.
   List<int> pagesOf(int surah, int ayah) => _pages[(surah, ayah)] ?? const [];
 }

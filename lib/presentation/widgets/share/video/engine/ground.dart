@@ -6,8 +6,6 @@ import 'dart:ui' hide Gradient, Image, TextStyle, window;
 import 'noise.dart';
 import 'sketch.dart';
 
-/// A place on some ground: how far to the side and how far away it is, its
-/// height, the direction it faces, and how much of the light it gets.
 typedef GroundPoint = ({
   double x,
   double z,
@@ -18,19 +16,13 @@ typedef GroundPoint = ({
   double lit,
 });
 
-/// Ground in perspective: its height everywhere, and the colour of a place.
 class Ground {
   const Ground(this.height, this.ink);
   final double Function(double x, double z) height;
   final Rgb Function(GroundPoint at) ink;
 }
 
-/// Land that is looked at from [eye] above it, computed column by column from
-/// its heights, away from the UI. The ground itself is made there too, so its
-/// maker must be a static function, or one that a static function returns.
 extension GroundBrush on Sketch {
-  /// Dunes and hills, every point lit from [sun]; [shadow] is the depth of the
-  /// shadows that crests throw on each other.
   Future<void> terrain(
     String id,
     Rect area,
@@ -62,8 +54,6 @@ extension GroundBrush on Sketch {
     ),
   );
 
-  /// The same from one table of heights: quick, for soft things like clouds
-  /// seen from above. Its places come unlit.
   Future<void> deck(
     String id,
     Rect area,
@@ -129,7 +119,6 @@ class _Ground {
     return out.pixels;
   }
 
-  /// How far to the side one unit of distance leads in a column.
   double _aside(double column) =>
       (area.$1 + (column + .5) / scale - 270) / focal;
   double _row(double z, double h) =>
@@ -155,7 +144,6 @@ class _Ground {
         final ny = 2 * q, nn = sqrt(nx * nx + ny * ny + nz * nz);
         double lit = (nx * lx + ny * ly + nz * lz) / nn;
         if (lit > 0) {
-          // Does another crest stand between here and the sun?
           double open = 1;
           for (double s = q * 2; s < 34; s *= 1.5) {
             final over = height(x + lx * s, z + lz * s) - (h + ly * s);
@@ -216,26 +204,20 @@ class _Ground {
   }
 }
 
-/// A picture that is filled column by column from its foot up, near places
-/// first, so that they hide what is behind them.
 class ColumnPicture {
   ColumnPicture(this.width, this.height)
     : pixels = Uint8List(width * height * 4);
   final int width, height;
 
-  /// Premultiplied.
   final Uint8List pixels;
 
   late int _i;
 
-  /// Everything under this row is filled.
   late double _low;
 
-  /// The place before, when it touches the next one.
   Rgb? _last;
   late double _lastY;
 
-  /// Begins column [i].
   void start(int i) {
     _i = i;
     _low = _lastY = height.toDouble();
@@ -244,7 +226,6 @@ class ColumnPicture {
 
   bool get full => _low <= 0;
 
-  /// Whether a place at row [y] is behind a nearer one.
   bool hidden(double y) {
     if (y < _low) return false;
     _last = null;
@@ -252,7 +233,6 @@ class ColumnPicture {
     return true;
   }
 
-  /// Fills from the last place up to row [y], from its colour into [ink].
   void fill(double y, Rgb ink) {
     final from = max(0, y.floor()), to = min(height - 1, _low.ceil() - 1);
     final below = _last ?? ink, span = max(1e-3, _lastY - y);

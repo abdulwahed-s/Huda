@@ -19,13 +19,10 @@ class IOSPrayerAudioRepository extends PrayerAudioRepository {
     if (paths == null) throw StateError('iOS Adhan resources unavailable.');
     return IOSPrayerAudioRepository(
       cacheDirectory: Directory(paths['cache'] as String),
-      // The built-in `full.mp3` is the only bundled file; native code makes
-      // its notification clip and alarm file in Library/Sounds.
       bundledDirectory: Directory(paths['bundled'] as String),
     );
   }
 
-  /// Also makes the alarm file for reciters downloaded before it existed.
   @override
   Future<bool> isReady(PrayerAudioReciter reciter, String version) async {
     if (!await super.isReady(reciter, version)) return false;
@@ -36,7 +33,6 @@ class IOSPrayerAudioRepository extends PrayerAudioRepository {
       try {
         await _install(reciter, version);
       } catch (_) {
-        /* Full adhan alarms use the default recording until it's made. */
       }
     }
     return true;
@@ -54,14 +50,11 @@ class IOSPrayerAudioRepository extends PrayerAudioRepository {
       onProgress: onProgress,
       token: token,
     );
-    // Downloaded clips must be verified and installed in Library/Sounds
-    // before becoming selectable, with the alarm file made from `full.mp3`.
     if (!reciter.isBundled) await _install(reciter, version);
   }
 
   Future<void> _install(PrayerAudioReciter reciter, String version) async {
     final directory = directoryFor(version, reciter.id).path;
-    // The native service refuses while it is updating the schedule.
     for (var attempt = 1; ; attempt++) {
       try {
         return await _installOnce(reciter, version, directory);

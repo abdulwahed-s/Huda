@@ -20,10 +20,6 @@ abstract final class PrayerTimeZoneService {
     _databaseInitialized = true;
   }
 
-  /// Resolves and applies the device's current IANA timezone.
-  ///
-  /// Resolution errors intentionally propagate. Scheduling in UTC after a
-  /// failed lookup would create a valid-looking alarm at the wrong instant.
   static Future<String> refreshLocalTimeZone({
     Future<String> Function()? resolver,
   }) async {
@@ -33,7 +29,6 @@ abstract final class PrayerTimeZoneService {
         try {
           return configureLocalTimeZone(active);
         } on Object {
-          // Not in the timezone database: use the plugin's answer below.
         }
       }
     }
@@ -43,12 +38,6 @@ abstract final class PrayerTimeZoneService {
     return configureLocalTimeZone(resolved);
   }
 
-  /// The zone `/etc/localtime` links to, which is the one Linux uses.
-  ///
-  /// flutter_timezone asks `timedatectl` first, which the Snap's confinement
-  /// denies, and then reads `/etc/timezone`, which Ubuntu doesn't update when
-  /// the zone changes. A stale `/etc/timezone` put a reminder's first
-  /// delivery hours off (notification-rework/linux.md, K1).
   @visibleForTesting
   static String? linuxActiveTimeZone({String path = '/etc/localtime'}) {
     try {
@@ -87,7 +76,6 @@ abstract final class PrayerTimeZoneService {
     return tz.getLocation(timeZoneName);
   }
 
-  /// Interprets [wallClock] components in [timeZoneName].
   static tz.TZDateTime fromWallClock(DateTime wallClock, String timeZoneName) {
     return tz.TZDateTime(
       location(timeZoneName),
@@ -102,7 +90,6 @@ abstract final class PrayerTimeZoneService {
     );
   }
 
-  /// Represents [instant] in [timeZoneName] without changing the instant.
   static tz.TZDateTime atInstant(DateTime instant, String timeZoneName) {
     return tz.TZDateTime.from(instant, location(timeZoneName));
   }

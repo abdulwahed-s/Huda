@@ -17,14 +17,8 @@ internal data class PrayerCountdownRow(
     val highlighted: Boolean,
 )
 
-/**
- * One state of the countdown notification. Android's Chronometer draws the
- * seconds, so the notification only changes at [nextRefresh].
- */
 internal data class PrayerCountdownContent(
-    /** The adhan of [focus] was within its Iqamah window; the timer counts up. */
     val elapsed: Boolean,
-    /** The prayer the title is about: the one just called, or the next one. */
     val focus: PrayerEvent,
     val next: PrayerEvent,
     val previous: PrayerEvent?,
@@ -73,8 +67,6 @@ internal object PrayerCountdownModel {
         val focus = moment.event
         val start = if (elapsed) focus.time
         else progressStart(previous?.let { PreviousPrayer(it.kind, it.time) }, next.time)
-        // The table is the day of the prayer the timer is about, and highlights
-        // that prayer, so the timer and the highlight always agree.
         val rows = PrayerWidgetCalculator.displayList(focus.day)
             .filter { showSunrise || it.first != PrayerKind.SUNRISE }
             .map { (kind, time) -> PrayerCountdownRow(kind, time, kind == focus.kind) }

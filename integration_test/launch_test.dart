@@ -30,8 +30,6 @@ const _launchRoutePrefix = '/__huda_test_launch/';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
-  // Android and iOS supply the case as a launch route. Desktop runners pass
-  // it through the app process environment.
   final initialRoute = PlatformDispatcher.instance.defaultRouteName;
   final launchCase = _LaunchCase.values.byName(
     initialRoute.startsWith(_launchRoutePrefix)
@@ -84,8 +82,6 @@ void main() {
 
       try {
         final storage = await _seed(launchCase);
-        // Match lib/main.dart's app setup. The test zone catches uncaught
-        // asynchronous errors, and the offline override replaces the lab guard.
         CrashReporter.initializeMain();
         registerBundledEditorAssets();
         unawaited(HudaSystemUi.enableEdgeToEdge());
@@ -129,7 +125,6 @@ void main() {
           );
         }
 
-        // Observe Home's initial cubit loads and native callbacks after layout.
         final followUp = Stopwatch()..start();
         final observation = launchCase == _LaunchCase.returning
             ? const Duration(seconds: 5)
@@ -150,8 +145,6 @@ void main() {
 Future<AtomicPrayerReliabilityStorage?> _seed(_LaunchCase launchCase) async {
   if (launchCase == _LaunchCase.fresh) return null;
 
-  // Use real preferences and the real state file without overwriting a local
-  // installation's saved location or completion flag.
   SharedPreferences.setPrefix('huda_launch_${launchCase.name}.');
   final cache = CacheHelper();
   await cache.init();
@@ -196,7 +189,6 @@ Future<void> _removeLaunchDirectory(Directory directory) async {
       return;
     } on FileSystemException catch (error) {
       if (!Platform.isWindows) rethrow;
-      // Startup work can still be releasing handles when the test ends.
       if (attempt == retryCount) {
         debugPrint('Could not clean up launch test storage: $error');
         return;

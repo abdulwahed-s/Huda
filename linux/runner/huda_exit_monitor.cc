@@ -59,24 +59,15 @@ void paths(pid_t pid) {
   snprintf(run, sizeof(run), "%s/.linux-%d-%lld", root, pid, static_cast<long long>(started));
 }
 
-// A FIFO holds the current image in kernel memory. The monitor keeps it open
-// until waitid confirms death. Each runner opens it by name with CLOEXEC:
-// unrelated child programs inherit no descriptors, and a full/read-only disk
-// cannot prevent an already-running image from invalidating its identity.
 constexpr char monitor_key[] = "HUDA_MONITORED_PROCESS";
 int image_fd = -1;
 struct Image {
   int64_t start, monotonic, build, previous;
   char version[96];
 };
-// Fixed-width wire format shared by successive runner builds.
 static_assert(sizeof(Image) == 128, "image FIFO v1 ABI");
 static_assert(2 * sizeof(Image) <= _POSIX_PIPE_BUF, "one atomic pipe(7) write");
 
-// A restart can outlive the FIFO name. This private segment carries only the
-// start clocks and scratch generation, never build/session/handler metadata.
-// shmat(2): Linux allows attachment by id after IPC_RMID while the monitor
-// remains attached. The kernel drops it automatically on the last detach.
 struct Restart {
   int64_t start, monotonic, previous;
 };
@@ -96,7 +87,7 @@ int create_restart_clock() {
     if (memory != reinterpret_cast<void*>(-1)) shmdt(memory);
     return -1;
   }
-  restart_clock = static_cast<RestartClock*>(memory);  // shmget(2): zero-filled.
+  restart_clock = static_cast<RestartClock*>(memory);
   return id;
 }
 
@@ -112,9 +103,6 @@ void attach_restart_clock(pid_t parent) {
   if (memory != reinterpret_cast<void*>(-1)) restart_clock = static_cast<RestartClock*>(memory);
 }
 
-// Only the application child publishes, synchronously from its restart
-// channel. A release store commits all three fields, even if the child dies
-// between any two instructions. The monitor reads only after WNOWAIT.
 static_assert(__atomic_always_lock_free(sizeof(uint32_t), nullptr), "atomic restart generation");
 unsigned clock_slot() {
   return __atomic_load_n(&restart_clock->active, __ATOMIC_ACQUIRE) & 1;
@@ -136,8 +124,6 @@ int open_image(const char* control, bool create) {
   char path[PATH_MAX];
   snprintf(path, sizeof(path), "%s/image-fifo", control);
   if (create && mkfifo(path, 0600) < 0) return -1;
-  // fifo(7): Linux permits O_RDWR. A reader therefore exists during every
-  // write, including a fork-failure fallback and immediate monitor death.
   const int fd = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW);
   if (fd < 0) return -1;
   struct stat st;
@@ -152,25 +138,17 @@ bool take_image(Image* image) {
   do { count = read(image_fd, image, sizeof(*image)); } while (count < 0 && errno == EINTR);
   if (count != sizeof(*image) || image->start <= 0 || image->monotonic < 0 ||
       image->build < -1 || (image->build == -1 && image->previous <= 0)) return false;
-  // The control directory is private. Still bound and validate the version
-  // before embedding a record from a different executable in JSON.
   const size_t len = strnlen(image->version, sizeof(image->version));
   return len < sizeof(image->version) && strspn(image->version,
       "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.+-") == len;
 }
 
-// Each publication leaves two copies. The sole child reader takes one to
-// inspect the old state. The other survives interruption until this atomic
-// write publishes both copies of its successor. waitid pins the dead child
-// before the parent reads the last complete record.
 void replace_image(const Image* image, bool had_previous) {
   if (image_fd < 0) return;
   if (image) {
     const Image copies[] = {*image, *image};
     ssize_t count;
     do { count = write(image_fd, copies, sizeof(copies)); } while (count < 0 && errno == EINTR);
-    // A failed nonblocking write <= PIPE_BUF publishes nothing. Removing the
-    // last previous copy still makes this transition fail closed on identity.
   }
   Image ignored;
   if (had_previous) take_image(&ignored);
@@ -181,9 +159,6 @@ int64_t next_start(int64_t last) {
   return now > last ? now : last + 1;
 }
 
-// Under the inbox lock, replace unconfirmed raw bytes by a small statistic,
-// then *move* that same file to the inbox. A retry after either operation
-// never replays a statistic that was already collected and acknowledged.
 bool retire_handler(const char* scratch, pid_t pid, long long stamp) {
   char source[PATH_MAX], target[PATH_MAX], witnessed[PATH_MAX];
   snprintf(source, sizeof(source), "%s/handler", scratch);
@@ -248,12 +223,10 @@ void begin_image(pid_t pid, int64_t original, bool restarted) {
 
 void forward(int sig) {
   const int saved = errno;
-  if (watched_child > 0) kill(watched_child, sig);  // signal-safety(7).
+  if (watched_child > 0) kill(watched_child, sig);
   errno = saved;
 }
 
-// Embed a bounded sidecar as a JSON *string*. A torn handler write cannot
-// corrupt the independently witnessed wait status. The Dart mapper decodes it.
 void append_sidecar(FILE* out, const char* key, const char* name, size_t cap) {
   char path[PATH_MAX];
   snprintf(path, sizeof(path), "%s/%s", run, name);
@@ -284,8 +257,6 @@ bool finish_run(pid_t pid, int status, int64_t elapsed, int64_t ended, const Ima
   if (report_exit) {
     if (!directory(inbox)) return false;
     char path[PATH_MAX - 8], temp[PATH_MAX];
-    // Only the plain name witnesses this scratch handler for retire_handler.
-    // An unattributed exit must leave any handler eligible for stat-only retry.
     snprintf(path, sizeof(path), "%s/exit-%d-%lld%s.json", inbox, pid,
              static_cast<long long>(started), image ? "" : "-unknown");
     snprintf(temp, sizeof(temp), "%s.XXXXXX", path);
@@ -312,7 +283,6 @@ bool finish_run(pid_t pid, int status, int64_t elapsed, int64_t ended, const Ima
     if (fclose(out) || !wrote) { unlink(temp); return false; }
     const int lock = huda_lock_inbox();
     if (rename(temp, path)) { if (lock >= 0) close(lock); unlink(temp); return false; }
-    // Keep the lock through scratch consumption, before collect can ack.
     if (image) unlink(handler);
     else if (lock >= 0) retire_handler(run, pid, started);
     if (lock >= 0) { huda_trim_inbox(); close(lock); }
@@ -341,10 +311,10 @@ void propagate(int status) {
   sigemptyset(&one);
   sigaddset(&one, sig);
   sigprocmask(SIG_UNBLOCK, &one, nullptr);
-  kill(getpid(), sig);  // wait(2): parent of monitor sees WIFSIGNALED, even for SIGKILL.
+  kill(getpid(), sig);
   _exit(128 + sig);
 }
-}  // namespace
+}
 
 int64_t huda_wall_ms() { return milliseconds(CLOCK_REALTIME); }
 int64_t huda_started_ms() { return started; }
@@ -353,9 +323,6 @@ const char* huda_inbox() { return inbox; }
 const char* huda_run_dir() { return run; }
 
 void huda_exec_restart(const char* executable) {
-  // execve(2) only returns when the running image survived. Publish unknown
-  // identity and fresh timing before entering the loader. On ordinary exec
-  // failure restore the current image, including its still-live sidecars.
   Image pending = {};
   pending.start = next_start(started);
   pending.monotonic = milliseconds(CLOCK_MONOTONIC);
@@ -445,8 +412,6 @@ bool huda_save_counts(HudaCounts counts) {
 }
 
 void huda_trim_inbox() {
-  // Bounded memory even for a pre-existing oversize inbox. In an ordinary
-  // write at most one oldest record needs removing.
   int evicted = 0;
   for (;;) {
     DIR* dir = opendir(inbox);
@@ -488,8 +453,6 @@ void huda_prune_runs() {
     long long stamp = 0;
     if (sscanf(entry->d_name, ".linux-%d-%lld%n", &pid, &stamp, &end) != 2 ||
         entry->d_name[end] || pid <= 0 || stamp <= 0 || huda_wall_ms() - stamp < 60000) continue;
-    // A fork-failure fallback may still be using this directory. A real
-    // monitor holds a shared lock from before waitid until commit/cleanup.
     if (kill(pid, 0) == 0 || errno != ESRCH) continue;
     const int fd = openat(dirfd(dir), entry->d_name, O_DIRECTORY | O_NOFOLLOW | O_RDONLY | O_CLOEXEC);
     if (fd < 0) continue;
@@ -523,8 +486,6 @@ void huda_prune_runs() {
 }
 
 void huda_exit_monitor() {
-  // execv(3) retains pid, parent and environment. A newly launched Huda
-  // inheriting this token has a different pid and forks its own monitor.
   const char* marker = getenv(monitor_key);
   int child_id, parent_id, consumed = 0;
   long long original;
@@ -534,9 +495,6 @@ void huda_exit_monitor() {
     begin_image(child_id, original, true);
     return;
   }
-  // Block before fork to close the interval in which a launcher SIGTERM
-  // could kill the monitor before it has a child to forward to (signal(7)).
-  // No GTK, threads, heap objects with dynamic constructors or plugins here.
   sigset_t blocked, old_mask;
   sigemptyset(&blocked);
   for (int sig : forwarded) sigaddset(&blocked, sig);
@@ -545,21 +503,16 @@ void huda_exit_monitor() {
   struct sigaction def = {}, old_chld = {};
   def.sa_handler = SIG_DFL;
   sigemptyset(&def.sa_mask);
-  // SIG_IGN / SA_NOCLDWAIT would discard an immediately exiting child.
   sigaction(SIGCHLD, &def, &old_chld);
   const pid_t parent = getpid();
   started = huda_wall_ms();
   const int64_t mono = milliseconds(CLOCK_MONOTONIC);
-  // The parent must own a FIFO descriptor before the child can publish and
-  // exit. EOF on this ordinary pipe releases the child even if the parent
-  // dies in setup. Failure leaves identity unknown and the app still runs.
   int ready[2] = {-1, -1};
   const bool synchronize = pipe(ready) == 0;
   const int clock_id = create_restart_clock();
   const pid_t child = fork();
   if (child <= 0) {
     if (child == 0) {
-      // PR_SET_PDEATHSIG(2): close the race if our monitor already died.
       if (prctl(PR_SET_PDEATHSIG, SIGKILL) == 0 && getppid() != parent) _exit(1);
       char token[80];
       snprintf(token, sizeof(token), "%d:%d:%lld", getpid(), parent, static_cast<long long>(started));
@@ -599,8 +552,6 @@ void huda_exit_monitor() {
     close(ready[0]);
     close(ready[1]);
   }
-  // waitid(2) WNOWAIT pins the child's PID until forwarding is disabled.
-  // This avoids signaling a recycled PID between waitpid and handler removal.
   siginfo_t info = {};
   int seen;
   do { seen = waitid(P_PID, child, &info, WEXITED | WNOWAIT); }
@@ -614,7 +565,6 @@ void huda_exit_monitor() {
   const int64_t control_start = started;
   bool selected = false;
   Image candidate;
-  // At most three copies exist if the child died between write and consume.
   for (int i = 0; i < 3 && take_image(&candidate); ++i) {
     active = candidate;
     selected = true;
@@ -625,7 +575,6 @@ void huda_exit_monitor() {
   if (selected && active.start != started) {
     started = active.start;
     paths(child);
-    // The zombie still pins its pid while acquiring the new image's lock.
     active_lock = open(run, O_DIRECTORY | O_NOFOLLOW | O_RDONLY | O_CLOEXEC);
     if (active_lock >= 0) flock(active_lock, LOCK_SH);
   }

@@ -23,13 +23,9 @@ namespace {
 
 constexpr UINT32 kAudioRate = 44100;
 constexpr UINT32 kAudioChannels = 2;
-// 128 kb/s. The AAC encoder takes only 12000, 16000, 20000 or 24000.
 constexpr UINT32 kAacBytesPerSecond = 16000;
-// AAC Profile L2 (AAC-LC), the encoder's default.
 constexpr UINT32 kAacProfileLevel = 0x29;
-// ~93 ms of sound per audio sample.
 constexpr int64_t kAudioChunkFrames = 4096;
-// Media Foundation time is in 100 ns units.
 constexpr LONGLONG kUnitsPerSecond = 10000000;
 
 const DWORD kFirstAudioStream = static_cast<DWORD>(MF_SOURCE_READER_FIRST_AUDIO_STREAM);
@@ -46,8 +42,6 @@ VideoError Failure(const char* code, const std::string& what, HRESULT hr) {
   return VideoError{code, what + " (" + HresultText(hr) + ")."};
 }
 
-// Win32 errors from the file system (disk full, access denied, bad path)
-// are I/O; anything else is the codec's.
 const char* IoOr(HRESULT hr, const char* fallback) {
   if (hr == E_OUTOFMEMORY) return fallback;
   return HRESULT_FACILITY(hr) == FACILITY_WIN32 ? "io" : fallback;
@@ -69,7 +63,6 @@ std::string FileName(const std::wstring& path) {
   return Narrow(slash == std::wstring::npos ? path : path.substr(slash + 1));
 }
 
-// The sink may still be letting go of the file for a moment after shutdown.
 void DeleteWithRetry(const std::wstring& path) {
   for (int attempt = 0; attempt < 20; ++attempt) {
     if (DeleteFileW(path.c_str())) return;
@@ -79,18 +72,13 @@ void DeleteWithRetry(const std::wstring& path) {
   }
 }
 
-// Best effort: a real problem surfaces when the writer creates the file.
 void EnsureParentFolder(const std::wstring& path) {
   const size_t slash = path.find_last_of(L'\\');
-  if (slash == std::wstring::npos || slash < 3) return;  // Relative, or a drive root.
+  if (slash == std::wstring::npos || slash < 3) return;
   const std::wstring parent = path.substr(0, slash);
   if (GetFileAttributesW(parent.c_str()) != INVALID_FILE_ATTRIBUTES) return;
   SHCreateDirectoryExW(nullptr, parent.c_str(), nullptr);
 }
-
-// ---------------------------------------------------------------------------
-// RGBA → NV12, BT.709, limited range (Y 16–235, Cb/Cr 16–240), 4:2:0 by
-// averaging each 2×2 block. 16.16 fixed point.
 
 constexpr double kKr = 0.2126;
 constexpr double kKb = 0.0722;
@@ -111,8 +99,6 @@ constexpr int kUB = Fixed(0.5 * kChromaScale);
 constexpr int kVR = Fixed(0.5 * kChromaScale);
 constexpr int kVG = Fixed(-kKg / (2.0 * (1.0 - kKr)) * kChromaScale);
 constexpr int kVB = Fixed(-kKb / (2.0 * (1.0 - kKr)) * kChromaScale);
-// Chroma sums four pixels (2 more bits); the 128 offset keeps the sum
-// positive before the shift.
 constexpr int kChromaBias = (128 << 18) + (1 << 17);
 
 inline uint8_t Clamp8(int value, int low, int high) {
@@ -123,8 +109,6 @@ inline uint8_t Luma(const uint8_t* pixel) {
   return Clamp8(((kYR * pixel[0] + kYG * pixel[1] + kYB * pixel[2] + 32768) >> 16) + 16, 16, 235);
 }
 
-// [y] is width*height bytes; [uv] (interleaved Cb, Cr) follows at
-// width*height with the same stride. Width and height are even.
 void RgbaToNv12(const uint8_t* rgba, int width, int height, uint8_t* y, uint8_t* uv) {
   const size_t source_stride = static_cast<size_t>(width) * 4;
   const size_t stride = static_cast<size_t>(width);
@@ -153,9 +137,6 @@ void RgbaToNv12(const uint8_t* rgba, int width, int height, uint8_t* y, uint8_t*
   }
 }
 
-// ---------------------------------------------------------------------------
-// Media types.
-
 HRESULT SetBt709(IMFMediaType* type) {
   HRESULT hr = type->SetUINT32(MF_MT_VIDEO_PRIMARIES, MFVideoPrimaries_BT709);
   if (SUCCEEDED(hr)) hr = type->SetUINT32(MF_MT_TRANSFER_FUNCTION, MFVideoTransFunc_709);
@@ -179,8 +160,6 @@ HRESULT SetVideoShape(IMFMediaType* type, const VideoConfig& config, bool tagged
   return hr;
 }
 
-// About 0.16 bits per pixel per frame, like Android and Apple:
-// 1080×1920@30 ≈ 10 Mb/s, 720×1280@30 ≈ 4.4 Mb/s.
 UINT32 VideoBitrate(const VideoConfig& config) {
   const int64_t bits = static_cast<int64_t>(config.width) * config.height * config.fps * 16 / 100;
   return static_cast<UINT32>(std::clamp<int64_t>(bits, 1000000, 40000000));
@@ -225,7 +204,7 @@ HRESULT AacType(ComPtr<IMFMediaType>& type) {
   if (SUCCEEDED(hr)) hr = type->SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, kAudioRate);
   if (SUCCEEDED(hr)) hr = type->SetUINT32(MF_MT_AUDIO_NUM_CHANNELS, kAudioChannels);
   if (SUCCEEDED(hr)) hr = type->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, kAacBytesPerSecond);
-  if (SUCCEEDED(hr)) hr = type->SetUINT32(MF_MT_AAC_PAYLOAD_TYPE, 0);  // Raw AAC, as MP4 wants.
+  if (SUCCEEDED(hr)) hr = type->SetUINT32(MF_MT_AAC_PAYLOAD_TYPE, 0);
   if (SUCCEEDED(hr)) {
     hr = type->SetUINT32(MF_MT_AAC_AUDIO_PROFILE_LEVEL_INDICATION, kAacProfileLevel);
   }
@@ -255,9 +234,6 @@ bool SystemLibraryPresent(const wchar_t* name) {
   return true;
 }
 
-// Opens [path] for 16-bit PCM. Asks for 44.1 kHz stereo (the reader
-// resamples and remixes on Windows 8+); if that's refused, takes the
-// decoder's own rate and channels and the caller converts.
 std::optional<VideoError> OpenPcmReader(const std::wstring& path, ComPtr<IMFSourceReader>& reader,
                                         UINT32& rate, UINT32& channels) {
   const std::string name = FileName(path);
@@ -302,11 +278,7 @@ std::optional<VideoError> OpenPcmReader(const std::wstring& path, ComPtr<IMFSour
   return std::nullopt;
 }
 
-}  // namespace
-
-// ---------------------------------------------------------------------------
-// One clip, decoded in order to 44.1 kHz stereo 16-bit, opened only while it
-// plays so a whole surah keeps one or two readers open at a time.
+}
 
 class VideoClipDecoder {
  public:
@@ -322,8 +294,6 @@ class VideoClipDecoder {
   int64_t start() const { return start_; }
   bool finished() const { return finished_; }
 
-  // Adds up to [frames] frames into the interleaved stereo [mix] from frame
-  // [skip]; fewer when the clip ends.
   std::optional<VideoError> MixInto(int32_t* mix, int64_t skip, int64_t frames) {
     if (finished_) return std::nullopt;
     if (!reader_) {
@@ -358,7 +328,6 @@ class VideoClipDecoder {
   }
 
  private:
-  // Reads until some PCM is ready or the clip ends.
   std::optional<VideoError> Refill() {
     pcm_.clear();
     head_ = 0;
@@ -431,8 +400,6 @@ class VideoClipDecoder {
     return std::nullopt;
   }
 
-  // Linear resampling of [pending_] into [pcm_]; only used when the reader
-  // couldn't resample itself.
   void Resample(bool flush) {
     const size_t available = pending_.size() / 2;
     const double step = static_cast<double>(rate_) / kAudioRate;
@@ -466,15 +433,11 @@ class VideoClipDecoder {
   UINT32 channels_ = 0;
   bool ended_ = false;
   bool finished_ = false;
-  std::vector<int16_t> pcm_;  // 44.1 kHz stereo, ready to mix.
-  size_t head_ = 0;           // Frames of [pcm_] already mixed.
+  std::vector<int16_t> pcm_;
+  size_t head_ = 0;
   std::vector<int16_t> pending_;
   double position_ = 0;
 };
-
-// ---------------------------------------------------------------------------
-// The film's sound: every clip at its offset over silence, for the whole
-// duration, in 4096-frame chunks.
 
 class AudioTimeline {
  public:
@@ -492,8 +455,6 @@ class AudioTimeline {
   bool done() const { return position_ >= total_; }
   double seconds() const { return static_cast<double>(position_) / kAudioRate; }
 
-  // The next chunk as interleaved stereo 16-bit in [out]; [first] is its
-  // first frame on the film's timeline.
   std::optional<VideoError> Next(std::vector<int16_t>& out, int64_t& first, int64_t& frames) {
     first = position_;
     frames = std::min(kAudioChunkFrames, total_ - position_);
@@ -530,8 +491,6 @@ class AudioTimeline {
   std::vector<int32_t> mix_;
 };
 
-// ---------------------------------------------------------------------------
-
 int64_t VideoConfig::FrameLimit() const {
   return static_cast<int64_t>(std::ceil(duration * fps - 1e-6));
 }
@@ -543,7 +502,6 @@ MediaFoundationScope::MediaFoundationScope() {
     return;
   }
   com_ = true;
-  // Both are delay-loaded: calling into a missing DLL would crash.
   if (!SystemLibraryPresent(L"mfplat.dll") || !SystemLibraryPresent(L"mfreadwrite.dll")) {
     error_ = VideoError{"unsupported",
                         "Media Foundation isn't installed (Windows N editions need the Media "
@@ -586,13 +544,9 @@ std::optional<VideoError> Mp4Writer::Open() {
   for (const auto& clip : config_.clips) {
     if (auto error = VideoClipDecoder::Probe(clip.path)) return error;
   }
-  // From here on the output path is ours: a stale file there goes now, and
-  // whatever is written goes on failure.
   created_ = true;
   EnsureParentFolder(config_.output);
   DeleteWithRetry(config_.output);
-  // Hardware encoder first, then the software one, then the software one
-  // without colour tags in case an encoder rejects them.
   const std::pair<bool, bool> attempts[] = {{true, true}, {false, true}, {false, false}};
   std::optional<VideoError> error;
   for (const auto& attempt : attempts) {
@@ -600,7 +554,7 @@ std::optional<VideoError> Mp4Writer::Open() {
     if (!error) return std::nullopt;
     Release();
     DeleteWithRetry(config_.output);
-    if (error->code == "io") break;  // A bad path won't work in software either.
+    if (error->code == "io") break;
   }
   return error;
 }
@@ -637,9 +591,6 @@ std::optional<VideoError> Mp4Writer::OpenWriter(bool hardware, bool tagged) {
     return Failure(IoOr(hr, "encoder_unavailable"),
                    std::string("The MP4 writer refused H.264 (") + stage + ")", hr);
   }
-  // Keyframe every ~2 s and the target bitrate, passed to the encoder's
-  // ICodecAPI by the sink writer. Some hardware encoders reject a property;
-  // then the encoder's defaults are used.
   ComPtr<IMFAttributes> encoding;
   hr = MFCreateAttributes(&encoding, 2);
   if (SUCCEEDED(hr)) {
@@ -670,8 +621,6 @@ std::optional<VideoError> Mp4Writer::OpenWriter(bool hardware, bool tagged) {
                    std::string("The MP4 writer didn't start (") + stage + ")", hr);
   }
 
-  // Belt and braces for encoders that ignore the attribute route: set the
-  // GOP on the encoder itself. Best effort.
   ComPtr<ICodecAPI> codec;
   if (SUCCEEDED(writer->GetServiceForStream(streams_->video, GUID_NULL, IID_PPV_ARGS(&codec))) &&
       codec) {
@@ -691,8 +640,6 @@ std::optional<VideoError> Mp4Writer::WriteFrame(const uint8_t* rgba, int64_t ind
   if (!streams_ || finished_) return VideoError{"closed", "The writer is closed."};
   auto error = WriteFrameOnce(rgba, index);
   if (error && index == 0 && hardware_ && error->code != "io") {
-    // Some hardware encoders accept the setup and then refuse the first
-    // frame. Nothing is lost yet: start again in software.
     Release();
     DeleteWithRetry(config_.output);
     if (auto reopened = OpenWriter(false, tagged_)) {
@@ -708,14 +655,6 @@ std::optional<VideoError> Mp4Writer::WriteFrame(const uint8_t* rgba, int64_t ind
 }
 
 std::optional<VideoError> Mp4Writer::WriteFrameOnce(const uint8_t* rgba, int64_t index) {
-  // Sound up to the end of this frame (plus at most one 93 ms chunk), so
-  // neither stream runs ahead. The MP4 sink interleaves by time: once one
-  // stream's delivered samples run about 1.2 s past the other's it stops
-  // requesting the leader, and the sink writer's throttling then blocks
-  // WriteSample on it. Everything is written from this one thread, so a
-  // blocked sound write would stall the film for good. Audio a second ahead
-  // (phase 2b) plus the video encoder's own latency could reach that window;
-  // in step, only the encoder latency separates the streams.
   if (auto error = PumpAudio(static_cast<double>(index + 1) / config_.fps)) return error;
 
   const size_t luma = static_cast<size_t>(config_.width) * static_cast<size_t>(config_.height);
@@ -761,7 +700,6 @@ std::optional<VideoError> Mp4Writer::PumpAudio(double until_seconds) {
     ComPtr<IMFSample> sample;
     if (SUCCEEDED(hr)) hr = MFCreateSample(&sample);
     if (SUCCEEDED(hr)) hr = sample->AddBuffer(buffer.Get());
-    // The AAC encoder needs a time and a non-zero duration on every sample.
     const LONGLONG time = first * kUnitsPerSecond / kAudioRate;
     const LONGLONG end = (first + frames) * kUnitsPerSecond / kAudioRate;
     if (SUCCEEDED(hr)) hr = sample->SetSampleTime(time);
@@ -776,12 +714,6 @@ std::optional<VideoError> Mp4Writer::PumpAudio(double until_seconds) {
 std::optional<VideoError> Mp4Writer::Finish() {
   if (!streams_ || finished_) return VideoError{"closed", "The writer is closed."};
   if (frames_written_ == 0) return VideoError{"invalid_argument", "No frames were added."};
-  // The sound runs to the duration. If the caller stopped well short of it
-  // (Dart's count can be one frame under the limit, which is harmless), the
-  // missing frames are announced as a gap, as SendStreamTick's documentation
-  // asks, so the sink keeps taking sound past the last picture instead of
-  // waiting for video that never comes. Best effort: Finalize ends both
-  // streams anyway.
   const int64_t limit = config_.FrameLimit();
   if (limit - frames_written_ >= config_.fps / 2) {
     for (int64_t index = frames_written_; index < limit; ++index) {
@@ -807,7 +739,6 @@ void Mp4Writer::Abort() {
 
 void Mp4Writer::Release() {
   if (streams_ && streams_->writer && !finished_) {
-    // Without Finalize the MP4 sink holds the file until it shuts down.
     ComPtr<IMFMediaSink> sink;
     if (SUCCEEDED(streams_->writer->GetServiceForStream(kMediaSink, GUID_NULL,
                                                         IID_PPV_ARGS(&sink))) &&

@@ -12,12 +12,6 @@ import 'package:huda/presentation/widgets/share/share_image_frame.dart';
 import 'package:huda/presentation/widgets/share/share_pagination.dart';
 import 'package:huda/presentation/widgets/share/share_style.dart';
 
-/// The Athkar share look (interim, phase 1): the pointed arch fills the
-/// page, the rising sun sits in the arch head, the chapter title sits
-/// inside under the spring line, and the ×N medallion straddles the arch
-/// base between the page number and the gilt Huda mark. Square drops the
-/// eyebrow. In a Story the text room ends on the 400 px line and the foot
-/// rests in the bottom overlay zone.
 class AthkarShareStyle extends ShareStyle {
   const AthkarShareStyle();
 
@@ -27,17 +21,14 @@ class AthkarShareStyle extends ShareStyle {
   @override
   bool fits(ShareContent content) => content is AthkarShareContent;
 
-  /// Space between the dhikr and its translation (the petal divider).
   static const double blockGap = 14 + 16 + 12;
 
   static const _medallion = 56.0;
   static const _side = 16.0;
   static const _inner = 18.0;
 
-  /// The arch's inner padding under the text (room for the medallion).
   static const _archFoot = _medallion / 2 + 8;
 
-  /// The foot under the arch base: half the medallion and the source line.
   static const _footHeight = _medallion / 2 + 3 + 16;
 
   @override
@@ -140,7 +131,6 @@ class AthkarShareStyle extends ShareStyle {
             padding: const EdgeInsets.fromLTRB(_inner, 0, _inner, _archFoot),
             child: Column(
               children: [
-                // The rising sun rests on the spring line, inside the head.
                 SizedBox(
                   height: s + headH,
                   child: Align(
@@ -173,9 +163,6 @@ class AthkarShareStyle extends ShareStyle {
         );
       },
     );
-    // Below the arch base: the medallion straddles the base with the
-    // source inscribed under it; the page number sits at the start, the
-    // gilt Huda mark at the end.
     final foot = SizedBox(
       height: _footHeight,
       child: Stack(
@@ -256,8 +243,6 @@ class AthkarShareStyle extends ShareStyle {
     );
   }
 
-  /// Story only: the overlay zones carry no text, just soft lantern light
-  /// at the arch head and five-petal rosettes resting in the bottom zone.
   List<Widget> _storyLight(BuildContext context) {
     final glow = context.tokens.gilt;
     return [

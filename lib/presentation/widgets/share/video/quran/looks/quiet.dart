@@ -5,8 +5,6 @@ import '../../engine/recited.dart';
 import '../../engine/sketch.dart';
 import '../quran_page.dart';
 
-/// Only the words: a dark page, and one lamp that leans toward the line being
-/// recited.
 class QuietPage extends QuranPage {
   QuietPage(QuranWords text)
     : super(
@@ -61,8 +59,6 @@ class QuietPage extends QuranPage {
     };
   }
 
-  /// The lamp leans from line to line, slowly, a little ahead of the voice:
-  /// where it is, and how strong.
   (double, double) get _lamp {
     double y = 0, on = 0, sum = 0;
     for (int k = 0; k < 25; k++) {

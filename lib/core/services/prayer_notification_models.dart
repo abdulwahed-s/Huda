@@ -6,8 +6,6 @@ import 'package:prayer_time_plus/prayer_time_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 class PrayerNotificationEvent {
-  // TZDateTime's UTC identity is isolate-local. Store a plain UTC DateTime so
-  // the instant and its JSON representation survive worker/storage transfers.
   PrayerNotificationEvent({
     required this.id,
     required this.prayer,
@@ -32,10 +30,8 @@ class PrayerNotificationEvent {
   final int id;
   final Prayer prayer;
 
-  /// Prayer time expressed as calendar/wall-clock components.
   final DateTime scheduledTime;
 
-  /// The authoritative instant passed to every platform scheduler.
   final DateTime scheduledInstantUtc;
   final String timeZoneName;
   final String title;
@@ -397,14 +393,10 @@ class PrayerScheduleResult {
 
   static const localBridgeMessage = 'localBridge';
 
-  /// Scheduled, but Android may deliver a few minutes late (no exact alarms).
-  /// Counts as working; the ready card offers exact alarms.
   static const inexactMessage = 'inexactNotificationOnly';
 
-  /// The device's own scheduling failed (not a server or network problem).
   static const localFailureMessage = 'localFailure';
 
-  /// iOS: older server-sent alerts still need one online handoff.
   static const migrationPendingMessage = 'migrationPending';
 
   bool get isSuccess =>

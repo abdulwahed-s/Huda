@@ -3,16 +3,12 @@ using Huda.PrayerTaskbar.Core;
 
 namespace Huda.PrayerTaskbar;
 
-/// Where the caption sits: [X]/[Width] along a horizontal taskbar, or
-/// [Y]/[Height] down a side one ([Vertical]), in physical pixels.
 internal sealed record TaskbarLayout(nint Handle, NativeMethods.Rect Bounds, int X,
     int Width, uint Dpi, bool Visible, TaskbarEdge Edge = TaskbarEdge.Bottom, int Y = 0, int Height = 0)
 {
     public bool Vertical => Edge is TaskbarEdge.Left or TaskbarEdge.Right;
 }
 
-// All Explorer discovery lives here. Polling is coalesced on a separate STA;
-// no UIAutomation callback can re-enter the helper's WinUI tree.
 internal sealed class TaskbarInspector(Func<int> width, Func<int> height, Action<TaskbarLayout?> publish) : IDisposable
 {
     private readonly ManualResetEventSlim _stop = new();
@@ -45,8 +41,6 @@ internal sealed class TaskbarInspector(Func<int> width, Func<int> height, Action
         if (!NativeMethods.GetMonitorInfo(NativeMethods.MonitorFromWindow(taskbar, 2), ref info) ||
             (info.Flags & 1) == 0)
             return null;
-        // Any edge: Windows 11 sets the taskbar at the bottom, but tools and
-        // older layouts move it to the top or a side.
         var edge = FlyoutPlacement.Edge(new PixelRect(rect.Left, rect.Top, rect.Right, rect.Bottom),
             new PixelRect(info.Monitor.Left, info.Monitor.Top, info.Monitor.Right, info.Monitor.Bottom));
         var vertical = edge is TaskbarEdge.Left or TaskbarEdge.Right;
@@ -68,7 +62,6 @@ internal sealed class TaskbarInspector(Func<int> width, Func<int> height, Action
                 if (Convert.ToInt32(element.Property(30002)) == Environment.ProcessId) return;
                 var type = Convert.ToInt32(element.Property(30003));
                 var bounds = element.Property(30001) as double[];
-                // Spans along the taskbar: x on a horizontal one, y on a side one.
                 if (depth > 0 && bounds is { Length: 4 } && bounds[2] > 0 && bounds[3] > 0 &&
                     (vertical ? bounds[0] < rect.Right && bounds[0] + bounds[2] > rect.Left
                         : bounds[1] < rect.Bottom && bounds[1] + bounds[3] > rect.Top) &&
@@ -87,7 +80,6 @@ internal sealed class TaskbarInspector(Func<int> width, Func<int> height, Action
                 }
             }
             Visit(root, 0);
-            // Empty, incomplete or enormous trees cannot establish a safe gap.
             if (occupied.Count == 0 || count > 512) return null;
         }
         finally
@@ -98,7 +90,6 @@ internal sealed class TaskbarInspector(Func<int> width, Func<int> height, Action
         }
         var physicalWidth = (int)Math.Ceiling(width() * dpi / 96.0);
         var physicalHeight = (int)Math.Ceiling(height() * dpi / 96.0);
-        // The gap nearest the clock: the right end, or the bottom of a side taskbar.
         var at = vertical
             ? TaskbarSpace.FindGap(rect.Top, rect.Bottom, occupied, physicalHeight, (int)(8 * dpi / 96))
             : TaskbarSpace.FindGap(rect.Left, rect.Right, occupied, physicalWidth, (int)(8 * dpi / 96));
@@ -117,7 +108,6 @@ internal sealed class TaskbarInspector(Func<int> width, Func<int> height, Action
 
     public void Dispose() => _stop.Set();
 
-    // Only the leading, used vtable entries are declared. Unused entries preserve order.
     [ComImport, Guid("30CBE57D-D9D0-452A-AB13-7AC5AC4825EE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IUIAutomation
     {

@@ -301,8 +301,6 @@ class _Words extends StatelessWidget {
         ? null
         : CountdownFormat.spoken(Duration(seconds: left), l10n);
     final unitColor = Color.lerp(tokens.onChrome, tokens.onChromeMuted, 0.4);
-    // At zero the numerals give way to "Now" until the page switches to its
-    // "started" layout (within a second, from the prayer stream).
     Widget arrival(TextStyle? style) => Text(
       l10n.prayerTimelineNow,
       style: style?.copyWith(color: tokens.gilt),

@@ -8,8 +8,6 @@ import 'package:flutter/scheduler.dart';
 import 'tree_painter.dart';
 import 'tree_play.dart';
 
-/// The living tree under a finger. The header and the tree's own page show
-/// the same [play]; only the one that is [live] moves it.
 class TreeScene extends StatefulWidget {
   const TreeScene({
     super.key,
@@ -27,11 +25,8 @@ class TreeScene extends StatefulWidget {
   final Size size;
   final bool live;
 
-  /// It stands in a page that scrolls: only a sideways stroke turns the
-  /// sky, and a stroke up or down is the page's.
   final bool scrolls;
 
-  /// Where a tap landed, in the scene's own (never mirrored) places.
   final void Function(Offset at, TreeGrip on)? onTap;
 
   @override
@@ -43,8 +38,6 @@ class _TreeSceneState extends State<TreeScene> with SingleTickerProviderStateMix
   Timer? _breeze;
   Duration _last = Duration.zero;
 
-  /// In a breeze the tree is drawn 25 times a second; under a hand, or
-  /// with anything flying, as often as the screen can.
   static const _slow = Duration(milliseconds: 40);
 
   int? _finger;
@@ -150,7 +143,6 @@ class _TreeSceneState extends State<TreeScene> with SingleTickerProviderStateMix
   void _move(PointerMoveEvent e) {
     if (e.pointer != _finger) return;
     final at = _at(e.localPosition), dt = _step(e);
-    // The page may scroll under the finger: how far the finger itself went.
     final by = widget.look.mirror ? Offset(-e.localDelta.dx, e.localDelta.dy) : e.localDelta;
     widget.play.move(at, by, dt);
     _was = at;
@@ -162,7 +154,6 @@ class _TreeSceneState extends State<TreeScene> with SingleTickerProviderStateMix
     final at = _at(e.localPosition), dt = _step(e);
     final cursor = widget.play.over(at) ? SystemMouseCursors.click : MouseCursor.defer;
     if (cursor != _cursor) setState(() => _cursor = cursor);
-    // A mouse coming in from elsewhere has no speed yet.
     if (dt < .12) widget.play.hover(at, at - _was, dt);
     _was = at;
     _keepTime();

@@ -1,20 +1,13 @@
 import Foundation
 
-/// What the Miqaat Screen Time shield says and which colours it uses, from
-/// what Huda keeps in the app group: the look (`NativeMiqaatLook` in
-/// Flutter: palette, language, Numerals, Time format, words), today's
-/// windows and the minutes spent in Huda as it last went to the background.
-/// Foundation only, so it's testable without the shield extension.
 struct MiqaatShieldText {
     static let lookKey = "miqaat_shield_look"
     static let slotsKey = "miqaat_shield_slots"
 
-    /// One light-or-dark set of shield colours, as 0xAARRGGBB.
     struct Palette: Equatable {
         var background: UInt32, ink: UInt32, sub: UInt32, button: UInt32
         var buttonInk: UInt32, gilt: UInt32, wood: UInt32, glow: UInt32
 
-        /// Huda's default palette (teal), as `NativeMiqaatLook` derives it.
         static let fallbackDark = Palette(background: 0xFF071D1C, ink: 0xFFF7F3EA, sub: 0xB8F7F3EA, button: 0xFF1A6B65,
                                           buttonInk: 0xFFF7F3EA, gilt: 0xFFDECB7C, wood: 0xFF092422, glow: 0xFFADB376)
         static let fallbackLight = Palette(background: 0xFFECEDEC, ink: 0xFF1A1C1B, sub: 0xA81A1C1B, button: 0xFF0E3936,
@@ -69,7 +62,6 @@ struct MiqaatShieldText {
         }))
     }
 
-    /// "6:00 AM", "٦:٠٠ ص" or "06:00", from minutes after midnight.
     func clock(_ minutes: Int, device24h: Bool, am: String, pm: String) -> String {
         let hour = minutes / 60 % 24
         let minute = String(format: "%02d", minutes % 60)
@@ -80,8 +72,6 @@ struct MiqaatShieldText {
             .replacingOccurrences(of: "{period}", with: hour < 12 ? (strings["am"] ?? am) : (strings["pm"] ?? pm))
     }
 
-    /// The window that's on now (same rule as Miqaat Lock in the app: ISO
-    /// weekdays, an end before the start runs past midnight).
     static func activeWindow(slotsJSON: String?, now: Date, calendar: Calendar = .current) -> Window? {
         guard let data = slotsJSON?.data(using: .utf8),
               let slots = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
@@ -99,9 +89,6 @@ struct MiqaatShieldText {
         return nil
     }
 
-    /// The shield's subtitle: minutes in Huda this window (as of when Huda
-    /// last went to the background), how to continue, and the window's end.
-    /// [fallback] gives the bundled string for a key, with `%n$@` holes.
     func subtitle(progress: Progress, window: Window?, device24h: Bool, am: String, pm: String,
                   fallback: (String) -> String) -> String {
         let goal = max(1, progress.goalMinutes)

@@ -72,10 +72,6 @@ internal object PrayerWidgetScheduler {
         PrayerWidgetReliabilityManager.cancelTransitionSafetyNet(context)
     }
 
-    /**
-     * The garland's next bloom step or line change: cosmetic, so it waits
-     * for the device to wake rather than waking it. [atMillis] null clears it.
-     */
     fun scheduleRedraw(context: Context, atMillis: Long?) {
         runCatching {
             val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager

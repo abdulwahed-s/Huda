@@ -2,8 +2,6 @@ part of 'envelope.dart';
 
 const _crimson = Color(0xffa3243a), _moss = Color(0xff3f6b3a), _pearl = Color(0xfffffaee);
 
-/// The papers of the five dresses made by hand: cloth, binding, silk, mist
-/// and rain. They keep their colours in every palette, as the cards do.
 EnvelopeInk _crafted(EnvelopeDress d, Color Function(int v) p) => switch (d) {
   EnvelopeDress.dear => EnvelopeInk(
     dress: d,
@@ -73,16 +71,13 @@ EnvelopeInk _crafted(EnvelopeDress d, Color Function(int v) p) => switch (d) {
   _ => throw ArgumentError.value(d),
 };
 
-/// Their cuts, prints, linings and closures.
 extension _Crafts on EnvelopeArt {
   static const made = {EnvelopeDress.dear, EnvelopeDress.prophets, EnvelopeDress.loved, EnvelopeDress.heavy, EnvelopeDress.sky};
 
-  /// The flap from [l], [y] round to [r], [y]; the path is closed after.
   void _craftCut(Path path, double l, double r, double y, double tip) {
     final d = tip - y, half = (r - l) / 2;
     switch (dress) {
       case EnvelopeDress.dear:
-        // A cloth folded straight over, its corners turned.
         final k = half * .05, q = d * .10, low = y + d * _hem;
         path
           ..lineTo(l + k, low - q)
@@ -91,7 +86,6 @@ extension _Crafts on EnvelopeArt {
           ..quadraticBezierTo(r - k * 1.1, low, r - k, low - q)
           ..lineTo(r, y);
       case EnvelopeDress.prophets:
-        // The fore-edge flap of an old binding.
         final side = y + d * .30, s = half * .05;
         path
           ..lineTo(l, side)
@@ -100,14 +94,12 @@ extension _Crafts on EnvelopeArt {
           ..lineTo(r, side)
           ..lineTo(r, y);
       case EnvelopeDress.loved:
-        // Full shoulders drawn in to a point.
         path
           ..cubicTo(l + half * .05, y + d * .48, l + half * .34, y + d * .80, cx - half * .30, y + d * .84)
           ..quadraticBezierTo(cx - half * .09, y + d * .86, cx, tip)
           ..quadraticBezierTo(cx + half * .09, y + d * .86, cx + half * .30, y + d * .84)
           ..cubicTo(r - half * .34, y + d * .80, r - half * .05, y + d * .48, r, y);
       case EnvelopeDress.heavy:
-        // Two easy slopes and a tongue that tucks in.
         final t = half * .13;
         path
           ..cubicTo(l + half * .26, y + d * .25, l + half * .44, y + d * .64, cx - half * .30, y + d * .70)
@@ -117,7 +109,6 @@ extension _Crafts on EnvelopeArt {
           ..cubicTo(cx + t, y + d * .78, cx + t * 1.4, y + d * .73, cx + half * .30, y + d * .70)
           ..cubicTo(r - half * .44, y + d * .64, r - half * .26, y + d * .25, r, y);
       default:
-        // A cloud's edge: three rounds, the middle one lowest.
         path
           ..cubicTo(l, y + d * .44, l + half * .26, y + d * .80, cx - half * .50, y + d * .60)
           ..cubicTo(cx - half * .46, y + d * 1.133, cx + half * .46, y + d * 1.133, cx + half * .50, y + d * .60)
@@ -131,7 +122,6 @@ extension _Crafts on EnvelopeArt {
     final b = area.getBounds(), r = math.Random(flapSide ? 4 : 8);
     switch (dress) {
       case EnvelopeDress.dear:
-        // Linen: threads both ways, a few of them thicker.
         final step = math.max(1.6, w * .0085), light = Path(), dark = Path();
         for (var x = b.left; x < b.right; x += step) {
           (r.nextBool() ? light : dark).addRect(Rect.fromLTWH(x, b.top, step * (.26 + .30 * r.nextDouble()), b.height));
@@ -142,7 +132,6 @@ extension _Crafts on EnvelopeArt {
         c.drawPath(light, _fill(Colors.white.withValues(alpha: .13)));
         c.drawPath(dark, _fill(ink.goldDark.withValues(alpha: .085)));
       case EnvelopeDress.prophets:
-        // The grain of the leather.
         final light = Path(), dark = Path(), n = w >= 200 ? 260 : 120;
         for (var i = 0; i < n; i++) {
           final at = Offset(b.left + r.nextDouble() * b.width, b.top + r.nextDouble() * b.height), s = math.max(.35, w * (.0016 + .0022 * r.nextDouble()));
@@ -151,8 +140,6 @@ extension _Crafts on EnvelopeArt {
         c.drawPath(light, _fill(const Color(0xffe59a72).withValues(alpha: .16)));
         c.drawPath(dark, _fill(Colors.black.withValues(alpha: .20)));
       case EnvelopeDress.loved:
-        // The old weavers' lattice of pointed ovals, a flower in each, seen
-        // only as the silk turns the light.
         final net = Path(), flower = Path(), step = w * .15;
         _drop(b, step, (at, odd) {
           final x = step * .5, y = step * .5;
@@ -167,7 +154,6 @@ extension _Crafts on EnvelopeArt {
         c.drawPath(net, _line(woven.withValues(alpha: .24), (w * .0050).clamp(.5, 2.2)));
         c.drawPath(flower, _fill(woven.withValues(alpha: .15)));
       case EnvelopeDress.heavy:
-        // Still water: a few long lines, wide apart.
         for (var i = 0; i < 9; i++) {
           final y = b.top + b.height * (i + .6) / 9, a = w * (.006 + .004 * r.nextDouble()), at = r.nextDouble() * 6;
           final p = Path()..moveTo(b.left, y + a * math.sin(at));
@@ -177,7 +163,6 @@ extension _Crafts on EnvelopeArt {
           c.drawPath(p, _line(Colors.white.withValues(alpha: i.isEven ? .30 : .18), (w * .0035).clamp(.5, 1.6)));
         }
       default:
-        // Rain, all of it leaning one way.
         final near = Path(), far = Path(), v = Offset(-w * .010, w * .040);
         for (var i = 0; i < 74; i++) {
           final at = Offset(b.left + r.nextDouble() * b.width, b.top + r.nextDouble() * b.height), k = r.nextDouble();
@@ -191,7 +176,6 @@ extension _Crafts on EnvelopeArt {
   }
 
   void _craftLining(Canvas c, Rect b, double? up) {
-    // On the open flap a motif is seen the other way up.
     final turn = up == null ? 0.0 : math.pi;
     switch (dress) {
       case EnvelopeDress.dear:
@@ -229,7 +213,6 @@ extension _Crafts on EnvelopeArt {
         c.drawPath(blossom, _fill(const Color(0xffe88b7c)));
         c.drawPath(hearts, _fill(ink.gold));
       case EnvelopeDress.heavy:
-        // The light that is already on the other side.
         c.drawRect(b, _wash(b, const [Color(0xfffff3cf), Color(0xfff7d79a)]));
         if (!fine) return;
         final leaf = Path(), step = w * .12;
@@ -245,7 +228,6 @@ extension _Crafts on EnvelopeArt {
     }
   }
 
-  /// What is worked on the flap itself, under its closure.
   void _trim(Canvas c) {
     switch (dress) {
       case EnvelopeDress.dear:
@@ -277,7 +259,6 @@ extension _Crafts on EnvelopeArt {
         c.drawPath(cream, _fill(_pearl));
         c.restore();
       case EnvelopeDress.prophets:
-        // Gold tooling: a rule of beads, and the almond in the middle.
         for (final m in _flap(reach, w * .034).computeMetrics()) {
           final beads = Path(), step = math.max(2.6, w * .0165);
           for (var at = 0.0; at < m.length; at += step) {
@@ -317,7 +298,6 @@ extension _Crafts on EnvelopeArt {
             ..moveTo(tip.dx, tip.dy + s * a * .16)
             ..quadraticBezierTo(tip.dx + b * .28, tip.dy, tip.dx, tip.dy - s * a * .16)
             ..quadraticBezierTo(tip.dx - b * .28, tip.dy, tip.dx, tip.dy + s * a * .16);
-          // The corner pieces, at the hinge: a quarter of the almond's leaf.
           final q = Offset(cx + s * (w / 2 - w * .050), rect.top + w * .036), k = reach * .27;
           drops
             ..moveTo(q.dx, q.dy)
@@ -358,7 +338,6 @@ extension _Crafts on EnvelopeArt {
 
   Rect _stitch(Offset at, double s) => Rect.fromCenter(center: at, width: s * .80, height: s * .80);
 
-  /// A small diamond in cross-stitch.
   void _stitches(Path into, Offset at, double s, int size) {
     for (var x = -size; x <= size; x++) {
       for (var y = -size; y <= size; y++) {
@@ -368,7 +347,6 @@ extension _Crafts on EnvelopeArt {
     }
   }
 
-  /// Two squares laid over each other.
   Path _khatam(Offset at, double r) {
     final p = Path();
     for (var i = 0; i <= 16; i++) {
@@ -379,7 +357,6 @@ extension _Crafts on EnvelopeArt {
     return p..close();
   }
 
-  /// A pomegranate hanging from its twig, crown down.
   void _pomegranate(Path fruit, Path leaf, Offset at, double s, double turn) {
     final m = (Matrix4.translationValues(at.dx, at.dy, 0)..rotateZ(turn)).storage;
     fruit.addPath(
@@ -407,7 +384,6 @@ extension _Crafts on EnvelopeArt {
     );
   }
 
-  /// Two leaves just out of the ground.
   void _shoot(Path into, Offset at, double s, double turn) {
     final p = Path()..addRect(Rect.fromLTWH(-s * .045, -s * .05, s * .09, s * .95));
     for (final k in [-1.0, 1.0]) {
@@ -430,7 +406,6 @@ extension _Crafts on EnvelopeArt {
     into.addPath(p, Offset.zero, matrix4: (Matrix4.translationValues(at.dx, at.dy, 0)..rotateZ(turn)).storage);
   }
 
-  /// Mother-of-pearl, sewn on with the embroidery's own thread.
   void _shell(Canvas c, Offset at, double r) {
     if (!tiny) c.drawCircle(at + Offset(0, r * .18), r, _soft(ink.shadow.withValues(alpha: .5), r * .16));
     c.drawCircle(
@@ -453,7 +428,6 @@ extension _Crafts on EnvelopeArt {
     }
   }
 
-  /// A gilt boss, cut like a flower.
   void _boss(Canvas c, Offset at, double r) {
     if (!tiny) c.drawCircle(at + Offset(0, r * .20), r, _soft(ink.shadow.withValues(alpha: .6), r * .18));
     c.drawCircle(
@@ -472,7 +446,6 @@ extension _Crafts on EnvelopeArt {
     c.drawCircle(at, r * .20, _fill(_mix(ink.gold, Colors.white, .5)));
   }
 
-  /// A silk tassel hanging from the flap's point.
   void _tassel(Canvas c, Offset top, double s) {
     c.save();
     c.translate(top.dx, top.dy);
@@ -506,8 +479,6 @@ extension _Crafts on EnvelopeArt {
     c.restore();
   }
 
-  /// The tongue goes under a strap of the same paper; an olive twig is
-  /// slipped in with it.
   void _tuck(Canvas c, double tip) {
     final y = tip - reach * .125, half = tiny ? w * .15 : w * .135, t = tiny ? w * .075 : w * .034;
     final strap = Rect.fromCenter(center: Offset(cx, y), width: half * 2, height: t);
@@ -553,7 +524,6 @@ extension _Crafts on EnvelopeArt {
     c.restore();
   }
 
-  /// One drop of rain, clear as glass.
   void _glassDrop(Canvas c, Offset at, double s) {
     final drop = Path()
       ..moveTo(at.dx, at.dy - s * .92)

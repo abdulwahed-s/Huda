@@ -4,7 +4,6 @@ using PrayerTimePlus;
 
 namespace Huda.PrayerTaskbar.Core;
 
-// This exchange is owned by Flutter. The companion never edits preferences.
 public sealed record TaskbarConfiguration
 {
     public const int SupportedSchemaVersion = 1;
@@ -18,7 +17,6 @@ public sealed record TaskbarConfiguration
     public PrayerExperience? PrayerExperience { get; init; }
     public DateTimeOffset? PrayerExperienceActiveFromUtc { get; init; }
     public PrayerNotificationContract? NotificationContract { get; init; }
-    /// <summary>Repeating reminders whose toasts the companion keeps topped up.</summary>
     public IReadOnlyList<ReminderRule> ReminderRules { get; init; } = [];
 
     public static JsonSerializerOptions JsonOptions { get; } = new(JsonSerializerDefaults.Web);
@@ -111,7 +109,6 @@ public sealed record TaskbarPreferences
     public string TextColor { get; init; } = "automatic";
     public string TextSize { get; init; } = "medium";
     public bool ShowIcon { get; init; } = true;
-    /// Exit opens Huda to ask first; off after "Don't ask again".
     public bool ConfirmExit { get; init; } = true;
 }
 
@@ -151,13 +148,9 @@ public sealed record Presentation
     public required string ThemeMode { get; init; }
     public required uint PrimaryColor { get; init; }
     public required string Numerals { get; init; }
-    /// The full Numerals choice, Bengali included. `Numerals` keeps the names
-    /// older companions accept, so one still running never rejects an update.
     public string? DigitSystem { get; init; }
     public required bool Use24HourClock { get; init; }
-    // Schema 1 configurations from older Huda builds retain their native font.
     public string FontFamily { get; init; } = "system";
-    /// The user's Lantern palette; teal until an app that sends it.
     public PresentationPalette? Palette { get; init; }
     public required Dictionary<string, string> Strings { get; init; }
     public string Label(string key) => Strings.GetValueOrDefault(key,
@@ -174,7 +167,6 @@ public sealed record Presentation
             "prayerNextNotification" => "Next: {prayer} in {duration}",
             "prayerAdvanceBody" => "{prayer} in {minutes} minutes.",
             "am" => "AM", "pm" => "PM", "timeWithPeriod" => "{time} {period}",
-            // The almanac's words, for a newer companion beside an older app.
             "hourUnit" => "h", "minuteUnit" => "m", "secondUnit" => "s",
             "nameCountdown" => "{prayer} in {time}", "nameElapsed" => "{prayer} {time}",
             "nextPrayer" => "Next prayer", "now" => "Now",
@@ -193,7 +185,6 @@ public sealed record PresentationPalette
     public required PaletteTokens Dark { get; init; }
 }
 
-/// ARGB colours from the app's theme (`HudaTokens` and the colour scheme).
 public sealed record PaletteTokens
 {
     public required uint Chrome { get; init; }
@@ -213,7 +204,6 @@ public sealed record PaletteTokens
     internal bool Opaque => new[] { Chrome, ChromeEnd, OnChrome, Lit, Gilt, Ornament, Primary, SurfaceLow,
         OnSurface, OnSurfaceVariant, OutlineVariant, Error }.All(value => value >> 24 == 0xFF);
 
-    /// Teal, until the app has sent the user's palette (the Mac's fallback).
     public static PaletteTokens FallbackLight { get; } = new()
     {
         Chrome = 0xFF0E3936, ChromeEnd = 0xFF165A56, OnChrome = 0xFFF7F3EA, Lit = 0xFF165A56, Gilt = 0xFFDECB7C,

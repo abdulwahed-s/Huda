@@ -50,7 +50,6 @@ class AndroidPrayerExperienceService extends ChangeNotifier {
             );
           }
         } finally {
-          // Reminders before prayers change how many prayers native can hold.
           if (current.eligibilitySignature !=
                   acknowledged.eligibilitySignature ||
               current.advanceActive != acknowledged.advanceActive) {

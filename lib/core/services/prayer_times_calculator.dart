@@ -431,8 +431,6 @@ class PrayerTimesCalculator {
         return (times: times, estimated: false);
       }
 
-      // An entire solar day from one latitude preserves the order of the
-      // prayers and their relation to sunrise and sunset.
       final direction = coordinates.latitude.sign;
       var latitude = coordinates.latitude.abs();
       while (latitude.isFinite && latitude > 0) {
@@ -500,9 +498,6 @@ class PrayerTimesCalculator {
     _CivilPrayerDay center,
     _CivilPrayerDay Function(DateTime) solve,
   ) {
-    // Blend 3 days either side where an estimate contributes. The center
-    // keeps the greatest weight. Every sample uses today's offset and
-    // method parameters so the blend never averages a DST or Ramadan change.
     const radius = 3;
     final samples = [
       for (var delta = -radius; delta <= radius; delta++)
@@ -548,8 +543,6 @@ class PrayerTimesCalculator {
   }
 
   static List<DateTime?> _civilTimes(PrayerTimes times) {
-    // The engine returns minutes modulo 24 hours on the requested date.
-    // Restore the civil day before translating the wall clock into an instant.
     const halfDay = Duration(hours: 12);
     const oneDay = Duration(days: 1);
     final rawFajr = times.fajr;
@@ -563,7 +556,6 @@ class PrayerTimesCalculator {
     final rawIsha = times.isha;
     final rawMaghrib = times.maghrib ?? times.sunset;
     final afternoon = times.asr ?? times.dhuhr;
-    // At the edge of polar day, sunset can be after civil midnight.
     final eveningShift =
         afternoon != null &&
             rawMaghrib != null &&

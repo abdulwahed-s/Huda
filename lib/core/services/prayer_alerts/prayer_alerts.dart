@@ -12,8 +12,6 @@ import 'package:huda/core/utils/platform_utils.dart';
 export 'package:huda/core/services/prayer_alerts/prayer_alert_controller.dart';
 export 'package:huda/core/services/prayer_alerts/prayer_alert_settings.dart';
 
-/// The prayer alert settings for this device. It outlives the sheet, so a
-/// save that is still running finishes after the sheet closes.
 abstract final class PrayerAlerts {
   static PrayerAlertController<Object?>? _shared;
 

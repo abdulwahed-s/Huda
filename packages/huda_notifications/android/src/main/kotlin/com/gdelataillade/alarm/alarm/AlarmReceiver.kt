@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import com.aw.huda.prayer.LegacySahurReceiver
 
-/** Compatibility for package alarms queued before the native Sahur migration. */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()

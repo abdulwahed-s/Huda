@@ -5,7 +5,6 @@ import 'package:huda/core/services/prayer_notification_models.dart';
 import 'package:huda/core/services/prayer_notification_scheduler.dart';
 import 'package:huda/core/services/service_locator.dart';
 
-/// Rebuilds the prayer schedule after settings change, as the old dialogs did.
 Future<void> reconcilePrayerAlerts(String reason) async {
   final PrayerScheduleResult result;
   try {
@@ -19,9 +18,6 @@ Future<void> reconcilePrayerAlerts(String reason) async {
       error,
     );
   }
-  // A schedule waiting for the user to confirm their location or country is
-  // not a failed save: the choice is stored and the schedule is built as soon
-  // as the location is verified.
   final waitingForLocation =
       result.status == PrayerScheduleStatus.deferred &&
       result.message == PrayerNotificationScheduler.verificationPendingMessage;
@@ -36,13 +32,10 @@ Future<void> reconcilePrayerAlerts(String reason) async {
   }
 }
 
-/// Desktop tests: Huda (or its companion) is running, so the alert is shown
-/// after a short wait here, through the same native preview as before.
 class DelayedPrayerTest {
   Timer? _timer;
   Completer<bool>? _waiting;
 
-  /// True when the wait ended normally, false when [cancel]led.
   Future<bool> wait([Duration delay = const Duration(seconds: 10)]) {
     cancel();
     final waiting = _waiting = Completer<bool>();
@@ -60,6 +53,5 @@ class DelayedPrayerTest {
   }
 }
 
-/// Maps a shared style to the minute options that can be shown.
 int clampBefore(int minutes, List<int> options) =>
     options.contains(minutes) ? minutes : 0;

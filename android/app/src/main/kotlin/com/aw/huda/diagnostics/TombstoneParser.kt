@@ -1,28 +1,5 @@
 package com.aw.huda.diagnostics
 
-/**
- * Reduces an Android protobuf tombstone (`ApplicationExitInfo.getTraceInputStream()`
- * for `REASON_CRASH_NATIVE`, API 31+) to compact JSON (plan Phase 4 item 4).
- *
- * Field numbers are from AOSP `system/core/debuggerd/proto/tombstone.proto` at
- * commit `a3b721a32242006b59cb12bd62c9133632af3a2d`:
- * https://android.googlesource.com/platform/system/core/+/a3b721a32242006b59cb12bd62c9133632af3a2d/debuggerd/proto/tombstone.proto
- * (the same file as `refs/heads/main` on 2026-11-28, sha1 of the text
- * `76c9958be41cc46f2bf28ecc27d7599dc6c5b74c`).
- *
- * Kept: arch, build_fingerprint, revision, pid, tid, process_uptime,
- * signal_info (without its memory dump), abort_message, causes
- * (human_readable), threads (the crashing one with registers and up to 64
- * frames; up to 31 others with 16 frames each), and only the memory mappings
- * whose build id a kept frame references.
- * **Dropped, never decoded:** selinux_label, command_line, log_buffers
- * (logcat), open_fds, every memory dump, crash_details, stack history,
- * guest threads, the sender's uid/pid.
- *
- * [parse] never throws. Malformed or truncated input gives `null`, or what was
- * read before the damage with `"truncated_input": true` when that already
- * holds the signal or a thread.
- */
 internal object TombstoneParser {
     const val MAX_INPUT_BYTES = 8 * 1024 * 1024
     const val MAX_CRASHING_FRAMES = 64
@@ -31,7 +8,6 @@ internal object TombstoneParser {
     const val MAX_MAPPINGS = 32
     const val MAX_ABORT_CHARS = 512
 
-    // Tombstone
     private const val T_ARCH = 1
     private const val T_BUILD_FINGERPRINT = 2
     private const val T_REVISION = 3
@@ -44,7 +20,6 @@ internal object TombstoneParser {
     private const val T_MEMORY_MAPPINGS = 17
     private const val T_PROCESS_UPTIME = 20
 
-    // Signal
     private const val S_NUMBER = 1
     private const val S_NAME = 2
     private const val S_CODE = 3
@@ -53,31 +28,25 @@ internal object TombstoneParser {
     private const val S_HAS_FAULT_ADDRESS = 8
     private const val S_FAULT_ADDRESS = 9
 
-    // Cause
     private const val C_HUMAN_READABLE = 1
 
-    // map<uint32, Thread> entry
     private const val E_KEY = 1
     private const val E_VALUE = 2
 
-    // Thread
     private const val TH_ID = 1
     private const val TH_NAME = 2
     private const val TH_REGISTERS = 3
     private const val TH_CURRENT_BACKTRACE = 4
 
-    // Register
     private const val R_NAME = 1
     private const val R_U64 = 2
 
-    // BacktraceFrame
     private const val F_REL_PC = 1
     private const val F_FUNCTION_NAME = 4
     private const val F_FUNCTION_OFFSET = 5
     private const val F_FILE_NAME = 6
     private const val F_BUILD_ID = 8
 
-    // MemoryMapping
     private const val M_BEGIN = 1
     private const val M_END = 2
     private const val M_OFFSET = 3
@@ -240,7 +209,6 @@ internal object TombstoneParser {
         }
 
         return linkedMapOf(
-            // proto3 leaves out a default enum: no field 1 means ARM32 (= 0).
             "arch" to (arch ?: 0L).let { ARCH_NAMES.getOrNull(it.toInt()) ?: "arch_$it" },
             "build_fingerprint" to fingerprint,
             "revision" to revision,
@@ -392,11 +360,6 @@ internal object TombstoneParser {
         return mapping
     }
 
-    /**
-     * `libflutter.so` for `/data/app/~~x/com.aw.huda-y/base.apk!libflutter.so`,
-     * `libc.so` for `/apex/.../libc.so`. The folders can name the install, so
-     * only the module name crosses to Dart.
-     */
     fun moduleName(path: String?): String? {
         if (path.isNullOrEmpty()) return null
         val inApk = path.substringAfterLast('!', "")
@@ -408,11 +371,6 @@ internal object TombstoneParser {
     private fun hex(value: Long): String = "0x" + java.lang.Long.toHexString(value)
 }
 
-/**
- * A minimal protobuf wire-format reader (varint, fixed64, length-delimited,
- * fixed32; unknown fields skipped). Every read is bounds-checked and throws
- * [Malformed] instead of reading past its window.
- */
 internal class ProtoReader(
     private val buffer: ByteArray,
     start: Int = 0,
@@ -464,7 +422,6 @@ internal class ProtoReader(
         return sub
     }
 
-    /** At most [maxChars] characters; longer strings are cut (not an error). */
     fun readString(maxChars: Int): String {
         val length = readLength()
         val take = minOf(length, maxChars * 4)
@@ -481,8 +438,6 @@ internal class ProtoReader(
                 position += 8
             }
             2 -> {
-                // Read the length first: `position += readLength()` would add
-                // to the position from before the length's own bytes.
                 val length = readLength()
                 position += length
             }

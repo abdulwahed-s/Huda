@@ -7,7 +7,6 @@ import 'package:huda/core/services/prayer_alerts/prayer_alert_platform.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alert_settings.dart';
 import 'package:uuid/uuid.dart';
 
-/// Linux: Huda's background service saves the settings and delivers alerts.
 class LinuxPrayerAlertPlatform
     extends PrayerAlertPlatform<LinuxPrayerExperience> {
   LinuxPrayerAlertPlatform() {
@@ -31,7 +30,6 @@ class LinuxPrayerAlertPlatform
     _sync();
   }
 
-  /// Per-prayer settings need a companion that knows them (version 2).
   static bool get _perPrayer =>
       LinuxPrayerNotificationGateway.status.value.experienceVersion >= 2;
 
@@ -40,8 +38,6 @@ class LinuxPrayerAlertPlatform
       PrayerAlertCapabilities(
         perPrayer: _perPrayer,
         perPrayerReciter: _perPrayer,
-        // The legacy helper (Plasma, XFCE) delivers prayers from Huda's
-        // plan and has no reminders before them.
         beforeMinutes:
             _perPrayer &&
                 LinuxPrayerNotificationGateway.status.value.deliveryOwner ==

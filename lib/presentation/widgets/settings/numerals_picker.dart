@@ -3,7 +3,6 @@ import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/settings/settings_choice_cells.dart';
 
-/// Settings › Numbers and time › Numerals: each choice shows its own digits.
 class NumeralsPicker extends StatelessWidget {
   const NumeralsPicker({
     super.key,
@@ -24,7 +23,6 @@ class NumeralsPicker extends StatelessWidget {
       final digits = numerals.resolve(language);
       return SettingsChoiceCell(
         key: ValueKey('settings-numerals-${numerals.name}'),
-        // Urdu's own 4, 6 and 7 are what set it apart from Persian.
         sample: digits == DigitSystem.urdu ? '۴۶۷' : digits.digits('123'),
         sampleStyle: digits.style(
           theme.textTheme.titleMedium!.copyWith(

@@ -20,8 +20,6 @@ abstract interface class PrayerNotificationGateway {
 
   Future<List<PendingNotification>> pendingNotificationRequests();
 
-  /// [allowExact] lets batch callers skip the per-event exact-alarm
-  /// permission lookup; when omitted it is queried for this event.
   Future<bool> schedulePrayerEvent(
     PrayerNotificationEvent event, {
     bool? allowExact,
@@ -30,8 +28,6 @@ abstract interface class PrayerNotificationGateway {
   Future<void> cancelNotifications(Iterable<int> ids);
 }
 
-/// Optional capabilities for backends with authoritative delivery metadata.
-/// Existing mobile gateways can continue verifying their pending payloads.
 abstract interface class VerifiedPrayerNotificationGateway {
   bool get supportsSafeReplacement;
 
@@ -47,7 +43,6 @@ abstract interface class TransactionalPrayerGatewayProvider {
   Future<TransactionalPrayerNotificationGateway?> transactionalPrayerBackend();
 }
 
-/// Optional Android transactions; existing platform gateways remain unchanged.
 abstract interface class TransactionalPrayerNotificationGateway
     implements PrayerNotificationGateway {
   Future<bool> isEnabled();

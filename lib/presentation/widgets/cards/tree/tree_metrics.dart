@@ -6,8 +6,6 @@ import 'package:huda/core/layout/fold.dart';
 import '../envelope.dart';
 import 'tree_play.dart';
 
-/// Where everything stands in the header of the Cards page, for a window.
-/// Places run from the reading side; the scene mirrors itself in Arabic.
 @immutable
 class TreeMetrics {
   const TreeMetrics._({required this.height, required this.top, required this.words, required this.card, required this.at, required this.place});
@@ -39,7 +37,6 @@ class TreeMetrics {
         ? 78.0
         : 92.0;
     final below = short || fills ? height * .16 : roomy ? 74.0 : mid ? math.min(70.0, height * .16) : 50.0;
-    // A tree in full flower stays clear of the bar and its search field.
     final clear = top + (roomy && !short && !fills ? 62 : mid ? 20 : 8);
     var h = math.min(
       roomy
@@ -52,7 +49,6 @@ class TreeMetrics {
     var room = card * _spread;
     double left;
     if (split) {
-      // The tree on the far page of a book, its envelope on the near one.
       final rtl = Directionality.of(context) == TextDirection.rtl;
       final near = rtl ? size.width - fold.end : fold.start;
       final far = near + fold.end - fold.start;
@@ -85,25 +81,19 @@ class TreeMetrics {
     );
   }
 
-  /// Large text moves today's words out of the scene; on a table there is
-  /// room for them up to a point.
   static bool _fits(BuildContext context, bool fills) =>
       MediaQuery.textScalerOf(context).scale(10) <= (fills ? 17 : 13.75);
 
-  /// Whether today's words stand in the scene above a table's hinge.
   static bool wordsOnTable(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= 600 && _fits(context, true);
 
-  /// The envelope's width over the card's.
   static const _spread = 1.34;
   double get spread => _spread;
 
   final double height, top;
 
-  /// Whether today's words stand in the scene, or on the page under it.
   final bool words;
 
-  /// The size of today's card and its corner in the scene.
   final Size card;
   final Offset at;
   final TreePlace place;

@@ -4,10 +4,6 @@ import 'package:huda/cubit/onboarding/onboarding_environment.dart';
 
 part 'onboarding_state.dart';
 
-/// The first-run setup wizard's position: which steps show, where the
-/// person is and how each step ended. It holds no domain logic; each step
-/// calls the app's own cubits and services, and writes the keys they read,
-/// so nothing is asked twice. See `docs/onboarding_setup_redesign.md`.
 class OnboardingCubit extends Cubit<OnboardingState> {
   OnboardingCubit({required this.environment})
     : super(
@@ -28,8 +24,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   static const setupVersionKey = 'onboarding_setup_version';
   static const whatsNewKey = 'whats_new_last_seen_version';
 
-  /// Bumped when a later release adds steps, so people who finished an
-  /// older wizard could be shown only the new ones.
   static const setupVersion = 1;
 
   bool _reliability = false;
@@ -49,10 +43,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
         step,
   ];
 
-  /// Steps that depend on notification access: [reliability] when alerts
-  /// still have something to fix on this platform, [reminders] when
-  /// notifications are allowed. The step being shown and steps already
-  /// answered never disappear, so going back finds them.
   void setAvailability({bool? reliability, bool? reminders}) {
     _reliability = reliability ?? _reliability;
     _reminders = reminders ?? _reminders;
@@ -75,9 +65,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     if (!listEquals(steps, state.steps)) emit(state.copyWith(steps: steps));
   }
 
-  /// Ends the current step with [outcome] and moves to the next, or back
-  /// to the summary when the step was opened from it. On the last step it
-  /// does nothing: [finish] ends the wizard.
   void next([StepOutcome outcome = StepOutcome.done]) {
     if (state.finishing || state.isLast) return;
     final outcomes = {...state.outcomes, state.current: outcome};
@@ -101,17 +88,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     );
   }
 
-  /// "Not now": moves on, and the app asks again later.
   void skip() => next(StepOutcome.skipped);
 
-  /// The previous step, or the summary when the step was opened from it
-  /// (its choice stays as it is). False on the first step (system Back
-  /// leaves the app there, as before).
   bool back() {
     if (state.finishing) return false;
     if (state.reviewing) {
-      // A step that applies at once already holds what was picked: the
-      // summary says so. Others saved nothing and keep their outcome.
       final outcomes = state.current.appliesAtOnce
           ? {...state.outcomes, state.current: StepOutcome.done}
           : state.outcomes;
@@ -132,9 +113,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     return true;
   }
 
-  /// Jumps to a step already passed. From the summary (any step, the
-  /// language too) it opens that one step to change it, and the wizard
-  /// returns to the summary after it ([OnboardingState.reviewing]).
   void goTo(OnboardingStep step) {
     if (state.finishing || !state.steps.contains(step)) return;
     final target = state.steps.indexOf(step);
@@ -149,9 +127,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     );
   }
 
-  /// Ends the wizard, from the summary or "Skip setup": steps not reached
-  /// fall back to the app's usual prompts. Writes the keys bootstrap and
-  /// "What's new" read; Home opens next.
   Future<void> finish() async {
     if (state.finishing) return;
     emit(state.copyWith(finishing: true));
@@ -168,7 +143,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     if (!await cache.saveData(key: setupVersionKey, value: setupVersion)) {
       throw StateError('Setup version was not saved');
     }
-    // New people shouldn't get a "What's new" dialog on their first Home.
     try {
       final version = await environment.appVersion();
       if (version.isNotEmpty) {

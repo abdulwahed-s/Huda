@@ -12,8 +12,6 @@ import '../card_stage.dart';
 import '../card_world.dart';
 import '../m7/m7.dart';
 
-/// The first evening of Ramadan: a thin new moon over the roofs, windows that
-/// light up one by one, lanterns strung from minaret to minaret.
 class RamadanPage extends CardPage {
   RamadanPage(CardWords text)
     : super(
@@ -59,20 +57,16 @@ class RamadanPage extends CardPage {
   @override
   FilmNature get nature => around(NatureSound.night);
 
-  /// The roofs of the approved Ramadan card, in that card's own units.
   late final _roofs = borrow(
     M7Stage(const CardFilmSpec.pieces(CardWorld.ramadan, '05')),
   );
   static const _zoom = 1.5, _foot = Offset(270, 448);
 
-  /// How far the picture has gone down under the words.
   double get _down => mix(mix(0, 172, rise), 150, back);
 
-  /// A place among the roofs, on the leaf.
   Offset _at(double x, double y) =>
       p(270 + (x - _foot.dx) * _zoom, 960 - (_foot.dy - y) * _zoom + _down);
 
-  /// Dusk turns to night while the ayah is recited.
   double get _dark => e(2, duration * .8);
 
   static double _overRoofs(double x, double y) =>
@@ -94,7 +88,7 @@ class RamadanPage extends CardPage {
         box(-10, -240, 560, 1080),
         const [
           (0, 0x160f38), (.30, 0x2f1c55), (.50, 0x592c6c), (.66, 0x923f74),
-          (.78, 0xd8606c), (.87, 0xff9a66), (.95, 0xffc989), (1, 0xffd9a0), //
+          (.78, 0xd8606c), (.87, 0xff9a66), (.95, 0xffc989), (1, 0xffd9a0),
         ],
         seed: 12,
         stroke: 0xffd9c4,
@@ -105,7 +99,7 @@ class RamadanPage extends CardPage {
         box(-10, -240, 560, 1080),
         const [
           (0, 0x0b0a2a), (.34, 0x17133f), (.58, 0x2d1e56),
-          (.76, 0x5b2f66), (.88, 0xa14d69), (1, 0xe08a63), //
+          (.76, 0x5b2f66), (.88, 0xa14d69), (1, 0xe08a63),
         ],
         seed: 14,
         stroke: 0xffd9c4,
@@ -143,7 +137,6 @@ class RamadanPage extends CardPage {
     [0xf08a1d, 0xffd05a, 0xd6362a, 0xffd05a, 0xf08a1d],
   ];
 
-  /// The parapet of the roof we stand on, pierced with stars.
   void _ledge() {
     final wall = grad(0, 0, 0, 140, [0x6b2f57, 0x3a1a42, 0x1c0f2e]);
     rect(-10, 22, 560, 120, wall);
@@ -173,8 +166,6 @@ class RamadanPage extends CardPage {
       ..addOval(Rect.fromCircle(center: const Offset(-.30, -.24), radius: .93)),
   );
 
-  /// The new moon after sunset: lit from below on the right, where the sun
-  /// went.
   void _moon(double x, double y, double r) {
     dot(
       x,
@@ -182,7 +173,6 @@ class RamadanPage extends CardPage {
       r * 4.4,
       radial(x, y, r * 4.4, [0xffe3b0, 0xffc58d, 0xffb184], [.42, .13, 0]),
     );
-    // The dark side, just visible.
     dot(x, y, r, 0xffe0c0, .07);
     place(
       x,
@@ -211,7 +201,6 @@ class RamadanPage extends CardPage {
     within(_roofs, _zoom, _foot, down * .88, () => _roofs.layer('hills'));
     within(_roofs, _zoom, _foot, down, () {
       _roofs.layer('main');
-      // Night settles on the walls, and the windows answer it.
       final n = _roofs.lights.length;
       for (final (i, Offset(dx: x, dy: y)) in _roofs.lights.indexed) {
         final on = clamp((dark * 1.5 + .35) - ((i * 7) % n) / n);
@@ -221,7 +210,6 @@ class RamadanPage extends CardPage {
         oval(x, y, 1.5, 3, 0xffedaf, 0, q);
       }
     });
-    // From minaret to minaret.
     const cord = 0x2a1230;
     void lamp(
       int kind,
@@ -253,7 +241,6 @@ class RamadanPage extends CardPage {
     swag(b.dx + 3, b.dy, 570, _at(0, 256).dy, 30, 2, (i, x, y, _) {
       lamp(i % 3, x, y, .44, t * .8 + i * 2 + 1, .9, i * 1.9 + 3);
     }, cord: cord);
-    // The roof we stand on, and its own lantern.
     final ly = 868 + down * .55;
     group(() {
       c.translate(0, ly);
@@ -264,7 +251,6 @@ class RamadanPage extends CardPage {
       layer('lamp1');
       lanternLight(1, .4);
     });
-    // Its light on the stone.
     oval(
       438,
       ly + 20,

@@ -98,7 +98,6 @@ class ReminderSchedulerTest {
             ReminderRules.next(rule(1, "daily", hour = 7, minute = 0), now, zone))
         assertEquals(at("2026-10-13T20:30"),
             ReminderRules.next(rule(1, "daily", hour = 20, minute = 30), now, zone))
-        // 2026-10-13 is a Tuesday; Friday is ISO 5.
         assertEquals(at("2026-10-16T09:00"),
             ReminderRules.next(rule(1, "weekly", hour = 9, minute = 0, weekday = 5), now, zone))
         val anchor = now - 150 * 60_000L
@@ -108,7 +107,6 @@ class ReminderSchedulerTest {
     }
 
     @Test fun appliedRemindersAreStoredArmedAndCounted() {
-        // Below the 300-prayer cap, so the reminders' share is visible.
         val before = offMain { runtime.updateQuota(QuotaData(150, 30, 8, 4, 1)) }
         assertEquals(257, before)
         val failed = offMain { runtime.reminders.apply(ReminderBatch(emptyList(), listOf(
@@ -192,7 +190,6 @@ class ReminderSchedulerTest {
     @Test fun anAppWideResetCancelsReminders() {
         offMain { runtime.reminders.apply(ReminderBatch(emptyList(), listOf(rule(1004, "daily", hour = 7, minute = 0)))) }
 
-        // Reset stops playback on the main thread, which Robolectric runs here.
         val reset = io.submit { runtime.reset(false) }
         while (!reset.isDone) Shadows.shadowOf(Looper.getMainLooper()).idle()
         reset.get()

@@ -13,21 +13,12 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import com.aw.huda.shortcuts.HudaShortcuts
 
-/**
- * The app icon: Huda's own, gold on ink, or gold on a palette's chrome ("My
- * color"). Each is a launcher entry (activity-alias) in the manifest; choosing
- * one enables it and disables the others.
- *
- * Android closes the app when the entry it was opened from goes away, so the
- * choice waits until Huda is out of sight, with nothing playing or rendering.
- */
 internal object HudaAppIcon {
     private const val TAG = "HudaAppIcon"
     private const val PREFS = "huda_app_icon"
     private const val K_ICON = "icon"
     private const val DEFAULT = "huda"
 
-    /** Long enough for the way home to finish, and for a quick return to cancel it. */
     private const val DELAY_MILLIS = 900L
 
     private val entries = mapOf(DEFAULT to "com.aw.huda.MainActivity") + listOf(
@@ -38,7 +29,6 @@ internal object HudaAppIcon {
     private val main = Handler(Looper.getMainLooper())
     private var pending: Runnable? = null
 
-    /** Remembers the icon; the launcher shows it once Huda is left. */
     fun choose(context: Context, icon: String?): Boolean {
         if (icon !in entries) return false
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(K_ICON, icon).apply()
@@ -59,13 +49,11 @@ internal object HudaAppIcon {
         }.also { main.postDelayed(it, DELAY_MILLIS) }
     }
 
-    /** The icon on the launcher now. */
     fun shown(context: Context): String = entries.keys.firstOrNull {
         it != DEFAULT && context.packageManager.getComponentEnabledSetting(component(context, it)) ==
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED
     } ?: DEFAULT
 
-    /** The palette's ground on the launcher now, for the shortcuts that hang from it; null for Huda's own ink. */
     @RequiresApi(Build.VERSION_CODES.O)
     fun ground(context: Context): Drawable? {
         val entry = component(context, shown(context).takeIf { it != DEFAULT } ?: return null)
@@ -79,7 +67,6 @@ internal object HudaAppIcon {
 
     private fun component(context: Context, icon: String) = ComponentName(context, entries.getValue(icon))
 
-    /** What the launcher entries still need for [icon] to be the one shown: the new one first, so it never sees Huda without one. */
     private fun changes(context: Context, icon: String): Map<ComponentName, Int> =
         (listOf(icon) + (entries.keys - icon)).associate {
             component(context, it) to when {
@@ -90,7 +77,6 @@ internal object HudaAppIcon {
             }
         }.filter { (name, state) -> context.packageManager.getComponentEnabledSetting(name) != state }
 
-    /** Playing, rendering or an adhan, or another app's screen (a picker, a share sheet) on top of Huda's. */
     @Suppress("DEPRECATION")
     private fun isBusy(context: Context): Boolean = runCatching {
         val manager = context.getSystemService(ActivityManager::class.java)

@@ -12,8 +12,6 @@ import * as Format from './format.js';
 const BUS = 'com.aw.huda.PrayerTray';
 const PATH = '/com/aw/huda/PrayerExperience';
 const IFACE = 'com.aw.huda.PrayerExperience1';
-// An unlocked desktop session. Distributions run their own session mode on
-// top of 'user' (Ubuntu runs 'ubuntu'), so its parent counts too.
 function userSession() {
     const mode = Main.sessionMode;
     return !mode.isLocked && !mode.isGreeter &&
@@ -40,8 +38,6 @@ function css(hex) {
     return match ? `rgba(${parseInt(match[1], 16)},${parseInt(match[2], 16)},${parseInt(match[3], 16)},${parseInt(match[4], 16) / 255})` : 'transparent';
 }
 
-// One ModalDialog owns the grab. Extra displays render synchronized cards in its
-// actor group; they never push competing modal grabs or ordinary Wayland windows.
 export class PrayerFocus {
     constructor(onStatus = null) {
         this._alive = true;
@@ -54,7 +50,7 @@ export class PrayerFocus {
         });
         this._monitorsSignal = Main.layoutManager.connect('monitors-changed', () => {
             if (this._session) this.command('emergencyExit', this._session).catch(console.error);
-            this._close(); // No stale coordinates after hotplug; the session is interrupted.
+            this._close();
             this._report().catch(console.error);
         });
         this._environmentTick = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 10, () => {
@@ -114,7 +110,7 @@ export class PrayerFocus {
             this._restyle(); return;
         }
         this._close();
-        if (focus.state !== 'pending') return; // Never resurrect an acknowledged session after owner loss/re-enable.
+        if (focus.state !== 'pending') return;
         let presented = false, error = null;
         try {
             this._show(snapshot);
@@ -176,7 +172,6 @@ export class PrayerFocus {
                 style_class: 'button', x_expand: true, accessible_name: label});
             result.connect('clicked', action); buttons.add_child(result); buttonNodes[key] = result; return result;
         }
-        // One action at a time: Dismiss also stops the sound.
         if (!focus.settings.focusCommitment || focus.preview)
             button('dismiss', () => this.command('dismissFocus', focus.sessionId).catch(console.error));
         else if (focus.settings.focusAudio)
@@ -206,9 +201,6 @@ export class PrayerFocus {
         }}]);
         this._dialog.buttonLayout.hide();
         if (requested === 'all') {
-            // Keep every display above the dialog's one input-blocking lightbox.
-            // Adding independent children beside the highlighted background can
-            // put cards below it and retain disposed siblings during teardown.
             const group = new St.Widget({x_expand: true, y_expand: true});
             group.add_constraint(new Clutter.BindConstraint({source: this._dialog, coordinate: Clutter.BindCoordinate.ALL}));
             this._dialog._lightbox?.highlight(null);

@@ -1,13 +1,9 @@
-// The Asiri wall (al-Qatt al-Asiri): the women of Asir paint the guest room.
-// White gypsum above for the words; under the line, bands with names of their
-// own: al-banat, al-balsanah, al-amshat, ar-rukun.
 import 'core.dart';
 
 class Asiri extends Art {
   const Asiri();
 
 
-  /// The bands from the line down; each with its height.
   List<(int, double)> _bands(Frame f) => switch (f.load) {
     0 => f.square ? const [(0, 26), (1, 30), (2, 12), (4, 34)] : const [(0, 34), (3, 12), (1, 40), (2, 13), (4, 48)],
     1 => f.square ? const [(0, 20), (1, 26), (2, 10)] : const [(0, 28), (1, 34), (2, 11), (4, 32)],
@@ -35,7 +31,6 @@ class Asiri extends Art {
   static final _n = Noise(19);
   static Offset _hand(double x, double y) => Offset(x + (_n(x * .11, y * .11) - .5) * 1.7, y + (_n(x * .09 + 50, y * .13) - .5) * 1.7);
 
-  /// A shape as a steady hand paints it, with the brush showing.
   void _blot(Canvas c, List<Offset> p, Color k) {
     final q = <Offset>[];
     for (var i = 0; i < p.length; i++) {
@@ -56,12 +51,10 @@ class Asiri extends Art {
   void paint(Canvas c, Frame f, Palette m) {
     final r = Offset.zero & f.s, w = f.w, h = f.h, line0 = h - _low(f);
     c.drawRect(r, line(r, [m[0].up(m.dark ? .06 : .3), m[0], m[0].down(.05)], from: Alignment.topLeft, to: Alignment.bottomRight));
-    // Gypsum smoothed by hand: broad soft strokes of the palm.
     sheet(c, r, 72, (h / 5).round(), (x, y) {
       final a = _n.fbm(x * .02 + y * .006, y * .035 - x * .008, 4) - .5;
       return argb(a > 0 ? (m.dark ? m[0].up(.4) : Colors.white) : m[1], a.abs() * (m.dark ? .42 : a > 0 ? .8 : .2));
     });
-    // Late sun lies across the wall from a high window.
     c.save();
     if (f.rtl) {
       c.translate(w, 0);
@@ -86,18 +79,15 @@ class Asiri extends Art {
 
     var y = line0;
     _rule(c, y, w, 3.4, m[1]);
-    // The girls (al-banat): small trees that stand on the line, hand in hand.
     if (f.load < 2) _trees(c, m, y, w, f);
     for (final (kind, tall) in _bands(f)) {
       _band(c, m, kind, y, tall, w);
       y += tall;
       _rule(c, y, w, 2.6, m[1]);
     }
-    // The skirting, one plain colour.
     final base = Rect.fromLTRB(0, y + 1, w, h);
     c.drawRect(base, line(base, [m[1].up(.05), m[1], m[1].down(.2)]));
     if (f.story) {
-      // The bands go on under the mark, down to the floor.
       y += 34;
       _rule(c, y, w, 3.4, m[7]);
       for (final (kind, tall) in const [(3, 13.0), (1, 40.0), (2, 12.0)]) {
@@ -108,7 +98,6 @@ class Asiri extends Art {
       final floor = Rect.fromLTRB(0, y + 1, w, h);
       c.drawRect(floor, line(floor, [m[2], m[2].down(.2)]));
     }
-    // Brush hairs and the grain of the wall over the paint.
     final rng = Random(3), q = Quads(700);
     for (var i = 0; i < 700; i++) {
       final a = Offset(rng.nextDouble() * w, line0 + rng.nextDouble() * (y - line0));
@@ -125,7 +114,6 @@ class Asiri extends Art {
     final k = [m[2], m[4], m[5], m[6]], tall = f.square || f.load > 0 ? 15.0 : 24.0;
     for (var i = 0; i < n; i++) {
       final x = (i + .5) * w / n, up = tall * (i.isEven ? 1 : .66), half = w / n * .43;
-      // A stepped foot, then a stem with rising branches.
       _blot(c, [Offset(x - half, y - 1), Offset(x, y - up * .62), Offset(x + half, y - 1)], k[i % 4]);
       _blot(c, [Offset(x - half * .5, y - 2), Offset(x, y - up * .36), Offset(x + half * .5, y - 2)], m[3]);
       for (var j = 0; j < 4; j++) {
@@ -144,7 +132,7 @@ class Asiri extends Art {
     final k = [m[2], m[3], m[4], m[5], m[6]];
     void field(Color a) => c.drawRect(Rect.fromLTWH(0, y, w, t), fill(a));
     switch (kind) {
-      case 0: // ar-rukun: triangles nose to nose
+      case 0:
         field(m[7]);
         final n = (w / (t * 1.06)).round(), s = w / n;
         for (var i = 0; i < n; i++) {
@@ -155,7 +143,7 @@ class Asiri extends Art {
           _blot(c, [Offset(x + s / 2 + 1.6, y + 1.5), Offset(x + s * 1.5 - 1.6, y + 1.5), Offset(x + s, y + t * .62)], m[1]);
           _blot(c, [Offset(x + s * .76, y + 1.5), Offset(x + s * 1.24, y + 1.5), Offset(x + s, y + t * .34)], b);
         }
-      case 1: // al-balsanah: nets of lozenges, a seed in each
+      case 1:
         field(m[2]);
         final n = (w / (t * .98)).round(), s = w / n, cy = y + t / 2;
         List<Offset> loz(double x, double z) => [Offset(x, cy - t / 2 * z), Offset(x + s / 2 * z, cy), Offset(x, cy + t / 2 * z), Offset(x - s / 2 * z, cy)];
@@ -176,20 +164,20 @@ class Asiri extends Art {
             c.drawCircle(_hand(o.dx, o.dy), t * .034, fill(m[7]));
           }
         }
-      case 2: // al-amshat: combs of short lines
+      case 2:
         field(m[3]);
         for (var x = 1.0, i = 0; x < w; x += 4.6, i++) {
           final g = (i ~/ 6) % 5;
           _blot(c, [Offset(x, y + 1.6), Offset(x + 2.5, y + 1.6), Offset(x + 2.5, y + t - 1.6), Offset(x, y + t - 1.6)], g == 1 || g == 4 ? m[1] : k[g]);
         }
-      case 3: // a row of dots between two thin rules
+      case 3:
         field(m[5]);
         for (var x = 7.0, i = 0; x < w; x += 12, i++) {
           final o = _hand(x, y + t / 2);
           c.drawCircle(o, t * .27, fill(i.isEven ? m[7] : m[3]));
           c.drawCircle(o + const Offset(.2, .3), t * .1, fill(m[1]));
         }
-      default: // tall stripes with a stepped peak in each
+      default:
         field(m[4]);
         final n = (w / (t * .92)).round(), s = w / n;
         for (var i = 0; i < n; i++) {

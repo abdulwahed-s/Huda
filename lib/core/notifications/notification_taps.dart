@@ -15,15 +15,6 @@ import 'package:huda/core/services/video/video_background.dart';
 import 'package:huda/core/services/video/video_render_jobs.dart';
 import 'package:huda/presentation/screens/app.dart';
 
-/// Opens the page of a tapped notification, including the tap that launched
-/// Huda. Each platform reports taps its own way:
-/// - Android: the native package (`takeReminderTap`, read by
-///   `AndroidPrayerNotificationStateService`);
-/// - iOS and macOS: the runner's reminder channel (`tapped`, `takeTap`);
-/// - Windows: the runner's toast activator (`tapped`, `takeTap` on
-///   `com.aw.huda/windows_notification_taps`);
-/// - Linux: the companion opens Huda with the payload, which the runner
-///   passes on (`notificationTapped` on `LinuxPrayerTrayBridge.channel`).
 abstract final class NotificationTaps {
   static bool _installed = false;
 
@@ -32,8 +23,6 @@ abstract final class NotificationTaps {
     'com.aw.huda/windows_notification_taps',
   );
 
-  /// Listens for taps on iOS, macOS, Windows and Linux, and opens the one
-  /// that launched Huda.
   static Future<void> install() async {
     if (_installed || kIsWeb) return;
     if (defaultTargetPlatform == TargetPlatform.linux) {
@@ -66,9 +55,7 @@ abstract final class NotificationTaps {
     }
   }
 
-  /// Opens [payload]'s page once the navigator exists.
   static void open(String? payload, {int attempts = 20}) {
-    // A finished (or paused) video: the share flow shows its result.
     final videoJob = VideoBackground.jobOf(payload);
     if (videoJob != null) {
       VideoRenderJobs.instance.openFromNotification(
@@ -97,7 +84,6 @@ abstract final class NotificationTaps {
     }
   }
 
-  /// The page a tapped notification opens; null keeps the current page.
   static String? routeForPayload(String? payload) {
     Object? decoded;
     try {

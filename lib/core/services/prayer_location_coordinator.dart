@@ -61,7 +61,6 @@ class PrayerLocationMetadata {
   final String? locality;
   final String? countryName;
 
-  // Native geocoding can succeed without any city or district information.
   final bool lookupSucceeded;
 
   bool get detailsResolved =>
@@ -254,9 +253,6 @@ class PrayerLocationCoordinator {
       }
     }
     if (countryResult?.verified == true && zoneResult?.verified != true) {
-      // The land-only timezone map also has coastline edges. A verified
-      // single-zone country can settle those edges without improving the
-      // reported accuracy or guessing a zone across a country border.
       final countryZone = PrayerOfflineGeography.soleZoneForCountry(
         countryCode!,
       );
@@ -276,8 +272,6 @@ class PrayerLocationCoordinator {
           ).timeout(const Duration(seconds: 5));
       PrayerTimeZoneService.location(timeZoneId);
     } catch (_) {
-      // The caller reports it (the saved place stays in use); it isn't kept
-      // as an open issue.
       return const PrayerLocationUpdateResult(
         PrayerLocationUpdateStatus.timeZoneUnavailable,
       );

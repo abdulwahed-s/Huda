@@ -2,14 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_format.dart';
 
-/// Reads [child] to screen readers in place of the slider itself on iOS and
-/// Windows.
-///
-/// Flutter's own node for a [Slider] makes iOS lose every label in the app
-/// once the slider scrolls (seen on an iPhone 11 with Flutter 3.44.2, on a
-/// bare page too). On Windows its value bubble sends a node that no parent
-/// lists, and Narrator then hears nothing of the whole page ("Failed to update
-/// ui::AXTree"). This one says and adjusts the same.
 class SliderSemantics extends StatefulWidget {
   const SliderSemantics({
     super.key,
@@ -17,7 +9,6 @@ class SliderSemantics extends StatefulWidget {
     required this.child,
   });
 
-  /// [child] is a [Slider.adaptive]: iOS draws its own, whose node is fine.
   final bool adaptive;
   final Slider child;
 
@@ -51,7 +42,6 @@ class _SliderSemanticsState extends State<SliderSemantics> {
     return Semantics(
       slider: true,
       enabled: onChanged != null,
-      // Narrator follows the keyboard: tell it when Tab reaches the slider.
       focusable: windows && onChanged != null ? true : null,
       focused: windows && onChanged != null ? _focused : null,
       value: say(value),
@@ -66,7 +56,6 @@ class _SliderSemanticsState extends State<SliderSemantics> {
               skipTraversal: true,
               includeSemantics: false,
               onFocusChange: (focused) => setState(() => _focused = focused),
-              // Keeps the bubble's node in here, where it is left out too.
               child: Overlay.wrap(
                 clipBehavior: Clip.none,
                 alwaysSizeToContent: true,

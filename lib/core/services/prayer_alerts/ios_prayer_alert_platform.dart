@@ -5,8 +5,6 @@ import 'package:huda/core/services/prayer_alerts/prayer_alert_common.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alert_platform.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alert_settings.dart';
 
-/// iOS: native settings apply, then the schedule is rebuilt. Prayers can each
-/// differ, and can have a reminder before the prayer.
 class IOSPrayerAlertPlatform extends PrayerAlertPlatform<IOSPrayerExperience> {
   IOSPrayerAlertPlatform() {
     IOSPrayerBridge.status.addListener(_sync);
@@ -22,8 +20,6 @@ class IOSPrayerAlertPlatform extends PrayerAlertPlatform<IOSPrayerExperience> {
     }
   }
 
-  /// One Prayer alarm style: `fullAlarm` plays the whole adhan, `alarm`
-  /// only its opening ("Plays for").
   static const _styles = {
     IOSPrayerMode.off: PrayerAlertStyle.off,
     IOSPrayerMode.silent: PrayerAlertStyle.silent,
@@ -34,8 +30,6 @@ class IOSPrayerAlertPlatform extends PrayerAlertPlatform<IOSPrayerExperience> {
   static bool _isAlarm(IOSPrayerMode? mode) =>
       mode == IOSPrayerMode.alarm || mode == IOSPrayerMode.fullAlarm;
 
-  /// [current] when it already alarms (keeping its length), else the whole
-  /// adhan where iOS can play it.
   static IOSPrayerMode _alarm(IOSPrayerMode? current) => _isAlarm(current)
       ? current!
       : IOSPrayerBridge.status.value.fullAlarmAvailable
@@ -70,8 +64,6 @@ class IOSPrayerAlertPlatform extends PrayerAlertPlatform<IOSPrayerExperience> {
         PrayerAlertStyle.short,
         if (status.supportsAlarms) PrayerAlertStyle.alarm,
       ],
-      // The whole adhan as the alarm sound plays from iOS 26.1 (custom alarm
-      // sounds); before that a Prayer alarm plays only the opening.
       length: status.fullAlarmAvailable,
       lengthOpening: true,
       lengths: const [null],
@@ -106,7 +98,6 @@ class IOSPrayerAlertPlatform extends PrayerAlertPlatform<IOSPrayerExperience> {
           ownReciter: settings.overrides[prayer]?.reciterId != null,
           ownBefore: settings.overrides[prayer]?.advanceMinutes != null,
           openingOnly: settings.policyFor(prayer).mode == IOSPrayerMode.alarm,
-          // A prayer's own alarm length is its own mode.
           tuning: switch (settings.overrides[prayer]?.mode) {
             IOSPrayerMode.alarm => const {'opening': true},
             IOSPrayerMode.fullAlarm => const {'stopAfterSeconds': null},
@@ -179,7 +170,6 @@ class IOSPrayerAlertPlatform extends PrayerAlertPlatform<IOSPrayerExperience> {
             settings,
             prayer,
             (own) => IOSPrayerOverride(
-              // The default length is the rest's when they alarm too.
               mode: inherit && _isAlarm(settings.mode)
                   ? null
                   : inherit

@@ -52,7 +52,6 @@ class AudioError extends AudioState {
   AudioError(this.message);
 }
 
-// Download states
 class DownloadInProgress extends AudioState {
   final String ayahId;
   final double progress;

@@ -21,8 +21,6 @@ class WindowsPendingPrayerNotification extends PendingNotification {
   final bool silent;
 }
 
-/// The root isolate initializes the existing notification plugin for activation.
-/// This adapter owns only asynchronous scheduling commands and snapshot tokens.
 class WindowsPrayerNotificationGateway
     implements PrayerNotificationGateway, VerifiedPrayerNotificationGateway {
   WindowsPrayerNotificationGateway({
@@ -88,8 +86,6 @@ class WindowsPrayerNotificationGateway
     if (item['group'] != '') return null;
     final tag = item['tag']! as String;
     final id = int.tryParse(tag);
-    // Native IDs use canonical decimal int32 tags. Keep foreign tag spellings
-    // and out-of-range values as unrelated capacity, never cancellation IDs.
     return id != null && id >= 0 && id <= 0x7fffffff && '$id' == tag
         ? id
         : null;
@@ -112,8 +108,6 @@ class WindowsPrayerNotificationGateway
     return [
       for (var index = 0; index < items.length; index++)
         WindowsPendingPrayerNotification(
-          // Count non-numeric/grouped toasts as unrelated capacity. Never
-          // interpret their tags as an instruction to cancel them.
           id: _numericId(items[index]) ?? -1 - index,
           title: items[index]['title']! as String,
           body: items[index]['body']! as String,
@@ -160,8 +154,6 @@ class WindowsPrayerNotificationGateway
     if (!event.scheduledInstantUtc.isAfter(DateTime.now().toUtc())) {
       return false;
     }
-    // Errors propagate: a lost acknowledgement must be journaled as uncertain,
-    // rather than converted to a definite "not scheduled" outcome.
     await scheduleToast(
       id: event.id,
       instantUtc: event.scheduledInstantUtc,
@@ -173,8 +165,6 @@ class WindowsPrayerNotificationGateway
     return true;
   }
 
-  /// Adds a toast, replacing every queued toast with the same tag. An
-  /// identical queued toast is kept without a new addition.
   Future<void> scheduleToast({
     required int id,
     required DateTime instantUtc,
@@ -196,8 +186,6 @@ class WindowsPrayerNotificationGateway
         'payload': payload,
         'silent': silent,
         if (shortDuration) 'shortDuration': true,
-        // A local picture beside the text (the video's cover) and buttons
-        // whose arguments are tap payloads (video toasts only).
         if (image != null) 'image': image,
         if (actions.isNotEmpty)
           'actions': [
@@ -218,8 +206,6 @@ class WindowsPrayerNotificationGateway
       try {
         response = (await _call<Map<Object?, Object?>>('cancel', {'id': id}))!;
       } on PlatformException catch (error) {
-        // A toast may have expired since the snapshot. Re-read Windows once;
-        // missing IDs are acknowledged without replaying an addition.
         if (error.details is! Map ||
             !(error.details as Map).containsKey('hresult')) {
           rethrow;

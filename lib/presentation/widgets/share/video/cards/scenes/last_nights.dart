@@ -13,8 +13,6 @@ import '../card_world.dart';
 import '../m6/m6.dart';
 import '../m7/m7.dart';
 
-/// The last ten nights: a lit prayer hall under a sky full of stars, its pool
-/// holding both. Dawn comes with the last word of the surah.
 class LastNightsPage extends CardPage {
   LastNightsPage(CardWords text)
     : super(
@@ -62,8 +60,6 @@ class LastNightsPage extends CardPage {
   @override
   FilmNature get nature => around(NatureSound.night);
 
-  /// The dome of the condolence card, and the towers and arches of the
-  /// approved last nights.
   late final _dome = borrow(
     M6Stage(const CardFilmSpec.pieces(CardWorld.condolence, '21')),
   );
@@ -71,16 +67,13 @@ class LastNightsPage extends CardPage {
     M7Stage(const CardFilmSpec.pieces(CardWorld.qadr, '06')),
   );
 
-  /// Where the hall stands.
   static const _ground = 742.0;
 
-  /// A long message keeps the sky it was given.
   late final bool _long =
       text.message.length > 95 ||
       (!arabic && text.message.length + text.meaning.length > 160);
   double get _down => mix(mix(0, 212, rise), _long ? 170 : 66, back);
 
-  /// "Peace it is until the emergence of dawn."
   double get _dawn => recited
       ? e(verse.starts.last + .8, verse.end + 4.5)
       : .3 * e(3, duration);
@@ -130,7 +123,7 @@ class LastNightsPage extends CardPage {
   }
 
   static final _stone = Ramp(const [
-    (0, 0x2f4d80), (.2, 0x203b6c), (.6, 0x122852), (1, 0x0a1838), //
+    (0, 0x2f4d80), (.2, 0x203b6c), (.6, 0x122852), (1, 0x0a1838),
   ]);
   static (Rgb, double) _floorInk(Noise n, double x, double y) {
     final f = (y - _ground) / 218;
@@ -138,7 +131,6 @@ class LastNightsPage extends CardPage {
     return (_stone.read(f) * (1 + v * .16), 1);
   }
 
-  /// The great arch with its panel of tile, lit from inside.
   void _iwan(double x, double w, double h) {
     rect(
       x - w / 2,
@@ -163,7 +155,6 @@ class LastNightsPage extends CardPage {
         outline('M -3 0 L -3 -3 L 0 -7 L 3 -3 L 3 0', 0x335896, 0xe9ba62, .6);
       });
     }
-    // Stars in the tile round the arch.
     const band = 13.0;
     for (int side = -1; side <= 1; side += 2) {
       for (double y = _ground - h + band; y < _ground - 6; y += band * 1.5) {
@@ -196,7 +187,6 @@ class LastNightsPage extends CardPage {
         grad(x, _ground - h * .8, x, _ground, [0x9a3f18, 0xffae3e, 0xfff2bd]),
         rim: 0xe9ba62,
       );
-    // The honeycomb vault, then the doors behind it.
     mask(_arch(x, _ground, w * .66, h * .80), () {
       for (int r = 0; r < 5; r++) {
         for (int i = -5; i <= 5; i++) {
@@ -257,7 +247,6 @@ class LastNightsPage extends CardPage {
     ..close();
 
   void _hall() {
-    // The dome stands behind the great arch.
     _dome.begin(c, 0);
     rect(
       204,
@@ -281,7 +270,6 @@ class LastNightsPage extends CardPage {
       ..begin(c, 0)
       ..tower(74, _ground - 6, 1.5, true)
       ..tower(466, _ground - 6, 1.5, true);
-    // The arcades.
     rect(
       -10,
       _ground - 104,
@@ -330,7 +318,6 @@ class LastNightsPage extends CardPage {
     );
   }
 
-  // The court, seen from its far end: a long pool between two rows of lamps.
   static const _far = 46.0, _near = 150.0, _poolTop = 22.0;
 
   void _paving() {
@@ -359,7 +346,6 @@ class LastNightsPage extends CardPage {
       c.translate(0, down * .45);
       layer('sky');
     });
-    // The whole sky turns, very slowly.
     group(() {
       c.translate(270, 620 + down * .45);
       c.rotate(-.03 + t * .0016);
@@ -384,7 +370,6 @@ class LastNightsPage extends CardPage {
         ),
       );
     }
-    // The hall's own light in the air.
     dot(
       270,
       g - 60,
@@ -397,7 +382,6 @@ class LastNightsPage extends CardPage {
       layer('floor');
       layer('paving');
     });
-    // The pool: sky above, hall below, both upside down.
     final pool = Path()
       ..moveTo(270 - _far, g + _poolTop)
       ..lineTo(270 + _far, g + _poolTop)
@@ -428,7 +412,6 @@ class LastNightsPage extends CardPage {
       );
     });
     path(pool, 0x061434, 1.4, .8);
-    // Light from every arch on the floor.
     for (int i = -5; i <= 5; i++) {
       if (i.abs() < 2) continue;
       final x = 270 + i * 45.1;
@@ -450,7 +433,6 @@ class LastNightsPage extends CardPage {
         ),
       );
     }
-    // Small lamps along the water, nearer and larger.
     for (int i = 0; i < 7; i++) {
       final f = pow((i + .35) / 6.6, 1.7).toDouble(),
           y = g + _poolTop + 2 + f * 214,
@@ -466,7 +448,6 @@ class LastNightsPage extends CardPage {
     }
   }
 
-  /// A clay lamp and its flame.
   void _lamp(double x, double y, double z, double phase) {
     final v = .86 + .09 * sin(t * 3.4 + phase) + .05 * sin(t * 7.7 + phase * 3);
     place(x, y, z, 0, () {

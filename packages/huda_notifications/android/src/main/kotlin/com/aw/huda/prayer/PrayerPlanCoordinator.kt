@@ -9,7 +9,6 @@ import java.io.File
 import java.time.*
 import java.util.UUID
 
-/** Mutations run on maintenance only. The Dart file lock is acquired before this queue. */
 internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRuntime) {
     private val store get() = runtime.store
     private val dao get() = store.dao
@@ -51,7 +50,6 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
             val superseded = abort(pending.operationId)
             require(superseded.state == "aborted") { superseded.error ?: "migrationRecoveryRequired" }
         }
-        // A durable, stripped request allows interrupted preparation to resume without CE data.
         val stripped = request.copy(events = request.events.map { it.copy(compatiblePayload = null) },
             legacyEvents = request.legacyEvents.map { it.copy(compatiblePayload = null) })
         val nextGeneration = existing?.generation ?: maxOf(generation(), dao.events().maxOfOrNull { it.generation } ?: 0) + 1
@@ -72,7 +70,6 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
             }
             request.legacyEvents.forEach { event ->
                 require(PrayerRules.legacyPrayerId(event.id)) { "invalidLegacyEvent" }
-                // Modern payloads preserve canonical identity; old aliases must be explicitly verified by Dart.
                 val canonical = if (PrayerRules.prayerId(event.id)) event.id else
                     PrayerOccurrenceIdentity.idFor(LocalDate.parse(event.localDate), event.prayer)
                 require(event.prayer in PrayerRules.prayers && event.utcMillis > now) { "invalidLegacyEvent" }
@@ -92,7 +89,6 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
             }
         }
         if (result.legacyCleanupIds.isNotEmpty()) return result
-        // Preserve CE payloads separately; the DP copy has no raw signature or coordinates.
         if (existing == null) runtime.writeCompanion("payloads-${request.operationId}.json", store.gson.toJson(request.events.associate {
             it.id.toString() to it.compatiblePayload
         }))
@@ -107,7 +103,6 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
                 existingRows.first { it.id == event.id }.utcMillis - now <= PrayerRules.PROTECTED_WINDOW_MS }) {
             return save(result.copy(state = "deferred", error = "deadlineProtected"))
         }
-        // Free only genuinely obsolete slots. Rows remain journaled for abort/recovery.
         for (row in obsolete) {
             scheduler.cancel(row)
             dao.putEvent(row.copy(registration = "preparationCancelled"))
@@ -128,7 +123,7 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
             var row = previous ?: AlarmRow(key, event.id, event.prayer, event.utcMillis, event.timeZone, event.localDate,
                 event.title, event.body, runtime.epoch(), nextGeneration, request.locationRevision,
                 request.scheduleRevision, request.configurationDigest, UUID.randomUUID().toString())
-            dao.putEvent(row) // Stage before touching AlarmManager.
+            dao.putEvent(row)
             try {
                 row = scheduler.register(row)
                 dao.putEvent(row)
@@ -147,7 +142,6 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
                     result = result.copy(legacyCleanupIds = listOf(legacyId))
                     result = save(result)
                 }
-                // One overlap reservation. Dart durably cancels FLN before the next transfer.
                 return result
             }
         }
@@ -209,7 +203,6 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
             runtime.digest(request.configurationSignature) == result.configurationDigest) { "stalePlan" }
         val json = JSONObject(request.configurationJson)
         require(json.getJSONObject("location").getLong("revision") == result.locationRevision) { "invalidConfiguration" }
-        // CE is flushed before a matching DP publication. Worker verifies both identities.
         runtime.writeCompanion("accepted.json", JSONObject().put("generation", result.generation)
             .put("digest", result.configurationDigest).put("signature", request.configurationSignature)
             .put("configuration", json).toString())
@@ -240,8 +233,6 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
                 return save(result.copy(state = "deferred", error = "deadlineProtected"))
             }
         }
-        // Migrated future registrations can be superseded only after durable
-        // legacy cleanup, while retaining every consumed occurrence claim.
         for (row in staged) {
             if (row.utcMillis <= runtime.nowMillis() && dao.claim(row.id) == null) {
                 val owner = dao.owner(row.id)
@@ -268,8 +259,6 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
                 break
             }
             if (row.registration in listOf("consumed", "cancelled", "rollbackCancelled")) continue
-            // A normal resume/worker can race an already dispatched callback. Let
-            // that original callback claim it; system recovery still never replays past audio.
             if (preserveDispatchWindow && row.registration == "registered" && dao.claim(row.id) == null &&
                 row.utcMillis <= now && now - row.utcMillis <= PrayerRules.LATE_WINDOW_MS) continue
             if (dao.claim(row.id) != null || row.utcMillis <= now) {
@@ -300,7 +289,6 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
         }
         dao.states("auxclaim:%").filter { (it.value.toLongOrNull() ?: now) < now - 7 * 86400_000L }
             .forEach { dao.deleteState(it.key) }
-        // Reminders follow the repaired prayers (and roll their 14-day window).
         runCatching { runtime.syncAdvance() }
         runCatching { runtime.sahur.sync() }
         runtime.emit("planChanged")

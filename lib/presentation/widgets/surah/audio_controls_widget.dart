@@ -35,7 +35,6 @@ class AudioControlsWidget extends StatelessWidget {
     this.isPlayButtonEnabled = true,
   });
 
-  // A clock, not a Quran number: it follows the Numerals setting.
   String _formatDuration(BuildContext context, Duration duration) {
     final format = context.hudaFormat;
     final minutes = format.twoDigits(duration.inMinutes.remainder(60));

@@ -3,7 +3,6 @@ using NodaTime;
 
 namespace Huda.PrayerTray.Core;
 
-// All modes use one selected-zone calculation, independently of panel visibility.
 public sealed class LinuxPrayerDueEvents
 {
     private readonly ScheduleCalculator _calculator = new(new RamadanCalendar());
@@ -15,11 +14,6 @@ public sealed class LinuxPrayerDueEvents
     public ScheduleSnapshot? Schedule => _schedule;
     public void Reset(Instant now) { _previous = now; _advancePrevious = now; _activeFrom = now; }
 
-    /// <summary>
-    /// After a gap (sleep, or the clock moved forward), the latest prayer missed in it while its
-    /// time is still current, as Windows' <see cref="MissedToastPolicy"/>: Fajr until sunrise,
-    /// Dhuhr until Asr, and so on. Call it before <see cref="Reset"/>.
-    /// </summary>
     public PrayerEvent? Missed(TrayConfiguration? config, Instant now)
     {
         if (_previous is not { } from || now <= from || config?.Location is not { Verified: true } ||
@@ -29,7 +23,6 @@ public sealed class LinuxPrayerDueEvents
         var missed = schedule.Events.Where(item => item.Key != "sunrise" && item.Time > from &&
             item.Time >= _activeFrom && item.Time <= now && config.Experience.For(item.Key).Enabled).MaxBy(item => item.Time);
         if (missed is null) return null;
-        // Its time ends at the next of the day's six times, sunrise included, as on Windows.
         var calculation = config.ToCalculationConfiguration();
         Instant? end = null;
         foreach (var day in new[] { missed.CivilDate.PlusDays(-1), missed.CivilDate, missed.CivilDate.PlusDays(1) })
@@ -51,7 +44,6 @@ public sealed class LinuxPrayerDueEvents
             {
                 _activeFrom = config.CutoverInstantUtc is { } cutover
                     ? Instant.FromDateTimeOffset(cutover) : now;
-                // Presentation changes do not replay prior events. Cold starts never catch up.
                 if (previous is null) _activeFrom = now;
             }
             _revision = config.Revision;
@@ -64,8 +56,6 @@ public sealed class LinuxPrayerDueEvents
             config.Experience.For(item.Key).Enabled).ToArray();
     }
 
-    /// Reminders due before a prayer (its own minutes, or the default), with the same
-    /// window as prayers: call it after <see cref="Poll"/>, never replaying old ones.
     public IReadOnlyList<(PrayerEvent Prayer, int Minutes)> PollAdvance(TrayConfiguration? config, Instant now, bool mayDeliver)
     {
         var previous = _advancePrevious;

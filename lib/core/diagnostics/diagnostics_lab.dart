@@ -39,28 +39,21 @@ abstract final class DiagnosticsLabConfig {
   }) async {
     if (defaultTargetPlatform != TargetPlatform.android) return;
     try {
-      // AudioService may start and cache this engine before MainActivity
-      // attaches. Keep the trigger armed until the engine can render its UI.
       await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
       final preferences = await SharedPreferences.getInstance();
       final remaining = preferences.getInt(_startupKey) ?? 0;
       if (remaining <= 0) return;
       if (await _channel.invokeMethod<bool>('labStartupReady') != true) return;
-      // A cached engine's first check may have run before the Activity channel
-      // was available. Give the reporter another chance before the next crash.
       await retryEarlyCollection?.call();
-      // Persist before the crash so a third launch leaves the app usable.
       if (!await preferences.setInt(_startupKey, remaining - 1)) return;
       try {
         if (await nativeTrigger('jvm_main')) return;
       } on MissingPluginException {
-        // The activity channel disappeared after the readiness check.
       }
       if (!await preferences.setInt(_startupKey, remaining)) {
         throw StateError('Could not restore the startup trigger');
       }
     } on MissingPluginException {
-      // No dispatch attempted. Leave the saved countdown alone.
     } catch (error) {
       debugPrint('Startup trigger failed: $error');
     }
@@ -90,7 +83,6 @@ abstract final class DiagnosticsLabConfig {
         'fromLaunch': fromLaunch,
       });
     } on MissingPluginException {
-      // The Profile lab channel is unavailable.
     } on PlatformException catch (error) {
       debugPrint('HUDA_LAB iPhone jetsam stop failed: ${error.code}');
     }
@@ -114,7 +106,6 @@ final class DiagnosticsLabAllocation {
     if (isRunning) return;
     _timer = Timer.periodic(interval, (_) {
       final block = Uint8List(blockSizeMiB * 1024 * 1024);
-      // Touch every page and retain the blocks so the OS sees resident memory.
       for (var offset = 0; offset < block.length; offset += 4096) {
         block[offset] = 1;
       }
@@ -180,8 +171,6 @@ final class IPhoneJetsamLaunch with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      // The binding can emit a synthetic resumed before the initial inactive.
-      // Check the final state after the entire platform transition is applied.
       scheduleMicrotask(() {
         if (_stopped || _binding.lifecycleState != AppLifecycleState.resumed) {
           return;
@@ -190,8 +179,6 @@ final class IPhoneJetsamLaunch with WidgetsBindingObserver {
         _armIfForeground();
       });
     } else if (state != AppLifecycleState.inactive || _wasResumed) {
-      // Allow the initial inactive state while UIKit makes the scene visible.
-      // After the first resume, cancel even while the argument read is pending.
       _stop();
     }
   }

@@ -8,16 +8,6 @@ import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
-/// The prayer widget's design, "the garland" (owner pick, 2026-12-10): a
-/// wreath of soft roses and leaves around the countdown that opens from buds
-/// into bloom as the prayer comes nearer; "The day" threads the five prayers
-/// on a vine, a rose at each.
-///
-/// Colours are derived here from the app's Lantern tokens and sent to the
-/// native widgets inside the payload's `appearance.colors` (see
-/// [PrayerWidgetColors.payload]). The Swift and Kotlin widgets and the
-/// Settings preview draw the same geometry ([PrayerGarland]), so keep the
-/// three in step.
 @immutable
 class PrayerWidgetColors {
   const PrayerWidgetColors({
@@ -42,12 +32,6 @@ class PrayerWidgetColors {
     required this.leaf,
   });
 
-  /// The plate's base tones, and its hairline [rim]. The painted plate
-  /// (owner pick "A + B", 2026-12-10) is [PrayerPlate]: a deeper fall from
-  /// [plateTop] through [plate] to [plateBottom], a [lantern] light from
-  /// above, the next prayer's rose throwing [roseLight] across it, and a
-  /// faint [vignette] at the edges. [plateEnd] is the plain colour used
-  /// where only one tone fits (Android's fallback layout).
   final Color plate;
   final Color plateEnd;
   final Color plateTop;
@@ -57,31 +41,23 @@ class PrayerWidgetColors {
   final Color vignette;
   final Color rim;
 
-  /// The countdown and headline ink; [body] for the timetable rows.
   final Color ink;
   final Color body;
   final Color muted;
   final Color faint;
 
-  /// The prayer's name and the marked row.
   final Color accent;
 
-  /// The eyebrow date and the voice line.
   final Color gilt;
 
-  /// The light: a soft pool in [glow], brightest at [glowHi].
   final Color glow;
   final Color glowHi;
 
-  /// A rose's petals, from [petalIn] at the heart to [petalOut].
   final Color petalIn;
   final Color petalOut;
 
-  /// Leaves, the vine and the wreath's hairline.
   final Color leaf;
 
-  /// Dark: the palette's chrome deepened, lit by warm gilt. Light: the page
-  /// tinted with the palette, the countdown in its deep ink.
   factory PrayerWidgetColors.of(
     AppColorTheme palette,
     Brightness brightness, [
@@ -165,8 +141,6 @@ class PrayerWidgetColors {
     'leaf': WidgetLanternTokens.hex(leaf),
   };
 
-  /// Both appearances, so the widget follows the system's light/dark switch
-  /// without waiting for the app.
   static Map<String, Object?> payload(
     AppColorTheme palette, [
     HudaDetails? details,
@@ -178,14 +152,7 @@ class PrayerWidgetColors {
   };
 }
 
-/// Everything the widget writes, in the widget's language, formatted the way
-/// the app formats it (Numerals, Time format, Huda's own AM/PM words), so the
-/// native widgets never fall back to the system's digits or day periods.
-/// Sent inside the payload's `appearance.text`.
 abstract final class PrayerWidgetText {
-  /// How many days of dates (weekday, Gregorian, Hijri) are sent, from
-  /// yesterday on: the widget's timeline looks a week ahead, and the app
-  /// republishes whenever it opens.
   static const dayCount = 32;
 
   static Map<String, Object?> payload({
@@ -206,7 +173,6 @@ abstract final class PrayerWidgetText {
     };
   }
 
-  /// `{time}` and `{prayer}` stay as placeholders; the widget fills them in.
   static Map<String, String> strings(AppLocalizations l10n) => {
     'fajr': l10n.fajr,
     'sunrise': l10n.prayerSunriseLabel,
@@ -214,7 +180,6 @@ abstract final class PrayerWidgetText {
     'asr': l10n.asr,
     'maghrib': l10n.maghrib,
     'isha': l10n.isha,
-    // Friday's Dhuhr; the widget picks it by each entry's own date.
     'jumuah': l10n.jumuah,
     'am': l10n.timeAm,
     'pm': l10n.timePm,
@@ -232,8 +197,6 @@ abstract final class PrayerWidgetText {
     'verifyShort': l10n.prayerWidgetVerifyShort,
     'minuteUnit': l10n.macPrayerMenuMinuteShort,
     'hourUnit': l10n.macPrayerMenuHourShort,
-    // One line from the Qur'an or an authentic hadith for each moment of the
-    // day, always with its reference (the Mac companion's lines).
     'line.wudu': l10n.macPrayerMenuLineWudu,
     'source.wudu': l10n.macPrayerMenuSourceWudu,
     'line.adhan': l10n.macPrayerMenuLineAdhan,
@@ -270,9 +233,6 @@ abstract final class PrayerWidgetText {
     'source.fridayHour': l10n.macPrayerMenuSourceFridayHour,
   };
 
-  /// `yyyy-MM-dd` (in the prayer location's calendar) to the day's words:
-  /// weekday, short weekday, Gregorian date (long and short), the day
-  /// number, and the Hijri date with the user's adjustment.
   static Map<String, Map<String, String>> days(
     AppLocalizations l10n,
     HudaFormat format,
@@ -308,8 +268,6 @@ abstract final class PrayerWidgetText {
         entry['date'] = format.date(day, 'MMMMd');
         entry['dateShort'] = format.dayMonthShort(day);
       } catch (_) {
-        // Date symbols not loaded for this language (tests, very early
-        // start): the widget formats the date itself.
       }
       try {
         final hijri = hijriOf(day);
@@ -324,20 +282,6 @@ abstract final class PrayerWidgetText {
   }
 }
 
-/// The plate (owner pick "A + B", 2026-12-10). The Swift
-/// (`PrayerPlate` in `PrayerWidgetCelestialViews.swift`), Kotlin
-/// (`PrayerGarlandDraw.plate`) and preview widgets paint the same four
-/// layers over the whole widget:
-/// 1. a 170° fall from [PrayerWidgetColors.plateTop] through `plate` (at
-///    42 %) to `plateBottom`;
-/// 2. the lantern: `lantern` light in an ellipse centred above the top edge
-///    (50 %, −8 %), radii 90 % × 55 % of the widget, gone by 75 %;
-/// 3. the rose light: `roseLight` round the next prayer's rose (the head of
-///    the wreath, the next rose on the vine, or the lone rose with no
-///    location), radius 1.05 × the longer side, its alpha raised by
-///    0.13 × [near]; stops 1, 0.45 and 0 of that alpha at 0, 30 % and 70 %;
-/// 4. the vignette: clear to 58 % of an ellipse centred at (50 %, 45 %),
-///    radii 75 % × 80 %, `vignette` at its edge and beyond.
 abstract final class PrayerPlate {
   static void paint(
     Canvas canvas,
@@ -348,8 +292,6 @@ abstract final class PrayerPlate {
   }) {
     final w = size.width, h = size.height;
     final rect = Offset.zero & size;
-    // 170°, as CSS draws it: the line through the centre, long enough for
-    // the corners.
     const dx = 0.17365, dy = 0.98481;
     final half = (w * dx + h * dy) / 2;
     final centre = Offset(w / 2, h / 2);
@@ -400,8 +342,6 @@ abstract final class PrayerPlate {
     );
   }
 
-  /// A radial gradient stretched to an ellipse of radii [rx] × [ry], filling
-  /// [rect].
   static void _ellipse(
     Canvas canvas,
     Rect rect,
@@ -430,24 +370,15 @@ abstract final class PrayerPlate {
   }
 }
 
-/// The garland's geometry, shared (as numbers) with the Swift and Kotlin
-/// widgets: `PrayerGarland` in `PrayerWidgetCelestialViews.swift` and
-/// `PrayerGarlandRenderer.kt`.
 abstract final class PrayerGarland {
-  /// The wreath's roses at each size (small/medium, large, Android 1×1 and
-  /// the 4×1 strip). Big and small roses alternate.
   static const rosesSmall = 18;
   static const rosesLarge = 28;
   static const rosesTiny = 12;
 
-  /// Rose radius as a share of the wreath's radius: big, small, and the
-  /// newest open rose at the head.
   static const bigRose = 0.11;
   static const smallRose = 0.075;
   static const headRose = 0.16;
 
-  /// How far the wait has come, 0 to 1: from the last prayer (or the adhan,
-  /// during the iqamah window) to the coming one.
   static double progress({
     required DateTime now,
     required DateTime start,
@@ -459,8 +390,6 @@ abstract final class PrayerGarland {
     return done.clamp(0.0, 1.0);
   }
 
-  /// A rose's petals: offset from the heart and their two radii, for a rose
-  /// of radius [r] opened by [bloom] (0 a bud, 1 open).
   static ({double offset, double rx, double ry}) petals(
     double r,
     double bloom,
@@ -470,9 +399,6 @@ abstract final class PrayerGarland {
     ry: r * (0.20 + 0.15 * bloom),
   );
 
-  /// The angle (radians, 0 = 3 o'clock, clockwise) of [fraction] around the
-  /// wreath, starting at the top and running clockwise, or anticlockwise in
-  /// a right-to-left language.
   static double angle(double fraction, {required bool rtl}) =>
       (-90 + (rtl ? -1 : 1) * fraction * 360) * math.pi / 180;
 }

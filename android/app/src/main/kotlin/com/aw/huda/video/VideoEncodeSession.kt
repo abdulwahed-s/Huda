@@ -15,15 +15,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-/**
- * One MP4: H.264 from RGBA frames (own BT.709 conversion into the codec's
- * YUV input image, so colour never depends on a vendor's RGB path) plus the
- * [AudioTimeline]'s AAC, muxed by [MediaMuxer].
- *
- * Calls come from the frame task queue (addFrame) and the channel pool
- * (finish, cancel); [lock] serialises them. [requestCancel] is lock-free so
- * a waiting frame loop stops at once.
- */
 internal class VideoEncodeSession private constructor(
     private val config: Config,
     private val codec: MediaCodec,
@@ -62,11 +53,6 @@ internal class VideoEncodeSession private constructor(
         private const val TRIAL_FRAMES = 3
         private const val TRIAL_NS = 3_000_000_000L
 
-        /**
-         * About 0.16 bits per pixel per frame: 1080×1920@30 ≈ 10 Mb/s,
-         * 720×1280@30 ≈ 4.4 Mb/s. Painted gilding needs the headroom; the
-         * still frames between moves cost little in VBR.
-         */
         fun bitrateFor(width: Int, height: Int, fps: Int): Int =
             (width.toLong() * height * fps * 16 / 100).coerceIn(1_000_000L, 40_000_000L).toInt()
 
@@ -89,15 +75,6 @@ internal class VideoEncodeSession private constructor(
             return session
         }
 
-        /**
-         * Hardware encoders first; the first that accepts the format wins.
-         *
-         * What an encoder says about sizes is only a hint. MediaTek's asks for
-         * multiples of 16, which 1080 is not, and others list less than they
-         * do, yet both write 1080×1920 correctly. So a hardware encoder that
-         * doesn't list the size is still tried, and used only once [proves]
-         * has read that size back from a stream it made.
-         */
         private fun createEncoder(config: Config): Pair<MediaCodec, String> {
             val candidates = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
                 .filter { info ->
@@ -145,7 +122,6 @@ internal class VideoEncodeSession private constructor(
         private data class Candidate(
             val info: MediaCodecInfo,
             val caps: MediaCodecInfo.CodecCapabilities,
-            /** The encoder itself lists this size. */
             val listed: Boolean,
             val software: Boolean,
         )
@@ -157,15 +133,12 @@ internal class VideoEncodeSession private constructor(
             }
             val listed = caps.videoCapabilities?.isSizeSupported(config.width, config.height) == true
             val software = isSoftware(info)
-            // Beyond its list a software encoder is slow and soft: only as a
-            // last resort at 720p. At 1080p, 720p in hardware is better.
             if (!listed && software && config.width > 720) return null
             Candidate(info, caps, listed, software)
         }.getOrNull()
 
         private val proven = ConcurrentHashMap.newKeySet<String>()
 
-        /** Encodes a few empty pictures and reads their size from the stream. */
         private fun proves(name: String, format: MediaFormat, config: Config, withProfile: Boolean): Boolean {
             val key = "$name ${config.width}x${config.height} $withProfile"
             if (key in proven) return true
@@ -186,7 +159,6 @@ internal class VideoEncodeSession private constructor(
             return (size == config.width to config.height).also { if (it) proven.add(key) }
         }
 
-        /** The written size, or null when no picture came out in time. */
         private fun trialSize(codec: MediaCodec, config: Config): Pair<Int, Int>? {
             val info = MediaCodec.BufferInfo()
             val deadline = System.nanoTime() + TRIAL_NS
@@ -244,7 +216,6 @@ internal class VideoEncodeSession private constructor(
             setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
             setInteger(MediaFormat.KEY_FRAME_RATE, config.fps)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2)
-            // Matches Bt709Converter; written into the stream's VUI.
             setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
             setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
             setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
@@ -258,7 +229,6 @@ internal class VideoEncodeSession private constructor(
                     .maxByOrNull { it.level }
                 if (high != null) {
                     setInteger(MediaFormat.KEY_PROFILE, high.profile)
-                    // 4.1 covers 1080×1920@30; never ask above what the codec lists.
                     setInteger(
                         MediaFormat.KEY_LEVEL,
                         minOf(high.level, MediaCodecInfo.CodecProfileLevel.AVCLevel41),
@@ -281,7 +251,7 @@ internal class VideoEncodeSession private constructor(
     private var videoFormat: MediaFormat? = null
     private var audioFormat: MediaFormat? = null
     private var muxing = false
-    private val pending = ArrayList<Pair<Boolean, Sample>>() // (isVideo, sample)
+    private val pending = ArrayList<Pair<Boolean, Sample>>()
     private var frames = 0
     private var videoEnded = false
     private var closed = false
@@ -312,8 +282,6 @@ internal class VideoEncodeSession private constructor(
     }
 
     private fun start() = lock.withLock {
-        // Prime the audio so its format is known before the first video
-        // sample needs the muxer.
         audio.pump(500_000L) { cancelled.get() }
     }
 
@@ -353,7 +321,6 @@ internal class VideoEncodeSession private constructor(
         }
     }
 
-    /** Returns the output path once the MP4 is complete. */
     fun finish(): String = lock.withLock {
         checkOpen()
         try {
@@ -363,7 +330,6 @@ internal class VideoEncodeSession private constructor(
             if (cancelled.get()) throw VideoEncodeException("closed", "Cancelled")
             drainVideo(true)
             if (!muxing) throw VideoEncodeException("codec", "The muxer never started")
-            // A muxer.stop() failure lands in fail(), which deletes the file.
             release(deleteFile = false)
             closed = true
             config.outputPath
@@ -387,7 +353,6 @@ internal class VideoEncodeSession private constructor(
         }
     }
 
-    /** Releases everything and deletes the partial file. */
     fun fail(error: VideoEncodeException? = null) = lock.withLock {
         if (closed) return@withLock
         closed = true
@@ -444,7 +409,6 @@ internal class VideoEncodeSession private constructor(
         }
     }
 
-    /** Before the file starts: a stream of another size would be a cut or stretched video. */
     private fun checkSize(format: MediaFormat) {
         val size = format.getByteBuffer("csd-0")?.let(H264Size::read) ?: return
         if (size != config.width to config.height) {

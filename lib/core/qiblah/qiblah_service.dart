@@ -12,15 +12,11 @@ const double kQiblahAlignmentToleranceDeg = 5.0;
 const double _kaabaLat = 21.422487;
 const double _kaabaLng = 39.826206;
 
-/// How sure the location behind the bearing is.
 enum QiblahFixState {
-  /// A fix from the last minute.
   fresh,
 
-  /// An older fix is in use while a fresh one is on its way.
   refining,
 
-  /// A fresh fix failed; an older one is still in use.
   stale,
 }
 
@@ -52,19 +48,15 @@ class QiblahReading {
 
   final bool shouldCalibrate;
 
-  /// The ambient magnetic field (µT), when measured.
   final double? fieldMicroTesla;
 
-  /// The phone's tilt in degrees, when reported.
   final double? pitch;
   final double? roll;
 
-  /// Great-circle distance to the Kaaba.
   final double? distanceKm;
 
   final QiblahFixState fix;
 
-  /// The place of the fix ("Istanbul"), when the lookup found one.
   final String? place;
 
   double get delta {
@@ -78,14 +70,11 @@ class QiblahReading {
 
   bool get isAligned => delta.abs() <= kQiblahAlignmentToleranceDeg;
 
-  /// Earth's field is about 25–65 µT; well outside that, something nearby
-  /// (metal, magnets, electronics) is bending the reading.
   bool get hasInterference {
     final field = fieldMicroTesla;
     return field != null && (field < 18 || field > 75);
   }
 
-  /// Held well away from flat, where the compass and the dial disagree.
   bool get isTilted {
     final p = pitch, r = roll;
     return (p != null && p.abs() > 35) || (r != null && r.abs() > 35);
@@ -106,7 +95,6 @@ class QiblahService {
     return (_degrees(math.atan2(y, x)) + 360.0) % 360.0;
   }
 
-  /// Great-circle (haversine) distance to the Kaaba in kilometres.
   static double distanceToKaabaKm(double lat, double lng) =>
       _distanceKm(lat, lng, _kaabaLat, _kaabaLng);
 
@@ -127,16 +115,10 @@ class QiblahService {
     return earthRadiusKm * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
   }
 
-  /// A last-known fix younger than this is used as it is.
   static const Duration freshFixAge = Duration(minutes: 1);
 
-  /// How long a fresh fix may take before the older one stays in use.
   static const Duration fixTimeLimit = Duration(seconds: 20);
 
-  /// Compass readings with the bearing from the best location available:
-  /// the last known fix at once (so the dial starts immediately), then a
-  /// fresh fix whenever the last one is older than [freshFixAge], or always
-  /// when [refresh]. Errors only when there is no fix at all.
   static Stream<QiblahReading> qiblahStream({bool refresh = false}) {
     late final StreamController<QiblahReading> controller;
     StreamSubscription<CompassReading>? compass;
@@ -168,7 +150,6 @@ class QiblahService {
 
     void use(Position position, QiblahFixState fixState) {
       final previous = fix;
-      // Keep the name while the place is the same town.
       if (previous == null ||
           _distanceKm(
                 previous.latitude,
@@ -186,8 +167,6 @@ class QiblahService {
         lastHeading = reading;
         emit();
       }, onError: controller.addError);
-      // The place's name is a courtesy: no name, no problem. Windows and Linux
-      // have no geocoder, and there the constructor itself throws.
       Future.sync(
             () => Geocoding().placemarkFromCoordinates(
               position.latitude,

@@ -4,12 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/theme/app_colors.dart';
 
-/// Changes the app icon where the system allows it: Android and iPhone.
-///
-/// An icon is Huda's own (null), gold on ink, or a palette's ("My color",
-/// Settings, Appearance): the same gold on the palette's chrome. The names
-/// match Android's launcher entries (`HudaAppIcon.kt`) and the iPhone
-/// pictures (`HudaAppIcon.swift`); `local/ld/app-icon/build.py` draws them.
 class AppIconService {
   AppIconService._();
 
@@ -20,15 +14,11 @@ class AppIconService {
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
 
-  /// The Ink palette's icon is Huda's own: gold on ink.
   static String nameOf(AppColorTheme? palette) =>
       palette == null || palette == AppColorTheme.ink ? 'huda' : palette.name;
 
   static Timer? _settle;
 
-  /// Android shows the icon once Huda is left. iOS changes it at once, with
-  /// its own message, so while someone tries palettes ([settle]) it waits for
-  /// the one they stay on.
   static void apply(AppColorTheme? palette, {bool settle = false}) {
     if (!isSupported) return;
     _settle?.cancel();
@@ -39,8 +29,6 @@ class AppIconService {
     }
   }
 
-  /// Android forgets nothing, but a restored or cleared app can disagree with
-  /// its launcher entry. iOS would show its message, so it is left alone.
   static void syncAtLaunch(AppColorTheme? palette) {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       unawaited(_set(palette));
@@ -53,7 +41,6 @@ class AppIconService {
     } on PlatformException catch (error) {
       debugPrint('Could not change the app icon: $error');
     } on MissingPluginException {
-      // Tests and headless engines have no icon to change.
     }
   }
 }

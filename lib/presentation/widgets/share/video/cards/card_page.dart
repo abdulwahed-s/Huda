@@ -12,15 +12,12 @@ import '../engine/recited.dart';
 import '../engine/sketch.dart';
 import 'card_world.dart';
 
-/// The first words of a card's film: a real greeting in Arabic and, when it
-/// adds something, the same in the reader's language.
 class CardGreeting {
   const CardGreeting(this.arabic, [this.here]);
   final String arabic;
   final String? here;
 }
 
-/// Everything one card's page shows, in the reader's language.
 class CardWords {
   CardWords({
     required this.language,
@@ -39,23 +36,18 @@ class CardWords {
   final CardWording wording;
   final CardGreeting greeting;
 
-  /// The recited ayat with their recordings; empty for a card without them.
   final List<SpokenAyah> ayat;
 
-  /// `Al-Ahzab · 56`, in the reader's digits.
   final String reference;
 
-  /// The meaning of each ayah; empty in Arabic.
   final List<String> translation;
 
-  /// The whole lines `From Mariam` and `To Yusuf`; null leaves them out.
   final String? from, to;
 
   bool get arabic => language == 'ar';
   bool get rtl => arabic || language == 'ur';
   bool get isQuran => wording.kind == WordingKind.quran;
 
-  /// Who said the words, and to whom or when; it stands over their source.
   String? get about => wording.about[language] ?? wording.about['en'];
   String get source =>
       wording.attribution(language).split('\n').last.split(' — ').first;
@@ -66,8 +58,6 @@ class CardWords {
         .replaceAll(' / ', '\n'),
   );
 
-  /// The message, with the line breaks of its wording; an ayah's number is set
-  /// in the reading face's own marks.
   late final String message = isQuran
       ? wording.arabic
             .replaceAllMapped(
@@ -77,8 +67,6 @@ class CardWords {
             .replaceAll(RegExp(' +'), ' ')
       : wording.arabic.replaceAll(r'\n', '\n');
 
-  /// Some translations leave a space before a closing quotation mark, which
-  /// would start a line with it, or close one that opened in an earlier ayah.
   static String _closed(String text) {
     final t = text.replaceAll(RegExp(r' " (?=[a-z])'), '" ').trimRight();
     return t.endsWith('"') && '"'.allMatches(t).length.isOdd
@@ -87,7 +75,6 @@ class CardWords {
   }
 }
 
-/// Colours of a card's own words over one painting.
 class CardInk {
   const CardInk({
     required this.ink,
@@ -98,7 +85,6 @@ class CardInk {
   });
   final int ink, second, accent;
 
-  /// A soft edge that keeps the words clear of a busy picture.
   final int? shadow;
   final double blur;
 
@@ -110,9 +96,6 @@ class CardInk {
         ];
 }
 
-/// One page for every occasion card, whatever its painting: the greeting and
-/// the name are there in the first picture, the ayah comes with a light under
-/// the voice, and the message stays to the end with the sender's name.
 abstract class CardPage extends FilmScene {
   CardPage(this.text, super.palette);
   final CardWords text;
@@ -120,27 +103,19 @@ abstract class CardPage extends FilmScene {
   bool get arabic => text.arabic;
   bool get recited => text.ayat.isNotEmpty;
 
-  // ------------------------------------------------- what a painting brings
-
   WordInk get words;
   CardInk get cover;
   CardInk get letterInk => cover;
 
-  /// The ink of the reference at height [y], where the picture behind it needs
-  /// its own; null keeps the one of the meaning.
   int? footInk(double y) => null;
 
-  /// Top and bottom of the calm part of the picture, for the greeting, the
-  /// ayah and the message.
   (double, double) get coverRoom;
   (double, double) get ayahRoom;
   (double, double) get letterRoom;
 
-  /// The largest recited words, and their column.
   double get largest => 66;
   double get column => 484;
 
-  /// The largest greeting, and the longest line of it and of a message.
   double get coverSize => 112;
   double get coverWide => 486;
   double get letterWide => 488;
@@ -148,18 +123,13 @@ abstract class CardPage extends FilmScene {
   Future<void> prepareWorld();
   void paintWorld();
 
-  /// The stages of older cards that this painting draws with.
   final _borrowed = <Sketch>[];
 
-  /// Lets this painting draw with the pieces of an older card's stage. They
-  /// are baked for the same size and released with this film.
   T borrow<T extends Sketch>(T stage) {
     _borrowed.add(stage..bakeQuality = bakeQuality);
     return stage;
   }
 
-  /// Draws with the pieces of [old] in their own units, [zoom] times larger:
-  /// their point [foot] stands in the middle of the bottom edge, [down] lower.
   void within(
     Sketch old,
     double zoom,
@@ -185,16 +155,10 @@ abstract class CardPage extends FilmScene {
     }
   }
 
-  /// Drawn over the picture and under the words, where a sky needs calming.
   void paintVeil() {}
 
-  /// For grief: the message is the first picture, and the ayah stays to the
-  /// end with the name under it.
   bool get messageFirst => false;
 
-  // ------------------------------------------------------------------- time
-
-  /// The first words stay until here.
   late final double hold = messageFirst
       ? (2.6 + max(text.meaning.length / 34, text.message.length / 24)).clamp(
           4.0,
@@ -207,19 +171,16 @@ abstract class CardPage extends FilmScene {
     (at, ayah) => at + ayah.seconds,
   );
 
-  /// The reciter has finished; the recording may last a little longer.
   late final double voiceEnd = !recited || !text.ayat.last.timed
       ? clipsEnd
       : clipsEnd - text.ayat.last.seconds + text.ayat.last.words.last.$3;
 
-  /// The message comes (never, when it was there first).
   late final double letter = messageFirst
       ? 1e6
       : recited
       ? clipsEnd + .55
       : 2.7;
 
-  /// Long messages stay longer.
   double get _letterTime => split
       ? _firstPage + (3.6 + text.meaning.length / 32).clamp(6.6, 14.0)
       : (4.8 + max(text.meaning.length / 44, text.message.length / 26)).clamp(
@@ -252,26 +213,19 @@ abstract class CardPage extends FilmScene {
     ];
   }
 
-  /// The place is heard around the voice, never under it.
   FilmNature around(NatureSound sound) => FilmNature(sound, [
     if (recited) ...[(0, voiceAt), (voiceEnd, duration)] else (0, duration),
   ]);
 
-  /// 0 on the first picture, 1 when the sky belongs to the words.
   double get rise => messageFirst ? 0 : e(1.4, 3.5);
 
-  /// 1 when the message has the page: a small step back down.
   double get back =>
       recited && !messageFirst ? e(letter - .8, letter + 2.4) : 0;
 
-  /// The whole film, 0 to 1.
   double get life => u(0, duration);
 
-  /// Birds leave the sky to the message: 1 when they are out of sight.
   double get away => messageFirst || !recited ? 0 : u(voiceAt - 1, letter);
 
-  /// How much lower than [y] birds fly once the sky has risen, so that they
-  /// pass under the words and not behind them.
   double under(double y) => max(0, _low + 18 - y) * rise;
   late final double _low = [
     for (final words in standing.skip(1))
@@ -279,9 +233,6 @@ abstract class CardPage extends FilmScene {
         for (final place in words.places) place.bottom,
   ].fold(0, max);
 
-  // -------------------------------------------------------- setting the words
-
-  /// Under the words: their reference, and the name when they stay.
   double get _footRoom => messageFirst ? 110 : 46;
 
   late final Recital recital = Recital(
@@ -315,7 +266,6 @@ abstract class CardPage extends FilmScene {
 
   @override
   late final List<Standing> standing = () {
-    // Read from pages that nobody sees.
     List<Rect> at(double time) {
       final sheet = PictureRecorder(), out = told = <Rect>[];
       begin(Canvas(sheet), time);
@@ -339,10 +289,6 @@ abstract class CardPage extends FilmScene {
     ];
   }();
 
-  // ---------------------------------------------------------------- painting
-
-  /// How much of its room each group of words has taken so far; above 1 it
-  /// spills. Filled while painting, in debug mode only.
   @visibleForTesting
   final fullness = <String, double>{};
   bool _took(String what, double height, (double, double) room) {
@@ -351,7 +297,6 @@ abstract class CardPage extends FilmScene {
     return true;
   }
 
-  /// The message as it is set, line by line.
   @visibleForTesting
   String get shownMessage => _setting(meaning: !split).lines!.lines.join(' ');
 
@@ -362,7 +307,6 @@ abstract class CardPage extends FilmScene {
     paintWords();
   }
 
-  /// All words of the page at this moment.
   void paintWords() {
     if (messageFirst) {
       _letter(recited ? 1 - e(hold, hold + .6) : 1);
@@ -385,8 +329,6 @@ abstract class CardPage extends FilmScene {
     final from = text.from == null
         ? 0.0
         : name * 1.2 + (here == null ? 26 : 20);
-    // The marks of large letters rise above their line, and a kasra hangs
-    // below it.
     final marks = to == 0 ? 0.0 : .16,
         below = _kasra.hasMatch(text.greeting.arabic) ? .15 : 0.0;
     final big = memo(
@@ -474,8 +416,6 @@ abstract class CardPage extends FilmScene {
     }
   }
 
-  /// The reference, signed with the Huda mark, which leads the line in
-  /// either direction.
   void _reference(double y, double a) {
     if (a <= 0) return;
     final z = arabic ? 21.0 : 19.0, own = footInk(y), ink = own ?? words.second;
@@ -527,8 +467,6 @@ abstract class CardPage extends FilmScene {
     );
   }
 
-  // ------------------------------------------------------------- the message
-
   static const _lead = 1.87;
   String get _face => text.isQuran ? FilmFonts.hafs : FilmFonts.bold;
 
@@ -543,7 +481,6 @@ abstract class CardPage extends FilmScene {
             16;
   double get _meantSize => text.meaning.length > 190 ? 22 : 25;
 
-  /// The source, the name and the mark under a message.
   double get _signRoom => (text.from == null ? 96 : 148) + _aboutRoom;
   double get _aboutRoom => text.about == null ? 0 : 25;
 
@@ -558,8 +495,6 @@ abstract class CardPage extends FilmScene {
     weight: .068,
   );
 
-  /// A long hadith takes two pages: its own words, then their meaning with
-  /// the sender's name. Nothing is shortened and nothing gets too small.
   late final bool split =
       !messageFirst &&
       text.meaning.isNotEmpty &&
@@ -584,8 +519,6 @@ abstract class CardPage extends FilmScene {
     );
   }
 
-  /// How one page of the message is set: its lines, the size of the meaning
-  /// and the height that takes, and the room under both.
   ({LineSetting? lines, double small, double below, double foot}) _setting({
     bool message = true,
     bool meaning = true,
@@ -593,7 +526,6 @@ abstract class CardPage extends FilmScene {
     final foot = meaning ? _signRoom : 40 + _aboutRoom;
     double small = _meantSize;
     if (!message) {
-      // Alone on its page, the meaning can be larger.
       small = 32;
       while (small > 22 &&
           _meant(small) + foot > letterRoom.$2 - letterRoom.$1) {
@@ -609,7 +541,6 @@ abstract class CardPage extends FilmScene {
     );
   });
 
-  /// One page of the message: its words, their meaning, or both.
   void _note(
     double a, {
     bool message = true,

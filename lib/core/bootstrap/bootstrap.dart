@@ -88,9 +88,6 @@ Future<String> initCriticalAndGetRoute({
 
 const Duration _criticalBudget = Duration(seconds: 8);
 
-/// The palette's notification tone for the media notification; null (the
-/// system's) when settings aren't loaded yet. Android keeps it in step when
-/// the palette changes later (`QuranPlayerAccent.kt`).
 Color? _audioAccent() {
   try {
     if (!getIt.isRegistered<CacheHelper>()) return null;
@@ -108,9 +105,6 @@ Color? _audioAccent() {
 
 final _criticalServices = CriticalServices(initializeCriticalServices);
 
-/// One run of the critical services per process. A timed-out wait leaves the
-/// work running, so a retry waits on that run instead of starting a second
-/// one beside it. Only a real failure starts over.
 @visibleForTesting
 class CriticalServices {
   CriticalServices(this._initialize);
@@ -181,7 +175,6 @@ Future<void> _runBackgroundInit() async {
       androidNotificationChannelId: 'com.huda.audio',
       androidNotificationChannelName: 'Quran Player',
       androidNotificationOngoing: true,
-      // Huda's notification icon family and tone.
       androidNotificationIcon: 'drawable/ic_notification_quran',
       notificationColor: _audioAccent(),
     ),
@@ -239,7 +232,6 @@ Future<void> _guard(
     await op().timeout(timeout);
     CrashReporter.bootStepEnded(name, 'ok');
   } on TimeoutException catch (e) {
-    // A slow step is a breadcrumb, not an event.
     CrashReporter.bootStepEnded(name, 'timeout');
     debugPrint('⚠️ bootstrap step "$name" failed/timed out: $e');
   } catch (e, st) {

@@ -3,10 +3,7 @@ import 'dart:ui' hide Gradient, Image, TextStyle, window;
 
 import 'sketch.dart';
 
-/// Lanterns close enough to touch, and the cords such things hang on.
 extension LanternBrush on Sketch {
-  /// A brass lantern with five panes of coloured [glass], hung from (0, 0)
-  /// and about 118 tall. Bake it; [lanternLight] brings the flame.
   void fanoos({required List<int> glass, int rim = 0x3b1a24}) {
     final metal = grad(
       -30,
@@ -16,7 +13,6 @@ extension LanternBrush on Sketch {
       const [0x5d3417, 0xd89a3b, 0xffe9a4, 0xc07f2c, 0xf3c464, 0x6a3b18],
       const [0, .2, .42, .62, .82, 1],
     );
-    // Ring, neck and a small ribbed dome.
     oval(0, 6, 5.5, 6, metal, 1.9);
     outline('M -4 12 L 4 12 L 6 19 L -6 19 Z', metal, rim, .8);
     outline(
@@ -39,7 +35,6 @@ extension LanternBrush on Sketch {
     for (int i = -4; i <= 4; i++) {
       dot(i * 6.2, 41, 1.25, 0x4a2415);
     }
-    // The outer panes are turned away.
     const edge = [-25.0, -18.5, -7.6, 7.6, 18.5, 25.0];
     for (int i = 0; i < 5; i++) {
       final l = edge[i], r = edge[i + 1], m = (l + r) / 2, w = (r - l) / 2;
@@ -58,7 +53,6 @@ extension LanternBrush on Sketch {
         ]),
       );
       mask(pane, () {
-        // Pierced brass over the glass: a pointed arch and a star above it.
         path(
           Path()
             ..moveTo(m - w * .72, 93)
@@ -109,8 +103,6 @@ extension LanternBrush on Sketch {
     dot(0, 119, 2.2, 0xf6cf7b);
   }
 
-  /// The light inside a [fanoos], from 0 to 1. [phase] gives each lantern its
-  /// own flicker.
   void lanternLight(double on, double phase) {
     if (on <= 0) return;
     final v =
@@ -154,8 +146,6 @@ extension LanternBrush on Sketch {
     );
   }
 
-  /// A cord from one point to another that hangs [sag] low. [at] draws each
-  /// of the [n] things on it, given its place and the cord's direction there.
   void swag(
     double x0,
     double y0,

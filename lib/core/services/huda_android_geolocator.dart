@@ -17,9 +17,6 @@ class HudaAndroidGeolocator extends GeolocatorPlatform {
     return enabled ?? false;
   }
 
-  /// Android answered the last request without showing its dialog. Its status
-  /// alone never says so (it stays "denied"), so the answer is kept until the
-  /// user goes to the settings, where they can change it.
   bool _blocked = false;
 
   @override
@@ -58,7 +55,6 @@ class HudaAndroidGeolocator extends GeolocatorPlatform {
     final map = await _channel.invokeMapMethod<String, dynamic>(
       'getCurrentPosition',
     );
-    // No fix and no earlier one; services were already checked as on.
     if (map == null) throw const LocationUnavailableFailure();
     return _positionFromMap(map);
   }

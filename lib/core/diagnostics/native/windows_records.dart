@@ -1,6 +1,3 @@
-// Windows capture is deliberately split: the runner persists a small, typed
-// XML projection of the Event Log. Dart groups the evidence; the shared native
-// bridge owns envelope creation, session matching, privacy and event IDs.
 import 'dart:convert';
 import 'dart:io';
 
@@ -98,7 +95,6 @@ class WindowsRecord {
       source == WindowsSource.hang1002 ||
       werKind == 'AppHangB1';
 
-  /// Retain only fields already vetted by the capture projection and parser.
   Map<String, Object?> toReceipt() => {
     'source': source.name,
     'process': process,
@@ -215,9 +211,6 @@ class WindowsRecord {
   }
 }
 
-// Read only the runner's bounded Event/System/EventData subset. This isn't a
-// general XML reader. Values crossing this boundary are scalars with restricted
-// alphabets: no markup, entities, attributes from Computer, or rendered text.
 WindowsRecord? _event(String file, String xml) {
   String? attr(String tag, String name) => RegExp(
     '<$tag\\b[^>]*?\\b$name\\s*=\\s*["\']([^"\']*)["\']',
@@ -302,7 +295,6 @@ class WindowsIncident {
   String _primaryFile;
   String get primaryFile => _primaryFile;
 
-  /// Previously reserved members absent from this physical collection.
   List<String> _missingFiles = const [];
   List<String> get missingFiles => _missingFiles;
 
@@ -418,9 +410,6 @@ class WindowsIncident {
       },
   ];
 
-  /// PID and the OS process start must both match. The taskbar is a distinct
-  /// executable even when Windows recycles a Flutter PID. 5b-wire must also
-  /// disable implicit session matching in the shared builder for companions.
   Map<String, Object?> baseFor(Iterable<Map<String, Object?>> processStates) {
     Map<String, Object?>? state;
     final ticks = startTicks;
@@ -431,7 +420,6 @@ class WindowsIncident {
           samePid.add(row);
         }
       }
-      // Native stores FILETIME as a decimal string to preserve all 64 bits.
       final exact = samePid.where((s) {
         final raw = s['start_ticks'];
         return raw == ticks ||
@@ -472,9 +460,6 @@ class WindowsIncident {
   }
 }
 
-/// Every file appears in exactly one incident or in [supplements]. A WER
-/// status report without a unique matching report GUID is supplementary.
-/// It doesn't prove a second death or itself identify a Flutter session.
 Future<({List<WindowsIncident> incidents, List<String> supplements})>
 groupWindowsRecords(
   Iterable<WindowsRecord> input, {
@@ -488,8 +473,6 @@ groupWindowsRecords(
   );
   final members = await _readClaims(memberFile);
   reservedUnreadable?.addAll(unreadableFiles.where(members.containsKey));
-  // Each reservation records the source as well as the assigned UUID seed.
-  // An absent member keeps its slot when new candidates arrive on a retry.
   final byId = <String, Map<WindowsSource, String>>{};
   final prior = <String, String>{};
   for (final entry in members.entries) {
@@ -673,9 +656,6 @@ Future<Set<String>> _activeFiles(
   return active;
 }
 
-// The serial native collection is the only writer. Reserve IDs before exposing
-// incidents to the outbox. A partial ack, a late 1000 or a sharing violation
-// can change which files Dart sees on its next run.
 Future<Map<String, String>> _deathSeeds(
   List<WindowsRecord> rs,
   Directory dir,
@@ -691,8 +671,6 @@ Future<Map<String, String>> _deathSeeds(
   var changed = false;
   for (final entry in byRun.entries) {
     final key = entry.key;
-    // Two records of the same source cannot both claim the shared UUID. A
-    // leading ! remembers that a filename keeps its own ID on every replay.
     final prior = {
       for (final c in claims.entries)
         if (c.value == key || c.value == '!$key') c.key,
@@ -711,8 +689,6 @@ Future<Map<String, String>> _deathSeeds(
     }
   }
   if (changed) {
-    // Keep recent acknowledged witnesses for late OS deliveries. Always
-    // retain reservations for files still in the inbox, even if a read failed.
     if (claims.length > 256) {
       final active = await _activeFiles(dir, rs, claims);
       String runOf(String claim) =>
@@ -723,8 +699,6 @@ Future<Map<String, String>> _deathSeeds(
           .map(runOf)
           .toSet();
       final rememberedSplit = <String>{};
-      // A pending source can have an already-acknowledged mate. Preserve its
-      // two canonical filenames and one witness of any previous ambiguity.
       for (final c in claims.entries) {
         final run = runOf(c.value);
         if (activeRuns.contains(run) &&

@@ -119,7 +119,6 @@ class TranslationCubit extends Cubit<TranslationState> with SafeEmit<Translation
         jsonEncode(translationReaders.toJson()),
       );
     } catch (e) {
-      // print the error if needed
     }
   }
 

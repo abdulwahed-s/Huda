@@ -15,24 +15,6 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
-/**
- * `com.aw.huda/video` (`VideoEncoder` in Dart,
- * `lib/core/services/video/video_encoder.dart`):
- *
- * - `isSupported` → whether an H.264 encoder and an AAC encoder exist.
- * - `open {outputPath, width, height, fps, duration, clips: [{path, at}]}` →
- *   `{id, frames}`. `frames` is the session's binary channel.
- * - `finish {id}` → the output path once the MP4 is complete.
- * - `cancel {id}` → null; the partial file is deleted.
- *
- * Frames arrive on the session channel as raw RGBA, one frame per message,
- * handled on a background task queue straight from the engine's direct
- * buffer (no copy on this side). The reply is `[0]` when taken, or `[1]` +
- * UTF-8 `code\nmessage`.
- *
- * Method calls arrive on the main thread; open/finish/cancel work runs on a
- * small pool, results go back on the main thread.
- */
 class VideoEncoderChannel private constructor(private val messenger: BinaryMessenger) :
     MethodChannel.MethodCallHandler {
 
@@ -41,15 +23,9 @@ class VideoEncoderChannel private constructor(private val messenger: BinaryMesse
         private const val FRAMES_PREFIX = "com.aw.huda/video/frames/"
         private val nextId = AtomicInteger(1)
 
-        /** From `HudaActivity.configureFlutterEngine`; call [dispose] on cleanup. */
         fun register(messenger: BinaryMessenger): VideoEncoderChannel =
             VideoEncoderChannel(messenger)
 
-        /**
-         * Once per engine, disposed with the engine rather than the Activity, so a
-         * render running while the Activity is recreated keeps its sessions. A hot
-         * restart cancels the sessions and keeps the channel.
-         */
         fun attach(engine: FlutterEngine): VideoEncoderChannel = EngineScoped.once(
             engine,
             NAME,
@@ -63,7 +39,6 @@ class VideoEncoderChannel private constructor(private val messenger: BinaryMesse
 
         private fun errorReply(code: String, message: String?): ByteBuffer {
             val bytes = "$code\n${message ?: ""}".toByteArray(Charsets.UTF_8)
-            // The messenger sends `position()` bytes, so the buffer isn't flipped.
             return ByteBuffer.allocateDirect(1 + bytes.size).put(1.toByte()).put(bytes)
         }
     }
@@ -74,18 +49,15 @@ class VideoEncoderChannel private constructor(private val messenger: BinaryMesse
     private val pool: ExecutorService = Executors.newCachedThreadPool { runnable ->
         Thread(runnable, "huda-video").apply { isDaemon = true }
     }
-    // Main thread only. An open can outlive its Dart isolate or engine.
     private var generation = 0
     private val main = Handler(Looper.getMainLooper())
 
-    /** Engine teardown: every open session is cancelled (files deleted). */
     fun dispose() {
         channel.setMethodCallHandler(null)
         cancelSessions()
         pool.shutdown()
     }
 
-    /** Cancels every open session (files deleted); the channel stays. */
     fun cancelSessions() {
         generation++
         for ((id, session) in sessions) {
@@ -141,7 +113,6 @@ class VideoEncoderChannel private constructor(private val messenger: BinaryMesse
             main.post {
                 if (opening != generation) {
                     attempt.getOrNull()?.let { stale ->
-                        // The engine's pool may already be shut down.
                         kotlin.concurrent.thread(name = "huda-video-cleanup") { stale.cancel() }
                     }
                     return@post
@@ -204,7 +175,6 @@ class VideoEncoderChannel private constructor(private val messenger: BinaryMesse
             result.success(null)
             return
         }
-        // Stop the frame loop now; the cleanup waits for the frame in hand.
         session.requestCancel()
         messenger.setMessageHandler(FRAMES_PREFIX + id, null)
         background(result) {
@@ -239,7 +209,6 @@ class VideoEncoderChannel private constructor(private val messenger: BinaryMesse
     }
 }
 
-/** Codes match `VideoEncoderError` in Dart. */
 class VideoEncodeException(val code: String, message: String?, cause: Throwable? = null) :
     Exception(message, cause) {
     companion object {

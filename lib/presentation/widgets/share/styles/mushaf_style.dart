@@ -23,7 +23,6 @@ class MushafStyle extends ShareStyle {
   double get signatureHeight => signed ? 42 : 0;
   double headingCenter(bool short) => short ? 49 : 32;
   double footerInset(bool short) => (short ? 62 : 29) + signatureHeight;
-  // Half of each label plus a gap on both sides of the printed content.
   double chrome(bool short) =>
       headingCenter(short) + 17 + 8 + 8 + 12 + footerInset(short);
   final Palette mood;
@@ -275,9 +274,6 @@ class MushafStyle extends ShareStyle {
   }
 }
 
-/// The printed ink of one share page. It holds the print pages it paints
-/// while it is on screen (or being captured), so the decoded pages stay
-/// bounded for any range: a page that isn't decoded yet paints once it is.
 class _PrintedLeaf extends StatefulWidget {
   const _PrintedLeaf(this.lines, this.crops, this.m, this.top, this.height);
   final MushafLines lines;
@@ -386,7 +382,6 @@ class _PrintedInk extends CustomPainter {
           r.ink.height * k,
         );
         if (!mask && m.dark) {
-          // Fade the shadow away from the bright upper lantern.
           final alpha = (.84 - 1.7 * (top + dest.top) / height).clamp(.2, .68);
           shadow.colorFilter = ColorFilter.mode(m.edge.at(alpha), BlendMode.srcIn);
           c.drawImageRect(image, r.source, dest, shadow);

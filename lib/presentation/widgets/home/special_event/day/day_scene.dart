@@ -12,10 +12,8 @@ import 'scene_friday.dart';
 import 'scene_ramadan.dart';
 import 'scene_year.dart';
 
-/// Painted views now in memory, for tests.
 int debugDayViews = 0;
 
-/// Which view a day has.
 enum DayKind {
   friday, fridayEve, fridayAsr, ramadan, lastTen, fitr, adha, firstTen,
   arafah, tashreeq, whiteDays, fast, month, ashura;
@@ -41,16 +39,12 @@ extension HomeOccasionView on HomeOccasion {
   DayKind get view =>
       DayKind.of(window.event, eve: night, asr: afterAsr);
 
-  /// How far into its days the occasion is, for a view that counts them.
   int get daysIn =>
       view == DayKind.firstTen ? (window.day ?? 1).clamp(1, 10) : 1;
 
-  /// One full opening each. Ramadan's last ten nights share Ramadan's cards,
-  /// not its arrival.
   String get arrival => '${window.event}|${window.key}';
 }
 
-/// Everything a view is painted for. A new setting is a new painting.
 class DaySetting {
   const DaySetting({
     required this.width,
@@ -66,20 +60,15 @@ class DaySetting {
     this.textTall = 0,
   });
 
-  /// The window in units, and output pixels per unit.
   final double width, height, px;
 
-  /// Home's chrome where the scene starts, and at the band's foot.
   final int top, chrome;
   final bool dark;
 
-  /// Units from the start kept calm for the greeting.
   final double calm;
 
-  /// Where the greeting stands: its middle, its far end and its height.
   final double textMid, textEnd, textTall;
 
-  /// The day's number inside its occasion (the first ten days).
   final int count;
 
   @override
@@ -95,13 +84,6 @@ class DaySetting {
 CardFilmSpec daySpec(CardWorld w, String card) => CardFilmSpec(
   world: w, cardId: card, title: '', wording: '', source: '');
 
-/// A day's view, as wide as the window. It is composed in units: 440 is the
-/// foot of the band and the sky is cropped to fit. [layDay] paints the heavy
-/// layers once; [paintDay] only moves them.
-///
-/// The drawing vocabulary and many of the buildings, lamps and flowers come
-/// from the card films (`share/video/cards`), so Home and a day's card look
-/// painted by one hand. A change there shows here too.
 mixin DayPanorama on Sketch {
   double get foot => 440.0;
   double pw(num a, num b) => pow(a, b).toDouble();
@@ -111,10 +93,8 @@ mixin DayPanorama on Sketch {
   double get roof => foot - H;
   bool get wide => W > 640;
 
-  /// 0 → 1 while the light comes up behind the lattice.
   double rise = 1;
 
-  /// Scroll drift, in units.
   double drift = 0;
 
   Offset get source;
@@ -129,19 +109,14 @@ mixin DayPanorama on Sketch {
     await layDay();
   }
 
-  /// [dusk] settles only what is painted in this layer, never the sun or the
-  /// moon behind it. It is baked, so it costs nothing while Home is open.
   Future<void> sheetLayer(String name, void Function() f, [Rect? area, double dusk = 0, double reach = 1]) =>
       bake(name, area ?? Rect.fromLTRB(-20, roof, W + 20, foot + 4), () {
         f();
         if (dusk > 0) hush(dusk, reach, BlendMode.srcATop);
       }, day.px);
 
-  /// How much of a layer is painted in one go. A valley with its trees is a
-  /// thousand shapes; in one go it would hold back Home's own frames.
   static const _slice = 400 * 1024;
 
-  /// Paints a layer in slices, so Home's frames get their turn in between.
   @override
   Future<void> bake(String id, Rect area, void Function() f, [double scale = 2]) async {
     if (!_held) return;
@@ -199,7 +174,6 @@ mixin DayPanorama on Sketch {
 
   bool _held = false;
 
-  /// False once its layers are released.
   bool get alive => layers.isNotEmpty;
 
   final cloths = <String, Cloth>{};
@@ -220,7 +194,6 @@ mixin DayPanorama on Sketch {
     veil();
   }
 
-  /// The sky starts as Home's own chrome and warms towards the horizon.
   void daySky(List<int> low, {double horizon = 326, double from = .34}) {
     final cols = [day.top, day.chrome, ...low];
     final n = low.length;
@@ -228,7 +201,6 @@ mixin DayPanorama on Sketch {
     rect(-20, roof, W + 40, foot - roof + 4, grad(0, roof, 0, horizon, cols, stops));
   }
 
-  /// The side of the greeting stays Home's chrome.
   void dayShade([double strength = 1]) {
     if (day.calm <= 0) return;
     final x = day.calm;
@@ -237,7 +209,6 @@ mixin DayPanorama on Sketch {
         [.94 * strength, .84 * strength, .4 * strength, 0]));
   }
 
-  /// Settles the land under the greeting into Home's chrome, with no edge.
   void calmLand(double y, double a, {int? k}) {
     if (day.calm <= 0) return;
     final x = day.calm, col = k ?? day.chrome;
@@ -249,8 +220,6 @@ mixin DayPanorama on Sketch {
     rect(-20, y + 2, x + 22, foot - y + 2, grad(0, 0, x, 0, [col, col, col], [0, .5, 1], [a, a * .6, 0]));
   }
 
-  /// The sky is deeper on the greeting's side. It is painted behind the hills
-  /// and the buildings, very wide and with no edge, so it reads as sky.
   void hush([double a = .94, double reach = 1, BlendMode mode = BlendMode.srcOver]) {
     if (day.textEnd <= 0) return;
     final rx = day.textEnd * (wide ? 1.75 : 1.62) * reach, ry = max(day.textTall * 1.9, 190.0);
@@ -258,7 +227,6 @@ mixin DayPanorama on Sketch {
       c.translate(-10, day.textMid);
       c.scale(rx, ry);
       const n = 12;
-      // Full strength reaches the last letter; phones have less room for it.
       final hold = wide ? .52 : .62;
       c.drawCircle(Offset.zero, 1, brush(radial(0, 0, 1,
         [for (int i = 0; i <= n; i++) day.chrome],
@@ -266,12 +234,9 @@ mixin DayPanorama on Sketch {
     });
   }
 
-  /// Where something hung from the top may start: at [x], or past the words
-  /// when it hangs as [low] as they are.
   double pastWords(double x, double low) =>
       day.textEnd > 0 && low > day.textMid - day.textTall / 2 ? max(x, day.textEnd + 24) : x;
 
-  /// A few stars that breathe, each at its own pace.
   void twinkle(int n, double x0, double y0, double x1, double y1, {int seed = 5, double z = 1}) {
     final r = Random(seed);
     for (int i = 0; i < n; i++) {
@@ -285,7 +250,6 @@ mixin DayPanorama on Sketch {
     }
   }
 
-  /// Clouds at the greeting's height drift beside it, never behind the words.
   double clear(double x, double y, double half) {
     final up = y - day.textMid, reach = day.textTall * .62;
     if (day.textEnd <= 0 || up > reach + 16 || up < -reach - 78) return x;
@@ -316,7 +280,6 @@ mixin DayPanorama on Sketch {
     }
   }
 
-  /// Night, dark themes: the scene settles into the page's evening.
   void veil() {
     if (day.dark) {
       rect(-20, roof, W + 40, H + 4, day.chrome, .16);
@@ -340,8 +303,6 @@ mixin DayPanorama on Sketch {
   }
 }
 
-/// A baked layer's mesh. Its picture, texture and triangles never change, so
-/// only the corners are written again for each frame.
 class Cloth {
   Cloth(Image image, this.box, double step)
     : nx = max(1, (box.width / step).ceil()),
@@ -381,7 +342,6 @@ class Cloth {
   late final Uint16List triangles;
 }
 
-/// The view for [kind], not yet painted: see [DayPanorama.setDay].
 DayPanorama dayWorld(DayKind kind) => switch (kind) {
   DayKind.friday || DayKind.fridayEve || DayKind.fridayAsr => FridayDay(kind),
   DayKind.ramadan || DayKind.lastTen || DayKind.fitr => ramadanDay(kind),

@@ -339,12 +339,6 @@ enum PrayerTimeFormatter {
     }
 }
 
-// MARK: - The garland's words
-
-/// What the app sends for the widget to write (`appearance.text`): its
-/// strings in the widget's language, the digit system and clock, and each
-/// day's dates (Gregorian and Hijri with the user's adjustment), already in
-/// those digits. See `PrayerWidgetText` in `prayer_widget_style.dart`.
 struct PrayerWidgetText {
     let language: String
     let rtl: Bool
@@ -366,9 +360,6 @@ struct PrayerWidgetText {
     }
 }
 
-/// Formats the widget's numbers, times, names and dates the way the app
-/// does (`HudaFormat`, and `MacPrayerFormat` on the Mac): the Numerals
-/// setting, Huda's own AM/PM words, Jumuʿah on a Friday Dhuhr.
 struct PrayerWidgetFormat {
     let text: PrayerWidgetText?
     let language: String
@@ -396,7 +387,6 @@ struct PrayerWidgetFormat {
 
     var isRTL: Bool { text?.rtl ?? PrayerWidgetLocalization.isRTL(language: language) }
 
-    /// The locale the system's live timer draws its digits in.
     var timerLocale: Locale {
         let numbers = switch digitSystem {
         case "arabicIndic": "arab"
@@ -415,9 +405,6 @@ struct PrayerWidgetFormat {
     private static let arabicScriptNumber = try! NSRegularExpression(
         pattern: "[\u{0660}-\u{0669}\u{06F0}-\u{06F9}]+(?:[:.,\u{066B}\u{066C}/][\u{0660}-\u{0669}\u{06F0}-\u{06F9}]+)*")
 
-    /// Western digits to the chosen digits. Arabic-script digits in a
-    /// left-to-right language get a left-to-right mark after each number, so
-    /// bidi keeps two numbers in order.
     func digits(_ ascii: String) -> String {
         guard let set = Self.digitSets[digitSystem] else { return ascii }
         let mapped = String(ascii.map { ch in ch.isASCII ? ch.wholeNumberValue.map { set[$0] } ?? ch : ch })
@@ -428,15 +415,12 @@ struct PrayerWidgetFormat {
             in: mapped, range: NSRange(mapped.startIndex..., in: mapped), withTemplate: "$0\u{200E}")
     }
 
-    /// A string sent by the app, or the widget's own table before the first
-    /// sync.
     func string(_ key: String) -> String {
         if let value = text?.strings[key], !value.isEmpty { return value }
         return Self.fallback[key]?[language] ?? Self.fallback[key]?["en"]
             ?? PrayerWidgetLocalization.string(key, language: language)
     }
 
-    /// [template] with `{time}`/`{prayer}` filled in.
     func string(_ key: String, time: String? = nil, prayer: String? = nil) -> String {
         var value = string(key)
         if let time { value = value.replacingOccurrences(of: "{time}", with: time) }
@@ -450,8 +434,6 @@ struct PrayerWidgetFormat {
         return calendar
     }
 
-    /// The prayer's name on that day: Jumuʿah for a Friday Dhuhr, judged in
-    /// the prayer location's time zone.
     func prayerName(_ prayer: Prayer, on date: Date) -> String {
         if prayer == .dhuhr, calendar.component(.weekday, from: date) == 6 {
             return string("jumuah")
@@ -460,7 +442,6 @@ struct PrayerWidgetFormat {
         return string(String(describing: prayer))
     }
 
-    /// The clock and its day period: ("5:10", "PM") or ("17:10", nil).
     func clockParts(_ date: Date) -> (time: String, period: String?) {
         let hour = calendar.component(.hour, from: date)
         let minute = calendar.component(.minute, from: date)
@@ -470,14 +451,12 @@ struct PrayerWidgetFormat {
         return (digits("\(twelve):\(mm)"), hour < 12 ? string("am") : string("pm"))
     }
 
-    /// Whether this language writes the period before the clock (Turkish).
     var periodFirst: Bool {
         let template = string("timeWithPeriod")
         guard let t = template.range(of: "{time}"), let p = template.range(of: "{period}") else { return false }
         return p.lowerBound < t.lowerBound
     }
 
-    /// "17:10", "5:10 PM", "٥:١٠ م", "ÖS 5:10".
     func time(_ date: Date) -> String {
         let parts = clockParts(date)
         guard let period = parts.period else { return parts.time }
@@ -485,17 +464,12 @@ struct PrayerWidgetFormat {
             .replacingOccurrences(of: "{period}", with: period)
     }
 
-    /// The remaining time without seconds, for places the live timer can't
-    /// go: "1:11", "0:44".
     func duration(_ interval: TimeInterval) -> String {
         let minutes = max(0, Int((interval / 60).rounded(.up)))
         let mm = minutes % 60
         return digits("\(minutes / 60):\(mm < 10 ? "0" : "")\(mm)")
     }
 
-    /// The day's words: weekday, weekdayShort, date ("10 December"),
-    /// dateShort, day, hijri, hijriShort; formatted here when the app hasn't
-    /// sent them (Hijri then by the Umm al-Qura calendar, unadjusted).
     func day(_ date: Date) -> [String: String] {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         let key = String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
@@ -519,7 +493,6 @@ struct PrayerWidgetFormat {
         ]
     }
 
-    /// Before the first sync only: the words the app would send.
     private static let fallback: [String: [String: String]] = [
         "am": ["en": "AM", "ar": "ص", "ur": "صبح", "bn": "AM", "tr": "ÖÖ"],
         "pm": ["en": "PM", "ar": "م", "ur": "شام", "bn": "PM", "tr": "ÖS"],
@@ -540,10 +513,6 @@ struct PrayerWidgetFormat {
     ]
 }
 
-/// Which line from the Qur'an or Sunnah suits this moment (the Mac
-/// companion's `lineKey`, owner 2026-12-08): nil while the sun is rising or
-/// when times are missing. [today] holds the civil day's times;
-/// [yesterdayMaghrib] and [tomorrowFajr] bound the night.
 enum PrayerWidgetVoice {
     static func lineKey(
         at now: Date,
@@ -591,7 +560,6 @@ enum PrayerWidgetVoice {
         return now >= lastThird ? "lastThird" : "kursi"
     }
 
-    /// The moments the line changes, so the timeline can carry them.
     static func boundaries(
         today: [Prayer: Date],
         yesterdayMaghrib: Date?,

@@ -52,8 +52,6 @@ class IOSPrayerNotificationGateway {
         if (boundary?.isUtc != true) boundary = null;
       }
     } catch (_) {}
-    // Only an install that used push has alerts to hand over. A new one must
-    // not wait for the server, which may be out of reach.
     if (boundary == null &&
         legacyRevision == 0 &&
         !PrayerPushService.hasLegacyEnrollmentEvidence(cache)) {

@@ -2,14 +2,8 @@ package com.aw.huda.video
 
 import java.nio.ByteBuffer
 
-/**
- * The picture size an H.264 stream really has, read from its sequence
- * parameter set (`csd-0`). A player shows this size, whatever the encoder's
- * own MediaFormat says.
- */
 internal object H264Size {
 
-    /** Width and height after cropping, or null when there is no readable SPS. */
     fun read(csd: ByteBuffer): Pair<Int, Int>? {
         val source = csd.duplicate()
         val bytes = ByteArray(source.remaining()).also { source.get(it) }
@@ -20,7 +14,6 @@ internal object H264Size {
         }
     }
 
-    /** The SPS payload after its NAL header, without emulation bytes. */
     private fun sps(bytes: ByteArray): ByteArray? {
         var i = 0
         while (i + 3 < bytes.size) {
@@ -40,7 +33,7 @@ internal object H264Size {
         var zeros = 0
         for (i in from until bytes.size) {
             val value = bytes[i].toInt()
-            if (zeros >= 2 && value == 1) break // the next start code
+            if (zeros >= 2 && value == 1) break
             if (zeros >= 2 && value == 3) {
                 zeros = 0
                 continue
@@ -53,20 +46,20 @@ internal object H264Size {
 
     private fun size(b: Bits): Pair<Int, Int> {
         val profile = b.take(8)
-        b.take(16) // constraint flags, level
-        b.unsigned() // SPS id
+        b.take(16)
+        b.unsigned()
         var chroma = 1
         var separatePlanes = false
         if (profile in HIGH_PROFILES) {
             chroma = b.unsigned()
             if (chroma == 3) separatePlanes = b.flag()
-            b.unsigned() // luma bit depth
-            b.unsigned() // chroma bit depth
+            b.unsigned()
+            b.unsigned()
             b.flag()
             if (b.flag()) repeat(if (chroma == 3) 12 else 8) { if (b.flag()) skipScalingList(b, if (it < 6) 16 else 64) }
         }
-        b.unsigned() // frame number bits
-        when (b.unsigned()) { // picture order count type
+        b.unsigned()
+        when (b.unsigned()) {
             0 -> b.unsigned()
             1 -> {
                 b.flag()
@@ -75,7 +68,7 @@ internal object H264Size {
                 repeat(b.unsigned()) { b.signed() }
             }
         }
-        b.unsigned() // reference frames
+        b.unsigned()
         b.flag()
         val columns = b.unsigned() + 1
         val rows = b.unsigned() + 1
@@ -121,7 +114,6 @@ internal object H264Size {
             return value
         }
 
-        /** Exp-Golomb. */
         fun unsigned(): Int {
             var zeros = 0
             while (!flag()) if (++zeros > 31) throw IndexOutOfBoundsException()

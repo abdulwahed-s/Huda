@@ -6,9 +6,6 @@ import '../../engine/mesh.dart';
 import '../../engine/noise.dart';
 import '../../engine/sketch.dart';
 
-/// How the evening sky is coloured, by height over the horizon in leaf units:
-/// for the sky itself, and for the water that mirrors it. The blue reaches
-/// low, so that light words stay clear of the pink.
 class SeaSky {
   static final _ramp = Ramp(const [
     (-20, 0xffc987),
@@ -28,49 +25,34 @@ class SeaSky {
   static Rgb at(double up) => _inks[(up + 40).clamp(0, 1023).toInt()];
 }
 
-/// The sea at one moment: the open water, and the small waves on the shore.
 class SeaPicture {
   SeaPicture(this.water, this.rolls);
   final Mesh water;
 
-  /// Oldest first: the new wash runs over the one that is draining away.
   final List<SeaRoll> rolls;
 }
 
-/// One small wave: it stands up, breaks, runs up the sand and drains away.
 class SeaRoll {
   SeaRoll(this.age, this.front, this.bead);
 
-  /// In beats; it breaks at about 1.
   final double age;
 
-  /// Its front in every column, and how thick the bead of foam is there.
   final Float32List front, bead;
 
-  /// How far it stands up.
   double rise = 0;
 
-  /// The standing wave, the thin sheet of water it becomes, the lace of foam
-  /// that opens on it, and the froth where it has just broken.
   Mesh? wave, sheet, lace, froth;
 }
 
-/// Where the sea is in the picture. It is computed from real waves: every
-/// point of the water mirrors the sky it faces, and lets the light through
-/// where it is thin.
 abstract final class SeaWater {
   static const horizon = 632.0, sunX = 414.0, sunY = 594.0;
   static const _focal = 640.0, _eye = 1.28;
 
-  /// Columns of a small wave.
   static const columns = 181;
   static double column(int q) => -8 + 556 * q / (columns - 1);
 
-  /// The film time of the first wave that breaks.
   static const firstBreak = .35;
 
-  /// The sea at [times], worked out on another isolate. A wave breaks every
-  /// [beat] seconds; [fine] is for the finished video.
   static Future<List<SeaPicture>> at(
     List<double> times, {
     required double beat,
@@ -85,7 +67,6 @@ abstract final class SeaWater {
   }
 }
 
-/// The open water.
 class _Open {
   _Open(this.cols, this.rows, Noise m)
     : _sin = Float32List(cols * rows * _waves.length),
@@ -111,10 +92,8 @@ class _Open {
   }
   final int cols, rows;
 
-  /// Where every wave is at every point as the film begins.
   final Float32List _sin, _cos;
 
-  /// Length and height in metres, direction, speed.
   static const _waves = [
     (7.4, .052, .10, 1.0),
     (4.6, .036, -.24, 1.0),
@@ -125,8 +104,6 @@ class _Open {
     (.37, .0024, .61, 1.2),
   ];
 
-  /// How far under the horizon a row is, how far away, and how far to the side
-  /// a column is for one metre of that.
   double _under(int r) => .35 + 218 * pow(r / (rows - 1), 1.5).toDouble();
   double _far(int r) => SeaWater._eye * SeaWater._focal / _under(r);
   double _x(int q) => -8 + 556 * q / (cols - 1);
@@ -138,7 +115,6 @@ class _Open {
     const sunB = (SeaWater.horizon - SeaWater.sunY) / focal;
     final sun = sqrt(1 + sunA * sunA + sunB * sunB);
     final count = waves.length;
-    // Each wave has turned this far since the film began.
     final turnS = Float64List(count), turnC = Float64List(count);
     final alongX = Float64List(count), alongZ = Float64List(count);
     for (final (i, (long, _, head, speed)) in waves.indexed) {
@@ -153,7 +129,6 @@ class _Open {
     int o = 0;
     for (int r = 0; r < rows; r++) {
       final v = r / (rows - 1), under = _under(r), z = _far(r);
-      // Waves too far to be seen one by one only roughen the mirror.
       final foot = z * z / (eye * focal) * (2.2 + 2.4 * v);
       double lost = 0;
       for (final (i, (long, tall, _, _)) in waves.indexed) {
@@ -174,7 +149,6 @@ class _Open {
           final sn = _sin[o] * turnC[i] + _cos[o] * turnS[i];
           final cs = _cos[o] * turnC[i] - _sin[o] * turnS[i];
           h += a * sn;
-          // The crests are a little sharper than the troughs.
           final steep = a * cs * (1 + .5 * sn);
           gx += alongX[i] * steep;
           gz += alongZ[i] * steep;
@@ -201,7 +175,6 @@ class _Open {
               pow(toSun, sharp) * bright + pow(toSun, 90).toDouble() * .22;
           ink = ink.screen(const Rgb(1, .80, .52), clamp(glint));
         }
-        // Fine, flat streaks where single waves are too far to see.
         final streak = n.at(px * .021 + t * .05, under * 1.5 + 4) - .5;
         ink = (ink * (1 + streak * .20 * (1 - v * .5))).mix(haze2, haze);
         out.put(
@@ -217,7 +190,6 @@ class _Open {
   }
 }
 
-/// The small waves that break on the shore.
 class _Shore {
   _Shore(this._n, this._m, this.beat);
   final Noise _n, _m;
@@ -225,7 +197,6 @@ class _Shore {
 
   static const _cols = SeaWater.columns, _sun = SeaWater.sunX;
 
-  /// Waves are numbered by their arrival.
   List<SeaRoll> at(double t) {
     final now = (t - SeaWater.firstBreak) / beat + 1, last = now.floor();
     return [for (int n = last - 2; n <= last; n++) _roll(n, now - n, t)];
@@ -236,13 +207,11 @@ class _Shore {
     return v - v.floorToDouble();
   }
 
-  /// How high wave [n] stands along the shore, 0 to 1.
   double _crest(int n, double x) {
     final v = _n.at(x * .0074 + n * 3.1, n * 1.7);
     return .16 + .84 * v * v * (3 - 2 * v);
   }
 
-  /// Where the front of wave [n] is at age [a].
   double _front(int n, double a, double x) {
     final reach = 890 + 34 * _own(n);
     final double y;
@@ -256,7 +225,6 @@ class _Shore {
       y = mix(reach, reach - 54, f * f * (2 - f));
     }
     final open = smooth(.6, 1.7, a);
-    // Lobes that point up the sand, with small notches between them.
     final large = (_n.at(x * .0105 + n * 5.3, a * .3) * 2 - 1).abs();
     final small = (_m.at(x * .034 + n * 2.1, a * .45) * 2 - 1).abs();
     return y +
@@ -277,7 +245,6 @@ class _Shore {
       final x = SeaWater.column(q);
       front[q] = _front(n, a, x);
       crest[q] = _crest(n, x);
-      // It breaks at its peaks first, then along its length.
       broken[q] = smooth(0, .30, a - 1.02 + .42 * crest[q]);
       bead[q] =
           (.9 + 2.6 * (1 - old)) *
@@ -299,7 +266,7 @@ class _Shore {
   }
 
   static const _profile = [
-    -3.4, -2.3, -1.5, -.9, -.45, -.16, .0, .10, //
+    -3.4, -2.3, -1.5, -.9, -.45, -.16, .0, .10,
     .22, .38, .56, .76, .94, 1.2, 1.6, 2.2,
   ];
 
@@ -316,7 +283,6 @@ class _Shore {
           ink = SeaSky.at(96 - o * 60).mix(const Rgb(1, .82, .62), near * .4);
           alpha = smooth(-3.4, -.2, o) * .74 * show;
         } else {
-          // Thin near the lip, where the low sun shines through; deep below.
           ink = const Rgb(.33, .55, .54)
               .mix(const Rgb(1, .74, .50), .22 + near * .5)
               .mix(const Rgb(.04, .17, .26), sqrt(clamp(o)))
@@ -335,7 +301,6 @@ class _Shore {
     return out;
   }
 
-  /// A thin sheet of water, clear at its edge.
   Mesh _sheet(int n, double t, double wash, Float32List front) {
     const rows = 16;
     final out = Mesh(_cols, rows);
@@ -364,7 +329,6 @@ class _Shore {
     return out;
   }
 
-  /// [froth] where the wave breaks, or else the lace that opens and thins.
   Mesh _foam(
     int n,
     double a,
@@ -388,7 +352,6 @@ class _Shore {
       final steep = smooth(0, 9, fall);
       final rim = _m.at(x * .055 + n * 4, a * 1.4 + 2);
       for (int r = 0; r < rows; r++) {
-        // 0 out at sea, 1 at the front.
         final f = r / (rows - 1), y = front[q] + fall - long * (1 - f);
         final z =
             SeaWater._eye * SeaWater._focal / max(1, y - SeaWater.horizon);
@@ -398,7 +361,6 @@ class _Shore {
             (z + (a - 1) * .35) * 250 + fall * 3.2 * f + (froth ? a * 60 : 0);
         final double v;
         if (froth) {
-          // Ragged at both rims.
           v =
               smooth(0, .22 + .3 * rim, f) *
               (1 - smooth(.72 + .26 * rim, 1.0, f) * .8 * smooth(0, 7, fall)) *

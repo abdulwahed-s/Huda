@@ -68,8 +68,6 @@ class PrayerLocationRepository {
   Future<PrayerReliabilityState> readState() =>
       synchronized((session) async => session.state);
 
-  /// A display consumer only needs the last atomically committed snapshot.
-  /// It must remain responsive while a scheduler holds mutation ownership.
   Future<PrayerDisplaySnapshot?> readCommittedDisplay() async {
     final read = await (await _resolveStorage()).read();
     if (read.status == PrayerStorageReadStatus.corrupt) {
@@ -156,8 +154,6 @@ class PrayerLocationRepository {
     Set<PrayerWorkflowIssue> add = const {},
     Set<PrayerWorkflowIssue> remove = const {},
   }) => synchronized((session) async {
-    // A failed location update is never kept as an issue (older versions
-    // saved one); the saved place stays in use.
     remove = {...remove, PrayerWorkflowIssue.location};
     add = add.difference(const {PrayerWorkflowIssue.location});
     final issues = {...session.state.workflowIssues}
@@ -437,8 +433,6 @@ class PrayerLocationRepositorySession {
     return true;
   }
 
-  /// Adopts a newer generation already accepted by the native iOS owner.
-  /// Staging keeps the usual location/receipt commit atomic and recoverable.
   Future<bool> stageNativeIOSCandidate(
     PrayerScheduleConfiguration configuration,
   ) async {

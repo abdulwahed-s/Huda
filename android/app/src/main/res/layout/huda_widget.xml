@@ -5,7 +5,6 @@
     android:layout_height="match_parent"
     android:padding="8dp">
 
-    <!-- Complete widget as image -->
     <ImageView
         android:id="@+id/widget_complete_image"
         android:layout_width="match_parent"
@@ -15,7 +14,6 @@
         android:contentDescription="Complete Huda widget with Uthmanic font"
         android:background="@android:color/transparent" />
 
-    <!-- Fallback content when image is not available -->
     <LinearLayout
         android:id="@+id/widget_fallback_content"
         android:layout_width="match_parent"

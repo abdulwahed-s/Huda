@@ -4,7 +4,6 @@ public readonly record struct HorizontalSpan(int Left, int Right);
 
 public static class TaskbarSpace
 {
-    // Explorer supplies no reservable slot. Only use a measured, unoccupied gap.
     public static int? FindGap(int left, int right, IEnumerable<HorizontalSpan> occupied, int width, int margin)
     {
         var merged = new List<HorizontalSpan>();

@@ -6,10 +6,6 @@ import 'package:huda/core/services/linux_prayer_tray_bridge.dart';
 import 'package:huda/core/services/prayer_time_zone_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 
-/// Linux has no scheduled-notification queue, so Huda's prayer companion
-/// delivers reminders, random Athkar and calendar events while the session
-/// runs, with Huda closed. The rules travel in the companion's configuration;
-/// what this backend holds is exactly what was last published.
 class LinuxReminderBackend implements ReminderBackend {
   LinuxReminderBackend({
     this._cache,
@@ -52,8 +48,6 @@ class LinuxReminderBackend implements ReminderBackend {
   @override
   Future<String> scheduleMode() async => 'companion';
 
-  /// Rules are saved before publishing, so a companion that is not running
-  /// receives them with the next configuration it accepts.
   @override
   Future<ApplyReport> apply(ReminderChanges changes) async {
     final rules = {

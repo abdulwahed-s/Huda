@@ -3,9 +3,6 @@ import 'dart:ui';
 
 import 'sketch.dart';
 
-/// Hundreds of small marks painted in a few strokes: lines about as wide and
-/// as strong as each other become one path. A phone asks its GPU once for
-/// each, so rain or light on water costs no more than a branch.
 class Strokes {
   final _paths = <(int, int, int), Path>{};
 
@@ -34,7 +31,6 @@ class Strokes {
   }
 }
 
-/// Round dots as one shape.
 extension Dots on Path {
   void dot(double x, double y, double r) =>
       addOval(Rect.fromCircle(center: Offset(x, y), radius: r));

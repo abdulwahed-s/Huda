@@ -1,38 +1,3 @@
-// The platform side of video render jobs (`VideoBackground` in Dart,
-// lib/core/services/video/video_background.dart). Kept byte-identical in
-// ios/Runner/ and macos/Runner/.
-//
-// `com.aw.huda/video_jobs`, standard method codec:
-// - `begin {job, …}` → Bool. macOS: an App Nap exemption (a user-initiated
-//   activity) while the queue renders. iOS: nothing to start; Flutter stops
-//   painting in the background, so Dart pauses there and resumes on return.
-// - `update {…}` → nil (no ongoing notification on Apple platforms).
-// - `end {job}` → nil: ends the activity / background task.
-// - `notify {id, title, body, payload, channel}` → "posted" | "notAllowed" |
-//   "failed". Posts only when notifications are already allowed (never
-//   prompts; the app asks through NotificationPermissions). The payload goes
-//   in userInfo["payload"], so the runner's existing delegate routes the tap
-//   to NotificationTaps (ReminderNotificationsChannel.tapped).
-// - `dismiss {id}` → nil.
-// - `backgroundTask {begin: Bool}` → nil. iOS: beginBackgroundTask for the
-//   few seconds Dart needs to record a pause; Dart → `expiring` when iOS ends
-//   the grace period.
-// - `requestAuthorization {provisional: Bool}` → Bool (the test harness).
-//
-// System surfaces (phase 4c):
-// - `surface {job, stage, headline, subject, status, line, chip, progress,
-//   segments, part, eta, cover, outputs, labels}` → nil. iOS: the Live
-//   Activity and the iOS 26 continued-processing task
-//   (HudaVideoActivityController.swift). macOS: the Dock tile's bar and the
-//   menu-bar popover's row (HudaVideoMacSurfaces.swift).
-// - `dismissSurface {job}` → nil; `liveActivity {job}` → Bool (iOS);
-//   `pendingOpen` → {job, action} | nil (a Live Activity Share that launched
-//   Huda before Dart listened).
-// - `notify` also takes `cover`: a PNG attached as the thumbnail.
-// - To Dart: `open {job, action}` (Live Activity Share, popover links),
-//   `continued {running}` (iOS 26), and `cancelRequested {job}` from the
-//   Live Activity's or the popover's Cancel.
-
 import Foundation
 import UserNotifications
 
@@ -197,8 +162,6 @@ final class HudaVideoJobs: NSObject {
       #if os(iOS)
         if #available(iOS 15.0, *) { content.interruptionLevel = .active }
       #endif
-      // The video's cover as the thumbnail (spec n12). The system moves the
-      // file it is given, so it gets a copy.
       if let cover = arguments["cover"] as? String,
         let attachment = Self.coverAttachment(cover, id: id) {
         content.attachments = [attachment]

@@ -8,7 +8,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.*
 
-/** Verifies SQLite locking and reopen using device-protected storage. */
 @RunWith(AndroidJUnit4::class)
 class PrayerDurableLedgerInstrumentedTest {
     @Test fun twoDatabaseClientsShareOneOccurrenceClaimAcrossReopen() {

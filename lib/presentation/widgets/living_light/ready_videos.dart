@@ -10,7 +10,6 @@ import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/share/video/ui/video_art.dart';
 import 'package:huda/presentation/widgets/share/video/ui/video_texts.dart';
 
-/// The finished videos not yet seen, to open one after another.
 Future<void> showReadyVideos(
   BuildContext context,
   List<VideoJob> videos, {

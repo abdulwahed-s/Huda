@@ -84,7 +84,6 @@ void main() {
         await owner;
       }
 
-      // A subsequent read queues behind the locale writer on the same path.
       await repository.readState();
       expect(cache.getDataString(key: 'locale'), 'fr');
       expect(cache.getDataString(key: 'app_locale'), 'fr');

@@ -9,13 +9,9 @@ import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/home/home_identity.dart';
 
-/// The tray menu on Windows shows the same glyphs as Huda's home plates. The
-/// art lives in Dart, so each is rendered once as a white mask that the
-/// companion tints with the palette's ornament (`menu\<name>.png`).
 abstract final class WindowsTrayGlyphs {
   static const version = 1;
 
-  /// Logical size of a menu icon; written at [scale] for high-DPI displays.
   static const size = 20.0, scale = 3.0;
 
   static final Map<String, HeaderArtBuilder> glyphs = {
@@ -29,7 +25,6 @@ abstract final class WindowsTrayGlyphs {
     final canvas = Canvas(recorder)
       ..scale(scale)
       ..translate(1, 1);
-    // Thicker than on a plate: the menu shows these at 16 to 20 pixels.
     art(
       const OrnamentStyle(
         color: Color(0xFFFFFFFF),
@@ -48,7 +43,6 @@ abstract final class WindowsTrayGlyphs {
     return bytes?.buffer.asUint8List();
   }
 
-  /// Writes the masks into the companion's folder, once per [version].
   static Future<void> publish(String? root) async {
     if (root == null || root.isEmpty) return;
     final folder = Directory('$root${Platform.pathSeparator}menu');

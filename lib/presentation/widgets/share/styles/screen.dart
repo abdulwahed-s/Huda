@@ -4,11 +4,6 @@ import 'craft.dart';
 import 'fit.dart';
 import 'palette.dart';
 
-/// A turned wooden screen in the wall, the sun behind it, and its pattern
-/// thrown across the plaster towards the words.
-///
-/// mat: wood in light, wood, wood in shade, behind (near the sun), behind
-/// (far), the light on the wall.
 class Screen {
   Screen(this.c, this.s, this.m, this.fit, this.pattern);
   final Canvas c;
@@ -36,10 +31,9 @@ class Screen {
     }
   }
 
-  double get edge => fit.art; // where the screen's frame ends
+  double get edge => fit.art;
   double get rail => fit.tight ? 2.6 : 5.0;
 
-  // Bays between the rails, top to bottom.
   late final List<Rect> bays = () {
     final n = fit.tight ? (h / 230).round() : fit.story ? 4 : h < 400 ? 2 : 3, gap = fit.tight ? 3.0 : 7.0;
     final top = rail + 1, tall = (h - 2 * top - (n - 1) * gap) / n;
@@ -48,7 +42,6 @@ class Screen {
 
   late final double pitch = fit.tight ? 11.5 : 22.0;
 
-  /// The places where the light comes through, as outlines, over [r].
   List<Pts> _holes(Rect r) {
     final out = <Pts>[], k = pitch;
     void add(Pts p) => out.add(p);
@@ -61,7 +54,6 @@ class Screen {
           }
         }
       case LatticePattern.sahrawi:
-        // Set on the diagonal, so that the bars make diamonds.
         final g = k * .74;
         for (var j = -1; j * g < r.height + g; j++) {
           for (var i = 0; (2 * i - 1) * g < r.width + g; i++) {
@@ -89,8 +81,6 @@ class Screen {
     return out;
   }
 
-  /// The sun is low and to the side: the pattern lies long on the wall,
-  /// sharp by the frame and softer with every step away.
   void _cast() {
     final all = <Pts>[], long = fit.tight ? 1.05 : fit.story ? 1.35 : 1.12;
     for (final bay in bays) {
@@ -104,17 +94,12 @@ class Screen {
       (centre(p).dx < edge + reach * .36 ? near_ : far_).add(p);
     }
     Paint light(double a, double blur) => ramp(Offset(edge, 0), Offset(edge + reach, 0), [ray.withValues(alpha: a), ray.withValues(alpha: a * .8), ray.withValues(alpha: 0)], const [0, .55, 1])..maskFilter = MaskFilter.blur(BlurStyle.normal, blur);
-    // Only the tall Story has bare wall above and below the words.
     final words = Rect.fromLTRB(fit.end, fit.story ? fit.top : -40, w + 40, fit.story ? h - fit.bottom : h + 40), soften = (fit.end - edge) * .13;
     c.saveLayer(Rect.fromLTRB(edge, 0, min(w, edge + reach + 12), h), Paint());
-    // The shade the wood itself throws, then the light between.
     c.drawRect(Rect.fromLTRB(edge, 0, edge + reach, h), ramp(Offset(edge, 0), Offset(edge + reach, 0), [shade.withValues(alpha: m.dark ? .46 : .30), shade.withValues(alpha: m.dark ? .16 : .11), shade.withValues(alpha: 0)], const [0, .5, 1]));
     c.drawPath(outlines(near_), light(m.dark ? .78 : 1, fit.tight ? .6 : 1.0));
     c.drawPath(outlines(far_), light(m.dark ? .70 : 1, fit.tight ? 1.0 : 1.9));
-    // Strongest across from the sun, weaker towards the floor.
     c.drawRect(Rect.fromLTRB(edge, 0, w, h), ramp(Offset.zero, Offset(0, h), [for (final a in const [.55, 1.0, .88, .42]) Colors.black.withValues(alpha: a)], const [0, .34, .62, 1])..blendMode = BlendMode.dstIn);
-    // It has died away before it comes to the words: a soft edge first,
-    // then nothing at all inside their box.
     c.drawRect(words.inflate(fit.tight ? 11 : soften * 2.4), fillOf(Colors.black)..blendMode = BlendMode.dstOut..maskFilter = MaskFilter.blur(BlurStyle.normal, soften));
     c.drawRect(words, fillOf(Colors.black)..blendMode = BlendMode.dstOut);
     c.restore();
@@ -123,7 +108,6 @@ class Screen {
 
   void _window() {
     final box = Rect.fromLTRB(0, 0, edge, h);
-    // What is behind: the sun, close and out of focus.
     c.drawRect(box, ramp(Offset(0, 0), Offset(edge * .4, h), [near, lerp(near, far, .45), far], const [0, .42, 1]));
     final sun = Offset(edge * .30, h * .27);
     final glow = min(110.0, edge * 1.18);
@@ -145,7 +129,6 @@ class Screen {
   }
 
   void _frame(Rect box) {
-    // The wall is cut deep; the frame stands in it.
     c.drawRect(Rect.fromLTRB(edge, 0, edge + (fit.tight ? 3 : 6), h), ramp(Offset(edge, 0), Offset(edge + (fit.tight ? 3 : 6), 0), [lerp(m.edge, shade, .55), lerp(m.edge, shade, .10).withValues(alpha: .0)]));
     for (var i = 0; i + 1 < bays.length; i++) {
       final a = bays[i].bottom, b = bays[i + 1].top;
@@ -163,11 +146,8 @@ class Screen {
     c.drawLine(Offset(edge - .5, 0), Offset(edge - .5, h), lineOf(shade, .8, .7));
   }
 
-  /// One turned piece between two joints, shaded round its axis.
   void _spindle(Mesh mesh, Offset a, Offset b, double k, List<(double, double)> profile) {
     final v = b - a, d = v.distance, u = v / d, n = Offset(-u.dy, u.dx);
-    // Which side of the turning the light grazes. The sun is behind, so its
-    // edges burn and its middle is dark; the room's light finds one side.
     final sgn = (n.dx * -.5 + n.dy * -.85) >= 0 ? 1.0 : -1.0;
     const across = [-1.0, -.55, 0.0, .5, 1.0];
     final tone = [argb(lerp(wood, shade, .85)), argb(lerp(wood, shade, .45)), argb(wood), argb(lit), argb(lerp(wood, shade, .15))];
@@ -237,7 +217,6 @@ class Screen {
           for (var i = 0; (i - .5) * a < r.width + a; i++) {
             final x = r.left + (i - .5) * a;
             _spindle(mesh, Offset(x, y - tall), Offset(x, y), k * .15, _long);
-            // The little arches between the uprights.
             if (!fit.tight || i.isEven) {
               for (final sgn in [-1.0, 1.0]) {
                 final p = (Pen(x, y - tall * .62)..q(x + sgn * a * .10, y - tall * .86, x + sgn * a * .5, y - tall * .93, 4)..l(x + sgn * a * .5, y - tall)..l(x, y - tall)).pts;
@@ -256,7 +235,6 @@ class Screen {
     mesh.draw(c);
   }
 
-  /// A board pierced with four-lobed lights, their edges cut at a slant.
   void _board(Rect r) {
     final holes = _holes(r), cut = Path()..fillType = PathFillType.evenOdd..addRect(r.inflate(3));
     for (final p in holes) {
@@ -275,7 +253,6 @@ class Screen {
     for (final p in holes) {
       c.drawPath(outline(p), lineOf(shade, .5, .5));
     }
-    // Small studs where the bands cross.
     final a = pitch * 1.18;
     if (fit.tight) return;
     for (var i = -1; i * a < r.width + a; i++) {
@@ -290,7 +267,6 @@ class Screen {
   double get k_ => pitch * .075;
 }
 
-/// A small piece of one pattern, for the chooser.
 class LatticeTile extends CustomPainter {
   const LatticeTile(this.pattern, this.mood);
   final LatticePattern pattern;

@@ -87,7 +87,6 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
         executor.execute {
             val result = try { runtime.initialize(); Result.success(action()) } catch (error: Exception) {
                 val code = error.message?.takeIf { it.matches(Regex("^[A-Za-z]+$")) } ?: run {
-                    // Not one of our coded failures: keep the cause, or "storageUnavailable" hides it.
                     android.util.Log.w("HudaPrayer", "Host call failed", error)
                     PrayerDiagnostics.report("prayer_host_call_failed", error)
                     "storageUnavailable"
@@ -262,8 +261,6 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
         private fun tapExtra(intent: Intent) =
             if (intent.action == LEGACY_TAP_ACTION) "payload" else ReminderScheduler.TAP_EXTRA
 
-        // Android can recreate an activity with a fresh copy of its original launch intent.
-        // HudaActivity calls this before engine attachment; new onNewIntent selections still run.
         fun discardRestoredNavigation(intent: Intent, state: Bundle?) {
             if (state == null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) return
             intent.removeExtra(PRAYER_NAVIGATION)
@@ -288,7 +285,6 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
             }
         }
 
-        // The host can attach its own channel to engines which have no Activity.
         @Volatile var engineAttachment: ((FlutterPlugin.FlutterPluginBinding) -> Unit)? = null
     }
 }

@@ -228,7 +228,6 @@ Widget? _feedback(ErrorState state) => switch (state) {
   _ => null,
 };
 
-/// Lets the report reach the outbox (at most 500 ms) before the app restarts.
 Future<void> _restartAfterReportWrite() async {
   await CrashReporter.awaitPendingWrites();
   await restartHuda();

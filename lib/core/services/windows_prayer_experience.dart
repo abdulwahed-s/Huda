@@ -7,7 +7,6 @@ enum WindowsPrayerReminderMode { silent, adhan, focus }
 const windowsPrayerKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const windowsPrayerAdvanceMinutes = [0, 5, 10, 15, 30];
 
-/// One prayer's own settings; anything null follows the defaults.
 class WindowsPrayerOverride {
   const WindowsPrayerOverride({
     this.off = false,
@@ -17,7 +16,6 @@ class WindowsPrayerOverride {
     this.advanceMinutes,
   });
 
-  /// No alert and no toast for this prayer.
   final bool off;
   final WindowsPrayerReminderMode? mode;
   final String? reciterId, audioVersion;
@@ -47,7 +45,6 @@ class WindowsPrayerOverride {
   }
 }
 
-/// One global Windows policy. Missing preferences preserve legacy toast behavior.
 class WindowsPrayerExperience {
   const WindowsPrayerExperience({
     this.configured = false,
@@ -75,11 +72,9 @@ class WindowsPrayerExperience {
   final int? stopAfterSeconds;
   final int focusDurationSeconds;
 
-  /// Minutes before each prayer for a reminder while Huda runs; 0 for none.
   final int advanceMinutes;
   final Map<String, WindowsPrayerOverride> overrides;
 
-  /// The settings [prayer] uses: its own where set, otherwise these.
   WindowsPrayerExperience forPrayer(String prayer) {
     final own = overrides[prayer];
     if (own == null) return copyWith(overrides: const {});
@@ -106,9 +101,6 @@ class WindowsPrayerExperience {
       (mode == WindowsPrayerReminderMode.adhan ||
           (mode == WindowsPrayerReminderMode.focus && focusAudio));
 
-  /// Audio changes do not replace hundreds of otherwise identical silent toasts.
-  /// v2: toasts no longer carry a next-prayer line. Only prayers that are off
-  /// change which toasts exist. Must match the companion's DeliverySignature.
   String get deliverySignature {
     if (!configured) return 'legacy';
     final off = [
@@ -174,8 +166,6 @@ class WindowsPrayerExperience {
         configured: value['configured'] as bool,
         enabled: value['enabled'] as bool,
         mode: WindowsPrayerReminderMode.values.byName(value['mode'] as String),
-        // The former built-in choice follows the corrected mobile default.
-        // A newly selected downloadable Mishary recording has no legacy length.
         reciterId:
             value['reciterId'] == 'mishary-rashid-alafasy' &&
                 value['audioVersion'] == 'v1' &&
@@ -184,7 +174,6 @@ class WindowsPrayerExperience {
             : value['reciterId'] as String,
         audioVersion: value['audioVersion'] as String,
         volume: (value['volume'] as num).toDouble(),
-        // Preserve the bounded intent of the previous short recording choice.
         stopAfterSeconds:
             value['stopAfterSeconds'] as int? ??
             (value['length'] == 'short' ? 30 : null),

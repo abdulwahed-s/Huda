@@ -105,7 +105,7 @@ Value Execute(WindowsNotificationWorker& worker, const std::string& method,
   return Value(Map{{Value("added"), Value(mutation.added)},
                    {Value("removed"), Value(mutation.removed)}});
 }
-}  // namespace
+}
 
 WindowsNotificationBridge::WindowsNotificationBridge(
     flutter::BinaryMessenger* messenger, HWND window)
@@ -129,7 +129,6 @@ WindowsNotificationBridge::~WindowsNotificationBridge() {
   }
   ready_.notify_one();
   thread_.join();
-  // Replies own engine response handles; release them before engine teardown.
   for (const auto& reply : replies_) reply.reply(nullptr, 0);
   for (const auto& job : jobs_) job.reply(nullptr, 0);
 }
@@ -170,7 +169,6 @@ void WindowsNotificationBridge::Run() {
     }
     PostMessageW(window_, kReplyMessage, 0, 0);
   }
-  // The apartment and all retained handles are destroyed on this thread.
 }
 
 bool WindowsNotificationBridge::HandleMessage(UINT message) {

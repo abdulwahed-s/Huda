@@ -6,7 +6,6 @@ import 'package:huda/core/services/linux_prayer_experience.dart';
 
 export 'prayer_audio_catalog.dart';
 
-/// Linux uses stable Snap common/XDG storage and the shared verified catalog.
 class LinuxPrayerAudioRepository extends PrayerAudioRepository {
   LinuxPrayerAudioRepository({
     required super.cacheDirectory,

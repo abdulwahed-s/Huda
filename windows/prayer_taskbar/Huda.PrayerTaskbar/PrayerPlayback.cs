@@ -22,7 +22,6 @@ internal static class PrayerAudioFiles
         var directory = Path.Combine(bundled ? BundledDirectory : CacheDirectory, version, id);
         const string filename = "full.mp3";
         var path = Path.Combine(directory, filename);
-        // Hash checks and file reads stay off the WinUI dispatcher.
         await Task.Run(() => {
             using var manifest = JsonDocument.Parse(File.ReadAllText(bundled
                 ? Path.Combine(BundledDirectory, "catalog.json") : Path.Combine(directory, "manifest.json")));

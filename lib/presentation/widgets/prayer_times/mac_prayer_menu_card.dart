@@ -186,7 +186,6 @@ class _MacPrayerMenuCardState extends State<MacPrayerMenuCard> {
               ),
             ),
             const SizedBox(height: 12),
-            // Quitting stops the companion; the dialog says what would stop.
             Row(
               children: [
                 Expanded(

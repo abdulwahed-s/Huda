@@ -12,9 +12,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// Starting from nothing: a well outside a town and the shade of one great
-/// tree. The heat of noon passes, the shade grows long, and far away the
-/// first lamps of the town are lit.
 class WellPage extends CardPage {
   WellPage(CardWords text)
     : super(
@@ -64,7 +61,7 @@ class WellPage extends CardPage {
         (.30, 0xcfe5de),
         (.56, 0xf0f0da),
         (.76, 0xfcf0cf),
-        (1, 0xffe4b4), //
+        (1, 0xffe4b4),
       ], seed: 131),
       washSky('late', box(-10, -150, 560, 920), const [
         (0, 0xc3c8d8),
@@ -72,7 +69,7 @@ class WellPage extends CardPage {
         (.48, 0xfbe3c4),
         (.66, 0xffd6a0),
         (.82, 0xffbd80),
-        (1, 0xf59f6e), //
+        (1, 0xf59f6e),
       ], seed: 132),
       mountains(
         'hills',
@@ -100,7 +97,6 @@ class WellPage extends CardPage {
   }
 
   void _land() {
-    // The town at the edge of the land.
     final r = Random(6);
     for (int i = 0; i < 15; i++) {
       final x = 24.0 + i * 13 + r.nextDouble() * 5,
@@ -147,7 +143,6 @@ class WellPage extends CardPage {
       strokes: 1700,
       z: 1.3,
     );
-    // A path from the town to the well.
     path(
       'M 150 709 C 190 730 120 760 196 800 C 262 840 262 900 170 1110 L 520 1110 C 420 960 372 838 262 786 C 196 752 230 730 158 709 Z',
       0xfff1cc,
@@ -180,7 +175,6 @@ class WellPage extends CardPage {
   }
 
   void _well() {
-    // The ring of stones.
     path(
       'M 84 792 L 84 866 Q 160 896 236 866 L 236 792 Z',
       grad(84, 0, 236, 0, const [0xf4dcae, 0xd0a878, 0x94704f]),
@@ -210,7 +204,6 @@ class WellPage extends CardPage {
     oval(160, 792, 80, 17, 0xb48c62, 1.2);
     oval(160, 793, 64, 12.4, 0x3a2a22);
     oval(160, 798, 54, 8, 0x4a7c86);
-    // The frame with its wheel.
     for (final x in const [96.0, 224.0]) {
       rect(
         x - 5,
@@ -331,7 +324,6 @@ class WellPage extends CardPage {
       layer('noon');
       layer('late', late);
     });
-    // The sun stands behind the tree and comes out from it on its way down.
     final sunX = mix(388, 92, late), sunY = mix(548, 640, late) + down * .9;
     dot(
       sunX,
@@ -353,7 +345,6 @@ class WellPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('land');
-      // The first lamps, when the day is over.
       final r = Random(2);
       for (int i = 0; i < 9; i++) {
         final x = 34 + i * 19.0 + r.nextDouble() * 6,
@@ -368,7 +359,6 @@ class WellPage extends CardPage {
         );
         dot(x, y, 1.6, 0xfff2c4, on);
       }
-      // The shade: under the tree at noon, long and to the right later.
       void tree(double a) {
         final long = mix(.24, .40, late), over = mix(-.5, 1.5, late);
         group(() {
@@ -407,7 +397,6 @@ class WellPage extends CardPage {
       }
 
       tree(.34);
-      // Light falls through the leaves and wanders.
       for (int i = 0; i < 34; i++) {
         final a = i * 2.4,
             l = sqrt((i + .5) / 34),
@@ -429,7 +418,6 @@ class WellPage extends CardPage {
       }
       shade(176, 878, 210, 22, .30, 6, 0x4a3040);
       layer('well');
-      // The bucket hangs in the wind and drips.
       final a = .06 * sin(t * 1.25) + .02 * sin(t * 2.1);
       group(() {
         c.translate(166, 690);
@@ -453,7 +441,6 @@ class WellPage extends CardPage {
       swayed('leaves0', 700, .012 * wind);
       layer('trunk');
       swayed('leaves1', 700, .018 * sin(t * .85 + .6) + .006 * wind);
-      // The evening comes over everything, softly.
       rect(
         -10,
         560,

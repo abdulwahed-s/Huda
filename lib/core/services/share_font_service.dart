@@ -23,8 +23,6 @@ enum ShareFont {
   String get baseUrl => '$hudaFilesUrl/fonts/v1/$id';
 }
 
-/// One process-wide registration per family. A sheet owns retry policy.
-/// Only the known filenames (both weights for Ruqaa) are accepted.
 class ShareFontService {
   ShareFontService({
     this.directory = getApplicationSupportDirectory,
@@ -136,8 +134,6 @@ class ShareFontService {
         if (await staging.exists()) await staging.delete(recursive: true);
       }
     });
-    // The static faces carry their OS/2 weights. Flutter resolves both
-    // under one family, and the variable faces use the wght axis.
     final loader = FontLoader(font.family);
     for (final bytes in files!) {
       loader.addFont(Future.value(bytes));

@@ -3,8 +3,6 @@ using System.Text.RegularExpressions;
 
 namespace Huda.PrayerTray.Core.Diagnostics;
 
-// Scrub before writing an exception to disk. Dart reapplies the shared
-// envelope scrubber when it collects the record.
 internal static class CrashText
 {
     private static Regex Pattern(string pattern, RegexOptions options = RegexOptions.None) =>
@@ -13,7 +11,6 @@ internal static class CrashText
     private const string UrlScheme = """[A-Za-z][A-Za-z0-9+.-]+://""";
     private static readonly Regex UserInfo = Pattern(
         "(" + UrlScheme + """)[^/?#\s"<>\\]*@(?=[^/?#\s"'<>\\@])""");
-    // A raw separator can disguise malformed userinfo as a host followed by prose.
     private static readonly Regex AmbiguousUserInfo = Pattern(UrlScheme +
         """(?:[^/?#@\s"<>\\]+:(?!\d+(?:[/?#\s"'<>),;]|$))[^\r\n@]*@|[^/?#@\r\n]*[\s"<>\\][^/?#@\r\n]*@|[^/?#\s"<>\\]*@)""");
     private const string UrlBeforeQuery = UrlScheme + """[^?\s"<>\\]+""";
@@ -38,9 +35,7 @@ internal static class CrashText
     private static readonly Regex AppPath = Pattern(
         """(?:(?:~|/home/[^/\\\r\n"<>|]+)/snap/huda/(?:\d+|x\d+|common|current)/|\$\{?SNAP_USER_(?:COMMON|DATA)\}?/?|(?:%LOCALAPPDATA%|[A-Z]:[/\\]+Users[/\\]+[^/\\\r\n"<>|:*?]+[/\\]+AppData[/\\]+Local)[/\\]+Packages[/\\]+[^/\\\s]+[/\\]+)""",
         RegexOptions.IgnoreCase);
-    // Repeated leading slashes may begin a local path, except at a URL authority.
     private const string PosixHomeRoot = """(?:/|(?<!:)/{2,})(?:home|Users)/+""";
-    // Match the entire name up to its native separator or the end of this span.
     private static readonly Regex HomePath = Pattern(
         """(?<![\w./-])(?:(?:file://(?:localhost)?)?""" + PosixHomeRoot + """(?<name>[^/]+)(?<sep>/+)?|""" +
         """(?:(?:file://(?:localhost)?/?)?[A-Z]:[/\\]+|\\Device\\[^\\]+\\|[/\\]+)Users[/\\]+(?<name>[^/\\]+)(?<sep>[/\\]+)?)""",
@@ -64,7 +59,6 @@ internal static class CrashText
     public static string? Message(string? value, HashSet<string> rules, ref bool truncated)
     {
         if (value is null) return null;
-        // Avoid expensive unbounded processing and retaining a sliced credential.
         if (value.Length > 16 * 1024)
         {
             truncated = true;
@@ -86,7 +80,7 @@ internal static class CrashText
                 return value[..end] + "…";
             }
         }
-        catch (RegexMatchTimeoutException) { /* Keep the crash metadata and scrubbed stack. */ }
+        catch (RegexMatchTimeoutException) { }
         truncated = true;
         return null;
     }
@@ -127,7 +121,6 @@ internal static class CrashText
             value = PlainQuery.Replace(value, match =>
             {
                 var query = match.Groups["query"].Value;
-                // A raw quote or escape in an unenclosed query can hide a suffix.
                 ambiguousQuery |= MissingQueryBoundary.IsMatch(query) ||
                     (match.Index + match.Length < value.Length && query.EndsWith('\''));
                 rules.Add("query_string");
@@ -140,7 +133,6 @@ internal static class CrashText
         value = HomePath.Replace(value, match =>
         {
             rules.Add("home_path");
-            // In unquoted prose a delimiter in the component can hide another field.
             ambiguousHome |= !quoted && match.Groups["name"].ValueSpan.IndexOfAny("\"<>|\\\r\n") >= 0;
             return match.Groups["sep"].Success ? "~/" : "~";
         });
@@ -177,8 +169,6 @@ internal static class CrashText
         var quote = value[start];
         for (var index = start + 1; index < value.Length; index++)
         {
-            // A backslash can escape a quote or another backslash. In file
-            // names both remain part of the span that is being removed.
             if (value[index] == '\\' && index + 1 < value.Length && (value[index + 1] == quote || value[index + 1] == '\\'))
             {
                 index++;
@@ -190,12 +180,10 @@ internal static class CrashText
             if (after < value.Length && !char.IsWhiteSpace(value[after]) &&
                 !(value[after] == '&' && NextPair.IsMatch(value, after + 1)))
             {
-                if (quote == '\'') continue; // O'Brien and Customers'/file
+                if (quote == '\'') continue;
                 return -1;
             }
 
-            // A second plausible closing delimiter can make the text between
-            // them part of the secret. Drop the field rather than guessing.
             for (var next = value.IndexOf(quote, index + 1); next >= 0; next = value.IndexOf(quote, next + 1))
                 if (quote == '"' || !char.IsLetterOrDigit(value[next - 1]) ||
                     next + 1 == value.Length || !char.IsLetterOrDigit(value[next + 1])) return -1;
@@ -288,7 +276,6 @@ internal static class CrashText
             frame = frame[3..];
             int arguments = frame.IndexOf('(');
             if (arguments < 0 || arguments > 256) continue;
-            // Keep managed symbols. Drop file paths, parameter names and source lines.
             var name = ManagedSymbol(frame[..arguments].ToString());
             if (name is null) continue;
             if (count == maxFrames)

@@ -33,8 +33,6 @@ internal object LockWidgetTextMetrics {
     fun lineHeight(context: Context, sp: Float, font: Typeface): Int =
         paint(context, sp, font).fontMetricsInt.let { it.bottom - it.top }
 
-    // A TextView includes the platform's elegant/fallback font spacing. Bare
-    // Paint metrics underestimate some Arabic lines on recent Android versions.
     fun layout(context: Context, content: String, widthPx: Int, sp: Float, font: Typeface): Layout {
         val view = textView(context, sp, font).apply {
             text = content

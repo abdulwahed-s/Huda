@@ -50,9 +50,6 @@ struct PrayerMenuSnapshot {
   var iqamahMinutes = iqamahDefaults
   var countryCode = ""
 
-  /// Many calculation methods are named after a country ("Oman", "Kuwait").
-  /// Beside a place in that country the name reads as the country twice, so
-  /// the footer leaves it out.
   func methodNamesPlace(localeCode: String) -> Bool {
     func fold(_ text: String) -> String {
       text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
@@ -156,10 +153,8 @@ struct PrayerMenuSnapshot {
     return calendar
   }
 
-  /// 1 = Sunday … 7 = Saturday, in the prayer location's time zone.
   func weekday(at now: Date) -> Int { calendar.component(.weekday, from: now) }
 
-  /// The corner engraving for the day, as the app's `HudaPattern.forDay`.
   func pattern(at now: Date) -> String { Self.pattern(weekday: weekday(at: now)) }
 
   static func pattern(weekday: Int) -> String {
@@ -178,9 +173,6 @@ struct PrayerMenuSnapshot {
     calendar.date(byAdding: .day, value: offset, to: now).flatMap { days[dayKey(for: $0)] }
   }
 
-  /// The line from the Qur'an or Sunnah for this moment of the day (owner,
-  /// 2026-12-08: only the Qur'an and authentic hadith, each with its
-  /// reference). Nil while the sun is rising, and when times are missing.
   func lineKey(at now: Date) -> String? {
     guard let today = today(at: now), let moment = moment(at: now) else { return nil }
     let friday = weekday(at: now) == 6
@@ -195,7 +187,6 @@ struct PrayerMenuSnapshot {
     func within(_ start: Date, _ end: Date) -> Bool { now >= start && now < end }
     let minute: TimeInterval = 60
     if within(iqamahEnd("fajr", fajr), sunrise) { return "morning" }
-    // The sun is rising: no prayer is due, so nothing is suggested.
     if within(sunrise, sunrise + 20 * minute) { return nil }
     if within(sunrise + 20 * minute, dhuhr - 45 * minute) { return friday ? "kahf" : "duha" }
     if within(dhuhr - 45 * minute, dhuhr) { return friday ? "salawat" : "beforeDhuhr" }
@@ -205,7 +196,6 @@ struct PrayerMenuSnapshot {
     if within(iqamahEnd("maghrib", maghrib), isha) { return "afterMaghrib" }
     let ishaEnd = iqamahEnd("isha", isha)
     if within(ishaEnd, ishaEnd + 120 * minute) { return "witr" }
-    // The night runs from Maghrib to Fajr; its last third is for duʿa.
     let night: (start: Date, end: Date)
     if now < fajr {
       night = (day(-1, from: now)?["maghrib"] ?? maghrib.addingTimeInterval(-86_400), fajr)
@@ -219,8 +209,6 @@ struct PrayerMenuSnapshot {
   }
 }
 
-/// The Lantern tokens the popover is drawn with, sent by Flutter for the
-/// user's palette (light, and dark or pure black).
 struct PrayerMenuTokens {
   struct RGBA {
     var red, green, blue, alpha: Double
@@ -234,7 +222,6 @@ struct PrayerMenuTokens {
       self.red = red; self.green = green; self.blue = blue; self.alpha = alpha
     }
     var color: Color { Color(.sRGB, red: red, green: green, blue: blue, opacity: alpha) }
-    /// `color-mix(in srgb, other amount, self)`.
     func mixed(with other: RGBA, _ amount: Double) -> RGBA {
       RGBA(red: red + (other.red - red) * amount, green: green + (other.green - green) * amount,
            blue: blue + (other.blue - blue) * amount, alpha: alpha + (other.alpha - alpha) * amount)
@@ -263,7 +250,6 @@ struct PrayerMenuTokens {
     )
   }
 
-  /// Teal, until Flutter has sent the user's palette.
   static let fallbackLight = PrayerMenuTokens(
     chrome: .init(argb: 0xFF0E3936), chromeEnd: .init(argb: 0xFF165A56), onChrome: .init(argb: 0xFFF7F3EA),
     lit: .init(argb: 0xFF165A56), gilt: .init(argb: 0xFFDECB7C), ornament: .init(argb: 0xFF806C1E),
@@ -282,12 +268,9 @@ private final class PrayerMenuPanel: NSPanel {
   override var canBecomeKey: Bool { true }
   override var canBecomeMain: Bool { false }
 
-  /// Closes it like Escape (VoiceOver's own Escape gesture included).
   var onCancel: (() -> Void)?
   override func cancelOperation(_ sender: Any?) { onCancel?() }
 
-  // A borderless panel has no title bar for VoiceOver to name or class it
-  // by: it says what it is itself.
   override func isAccessibilityElement() -> Bool { true }
   override func accessibilityRole() -> NSAccessibility.Role? { .window }
   override func accessibilitySubrole() -> NSAccessibility.Subrole? { .dialog }
@@ -324,9 +307,6 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     return ["ar", "ur"].contains(language)
   }
 
-  /// The logo always sits on the right of the text, in every language
-  /// (owner, 2026-12-08). The button is held left-to-right so the text's
-  /// direction never mirrors it.
   static func imagePosition(for localeCode: String, showsText: Bool) -> NSControl.ImagePosition {
     showsText ? .imageRight : .imageOnly
   }
@@ -352,13 +332,8 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
   @Published private(set) var lightTokens = PrayerMenuTokens.fallbackLight
   @Published private(set) var darkTokens = PrayerMenuTokens.fallbackDark
   @Published private(set) var engravings: [String: NSImage] = [:]
-  /// Bumped each time the popover opens, so it can set its page again.
   @Published private(set) var openCount = 0
-  /// A video being made (or just made): a row at the popover's top
-  /// (HudaVideoMacSurfaces.swift).
   @Published private(set) var video: PrayerMenuVideoRow?
-  /// Engravings lived in shared defaults (loaded by every widget process);
-  /// they are files now. The old key is cleared on start.
   private static let legacyEngravingsKey = "prayer_menu_bar_engravings_v1"
   private static let engravingsFolder = "PrayerMenuEngravings"
 
@@ -368,10 +343,7 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
   private var host: NSHostingController<AnyView>?
   private var globalClickMonitor: Any?
   private var localEventMonitor: Any?
-  /// Observers that close the popover like a menu while it's open.
   private var openObservers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
-  /// When the popover last closed: a click on the status item that closed
-  /// it (by taking focus) mustn't open it again straight away.
   private var closedAt = Date.distantPast
   private var timer: Timer?
   private var observers: [NSObjectProtocol] = []
@@ -403,7 +375,6 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     )
     menuPanel.isFloatingPanel = true
     menuPanel.hidesOnDeactivate = false
-    // Above the menu bar and full-screen apps, like a menu; below system alerts.
     menuPanel.level = .popUpMenu
     menuPanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
     if #available(macOS 13.0, *) {
@@ -417,7 +388,6 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
       rootView: AnyView(PrayerMenuPopover(controller: self).background(PrayerMenuBackground()))
     )
     menuPanel.onCancel = { [weak self] in self?.closePanel() }
-    // Height is fitted manually so the panel stays anchored under the status item.
     if #available(macOS 13.0, *) { host.sizingOptions = [] }
     menuPanel.contentViewController = host
     self.host = host
@@ -453,8 +423,6 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     ["enabled": enabled, "style": style.rawValue, "confirmQuit": Self.confirmsQuit]
   }
 
-  /// "Ask before quitting" (on unless the user turned it off, in the app or
-  /// with the dialog's "Don't ask again").
   static var confirmsQuit: Bool {
     !UserDefaults.standard.bool(forKey: AppDelegate.quitConfirmationSuppressedKey)
   }
@@ -500,14 +468,12 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     return true
   }
 
-  /// The weekday engravings, rendered by Flutter as white masks.
   func setEngravings(_ arguments: [String: Any]) -> Bool {
     guard let version = (arguments["version"] as? NSNumber)?.intValue,
       let images = arguments["images"] as? [String: Any] else { return false }
     let data = images.compactMapValues { ($0 as? FlutterStandardTypedData)?.data }
     guard !data.isEmpty, version > 0 else { return false }
     engravings = Self.images(from: data)
-    // Kept on disk so the menu has them before Flutter starts.
     guard let folder = Self.engravingsDirectory() else { return true }
     let fresh = folder.appendingPathComponent("v\(version)", isDirectory: true)
     do {
@@ -539,12 +505,10 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
       .appendingPathComponent(engravingsFolder, isDirectory: true)
   }
 
-  /// `pattern@reach`, as Flutter names them; nothing that could be a path.
   private static func isSafeEngravingKey(_ key: String) -> Bool {
     !key.isEmpty && key.count <= 40 && key.allSatisfy { $0.isLetter || $0.isNumber || $0 == "@" }
   }
 
-  /// Masks are keyed `pattern@reach`; each is `2 × reach + 4` points square.
   private static func images(from data: [String: Data]) -> [String: NSImage] {
     var images: [String: NSImage] = [:]
     for (key, bytes) in data {
@@ -557,12 +521,8 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     return images
   }
 
-  /// The day's engraving mask at [reach] points, once Flutter has sent it.
   func engraving(_ pattern: String, reach: Int) -> NSImage? { engravings["\(pattern)@\(reach)"] }
 
-  /// Asks Flutter what quitting would stop beyond prayers: the audio that's
-  /// playing (`quran`, `radio`, `audiobook`, `other`) and downloads. Answers
-  /// "nothing" if Flutter isn't running or doesn't reply within a second.
   func requestQuitState(_ completion: @escaping (_ audio: String?, _ downloads: Bool) -> Void) {
     guard flutterReady, let channel else { completion(nil, false); return }
     var answered = false
@@ -594,12 +554,9 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     snapshot = (NSApp.delegate as? AppDelegate)?.prayerService.menuSnapshot() ?? raw.flatMap(PrayerMenuSnapshot.parse)
     tick()
     fitPanelToContent()
-    // SwiftUI applies published changes on the next pass; refit once it has.
     DispatchQueue.main.async { [weak self] in self?.fitPanelToContent() }
   }
 
-  /// Measures the popover; skipped while it's hidden (status updates run
-  /// often), and done when it opens.
   fileprivate func fitPanelToContent(opening: Bool = false) {
     guard let panel, let host, opening || panel.isVisible else { return }
     let fitted = host.sizeThatFits(
@@ -622,7 +579,6 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     if !enabled && panel?.isVisible != true { return }
     updateStatusItem()
     updateTimer()
-    // The line under the headline can change length; keep the panel fitted.
     if panel?.isVisible == true, snapshot?.lineKey(at: now) != lineBefore {
       DispatchQueue.main.async { [weak self] in self?.fitPanelToContent() }
     }
@@ -634,7 +590,6 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     let minute = floor(now.timeIntervalSince1970 / 60) * 60 + 60
     var boundary = min(snapshot?.moment(at: now)?.stateEnd.timeIntervalSince1970 ?? minute,
                        snapshot?.nextPrayer(after: now)?.time.timeIntervalSince1970 ?? minute)
-    // In the last ten minutes the open popover counts seconds.
     if panel?.isVisible == true, let moment = snapshot?.moment(at: now), !moment.isElapsed,
       moment.time.timeIntervalSince(now) <= 10 * 60 {
       boundary = min(boundary, floor(now.timeIntervalSince1970) + 1)
@@ -660,8 +615,6 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     video = row
   }
 
-  /// The video row's links. Cancel stays in the popover; Share… and the row
-  /// itself bring Huda's window forward (as Settings does) on the result.
   func videoAction(_ action: String) {
     guard let job = video?.job else { return }
     if action != "cancel" {
@@ -681,11 +634,9 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     }
     if statusItem == nil {
       statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-      // Remembers where the user placed it in the menu bar.
       statusItem?.autosaveName = "HudaPrayerTimes"
       statusItem?.button?.target = self
       statusItem?.button?.action = #selector(togglePanel(_:))
-      // Opens on press, as system menu extras do.
       statusItem?.button?.sendAction(on: [.leftMouseDown])
     }
     guard let button = statusItem?.button else { return }
@@ -723,14 +674,11 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
       button.title = "\(name) \(clockText(next.time))  "
     }
     button.toolTip = "\(name) \(clockText(next.time))"
-    // Icon-only mode has no title for VoiceOver to read.
     button.setAccessibilityLabel("\(localized("prayerTimes", fallback: "Prayer Times")), \(button.toolTip ?? "")")
   }
 
   func localized(_ key: String, fallback: String) -> String { strings[key] ?? fallback }
 
-  /// The app's Numerals and Time format settings and its AM/PM words, from
-  /// the prayer service's presentation; the language is this menu's.
   var format: MacPrayerFormat {
     let configuration = (NSApp.delegate as? AppDelegate)?.prayerService.configuration
     return MacPrayerFormat(locale: localeCode, numerals: configuration?.numerals,
@@ -739,21 +687,16 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
   }
   private var zone: TimeZone { snapshot?.timeZone ?? .current }
 
-  /// A time split into its digits and its AM/PM mark, so rows can set the
-  /// mark small. The mark is nil on a 24-hour clock.
   func clockParts(_ date: Date) -> (time: String, period: String?) { format.clockParts(date, zone: zone) }
 
-  /// "Tuesday 8 December", in the app's language.
   func dayText(_ date: Date) -> String { format.date(date, zone: zone, template: "EEEEdMMMM") }
 
-  /// A number in the app's numerals, at least [digits] long, set on its own.
   func numeral(_ value: Int, digits: Int = 1) -> String {
     format.number(value, minimumDigits: digits, marked: false)
   }
 
   func clockText(_ date: Date) -> String { format.clock(date, zone: zone) }
 
-  /// The prayer's name on [date]'s day: Jumu'ah for a Friday Dhuhr.
   func prayerName(_ prayer: String, at date: Date? = nil) -> String {
     let key = MacPrayerFormat.prayerKey(prayer, at: date ?? now, zone: zone)
     return strings[key] ?? strings[prayer] ?? prayer.capitalized
@@ -785,12 +728,7 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
       closePanel()
       return
     }
-    // This press already closed it (the panel lost focus to the click).
     if Date().timeIntervalSince(closedAt) < 0.3 { return }
-    // The panel is nonactivating and joins every Space and full-screen app,
-    // so it opens over whatever the user is in. Huda is never activated and
-    // its activation policy never changes here: switching it would hand focus
-    // to another app and move the user to that app's Space.
     reloadSnapshot()
     fitPanelToContent(opening: true)
     positionPanel(below: button)
@@ -799,12 +737,7 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     panel.orderFrontRegardless()
     panel.makeKey()
     button.highlight(true)
-    // Huda stays in the background, so VoiceOver isn't told by an app switch
-    // that the keyboard is now in here.
     NSAccessibility.post(element: panel, notification: .focusedWindowChanged)
-    // The button clears its highlight when the press it's tracking ends;
-    // set it again once that tracking is over (the run loop is back in its
-    // default mode).
     RunLoop.main.perform(inModes: [.default]) { [weak self, weak button] in
       if self?.panel?.isVisible == true { button?.highlight(true) }
     }
@@ -859,8 +792,6 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
       }
       return event
     }
-    // Close like a menu when the user moves on: another app, another Space,
-    // or focus leaving the panel (e.g. ⌘-Tab, a keyboard Space switch).
     let workspace = NSWorkspace.shared.notificationCenter
     for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification] {
       openObservers.append((workspace, workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -907,7 +838,6 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
   func quit() { NSApp.terminate(nil) }
 }
 
-/// Amiri, the app's face, registered from the Flutter bundle.
 enum PrayerMenuFont {
   private static var registered = false
 
@@ -930,13 +860,10 @@ enum PrayerMenuFont {
 }
 
 extension View {
-  /// Amiri's line box is 1.76 em (room for Arabic marks); this sets one line
-  /// at [lineHeight] em, as the design does.
   func amiriLine(_ size: CGFloat, _ lineHeight: CGFloat) -> some View {
     padding(.vertical, -(1.758 - lineHeight) * size / 2)
   }
 
-  /// The opening: each part of the page rises into place in turn.
   func rise(_ on: Bool, _ delay: Double) -> some View {
     opacity(on ? 1 : 0)
       .offset(y: on ? 0 : 5)
@@ -944,9 +871,6 @@ extension View {
   }
 }
 
-/// The almanac (owner-approved 2026-12-08): the countdown is the headline,
-/// the day is set like a book's contents page, and one line from the Qur'an
-/// or Sunnah fits the moment. Drawn in the user's palette ("Tinted").
 private struct PrayerMenuPopover: View {
   static let engravingSize: CGFloat = 120
 
@@ -960,7 +884,6 @@ private struct PrayerMenuPopover: View {
   private var rtl: Bool { controller.isRightToLeft }
   private var dark: Bool { colorScheme == .dark }
   private var tokens: PrayerMenuTokens { dark ? controller.darkTokens : controller.lightTokens }
-  /// How much of the palette's chrome the surface and its glow take.
   private var tint: (surface: Double, glow: Double) {
     !dark ? (0.11, 0.40) : tokens.pureBlack ? (0.20, 0.50) : (0.30, 0.60)
   }
@@ -1004,7 +927,6 @@ private struct PrayerMenuPopover: View {
     .background(background)
     .background(GeometryReader { geometry in
       Color.clear.onChangeCompat(of: geometry.size.height) { _ in
-        // Wait for the new SwiftUI layout, including row removal.
         DispatchQueue.main.async { controller.fitPanelToContent() }
       }
     })
@@ -1019,11 +941,6 @@ private struct PrayerMenuPopover: View {
     .onChangeCompat(of: arrivalName) { name in if name != nil { runShine() } }
   }
 
-  // MARK: The opening
-
-  /// Sets the page each time it opens: the headline rolls up from zero, the
-  /// rows are set one by one as their leaders run out, and the day's
-  /// engraving etches into the corner.
   private func setPage() {
     var reset = Transaction()
     reset.disablesAnimations = true
@@ -1039,7 +956,6 @@ private struct PrayerMenuPopover: View {
     }
   }
 
-  /// At the prayer time light passes across its name, twice, then rests.
   private func runShine() {
     var reset = Transaction()
     reset.disablesAnimations = true
@@ -1051,12 +967,9 @@ private struct PrayerMenuPopover: View {
     }
   }
 
-  // MARK: Background
-
   private var background: some View {
     ZStack {
       surface.opacity(0.97)
-      // A lantern glow of the palette behind the headline.
       EllipticalGradient(
         colors: [tokens.chromeEnd.color.opacity(tint.glow), .clear],
         center: UnitPoint(x: rtl ? 0.12 : 0.88, y: -0.06),
@@ -1081,8 +994,6 @@ private struct PrayerMenuPopover: View {
             .scaleEffect(opened ? 1.45 : 0.01)
             .animation(opened ? .timingCurve(0.3, 0.6, 0.2, 1, duration: 1.6).delay(0.5) : nil, value: opened)
         )
-        // Only the top half of this frame shows inside the panel; fade it
-        // where it runs under the Settings/Quit row, so the text stays clear.
         .mask(
           LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.18),
                                  .init(color: .black.opacity(0.18), location: 0.36)],
@@ -1094,8 +1005,6 @@ private struct PrayerMenuPopover: View {
         .accessibilityHidden(true)
     }
   }
-
-  // MARK: Status
 
   @ViewBuilder private var statusLines: some View {
     let playing = controller.prayerAudioSession != nil
@@ -1143,7 +1052,6 @@ private struct PrayerMenuPopover: View {
     HStack(spacing: 8) {
       ZStack {
         if pulsing {
-          // A slow breath, as long as the adhan plays.
           PulseLoop(animation: .easeInOut(duration: 0.8)) { out in
             Circle().fill(color.opacity(out ? 0 : 0.22)).frame(width: out ? 19 : 13, height: out ? 19 : 13)
           }
@@ -1165,8 +1073,6 @@ private struct PrayerMenuPopover: View {
     }
     .buttonStyle(.plain)
   }
-
-  // MARK: The page
 
   private var arrivalName: String? {
     guard let moment = controller.snapshot?.moment(at: controller.now), moment.isElapsed,
@@ -1229,9 +1135,6 @@ private struct PrayerMenuPopover: View {
     }
   }
 
-  /// The headline: what's left until the next prayer (minutes and seconds in
-  /// the last ten), the prayer's name as it comes in, or, while a row is
-  /// hovered, the time until or since that prayer.
   @ViewBuilder private func headline(
     moment: (name: String, time: Date, isElapsed: Bool, stateEnd: Date), peekTime: Date?, now: Date
   ) -> some View {
@@ -1324,7 +1227,6 @@ private struct PrayerMenuPopover: View {
                 time: controller.clockText(moment.time))
   }
 
-  /// Fills a "{prayer} … {time}" template, the prayer set bold.
   private func rich(_ template: String, prayer: String, time: String) -> Text {
     var result = Text("")
     var rest = Substring(template)
@@ -1340,7 +1242,6 @@ private struct PrayerMenuPopover: View {
     return result + Text(String(rest))
   }
 
-  /// One verse or authentic hadith for the moment, always with its source.
   @ViewBuilder private func quote(_ key: String?) -> some View {
     ZStack(alignment: .topLeading) {
       if let key, let line = controller.strings["line.\(key)"] {
@@ -1393,8 +1294,6 @@ private struct PrayerMenuPopover: View {
     .foregroundColor(color)
     .frame(height: 30)
     .contentShape(Rectangle())
-    // One stop per prayer, without the diamond and the leader.
-    // The time is in the label: AppKit drops the value of a plain element.
     .accessibilityElement(children: .ignore)
     .accessibilityAddTraits(.isStaticText)
     .accessibilityLabel(Text(
@@ -1409,8 +1308,6 @@ private struct PrayerMenuPopover: View {
     }
     .rise(opened, 0.38 + Double(index) * 0.07)
   }
-
-  // MARK: Setup and actions
 
   private var setup: some View {
     VStack(alignment: .leading, spacing: 10) {
@@ -1454,9 +1351,6 @@ private struct PrayerMenuPopover: View {
   }
 }
 
-/// A contents-page leader. The next prayer's leader is its progress: a gilt
-/// rule with a diamond travelling toward the time, beating in the last ten
-/// minutes. The others are dotted.
 struct PrayerLeader: View {
   let progress: Double?
   let revealed: Bool
@@ -1505,7 +1399,6 @@ struct PrayerLeader: View {
   }
 }
 
-/// Text actions at the foot: quiet until hovered.
 struct PrayerMenuQuietButtonStyle: ButtonStyle {
   let rest: Color
   let hover: Color
@@ -1530,13 +1423,6 @@ struct PrayerMenuQuietButtonStyle: ButtonStyle {
   }
 }
 
-// MARK: macOS 12 compatibility
-//
-// Huda ships to macOS 12, but the prayer surfaces use newer SwiftUI. These
-// keep the macOS 14 look and give older systems a still version of it.
-
-/// `PhaseAnimator([false, true])` (macOS 14); before it, the same two
-/// phases as a repeating, reversing animation.
 struct PulseLoop<Content: View>: View {
   let animation: Animation
   @ViewBuilder let content: (Bool) -> Content
@@ -1553,8 +1439,6 @@ struct PulseLoop<Content: View>: View {
   }
 }
 
-/// `ViewThatFits(in: .vertical)` (macOS 13) between [content] and a scrolling
-/// copy; before it, always the scrolling copy.
 struct FitsOrScrolls<Content: View>: View {
   @ViewBuilder let content: Content
 
@@ -1571,7 +1455,6 @@ struct FitsOrScrolls<Content: View>: View {
 }
 
 extension View {
-  /// Rolling digits (macOS 13); earlier systems swap the text in place.
   @ViewBuilder func numericTransition(countsDown: Bool) -> some View {
     if #available(macOS 13.0, *) {
       contentTransition(.numericText(countsDown: countsDown))
@@ -1580,7 +1463,6 @@ extension View {
     }
   }
 
-  /// The two-value `onChange` (macOS 14), falling back to the older form.
   @ViewBuilder func onChangeCompat<V: Equatable>(of value: V, perform action: @escaping (V) -> Void) -> some View {
     if #available(macOS 14.0, *) {
       onChange(of: value) { _, new in action(new) }
@@ -1591,7 +1473,6 @@ extension View {
 }
 
 extension NSApplication {
-  /// `activate()` (macOS 14) or the older forced activation.
   func activateCompat() {
     if #available(macOS 14.0, *) {
       activate()

@@ -347,8 +347,6 @@ class _StyleChoice extends StatelessWidget {
           ),
         );
 
-    // The notification's "String of lights": a rosette for each prayer on
-    // a thread, the next one lit (PrayerCountdownThread on Android).
     final gold = colors.primary;
     Widget thread({bool cells = false}) => SizedBox(
       height: cells ? 12 : 10,
@@ -465,8 +463,6 @@ class _StyleChoice extends StatelessWidget {
   }
 }
 
-/// A tiny "String of lights": six rosettes (dots at this size) on a thread,
-/// lit up to the fourth, which is the next prayer.
 class _ThreadSketch extends CustomPainter {
   const _ThreadSketch({
     required this.gold,

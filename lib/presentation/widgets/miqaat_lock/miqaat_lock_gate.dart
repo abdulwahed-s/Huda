@@ -46,8 +46,6 @@ class MiqaatGate {
       windowsDone: done,
     );
 
-    // Without access nothing can lock, even when the switch is on (e.g. after
-    // an update dropped the accessibility service, or Xiaomi blocks pop-ups).
     if (miqaatNeedsAccess(state.permissions)) {
       return gate(MiqaatGateStatus.needsAccess);
     }
@@ -213,9 +211,6 @@ class _GateBody extends StatelessWidget {
         HudaEyebrow(eyebrow, color: tokens.gilt),
         SizedBox(height: space.xs),
         if (gate.status == MiqaatGateStatus.locked) ...[
-          // The Focus clock: driven by the cubit's per-second session state
-          // (time only counts while Huda is open). The sentence below speaks
-          // the minutes, so the ticking clock stays out of the live region.
           ExcludeSemantics(
             child: HudaRollingText(
               pieces: CountdownFormat.focus(

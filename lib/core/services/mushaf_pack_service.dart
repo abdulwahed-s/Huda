@@ -16,9 +16,6 @@ import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/keys/files_host.dart';
 import 'package:huda/core/services/active_downloads.dart';
 
-/// Downloadable Mushaf page-image packs, rendered from the KFGQPC V4 fonts
-/// (see tool/mushaf_pack). Page images replace live QCF font text, which
-/// janked on every frame while swiping.
 enum MushafPack {
   hafs(
     id: 'hafs_v4_1260',
@@ -39,7 +36,6 @@ enum MushafPack {
     legacyZipPrefix: 'tajweed',
   ),
 
-  /// IndoPak 15 lines (Qudratullah), from QUL's layout, script and font.
   indopak(
     id: 'indopak_15_1260',
     sizeLabel: '~60 MB',
@@ -50,12 +46,9 @@ enum MushafPack {
   final String id;
   final String sizeLabel;
 
-  /// Black ink mask tinted with the theme text color (Hafs), or Tajweed
-  /// colors baked into the image.
   final bool tinted;
   final int pageCount;
 
-  /// Page fonts that versions before page images downloaded for this layout.
   final String? legacyFontDir;
   final String? legacyCacheKey;
   final String? legacyZipPrefix;
@@ -99,7 +92,6 @@ class MushafPackState {
     : this(status: MushafPackStatus.error, errorMessage: message);
 }
 
-/// One ayah's run on one line, in image pixels.
 class MushafAyahSegment {
   final int surah;
   final int ayah;
@@ -109,7 +101,6 @@ class MushafAyahSegment {
   const MushafAyahSegment(this.surah, this.ayah, this.line, this.rect);
 }
 
-/// An ayah-number glyph or an empty surah-banner slot, in image pixels.
 class MushafPageBox {
   final int surah;
   final int ayah;
@@ -122,7 +113,6 @@ class MushafPageLayout {
   final List<MushafAyahSegment> ayahs;
   final List<MushafPageBox> markers;
 
-  /// `ayah` is 0: banners belong to a surah, not an ayah.
   final List<MushafPageBox> banners;
 
   const MushafPageLayout({
@@ -131,7 +121,6 @@ class MushafPageLayout {
     required this.banners,
   });
 
-  /// The ayah under [point] (image pixels): its text or its number glyph.
   ({int surah, int ayah})? ayahAt(Offset point) {
     for (final marker in markers) {
       if (marker.rect.contains(point)) {
@@ -215,7 +204,6 @@ class MushafPackPart {
   const MushafPackPart(this.file, this.bytes, this.sha256);
 }
 
-/// Downloads [url] to [savePath], continuing a partial file already there.
 typedef MushafPackDownloader =
     Future<void> Function(
       String url,
@@ -223,11 +211,6 @@ typedef MushafPackDownloader =
       void Function(int received, int total) onProgress,
     );
 
-/// Installs one [MushafPack] and serves its page files and ayah layout.
-///
-/// Packs live in `<app support>/mushaf_packs/<id>`. Installation downloads
-/// every part, checks its size and SHA-256 from manifest.json, extracts into
-/// a staging directory, and only then replaces the installed pack.
 class MushafPackService {
   static const _layoutFile = 'layout.json';
   static const _partialLifetime = Duration(days: 7);
@@ -262,7 +245,6 @@ class MushafPackService {
   Stream<MushafPackState> get stateStream => _stateController.stream;
   MushafPackState get currentState => _currentState;
 
-  /// Installed and its layout loaded: pages can be shown.
   bool get isReady => _layout != null;
 
   bool get wasPreviouslyInstalled =>
@@ -273,8 +255,6 @@ class MushafPackService {
   File pageFile(int page) =>
       File('${_packDir!.path}/page${page.toString().padLeft(3, '0')}.webp');
 
-  /// Removes the legacy page fonts and loads an installed pack. Safe to call
-  /// repeatedly; concurrent callers share one run.
   Future<void> init() =>
       _initialization ??= _initialize().catchError((Object error) {
         _initialization = null;
@@ -298,8 +278,6 @@ class MushafPackService {
     _emit(const MushafPackState.ready());
   }
 
-  /// Page fonts from versions before page images; the reader no longer uses
-  /// them.
   Future<void> _removeLegacyFonts(Directory root) async {
     final fontDir = pack.legacyFontDir;
     if (fontDir == null) return;
@@ -324,8 +302,6 @@ class MushafPackService {
     } catch (_) {}
   }
 
-  /// Staging left by an install the app was killed during, and part zips that
-  /// are no longer needed. Recent zips stay: the next download resumes them.
   Future<void> _removeInterruptedInstall() async {
     try {
       final staging = Directory('${_packDir!.path}.partial');
@@ -397,7 +373,6 @@ class MushafPackService {
           try {
             await _verify(zip, part);
           } catch (_) {
-            // Resuming a damaged file would only fail again.
             if (await zip.exists()) await zip.delete();
             rethrow;
           }
@@ -418,7 +393,6 @@ class MushafPackService {
           if (await zip.exists()) await zip.delete();
         }
       } catch (_) {
-        // The zips stay, so a retry continues where this one stopped.
         if (await staging.exists()) await staging.delete(recursive: true);
         rethrow;
       }
@@ -465,8 +439,6 @@ class MushafPackService {
     }
   }
 
-  /// Called when an installed page file is missing or unreadable, so the
-  /// reader offers a fresh download.
   Future<void> markBroken() async {
     _layout = null;
     await _cache.saveData(key: pack.cacheKey, value: false);
@@ -483,8 +455,6 @@ class MushafPackService {
   void dispose() => _stateController.close();
 }
 
-// Top-level so the isolate closures capture only their arguments, not a
-// service (whose pending futures cannot be sent between isolates).
 Future<Map<String, dynamic>> _readJsonInIsolate(String path) => Isolate.run(
   () => jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>,
 );
@@ -492,8 +462,6 @@ Future<Map<String, dynamic>> _readJsonInIsolate(String path) => Isolate.run(
 Future<void> _extractInIsolate(String zipPath, String destPath) =>
     Isolate.run(() => _extractZip(zipPath, destPath));
 
-/// Streams entries to disk; unlike archive's extractArchiveToDisk, write
-/// errors propagate. Entries are flat file names.
 void _extractZip(String zipPath, String destPath) {
   final input = InputFileStream(zipPath);
   try {
@@ -530,8 +498,6 @@ Future<void> _dioDownload(
   () => downloadResumable(url, File(savePath), onProgress: onProgress),
 );
 
-/// Appends to [file] from where it stopped. A server that ignores the range,
-/// or a range it cannot serve, starts the file again.
 @visibleForTesting
 Future<void> downloadResumable(
   String url,

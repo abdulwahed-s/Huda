@@ -49,7 +49,6 @@ class WindowsPrayerSchedulingController {
     PrayerLocationGeneration? candidate,
   }) async {
     try {
-      // The original root plugin continues to own registration/activation.
       await initializeNotifications();
       final directory =
           storageDirectory ?? await getApplicationSupportDirectory();

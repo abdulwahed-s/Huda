@@ -11,7 +11,6 @@ import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'huda_share_sheet.dart';
 import 'share_image_saver.dart';
 
-/// Kept on the sheet state so reflow never creates a second writer.
 mixin PageActions<T extends StatefulWidget> on State<T> {
   bool _canCopy = false, _canSet = false;
   bool _writing = false, _preparing = false, _setting = false;
@@ -40,13 +39,11 @@ mixin PageActions<T extends StatefulWidget> on State<T> {
     });
   }
 
-  /// For layouts that place these actions themselves (the card maker).
   bool get canCopyPage => _canCopy;
   bool get canSetWallpaper => _canSet;
   bool get pageCopied => _check != null;
   Future<void> startPage({bool wallpaper = false}) => _start(wallpaper);
 
-  /// The copy or wallpaper failure, with a retry where it can help.
   Widget? pageFailureBanner({bool canSave = true}) {
     final code = _failure;
     if (code == null) return null;
@@ -275,7 +272,6 @@ class _WallpaperPickerState extends State<WallpaperPicker>
     super.dispose();
   }
 
-  // A cached engine can report -1 even after the Activity is visible.
   Future<void> _refreshDisplay() async {
     final query = ++_query;
     if (!_refreshing) setState(() => _refreshing = true);
@@ -296,7 +292,6 @@ class _WallpaperPickerState extends State<WallpaperPicker>
     });
   }
 
-  // A split sheet can retain its pane size when the physical display changes.
   @override
   void didChangeMetrics() {
     if (!mounted ||

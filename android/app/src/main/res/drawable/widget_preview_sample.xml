@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Background with Islamic green gradient -->
     <item>
         <shape android:shape="rectangle">
             <gradient
@@ -11,7 +10,6 @@
         </shape>
     </item>
     
-    <!-- White overlay for text area -->
     <item android:top="12dp" android:bottom="12dp" android:left="12dp" android:right="12dp">
         <shape android:shape="rectangle">
             <solid android:color="#F8F9FA" />
@@ -19,7 +17,6 @@
         </shape>
     </item>
     
-    <!-- Sample text representation (decorative lines) -->
     <item android:top="24dp" android:left="24dp" android:right="24dp" android:bottom="48dp">
         <shape android:shape="rectangle">
             <solid android:color="#2E7D32" />
@@ -34,7 +31,6 @@
         </shape>
     </item>
     
-    <!-- Small decorative element (like a mosque icon placeholder) -->
     <item android:top="56dp" android:left="24dp" android:right="88dp" android:bottom="20dp">
         <shape android:shape="oval">
             <solid android:color="#81C784" />

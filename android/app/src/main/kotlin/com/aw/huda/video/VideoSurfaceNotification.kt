@@ -22,23 +22,9 @@ import androidx.core.graphics.ColorUtils
 import com.aw.huda.R
 import com.aw.huda.miqaat.MiqaatLockLook
 
-/**
- * One render job as Android shows it (spec M3.2 `n1`–`n3`), from the Dart
- * `VideoSurface` map (`lib/core/services/video/video_surface.dart`).
- *
- * - **Android 16+** (API 36): `Notification.ProgressStyle`, segmented by part
- *   only when the user split the video, Huda's slate riding the bar, and the
- *   video's cover as the large icon, painted in as the video is (grey below,
- *   colour above). On 16 QPR1+ (36.1) it asks to be **promoted** (a Live
- *   Update: the status-bar chip with the time left) when the user allows it.
- * - **Older:** the classic ongoing notification with a bar (`n3`).
- *
- * Both carry Cancel. Nothing here posts; [VideoRenderService] does.
- */
 internal object VideoSurfaceNotification {
     private const val TAG = "HudaVideo"
 
-    /** One job as Dart sent it. */
     data class Surface(
         val job: String,
         val stage: String,
@@ -47,9 +33,7 @@ internal object VideoSurfaceNotification {
         val status: String,
         val line: String,
         val chip: String,
-        /** Permille, −1 while indeterminate. */
         val progress: Int,
-        /** Permille per part; one entry unless split. */
         val segments: List<Int>,
         val cover: String?,
         val cancel: String,
@@ -79,7 +63,6 @@ internal object VideoSurfaceNotification {
         }
     }
 
-    /** Android 16 QPR1 (36.1) promotes ongoing notifications to Live Updates. */
     private fun supportsPromotion(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
             Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1
@@ -96,7 +79,6 @@ internal object VideoSurfaceNotification {
             classic(context, surface, contentIntent, cancelIntent)
         }
 
-    /** `n1`/`n2`: Android 16's progress-centric notification. */
     @SuppressLint("NewApi")
     private fun progressStyle(
         context: Context,
@@ -120,7 +102,6 @@ internal object VideoSurfaceNotification {
             .setSmallIcon(R.drawable.ic_notification_video)
             .setColor(tone)
             .setContentTitle(surface.headline)
-            // "Al-Baqarah 255–257 · 1 min left" (the status only when there is one).
             .setContentText(surface.line)
             .setStyle(style)
             .setOngoing(true)
@@ -141,7 +122,6 @@ internal object VideoSurfaceNotification {
         return notification
     }
 
-    /** `n3`: the ongoing notification with a bar, before Android 16. */
     private fun classic(
         context: Context,
         surface: Surface,
@@ -165,7 +145,6 @@ internal object VideoSurfaceNotification {
         .addAction(0, surface.cancel, cancelIntent)
         .build()
 
-    /** Says once per state why Android did or didn't promote it (phase 6 reads logcat). */
     private var lastPromotionLog = ""
 
     @SuppressLint("NewApi")
@@ -179,13 +158,10 @@ internal object VideoSurfaceNotification {
         }
     }
 
-    // ------------------------------------------------------------- pictures
-
     private var coverPath: String? = null
     private var coverSquare: Bitmap? = null
     private var coverTall: Bitmap? = null
 
-    /** The cover's top square (the world), revealed to [Surface.progress]. */
     private fun cover(context: Context, surface: Surface): Bitmap? {
         val square = loadCover(surface.cover)?.first ?: return null
         val fraction = when {
@@ -196,7 +172,6 @@ internal object VideoSurfaceNotification {
         return reveal(square, fraction)
     }
 
-    /** The whole cover (9:16), for the done notification. */
     fun doneCover(path: String?): Bitmap? = loadCover(path)?.second
 
     @Synchronized
@@ -214,7 +189,6 @@ internal object VideoSurfaceNotification {
         } ?: return null
         val w = decoded.width
         val h = decoded.height
-        // As the spec's posterSquare: 80 % of the width, from 5 % down.
         val side = (w * 0.8f).toInt().coerceAtMost(h)
         val left = ((w - side) / 2).coerceAtLeast(0)
         val top = (h * 0.05f).toInt().coerceAtMost(h - side)
@@ -227,7 +201,6 @@ internal object VideoSurfaceNotification {
 
     private val grey = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
 
-    /** Grey, dimmed paper below; the painted colour above, to [fraction]. */
     private fun reveal(source: Bitmap, fraction: Float): Bitmap {
         val size = source.width
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -247,7 +220,6 @@ internal object VideoSurfaceNotification {
 
     private var trackerCache: Triple<Int, Int, Bitmap>? = null
 
-    /** `n2`'s tracker: Huda's slate in a disc of the palette's tone. */
     private fun tracker(context: Context, size: Int, tone: Int): Bitmap {
         trackerCache?.let { if (it.first == size && it.second == tone) return it.third }
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -258,7 +230,6 @@ internal object VideoSurfaceNotification {
         ContextCompat.getDrawable(context, R.drawable.ic_notification_video)?.mutate()?.let { glyph ->
             val inset = (size * 0.22f).toInt()
             glyph.setBounds(inset, inset, size - inset, size - inset)
-            // Dark on the light tone of night, light on the deep tone of day.
             glyph.setTint(if (ColorUtils.calculateLuminance(tone) > 0.35) 0xFF1B1A17.toInt() else 0xFFF7F3EA.toInt())
             glyph.draw(canvas)
         }

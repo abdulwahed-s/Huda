@@ -60,7 +60,6 @@ internal class PrayerAudioStore(private val runtime: PrayerNotificationRuntime) 
             }
             descriptor.copy(path = target.canonicalPath, durationMillis = duration)
         }
-        // Immutable hash paths protect every currently selected/open version on partial failure.
         synchronized(runtime.assetLock) { store.transaction {
             promoted.forEach { descriptor ->
                 val prior = asset(descriptor.reciterId, descriptor.version, descriptor.variant)
@@ -106,7 +105,6 @@ internal class PrayerAudioStore(private val runtime: PrayerNotificationRuntime) 
             }
         }
     }
-    /** [only] limits removal to one recording (reciter id to version); it is still kept while in use. */
     fun removeUnreferenced(only: Pair<String, String>? = null): List<String> = synchronized(runtime.assetLock) {
         val selected = PrayerRules.prayers.map { PrayerPolicy.effective(runtime.policy(), it) }
             .map { it.reciterId to it.version }.toSet()

@@ -28,7 +28,6 @@ public static class CountdownFormatter
         var time = config.Preferences.Style == "iconNameClock"
             ? format.Clock(moment.Prayer.Time, config.Location.TimeZoneId)
             : format.Digits(Counter(moment, now, config.Preferences.ShowSeconds), false);
-        // Direction isolates keep the timer's ordering in an RTL prayer label.
         var caption = $"{format.PrayerName(moment.Prayer, config.Location.TimeZoneId)}{format.Separator}\u2066{time}\u2069";
         return config.Location.Verified ? caption : "⚠ " + caption;
     }

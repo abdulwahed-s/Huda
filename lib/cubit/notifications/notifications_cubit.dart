@@ -42,14 +42,12 @@ class NotificationsCubit extends Cubit<NotificationsState> with SafeEmit<Notific
   NotificationOrchestrator get _orchestrator =>
       _reminders ?? NotificationOrchestrator.shared;
 
-  /// From the latest sync that planned random Athkar.
   int? _athkarScheduledFrequency;
 
   void _remember(ReminderSyncResult result, {required bool athkarPlanned}) {
     if (athkarPlanned) _athkarScheduledFrequency = result.athkarMinutes;
   }
 
-  /// Reminder IDs each settings switch controls.
   static const Map<String, List<int>> _reminderIds = {
     'kahfFriday': [NotificationIds.kahfFriday],
     'sabahMasaa': [NotificationIds.morningAthkar, NotificationIds.eveningAthkar],
@@ -57,8 +55,6 @@ class NotificationsCubit extends Cubit<NotificationsState> with SafeEmit<Notific
     'checklistReminder': [NotificationIds.checklistReminder],
   };
 
-  /// Asks the orchestrator to apply saved settings. Throws when switching
-  /// [key] on left its notifications unscheduled.
   Future<void> _syncReminders(String key, {required bool enabled}) async {
     final athkar = key == 'randomAthkar';
     final result = await _orchestrator.requestSync(
@@ -79,7 +75,6 @@ class NotificationsCubit extends Cubit<NotificationsState> with SafeEmit<Notific
 
   NotificationPageHelper get notificationHelper => _notificationHelper;
 
-  /// Same answer as every other page: [NotificationPermissions.areEnabled].
   Future<bool> getIsNotificationEnabled() async {
     if (kIsWeb) return true;
     if (PlatformUtils.isWindows) await _notificationHelper.init();
@@ -169,7 +164,6 @@ class NotificationsCubit extends Cubit<NotificationsState> with SafeEmit<Notific
         await _syncReminders(key, enabled: value);
       }
     } on NotificationNotScheduledException {
-      // Keep the switch honest and remove anything partly scheduled.
       await cacheHelper.saveData(key: key, value: false);
       if (key == 'sahurAlarmEnabled') {
         await _syncSahur();
@@ -273,7 +267,6 @@ class NotificationsCubit extends Cubit<NotificationsState> with SafeEmit<Notific
     try {
       await _syncSahur(requestPermission: true);
     } on NotificationNotScheduledException {
-      // Retain enabled settings when an OS permission was revoked externally.
     }
     await loadPreferences();
     if (await getIsNotificationEnabled()) {

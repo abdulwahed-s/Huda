@@ -9,7 +9,6 @@ import '../../engine/sketch.dart';
 import '../../engine/sky.dart';
 import '../quran_page.dart';
 
-/// Above the clouds at sunrise: slow heaps of light, and summits like islands.
 class AbovePage extends QuranPage {
   AbovePage(QuranWords text)
     : super(
@@ -66,8 +65,6 @@ class AbovePage extends QuranPage {
       soft: .10,
       where: _high,
     ),
-    // One sea of cloud in four sheets, each wider than the picture by the way
-    // it will drift.
     _sheet(0, box(-60, 580, 700, 130), 74, 520, 1.6, const [
       0xfffaea,
       0xffd6bc,
@@ -170,14 +167,11 @@ class AbovePage extends QuranPage {
         }
 
         return Ground(
-          // A sheet sinks at its far end, so that its edge is never seen.
           (x, z) =>
               11.5 * puffs(x, z) -
               9 * pow(smooth(mix(near, far, .62), far, z), 2) -
               2.2 * smooth(near * 1.14, near, z),
           (at) {
-            // The sun is low and far: crowns and far shoulders shine, the near
-            // sides keep the colour of the sky.
             final key = clamp(at.nz * .78 + at.ny * .44 - at.nx * .12);
             final sky = clamp(at.ny * .75 + .25), deep = smooth(1.5, 7.5, at.h);
             final v = clamp(
@@ -209,7 +203,6 @@ class AbovePage extends QuranPage {
       c.translate(20 - glide(speed, most), lift * sin(t * .22 + speed));
       layer('cloud $i');
     });
-    // Under every sheet, so that a deep valley is only darker cloud.
     rect(
       -10,
       640,

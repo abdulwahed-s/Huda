@@ -21,8 +21,6 @@ class MacPrayerAudioRepository extends PrayerAudioRepository {
     }
     return MacPrayerAudioRepository(
       cacheDirectory: Directory(paths['cache'] as String),
-      // The default's notification clip is signed into the app bundle,
-      // cut from this `full.mp3`.
       bundledDirectory: Directory(paths['bundled'] as String),
     );
   }

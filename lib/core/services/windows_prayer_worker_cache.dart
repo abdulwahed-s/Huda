@@ -5,8 +5,6 @@ import 'package:huda/core/services/prayer_notification_scheduler.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
 import 'package:huda/core/services/windows_prayer_experience.dart';
 
-/// Only scheduling inputs/projections cross the isolate boundary. Credentials,
-/// reading history, and the rest of the preference file stay on the root side.
 abstract final class WindowsPrayerWorkerPreferences {
   static final keys = <String>{
     WindowsPrayerExperience.preferencesKey,
@@ -44,8 +42,6 @@ abstract final class WindowsPrayerWorkerPreferences {
     return {for (final key in keys) key: cache.getData(key: key)};
   }
 
-  /// Compare before writing so a late worker projection cannot overwrite a
-  /// newer app-side preference. State mutations still use the physical lock.
   static Future<bool> write(
     CacheHelper cache,
     Map<Object?, Object?> request,

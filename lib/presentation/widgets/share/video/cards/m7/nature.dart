@@ -1,7 +1,6 @@
 part of 'm7.dart';
 
 extension M7Nature on M7Stage {
-  // The serrated leaves carry the cooler blues of the sky down to the stem.
   void roseLeaf(
     double x,
     double y,
@@ -76,8 +75,6 @@ extension M7Nature on M7Stage {
     oval(x - .23 * r, y + r * .6, r * .34, r * .13, 0xf0ffef, 0, .78);
   }
 
-  // Pigment gathers at the foot of each petal. A fine warm line
-  // separates the turned edge from the darker petal behind it.
   void silkPetal(
     String shape,
     double x,
@@ -105,7 +102,6 @@ extension M7Nature on M7Stage {
 
   void roseHeart(double open) {
     place(0, -76 + 6 * open, .45 + .55 * open, -.08 - .12 * open, () {
-      // Back of the cup and the two high, turned edges.
       silkPetal(
         'M -46 19 C -71 -5 -43 -44 -22 -44 C -10 -55 3 -42 11 -45 C 36 -53 52 -23 42 14 L 2 42 Z',
         0,
@@ -137,7 +133,6 @@ extension M7Nature on M7Stage {
         34,
         blush: 0xef5a57,
       );
-      // A continuous scroll at the centre, with a lighter inner curl.
       path(
         'M -18 0 C -20 -28 26 -23 19 -4 C 14 10 -16 9 -12 -6 C -9 -17 12 -17 12 -7 Q 12 -1 2 -1 C 9 -6 -2 -9 -5 -6 C -14 4 16 4 16 -7 C 16 -19 -15 -18 -18 0',
         grad(0, -19, 0, 5, [0xffedb5, 0xf79560, 0x92253b]),
@@ -172,8 +167,6 @@ extension M7Nature on M7Stage {
   }
 
   void outerPetals(double open) {
-    // Each petal hinges at its own attachment to the calyx. The left
-    // edge folds down first, exposing the inner scroll to the light.
     final a = e(0, .78, open), b = e(.1, .95, open);
     place(-3, -1, .66 + .34 * a, .49 * (1 - a), () {
       silkPetal(
@@ -216,8 +209,6 @@ extension M7Nature on M7Stage {
     }, .83 + .17 * b);
   }
 
-  // The front guard petals part in opposite directions. Their rolled rims
-  // catch the light at a shallower angle than the upright petals behind.
   void guardPetals(double open) {
     final left = e(.03, .86, open), right = e(.16, 1, open);
     place(-3, 0, .73 + .27 * left, .62 * (1 - left), () {
@@ -302,7 +293,6 @@ extension M7Nature on M7Stage {
         leaf(0, 6, 45, .48 * side + side * open * .86);
         leaf(0, 4, 36, .79 * side + side * open * 1.09, pale: true);
       }
-      // The centre rises inside the outer petals, then gradually uncoils.
       silkPetal(
         'M 0 -6 C -36 -22 -47 -84 -7 -95 Q 8 -100 17 -90 Q 49 -81 27 -30 Q 16 -7 0 -6',
         -8,

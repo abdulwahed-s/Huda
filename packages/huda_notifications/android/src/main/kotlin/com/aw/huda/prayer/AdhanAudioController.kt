@@ -8,7 +8,6 @@ import android.os.*
 import java.io.File
 import kotlin.math.min
 
-/** Local, bounded, once-only player. All controls and MediaPlayer callbacks use the main looper. */
 internal class AdhanAudioController(
     private val runtime: PrayerNotificationRuntime,
     private val session: SessionData,
@@ -63,7 +62,6 @@ internal class AdhanAudioController(
         callbacks.postDelayed({ if (startedAt == null) finish("preparationTimeout") }, 30_000)
     }
     private fun prepare(asset: AudioAssetData) {
-        // A Stop that landed while the asset was resolved or the first player failed wins.
         if (ended) return
         val bundled = asset.path.startsWith("android-resource:")
         val assetBound = if (policy.mode == "short" && bundled) PrayerRules.SHORT_FALLBACK_MS else asset.durationMillis
@@ -149,12 +147,6 @@ internal class AdhanAudioController(
         player?.setVolume(actual, actual)
         callbacks.postDelayed({ tick() }, min(100L, limit - elapsed))
     }
-    /**
-     * Pause or Stop on a Bluetooth headset, car or watch stops the adhan; without
-     * a session of its own those buttons reach another player. The volume keys
-     * meanwhile adjust the alarm stream that is actually sounding.
-     */
-    /** The occurrence's date on this device (runs on the main thread, so no storage read), for Friday's Jumu'ah. */
     private fun sessionDate(): String = java.time.Instant.ofEpochMilli(session.scheduledUtcMillis)
         .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
 

@@ -318,11 +318,9 @@ honestly, and contains no citation you are merely guessing.
                 }
               }
             } catch (e) {
-              // print the error if needed
             }
           }
         } catch (e) {
-          //
         }
       }
     } catch (e) {

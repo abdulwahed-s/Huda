@@ -27,7 +27,6 @@ class BookDetailCubit extends Cubit<BookDetailState> with SafeEmit<BookDetailSta
         emit(BookDetailError(e.toString()));
       }
     } else {
-      // When offline, try to get the book from local storage
       await fetchOfflineBookDetail(bookId);
     }
   }

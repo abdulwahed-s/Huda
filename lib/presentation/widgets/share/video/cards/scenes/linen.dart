@@ -8,8 +8,6 @@ import '../../engine/sketch.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// To my aunt: two roses from one branch are embroidered on linen, stitch by
-/// stitch, with one thread that never breaks.
 class LinenPage extends CardPage {
   LinenPage(CardWords text)
     : super(
@@ -50,7 +48,6 @@ class LinenPage extends CardPage {
   static const _cx = 270.0, _cy = 712.0, _r = 212.0;
 
   static PixelField _weave(int light, int mid, int shade) => (n, x, y) {
-    // Warp and weft, each thread a little different.
     final a = sin(x * 2.1) * .5 + .5,
         b = sin(y * 2.1) * .5 + .5,
         over = ((x * .334).floor() + (y * .334).floor()).isEven;
@@ -145,7 +142,6 @@ class LinenPage extends CardPage {
     oval(_cx, _cy, _r + 12, _r + 12, 0xfff0cc, 1.6, .7);
     oval(_cx, _cy, _r - .4, _r - .4, 0x7a4f2c, 1.4, .8);
     oval(_cx, _cy, _r + 7, _r + 7, 0x8a5c34, 1.6, .7);
-    // Its screw, on top.
     rect(
       _cx - 19,
       _cy - _r - 26,
@@ -178,7 +174,6 @@ class LinenPage extends CardPage {
   }
 
   void _things() {
-    // A spool of the same red thread, and a pair of small scissors.
     shade(470, 988, 96, 26, .4, 7, 0x4a3018);
     place(466, 968, 1, -.12, () {
       rect(
@@ -213,8 +208,6 @@ class LinenPage extends CardPage {
     });
   }
 
-  // ------------------------------------------------------------- the stitches
-
   static const _reds = [0x8e1626, 0xc4283c, 0xe85a62, 0xffa09a],
       _pinks = [0xb84a5c, 0xe5808a, 0xffb7b4, 0xffdcd2];
   static const _greens = [0x3f6a44, 0x5f8f52, 0x8fb56a];
@@ -222,7 +215,6 @@ class LinenPage extends CardPage {
   late final _stitches = memo(#stitches, () {
     final out = <(double, double, double, double, int, double)>[],
         r = Random(3);
-    // A stem in small stitches that overlap.
     void stem(String shape, double w, [bool back = false]) {
       for (final m in d(shape).computeMetrics()) {
         final all = <(double, double, double, double, int, double)>[];
@@ -243,7 +235,6 @@ class LinenPage extends CardPage {
       }
     }
 
-    // A leaf: slanted threads from its middle to both edges.
     void leaf(double x, double y, double l, double a) {
       final dir = Offset(cos(a), sin(a)), side = Offset(-dir.dy, dir.dx);
       for (double s = 0; s <= 1; s += 2.1 / l) {
@@ -263,7 +254,6 @@ class LinenPage extends CardPage {
       }
     }
 
-    // A petal in satin stitch, lighter towards its edge.
     void petal(
       double x,
       double y,
@@ -330,7 +320,6 @@ class LinenPage extends CardPage {
     leaf(296, 744, 44, -.9);
     leaf(320, 726, 42, 1.2);
     rose(362, 676, .92, _pinks, .5);
-    // The band that joins them once more, over the top.
     stem('M 196 604 C 220 566 320 562 346 612', 2.4);
     for (final (x, y, a) in const [
       (222.0, 580.0, -2.2),
@@ -343,7 +332,6 @@ class LinenPage extends CardPage {
     petal(270, 566, 18, 7, -1.57 - .7, _reds);
     petal(270, 566, 20, 8, -1.57, _reds);
     petal(270, 566, 18, 7, -1.57 + .7, _reds);
-    // A border of crosses along the hoop.
     for (int i = 0; i < 26; i++) {
       final a = pi - .32 - i * (pi - .64) / 25;
       if ((a - pi / 2).abs() < .16) continue;
@@ -355,9 +343,6 @@ class LinenPage extends CardPage {
   });
   static const _cross = 0xc4283c;
 
-  /// The way of the needle, in steps of the same length: where it is, its
-  /// thread and how many stitches are done. From one part of the picture to
-  /// the next it travels and sews nothing.
   late final _way = memo(#way, () {
     final all = _stitches, way = <(Offset, int, double)>[];
     for (final (i, (x0, y0, x1, y1, k, w)) in all.indexed) {
@@ -372,7 +357,6 @@ class LinenPage extends CardPage {
           }
         }
       }
-      // A cross takes longer than one of the many threads of a petal.
       final long = w == 2.6 ? 5 : 1;
       for (int n = 1; n <= long; n++) {
         way.add((at, k, i + n / long));
@@ -389,7 +373,6 @@ class LinenPage extends CardPage {
       layer('cloth');
       layer('folds');
       layer('inside');
-      // Light from the left, over the hoop.
       dot(
         _cx - 60,
         _cy - 70,
@@ -425,8 +408,6 @@ class LinenPage extends CardPage {
       shadows.forEach((w, f) => path(f, 0x5a3018, w / 10, .26));
       threads.forEach((k, f) => path(f, k & 0xffffff, (k >> 24) / 10));
       shine.forEach((w, f) => path(f, 0xffffff, w / 34, .34));
-      // The needle with its thread glides over the work, never leaps, and
-      // rests beside it at the end.
       final rate = (way.length - first) / (end - .4),
           rest = e(end - .2, end + 2.5);
       (Offset, int) near(double v) {

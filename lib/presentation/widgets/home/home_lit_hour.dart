@@ -25,14 +25,6 @@ import 'package:huda/presentation/widgets/home/special_event/event_visual_identi
 import 'package:huda/presentation/widgets/prayer_times/prayer_identity.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart' show Prayer;
 
-// Prayer today: "the lit hour". The time left is the hero, set large in a
-// soft halo of five petals of light, one per prayer: passed petals glow, the
-// next brightens as it nears. The petals light in turn as Home opens (the
-// first lamps of Home's lamplighter). Under it the moment's line and the
-// day as a quiet timetable with a five-petal rosette per prayer.
-
-/// Paints a five-petal rosette: five round petals around a heart. Filled
-/// for passed and current prayers, a fine outline for those ahead.
 void paintHomeRosette(
   Canvas canvas,
   Offset center,
@@ -61,7 +53,6 @@ void paintHomeRosette(
   if (filled) {
     canvas.drawPath(petals, paint);
   } else {
-    // The outline of the union: draw each petal's outer arc only.
     for (var i = 0; i < 5; i++) {
       final a = -math.pi / 2 + i * 2 * math.pi / 5;
       final c = center + Offset(math.cos(a), math.sin(a)) * reach;
@@ -121,7 +112,6 @@ class _RosettePainter extends CustomPainter {
       old.color != color || old.filled != filled;
 }
 
-/// How strongly each prayer's petal is lit (0 = clear, 1 = full).
 List<double> homeHaloLevels(HomePrayerDay? day, double near) {
   final five = [
     for (final m in day?.moments ?? const <HomeDayMoment>[])
@@ -138,7 +128,6 @@ List<double> homeHaloLevels(HomePrayerDay? day, double near) {
   ];
 }
 
-/// The halo of five petals behind the countdown.
 class HomePrayerHalo extends StatelessWidget {
   const HomePrayerHalo({
     super.key,
@@ -206,7 +195,6 @@ class _HaloPainter extends CustomPainter {
   final double near;
   final List<Animation<double>> lights;
 
-  /// Before a special day opens, its light goes round the petals.
   final ValueListenable<DayMoment?>? day;
   final bool rtl;
 
@@ -285,8 +273,6 @@ class _HaloPainter extends CustomPainter {
   }
 }
 
-/// The moment the hero shows: the prayer that has just begun while its
-/// iqamah window is open, otherwise [next].
 HomeNextPrayer? homeLitMoment(HomePrayerDay? day, HomeNextPrayer? next) {
   final started = day?.started;
   if (started == null) return next;
@@ -301,8 +287,6 @@ HomeNextPrayer? homeLitMoment(HomePrayerDay? day, HomeNextPrayer? next) {
   );
 }
 
-/// Rebuilds [builder] at each minute boundary, so "started N min ago" and
-/// the lit petal stay true while nothing else changes.
 class HomeMinuteTick extends StatelessWidget {
   const HomeMinuteTick({super.key, required this.builder});
 
@@ -315,7 +299,6 @@ class HomeMinuteTick extends StatelessWidget {
   );
 }
 
-/// How near the next prayer is, from 0 (an hour and a half or more) to 1.
 double homePrayerNear(HomeNextPrayer? next) {
   if (next == null || next.started) return next?.started == true ? 1 : 0;
   final left = next.instant.difference(HomeClock.now().toUtc()).inSeconds;
@@ -331,8 +314,6 @@ bool homeIsRamadan(BuildContext context) {
       };
 }
 
-/// The countdown block: the eyebrow (next prayer and its name, or "Iftar"),
-/// the time left set large and rolling, then the time it falls.
 class HomeLitCount extends StatelessWidget {
   const HomeLitCount({
     super.key,
@@ -449,13 +430,8 @@ class HomeLitCount extends StatelessWidget {
   }
 }
 
-// ------------------------------------------------------- the moment's line
-
 typedef HomeMomentLine = ({String text, String source});
 
-/// A line for the moment: the Qur'an or an authentic hadith with its
-/// reference (the macOS companion's checked set), or null when nothing fits.
-/// Mirrors `PrayerMenuSnapshot.lineKey(at:)` on macOS.
 HomeMomentLine? homeMomentLine(BuildContext context, PrayerTimesLoaded state) {
   final l10n = AppLocalizations.of(context)!;
   final times = state.prayerTimes;
@@ -532,7 +508,6 @@ HomeMomentLine? homeMomentLine(BuildContext context, PrayerTimesLoaded state) {
     if (within(end(Prayer.maghrib, maghrib), isha)) return 'afterMaghrib';
     final ishaEnd = end(Prayer.isha, isha);
     if (within(ishaEnd, ishaEnd.add(minute * 120))) return 'witr';
-    // The night runs from Maghrib to Fajr; its last third is for duʿa.
     final (DateTime, DateTime) night;
     if (now.isBefore(fajr)) {
       night = (maghrib.subtract(const Duration(days: 1)), fajr);
@@ -674,11 +649,6 @@ class HomeMomentLineView extends StatelessWidget {
   }
 }
 
-// --------------------------------------------------------------- timetable
-
-/// The day as a quiet timetable: Fajr, sunrise (small), Dhuhr or Jumuʿah,
-/// Asr, Maghrib and Isha, each under a rosette; the current or next prayer
-/// lit from below with a gilt rule.
 class HomeTimetable extends StatelessWidget {
   const HomeTimetable({super.key, required this.day, this.onChrome = true});
 
@@ -798,10 +768,6 @@ class _Cell extends StatelessWidget {
   }
 }
 
-// ------------------------------------------------------------ place + status
-
-/// The place, and under it an honest status line that stays silent unless
-/// the times are updating, provisional, need checking, or failed.
 class HomePrayerPlace extends StatelessWidget {
   const HomePrayerPlace({super.key, required this.state, this.onOpen});
 

@@ -36,7 +36,6 @@ import com.aw.huda.prayer.core.NativePrayerCalculator
 import com.aw.huda.prayer.core.PrayerCalculationInput
 import com.aw.huda.prayer.core.PrayerOccurrenceIdentity
 
-/** A native-only foreground for preview/focus tests. No Flutter engine is created. */
 class PrayerDeviceTestActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -48,7 +47,6 @@ class PrayerDeviceTestActivity : Activity() {
     }
 }
 
-/** Verifies alarm delivery, playback, notification intents and audio focus on a device. */
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class PrayerDeviceAcceptanceInstrumentedTest {
@@ -116,9 +114,6 @@ class PrayerDeviceAcceptanceInstrumentedTest {
         shell("input keyevent KEYCODE_SLEEP")
         try {
             shell("dumpsys battery unplug")
-            // Samsung refuses forced idle if another application's wake alarm is
-            // within its one-hour entry window. Only the entry threshold changes;
-            // alarm delivery quotas/permissions remain at their platform values.
             shell("settings put global device_idle_constants $override")
             await("Temporary idle-entry threshold applied", 3000) { shell("dumpsys deviceidle").contains("min_time_to_alarm=0") }
             record("dozeState", mapOf("force" to shell("cmd deviceidle force-idle deep"), "state" to shell("cmd deviceidle get deep"), "minTimeToAlarmOverrideMillis" to 0))
@@ -172,8 +167,6 @@ class PrayerDeviceAcceptanceInstrumentedTest {
 
     @Test fun a05_twentyFullAlarmsMixedStopDismissCutoffCleanup() {
         repeat(20) { index ->
-            // "dismiss" sends the old DISMISS intent that notifications posted
-            // by earlier versions still carry; it now behaves like Stop.
             val terminal = when (index % 3) { 0 -> "stop"; 1 -> "dismiss"; else -> "cutoff" }
             setPolicy("full", if (terminal == "cutoff") mapOf("stopAfterSeconds" to 1L) else emptyMap())
             val row = schedule(PrayerRules.prayers[index % 5])
@@ -187,7 +180,6 @@ class PrayerDeviceAcceptanceInstrumentedTest {
             if (terminal != "cutoff") assertTrue("$terminal exceeded 500 ms: $latency", latency < 500)
             assertClean()
             await("Terminal outcome", 3000) { runtime.store.dao.claim(row.id)?.outcome in listOf("stopped", "completed") }
-            // The prayer's own notification stays, with its original text.
             await("Plain prayer notification", 3000) { manager.activeNotifications.any {
                 it.tag == PrayerNotifications.TAG && it.id == row.id.toInt() &&
                     it.notification.extras.getString(android.app.Notification.EXTRA_TEXT) == row.body } }
@@ -336,8 +328,6 @@ class PrayerDeviceAcceptanceInstrumentedTest {
     }
 
     @Test fun a15_notificationDenialIsTruthfulAndQuiet() {
-        // Permission revocation kills its application; do it from adb before this
-        // separately selected method, then grant it again after instrumentation.
         Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("hudaNotificationsDeniedProbe") == "true")
         assertFalse(PrayerCapabilities.read(context).notifications)
         val row = schedule("fajr")
@@ -389,7 +379,7 @@ class PrayerDeviceAcceptanceInstrumentedTest {
     }
 
     @Test fun a18_nativeOverviewArabicLargeTextAndDeniedFullScreen() {
-        Assume.assumeTrue(android.os.Build.VERSION.SDK_INT >= 34) // User-controlled FSI access was added in Android 14.
+        Assume.assumeTrue(android.os.Build.VERSION.SDK_INT >= 34)
         val fontScale = shell("settings get system font_scale").trim()
         val fullScreenOp = shell("cmd appops get ${context.packageName} USE_FULL_SCREEN_INTENT")
         try {
@@ -479,8 +469,6 @@ class PrayerDeviceAcceptanceInstrumentedTest {
             shell("input keyevent KEYCODE_SLEEP")
             await("Device securely locked before alarm", 12000) { keyguard.isDeviceLocked }
             val row = schedule("fajr")
-            // Observe Android's notification delivery. Never explicitly start the
-            // overview or send its PendingIntent from the test.
             activity = monitor.waitForActivityWithTimeout(18000)
             assertNotNull("Android did not automatically launch the alarm overview", activity)
             val session = playing(row)
@@ -489,7 +477,6 @@ class PrayerDeviceAcceptanceInstrumentedTest {
             assertEquals(android.app.Notification.GROUP_ALERT_ALL, notification.groupAlertBehavior)
             assertTrue("Overview must not unlock the device", keyguard.isDeviceLocked)
             await("Automatic overview owns window focus", 5000) { activity!!.hasWindowFocus() }
-            // Samsung's keyguard exit animation can outlive Activity/Looper idle.
             SystemClock.sleep(1000)
             instrumentation.waitForIdleSync()
             val buttons = mutableListOf<Button>()
@@ -636,7 +623,7 @@ class PrayerDeviceAcceptanceInstrumentedTest {
                 stopNode = find(tree)
                 stopNode != null
             }
-            SystemClock.sleep(1500) // Allow rotation and the newly focused surface to finish drawing.
+            SystemClock.sleep(1500)
             val bitmap = requireNotNull(automation.takeScreenshot())
             try { File(context.filesDir, "adhan-native-landscape.png").outputStream().use {
                 bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
@@ -697,9 +684,6 @@ class PrayerDeviceAcceptanceInstrumentedTest {
             assertEquals(kind, runtime.store.text("extendedProbeKind"))
             val ids = runtime.store.text("extendedProbeIds").split(',').map { it.toLong() }
             if (kind == "forceStop") {
-                // Android 15+ sends BOOT_COMPLETED when explicit launch clears
-                // the stopped state. Its repair may already have journaled the
-                // missed occurrence before instrumentation reaches this line.
                 record("forceStopBeforeExplicitRepair", mapOf("claims" to ids.map { runtime.store.dao.claim(it) }))
                 assertTrue("Relaunch must never replay the missed alarm", ids.all { id ->
                     runtime.store.dao.claim(id)?.let { it.outcome == "skippedLate" && it.reason == "recoveryPastDue" } != false
@@ -981,8 +965,6 @@ class PrayerDeviceAcceptanceInstrumentedTest {
         val audioDump = shell("dumpsys audio")
         assertTrue("Audio dump must expose the actual focus stack", audioDump.contains("Audio Focus stack entries"))
         val following = audioDump.substringAfter("Audio Focus stack entries")
-        // Older Android uses "Audio event log"; newer Samsung uses "Events
-        // log". Historical abandon/request entries are not live focus owners.
         val boundary = Regex("^\\s*(No external focus policy|In external focus policy|Notify on duck:|Audio event log:|Events log:)",
             RegexOption.MULTILINE).find(following)?.range?.first ?: following.length
         val focus = following.substring(0, boundary)

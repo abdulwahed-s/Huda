@@ -10,26 +10,18 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.*
 
-/** When an old plugin alarm repeats. Pure, so it is tested without Android. */
 internal object LegacyPluginSchedule {
-    /** The instant an entry is due, or null when it has none. */
     fun due(entry: JSONObject): Long? = try {
         if (entry.has("scheduledDateTime")) LocalDateTime.parse(entry.getString("scheduledDateTime"))
             .atZone(ZoneId.of(entry.optString("timeZoneName", "UTC"))).toInstant().toEpochMilli()
         else entry.optLong("millisecondsSinceEpoch", 0).takeIf { it > 0 }
     } catch (_: Exception) { null }
 
-    /**
-     * The first wall-clock time after [now] matching the entry's
-     * `matchDateTimeComponents`, as the plugin repeated it, or null for a
-     * one-time entry.
-     */
     fun next(entry: JSONObject, now: Long): LocalDateTime? {
         val scheduled = try { LocalDateTime.parse(entry.getString("scheduledDateTime")) } catch (_: Exception) { return null }
         val zone = try { ZoneId.of(entry.optString("timeZoneName", "UTC")) } catch (_: Exception) { return null }
         val after = Instant.ofEpochMilli(now)
         val today = after.atZone(zone).toLocalDate()
-        // Steps count from the scheduled date, so the 31st and 29 February stay put.
         val candidates: Sequence<LocalDateTime> = when (entry.optString("matchDateTimeComponents")) {
             "Time" -> generateSequence(today.minusDays(1).atTime(scheduled.toLocalTime())) { it.plusDays(1) }
             "DayOfWeekAndTime" -> {
@@ -43,7 +35,6 @@ internal object LegacyPluginSchedule {
         return candidates.take(2000).firstOrNull { it.atZone(zone).toInstant().isAfter(after) && it.isAfter(scheduled) }
     }
 
-    /** How late a delivery may still be shown, e.g. after the device was off. */
     fun lateWindow(entry: JSONObject): Long =
         if (entry.optString("channelId") == "event_reminder") 12 * 3_600_000L else 3_600_000L
 }
@@ -65,7 +56,6 @@ internal object LegacyPluginAlarms {
         check(context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(FILE, raw).commit()) { "storageUnavailable" }
     }
 
-    /** Every entry, mapped as [LegacyPrayerDeliveryBridge.inventory] maps prayers. */
     fun list(context: Context): List<EventData> = synchronized(lock) { read(context) }.mapNotNull { row ->
         val id = row.optLong("id", -1).takeIf { it >= 0 } ?: return@mapNotNull null
         val zone = row.optString("timeZoneName", "UTC")
@@ -77,7 +67,6 @@ internal object LegacyPluginAlarms {
             utc, zone, date, row.optString("title", ""), row.optString("body", ""), payload)
     }
 
-    /** Cancels each alarm and forgets its entry. */
     fun cancel(context: Context, ids: Collection<Long>): Unit = synchronized(lock) {
         val alarms = context.getSystemService(AlarmManager::class.java)
         ids.forEach { id -> pending(context, id.toInt(), null, PendingIntent.FLAG_NO_CREATE)?.let { alarms.cancel(it); it.cancel() } }
@@ -86,11 +75,6 @@ internal object LegacyPluginAlarms {
         ids.forEach { LegacyPrayerDeliveryBridge.releaseAlarm(context, it.toInt()) }
     }
 
-    /**
-     * Re-arms every entry after a reboot, as FLN's boot receiver did. A time
-     * that passed while the device was off fires at once, and [deliver] judges
-     * whether it is still worth showing.
-     */
     fun repair(context: Context) {
         if (!context.getSystemService(UserManager::class.java).isUserUnlocked) return
         synchronized(lock) { repairLocked(context) }
@@ -117,14 +101,12 @@ internal object LegacyPluginAlarms {
     private fun deliverLocked(context: Context, intent: Intent) {
         val fired = try { JSONObject(intent.getStringExtra(DETAILS_EXTRA) ?: return) } catch (_: Exception) { return }
         val entries = read(context)
-        // A cancelled entry is never shown, even if its alarm survived.
         val entry = entries.firstOrNull { it.optInt("id") == fired.optInt("id", -1) } ?: return
         val id = entry.optInt("id")
         val payload = entry.optString("payload").ifBlank { null }
         val channel = entry.optString("channelId").ifBlank { null }
         val due = LegacyPluginSchedule.due(entry)
         if (!LegacyPrayerDeliveryBridge.allowDelivery(context, id, payload, channel)) {
-            // An early prayer callback keeps its entry and fires again on time.
             if (LegacyPrayerDeliveryBridge.shouldDeferDelivery(context, id, payload, channel) && due != null) {
                 arm(context, entry, due)
             } else {
@@ -134,7 +116,6 @@ internal object LegacyPluginAlarms {
             return
         }
         val now = PrayerNotificationRuntime.get(context).nowMillis()
-        // Prayers were judged by the claim ledger; other reminders by their late window.
         if (LegacyPrayerDeliveryBridge.isPrayer(id.toLong(), payload, channel) ||
             due == null || now - due <= LegacyPluginSchedule.lateWindow(entry)) post(context, entry)
         val next = LegacyPluginSchedule.next(entry, now)
@@ -148,7 +129,6 @@ internal object LegacyPluginAlarms {
         }
     }
 
-    /** Equal to the plugin's own: same receiver class, request code (the ID) and flags. */
     private fun pending(context: Context, id: Int, details: String?, flags: Int): PendingIntent? =
         PendingIntent.getBroadcast(context, id, Intent().setClassName(context, RECEIVER).apply {
             details?.let { putExtra(DETAILS_EXTRA, it) }
@@ -171,7 +151,6 @@ internal object LegacyPluginAlarms {
         }
     }
 
-    /** Shown as the plugin showed it, untagged under its ID; a tap opens its page. */
     private fun post(context: Context, entry: JSONObject) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val id = entry.optInt("id")
@@ -205,7 +184,6 @@ internal object LegacyPluginAlarms {
             .map { (resource, type) -> context.resources.getIdentifier(resource, type, context.packageName) }
             .firstOrNull { it != 0 } ?: android.R.drawable.ic_popup_reminder
 
-    /** The plugin created a channel when it first showed on it; do the same from the saved details. */
     private fun ensureChannel(context: Context, manager: NotificationManager, id: String, entry: JSONObject) {
         if (Build.VERSION.SDK_INT < 26 || manager.getNotificationChannel(id) != null) return
         val importance = entry.optInt("importance", NotificationManager.IMPORTANCE_HIGH)

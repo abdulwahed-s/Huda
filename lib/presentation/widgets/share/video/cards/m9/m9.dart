@@ -1,5 +1,3 @@
-/// The seven M9 leaves: Iftar and suhoor, Hajj, Fasts, Journeys, Gratitude,
-/// Love and New beginnings.
 library;
 
 import 'dart:math' hide e;

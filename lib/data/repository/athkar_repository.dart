@@ -51,10 +51,6 @@ class AthkarRepository {
     }
   }
 
-  /// hisnmuslim.com serves morning and evening adhkar as one chapter,
-  /// written for the morning with «وإذا أمسى قال» notes. The app lists it
-  /// as two chapters under these ids. The bundled split follows the
-  /// chapter's own notes.
   static const morningChapterId = 271;
   static const eveningChapterId = 272;
   static const _morningEveningChapterId = 27;
@@ -86,8 +82,6 @@ class AthkarRepository {
     },
   };
 
-  /// The morning or evening chapter, for pages opened without the list
-  /// (reminder taps).
   static AthkarItem splitChapter(int id) {
     final titles = _splitTitles[id]!;
     return AthkarItem(
@@ -124,9 +118,6 @@ class AthkarRepository {
           )
           as Map<String, dynamic>;
 
-  /// The morning or evening half of the combined chapter. Variant adhkar
-  /// take the matching wording. Evening variants drop their audio, which
-  /// recites the morning wording.
   static Future<List<AthkarDetailModel>> _morningOrEvening(
     List<AthkarDetailModel> combined, {
     required bool evening,
@@ -155,7 +146,6 @@ class AthkarRepository {
 
   static Map<String, Map<String, String>>? _titles;
 
-  /// Bundled chapter titles for app languages other than Arabic and English.
   static Future<Map<String, Map<String, String>>> _translatedTitles() async {
     final cached = _titles;
     if (cached != null) return cached;

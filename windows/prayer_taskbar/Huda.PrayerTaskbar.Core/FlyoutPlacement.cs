@@ -8,11 +8,8 @@ public readonly record struct PixelRect(int Left, int Top, int Right, int Bottom
 
 public enum TaskbarEdge { Bottom, Top, Left, Right }
 
-/// Where the flyout opens: beside the Huda text (or the tray icon) on
-/// whichever edge holds the taskbar, the way Windows' own flyouts do.
 public static class FlyoutPlacement
 {
-    /// The edge a taskbar sits on within its monitor.
     public static TaskbarEdge Edge(PixelRect taskbar, PixelRect monitor)
     {
         if (taskbar.Width >= taskbar.Height)
@@ -20,8 +17,6 @@ public static class FlyoutPlacement
         return taskbar.Left - monitor.Left < monitor.Right - taskbar.Right ? TaskbarEdge.Left : TaskbarEdge.Right;
     }
 
-    /// The flyout's bounds: [gap] away from the anchor's taskbar side, centred
-    /// on the anchor along the taskbar, kept [gap] inside the work area.
     public static PixelRect Place(PixelRect anchor, PixelRect work, TaskbarEdge edge, int width, int height, int gap)
     {
         width = Math.Min(width, Math.Max(0, work.Width - 2 * gap));
@@ -40,7 +35,6 @@ public static class FlyoutPlacement
         return new PixelRect(x, y, x + width, y + height);
     }
 
-    /// Which way the flyout slides in as it opens: from the taskbar.
     public static (int X, int Y) Entrance(TaskbarEdge edge, int distance) => edge switch
     {
         TaskbarEdge.Top => (0, -distance),

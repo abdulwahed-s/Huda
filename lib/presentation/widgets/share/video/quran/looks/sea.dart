@@ -9,8 +9,6 @@ import '../../engine/sketch.dart';
 import '../quran_page.dart';
 import 'sea_water.dart';
 
-/// The sea at sunset. A small wave breaks on the sand as the film begins, and
-/// another when the reciter has finished.
 class SeaPage extends QuranPage {
   SeaPage(QuranWords text)
     : super(
@@ -46,17 +44,11 @@ class SeaPage extends QuranPage {
   static const _horizon = SeaWater.horizon;
   static const _sunX = SeaWater.sunX, _sunY = SeaWater.sunY;
 
-  /// From one wave to the next: about 6.6 seconds, and so that one breaks
-  /// just after the voice.
   late final double _beat = () {
     final all = clipsEnd + .3 - SeaWater.firstBreak;
     return all / max(1, (all / 6.6).round());
   }();
 
-  // ------------------------------------------------------------- the water
-
-  /// The water is worked out picture by picture, many at once and a little
-  /// ahead of the film.
   static const _rate = 30, _batch = 12;
   final _ahead = <int, Future<List<SeaPicture>>>{};
   SeaPicture? _sea;
@@ -74,7 +66,6 @@ class SeaPage extends QuranPage {
     await super.ensure(time);
     final i = _number(time), first = i ~/ _batch;
     if (_sea == null) {
-      // One picture is enough to show it.
       _sea = (await _work(i, 1)).single;
       return;
     }
@@ -93,13 +84,10 @@ class SeaPage extends QuranPage {
     _sea = null;
   }
 
-  // ------------------------------------------------------------ the picture
-
   @override
   Future<void> prepareWorld() => Future.wait([
     bakePixels(this, 'sky', box(0, 0, 540, _horizon + 4), 1, 41, _sky),
     bakePixels(this, 'cloud', box(-60, 90, 660, 540), 1, 41, _cloud()),
-    // Two seamless foams: lace that has opened, and froth just after a break.
     bakePixels(this, 'lace', box(0, 0, 512, 512), _fineLace, 41, _lace()),
     bakePixels(this, 'froth', box(0, 0, 512, 512), 1, 41, _froth()),
     bakePixels(this, 'grit', box(0, 800, 540, 160), 1.5, 41, _grit()),
@@ -108,7 +96,6 @@ class SeaPage extends QuranPage {
 
   static const _fineLace = 1.5;
 
-  /// The sky, with the glow of the sun.
   static (Rgb, double) _sky(Noise n, double x, double y) {
     final dx = x - _sunX, dy = (y - _sunY) * 1.25;
     final d = sqrt(dx * dx + dy * dy);
@@ -120,7 +107,6 @@ class SeaPage extends QuranPage {
     );
   }
 
-  /// Long, flat bands low in the sky, and a breath of cirrus higher up.
   static PixelField _cloud() {
     final m = Noise(7);
     final far = (Rgb.hex(0x8a6d8c), Rgb.hex(0xf0a78f));
@@ -130,7 +116,6 @@ class SeaPage extends QuranPage {
       double band(double down) =>
           n.fbm(x * .0068 + 3, (y + down + warp * .35) * .034, 6, .52);
       final here = band(0);
-      // None behind the middle of the sky, where the last lines stand.
       final side = smooth(150, 262, (x - 270).abs());
       final low =
           smooth(.52, .74, here) *
@@ -147,7 +132,6 @@ class SeaPage extends QuranPage {
           .34;
       final a = clamp(low * .86 + high);
       if (a < .004) return (const Rgb(1, 1, 1), 0);
-      // The side that faces the sun is lit; thick middles fall into mauve.
       final lit = clamp(.5 + (low > 0 ? (here - band(7)) * 7 : .2));
       final by = exp(-((x - _sunX).abs() + (y - _sunY).abs() * 1.2) / 210);
       return (
@@ -206,7 +190,6 @@ class SeaPage extends QuranPage {
     };
   }
 
-  /// A foam that repeats, [scale] pixels to a unit of it.
   Shader _repeated(String id, double scale) => memo(
     ('repeated', id),
     () => ImageShader(
@@ -310,7 +293,6 @@ class SeaPage extends QuranPage {
     roll.lace?.draw(c, _repeated('lace', _fineLace));
     roll.froth?.draw(c, _repeated('froth', 1));
     if (roll.age < 1) return;
-    // The edge: a bright bead of foam over its own small shadow.
     final edge = Path()..moveTo(SeaWater.column(0), front[0] - roll.bead[0]);
     for (int q = 1; q < front.length; q++) {
       edge.lineTo(SeaWater.column(q), front[q] - roll.bead[q]);

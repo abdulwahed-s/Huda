@@ -20,7 +20,6 @@ class LocationPermissionPermanentlyDeniedFailure extends LocationFailure {
     : super('Location permissions are permanently denied.');
 }
 
-/// No new fix arrived in time and the device has no earlier one.
 class LocationUnavailableFailure extends LocationFailure {
   const LocationUnavailableFailure()
     : super(
@@ -32,54 +31,37 @@ class LocationUnavailableFailure extends LocationFailure {
   String toString() => message;
 }
 
-/// This platform has no location provider (Linux).
 class LocationNotSupportedFailure extends LocationFailure {
   const LocationNotSupportedFailure()
     : super('This device cannot share its location.');
 }
 
-/// Why Huda has no place to calculate prayer times for, or why a place the
-/// user asked for wasn't used. Each one has its own message and fix in the
-/// UI; none of them is shown as raw error text.
 enum PrayerLocationProblem {
-  /// The user declined the location prompt (it can be asked again).
   denied,
 
-  /// Location access is off for Huda; only Settings can turn it back on.
   blocked,
 
-  /// Location services are off on the device.
   servicesOff,
 
-  /// This device or platform has no way to share its location.
   noDeviceLocation,
 
-  /// Location is allowed, but no fix arrived in time.
   noFix,
 
-  /// The place was found, but its time zone couldn't be worked out.
   timeZone,
 
-  /// The place's coordinates weren't usable.
   placeInvalid,
 
-  /// The place couldn't be saved on this device.
   saveFailed,
 
-  /// Prayer times couldn't be calculated for the saved place.
   calculation,
 
-  /// Anything else; the message stays general but still offers a next step.
   unknown;
 
-  /// The user can fix it by asking for permission again.
   bool get canAsk => this == denied;
 
-  /// Turning something on in the system settings fixes it.
   bool get needsSettings => this == blocked || this == servicesOff;
 }
 
-/// One place that turns location errors into a [PrayerLocationProblem].
 PrayerLocationProblem prayerLocationProblemOf(Object error) {
   if (error is LocationServiceDisabledFailure) {
     return PrayerLocationProblem.servicesOff;
@@ -105,7 +87,6 @@ PrayerLocationProblem prayerLocationProblemOf(Object error) {
       _ => PrayerLocationProblem.unknown,
     };
   }
-  // Older geolocator-style exceptions carried only a message.
   return switch (error.toString()) {
     'Exception: Location services are disabled.' =>
       PrayerLocationProblem.servicesOff,

@@ -20,8 +20,6 @@ const PATH = '/com/aw/huda/PrayerTray';
 const IFACE = 'com.aw.huda.PrayerTray1';
 const ICONS = ['weather-clear-night-symbolic', 'weather-clear-symbolic', 'weather-clear-symbolic',
     'weather-few-clouds-symbolic', 'weather-clear-night-symbolic', 'weather-clear-night-symbolic'];
-// Secondary text, row icons and passed prayers use the muted color of Huda's
-// palette; without a palette they are dimmed and keep the Shell's text color.
 function muted(tokens) {
     return tokens ? {style: `color: ${tokens.muted};`} : {opacity: 170};
 }
@@ -46,10 +44,9 @@ const PrayerIndicator = GObject.registerClass({GTypeName: 'HudaPrayerTrayIndicat
         try {
             const value = JSON.parse(new TextDecoder().decode(this._enabledCache.load_contents(null)[1]));
             if (value.schemaVersion === 1 && typeof value.enabled === 'boolean') this._cachedEnabled = value.enabled;
-        } catch (_) { /* A new extension has no confirmed display preference yet. */ }
+        } catch (_) { }
         this._cancel = new Gio.Cancellable();
         this._panelBox = new St.BoxLayout({style_class: 'huda-prayer-panel-box'});
-        // The text first, then the logo (mirrored for right-to-left languages).
         this._panelLabel = new St.Label({y_align: Clutter.ActorAlign.CENTER, style_class: 'huda-prayer-panel-label'});
         this._panelLabel.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         this._panelBox.add_child(this._panelLabel);
@@ -73,7 +70,6 @@ const PrayerIndicator = GObject.registerClass({GTypeName: 'HudaPrayerTrayIndicat
             () => { this._observeCancel?.cancel(); this._owner = null; this._render(); });
         this._tick = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
             if (!this._alive) return GLib.SOURCE_REMOVE;
-            // Countdown text is local; only clock jumps, prayer boundaries and expiry request refresh.
             const now = Date.now();
             if (this._owner && (!this._lastNow || Math.abs(now - this._lastNow - 1000) > 5000 ||
                 (this._snapshot?.validUntilUtcMs <= now && !this._requesting))) this._request('Refresh');
@@ -106,8 +102,6 @@ const PrayerIndicator = GObject.registerClass({GTypeName: 'HudaPrayerTrayIndicat
     _rememberEnabled(enabled) {
         if (this._cachedEnabled === enabled) return;
         this._cachedEnabled = enabled;
-        // Cache only the confirmed visibility bit, never a schedule or location.
-        // It preserves hiding while the disabled companion has no bus owner.
         try {
             GLib.mkdir_with_parents(this._enabledCache.get_parent().get_path(), 0o700);
             this._enabledCache.replace_contents(JSON.stringify({schemaVersion: 1, enabled}),
@@ -136,8 +130,6 @@ const PrayerIndicator = GObject.registerClass({GTypeName: 'HudaPrayerTrayIndicat
     }
 
     async _observe(owner, cancellable) {
-        // Host-initiated replies also work under strict Snap's D-Bus profile.
-        // The companion holds this call until a change or its 30-second heartbeat.
         while (this._alive && this._owner === owner && !cancellable.is_cancelled()) {
             try {
                 const json = await new Promise((resolve, reject) => {
@@ -163,7 +155,6 @@ const PrayerIndicator = GObject.registerClass({GTypeName: 'HudaPrayerTrayIndicat
     _command(action) {
         this.menu.close();
         if (action !== 'quit') {
-            // Fixed desktop identities; never execute a string supplied by a snapshot.
             const app = Shell.AppSystem.get_default().lookup_app('huda_huda.desktop') ??
                 Shell.AppSystem.get_default().lookup_app('com.aw.huda.desktop');
             if (app) {
@@ -210,7 +201,6 @@ const PrayerIndicator = GObject.registerClass({GTypeName: 'HudaPrayerTrayIndicat
         const dark = presentation.themeMode === 'dark' ||
             (presentation.themeMode === 'system' && this._appearance.get_string('color-scheme') === 'prefer-dark');
         const publishedTokens = presentation.tokens?.[dark ? 'dark' : 'light'];
-        // St's CSS parser supports rgba(), while eight-digit web hex colors vary by Shell version.
         const tokens = publishedTokens ? Object.fromEntries(Object.entries(publishedTokens).map(([key, value]) => {
             const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value);
             return [key, match ? `rgba(${parseInt(match[1], 16)},${parseInt(match[2], 16)},${parseInt(match[3], 16)},${parseInt(match[4], 16) / 255})` : 'transparent'];
@@ -219,7 +209,6 @@ const PrayerIndicator = GObject.registerClass({GTypeName: 'HudaPrayerTrayIndicat
         const scale = Math.max(0.5, Math.min(2, presentation.textScale ?? 1));
         const width = Math.min(Math.max(322, 322 * scale), (monitor?.width ?? 1280) - 32);
         const height = Math.max(200, (monitor?.height ?? 720) - 100);
-        // Amiri suits Arabic script; other languages keep the Shell's interface font.
         const font = presentation.fontFamily === 'Amiri' && presentation.rtl ? 'font-family: Amiri, Noto Naskh Arabic, Sans;' : '';
         this.menu.box.set_style(`width: ${width}px; ${font}${scale === 1 ? '' : ` font-size: ${scale}em;`}` +
             (tokens ? ` background-color: ${tokens.surface}; color: ${tokens.ink}; border-radius: 14px; border: 1px solid ${tokens.border};` : ''));
@@ -276,7 +265,6 @@ const PrayerIndicator = GObject.registerClass({GTypeName: 'HudaPrayerTrayIndicat
         if (snapshot?.provisional) this._content.add_child(this._label(labels.verifyLocation,
             {style: tokens ? `color: ${tokens.warning};` : ''}));
         for (const [session, action, key] of [
-            // Dismiss also stops the sound, so offer one of the two.
             [this._experience?.focusSession && this._experience?.focusCanDismiss ? null
                 : this._experience?.audioSession, 'stopAudio', 'stop'],
             [this._experience?.focusSession, this._experience?.focusCanDismiss ? 'dismissFocus' : 'emergencyExit',
@@ -293,7 +281,6 @@ const PrayerIndicator = GObject.registerClass({GTypeName: 'HudaPrayerTrayIndicat
         for (const [action, key] of [['openHuda', 'openHuda'], ['prayerSettings', 'prayerSettings'], ['quit', 'quitHuda']]) {
             const item = new PopupMenu.PopupMenuItem(labels[key]);
             if (tokens) {
-                // Hover and keyboard focus in Huda's palette, not the Shell's.
                 const paint = () => item.set_style(`color: ${tokens.ink};` +
                     (item.active ? ` background-color: ${tokens.highlight};` : ''));
                 item.connect('notify::active', paint);
@@ -338,7 +325,6 @@ const PrayerIndicator = GObject.registerClass({GTypeName: 'HudaPrayerTrayIndicat
         this._message.visible = Boolean(errorKey);
         this._message.text = errorKey ? labels[errorKey] : '';
         for (const {key, row, clock} of this._rows) {
-            // After Isha the next prayer is tomorrow's Fajr: its row shows that time.
             const next = prayer?.key === key;
             const time = !usable ? null : next ? prayer.utcMs : snapshot.rows.find(item => item.key === key)?.utcMs;
             clock.text = Format.clock(time, snapshot?.timeZoneId, this._presentation);

@@ -1,4 +1,3 @@
-// error_cubit.dart
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
@@ -10,11 +9,6 @@ part 'error_state.dart';
 
 enum _FeedbackPhase { none, submitting, submitted, failed }
 
-/// Drives the error screen's report status.
-///
-/// `FlutterError.onError` already created the event (one report per error), so
-/// this cubit only looks it up with `CrashReporter.eventIdFor` and then follows
-/// its delivery. It never inserts anything itself.
 class ErrorCubit extends Cubit<ErrorState> with SafeEmit<ErrorState> {
   ErrorCubit({@visibleForTesting bool? debugMode})
     : _debugMode = debugMode ?? kDebugMode,
@@ -38,13 +32,11 @@ class ErrorCubit extends Cubit<ErrorState> with SafeEmit<ErrorState> {
     _follow(CrashReporter.eventIdFor(details.exception));
   }
 
-  /// The person tapped retry: send the outbox now, ignoring any backoff.
   Future<void> retry() async {
     if (_debugMode) return;
     emit(ErrorLoading());
     try {
       if (_eventId == null) {
-        // No event was found earlier; report it again from what we kept.
         final details = _details;
         if (details != null) {
           _follow(

@@ -10,8 +10,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// A child at night: a small pierced lamp throws slow stars over the wall of
-/// the room, and outside the window the daybreak comes.
 class NightRoomPage extends CardPage {
   NightRoomPage(CardWords text)
     : super(
@@ -152,7 +150,6 @@ class NightRoomPage extends CardPage {
       10,
       grad(0, 738, 0, 748, const [0xf0ecf2, 0x8d8bb4]),
     );
-    // A pot with a little basil on the sill.
     path(
       'M ${_wx + 30} 714 L ${_wx + 58} 714 L ${_wx + 54} 738 L ${_wx + 34} 738 Z',
       grad(_wx + 30, 0, _wx + 58, 0, const [0xc97a56, 0x8a4c48]),
@@ -171,7 +168,6 @@ class NightRoomPage extends CardPage {
   }
 
   void _room() {
-    // The floor, a rug and what lies on it.
     rect(
       -10,
       846,
@@ -198,7 +194,6 @@ class NightRoomPage extends CardPage {
         .55,
       );
     }
-    // A stack of wooden rings.
     shade(120, 926, 92, 14, .5, 5, 0x120f2a);
     rect(117, 836, 6, 60, 0xe0b27a);
     for (final (i, k) in const [
@@ -224,7 +219,6 @@ class NightRoomPage extends CardPage {
       );
     }
     dot(120, 836, 9, radial(123, 833, 12, const [0xfff0c4, 0xd98a4c]));
-    // Two blocks and a ball.
     for (final (x, y, k, ch) in const [
       (214.0, 922.0, 0xd97a52, 0),
       (246.0, 930.0, 0x5a9ab0, 1),
@@ -282,7 +276,6 @@ class NightRoomPage extends CardPage {
       2.4,
       .85,
     );
-    // The low table for the lamp.
     shade(_lx, 884, 170, 18, .5, 7, 0x120f2a);
     for (final x in const [-46.0, 46.0]) {
       path(
@@ -298,7 +291,6 @@ class NightRoomPage extends CardPage {
     oval(_lx, 800, 66, 9, 0xffd9a0, 1.2, .9);
   }
 
-  /// A brass globe with stars cut into it, 60 high over its foot.
   void _lamp() {
     dot(0, 0, 45, radial(4, 6, 60, const [0xffe9ac, 0xe09a44, 0x8a4c24]));
     mask(Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 45)), () {
@@ -335,7 +327,6 @@ class NightRoomPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('wall');
-      // The lamp's slow stars. They stay away from the words.
       dot(
         _lx,
         _ly,
@@ -386,7 +377,6 @@ class NightRoomPage extends CardPage {
         rect(40, 520, 190, 230, 0xffc79c, .14 * dawn);
       });
       layer('window');
-      // Thin curtains, moved by the air of the night.
       for (final s in const [-1.0, 1.0]) {
         for (int k = 0; k < 7; k++) {
           final x0 = _wx + s * (86 - k * 5.6),

@@ -18,7 +18,6 @@ internal static class HudaActivation
         Launch(argument);
     }
 
-    /// Starts Huda with [argument]; false if it could not be started.
     public static bool Launch(string argument)
     {
         if (!File.Exists(Paths.HudaExecutable)) return false;

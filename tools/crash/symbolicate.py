@@ -215,7 +215,6 @@ class Symbols:
         asset = record.get("asset")
         if asset and Path(asset).name == asset and re.fullmatch(r"Huda-[A-Za-z0-9_.+-]+\.zip", asset):
             archive = manifest.parent / asset
-            # Job fragments may be used directly before create-release renames files.
             if not archive.is_file() and (fragment := manifest.parent / "symbols.zip").is_file():
                 archive = fragment
             if not archive.is_file() and self.online:
@@ -228,7 +227,6 @@ class Symbols:
                 try:
                     self._download_release(f"symbols-{tag}", asset, manifest.parent)
                 except SymbolError:
-                    # Up to 5.2.1 the symbols were attached to the app release.
                     self._download_release(tag, asset, manifest.parent)
             if archive.is_file():
                 pdb = record.get("pdb_path_in_zip")
@@ -485,7 +483,6 @@ def symbolic_fingerprint(payload, threads, platform):
         has_symbol = has_symbol or bool(frame.get("symbol"))
         if len(keys) == 3:
             break
-    # A truncated or largely unresolved thread is too weak for automatic merging.
     if not has_symbol or len(keys) != 3:
         return None
     signature = exception_identity(payload.get("exception") or {}, platform, kind)

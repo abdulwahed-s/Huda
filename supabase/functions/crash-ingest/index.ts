@@ -1,16 +1,3 @@
-// crash-ingest: the endpoint the app's diagnostics sender posts to (plan
-// section 5, Phase 3). `verify_jwt = false` in supabase/config.toml: the key
-// is checked here instead, so a key rotation or the move to publishable keys
-// can't lock shipped clients out of crash reporting.
-//
-// Secrets:
-//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY: provided by
-//     the platform.
-//   CRASH_INGEST_CLIENT_KEYS (optional): comma-separated extra keys clients
-//     may send (a publishable key, or the old anon key after a rotation).
-//
-// Logs carry counts and rejection reasons only, never request bodies.
-
 import { createHandler } from "./handler.ts";
 import { createRpc } from "./rpc.ts";
 

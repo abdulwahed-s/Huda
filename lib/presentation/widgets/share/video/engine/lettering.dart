@@ -5,19 +5,15 @@ import 'dart:ui' hide Gradient, Image, TextStyle, window;
 import 'ink.dart';
 import 'sketch.dart';
 
-/// Lines of one size, broken where a reader would breathe.
 class LineSetting {
   const LineSetting(this.lines, this.size, this.cost);
   final List<String> lines;
   final double size;
 
-  /// How badly the lines break; lower is better.
   final double cost;
 }
 
-/// Plain lettering: whole lines that are simply there or fade as one sheet.
 extension Lettering on Sketch {
-  /// Paints [f] as one sheet at opacity [a].
   void veil(Rect bounds, double a, void Function() f) {
     if (a <= 0) return;
     if (a >= 1) return group(f);
@@ -72,7 +68,6 @@ extension Lettering on Sketch {
                 fontWeight: face == FilmFonts.bold
                     ? FontWeight.w700
                     : FontWeight.w400,
-                // The soft edge comes and goes with its letters.
                 shadows: [
                   for (final s in shadows ?? const <Shadow>[])
                     Shadow(
@@ -88,10 +83,6 @@ extension Lettering on Sketch {
     },
   );
 
-  /// Draws [text] centred on [x], the middle of its first line at [y].
-  ///
-  /// It fades as one sheet: where joined letters overlap, letters that are
-  /// each half there would show every join.
   void say(
     String text,
     double x,
@@ -119,7 +110,6 @@ extension Lettering on Sketch {
     final top = y - size * height / 2, wide = para.longestLine;
     final all = box(x - wide / 2, top, wide, para.height);
     told?.add(all);
-    // Marks and the soft edge reach out of the lines.
     veil(
       all.inflate(size * .5 + 40),
       a,
@@ -127,7 +117,6 @@ extension Lettering on Sketch {
     );
   }
 
-  /// [size], or the smaller one at which [text] stays on one line.
   double oneLine(
     String text,
     double size,
@@ -138,15 +127,12 @@ extension Lettering on Sketch {
     return wide <= width ? size : size * width / wide * .995;
   });
 
-  /// Fewest lines first, then even ones: narrows the column until the last
-  /// line would spill over.
   double evenWidth(
     String text,
     double size,
     double width, {
     double height = 1.42,
   }) => memo(('even', text, size, width, height), () {
-    // Counted, not measured: a line may be taller for the letters in it.
     int lines(double w) => plain(text, size, w, height: height).numberOfLines;
     final fewest = lines(width);
     double low = width * .45, high = width;
@@ -161,7 +147,6 @@ extension Lettering on Sketch {
     return min(width, high + 1);
   });
 
-  /// The Huda mark: the logo's own shape in one quiet ink.
   void mark(ui.Image logo, double x, double y, double size, int k, double a) {
     if (a <= 0) return;
     c.drawImageRect(
@@ -178,7 +163,6 @@ extension Lettering on Sketch {
     );
   }
 
-  /// The width of one word at 100, measured once.
   double _word(String text, String face) => memo(('word', text, face), () {
     double wide(String t) =>
         plain(t, 100, 4000, face: face, height: 1.5).longestLine;
@@ -187,8 +171,6 @@ extension Lettering on Sketch {
 
   static final _pause = RegExp('[،:؛.﴾\u06d6-\u06dc]\$');
 
-  /// Breaks [text] at [size] into lines within [measure], at most [most], and
-  /// wherever it has a line break of its own. No lines when it doesn't fit.
   LineSetting breakAt(
     String text,
     double size,
@@ -204,7 +186,6 @@ extension Lettering on Sketch {
     final n = words.length;
     final wide = [for (final w in words) _word(w, face) * size / 100];
     final space = _word(' ', face) * size / 100;
-    // cost[i][k]: the best way to set words i… in k more lines.
     final cost = List.generate(
       n + 1,
       (_) => List.filled(most + 1, double.infinity),
@@ -251,8 +232,6 @@ extension Lettering on Sketch {
     return LineSetting(lines, size, least);
   }
 
-  /// The largest setting of [text] whose [height] fits [room] and that still
-  /// breaks well.
   LineSetting settle(
     String text,
     String face,
@@ -279,8 +258,6 @@ extension Lettering on Sketch {
   }
 }
 
-/// Short bracketed words stay on one line: [O Muhammad], [who is]; and no
-/// line begins with a dash.
 String heldTogether(String text) => text
     .replaceAllMapped(
       RegExp(r'\[[^\]]{1,14}\]'),

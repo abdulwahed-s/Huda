@@ -39,8 +39,6 @@ class TasbihCubit extends Cubit<TasbihState> {
   int _selectedNoteIndex = 0;
   bool _mode = true;
 
-  /// Counts one. The UI plays the haptic (`HudaHaptics.count`, or the
-  /// milestone haptic on a round's last tap), following [TasbihLoaded.mode].
   void increment() {
     if (_notes.isEmpty) return;
 
@@ -120,8 +118,6 @@ class TasbihCubit extends Cubit<TasbihState> {
     _emitLoaded();
   }
 
-  /// Puts back a dhikr removed with [removeNote] (undo), at its old place
-  /// and with its count, selected again if it was.
   void restoreNote(int index, TasbihNote note, {bool select = false}) {
     final at = index.clamp(0, _notes.length);
     _notes = List<TasbihNote>.from(_notes)..insert(at, note);

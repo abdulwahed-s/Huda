@@ -1,8 +1,6 @@
 import 'package:flutter/animation.dart';
 import 'package:flutter/physics.dart';
 
-/// Follow a changing target without a bounce. A second tap inherits the
-/// speed of the first, including when the user is going back.
 void settleOnboardingValue(AnimationController controller, double target) {
   controller.animateWith(
     SpringSimulation(

@@ -6,17 +6,13 @@ import 'dart:ui' as ui;
 
 import 'sketch.dart';
 
-/// The seeded paper grain laid over every frame in soft light. Seven octaves
-/// of value noise at 1080 × 1920, identical in every film.
 class FilmGrain {
   FilmGrain._();
 
   static Future<ui.Image>? _texture;
 
-  /// Process-wide; the pixels are computed off the UI isolate once.
   static Future<ui.Image> texture() => _texture ??= _make();
 
-  /// Frees the texture (about 8 MB) when no film is being made.
   static Future<void> release() async {
     final pending = _texture;
     _texture = null;

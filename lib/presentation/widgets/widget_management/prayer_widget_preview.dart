@@ -10,10 +10,6 @@ import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
-/// The prayer widget as the home screen shows it (medium), redrawn in
-/// Flutter for Settings › Widgets. It mirrors `PrayerWidgetCelestialViews
-/// .swift` and `PrayerGarlandRenderer.kt` ("the garland"): keep the three in
-/// step.
 class PrayerWidgetPreview extends StatelessWidget {
   const PrayerWidgetPreview({
     super.key,
@@ -25,13 +21,10 @@ class PrayerWidgetPreview extends StatelessWidget {
 
   final PrayerWidgetSettings settings;
 
-  /// The palette the widget paints with (its own choice, or the app's).
   final AppColorTheme palette;
 
-  /// The app's "Details" choice.
   final HudaDetails? details;
 
-  /// The widget's language (its own choice, or the app's).
   final String languageCode;
 
   static const size = Size(364, 170);
@@ -85,8 +78,6 @@ class PrayerWidgetPreview extends StatelessWidget {
   }
 }
 
-/// The sample afternoon the preview shows: Dhuhr has passed, Asr comes in
-/// 1:11:20, so the garland is two-thirds in bloom.
 class _Sample {
   static const times = [(4, 52), (12, 14), (15, 42), (18, 21), (19, 47)];
   static const next = 2;
@@ -150,7 +141,6 @@ class _PrayerWidgetFace extends StatelessWidget {
     ),
   );
 
-  /// As the widgets' live timer shows it, seconds included.
   String get _countdown {
     final (h, m) = _Sample.remaining;
     return format.digits('$h:${m.toString().padLeft(2, '0')}:20');
@@ -173,8 +163,6 @@ class _PrayerWidgetFace extends StatelessWidget {
     final w = PrayerWidgetPreview.size.width;
     double x(double v) => rtl ? w - v : v;
     final Widget body = design == PrayerWidgetDesign.hero ? _next(x) : _day(x);
-    // The plate's light comes from the wreath's head, or the next prayer's
-    // rose on the vine.
     final Offset light;
     if (design == PrayerWidgetDesign.hero) {
       final a = PrayerGarland.angle(_Sample.progress, rtl: rtl);
@@ -229,7 +217,6 @@ class _PrayerWidgetFace extends StatelessWidget {
             ),
           ),
         ),
-        // The name and countdown inside the wreath.
         PositionedDirectional(
           start: 26,
           width: 120,
@@ -256,7 +243,6 @@ class _PrayerWidgetFace extends StatelessWidget {
             ],
           ),
         ),
-        // The next three prayers, a contents page.
         PositionedDirectional(
           start: 180,
           end: 22,
@@ -413,7 +399,6 @@ class _PrayerWidgetFace extends StatelessWidget {
 
   Widget _fit(Widget child) => FittedBox(fit: BoxFit.scaleDown, child: child);
 
-  /// A time with its day period a little smaller and quieter: `3:42 PM`.
   InlineSpan _time(int hour, int minute, TextStyle style) {
     final clock = format.clock;
     final text = clock.clock(hour, minute);
@@ -434,7 +419,6 @@ class _PrayerWidgetFace extends StatelessWidget {
     );
   }
 
-  /// Name · dotted leaders · time.
   Widget _row(String name, (int, int) time, _RoseState state, double size) {
     final color = _rowColor(state);
     final style = _style(size, color, bold: state == _RoseState.next);
@@ -444,8 +428,6 @@ class _PrayerWidgetFace extends StatelessWidget {
       children: [
         Text(name, maxLines: 1, style: style),
         const SizedBox(width: 6),
-        // A blank line of the same text gives the leader the row's baseline;
-        // the dots sit just above it, as the widgets draw them.
         Expanded(
           child: CustomPaint(
             painter: _LeaderPainter(color.withValues(alpha: 0.35), style),
@@ -459,10 +441,7 @@ class _PrayerWidgetFace extends StatelessWidget {
   }
 }
 
-/// The garland's drawing, shared by the preview and the design icons. The
-/// numbers match the native widgets (see [PrayerGarland]).
 abstract final class PrayerGarlandPaint {
-  /// A soft pool of light: [alpha] at the heart, fading out by [radius].
   static void glow(
     Canvas canvas,
     Offset center,
@@ -485,8 +464,6 @@ abstract final class PrayerGarlandPaint {
     );
   }
 
-  /// A rose of light: five soft petals, brighter at the heart; [bloom] opens
-  /// it from a bud (0) to a full flower (1).
   static void rose(
     Canvas canvas,
     Offset center,
@@ -531,7 +508,6 @@ abstract final class PrayerGarlandPaint {
     );
   }
 
-  /// A leaf [length] long, turned [degrees] from upright.
   static void leaf(
     Canvas canvas,
     Offset at,
@@ -557,8 +533,6 @@ abstract final class PrayerGarlandPaint {
       ..restore();
   }
 
-  /// The wreath: [roses] roses and pairs of leaves round a hairline, open
-  /// up to [progress], the newest glowing at the head.
   static void garland(
     Canvas canvas,
     Offset c,
@@ -662,7 +636,6 @@ class _GarlandPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// "The day": a soft vine through the five prayers, a rose at each.
 class _VinePainter extends CustomPainter {
   const _VinePainter({
     required this.colors,
@@ -801,8 +774,6 @@ class _LeaderPainter extends CustomPainter {
       old.color != color || old.style != style;
 }
 
-/// The design picker's icons: a small wreath ("Next prayer") or five roses on
-/// a vine ("The day").
 class PrayerDesignIcon extends StatelessWidget {
   const PrayerDesignIcon({
     super.key,

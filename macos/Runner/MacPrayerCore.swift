@@ -7,9 +7,7 @@ enum MacPrayerError: Error, LocalizedError {
   }
 }
 
-/// One prayer's own settings; anything nil follows the defaults.
 struct MacPrayerOverride: Codable, Equatable {
-  /// silent, adhan, focus, or off for no alert.
   var mode: String?
   var delivery: MacPrayerExperience.Delivery?
   var reciterId: String?
@@ -42,12 +40,9 @@ struct MacPrayerExperience: Codable, Equatable {
   var timeSensitive = false
   var allowLockedAudio = false
   var quiet = false
-  // Optional, so settings saved before these existed still decode.
-  /// Minutes before each prayer for a reminder; nil or 0 for none.
   var advanceMinutes: Int?
   var overrides: [String: MacPrayerOverride]?
 
-  /// The settings one prayer uses: its own where it has them, otherwise these.
   func effective(for prayer: String) -> MacPrayerExperience {
     var result = self
     result.overrides = nil
@@ -59,7 +54,6 @@ struct MacPrayerExperience: Codable, Equatable {
     if let minutes = own.advanceMinutes { result.advanceMinutes = minutes }
     return result
   }
-  /// Every prayer's settings, for checking the recordings they need.
   var effectivePrayers: [MacPrayerExperience] { Self.prayers.map(effective(for:)) }
   var usesShortSound: Bool { mode == .adhan && delivery == .short }
 
@@ -153,8 +147,6 @@ struct MacPrayerSchedule: Codable, Equatable {
     else { throw MacPrayerError.invalid("Invalid prayer calculation settings.") }
   }
   var method: CalculationMethod? {
-    // Flutter resolves automatic/regional choices before publication. Reuse the
-    // same Swift calculation core linked into both Apple widget targets.
     if methodToken == "other" { return .other }
     let key: String
     switch methodToken {
@@ -208,8 +200,6 @@ struct MacPrayerSchedule: Codable, Equatable {
     for (name, prayer) in zip(Self.names, prayers) {
       guard let instant = base.time(for: prayer) else { continue }
       let parts = fixed.dateComponents([.year, .month, .day, .hour, .minute, .second], from: instant)
-      // Resolve local wall time in the selected zone first, then apply the manual
-      // offset as elapsed minutes exactly once, including civil-date crossings.
       guard let zoned = calendar.date(from: parts) else { continue }
       result[name] = zoned.addingTimeInterval(Double(offsets[name] ?? 0) * 60)
     }
@@ -226,7 +216,6 @@ struct MacPrayerSchedule: Codable, Equatable {
     calendar.timeZone = location.zone
     let midnight = calendar.startOfDay(for: now)
     var result: [MacPrayerEvent] = []
-    // Include seven days of manual offset and one day for night prayer rollover.
     let end = calendar.date(byAdding: .day, value: days, to: midnight)!
     for delta in -8..<(days + 8) {
       guard let day = calendar.date(byAdding: .day, value: delta, to: midnight) else { continue }
@@ -247,9 +236,6 @@ struct MacPrayerEvent {
   let revision: Int64
   let signature: String
   var key: String { "\(civilDay)/\(prayer)" }
-  // The OS request belongs to the source prayer day. An offset or a captured
-  // settings cutover can put two different days' prayers on the same wall day.
-  // Keep the scheduled-date ID below for the shared Dart receipt/payload format.
   var notificationIdentifier: String {
     let day = Int(civilDay.replacingOccurrences(of: "-", with: ""))!
     return String(300_000_000 + (day - 20_000_000) * 10 +
@@ -272,7 +258,6 @@ struct MacPrayerEvent {
       "scheduledUtc": MacPrayerJSON.iso(instant), "timeZone": location.timeZoneId,
       "locationRevision": location.revision, "scheduleRevision": revision,
       "configurationSignature": signature,
-      // Friday's Dhuhr is Jumu'ah; older presentations have no Jumu'ah text.
       "title": strings["\(name)Title"] ?? strings["\(prayer)Title"] ?? "Time for \(strings[name] ?? strings[prayer] ?? prayer.capitalized)",
       "body": strings["\(name)Body"] ?? strings["\(prayer)Body"] ?? "It is time to pray."]
   }
@@ -304,8 +289,6 @@ struct MacPrayerConfiguration: Codable, Equatable {
   func validate() throws {
     guard schemaVersion == 1, revision >= 0, revision < 9_007_199_254_740_991,
       cutoverMillis.isFinite, ["system", "light", "dark"].contains(themeMode),
-      // Prayer names, methods, notification text, the Focus page and the quit
-      // confirmation: about 90 today. Over the cap rejects the whole update.
       strings.count <= 200, strings.allSatisfy({ $0.key.count <= 64 && $0.value.count <= 4096 }),
       configurationSignature.count <= 8192, !locale.isEmpty, locale.count <= 64
     else { throw MacPrayerError.invalid("Invalid prayer configuration.") }
@@ -327,7 +310,6 @@ struct MacPrayerConfiguration: Codable, Equatable {
       }
     }).joined(separator: ",")
   }
-  /// This configuration as one prayer sees it.
   func forPrayer(_ prayer: String) -> MacPrayerConfiguration {
     var result = self
     result.experience = experience.effective(for: prayer)
@@ -335,8 +317,6 @@ struct MacPrayerConfiguration: Codable, Equatable {
   }
 }
 
-/// Atomic configuration and independent durable occurrence claims. A corrupt
-/// current configuration never overwrites the last validated backup.
 final class MacPrayerStore {
   let directory: URL
   private(set) var recoveryError: String?
@@ -377,17 +357,10 @@ struct MacPrayerClaim: Codable {
   var overlay: String
 }
 
-/// Which prayers already had their live effects, so none replays after a
-/// relaunch. A damaged ledger is set aside and a new one started; only the
-/// prayers it might have recorded (due up to the delivery grace before the
-/// recovery) are refused, so one bad write never silences later prayers.
 final class MacPrayerLedger {
   private let file: URL
   private(set) var claims: [String: MacPrayerClaim] = [:]
-  /// Kept for status compatibility; recovery no longer leaves an error.
   private(set) var error: String?
-  /// When a damaged ledger was replaced; claims are refused until the
-  /// delivery grace since then has passed.
   private(set) var recoveredAt: Date?
   static let recoveryGrace: TimeInterval = 61
 
@@ -410,8 +383,6 @@ final class MacPrayerLedger {
   }
   func contains(_ key: String) -> Bool { claims[key] != nil }
   func claim(_ key: String, at now: Date, notification: String = "notObserved") throws -> Bool {
-    // A recovered ledger can't tell which recent prayers already ran; refuse
-    // anything that could have been delivered before the recovery.
     if let recoveredAt, now.timeIntervalSince(recoveredAt) < Self.recoveryGrace { return false }
     guard claims[key] == nil else { return false }
     claims = claims.filter { now.timeIntervalSince1970 * 1000 - $0.value.claimedMillis < 400 * 86400 * 1000 }
@@ -423,7 +394,6 @@ final class MacPrayerLedger {
   func outcome(_ key: String, playback: String, overlay: String) {
     guard var claim = claims[key] else { return }
     claim.playback = playback; claim.overlay = overlay; claims[key] = claim
-    // The claim itself is already durable; a lost outcome is only reporting.
     do { try persist() } catch { HudaDiagnostics.shared.recordHandled("mac_prayer_ledger_outcome_failed", error) }
   }
   func notificationOutcome(_ key: String, _ outcome: String) {
@@ -445,11 +415,6 @@ enum MacPrayerDuePolicy {
   static func capacity(otherCount: Int) -> Int { max(0, min(50, 60 - max(0, otherCount))) }
 }
 
-/// Times, numbers, dates and prayer names the way the app shows them: the
-/// Numerals and Time format settings (Settings › Appearance) and Huda's own
-/// AM/PM words, all sent by Flutter. Mirrors `HudaFormat` in
-/// lib/core/theme/huda_format.dart; no surface should use the system's
-/// locale digits or its 12/24-hour choice.
 struct MacPrayerFormat {
   var locale: String
   var numerals: String?
@@ -465,8 +430,6 @@ struct MacPrayerFormat {
               use24HourClock: configuration.use24HourClock, strings: configuration.strings)
   }
 
-  /// The wire names from `MacPrayerBridge.syncPresentation`; "eastern" is
-  /// Arabic-Indic, kept from before Urdu and Bengali digits.
   static let numeralSystems = ["western", "eastern", "urdu", "bengali"]
   private static let digitSets: [String: [Character]] = [
     "eastern": Array("٠١٢٣٤٥٦٧٨٩"), "urdu": Array("۰۱۲۳۴۵۶۷۸۹"), "bengali": Array("০১২৩৪৫৬৭৮৯"),
@@ -474,18 +437,12 @@ struct MacPrayerFormat {
   private var language: String {
     String(locale.split(whereSeparator: { $0 == "_" || $0 == "-" }).first ?? "en")
   }
-  /// Arabic-script digits in a left-to-right language: bidi swaps two numbers
-  /// with only punctuation between them, so each number gets a
-  /// left-to-right mark after it (as `HudaFormat` does).
   private var marksNumbers: Bool {
     (numerals == "eastern" || numerals == "urdu") && !["ar", "ur", "fa", "he"].contains(language)
   }
   private static let arabicScriptNumber = try! NSRegularExpression(
     pattern: "[\u{0660}-\u{0669}\u{06F0}-\u{06F9}]+(?:[:.,\u{066B}\u{066C}/][\u{0660}-\u{0669}\u{06F0}-\u{06F9}]+)*")
 
-  /// Western digits in [text] to the chosen digits; the rest passes through.
-  /// [marked] false leaves out the bidi marks, for a number set on its own
-  /// (the rolling headline digits).
   func digits(_ text: String, marked: Bool = true) -> String {
     guard let set = Self.digitSets[numerals ?? ""] else { return text }
     let mapped = String(text.map { ch in ch.isASCII ? ch.wholeNumberValue.map { set[$0] } ?? ch : ch })
@@ -495,14 +452,12 @@ struct MacPrayerFormat {
       in: mapped, range: range, withTemplate: "$0\u{200E}")
   }
 
-  /// An integer without grouping, at least [minimumDigits] long.
   func number(_ value: Int, minimumDigits: Int = 1, marked: Bool = true) -> String {
     let text = String(abs(value))
     let padded = String(repeating: "0", count: max(0, minimumDigits - text.count)) + text
     return digits(value < 0 ? "-" + padded : padded, marked: marked)
   }
 
-  /// The clock and its day period: ("5:10", "PM") or ("17:10", nil).
   func clockParts(_ date: Date, zone: TimeZone) -> (time: String, period: String?) {
     var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
     let hour = calendar.component(.hour, from: date), minute = calendar.component(.minute, from: date)
@@ -512,7 +467,6 @@ struct MacPrayerFormat {
     return (digits("\(twelve):\(mm)"), hour < 12 ? strings["am"] ?? "AM" : strings["pm"] ?? "PM")
   }
 
-  /// "17:10", "5:10 PM", "٥:١٠ م", "ÖS 5:10".
   func clock(_ date: Date, zone: TimeZone) -> String {
     let parts = clockParts(date, zone: zone)
     guard let period = parts.period else { return parts.time }
@@ -521,8 +475,6 @@ struct MacPrayerFormat {
       .replacingOccurrences(of: "{period}", with: period)
   }
 
-  /// A date from a template ("EEEEdMMMM") in the app language, with the
-  /// chosen digits.
   func date(_ date: Date, zone: TimeZone, template: String) -> String {
     let formatter = DateFormatter()
     formatter.locale = Locale(identifier: "\(locale)@numbers=latn")
@@ -531,14 +483,12 @@ struct MacPrayerFormat {
     return digits(formatter.string(from: date))
   }
 
-  /// Dhuhr is Jumu'ah on Fridays, judged in the prayer's own time zone.
   static func prayerKey(_ prayer: String, at date: Date, zone: TimeZone) -> String {
     guard prayer == "dhuhr" else { return prayer }
     var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
     return calendar.component(.weekday, from: date) == 6 ? "jumuah" : prayer
   }
 
-  /// The prayer's name on that day: "Jumu'ah" for a Friday Dhuhr.
   func prayerName(_ prayer: String, at date: Date, zone: TimeZone) -> String {
     strings[Self.prayerKey(prayer, at: date, zone: zone)] ?? strings[prayer] ?? prayer.capitalized
   }

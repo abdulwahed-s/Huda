@@ -1,25 +1,3 @@
-// iOS system surfaces for video render jobs (phase 4c), driven by
-// `HudaVideoJobs` (`com.aw.huda/video_jobs` → `surface`, `dismissSurface`,
-// `liveActivity`, `pendingOpen`, `begin`, `end`).
-//
-// 1. The Live Activity (iOS 16.2+; HudaVideoActivityShared.swift and the
-//    widget's HudaVideoLiveActivity.swift): requested while Huda is in front
-//    when a job starts, updated with each surface Dart sends (throttled
-//    there), ended with the ready state (Share) or at once when cancelled or
-//    failed. Each update runs inside a short background task, so the pause
-//    sent as Huda leaves still lands.
-//
-// 2. iOS 26 continued processing with background GPU (BGContinuedProcessing-
-//    Task, `.gpu`): when the device supports it and the app carries the
-//    `com.apple.developer.background-tasks.continued-processing.gpu`
-//    entitlement, a job asks the system to keep it running. While the task
-//    runs, the system shows its own progress UI (title, subtitle, progress,
-//    Stop), so the Live Activity steps aside (never two progress UIs for one
-//    job), and Flutter's GPU is turned back on after Huda leaves the front
-//    (`FlutterEngine.isGpuDisabled`, public API), so frames keep coming.
-//    Without the entitlement or device support, submission fails and nothing
-//    changes: the job pauses in the background as before.
-
 import Flutter
 import Foundation
 import UIKit
@@ -34,20 +12,14 @@ import UIKit
 final class HudaVideoActivityController {
   static let shared = HudaVideoActivityController()
 
-  /// To Dart: `cancelRequested`, `open`, `continued`.
   var onCancel: ((String) -> Void)?
   var onOpen: ((String, String) -> Void)?
   var onContinued: ((Bool) -> Void)?
 
-  /// Jobs with a Live Activity requested (kept synchronously, since
-  /// updates are asynchronous).
   private var shown = Set<String>()
-  // Dart queries immediately after the terminal surface to decide on a banner.
   private var readyActivity: String?
-  /// The cover version written into the App Group, by job.
   private var covers: [String: Int] = [:]
   private var coverSources: [String: String] = [:]
-  /// Updates run one after another.
   private var chain: Task<Void, Never>?
   private var sceneObserver: NSObjectProtocol?
   private var appObserver: NSObjectProtocol?
@@ -57,14 +29,11 @@ final class HudaVideoActivityController {
     HudaVideoIntentBridge.open = { [weak self] job, action in self?.onOpen?(job, action) }
   }
 
-  /// A Share tapped before Dart listened.
   func takePendingOpen() -> [String: String]? {
     guard let pending = HudaVideoIntentBridge.pendingOpen else { return nil }
     HudaVideoIntentBridge.pendingOpen = nil
     return ["job": pending.job, "action": pending.action]
   }
-
-  // MARK: Surfaces
 
   func surface(_ map: [String: Any]) {
     guard let job = map["job"] as? String, !job.isEmpty,
@@ -83,7 +52,6 @@ final class HudaVideoActivityController {
     removeCover(job: job)
   }
 
-  /// Whether a Live Activity shows [job] (so Dart skips a banner).
   func isShowing(job: String) -> Bool {
     #if canImport(ActivityKit)
       if #available(iOS 16.2, *) {
@@ -104,7 +72,6 @@ final class HudaVideoActivityController {
 
     @available(iOS 16.2, *)
     private func liveActivity(job: String, stage: String, map: [String: Any]) {
-      // The system's own progress UI is up: never two for one job.
       if #available(iOS 26.0, *), continued?.running == true {
         if shown.contains(job) { endActivity(job: job, state: nil, immediately: true) }
         return
@@ -134,12 +101,8 @@ final class HudaVideoActivityController {
         enqueue { await activity.update(ActivityContent(state: state, staleDate: nil, relevanceScore: Self.makingRelevance)) }
         return
       }
-      // Starting one needs Huda in front (ActivityKit refuses otherwise).
       guard !shown.contains(job), ActivityAuthorizationInfo().areActivitiesEnabled,
         UIApplication.shared.applicationState != .background else { return }
-      // One card at a time, ready ones too: iOS stacks an app's cards with an
-      // older ready one on top, whatever its score, and would hide this job's
-      // progress and Cancel. The older videos stay in Huda.
       for other in Activity<HudaVideoAttributes>.activities where other.attributes.job != job {
         if readyActivity == other.attributes.job { readyActivity = nil }
         removeCover(job: other.attributes.job)
@@ -164,13 +127,8 @@ final class HudaVideoActivityController {
       }
     }
 
-    /// The job being made outranks ready cards still on the Lock Screen
-    /// (they score 0): iOS stacks one app's activities by this score, and
-    /// the newest progress must not hide behind an older "ready" card.
     static let makingRelevance: Double = 100
 
-    /// Ends [job]'s activity: with the ready state (stays on the Lock Screen
-    /// for 30 minutes, Share on it) or at once.
     @available(iOS 16.2, *)
     private func endActivity(
       job: String, state: HudaVideoAttributes.ContentState?, immediately: Bool
@@ -185,8 +143,6 @@ final class HudaVideoActivityController {
     }
   #endif
 
-  /// Runs [work] after the previous update, inside a background task so an
-  /// update sent as Huda leaves the front still completes.
   private func enqueue(_ work: @escaping () async -> Void) {
     let previous = chain
     chain = Task { @MainActor in
@@ -197,7 +153,6 @@ final class HudaVideoActivityController {
     }
   }
 
-  /// A few seconds of background time for one update.
   @MainActor
   private final class BackgroundLease {
     private var id = UIBackgroundTaskIdentifier.invalid
@@ -215,11 +170,6 @@ final class HudaVideoActivityController {
     }
   }
 
-  // MARK: Cover
-
-  /// Writes a small JPEG of the cover into the App Group (the extension
-  /// can't read the app's cache, and Live Activity images must be small).
-  /// Returns its version (0 = none).
   private func writeCover(job: String, path: String?) -> Int {
     guard let path, !path.isEmpty else { return covers[job] ?? 0 }
     if coverSources[job] == path, let version = covers[job] { return version }
@@ -253,10 +203,6 @@ final class HudaVideoActivityController {
     if let url = HudaVideoCover.url(job: job) { try? FileManager.default.removeItem(at: url) }
   }
 
-  // MARK: iOS 26 continued processing
-
-  /// The running continued-processing task, if any (type-erased so the
-  /// stored property needs no availability).
   private var continuedBox: AnyObject?
 
   @available(iOS 26.0, *)
@@ -267,26 +213,19 @@ final class HudaVideoActivityController {
 
   private var submissions = 0
 
-  /// `begin` from Dart: a job starts (Huda is in front).
   func begin(job: String, title: String, subtitle: String) {
-    // Enable only with the GPU entitlement and matching provisioning profiles.
-    // supportedResources describes the hardware, not this target's signing.
     #if HUDA_CONTINUED_GPU
       if #available(iOS 26.0, *) { submitContinued(job: job, title: title, subtitle: subtitle) }
     #endif
   }
 
-  /// `end` from Dart: the queue is empty.
   func end() {
     if #available(iOS 26.0, *) { continued?.finish(success: true) }
   }
 
   @available(iOS 26.0, *)
   private func submitContinued(job: String, title: String, subtitle: String) {
-    // No value without background GPU: Flutter paints with Metal.
     guard BGTaskScheduler.supportedResources.contains(.gpu), continued == nil else { return }
-    // Continued-processing handlers are registered when submitted, each
-    // under its own identifier (Info.plist permits `<bundle>.video.*`).
     submissions += 1
     let bundle = Bundle.main.bundleIdentifier ?? "com.aw.huda"
     let identifier = "\(bundle).video.\(ProcessInfo.processInfo.processIdentifier).\(submissions)"
@@ -308,7 +247,6 @@ final class HudaVideoActivityController {
     do {
       try BGTaskScheduler.shared.submit(request)
     } catch {
-      // Not entitled, not supported now, or busy: pause in the background.
       NSLog("Huda video: no continued processing: \(error)")
       continued = nil
     }
@@ -321,7 +259,6 @@ final class HudaVideoActivityController {
       return
     }
     box.attach(task)
-    // The system shows its progress now; ours steps aside.
     #if canImport(ActivityKit)
       for job in shown { endActivity(job: job, state: nil, immediately: true) }
     #endif
@@ -333,13 +270,10 @@ final class HudaVideoActivityController {
   fileprivate func continuedEnded(_ box: ContinuedTask) {
     guard continued === box else { return }
     continued = nil
-    // Back to Flutter's own rule: no GPU while Huda is in the background.
     if UIApplication.shared.applicationState == .background { engine?.isGpuDisabled = true }
     onContinued?(false)
   }
 
-  /// Flutter turns its GPU off when the scene leaves the front; while the
-  /// task (with background GPU) runs, turn it back on just after.
   private func watchScenes() {
     guard sceneObserver == nil else { return }
     let handler: (Notification) -> Void = { [weak self] _ in
@@ -367,7 +301,6 @@ final class HudaVideoActivityController {
   }
 }
 
-/// One continued-processing task and the job it carries.
 @available(iOS 26.0, *)
 private final class ContinuedTask {
   let job: String
@@ -384,8 +317,6 @@ private final class ContinuedTask {
     self.task = task
     task.progress.totalUnitCount = 1000
     task.expirationHandler = { [weak self] in
-      // The system needs it back, or the user tapped Stop: the job pauses
-      // (Dart) and continues when Huda is opened.
       DispatchQueue.main.async {
         guard let self else { return }
         self.finish(success: false)
@@ -393,8 +324,6 @@ private final class ContinuedTask {
     }
   }
 
-  /// The task follows the queue: each job's surface while it is made; it
-  /// ends with `end` (the queue is empty) or when the system takes it back.
   func update(_ map: [String: Any]) {
     guard let task else { return }
     let stage = map["stage"] as? String ?? ""

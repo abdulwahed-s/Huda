@@ -8,20 +8,14 @@ import 'package:synchronized/synchronized.dart';
 enum PrayerAlertSaveState {
   idle,
 
-  /// Saving changes made in the sheet.
   updating,
   saved,
 
-  /// The last save didn't work; the sheet still shows the edits.
   failed,
 
-  /// Saving again because the user tapped Retry.
   retrying,
 }
 
-/// Saves the sheet's edits as they are made. Edits made close together are
-/// saved together, one save at a time, the latest edit winning. A failed
-/// save is never retried by itself: the user can retry or undo.
 class PrayerAlertController<T> extends ChangeNotifier {
   PrayerAlertController(this.platform, {this.onApplied}) {
     platform.applied.addListener(_onApplied);
@@ -29,7 +23,6 @@ class PrayerAlertController<T> extends ChangeNotifier {
 
   final PrayerAlertPlatform<T> platform;
 
-  /// Runs after each successful save (Prayer Times refreshes its schedule).
   Future<void> Function()? onApplied;
 
   final _lock = Lock();
@@ -42,7 +35,6 @@ class PrayerAlertController<T> extends ChangeNotifier {
   PrayerAlertSaveState saveState = PrayerAlertSaveState.idle;
   PrayerAlertSaveFailure? failure;
 
-  /// An l10n key: saved, but not exactly as asked.
   String? warning;
 
   T? get current => _draft ?? platform.applied.value;
@@ -75,7 +67,6 @@ class PrayerAlertController<T> extends ChangeNotifier {
     _notify();
   }
 
-  /// Shows [change] at once and saves it shortly after.
   void edit(PrayerAlertChange change) {
     final base = current;
     if (base == null) return;
@@ -96,7 +87,6 @@ class PrayerAlertController<T> extends ChangeNotifier {
     _debounce = Timer(platform.debounce, () => unawaited(_save()));
   }
 
-  /// Saves pending edits now (when the sheet closes).
   Future<void> flush() async {
     if (_draft == null) return;
     _debounce?.cancel();
@@ -109,7 +99,6 @@ class PrayerAlertController<T> extends ChangeNotifier {
     await _save(retrying: true);
   }
 
-  /// Drops edits that couldn't be saved.
   void undo() {
     _debounce?.cancel();
     _draft = null;

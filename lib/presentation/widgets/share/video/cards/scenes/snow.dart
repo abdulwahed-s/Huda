@@ -8,8 +8,6 @@ import '../../engine/sketch.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// For a cold: it snows outside, and inside there are a teapot, a glass of
-/// tea with lemon, honey and a warm knitted blanket. The steam never hurries.
 class SnowPage extends CardPage {
   SnowPage(CardWords text)
     : super(
@@ -85,7 +83,6 @@ class SnowPage extends CardPage {
       ),
     );
     final r = Random(5);
-    // Far hills and firs under snow.
     final far = Path()..moveTo(-20, 830);
     for (double x = -20; x <= 560; x += 6) {
       far.lineTo(x, 640 - 30 * sin(x * .009 + 2) - 8 * sin(x * .03));
@@ -121,7 +118,6 @@ class SnowPage extends CardPage {
         ..close(),
       grad(0, 630, 0, 800, const [0xfbfcfe, 0xdbe6f1, 0xb4c8de]),
     );
-    // A small house over there, with a light.
     rect(384, 634, 54, 36, grad(384, 0, 438, 0, const [0x8a7a86, 0xb8a6a6]));
     path('M 376 638 L 411 606 L 446 638 Q 411 626 376 638 Z', 0xf7fafd);
     rect(402, 648, 11, 13, 0xffd98c);
@@ -131,7 +127,6 @@ class SnowPage extends CardPage {
       34,
       radial(407, 654, 34, const [0xffd98c, 0xffc070], [.55, 0]),
     );
-    // Its smoke is drawn later; the snow lies on a fence.
     for (int i = 0; i < 17; i++) {
       final x = 20.0 + i * 34, y = 742 + 7 * sin(i * .8);
       rect(x, y - 26, 6, 34, 0x7f8aa4);
@@ -161,7 +156,6 @@ class SnowPage extends CardPage {
   }
 
   void _frame() {
-    // A dark wooden window; frost grows in its corners.
     const wood = [0x4a2f28, 0x8a5c44, 0x6a4334];
     for (final (x, w) in const [(-10.0, 24.0), (526.0, 24.0)]) {
       rect(x, -110, w, 920, grad(x, 0, x + w, 0, wood));
@@ -201,7 +195,6 @@ class SnowPage extends CardPage {
   }
 
   void _table() {
-    // The board under the window.
     rect(
       -10,
       _sill,
@@ -223,7 +216,6 @@ class SnowPage extends CardPage {
         .16,
       );
     }
-    // The knitted blanket falls in from the left.
     final cloth = d(
       'M -20 846 C 40 822 116 838 150 868 C 178 894 168 950 196 1110 L -20 1110 Z',
     );
@@ -258,7 +250,6 @@ class SnowPage extends CardPage {
         }
       }
     });
-    // A teapot.
     place(392, 884, 1, 0, () {
       shade(8, 5, 190, 22, .5, 7, 0x2a1612);
       path('M 66 -52 C 108 -58 112 -6 66 -10', 0x2f6f84, 9);
@@ -290,7 +281,6 @@ class SnowPage extends CardPage {
       );
       dot(3, -100, 7, radial(1, -102, 9, const [0xffe6ac, 0xc9843a]));
     });
-    // The glass with tea and lemon.
     place(246, 892, 1, 0, () {
       shade(4, 6, 92, 15, .5, 6, 0x2a1612);
       oval(
@@ -318,7 +308,6 @@ class SnowPage extends CardPage {
     });
   }
 
-  /// Steam: slow ribbons that turn round themselves.
   void _steam(double x, double y, double z, double seed) {
     for (int k = 0; k < 3; k++) {
       final f = (t * .13 + k / 3 + seed) % 1, a = sin(pi * f);
@@ -344,14 +333,12 @@ class SnowPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('out');
-      // Smoke of the far house.
       final at = [
         for (int i = 0; i <= 8; i++)
           p(428 + i * 6.0 + 5 * sin(i * .8 - t * .6), 612.0 - i * 9),
       ];
       path(through(at), 0xeef3f9, 8, .28);
       path(through(at), 0xffffff, 3, .30);
-      // Snow, far and near; it stays small behind the words.
       final r = Random(77), flakes = <int, Path>{};
       for (int i = 0; i < 230; i++) {
         final near = i % 5 == 0,
@@ -362,7 +349,7 @@ class SnowPage extends CardPage {
             x0 = r.nextDouble() * 620 - 40;
         final x = x0 + (near ? 26 : 12) * sin(t * .5 + i) + 34 * f,
             y =
-                f * 960 - 120, // down past the sill
+                f * 960 - 120,
             words = smooth(10, 60, y + down) * (1 - smooth(596, 650, y + down));
         final z = (near ? 3.4 : 1.2 + (i % 3) * .5) * (1 - .45 * words),
             a = near ? .85 * (1 - .84 * words) : .8 * (1 - .74 * words);
@@ -372,7 +359,6 @@ class SnowPage extends CardPage {
       }
       flakes.forEach((k, f) => path(f, 0xffffff, 0, (k ~/ 100) / 20));
       layer('frame');
-      // The room is warm: lamplight from the right.
       dot(
         420,
         830,

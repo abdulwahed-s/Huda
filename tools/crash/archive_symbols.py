@@ -41,7 +41,6 @@ def release_version():
 
 
 def flutter_metadata():
-    # Resolve flutter.bat explicitly on Windows.
     executable = shutil.which("flutter")
     output = json.loads(run_tool([executable or "flutter", "--version", "--machine"]))
     for name in ("bin/cache/engine.stamp", "bin/internal/engine.version"):
@@ -134,8 +133,6 @@ def android_rows(stage):
 def apple_rows(root, shipped_root, engine_module):
     engine_ids = set()
     if shipped_root and shipped_root.is_dir():
-        # The product directory also holds build intermediates and other apps.
-        # Only UUIDs actually present in the released product belong in its index.
         shipped = set()
         for path in sorted(shipped_root.rglob("*")):
             if path.is_file() and not path.is_symlink() and is_macho(path):
@@ -154,7 +151,6 @@ def apple_rows(root, shipped_root, engine_module):
         for file in sorted((dsym / "Contents/Resources/DWARF").glob("*")):
             if not file.is_file():
                 continue
-            # Keep whole bundles, including Info.plist and any relocation maps.
             for identifier, arch in macho_ids(file).items():
                 if identifier in engine_ids or (shipped is not None and identifier not in shipped):
                     continue

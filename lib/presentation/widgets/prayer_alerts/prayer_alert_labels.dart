@@ -6,8 +6,6 @@ import 'package:huda/core/services/prayer_display_name.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
 extension PrayerAlertLabels on AppLocalizations {
-  /// The catalog only names reciters in English and Arabic; the bundled
-  /// adhan has a generic name, so it is translated for every locale.
   String? reciterName(PrayerAudioReciter? reciter, String locale) =>
       reciter == null
       ? null
@@ -15,8 +13,6 @@ extension PrayerAlertLabels on AppLocalizations {
       ? prayerAlertDefaultAdhan
       : reciter.name(locale);
 
-  /// The prayer slot's name for settings (Dhuhr stays Dhuhr). Pass [date]
-  /// when the text is about that day's prayer, so Friday reads Jumu'ah.
   String prayerName(String prayer, [DateTime? date]) =>
       prayerDisplayNameForKey(this, prayer == 'fajr' || prayer == 'dhuhr' ||
               prayer == 'asr' || prayer == 'maghrib' ? prayer : 'isha', date);
@@ -148,7 +144,6 @@ IconData prayerAlertStyleIcon(PrayerAlertStyle style) => switch (style) {
   PrayerAlertStyle.focus => Icons.center_focus_strong_rounded,
 };
 
-/// A number in the app's Numerals.
 String prayerAlertNumber(BuildContext context, int value) =>
     context.hudaFormat.number(value);
 

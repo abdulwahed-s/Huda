@@ -18,9 +18,6 @@ import 'home_occasion.dart';
 
 final _openSheets = <NavigatorState>{};
 
-/// Opens today's occasion: [make] goes straight to the card (the best one
-/// for the hour, one tap from send); otherwise the occasion's own sheet,
-/// with its scene, the day's reading and a way to send a card.
 Future<void> showHomeEventSheet(
   BuildContext context,
   HomeOccasion day, {
@@ -49,8 +46,6 @@ Future<void> showHomeEventSheet(
   }
 }
 
-/// The day's cards as one card to send. Days that ask for a deliberate
-/// choice (Ramadan's middle days) light the Wording chip.
 Future<void> openOccasionCard(BuildContext context, HomeOccasion day) {
   final l = AppLocalizations.of(context)!;
   return openCardSheet(
@@ -62,7 +57,6 @@ Future<void> openOccasionCard(BuildContext context, HomeOccasion day) {
   );
 }
 
-/// A short name for each of a day's wordings.
 String occasionWordLabel(AppLocalizations l, CardWording w) => switch (w.id) {
   '03' => l.occasionWord03,
   '03b' => l.occasionWord03b,
@@ -100,14 +94,12 @@ DayMetrics _headOf(BuildContext context, HomeOccasion day, double width) =>
       day,
       DayPlace.sheet,
       width: width,
-      // Under the handle; a dialog has its close button up there.
       band: ModalRoute.of(context) is DialogRoute
           ? 26
           : kMinInteractiveDimension + 2,
       inset: context.tokens.space.xl,
     );
 
-/// The day itself behind the sheet's head, still moving, then the page.
 class _DayBackdrop extends StatelessWidget {
   const _DayBackdrop({
     required this.day,
@@ -116,7 +108,6 @@ class _DayBackdrop extends StatelessWidget {
   });
   final HomeOccasion day;
 
-  /// The moment Home's own view was at.
   final double at;
   final Widget child;
 
@@ -148,8 +139,6 @@ bool _tight(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(1) > 1.35 ||
     MediaQuery.sizeOf(context).width < 360;
 
-/// The occasion's sheet: the head on its scene (title, wish), the day's
-/// reading scrolling under it, and one lit action, send a card.
 class HomeEventSheetBody extends StatefulWidget {
   const HomeEventSheetBody(this.day, {super.key, required this.onSend});
   final HomeOccasion day;
@@ -178,8 +167,6 @@ class _ReadingState extends State<HomeEventSheetBody> with CardPrintPreview {
     final tight = _tight(c);
     final pad = tight ? s.md : s.xl;
     final dialog = ModalRoute.of(c) is DialogRoute;
-    // The greeting is painted with the view behind; here is its room, and
-    // what screen readers say.
     final head = LayoutBuilder(
       builder: (c, b) {
         final m = _headOf(c, day, b.maxWidth);
@@ -201,7 +188,6 @@ class _ReadingState extends State<HomeEventSheetBody> with CardPrintPreview {
                   child: IconButton(
                     tooltip: MaterialLocalizations.of(c).closeButtonTooltip,
                     color: tk.onChrome,
-                    // Lanterns and flags hang here on some days.
                     style: IconButton.styleFrom(
                       backgroundColor: tk.chrome.withValues(alpha: .62),
                     ),
@@ -293,7 +279,6 @@ class _ReadingState extends State<HomeEventSheetBody> with CardPrintPreview {
       ),
     );
 
-    // The day's cards fanned beside the action: what send will open.
     Widget fan() {
       final shown = [
         for (final id in {for (final w in cards) w.cardId}) id,
@@ -360,7 +345,6 @@ class _ReadingState extends State<HomeEventSheetBody> with CardPrintPreview {
       children: [
         head,
         Flexible(
-          // A dialog is only as tall as the day's reading.
           fit: dialog ? FlexFit.loose : FlexFit.tight,
           child: ClipPath(clipper: const UnderDayFoot(), child: body),
         ),

@@ -1,7 +1,5 @@
 import Foundation
 
-/// The seven rounded prayer times for a day, each as a minute-of-day in local
-/// wall-clock time, or `nil` when the sun never reaches the required angle.
 struct DayTimes {
     let fajr: Int?
     let sunrise: Int?
@@ -11,8 +9,6 @@ struct DayTimes {
     let maghrib: Int?
     let isha: Int?
 
-    /// Whether Fajr or Isha came out degenerate (`00:00`, hour 0, or hour 12),
-    /// which is the signal to retry with a high-latitude fallback.
     var isBroken: Bool {
         let fajrBroken = fajr == nil || fajr == 0
         let ishaBroken: Bool
@@ -26,28 +22,19 @@ struct DayTimes {
     }
 }
 
-/// Computes one day's prayer times for a location and parameter set.
-///
-/// This is the single-pass numerical core: it evaluates each prayer once at its
-/// fixed time-of-day seed, applies the localisation, per-prayer offsets,
-/// sunset-relative Maghrib, interval/angle Isha, the Umm al-Qura Ramadan bump and
-/// the high-latitude fallback, then rounds to the minute — in exactly that order.
 struct PrayerTimeEngine {
     let coordinates: Coordinates
     let year: Int
     let month: Int
     let day: Int
     let parameters: CalculationParameters
-    /// UTC offset in hours (standard plus any DST the caller has folded in).
     let utcOffsetHours: Double
     let countryCode: String
 
-    /// Methods whose Sunrise/Sunset depression includes the geometric horizon dip.
     private static let elevationMethods: Set<String> = [
         "iraq", "morocco", "tunisia", "jordan", "orleans", "sudan", "belgium", "kazakhstan",
     ]
 
-    /// Countries whose Sunrise/Sunset depression includes the geometric horizon dip.
     private static let elevationCountries: Set<String> = ["PS", "IL", "CZ", "CH"]
 
     func compute() -> DayTimes {
@@ -61,11 +48,9 @@ struct PrayerTimeEngine {
             || Self.elevationCountries.contains(countryCode.uppercased())
         var dip = 0.833
         if usesElevation {
-            // Geometric horizon dip in degrees for an observer above sea level.
             dip += 0.0347 * coordinates.altitude.squareRoot()
         }
 
-        // Raw times in the longitude-shifted frame, each at its own seed hour.
         var fajr = solar.sunAngleTime(angle: 180.0 - parameters.fajrAngle, t: 5.0 / 24.0)
         var sunrise = solar.sunAngleTime(angle: 180.0 - dip, t: 6.0 / 24.0)
         var dhuhr = solar.midDay(12.0 / 24.0)
@@ -74,7 +59,6 @@ struct PrayerTimeEngine {
         var angleMaghrib = solar.sunAngleTime(angle: parameters.maghribValue, t: 18.0 / 24.0)
         var isha = solar.sunAngleTime(angle: parameters.ishaValue, t: 18.0 / 24.0)
 
-        // Convert the longitude-shifted frame to the local wall clock.
         let localShift = utcOffsetHours - longitude / 15.0
         fajr += localShift
         sunrise += localShift
@@ -84,7 +68,6 @@ struct PrayerTimeEngine {
         angleMaghrib += localShift
         isha += localShift
 
-        // Fold the method's built-in offsets with the caller's tuning (minutes).
         let method = parameters.methodAdjustments
         let manual = parameters.adjustments
         let fajrOffset = method.fajr + manual.fajr
@@ -120,12 +103,10 @@ struct PrayerTimeEngine {
             isha = angleIsha
         }
 
-        // Umm al-Qura adds 30 minutes to Isha during Ramadan in Saudi Arabia.
         if methodKey == "makkah", countryCode.uppercased() == "SA", parameters.isRamadan {
             isha += 0.5
         }
 
-        // High-latitude night-fraction fallback for Fajr and Isha.
         if let rule = activeHighLatitudeRule {
             let night = fixHour(sunrise - sunset)
             let fajrPortion = Self.nightPortion(angle: parameters.fajrAngle, rule: rule) * night
@@ -150,7 +131,6 @@ struct PrayerTimeEngine {
         )
     }
 
-    /// The rule to apply now, or `nil` when no night-fraction adjustment runs.
     private var activeHighLatitudeRule: HighLatitudeRule? {
         switch parameters.highLatitudeRule {
         case .middleOfTheNight, .seventhOfTheNight, .twilightAngle:
@@ -160,7 +140,6 @@ struct PrayerTimeEngine {
         }
     }
 
-    /// The fraction of the night used to pin a prayer at `angle` under `rule`.
     private static func nightPortion(angle: Double, rule: HighLatitudeRule) -> Double {
         switch rule {
         case .twilightAngle:
@@ -168,17 +147,12 @@ struct PrayerTimeEngine {
         case .middleOfTheNight:
             0.5
         case .seventhOfTheNight:
-            // Literal, not 1.0 / 7.0, for numeric parity with the reference.
             0.14286
         case .automatic, .unadjusted:
             0.0
         }
     }
 
-    /// Rounds a fractional-hour time to the nearest minute of the day.
-    ///
-    /// Adds 30 seconds then truncates — so `12:59:31` rolls to `13:00` — and maps
-    /// `NaN` (an undefined time) to `nil`.
     private static func roundedMinute(_ hours: Double) -> Int? {
         guard !hours.isNaN else { return nil }
         let bumped = fixHour(hours + 0.0083333333)

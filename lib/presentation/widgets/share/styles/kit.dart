@@ -33,13 +33,11 @@ String _ar(int n) {
   return n.toString().split('').map((c) => d[int.parse(c)]).join();
 }
 
-/// "1 / 3" with the app's Numerals (Arabic-Indic in the Arabic UI).
 String pageLabel(BuildContext context, int i, int n) {
   final f = context.hudaFormat;
   return '${f.number(i + 1)} / ${f.number(n)}';
 }
 
-/// The Huda glyph tinted [color] at [height] (logical).
 class HudaGlyph extends StatelessWidget {
   const HudaGlyph({super.key, required this.color, this.height = 14});
   final Color color;
@@ -68,8 +66,6 @@ class HudaGlyph extends StatelessWidget {
   }
 }
 
-/// Glyph + the app's name in the app's language, in a row (the quiet brand
-/// line most styles use). The glyph leads the name in either direction.
 class BrandLine extends StatelessWidget {
   const BrandLine({
     super.key,
@@ -100,7 +96,6 @@ class BrandLine extends StatelessWidget {
             size: size,
             color: color,
             height: 1,
-            // Spacing would pull joined letters apart.
             letterSpacing: rtl ? 0 : 0.8,
           ),
         ),
@@ -108,8 +103,6 @@ class BrandLine extends StatelessWidget {
     );
   }
 }
-
-// ------------------------------------------------------------------ geometry helpers
 
 Offset polar(Offset c, double r, double a) =>
     c + Offset(math.cos(a), math.sin(a)) * r;
@@ -126,7 +119,6 @@ Paint fill(Color c) => Paint()
   ..color = c
   ..isAntiAlias = true;
 
-/// A soft radial pool of light.
 void glow(Canvas canvas, Offset c, double r, Color color, double alpha) {
   canvas.drawCircle(
     c,

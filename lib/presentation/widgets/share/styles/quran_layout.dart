@@ -5,8 +5,6 @@ import '../share_pagination.dart';
 import 'mushaf_crop.dart';
 import 'mushaf_style.dart';
 
-/// A printed row can contain parts of several ayat. Keep their relative
-/// horizontal positions; move only the row as a unit.
 class MushafLines {
   MushafLines(List<PrintedRun> runs, int pitch) {
     for (final run in runs) {
@@ -59,9 +57,6 @@ class AyahPage extends SharePage {
   double get textHeight => super.textHeight + (lines?.height ?? 0);
 }
 
-/// Content is ordered as Arabic ayat, then their numbered translations.
-/// Fill a leaf with whole pairs, placing Arabic before meaning on each
-/// leaf. A single long pair may use separate Arabic and translation leaves.
 Future<ShareLayout> paginateAyat(
   QuranShareContent c,
   ShareStyle style,
@@ -86,8 +81,6 @@ Future<ShareLayout> paginateAyat(
           printed ? (runs.length <= 2 && !c.range ? 18.0 : 15.0) : 14.5,
       },
   ];
-  // Flutter can break before a placeholder even after NBSP. Resolve the
-  // break here, once per verse, before measuring the actual page chunks.
   if (!printed) {
     for (var i = 0; i < c.length; i++) {
       final b = blocks[i];
@@ -197,9 +190,6 @@ Future<ShareLayout> paginateAyat(
     return AyahPage(parts, c.ayah + a, c.ayah + b, lines);
   }
 
-  /// One text block too long for a page of its own, split over pages at
-  /// sentence, clause or word breaks (as a single shared ayah is), at no
-  /// more than the range's size.
   Future<List<AyahPage>?> split(int i, int ayah) async {
     final b = blocks[i];
     var maxT = 0.0;
@@ -243,8 +233,6 @@ Future<ShareLayout> paginateAyat(
     ];
   }
 
-  /// One printed ayah too tall for a page: its printed lines over pages,
-  /// as many whole lines on each as fit.
   List<AyahPage>? rows(int a) {
     final ayah = c.ayah + a;
     final lines = MushafLines(
@@ -289,8 +277,6 @@ Future<ShareLayout> paginateAyat(
       pages.add(best);
       a = best.last - c.ayah + 1;
     } else {
-      // The ayah alone, then its meaning alone; either one too long for a
-      // page continues on the next.
       final arabic = leaf(a, a, meaning: false);
       final ink = arabic != null
           ? [arabic]
@@ -313,8 +299,6 @@ Future<ShareLayout> paginateAyat(
       a++;
     }
   }
-  // Tafsir is offered for one ayah only. Keep ordinary prose pagination
-  // for the commentary; the printed verse itself is never split.
   if (!failed && c.texts.last.kind == ShareTextKind.tafsir) {
     final i = blocks.length - 1;
     final prose = await SharePaginator(

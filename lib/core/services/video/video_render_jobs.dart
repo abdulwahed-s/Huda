@@ -27,24 +27,12 @@ export 'video_render_state.dart';
 export 'video_background.dart' show VideoOpenAction;
 export 'video_surface.dart';
 
-/// The words the platform shows for a job (notifications). English
-/// defaults; phase 4 passes the reader's language by subclassing or with
-/// [VideoRenderJobs.texts].
-///
-/// The system surfaces (Android's progress notification, the iOS Live
-/// Activity, the Dock and menu-bar popover, the Windows taskbar and toast)
-/// use the [VideoSurfaceTexts] members below.
 class VideoJobTexts implements VideoSurfaceTexts {
   const VideoJobTexts();
 
-  // ---- System surfaces (spec M3.2 `n*`). TODO-l10n (phase 4d): every
-  // string below needs ARB keys; the English here is the fallback.
-
-  /// The surfaces' headline while making.
   @override
   String get makingTitle => 'Making your video';
 
-  /// The paused surfaces' one line.
   @override
   String get pausedOpen => 'Open Huda to continue';
 
@@ -54,24 +42,18 @@ class VideoJobTexts implements VideoSurfaceTexts {
   @override
   String get preparing => 'Preparing the recitation';
 
-  /// Before the first measured estimate (never a number).
   @override
   String get estimating => 'Estimating time…';
 
-  /// Between parts of one line. Arabic-script languages use two spaces
-  /// (no `·` before Arabic-Indic digits).
   @override
   String get separator => ' · ';
 
-  /// Every frame is in and the file is being completed.
   @override
   String get finishing => 'Finishing the video…';
 
-  /// "1 min left".
   @override
   String timeLeft(Duration d) => '${_duration(d)} left';
 
-  /// The status-bar chip: "1 min".
   @override
   String chip(Duration d) => _duration(d);
 
@@ -79,22 +61,17 @@ class VideoJobTexts implements VideoSurfaceTexts {
   String percent(double progress) =>
       '${(progress.clamp(0.0, 1.0) * 100).floor()}%';
 
-  /// Only when the user split the video: "Part 2 of 3".
   @override
   String partOf(int part, int parts) => 'Part $part of $parts';
 
-  /// A split video's files: "3 parts".
   @override
   String parts(int count) => '$count parts';
 
   String get share => 'Share';
   String get save => 'Save';
 
-  /// Windows' done toast: shows the video in File Explorer.
   String get openFolder => 'Open folder';
 
-  /// The done notification's line under "Your video is ready": the subject,
-  /// and the parts only when split.
   String doneLine(String title, int parts) =>
       parts > 1 ? '$title$separator${this.parts(parts)}' : title;
 
@@ -107,16 +84,11 @@ class VideoJobTexts implements VideoSurfaceTexts {
     channel: channel,
   );
 
-  // ---- Phase 3's notification words.
-
-  /// The Android notification channel's name.
   String get channel => 'Video';
   String get cancel => 'Cancel';
 
-  /// Ongoing notification title.
   String making(String title) => 'Making your video: $title';
 
-  /// Ongoing notification text.
   String progress(VideoJobState s) {
     switch (s.phase) {
       case VideoJobPhase.queued:
@@ -161,15 +133,11 @@ class VideoJobTexts implements VideoSurfaceTexts {
   }
 }
 
-/// The app's foreground state, as the render loop needs it.
 class VideoLifecycle {
   VideoLifecycle();
 
-  /// Huda is the app in front ([AppLifecycleState.resumed] or inactive).
   final ValueNotifier<bool> foreground = ValueNotifier(true);
 
-  /// Inactive can still permit GPU work, but a result requires focus before
-  /// it can be marked as seen on screen.
   final ValueNotifier<bool> resumed = ValueNotifier(true);
 
   bool get visible => resumed.value && foreground.value;
@@ -177,8 +145,6 @@ class VideoLifecycle {
   bool _bound = false;
   AppLifecycleListener? _listener;
 
-  /// Follows [WidgetsBinding]'s lifecycle. Tests drive [foreground]
-  /// directly instead.
   void bind() {
     if (_bound) return;
     _bound = true;
@@ -199,7 +165,6 @@ class VideoLifecycle {
   void dispose() => _listener?.dispose();
 }
 
-/// One render job. [state] changes as it runs; listen to it for the UI.
 class VideoJob {
   VideoJob._({
     required this.id,
@@ -215,23 +180,15 @@ class VideoJob {
   final VideoKind kind;
   final String title;
 
-  /// What was asked for, or [VideoQuality.fast] once this device's encoder
-  /// turned the full size down.
   VideoQuality get quality => _quality;
   VideoQuality _quality;
   final DateTime createdAt;
 
-  /// Null for jobs restored from an earlier launch.
   final VideoRenderRequest? request;
 
-  /// What to make, as plain JSON ([VideoRenderRequest.recipe]); kept in
-  /// the job record, so a job restored after Huda was closed can still be
-  /// made again (Retry). Null when the request had none.
   Map<String, Object?>? get recipe => request?.recipe ?? _recipe;
   Map<String, Object?>? _recipe;
 
-  /// Measured, inclusive ayah indices within the saved passage. Available
-  /// before the first render update and retained when the request is gone.
   List<FilmPart>? get partPlan => _partPlan;
   List<FilmPart>? _partPlan;
 
@@ -244,25 +201,16 @@ class VideoJob {
   bool _shared = false;
   bool get cancelRequested => _cancelRequested;
 
-  /// This launch's restore found the job unfinished (Huda was closed while
-  /// making it) and marked it interrupted. Nothing else tells the user, so
-  /// the in-app pill offers it once (its Retry rebuilds from [recipe]).
   bool get interruptedThisLaunch => _interruptedThisLaunch;
   bool _interruptedThisLaunch = false;
 
-  /// A small poster PNG of this video (its representative frame), painted
-  /// when the first part starts; the system surfaces show it.
   String? get cover => _cover;
   String? _cover;
 
-  /// Frames per part when split (the surfaces' segmented bar).
   List<int>? _partFrames;
 
-  /// Pictures the writer has taken for the part in hand. [VideoJobState.frame]
-  /// is what is shown, a little behind.
   int _written = 0;
 
-  /// The bar's share taken by preparing the recitation.
   double _base = 0;
 
   Map<String, Object?> _toJson() => {
@@ -342,7 +290,6 @@ class VideoJob {
   String toString() => 'VideoJob($id ${kind.name} "$title" $value)';
 }
 
-/// Where jobs keep their records and files.
 class VideoJobPaths {
   const VideoJobPaths({
     required this.records,
@@ -350,13 +297,10 @@ class VideoJobPaths {
     this.documents,
   });
 
-  /// Small JSON files that must survive a kill: `jobs.json`, `rates.json`.
   final Directory records;
 
-  /// Outputs (`out/<job>/…mp4`) and the recitation download cache.
   final Directory cache;
 
-  /// The reader's downloads (reused offline), if any.
   final Directory? documents;
 
   static Future<VideoJobPaths> platform() async {
@@ -381,10 +325,6 @@ class _Stalled implements Exception {
   String toString() => 'No progress from the encoder in $what';
 }
 
-/// Whether a lost writer may go on. iOS takes it away when Huda leaves the
-/// front, as often as the user leaves, so trips aren't counted. Without a
-/// trip only an `interrupted` writer resumes, and only a few times unless
-/// new frames were kept in between.
 class _WriterRecovery {
   _WriterRecovery(this.events, {this.kept = 0, this.idle = 0});
   final int events, kept, idle;
@@ -413,24 +353,6 @@ class _JobFailure implements Exception {
   String toString() => '${failure.name}: $message';
 }
 
-/// Turns film requests into MP4 files in the background (owner decision 8).
-///
-/// - One job renders at a time; the rest queue. (Mushaf films must never
-///   render concurrently, and a phone has one GPU and one encoder.)
-/// - Each job: resolve the reciter → find/download and measure the clips
-///   → build the film → render each part (split at ayah ends when asked)
-///   → done, with the files in the app cache.
-/// - Progress, a measured ETA and the result are on [jobs] and each
-///   [VideoJob.state]; the platform shows an ongoing notification (Android)
-///   and a done notification (Android, iOS, macOS, Windows).
-/// - Cancel works at any point and deletes partial files.
-/// - Encoder calls have a watchdog ([encoderTimeout] without progress →
-///   `encoderStalled`, session cancelled, files deleted). The watchdog
-///   counts only time Huda could run (suspension doesn't count).
-/// - Jobs killed with the app are reported as `interrupted` on the next
-///   launch ([restore]); never as done.
-/// - Outputs older than [keepFor], or shared and seen again on a later
-///   launch, are deleted by [restore].
 class VideoRenderJobs {
   VideoRenderJobs({
     Future<VideoJobPaths> Function()? paths,
@@ -468,59 +390,38 @@ class VideoRenderJobs {
   final VideoAudioSource Function(VideoJobPaths paths)? _audio;
   final VideoLifecycle lifecycle;
 
-  /// iOS: no GPU in the background, so frames stop being started while Huda
-  /// isn't in front, and resume when it returns.
   final bool pausesInBackground;
 
-  /// Encoder calls (open, a frame, finish) without progress for this long
-  /// fail the job with `encoderStalled`. `open` gets an extra 0.5 s per
-  /// clip (Windows validates every clip there).
   final Duration encoderTimeout;
 
-  /// A frame that doesn't paint for this long while Huda is in front fails
-  /// the job with `render`.
   final Duration renderTimeout;
 
-  /// Android readback deadline after leaving the foreground. Only pause
-  /// if the probe and repeat readback also fail.
   final Duration stallAfter;
 
   final Duration keepFor;
 
-  /// Post the done notification also when Huda is in front.
   bool notifyInForeground;
 
-  /// The notification words; set by phase 4 from the reader's language.
   VideoJobTexts texts;
 
-  /// Limits system-surface updates (see [VideoSurfaceThrottle]).
   final VideoSurfaceThrottle _throttle;
 
-  /// Jobs whose progress a system surface shows (so their end is sent too).
   final _surfaced = <String>{};
   VideoSurface? _heldSurface;
   Timer? _surfaceTimer;
 
-  /// iOS 26: a continued-processing task with background GPU is running,
-  /// so frames go on while Huda is in the background (the system shows its
-  /// own progress; the Live Activity steps aside).
   bool _continuing = false;
 
-  /// Actions tapped on a surface (Share, Save, Open folder), by job.
   final _openActions = <String, VideoOpenAction>{};
 
   final ValueNotifier<List<VideoJob>> _jobs = ValueNotifier(const []);
 
-  /// Every job of this launch plus restored ones, oldest first.
   ValueListenable<List<VideoJob>> get jobs => _jobs;
 
   final _opens = StreamController<String>.broadcast();
 
-  /// Job ids whose notification was tapped: phase 4 shows the result.
   Stream<String> get openRequests => _opens.stream;
 
-  /// The tapped job not yet shown (a tap that launched Huda arrives before
-  /// any listener); [takeOpenRequest] clears it.
   String? _pendingOpen;
   String? takeOpenRequest() {
     final id = _pendingOpen;
@@ -562,14 +463,6 @@ class VideoRenderJobs {
       ? VideoPauseReason.backgroundLimit
       : VideoPauseReason.background;
 
-  /// Huda left or came back to the front while a job runs.
-  ///
-  /// Leaving (iOS, or Android after its service allowance): announce the
-  /// pause right away, inside an iOS background-task grace period, because
-  /// the frame in hand won't finish until Huda is back (Flutter stops GPU
-  /// work in the background) and iOS suspends the app within seconds.
-  /// Returning: remove the pause notice and, on Android, start the service
-  /// again (only allowed in front).
   int _lifecycleEpoch = 0;
 
   void _onResumedChanged() {
@@ -588,7 +481,6 @@ class VideoRenderJobs {
       }
     } else {
       if (_finishing && j.value.phase == VideoJobPhase.paused) {
-        // Nothing left to paint: the file is still being completed.
         _set(
           j,
           j.value.copyWith(
@@ -610,7 +502,6 @@ class VideoRenderJobs {
   final _postingFailures = <String>{};
   final _postedFailures = <String>{};
 
-  /// Called after the failed view has painted on the current route.
   void failureSeen(VideoJob job) {
     if (!lifecycle.visible || job.value.phase != VideoJobPhase.failed) return;
     _unseenFailures.remove(job.id);
@@ -665,8 +556,6 @@ class VideoRenderJobs {
       );
       await _save();
       if (lifecycle.foreground.value) return;
-      // iOS: the Live Activity already says "Video paused · Open Huda to
-      // continue" (never two progress UIs for one job).
       if (await _background.liveActivity(j.id)) return;
       if (current != j || lifecycle.foreground.value) return;
       _pauseNoticeShown = await _background.notify(
@@ -691,8 +580,6 @@ class VideoRenderJobs {
         if (j != null) unawaited(cancel(j.id));
       }
       ..onTimeout = (id) {
-        // Android stopped the service (its time allowance). In front it may
-        // start again; in the background frames wait (see [_gate]).
         _backgroundLimited = true;
         _serviceOn = false;
         _gateChanged.add(null);
@@ -707,7 +594,6 @@ class VideoRenderJobs {
       ..onContinued = (running) {
         _continuing = running;
         _gateChanged.add(null);
-        // The system's task ended while Huda is away: pause as usual.
         final j = current;
         if (!running && j != null && !lifecycle.foreground.value) {
           unawaited(_announcePause(j));
@@ -716,8 +602,6 @@ class VideoRenderJobs {
       ..listen();
   }
 
-  /// Loads earlier jobs, reports unfinished ones as interrupted and cleans
-  /// up old files. Call once at launch (enqueue also calls it).
   Future<void> restore() => _restoring ??= _restore();
 
   static bool _credited = false;
@@ -756,7 +640,6 @@ class VideoRenderJobs {
     for (final j in records) {
       final s = j.value;
       if (!s.phase.finished) {
-        // Killed with the app: honest, never done.
         await _deleteOutputs(j.id);
         await _background.dismissSurface(j.id);
         await _background.dismiss(VideoBackground.resultId(j.id));
@@ -782,13 +665,10 @@ class VideoRenderJobs {
         }
         kept.add(j);
       } else {
-        // A crash between persisting cancellation and closing a writer
-        // may have left the partial movie behind.
         await _deleteOutputs(j.id);
         if (!old) kept.add(j);
       }
     }
-    // Folders no record knows (a crash between creating and recording).
     final out = Directory(p.join(dirs.cache.path, 'out'));
     if (await out.exists()) {
       final known = {for (final j in kept) j.id};
@@ -803,7 +683,6 @@ class VideoRenderJobs {
     _jobs.value = [...kept, ..._jobs.value];
     _restored = true;
     await _save();
-    // Finish eviction before a job can reuse a clip or start a download.
     try {
       await _audioSource(dirs).trim();
     } on FileSystemException catch (e) {
@@ -823,8 +702,6 @@ class VideoRenderJobs {
   double? knownAyahSeconds(String reciter, VideoAyah ayah) =>
       _audioTimings[(reciter, ayah)];
 
-  /// The recordings of [ayat], for the studio's preview: from the same places
-  /// as a render, which then finds them here.
   Future<List<VideoAudioClip>> recordings(
     String reciter,
     List<VideoAyah> ayat,
@@ -842,12 +719,8 @@ class VideoRenderJobs {
     return clips;
   }
 
-  /// Counts the previews, so that one never writes into a file which the last
-  /// may still be playing.
   int _heard = 0;
 
-  /// Everything [film] lets hear, in order: its ayat by [reciter] and, with
-  /// [nature], the sound of its place.
   Future<List<VideoClip>> sound(
     Film film,
     String reciter, {
@@ -873,16 +746,12 @@ class VideoRenderJobs {
     ]..sort((a, b) => a.at.compareTo(b.at));
   }
 
-  /// Looks up saved recordings in small batches. A changed studio selection
-  /// cancels the scan without downloading anything.
   Future<void> readCachedTimings(
     String reciter,
     List<VideoAyah> ayat, {
     required bool Function() cancelled,
   }) async {
     if (cancelled()) return;
-    // A studio can open before the job service has restored its paths. This
-    // optional lookup must not seed the render service with a failed future.
     final source = _audioSource(_resolvedPaths ?? await _paths());
     var changed = false;
     for (var i = 0; i < ayat.length && !cancelled(); i += 4) {
@@ -904,9 +773,6 @@ class VideoRenderJobs {
     }
   }
 
-  /// Queues [request]. Call while Huda is in front (Android only lets a
-  /// foreground service start then). Returns at once; follow
-  /// [VideoJob.state].
   VideoJob enqueue(VideoRenderRequest request) {
     final now = DateTime.now();
     final id =
@@ -937,7 +803,6 @@ class VideoRenderJobs {
     _serviceOn = await _background.begin(
       job: j.id,
       title: texts.making(j.title),
-      // Its turn has come: there is no video before it to wait for.
       text: texts.progress(
         j.value.phase == VideoJobPhase.queued
             ? j.value.copyWith(phase: VideoJobPhase.preparingAudio)
@@ -957,8 +822,6 @@ class VideoRenderJobs {
     return null;
   }
 
-  /// Cancels [id] wherever it is. Partial files are deleted; a queued job
-  /// never starts.
   Future<void> cancel(String id) async {
     final j = job(id);
     if (j == null || j.value.phase.finished) return;
@@ -973,14 +836,11 @@ class VideoRenderJobs {
     }
   }
 
-  /// Forgets [id] and deletes its files (after the result was shared and
-  /// dismissed). A running job is cancelled first.
   Future<void> discard(String id) async {
     await cancel(id);
     final j = job(id);
     if (j == null) return;
     if (!j.value.phase.finished || j == current) {
-      // The loop removes the files as it unwinds.
       return;
     }
     _unseenFailures.remove(id);
@@ -995,22 +855,15 @@ class VideoRenderJobs {
     await _save();
   }
 
-  /// The result of [id] was shared: its files go at the next launch.
   Future<void> markShared(String id) async {
     job(id)?._shared = true;
     await _save();
-    // The ready Live Activity / popover row has done its work.
     await _background.dismissSurface(id);
   }
 
-  /// A tapped video notification or surface (from `NotificationTaps`, the
-  /// Live Activity, the menu-bar popover). [action] is the button tapped:
-  /// Share and Save open the result to do it there (honest status in the
-  /// app); Open folder (Windows) shows the file in File Explorer.
   void openFromNotification(String id, {VideoOpenAction? action}) {
     if (action == VideoOpenAction.folder) {
       if (!_restored) {
-        // The tap started Huda: the files are known once the jobs are back.
         unawaited(
           restore().then((_) => openFromNotification(id, action: action)),
         );
@@ -1029,13 +882,8 @@ class VideoRenderJobs {
     _opens.add(id);
   }
 
-  /// The button that opened [id] (Share, Save), once; null for a plain tap.
-  /// The result UI reads it when it handles [openRequests].
   VideoOpenAction? takeOpenAction(String id) => _openActions.remove(id);
 
-  /// A time estimate before starting, from earlier jobs on this device:
-  /// [seconds] of film at [quality], or null when this device hasn't
-  /// rendered this kind yet. A [painting] it has made before counts first.
   Duration? estimate(
     VideoKind kind,
     VideoQuality quality,
@@ -1059,7 +907,6 @@ class VideoRenderJobs {
     '${kind.name}/${quality.name}',
   ];
 
-  /// Milliseconds for a picture, and for what each file takes besides.
   (double, double?)? _rate(
     VideoKind kind,
     VideoQuality quality,
@@ -1074,8 +921,6 @@ class VideoRenderJobs {
     }
     return null;
   }
-
-  // ---------------------------------------------------------------- loop
 
   final _gateChanged = StreamController<void>.broadcast();
 
@@ -1110,10 +955,6 @@ class VideoRenderJobs {
     _publish(j);
   }
 
-  /// Shows [j]'s state on the system surfaces (the progress notification,
-  /// Live Activity, Dock, popover, taskbar), throttled per platform: stage
-  /// and word changes go at once, progress alone at most every
-  /// [VideoSurfaceThrottle.gap].
   void _publish(VideoJob j) {
     final surface = VideoSurface.of(
       job: j.id,
@@ -1124,7 +965,6 @@ class VideoRenderJobs {
       preparingShare: j._base,
       cover: j._cover,
     );
-    // A queued job cancelled before it ever showed: nothing to take down.
     if (!surface.stage.active && !_surfaced.contains(j.id)) return;
     final now = DateTime.now();
     switch (_throttle.decide(surface, now)) {
@@ -1138,8 +978,6 @@ class VideoRenderJobs {
     }
   }
 
-  /// Sends the held surface once the throttle's gap is over. Something sent
-  /// at once meanwhile (a new part, the cover) starts the gap again.
   void _holdSurface(DateTime now) {
     _surfaceTimer ??= Timer(_throttle.wait(now), () {
       _surfaceTimer = null;
@@ -1179,7 +1017,6 @@ class VideoRenderJobs {
       if (j._cancelRequested) throw const _CancelledSignal();
       await outDir.create(recursive: true);
 
-      // 1. The recitation.
       final reciter = VideoReciter.resolve(
         request.reciterId,
         name: request.reciterName,
@@ -1230,7 +1067,6 @@ class VideoRenderJobs {
         times: await times,
       );
 
-      // 2. The film and its parts.
       final film = request.build(inputs);
       final List<Film> parts;
       final target = request.split.target;
@@ -1293,11 +1129,6 @@ class VideoRenderJobs {
             session = null;
             break;
           } on VideoEncoderException catch (e) {
-            // The writer was lost for good (one that can't resume, or whose
-            // kept frames are gone): restart this part from its first frame
-            // (frames are pure in t). Every trip away can cost the writer,
-            // so there is no count cap: a restart needs a new background
-            // event, which rules out a loop.
             final interrupted = _backgroundEvents != backgroundAtStart;
             if (interrupted && !j._cancelRequested) {
               await _abort(session);
@@ -1305,9 +1136,6 @@ class VideoRenderJobs {
               eta.rewarm();
               continue;
             }
-            // The encoder can't write the full size: the same video in 720p
-            // is better than none. Only before any part is done, so that
-            // all parts have one size.
             if (outputs.isEmpty &&
                 !j._cancelRequested &&
                 _tooLarge(j, e)) {
@@ -1327,7 +1155,6 @@ class VideoRenderJobs {
         await _save();
       }
 
-      // 3. Done.
       if (j._cancelRequested) throw const _CancelledSignal();
       _storeRate(request, j.quality, eta);
       _set(
@@ -1342,8 +1169,6 @@ class VideoRenderJobs {
         notify: true,
       );
       await _save();
-      // iOS: the Live Activity turns into "Your video is ready" with Share;
-      // a banner on top would say it twice.
       if ((notifyInForeground || !lifecycle.foreground.value) &&
           !await _background.liveActivity(j.id)) {
         await _background.notify(
@@ -1409,9 +1234,6 @@ class VideoRenderJobs {
     }
   }
 
-  /// Whether [e] says that this device's encoder can't make [j] at its size,
-  /// and a smaller one is left to try. Some encoders accept a size and then
-  /// fail on the first pictures.
   static bool _tooLarge(VideoJob j, VideoEncoderException e) =>
       j.quality != VideoQuality.fast &&
       switch (e.error) {
@@ -1445,14 +1267,12 @@ class VideoRenderJobs {
   Future<void> _abort(VideoSession? session) async {
     if (session == null) return;
     try {
-      // A hung driver may never answer: don't wait on it forever.
       await session.cancel().timeout(const Duration(seconds: 5));
     } catch (_) {}
   }
 
   int _backgroundEvents = 0;
 
-  /// The last part has every frame and its file is being completed.
   bool _finishing = false;
 
   Future<void> _renderPart(
@@ -1482,8 +1302,6 @@ class VideoRenderJobs {
     );
 
     j._written = 0;
-    // Opening: prepare (bake) + encoder open. Windows validates every clip
-    // in open, which can take seconds for a whole surah: keep it visible.
     _set(
       j,
       j.value.copyWith(
@@ -1519,7 +1337,6 @@ class VideoRenderJobs {
         stalled: (e) => _JobFailure(VideoJobFailure.render, '$e'),
       );
     } on Object {
-      // Preparation can still be baking layers after a cancel or timeout.
       films.remove(film);
       preparing.whenComplete(film.dispose).ignore();
       rethrow;
@@ -1573,8 +1390,6 @@ class VideoRenderJobs {
       fps: VideoQuality.fps,
     );
     eta.rewarm();
-    // Frames go to the writer in order. When iOS takes the writer away, the
-    // session says how many it kept and painting goes on from there.
     var next = 0;
     var shown = 0;
     var recovery = _WriterRecovery(_backgroundEvents);
@@ -1588,7 +1403,6 @@ class VideoRenderJobs {
           to: frames,
           eta: eta,
           onFrame: (done) {
-            // A resume may repeat a second of frames: never show less.
             shown = max(shown, done);
             final left = etaFor(done);
             _set(
@@ -1616,7 +1430,6 @@ class VideoRenderJobs {
         await _watch(
           j,
           session.finish(),
-          // Joining and the sound take longer for a longer film.
           encoderTimeout * 2 +
               Duration(milliseconds: (film.duration * 100).round()),
           'finish',
@@ -1653,7 +1466,6 @@ class VideoRenderJobs {
     films.remove(film);
   }
 
-  /// Paints frames [from] to [to] (not included) into [session].
   Future<void> _paintFrames(
     VideoJob j,
     VideoSession session,
@@ -1686,9 +1498,6 @@ class VideoRenderJobs {
     }
   }
 
-  /// Waits while frames must not start (iOS background, or Android after
-  /// its service allowance ran out while in the background). Returns
-  /// whether it waited.
   Future<bool> _gate(VideoJob j, {bool requireForeground = false}) async {
     bool closed() =>
         !lifecycle.foreground.value &&
@@ -1696,8 +1505,6 @@ class VideoRenderJobs {
             (pausesInBackground && !_continuing) ||
             _backgroundLimited);
     if (!closed()) return false;
-    // The pause was announced when Huda left the front
-    // ([_onForegroundChanged]); here the loop just waits.
     if (j.value.phase != VideoJobPhase.paused) {
       _set(
         j,
@@ -1730,8 +1537,6 @@ class VideoRenderJobs {
     return true;
   }
 
-  /// While Huda is in front with frames to draw, starts the next snapshot
-  /// right after a UI frame so the raster thread serves the reader first.
   Future<void> _polite() async {
     if (lifecycle.foreground.value) {
       try {
@@ -1744,14 +1549,11 @@ class VideoRenderJobs {
           return;
         }
       } catch (_) {
-        // No binding (pure Dart tests).
       }
     }
     await Future<void>.delayed(Duration.zero);
   }
 
-  // Keep the encoder outside recovery. A late attempt can only dispose
-  // its own picture/image, never deliver another frame to the writer.
   @visibleForTesting
   Future<Uint8List> readFrame(FilmFrames frames, int index) =>
       frames.readPrepared(frames.time(index));
@@ -1804,7 +1606,6 @@ class VideoRenderJobs {
         }
         if (android && !retried && !_backgroundLimited) {
           retried = true;
-          // Wake the GLES reactor. The probe itself can lose its callback.
           await _nudge()
               .timeout(const Duration(seconds: 1))
               .catchError((Object _) {});
@@ -1820,10 +1621,6 @@ class VideoRenderJobs {
     }
   }
 
-  /// Awaits [future], failing with [_Stalled] once it has made no progress
-  /// for [limit]. Time counts in ticks of at most 2 s, so a suspended app
-  /// (iOS) doesn't look stalled when it wakes. With [onlyForeground], time
-  /// counts only while Huda is in front.
   Future<T> _watch<T>(
     VideoJob job,
     Future<T> future,
@@ -1835,7 +1632,6 @@ class VideoRenderJobs {
     void Function(T value)? onLate,
   }) {
     final done = Completer<T>();
-    // Remember even a brief trip Home within a single timer tick.
     var recovering = false;
     void armRecovery() {
       if (!lifecycle.foreground.value) recovering = true;
@@ -1874,8 +1670,6 @@ class VideoRenderJobs {
         done.completeError(stalled?.call(e) ?? e);
       }
     });
-    // There is only one watched operation per running job. Wake the
-    // queue even if a native call or background raster never replies.
     void cancelWatch() {
       if (done.isCompleted) return;
       timer.cancel();
@@ -1906,9 +1700,6 @@ class VideoRenderJobs {
     });
   }
 
-  /// Paints [film]'s cover (its representative moment, [filmCoverTime]) as
-  /// a 216 × 384 PNG in [folder]. Null when painting fails: the surfaces
-  /// then go without a picture.
   Future<String?> _paintCover(VideoJob job, Film film, String folder) async {
     try {
       final frames = FilmFrames(film, width: coverWidth, height: coverHeight);
@@ -1945,8 +1736,6 @@ class VideoRenderJobs {
     }
   }
 
-  /// The cover's size: 9:16, enough for the largest surface (the Live
-  /// Activity's 50 × 89 pt poster at 3×, the Windows toast).
   static const coverWidth = 216, coverHeight = 384;
 
   void _storeRate(
@@ -1966,8 +1755,6 @@ class VideoRenderJobs {
     }
     unawaited(_writeJson('rates.json', _rates));
   }
-
-  // --------------------------------------------------------- persistence
 
   Future<void> _save() async {
     if (!_restored) return;
@@ -2001,11 +1788,9 @@ class VideoRenderJobs {
     } catch (_) {}
   }
 
-  /// For tests and harnesses: the outputs root (`<cache>/out/<job>/`).
   @visibleForTesting
   String? get debugCacheDir => _resolvedPaths?.cache.path;
 
-  /// For tests: waits until no job is queued or running.
   @visibleForTesting
   Future<void> idle() async {
     await restore();

@@ -1,9 +1,5 @@
 part of 'huda_share_sheet.dart';
 
-/// Opens a share as a tall sheet: the finished card, a row of quiet
-/// choices and a pinned bar (save, more, send). Most people only send.
-/// With [ownHead] the body draws its own [ShareSheetHead] (the Image |
-/// Video switch sits in it).
 Future<void> showQuickShareSheet({
   required BuildContext context,
   required String title,
@@ -25,8 +21,6 @@ Future<void> showQuickShareSheet({
         ),
 );
 
-/// Opens a card's maker, which draws its own [ShareSheetHead]. A window
-/// with room gives it a dialog as big as fits, so the card is big too.
 Future<void> showCardSheet({
   required BuildContext context,
   required String title,
@@ -71,10 +65,6 @@ Future<void> showCardSheet({
   );
 }
 
-/// A tall sheet shows no title of its own; this one matches the sheets
-/// that do, with a close button in a dialog. [trailing] sits at the end
-/// of the title row; [below] takes its own line under the title (the
-/// switch with large text).
 class ShareSheetHead extends StatelessWidget {
   const ShareSheetHead({
     super.key,
@@ -150,8 +140,6 @@ class ShareSheetHead extends StatelessWidget {
   }
 }
 
-/// A choice shown as a chip that switches on its own (include
-/// translation), with no sheet behind it.
 class ShareToggle {
   const ShareToggle({
     required this.label,
@@ -165,7 +153,6 @@ class ShareToggle {
   final ValueChanged<bool>? onChanged;
 }
 
-/// What a card share adds to the body: its wordings.
 class ShareStudio {
   const ShareStudio({
     this.words,
@@ -173,18 +160,12 @@ class ShareStudio {
     this.chooseFirst = false,
   });
 
-  /// Lights the words' chip, for a day that asks for a deliberate choice
-  /// rather than the card picked ahead.
   final bool chooseFirst;
 
-  /// The words to choose from. Null when there is nothing to choose (one
-  /// wording), so there is no Words chip.
   final Widget? words;
   final String wordsLabel;
 }
 
-/// Marks a choice opened in its own small sheet. A pick that finishes the
-/// choice (a wording) closes it with [done], so the card shows again.
 class ShareChoiceSheet extends InheritedWidget {
   const ShareChoiceSheet({super.key, required super.child});
 
@@ -211,11 +192,9 @@ class _Choice {
   final String id, label;
   final IconData icon;
 
-  /// Builds the choice where it is shown (its sheet, or the side column).
   final WidgetBuilder? panel;
   final ShareToggle? toggle;
 
-  /// Whether the card carries this choice (a name on it).
   final bool on;
 }
 
@@ -233,7 +212,6 @@ extension _StudioBody on _HudaShareSheetBodyState {
     final canShareImage = !linux;
     final card = widget.content is CardShareContent;
 
-    // A sheet opened over this one rebuilds from the latest choices.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _changes.value++;
     });
@@ -298,8 +276,6 @@ extension _StudioBody on _HudaShareSheetBodyState {
     Future<void> more() async {
       final enabled = canStartPage && !pageBusy;
       final image = canCopyPage || canSetWallpaper;
-      // Grouped like the Calendar's sheets: a small heading per kind, then
-      // rows that say what each one does.
       final choice = await showHudaSheet<int>(
         context: context,
         title: l.cardsMore,
@@ -431,7 +407,6 @@ extension _StudioBody on _HudaShareSheetBodyState {
       ],
     );
 
-    // The quiet choices: what the words are, who it's from, how it looks.
     final named =
         card ||
         widget.content is QuranShareContent ||
@@ -509,8 +484,6 @@ extension _StudioBody on _HudaShareSheetBodyState {
         footer: footer,
       );
     }
-    // The card rises once, when its final page is known (a card too long
-    // for a post moves to the card format first), so it never shows twice.
     final settled =
         _series.failed(_format) ||
         _renderFailed ||
@@ -611,8 +584,6 @@ class _StudioFrameState extends State<_StudioFrame> {
     return null;
   }
 
-  /// One choice in its own small sheet over the card. It follows the body:
-  /// a change made in it (or by the body) shows at once.
   Future<void> _openChoice(_Choice choice) async {
     if (_open != null) return;
     HudaHaptics.selection(context);
@@ -641,8 +612,6 @@ class _StudioFrameState extends State<_StudioFrame> {
       builder: (context, box) {
         final pad = tokens.space.sm;
         final height = box.maxHeight - pad * 2;
-        // With the keyboard up on a phone the stage has no room; the
-        // choices keep the space and the preview returns after.
         if (height < 96 || box.maxWidth < 96) {
           return const SizedBox.expand();
         }
@@ -672,8 +641,6 @@ class _StudioFrameState extends State<_StudioFrame> {
     ),
   );
 
-  /// The quiet choices under the card: chips sized to their words, centred,
-  /// wrapping with large text.
   Widget _chips(BuildContext context) {
     final space = context.tokens.space;
     return Wrap(
@@ -685,8 +652,6 @@ class _StudioFrameState extends State<_StudioFrame> {
           if (c.toggle case final toggle?)
             FilterChip(
               key: ValueKey('share_choice_${c.id}'),
-              // The chip theme doesn't colour the avatar by state: on the
-              // selected fill it kept the unselected tint (barely visible).
               avatar: Icon(
                 c.icon,
                 size: 18,
@@ -719,7 +684,6 @@ class _StudioFrameState extends State<_StudioFrame> {
     );
   }
 
-  /// The card, the chips under it, the pinned bar.
   Widget _compact(BuildContext context, {bool stage = true}) {
     final space = context.tokens.space;
     return Column(
@@ -748,7 +712,6 @@ class _StudioFrameState extends State<_StudioFrame> {
     );
   }
 
-  /// Wide windows: every choice in one column beside the card.
   Widget _side(BuildContext context) {
     final space = context.tokens.space;
     return Column(
@@ -792,7 +755,6 @@ class _StudioFrameState extends State<_StudioFrame> {
     final fold = context.fold;
     final space = context.tokens.space;
     if (fold.isTabletop) {
-      // The card above the fold, the choices and the bar below it.
       return TabletopSplit(
         top: Padding(padding: EdgeInsets.all(space.sm), child: _stage(context)),
         bottom: _compact(context, stage: false),
@@ -801,7 +763,6 @@ class _StudioFrameState extends State<_StudioFrame> {
     return LayoutBuilder(
       builder: (context, box) {
         if (!box.hasBoundedHeight) {
-          // Placed in a scrolling column: the card gets a height of its own.
           final screen = MediaQuery.sizeOf(context).height;
           return Column(
             mainAxisSize: MainAxisSize.min,
@@ -859,14 +820,11 @@ class _StudioFrameState extends State<_StudioFrame> {
   }
 }
 
-/// Builds the preview at a height, with the card's own frame around it.
 typedef _CardPreview = Widget Function(
   double height,
   Widget Function(Size size, Widget page, double under) frame,
 );
 
-/// A card's maker: the card standing on its envelope, and its choices
-/// beside or below it wherever the window has room for them.
 class _CardFrame extends StatefulWidget {
   const _CardFrame({
     required this.preview,
@@ -882,7 +840,6 @@ class _CardFrame extends StatefulWidget {
   final CardPaper paper;
   final EnvelopeDress dress;
 
-  /// Whether the preview shows its final page; the arrival waits for it.
   final bool settled;
   final List<_Choice> choices;
   final Listenable changes;
@@ -895,8 +852,6 @@ class _CardFrame extends StatefulWidget {
 
 class _CardFrameState extends State<_CardFrame>
     with SingleTickerProviderStateMixin {
-  // Made up front: a lazy controller first touched in dispose() would look
-  // up TickerMode on a deactivated element.
   late final AnimationController _arrival;
   bool _started = false;
   String? _open;
@@ -919,8 +874,6 @@ class _CardFrameState extends State<_CardFrame>
     _arrive();
   }
 
-  /// The card rises out of its envelope once; with reduced motion it is
-  /// already out.
   void _arrive() {
     if (_started || !widget.settled) return;
     _started = true;
@@ -944,7 +897,6 @@ class _CardFrameState extends State<_CardFrame>
   _Choice? _of(String id) =>
       widget.choices.where((c) => c.id == id).firstOrNull;
 
-  /// One choice in its own small sheet over the card, following the body.
   Future<void> _openChoice(_Choice choice) async {
     if (_open != null) return;
     HudaHaptics.selection(context);
@@ -967,25 +919,19 @@ class _CardFrameState extends State<_CardFrame>
     }
   }
 
-  /// The card as big as it goes with its envelope around it.
   Widget _stage(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      // With the keyboard up on a phone the stage has no room; the choices
-      // keep the space and the card returns after.
       if (box.maxHeight < 120 || box.maxWidth < 96) {
         return const SizedBox.expand();
       }
       final tokens = context.tokens;
       final corner = BorderRadius.circular(tokens.radius.sm);
-      // The envelope shows a little at each side of the card, and a tenth
-      // of its height below it.
       final width = box.maxWidth / 1.12;
       final height = (box.maxHeight - 10) / 1.12;
       Widget frame(Size size, Widget page, double under) {
         final room = box.maxHeight - under;
         final fit = ArrivalPose.fit(size, Size(box.maxWidth, room));
         return Transform.translate(
-          // From the middle of the stage to its own place in it.
           offset: Offset(0, fit.top + (fit.size.height - room) / 2),
           child: OverflowBox(
             minWidth: fit.size.width,
@@ -1000,8 +946,6 @@ class _CardFrameState extends State<_CardFrame>
               radius: tokens.radius.sm,
               spread: fit.spread,
               dress: widget.dress,
-              // A new look fades in on the same sheet of paper, so the
-              // envelope never shows through it.
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: widget.paper.ground,
@@ -1082,7 +1026,6 @@ class _CardFrameState extends State<_CardFrame>
     ],
   );
 
-  /// The card, its chips under it and the bar.
   Widget _compact(BuildContext context, {Widget? stage}) {
     final space = context.tokens.space;
     return Column(
@@ -1103,7 +1046,6 @@ class _CardFrameState extends State<_CardFrame>
     );
   }
 
-  /// The words and names scroll; the looks stay whole above the bar.
   Widget _side(BuildContext context) {
     final space = context.tokens.space;
     final look = _of('look')!;
@@ -1151,7 +1093,6 @@ class _CardFrameState extends State<_CardFrame>
     );
   }
 
-  /// A tall window: the card above, its choices in two columns below.
   Widget _tall(BuildContext context, double room) {
     final space = context.tokens.space;
     final words = _of('words'), names = _of('names');
@@ -1205,14 +1146,11 @@ class _CardFrameState extends State<_CardFrame>
     final fold = context.fold;
     final space = context.tokens.space;
     if (fold.isTabletop) {
-      // The card above the fold, the choices and the bar below it.
       return TabletopSplit(
         top: Padding(padding: EdgeInsets.all(space.sm), child: _stage(context)),
         bottom: _compact(context),
       );
     }
-    // By the window, not by what the keyboard leaves of it: a name being
-    // typed keeps its place.
     final tall = MediaQuery.sizeOf(context).height >= 960;
     return LayoutBuilder(
       builder: (context, box) {
@@ -1221,7 +1159,6 @@ class _CardFrameState extends State<_CardFrame>
           child: _stage(context),
         );
         if (!box.hasBoundedHeight) {
-          // Placed in a scrolling column: the card gets a height of its own.
           final screen = MediaQuery.sizeOf(context).height;
           return _compact(
             context,

@@ -12,8 +12,6 @@ import 'mushaf_style.dart';
 import 'palette.dart';
 import 'print_style.dart';
 
-/// D2 changes only the ground and inks. The house owns the noor, type,
-/// question, disclaimer, logo and all pagination in both treatments.
 class LanternAiStyle extends HudaAiShareStyle {
   const LanternAiStyle(this.mood);
   final Palette mood;
@@ -121,7 +119,6 @@ abstract final class ShareCatalogue {
       for (final variant in entry.variants) {
         if (variant.id == id) return variant;
       }
-      // Preserve a valid mood when the pattern is missing or retired.
       if (id != null && entry.key == Design.mashrabiya.name) {
         final pair = id.split('/').take(2).join('/');
         for (final variant in entry.variants) {

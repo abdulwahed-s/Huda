@@ -27,31 +27,18 @@ class ReminderSyncResult {
 
   final bool supported;
 
-  /// Notifications the operating system did not accept.
   final Set<int> failed;
 
-  /// Random Athkar are on but not all of them could be queued.
   final bool athkarIncomplete;
 
-  /// The Athkar frequency actually scheduled. iOS and macOS repeating
-  /// triggers can only express some frequencies; null when Athkar are off.
   final int? athkarMinutes;
 
-  /// Whether any delivery of reminder [reminderId] was rejected, including
-  /// its dated Windows toasts.
   bool reminderFailed(int reminderId) => failed.any(
     (id) =>
         id == reminderId || NotificationIds.windowsReminderOf(id) == reminderId,
   );
 }
 
-/// The single owner of reminder, random Athkar and calendar notifications.
-///
-/// Features save their settings and ask for a sync; the orchestrator reads
-/// every setting, shares the platform's notification limit (leaving the
-/// prayers' reserve), compares the plan with what the OS holds and applies
-/// only the difference in one batch. Requests arriving close together run
-/// as one sync. Prayers keep their own reconciler.
 class NotificationOrchestrator {
   NotificationOrchestrator({
     required this._cache,
@@ -70,7 +57,6 @@ class NotificationOrchestrator {
        _onPrayerCapacityChanged = onPrayerCapacityChanged ?? _reconcilePrayers,
        _onAthkarScheduled = onAthkarScheduled ?? _cleanUpAthkarRenewal;
 
-  /// The app's instance, built from the service locator on first use.
   static NotificationOrchestrator get shared =>
       _shared ??= NotificationOrchestrator(cache: getIt<CacheHelper>());
   static NotificationOrchestrator? _shared;
@@ -89,8 +75,6 @@ class NotificationOrchestrator {
   _onAthkarScheduled;
   final Duration debounce;
 
-  /// While Huda runs, refresh repeating Athkar text at each new window, so
-  /// every delivery shows a different Athkar.
   final bool reshuffleWhileRunning;
   Timer? _reshuffle;
 
@@ -103,8 +87,6 @@ class NotificationOrchestrator {
   NotificationCapacityPolicy get _currentPolicy =>
       _policy ?? NotificationCapacityPolicy.current;
 
-  /// Syncs soon. Requests made within [debounce] of each other run as one
-  /// sync covering all of their categories, and share its result.
   Future<ReminderSyncResult> requestSync(
     String reason, {
     Set<ReminderCategory> categories = const {...ReminderCategory.values},
@@ -117,8 +99,6 @@ class NotificationOrchestrator {
     return next.future;
   }
 
-  /// Syncs now, after any sync already running. For startup and background
-  /// work that must finish before continuing.
   Future<ReminderSyncResult> syncNow(
     String reason, {
     Set<ReminderCategory> categories = const {...ReminderCategory.values},
@@ -142,8 +122,6 @@ class NotificationOrchestrator {
     });
   }
 
-  /// Schedules [notification] once through this platform's reminder backend,
-  /// between syncs; for the test notification. False when it was rejected.
   Future<bool> scheduleOnce(PlannedNotification notification) =>
       _lock.synchronized(() async {
         if (!_backend.capabilities.supported) return false;
@@ -154,7 +132,6 @@ class NotificationOrchestrator {
         return !report.failed.contains(notification.id);
       });
 
-  /// Reminder notifications the OS holds, for status and diagnostics.
   Future<List<QueuedNotification>> heldReminders() async {
     if (!_backend.capabilities.supported) return const [];
     await _backend.prepare();
@@ -228,8 +205,6 @@ class NotificationOrchestrator {
         debugPrint('Athkar renewal registration failed: $error');
       }
     }
-    // Prayers use what reminders leave only where their reserve is below
-    // their own limit; elsewhere reminder changes never affect them.
     if (plan.ownedAfter != plan.ownedBefore &&
         policy.prayerReservedPending < policy.prayerPendingLimit) {
       unawaited(
@@ -247,7 +222,6 @@ class NotificationOrchestrator {
     reshuffleAt = null;
     if (!reshuffleWhileRunning || at == null) return;
     reshuffleAt = at;
-    // A minute late, so the window has turned on every clock.
     final delay =
         at.difference(_now?.call() ?? DateTime.now()) +
         const Duration(minutes: 1);
@@ -260,11 +234,9 @@ class NotificationOrchestrator {
     );
   }
 
-  /// When the running app next refreshes repeating Athkar text.
   @visibleForTesting
   DateTime? reshuffleAt;
 
-  /// Stops pending timers; pending requests still complete.
   void dispose() {
     _reshuffle?.cancel();
     _reshuffle = null;
@@ -289,8 +261,6 @@ class NotificationOrchestrator {
   static const renewalTaskName = 'renewAthkarNotifications';
   static const retryTaskName = 'retryAthkarScheduling';
 
-  /// Random Athkar no longer run out, so the background renewal earlier
-  /// releases registered on Android is cancelled.
   static Future<void> _cleanUpAthkarRenewal(
     ReminderSyncResult result,
     int? minutes,

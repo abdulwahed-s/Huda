@@ -6,7 +6,6 @@ import java.time.chrono.HijrahDate
 import java.time.temporal.ChronoField
 import java.time.temporal.ChronoUnit
 
-/** Explicit accepted input, independent of widgets, Flutter and location discovery. */
 data class PrayerCalculationInput(
     val latitude: Double, val longitude: Double, val countryCode: String,
     val timeZoneId: String, val method: String, val madhab: String,
@@ -26,7 +25,6 @@ object PrayerOccurrenceIdentity {
 }
 
 object NativePrayerCalculator {
-    // Seven days of manual offset plus a possible astronomical date rollover.
     const val SOURCE_DAY_MARGIN = 8L
     private const val POLAR_BOUNDARY_LATITUDE = 60.0
 
@@ -86,7 +84,6 @@ object NativePrayerCalculator {
         DateComponents(date.year, date.monthValue, date.dayOfMonth),
         parameters, offset, countryCode = input.countryCode)
 
-    /** Reinterpret library wall time in the accepted zone, as Dart does, then apply offsets. */
     fun adjustedTimes(input: PrayerCalculationInput, date: LocalDate): Map<String, Instant?> {
         require(input.latitude.isFinite() && input.latitude in -90.0..90.0)
         require(input.longitude.isFinite() && input.longitude in -180.0..180.0)
@@ -128,7 +125,6 @@ object NativePrayerCalculator {
 
     fun nightMarkers(input: PrayerCalculationInput, date: LocalDate): Pair<Instant, Instant>? {
         if (kotlin.math.abs(input.latitude) < POLAR_BOUNDARY_LATITUDE) {
-            // Preserve the library's single offset for a night spanning a clock change.
             val offset = date.atTime(LocalTime.NOON).atZone(ZoneId.of(input.timeZoneId)).offset
             val sunnah = SunnahTimes(solarTimes(input, input.latitude, date, parameters(input, date), offset))
             return (sunnah.middleOfTheNight?.toInstant() ?: return null) to
@@ -158,7 +154,6 @@ object NativePrayerCalculator {
     }
 
     private fun blendPolarDays(date: LocalDate, center: CivilDay, solve: (LocalDate) -> CivilDay): List<LocalDateTime?> {
-        // Symmetric seven-day blend, using the center's offset and method parameters.
         val radius = 3
         val samples = (-radius..radius).map { delta ->
             val day = date.plusDays(delta.toLong())
@@ -187,7 +182,6 @@ object NativePrayerCalculator {
         val afternoon = asr ?: dhuhr
         val eveningDays = if (afternoon != null && maghrib != null &&
             Duration.between(maghrib, afternoon) > Duration.ofHours(6)) 1L else 0L
-        // These wall clocks have wrapped to the input date in prayer-time-plus.
         val fajr = raw.fajr?.toLocalDateTime()?.let {
             if (sunrise != null && Duration.between(sunrise, it) > halfDay) it.minusDays(1) else it
         }

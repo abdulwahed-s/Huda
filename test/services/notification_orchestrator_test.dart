@@ -123,7 +123,7 @@ void main() {
         expect(
           queue.pending,
           hasLength(18),
-        ); // 60 total with 42 reserved for prayers.
+        );
         expect(result.athkarIncomplete, isTrue);
       },
     );

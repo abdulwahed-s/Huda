@@ -12,8 +12,6 @@ import '../card_world.dart';
 import '../m7/m7.dart';
 import 'eid_garland.dart';
 
-/// The morning of Eid al-Fitr: a garlanded gate with the sun coming up behind
-/// it, flowers and small lanterns strung over the street.
 class EidFitrPage extends CardPage with EidGarland {
   EidFitrPage(CardWords text)
     : super(
@@ -53,8 +51,6 @@ class EidFitrPage extends CardPage with EidGarland {
   @override
   FilmNature get nature => around(NatureSound.birds);
 
-  /// The street and the gate of the approved Eid card, in that card's own
-  /// units.
   @override
   late final street = borrow(
     M7Stage(const CardFilmSpec.pieces(CardWorld.eid, '11')),
@@ -132,9 +128,6 @@ class EidFitrPage extends CardPage with EidGarland {
 
   static double _flower(int i) => (i.isEven ? 13 : 16) * (.31 + i * .099);
 
-  /// What moves in the street: six flowers that open beside the road, and
-  /// petals in a light breeze. It is the street's own `morning()`, but an open
-  /// flower is painted once and then only sways.
   void _morning() {
     final s = street;
     for (int i = 0; i < 6; i++) {
@@ -181,7 +174,6 @@ class EidFitrPage extends CardPage with EidGarland {
       c.translate(0, down * .52);
       layer('sky');
     });
-    // The sun clears the wall while the ayah is recited.
     final up = out(life) * 92;
     final sunX = _x(336), sunY = _y(222) + down * .86 + 46 - up;
     beams(sunX, sunY, 620, 0xfff0b8, .16);
@@ -195,7 +187,6 @@ class EidFitrPage extends CardPage with EidGarland {
     within(s, _zoom, _foot, down * .9, () => s.layer('hills'));
     within(s, _zoom, _foot, down, () {
       s.layer('main');
-      // The gate breathes light.
       dot(
         253,
         276,

@@ -3,8 +3,6 @@ import AudioToolbox
 import CryptoKit
 import Foundation
 
-/// Paths are derived from validated catalog identities; callers cannot supply
-/// filesystem paths. No network operation is part of delivery or fallback.
 final class MacPrayerAudio: NSObject, AVAudioPlayerDelegate {
   let cacheDirectory: URL
   let bundledDirectory: URL
@@ -15,8 +13,6 @@ final class MacPrayerAudio: NSObject, AVAudioPlayerDelegate {
   private var activity: NSObjectProtocol?
   private(set) var session: String?
   private(set) var error: String?
-  /// Readiness by reciter, valid while its files' sizes and dates are
-  /// unchanged. Status checks run often; playing still verifies every byte.
   private var readiness: [String: (stamp: String, ready: Bool)] = [:]
   var onChanged: ((Bool) -> Void)?
   #if DEBUG
@@ -32,8 +28,6 @@ final class MacPrayerAudio: NSObject, AVAudioPlayerDelegate {
     cacheDirectory = directory.appendingPathComponent("audio", isDirectory: true)
     bundledDirectory = (bundle.resourceURL ?? directory).appendingPathComponent("Adhan", isDirectory: true)
     notificationDirectory = bundle.resourceURL ?? directory
-    // Keep the previous staging location available for diagnostic readback and
-    // already-pending requests. New requests use signed root-bundle WAV clips.
     soundsDirectory = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.hudaHomeApp")?
       .appendingPathComponent("Library/Sounds", isDirectory: true)
   }
@@ -84,7 +78,6 @@ final class MacPrayerAudio: NSObject, AVAudioPlayerDelegate {
     readiness[key] = (stamp, ready)
     return ready
   }
-  /// Sizes and modification dates of the files a readiness check reads.
   private func fingerprint(_ policy: MacPrayerExperience) -> String {
     let folder = directory(policy)
     return ["manifest.json", "full.mp3", "notification.wav"].map { name in
@@ -120,8 +113,6 @@ final class MacPrayerAudio: NSObject, AVAudioPlayerDelegate {
       return try bundledNotificationSound(MacPrayerExperience())
     }
   }
-  /// The signed clip for [policy]. The default uses its approved normalized
-  /// clip; a downloaded reciter's is found by its notification.wav hash.
   private func bundledNotificationSound(_ policy: MacPrayerExperience) throws -> String {
     try policy.validate()
     let builtIn = policy.reciterId == "huda-default" && policy.audioVersion == "v1"
@@ -154,7 +145,6 @@ final class MacPrayerAudio: NSObject, AVAudioPlayerDelegate {
     let file = try AVAudioFile(forReading: url)
     let format = file.fileFormat.streamDescription.pointee
     let duration = Double(file.length) / file.fileFormat.sampleRate
-    // Notification Center rejects IMA4 here, unlike iOS.
     guard format.mFormatID == kAudioFormatLinearPCM, format.mBitsPerChannel == 16,
       (1...2).contains(format.mChannelsPerFrame), duration.isFinite, duration > 0, duration < 30 else {
       throw MacPrayerError.invalid("Bundled notification audio format or duration is invalid.")

@@ -1,8 +1,6 @@
 import Foundation
 import Darwin
 
-/// Task history is separate from prayer state so it can be inspected without
-/// foregrounding Huda or mistaking a foreground reconcile for a background run.
 struct IOSPrayerBackgroundRecord: Codable, Equatable {
   var timestamp: Date = Date()
   let event: String
@@ -93,7 +91,6 @@ final class IOSPrayerBackgroundDiagnostics {
   }
 }
 
-/// Expiration and async completion can race on different queues.
 final class IOSPrayerBackgroundCompletion {
   private let lock = NSLock()
   private var completed = false

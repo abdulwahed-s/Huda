@@ -8,8 +8,6 @@ Deno.serve(async (req) => {
   try {
     const { path, query } = await req.json();
 
-    // Safelist: only sunnah.com collection endpoints may be proxied, so this
-    // can't be used as an open proxy to arbitrary sunnah.com paths.
     if (typeof path !== "string" || !path.startsWith("/collections")) {
       return new Response(
         JSON.stringify({ error: "invalid path" }),
@@ -27,7 +25,7 @@ Deno.serve(async (req) => {
     const r = await fetch(`${BASE}${path}${qs}`, {
       headers: { "X-API-Key": HADITH_KEY },
     });
-    const data = await r.text(); // pass through verbatim
+    const data = await r.text();
     return new Response(data, {
       status: r.status,
       headers: { ...cors, "Content-Type": "application/json" },

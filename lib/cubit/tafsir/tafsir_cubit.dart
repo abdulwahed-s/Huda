@@ -124,7 +124,6 @@ class TafsirCubit extends Cubit<TafsirState> with SafeEmit<TafsirState> {
         jsonEncode(tafsirReaders.toJson()),
       );
     } catch (e) {
-      // print the error if needed
     }
   }
 

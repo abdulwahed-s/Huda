@@ -1,7 +1,3 @@
-// The base of the styles that are each one craft: a painted wall, a woven
-// band, sewn cloth, a letter, cut paper. A craft says where the words go
-// ([Art.room]) and paints everything else ([Art.paint]). Text roles, sizes and
-// pages are the same as in every other print style (see print_style.dart).
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -44,7 +40,6 @@ class Room {
   const Room({required this.title, required this.text, required this.foot, this.sit = 0, this.footSpread = false});
   final Rect title, text, foot;
 
-  /// Where short words sit in the room: -1 top, 0 middle, 1 bottom.
   final double sit;
   final bool footSpread;
 }
@@ -54,20 +49,16 @@ abstract class Art {
   Room room(Frame f);
   void paint(Canvas c, Frame f, Palette m);
 
-  /// Behind the number at the end of an ayah.
   void mark(Canvas c, Size s, Palette m);
   void divider(Canvas c, Size s, Palette m);
   bool get start => false;
 
-  /// The colour under the words and how strongly it quiets the material.
   Color field(Palette m) => m.dark ? m[0].down(.3) : m[0].up(.4);
   double calm(Palette m) => .3;
   bool get footOnField => false;
 
-  /// The style lays the quiet itself, under its flowers.
   bool get hushesItself => false;
 
-  /// How large short Arabic may grow, for a style with a narrow field.
   double get reach => 1;
   Color titleInk(Palette m) => m.brass;
   Color footInk(Palette m) => m.brass;
@@ -93,7 +84,6 @@ void paintArt(Canvas c, Art art, Frame f, Palette m) {
   c.restore();
 }
 
-/// Under the words the material lies quieter: same colour, less texture.
 void hush(Canvas c, Art art, Frame f, Palette m) {
   final a = art.calm(m);
   if (a == 0) return;
@@ -128,7 +118,6 @@ void put(Canvas c, Offset o, double turn, double scale, void Function() draw, {d
   c.restore();
 }
 
-/// A soft oval light or shade without a blur filter.
 void soft(Canvas c, Offset o, double rx, double ry, Color color, [double a = 1, double core = 0]) {
   c.save();
   c.translate(o.dx, o.dy);
@@ -147,7 +136,6 @@ void soft(Canvas c, Offset o, double rx, double ry, Color color, [double a = 1, 
   c.restore();
 }
 
-/// A smooth closed curve through [p].
 Path blob(List<Offset> p, {double pull = 1}) {
   final n = p.length, out = Path()..moveTo(p[0].dx, p[0].dy);
   for (var i = 0; i < n; i++) {
@@ -158,7 +146,6 @@ Path blob(List<Offset> p, {double pull = 1}) {
   return out..close();
 }
 
-/// A smooth open curve through [p], added to [out].
 void run(Path out, List<Offset> p, {bool move = true}) {
   if (move) out.moveTo(p[0].dx, p[0].dy);
   for (var i = 0; i < p.length - 1; i++) {
@@ -168,7 +155,6 @@ void run(Path out, List<Offset> p, {bool move = true}) {
   }
 }
 
-/// Smooth noise, always the same.
 class Noise {
   Noise(int seed) : _v = Float32List(4096) {
     final r = Random(seed);
@@ -205,7 +191,6 @@ class Noise {
   }
 }
 
-/// A sheet of colour: one colour per grid point, blended between them.
 void sheet(Canvas c, Rect r, int nx, int ny, int Function(double x, double y) argb, {BlendMode? blend, Offset Function(double x, double y)? bend}) {
   final n = (nx + 1) * (ny + 1);
   assert(n < 65536);
@@ -237,7 +222,6 @@ void sheet(Canvas c, Rect r, int nx, int ny, int Function(double x, double y) ar
   v.dispose();
 }
 
-/// Many small quads in one draw (yarn, stitches, grass, petals).
 class Quads {
   Quads(int n) : _p = Float32List(n * 12), _c = Int32List(n * 6);
   final Float32List _p;
@@ -262,7 +246,6 @@ class Quads {
     _n++;
   }
 
-  /// A tapered stroke from [a] to [b].
   void bar(Offset a, Offset b, double w0, double w1, int c0, [int? c1]) {
     final d = b - a, l = d.distance;
     if (l == 0) return;
@@ -279,7 +262,6 @@ class Quads {
 }
 
 
-/// Small textures, recorded once and repeated: paper grain, cloth.
 class Tex {
   static final _made = <String, ui.Image>{};
   static ui.Image _tile(String id, int w, int h, void Function(Canvas) draw) => _made.putIfAbsent(id, () {
@@ -306,7 +288,6 @@ class Tex {
     }
   }
 
-  /// Tooth of paper or plaster: one fine speck to a point, very faint.
   static void grain(Canvas c, Rect r, double a, {Path? clip, double scale = 1 / 3}) => _lay(
     c,
     clip,
@@ -335,7 +316,6 @@ class Tex {
     BlendMode.srcOver,
   );
 
-  /// Plain weave: threads over and under.
   static void cloth(Canvas c, Rect r, double a, {Path? clip, double scale = .34, double turn = 0}) => _lay(
     c,
     clip,
@@ -362,7 +342,6 @@ class Tex {
   );
 }
 
-/// Soft edge light and shade under the whole card.
 void shade(Canvas c, Size s, Color dark, double a, {Offset? light, double reach = .75}) {
   final o = light ?? Offset(s.width * .4, s.height * .35);
   c.drawRect(
@@ -371,7 +350,6 @@ void shade(Canvas c, Size s, Color dark, double a, {Offset? light, double reach 
   );
 }
 
-/// Points along a path, evenly spaced, with their direction.
 List<(Offset, double)> along(Path p, double step, {double from = 0}) => [
   for (final m in p.computeMetrics())
     for (var d = from; d < m.length; d += step)

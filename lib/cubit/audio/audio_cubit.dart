@@ -32,9 +32,6 @@ class AudioCubit extends Cubit<AudioState> with SafeEmit<AudioState> {
   static const String _cacheTimestampPrefix = 'cache_timestamp_';
   static const int _cacheExpirationHours = 24;
 
-  // Persists the reader list across state transitions (e.g. AudioLoaded →
-  // SurahAudioLoaded) so widgets can always retrieve it regardless of the
-  // current state.
   List<edition.Data> _lastKnownReaders = [];
   List<edition.Data> get lastKnownReaders => _lastKnownReaders;
 

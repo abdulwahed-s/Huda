@@ -62,7 +62,6 @@ internal class NativePrayerRenewal(private val runtime: PrayerNotificationRuntim
         val accepted = input(configuration)
         return receipt.registrations.all { registration ->
             val event = registration.event
-            // Manual offsets and the night prayer rollover can move the event to another civil date.
             val margin = NativePrayerCalculator.SOURCE_DAY_MARGIN
             (-margin..margin).any { shift ->
                 val date = LocalDate.parse(event.localDate).plusDays(shift)
@@ -79,7 +78,6 @@ internal class NativePrayerRenewal(private val runtime: PrayerNotificationRuntim
         require(envelope.getString("digest") == plan.configurationDigest &&
             runtime.store.text("finalizedSourceGeneration") == envelope.getLong("generation").toString()) { "unfinalizedConfiguration" }
         val configuration = envelope.getJSONObject("configuration")
-        // Both broad fixture parity and this user's accepted events gate autonomous calculation.
         require(runtime.store.text("calculationParity") == plan.configurationDigest) { "calculationParityUnavailable" }
         val calculation = input(configuration)
         val now = Instant.ofEpochMilli(runtime.nowMillis())
@@ -102,7 +100,6 @@ internal class NativePrayerRenewal(private val runtime: PrayerNotificationRuntim
                 val localDate = instant.atZone(ZoneId.of(calculation.timeZoneId)).toLocalDate()
                 val id = PrayerOccurrenceIdentity.idFor(localDate, prayer)
                 if (runtime.store.dao.claim(id) != null) continue
-                // Friday's Dhuhr uses the Jumu'ah labels; older configurations without them fall back to Dhuhr.
                 val friday = NativePrayerStrings.isJumuah(prayer, localDate.toString())
                 val reference = existing.firstOrNull { it.prayer == prayer && NativePrayerStrings.isJumuah(prayer, it.localDate) == friday }
                     ?: existing.firstOrNull { it.prayer == prayer }

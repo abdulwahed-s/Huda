@@ -9,8 +9,6 @@ import 'package:huda/presentation/widgets/share/video/engine/sketch.dart';
 import 'day_life.dart';
 import 'day_scene.dart';
 
-/// Hajj's days, the white days, the evening before a fast, a new sacred
-/// month and Ashura.
 DayPanorama yearDay(DayKind kind) => switch (kind) {
   DayKind.arafah || DayKind.adha || DayKind.firstTen || DayKind.tashreeq => HajjDay(kind),
   DayKind.whiteDays => WhiteDay(),
@@ -68,7 +66,6 @@ class HajjDay extends M9Stage with DayPanorama {
           : dusk ? [0x8a6a76, 0xa07c78, 0x5c4560, 0x2c2442]
           : [0xeea45d, 0xffdd97, 0xd6894c, 0x853f31]));
       final r = Random(91);
-      // The tents of Mina fill the plain, larger as they come nearer.
       final rows = hill ? 5 : dawn ? 0 : 8;
       for (int j = 0; j < rows; j++) {
         final y = 284 + j * (hill ? 7.0 : 7.5 + j * 1.9);
@@ -88,7 +85,6 @@ class HajjDay extends M9Stage with DayPanorama {
       }, day.px);
     }
     if (kind == DayKind.adha) {
-      // Whole pixels, so no flower takes in the edge of the next.
       await bake('flowers', const Rect.fromLTWH(0, 0, 15 * _cell, _cell), () {
         for (int i = 0; i < 15; i++) {
           place((i + .5) * _cell, _cell / 2, 1, 0, () => _flower(i, 1));
@@ -147,7 +143,6 @@ class HajjDay extends M9Stage with DayPanorama {
   void tent(double x, double y, double z, bool lit) {
     place(x, y, z, 0, () {
       if (lit) {
-        // Light through the cloth, and on the sand before the door.
         glowAt(0, 2, 26, [0xffb85c, 0xff9a4a, 0xff9a4a], [.5, .16, 0]);
         oval(-2, 9, 11, 3, 0xffc873, 0, .4);
         path('M -10 0 L 0 -8 L 10 0 L 9 7 L -9 7 Z', grad(0, -8, 0, 7, [0xe9a765, 0xffd98a, 0xfff2c0]));
@@ -184,7 +179,6 @@ class HajjDay extends M9Stage with DayPanorama {
       dot(sx, sunY, 23, grad(sx, sunY - 23, sx, sunY + 23, [0xffffe7, 0xffed94]));
     }
     if (dawn) {
-      // The new month's crescent above the first light.
       final mx = wide ? W * .845 : W * .84, my = wide ? 84.0 : 108.0;
       final moon = Path.combine(PathOperation.difference,
         Path()..addOval(Rect.fromCircle(center: p(mx, my), radius: 15)),
@@ -198,14 +192,12 @@ class HajjDay extends M9Stage with DayPanorama {
       path('M -59 0 Q -41 4 32 0 M -21 6 L 57 2', light, .97, .5);
     }), speed: 9);
     at(.12, () => layer('range'));
-    // The breeze goes through the tents and the trees of the plain.
     at(.3, () => bend('plain', (x, y) {
       final h = clamp((y - 280) / 90);
       return Offset((1.4 + 2.6 * h) * wind(x * 2.6 + y * .8), .8 * h * sin(t * 2.1 + x * .09));
     }, step: 15));
     if (!dusk && !dawn) flock(hill ? (wide ? 176 : 112) : (wide ? 150 : 120), 0x6a4048, every: 22);
     if (dusk) {
-      // Families still awake: the tents' lamps rise and fall.
       at(.3, () {
         for (int i = 0; i < W * .13; i++) {
           final x = W * ((i * .6180) % 1), h = (i * .3819) % 1, y = 292 + 112 * h;
@@ -227,7 +219,6 @@ class HajjDay extends M9Stage with DayPanorama {
     at(.95, () => sway('near', root: 434, tall: 34, amount: 7, step: 11));
     if (kind == DayKind.adha) _pennants();
     if (dawn) at(.7, _tenLamps);
-    // Sand lifts and runs in the wind.
     for (int i = 0; i < (wide ? 170 : 70); i++) {
       final v = .6 + .7 * ((i * .43) % 1), q = (t * v * 52 / (W * .8) + i * .618) % 1, h = (i * .3819) % 1;
       final x = W * (.24 + .8 * q), y = mix(hill ? 356 : 322, 432, h) + 5 * sin(q * 14 + i) - 9 * q;
@@ -235,7 +226,6 @@ class HajjDay extends M9Stage with DayPanorama {
     }
   }
 
-  /// Ten lamps on the road to the horizon, one more lit each day.
   void _tenLamps() {
     double q(int i) => i / 9;
     Offset at(int i) {
@@ -244,7 +234,6 @@ class HajjDay extends M9Stage with DayPanorama {
       final bow = (wide ? 150 : 74) * sin(pi * k) * (1 - .35 * k);
       return p(mix(far.dx, near.dx, pw(k, 1.15)) - bow, mix(far.dy, near.dy, pw(k, 1.2)));
     }
-    // The road.
     final left = <Offset>[], right = <Offset>[];
     for (int j = 0; j <= 90; j++) {
       final k = j / 90 * 1.12;
@@ -262,7 +251,6 @@ class HajjDay extends M9Stage with DayPanorama {
       final o = at(i), z = .2 + .8 * pw(q(i), 1.2);
       final lit = i >= 10 - day.count;
       final order = 9 - i;
-      // Light travels along the road, lamp after lamp, towards the dawn.
       final wave = pw(max(0.0, sin(t * 1.15 + i * .62)), 4);
       final on = lit ? clamp((rise - .3 - .05 * order) / .2) * (.74 + .26 * wave + .05 * sin(t * 5.3 + i * 2)) : 0.0;
       place(o.dx, o.dy, z, 0, () {
@@ -309,8 +297,6 @@ class HajjDay extends M9Stage with DayPanorama {
 
   static const _cell = 52.0;
 
-  /// A flower of the garland. Once it is open it is only swung, so the open
-  /// ones are painted once, side by side.
   void _flower(int i, double open) {
     line(0, -4, 0, 5, 0x8a5a2c, .8);
     leaf(0, 3, 13 * open, 2.4, pale: true);
@@ -379,7 +365,6 @@ class WhiteDay extends M9Stage with DayPanorama {
     sail(wide ? 5 : 3, 196, 244, .9, (x, y, z) => place(x, y, z, 0, () => path('M -86 0 Q -69 -4 -41 -5 Q -31 -12 -18 -9 Q -6 -22 14 -11 Q 25 -13 30 -7 Q 51 -8 59 -4 L 88 -2 C 34 2 0 0 -31 3 Z', grad(0, -14, 0, 3, [0xdfeef4, 0x7fa6c4]), 0, .42)), speed: 9);
     swell('land', 297, amount: 1.1);
     glitter(297, 0xd9f4ee, n: 70, a: .5);
-    // The moon's road on the water.
     group(() {
       c.translate(sx - 270, 0);
       oval(270, 330, 58, 70, radial(270, 326, 68, [0xfff9b3, 0x50decc, 0x28368f], [.6 * rise, .3 * rise, 0]));
@@ -388,7 +373,6 @@ class WhiteDay extends M9Stage with DayPanorama {
     at(1.0, () {
       sway('near', tall: 60, amount: 8);
       place(W - (wide ? 420.0 : 392.0) * (wide ? 1.12 : .86) - (wide ? 20 : 26), wide ? -52 : 62, wide ? 1.12 : .86, 0, () {
-        // The bough moves from the trunk out.
         bend('tree', (x, y) {
           final h = clamp((430 - y) / 300), o = 11 * pw(h, 1.6);
           return Offset(o * wind(x + 200), o * .4 * wind(x * 1.7 + 90));
@@ -438,7 +422,6 @@ class FastEve extends M9Stage with DayPanorama {
         }
       }
       for (final x in [if (wide) W * .46, if (wide) W * .885,
-        // Beside the greeting, never behind it.
         max(fx - 118, day.textEnd + 16)]) {
         rect(x - 6, 222, 12, 74, 0x242648);
         rect(x - 6, 222, 3, 74, 0x5a6796);
@@ -451,7 +434,6 @@ class FastEve extends M9Stage with DayPanorama {
       calmLand(262, .58);
     }, null, .6);
     await sheetLayer('table', () {
-      // The sill where suhoor waits, along the whole window.
       rect(-20, 366, W + 40, 80, grad(0, 366, 0, 440, [0x7d2b3a, 0x5b1c33, 0x2a1030]));
       rect(-20, 363, W + 40, 4, gilt(0, 362, 0, 368));
       for (double x = -14; x < W + 20; x += 24) {
@@ -500,7 +482,6 @@ class FastEve extends M9Stage with DayPanorama {
     sail(wide ? 5 : 3, 186, 232, .85, (x, y, z) => place(x, y, z, 0, () => path('M -86 0 Q -69 -4 -41 -5 Q -31 -12 -18 -9 Q -6 -22 14 -11 Q 25 -13 30 -7 Q 51 -8 59 -4 L 88 -2 C 34 2 0 0 -31 3 Z', grad(0, -14, 0, 3, [0xffe0c4, 0x9fb2cf]), 0, .5)), speed: 8);
     at(.12, () {
       layer('town');
-      // The quarter wakes for suhoor, a window at a time.
       for (int i = 0; i < W * .085; i++) {
         final x = W * ((i * .6180) % 1), y = 294 + 58 * ((i * .3819) % 1);
         if (x < day.textEnd * .8) continue;
@@ -513,7 +494,6 @@ class FastEve extends M9Stage with DayPanorama {
     at(.75, () {
       c.translate(fx - 262, 0);
       layer('supper');
-      // The flame leans in the draught, and its light moves with it.
       final lean = 1.0 * sin(t * 1.7) + .6 * sin(t * 3.9 + 1) + .3 * sin(t * 7.3), lit = s(clamp(rise * 1.5 - .3));
       final live = .72 + .16 * sin(t * 2.3) + .12 * sin(t * 5.1);
       glowAt(168 + 9 * lean, 345, 190, [0xffc46a, 0xff8a35, 0xff8a35], [.5 * live * lit, .17 * live * lit, 0]);
@@ -521,8 +501,6 @@ class FastEve extends M9Stage with DayPanorama {
         final x = 190 + i * 17.0 + 3 * lean, y = 358 + 12 * sin(i * 2.4);
         line(x - 6, y, x + 6, y - 1, 0xfff0c0, 1.5, .8 * lit * clamp(.4 + .6 * sin(t * 2.4 + i * 1.7)));
       }
-      // A thread of smoke.
-      // It is gone before it reaches the words.
       final up = 155 + fx - 262 < day.textEnd + 30 ? clamp((296 - day.textMid - day.textTall * .5 - 16) / 108) : 1.0;
       final wisp = Path()..moveTo(155 + lean, 296);
       for (int i = 1; i <= 26; i++) {
@@ -549,7 +527,6 @@ class MonthDay extends M9Stage with DayPanorama {
 
   static const stream = 'M 267 236 C 357 245 160 263 271 270 C 382 275 368 295 289 306 Q 118 326 238 368 Q 300 396 250 424 L 380 424 Q 372 380 302 359 C 147 330 315 320 354 303 C 428 261 229 275 253 259 Q 335 236 267 236';
 
-  /// Where the water is, row by row.
   static final water = () {
     final f = d(stream), out = <(double, double, double)>[];
     for (double y = 242; y < 420; y += 2) {
@@ -624,7 +601,6 @@ class MonthDay extends M9Stage with DayPanorama {
     final glow = 1 + .1 * sin(t * .7);
     rays(fx, 250, wide ? 420 : 300, 0xfff0c4, .34, n: 9, from: -pi * .97, to: -pi * .03);
     glowAt(fx, 258, (wide ? 330 : 210) * glow, [0xfff0b8, 0xffcf8c, 0xffcf8c], [.6 * rise * glow, .2 * rise, 0]);
-    // The new crescent is the news of the month.
     final mx = (wide ? W * .665 : W * .67) - cam * .35, my = (wide ? 104 : 128) + 74 * (1 - s(rise));
     twinkle(wide ? 26 : 13, W * .4, roof + 12, W, 170, seed: 8);
     glowAt(mx, my, 90 * glow, [0xfff4d2, 0xffe0b0, 0xffe0b0], [.5 * glow, .15, 0]);
@@ -643,7 +619,6 @@ class MonthDay extends M9Stage with DayPanorama {
     shades(262, 420, a: .26, k: 0x0f2f35, speed: 20);
     at(.42, () {
       c.translate(fx - 270, 26);
-      // The stream runs down the valley.
       for (int j = 0; j < 90; j++) {
         final q = (t * (.16 + .03 * (j % 4)) + j * .618) % 1;
         final (y0, a, z) = water[((j * .381966 + (t * (.16 + .03 * (j % 4)) + j * .618).floor() * .27) % 1 * water.length).floor()];
@@ -658,8 +633,6 @@ class MonthDay extends M9Stage with DayPanorama {
   }
 }
 
-/// Ashura: the sea stands apart "like great mountains", in steps on both
-/// sides, and the way of sand winds between them to the dawn.
 class AshuraDay extends M9Stage with DayPanorama {
   AshuraDay() : super(daySpec(CardWorld.fasts, '13'));
   double get fx => wide ? W * .68 : W * .73;
@@ -668,7 +641,6 @@ class AshuraDay extends M9Stage with DayPanorama {
   @override
   Offset get source => Offset(fx, 262);
 
-  /// The way: its middle, half its width and its height on the view.
   (double, double, double) way(double q) => (
     fx + (wide ? 58 : 30) * sin(q * 4.4) * (.25 + .75 * q),
     mix(5, wide ? 150 : 92, pw(q, 1.55)),
@@ -680,14 +652,11 @@ class AshuraDay extends M9Stage with DayPanorama {
     return k > 0 ? h : h * (wide ? .92 : mix(1, .62, steps[j]));
   }
 
-  /// One mountain of water: the face over the way, then the long back of the
-  /// swell. [out] steps further into the water, for the lines inside it.
   Path _ridge(int j, double k, {double out = 0, bool wall = false}) {
     final (cx, half, y) = way(steps[j]);
     final h = tall(j, k) - out * .9, x = cx + k * (half + out * .75), z = .35 + .65 * steps[j];
     final f = Path();
     if (wall) {
-      // The wall runs on towards us along the way.
       for (int i = 0; i <= 12; i++) {
         final q = mix(1.06, steps[j], i / 12); final (mx, w, yy) = way(q);
         final o = p(mx + k * (w + out * (.75 + 1.1 * (q - steps[j]))), yy);
@@ -731,7 +700,6 @@ class AshuraDay extends M9Stage with DayPanorama {
       a.close();
       path(a, grad(0, 290, 0, 440, [0xfff6cf, 0xffdc9c, 0xe9b070, 0xb97b4c]));
       mask(a, () {
-        // Ripples the sea left in the sand.
         for (int i = 0; i < 44; i++) {
           final q = pw((i + 1) / 44, .9); final (cx, half, y) = way(q);
           final f = Path()..moveTo(cx - half, y);
@@ -740,7 +708,6 @@ class AshuraDay extends M9Stage with DayPanorama {
           }
           path(f, i.isEven ? 0xa8623c : 0xfff6d8, .5 + .9 * q, .22 + .2 * q);
         }
-        // Wet, and bright, at the foot of the water.
         for (final k in [-1.0, 1.0]) {
           for (int i = 0; i < 70; i++) {
             final q = i / 70; final (cx, half, y) = way(q);
@@ -765,9 +732,7 @@ class AshuraDay extends M9Stage with DayPanorama {
     final f = _ridge(j, k, wall: true)..lineTo(cx + k * (W + 700), 470)..close();
     path(f, grad(0, y - h, 0, max(y, y - h + 150), _ink(j), const [0, .16, .42, .72, 1]));
     mask(f, () {
-      // The dawn shines through the thin edge.
       path(f, grad(x - k * 4, 0, x + k * (30 + h * .62), 0, [0xfff2bf, 0xffe39c, 0xffe39c], null, [.62, .22, 0]));
-      // The lines of the swell, one inside the other.
       final n = 5 + (z * 11).round();
       for (int i = 1; i <= n; i++) {
         final o = i * (3.4 + 6.4 * z), a = (1 - i / (n + 2));
@@ -780,7 +745,6 @@ class AshuraDay extends M9Stage with DayPanorama {
         path(Path()..moveTo(x + k * (h * .2 + a), b0)..quadraticBezierTo(x + k * (h * .2 + a + w * .5), b0 - 3 * z, x + k * (h * .2 + a + w), b0 + 1), i.isEven ? 0xdffbee : 0x0a3f5e, rand(r, .4, 1.5), rand(r, .12, .4));
       }
     });
-    // Foam along the crest: a bright edge and round white caps.
     final edge = max(-20.0, day.textEnd);
     path(line0, grad(edge - 40, 0, edge + 70, 0, [0xfffdf0, 0xfffdf0], null, [.1, .95]), 1 + 2.2 * z);
     final r = Random(70 + j + (k > 0 ? 0 : 5));
@@ -791,7 +755,6 @@ class AshuraDay extends M9Stage with DayPanorama {
         final rr = (.7 + 2.6 * pw(r.nextDouble(), 2.4)) * (.5 + 1.8 * z) * clamp((at - h * .6) / (h * .5));
         final white = blend(0xfffef4, 0xffe6bd, .5 * (1 - z));
         dot(o.dx + rand(r, -2, 2) * z, o.dy + rr * .5, rr, white, .96);
-        // The foam trails down the back of the water.
         for (int n = 1; n < 4; n++) {
           dot(o.dx + k * n * rand(r, 1, 6) * z, o.dy + n * rand(r, 2, 6) * z, rr * (.7 - .16 * n), white, .8 - .2 * n);
         }
@@ -811,7 +774,6 @@ class AshuraDay extends M9Stage with DayPanorama {
     sail(wide ? 5 : 3, 150, 196, .9, (x, y, z) => cloudOf(x, y, z), speed: 8);
     at(.4, () {
       layer('sand');
-      // Its light lies along the wet sand.
       for (int i = 0; i < 46; i++) {
         final q = pw((i + .5) / 46, .8); final (cx, half, y) = way(q); final f = sin(t * (1.1 + .2 * (i % 4)) + i * 2.1);
         final w = half * (.16 + .2 * f.abs());
@@ -821,7 +783,6 @@ class AshuraDay extends M9Stage with DayPanorama {
     for (int j = 0; j < steps.length; j++) {
       final z = steps[j]; final (cx, half, y) = way(z);
       at(.2 + .75 * z, () {
-        // Each mountain heaves on its own breath; its foot stays on the sand.
         bend('sea$j', (x, yy) {
           final h = clamp((y - yy) / (tall(j, 1) * .8)), k = x < cx ? -1 : 1;
           final a = (3 + 10 * z) * h;
@@ -832,7 +793,6 @@ class AshuraDay extends M9Stage with DayPanorama {
     }
   }
 
-  /// Light running in the water, spray off the crest, foam at the foot.
   void _alive(int j, double cx, double half, double y) {
     final z = steps[j];
     for (final k in [-1.0, 1.0]) {
@@ -853,7 +813,6 @@ class AshuraDay extends M9Stage with DayPanorama {
         dot(x + k * (h * .16 + a) - k * 20 * z * v, y - h + a * .12 - 34 * z * sin(pi * v), (.7 + 1.9 * z) * (1 - .55 * v), 0xfffdf0, .95 * sin(pi * v) * rise);
       }
     }
-    // The sea breathes at its foot.
     final from = j == 0 ? 0.0 : steps[j - 1];
     for (final k in [-1.0, 1.0]) {
       final f = Path();

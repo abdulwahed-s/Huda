@@ -7,7 +7,6 @@ enum MacPrayerFocusStyle { compact, immersive }
 const macPrayerKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const macPrayerAdvanceMinutes = [0, 5, 10, 15, 30];
 
-/// One prayer's own settings; anything null follows the defaults.
 class MacPrayerOverride {
   const MacPrayerOverride({
     this.off = false,
@@ -18,7 +17,6 @@ class MacPrayerOverride {
     this.advanceMinutes,
   });
 
-  /// No alert for this prayer.
   final bool off;
   final MacPrayerReminderMode? mode;
   final MacPrayerAdhanDelivery? delivery;
@@ -57,7 +55,6 @@ class MacPrayerOverride {
   }
 }
 
-/// The native service is the authority for these preferences, including startup.
 class MacPrayerExperience {
   const MacPrayerExperience({
     this.configured = false,
@@ -84,11 +81,9 @@ class MacPrayerExperience {
 
   final bool configured, enabled, backgroundEnabled, startAtLogin;
 
-  /// Minutes before each prayer for a reminder; 0 for none.
   final int advanceMinutes;
   final Map<String, MacPrayerOverride> overrides;
 
-  /// The settings [prayer] uses: its own where set, otherwise these.
   MacPrayerExperience forPrayer(String prayer) {
     final own = overrides[prayer];
     return copyWith(

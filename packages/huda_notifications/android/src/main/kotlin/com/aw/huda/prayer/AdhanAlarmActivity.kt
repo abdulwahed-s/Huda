@@ -28,17 +28,6 @@ import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 
-/**
- * The Adhan alarm, "Lantern light" (owner's pick, 2026-12-11): always night,
- * the lantern's roses of light over the prayer's name, time and the adhan's
- * own words, then an honest status, a gilt rule for what's left, and Stop.
- *
- * Overview and Stop remain usable without a Flutter engine or first unlock:
- * the colours and words come from [AdhanAlarmLook], kept in device-protected
- * storage. The views are built once per Activity and bound again on every
- * runtime event; the one motion (the light breathing while the adhan plays)
- * stops when animations are off.
- */
 class AdhanAlarmActivity : Activity() {
     private val runtime get() = PrayerNotificationRuntime.get(this)
     private var sessionId = ""
@@ -82,7 +71,6 @@ class AdhanAlarmActivity : Activity() {
         sessionId = savedInstanceState?.getString("session") ?: intent.getStringExtra("session").orEmpty()
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
         else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
-        // Over the lock screen the phone sleeps again after a few seconds; stay lit while the adhan sounds.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         wakeScreen()
         locale = if (sahur) runtime.sahur.settings.locale else runtime.livePolicy.values["localeCode"] as? String ?: "en"
@@ -98,11 +86,6 @@ class AdhanAlarmActivity : Activity() {
         runtime.subscribe(observer)
         bind()
     }
-    /**
-     * Some phones (EMUI on Android 10) show the alarm over the lock screen but
-     * leave the screen off despite setTurnScreenOn. Wake it directly; the
-     * keep-screen-on flag holds it after that.
-     */
     private fun wakeScreen() {
         val power = getSystemService(PowerManager::class.java) ?: return
         if (power.isInteractive) return
@@ -127,9 +110,7 @@ class AdhanAlarmActivity : Activity() {
     private val rtl get() = look.rtl
     private val screen get() = resources.configuration
     private val landscape get() = screen.screenWidthDp > screen.screenHeightDp
-    /** Short or landscape: the art shrinks to a band and the hadith line goes. */
     private val compact get() = landscape || screen.screenHeightDp < 640
-    /** Tablets and the open Fold: a centred, larger column. */
     private val scale get() = if (!landscape && screen.screenHeightDp > 900 && screen.screenWidthDp >= 600) 1.4f else 1f
 
     private fun font(name: String): Typeface? = runCatching {
@@ -164,11 +145,9 @@ class AdhanAlarmActivity : Activity() {
 
         art = LanternLightView(this, tone).also { it.rtl = rtl }
 
-        // The words: date, the prayer and its time, the adhan's own call and its meaning, a hadith.
         words = column(Gravity.CENTER_VERTICAL)
         eyebrow = label(if (rtl) 14f * k else 11.5f * k, tone.gilt, bold = true).apply {
             if (!rtl) {
-                // Capitals by the app language's rules: the Turkish "i" becomes "İ".
                 if (look.digits != "urdu") textLocale = Locale.forLanguageTag(locale.replace('_', '-'))
                 letterSpacing = 0.19f; isAllCaps = true
             }
@@ -180,7 +159,6 @@ class AdhanAlarmActivity : Activity() {
         }
         words.add(title, top = 6)
         time = label((if (c) 28f else 36f) * k, withAlpha(tone.ink, .92f)).apply { visibility = View.GONE }
-        // Amiri's tall line box leaves air under the name; the time sits closer.
         words.add(time, top = -6 * k)
         call = label((if (c) 22f else 26f) * k, tone.gilt).apply {
             textDirection = View.TEXT_DIRECTION_RTL; textLocale = Locale.forLanguageTag("ar")
@@ -192,7 +170,6 @@ class AdhanAlarmActivity : Activity() {
         hadith = label(13f * k, withAlpha(tone.ink, .58f)).apply { setLineSpacing(0f, 1.3f) }
         words.add(hadith, top = 10)
 
-        // The actions: what's playing, what's left, Stop, and the quiet ways out.
         actions = column(Gravity.BOTTOM)
         status = label(13.5f * k, withAlpha(tone.ink, .7f)).apply {
             setLineSpacing(0f, 1.25f); compoundDrawablePadding = dp(8)
@@ -207,7 +184,6 @@ class AdhanAlarmActivity : Activity() {
             text = if (sahur) runtime.sahur.settings.stop else strings.stop
             isAllCaps = false; minHeight = stopHeight; minimumHeight = stopHeight; stateListAnimator = null
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f * k); typeface = amiriBold
-            // Amiri's line box is tall; the default button padding would clip it at 56 dp.
             setPadding(dp(16), 0, dp(16), 0); includeFontPadding = false
             setTextColor(tone.ink)
             val face = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(tone.lit, tone.litEnd)).apply {
@@ -281,11 +257,6 @@ class AdhanAlarmActivity : Activity() {
         return root
     }
 
-    /**
-     * Places the light and sizes the space above the words, from the whole
-     * window (the light shines behind the status bar, as in the mockups):
-     * portrait puts it in a band at the top, landscape in the start third.
-     */
     private fun place(width: Int, height: Int) {
         if (width == 0 || height == 0) return
         if (landscape) {
@@ -305,8 +276,6 @@ class AdhanAlarmActivity : Activity() {
         val bottom = if (tall) top + dp(24) else dp(16)
         column.setPadding(side, 0, side, bottom)
         stop.layoutParams = stop.layoutParams.apply { this.width = min(dp(420 * scale), cw) }
-        // Measure the words and actions; the light gives up height before any words do,
-        // and the hadith line goes only if the band at its smallest still doesn't fit.
         val preferred = if (compact) min(dp(170).toFloat(), box * .26f) else min(dp(340).toFloat(), box * .4f)
         fun spare(): Float {
             val spec = View.MeasureSpec.makeMeasureSpec(cw, View.MeasureSpec.EXACTLY)
@@ -348,7 +317,6 @@ class AdhanAlarmActivity : Activity() {
             }
         } else hadith.visibility = View.GONE
 
-        // Honest status: preparing, what's actually playing, or why the chosen recording isn't.
         val chosen = runtime.effective(session.prayer).reciterId
         val missing = playing && !isSahur && session.reciterId != chosen && chosen != "huda-default"
         when {
@@ -377,7 +345,6 @@ class AdhanAlarmActivity : Activity() {
         if (detailsFor != key) { detailsFor = key; loadDetails(session) }
     }
 
-    /** The row and reciter name come from storage, off the main thread, once per session and recording. */
     private fun loadDetails(session: SessionData) {
         runtime.delivery.execute {
             val row = runCatching { runtime.ownedRows().firstOrNull { it.id == session.occurrenceId } }.getOrNull()
@@ -390,7 +357,6 @@ class AdhanAlarmActivity : Activity() {
                 reciterName = name
                 val zoned = row?.let { runCatching { Instant.ofEpochMilli(it.utcMillis).atZone(ZoneId.of(it.timeZone)) }.getOrNull() }
                 if (zoned != null) {
-                    // The stored date is at the prayer location; it settles Friday's Jumu'ah and the eyebrow.
                     rowDate = row.localDate.ifEmpty { zoned.toLocalDate().toString() }
                     if (runtime.liveSession?.automatic == true) eyebrow.text = look.eyebrow(LocalDate.parse(rowDate))
                     val clock = look.clock(zoned, DateFormat.is24HourFormat(this))
@@ -424,7 +390,6 @@ class AdhanAlarmActivity : Activity() {
         remaining.text = look.left(look.digits(String.format(Locale.ROOT, "%d:%02d", left / 60, left % 60)))
     }
 
-    /** The light breathes slowly while the adhan plays; nothing moves when animations are off. */
     private fun breathe(on: Boolean) {
         if (on == (breathing != null)) return
         breathing?.cancel(); breathing = null
@@ -438,6 +403,5 @@ class AdhanAlarmActivity : Activity() {
         }
     }
 
-    /** Battery saver and "Remove animations" set the duration scale to zero. */
     private fun animatorsEnabled() = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
 }

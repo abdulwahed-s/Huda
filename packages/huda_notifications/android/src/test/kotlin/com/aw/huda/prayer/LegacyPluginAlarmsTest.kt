@@ -48,7 +48,6 @@ class LegacyPluginAlarmsTest {
     }
     @After fun cleanup() { PrayerNotificationRuntime.clearForTesting(); io.shutdownNow() }
 
-    /** An entry as FLN 22 saved it for `zonedSchedule`. */
     private fun entry(id: Int, local: String, components: String? = null, payload: String? = null,
         channel: String = "islamic_reminders") = JSONObject().put("id", id).put("title", "Title $id").put("body", "Body $id")
         .put("channelId", channel).put("channelName", "Islamic Reminders").put("importance", 4).put("priority", 1)
@@ -58,7 +57,6 @@ class LegacyPluginAlarmsTest {
             payload?.let { put("payload", it) }
         }
 
-    /** What FLN left behind: its cache entry and an alarm targeting its receiver. */
     private fun scheduleLikeFln(vararg entries: JSONObject) {
         val saved = JSONArray().apply { entries.forEach { put(it) } }
         assertTrue(context.getSharedPreferences("scheduled_notifications", Context.MODE_PRIVATE).edit()
@@ -79,7 +77,6 @@ class LegacyPluginAlarmsTest {
         return JSONArray(raw).let { rows -> (0 until rows.length()).map { rows.getJSONObject(it) } }
     }
 
-    /** Fires the alarm FLN registered, the way AlarmManager would. */
     private fun fire(id: Int) {
         val alarm = alarms.scheduledAlarms.single { Shadows.shadowOf(it.operation).requestCode == id }
         val intent = Shadows.shadowOf(alarm.operation).savedIntent
@@ -91,7 +88,6 @@ class LegacyPluginAlarmsTest {
     @Test fun repeatsFollowThePluginsDateComponents() {
         val daily = entry(1002, "2026-10-13T07:00", "Time")
         assertEquals(LocalDateTime.parse("2026-10-14T07:00"), LegacyPluginSchedule.next(daily, now))
-        // 2026-10-16 is a Friday.
         val weekly = entry(1001, "2026-10-09T09:00", "DayOfWeekAndTime")
         assertEquals(LocalDateTime.parse("2026-10-16T09:00"), LegacyPluginSchedule.next(weekly, now))
         val yearly = entry(4200, "2024-02-29T08:00", "DateAndTime")
@@ -100,7 +96,6 @@ class LegacyPluginAlarmsTest {
     }
 
     @Test fun aDailyReminderIsShownThroughHudaAndRearmedInThePluginsFormat() {
-        // Huda's launcher activity, which the tap opens.
         Shadows.shadowOf(context.packageManager).addResolveInfoForIntent(
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(context.packageName),
             ResolveInfo().apply { activityInfo = ActivityInfo().apply { packageName = context.packageName; name = "MainActivity" } })
@@ -161,7 +156,6 @@ class LegacyPluginAlarmsTest {
         val prayer = entry(id, "2026-10-14T05:00", payload = payload, channel = "prayer_times_channel")
         scheduleLikeFln(prayer)
 
-        // An early callback keeps the entry and fires again on time.
         now = utc - 60_000
         fire(id)
         assertTrue(posted.isEmpty())
@@ -174,7 +168,6 @@ class LegacyPluginAlarmsTest {
         assertTrue(cached().isEmpty())
         assertNotNull(offMain { runtime.store.dao.claim(id.toLong()) })
 
-        // A duplicate of the same alarm is never shown twice.
         scheduleLikeFln(prayer)
         fire(id)
         assertEquals(1, posted.size)
@@ -196,7 +189,6 @@ class LegacyPluginAlarmsTest {
         val id = PrayerOccurrenceIdentity.idFor(Instant.ofEpochMilli(utc).atZone(zone).toLocalDate(), "fajr").toInt()
         scheduleLikeFln(
             entry(id, "2026-10-14T05:00", payload = """{"type":"prayer_time","prayer":"fajr"}""", channel = "prayer_times_channel"),
-            // A calendar event without a payload can have a hashed ID in the prayer range.
             entry(2100, "2026-11-01T07:00", "DateAndTime", channel = "event_reminder"),
             entry(1002, "2026-10-14T07:00", "Time"))
 
@@ -215,7 +207,6 @@ class LegacyPluginAlarmsTest {
             .put("scheduledUtc", Instant.ofEpochMilli(utc).toString()).put("timeZone", zone.id).toString()
         scheduleLikeFln(entry(1002, "2026-10-14T07:00", "Time"),
             entry(id, "2026-10-13T19:00", payload = payload, channel = "prayer_times_channel"))
-        // A reboot clears every alarm.
         alarms.scheduledAlarms.forEach { context.getSystemService(AlarmManager::class.java).cancel(it.operation!!) }
 
         offMain { LegacyPluginAlarms.repair(context) }

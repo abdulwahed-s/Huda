@@ -5,19 +5,6 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.IntBuffer
 
-/**
- * RGBA8888 → YUV 4:2:0, BT.709 matrix, limited ("TV") range, written into a
- * MediaCodec input [Image] of any layout (I420, NV12, NV21, padded strides).
- * The encoder is told the same (COLOR_STANDARD_BT709 + COLOR_RANGE_LIMITED),
- * so a player decoding with the tagged matrix gets the frame's own RGB back.
- *
- * Fixed point, 16-bit fractions:
- *   Y  = 16  + ( 0.1826 R + 0.6142 G + 0.0620 B)
- *   Cb = 128 + (-0.1006 R - 0.3386 G + 0.4392 B)
- *   Cr = 128 + ( 0.4392 R - 0.3989 G - 0.0403 B)
- * Chroma is taken from the 2×2 average (co-sited centre, as H.264 assumes
- * for 4:2:0 left/centre siting closely enough for painted art).
- */
 internal class Bt709Converter(private val width: Int, private val height: Int) {
 
     private val rowA = IntArray(width)
@@ -66,7 +53,6 @@ internal class Bt709Converter(private val width: Int, private val height: Int) {
                 val r = r0 + r1 + r2 + r3
                 val g = g0 + g1 + g2 + g3
                 val b = b0 + b1 + b2 + b3
-                // Sums of four: 18-bit shift = 16-bit fraction + divide by 4.
                 uRow[c] = clamp(((-6596 * r - 22189 * g + 28785 * b + (1 shl 17)) shr 18) + 128)
                 vRow[c] = clamp(((28785 * r - 26145 * g - 2640 * b + (1 shl 17)) shr 18) + 128)
                 x += 2

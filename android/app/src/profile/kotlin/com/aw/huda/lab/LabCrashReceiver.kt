@@ -12,20 +12,6 @@ import android.system.OsConstants
 import android.util.Log
 import com.aw.huda.prayer.PrayerDiagnostics
 
-/**
- * Crash-reporting lab triggers (plan Phase 4 item 11). This source set only
- * compiles into `*Profile` builds, so release builds contain none of it.
- *
- * Only the shell can send it (the receiver requires `android.permission.DUMP`):
- *
- *     adb shell am broadcast -n com.aw.huda/.lab.LabCrashReceiver --es mode <mode>
- *
- * Modes: `jvm_main`, `jvm_bg`, `native` (`SIGSEGV` via `sendSignal`), `anr`
- * (blocks the receiver's main thread for 25 s; send it with
- * `-f 0x10000000` so the 10 s foreground-broadcast timeout applies),
- * `service` (a direct-boot-aware service throws in `onStartCommand`),
- * `handled` (one `PrayerDiagnostics` record).
- */
 class LabCrashReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val mode = intent.getStringExtra("mode") ?: return
@@ -35,7 +21,6 @@ class LabCrashReceiver : BroadcastReceiver() {
     companion object {
         const val TAG = "HudaLabCrash"
 
-        /** The receiver and the in-app Profile diagnostics channel share these triggers. */
         fun trigger(context: Context, mode: String): Boolean {
             if (mode !in setOf("jvm_main", "jvm_bg", "native", "anr", "service", "handled")) return false
             return Handler(Looper.getMainLooper()).post { runTrigger(context, mode) }
@@ -52,8 +37,6 @@ class LabCrashReceiver : BroadcastReceiver() {
                 "service" -> try {
                     context.startService(Intent(context, LabCrashService::class.java))
                 } catch (error: IllegalStateException) {
-                    // Background start limits: allow-list the app first
-                    // (`adb shell cmd deviceidle whitelist +com.aw.huda`).
                     Log.w(TAG, "HUDA_LAB service start refused", error)
                 }
                 "handled" -> PrayerDiagnostics.report("lab_handled", IllegalStateException("labcrash: handled failure"))
@@ -62,7 +45,6 @@ class LabCrashReceiver : BroadcastReceiver() {
     }
 }
 
-/** Throws as soon as it starts (the direct-boot crash scenario). */
 class LabCrashService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 

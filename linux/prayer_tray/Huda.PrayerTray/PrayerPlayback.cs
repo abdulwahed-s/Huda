@@ -7,7 +7,6 @@ namespace Huda.PrayerTray;
 internal sealed record PlaybackStatus(string? SessionId = null, string State = "idle", double Position = 0,
     double Duration = 0, bool Fallback = false, string? Error = null);
 
-// One libmpv client, one cancellable generation; no child shell, loop or device-volume changes.
 internal sealed class PrayerPlayback : IAsyncDisposable
 {
     private const string Library = "libmpv.so.2";
@@ -88,7 +87,6 @@ internal sealed class PrayerPlayback : IAsyncDisposable
                 if (ev.Id == 21 && playback is null) playback = Stopwatch.StartNew();
                 if (ev.Id == 7)
                 {
-                    // mpv_event_end_file: reason, error. Errors retain the notification.
                     if (ev.Data != IntPtr.Zero && Marshal.ReadInt32(ev.Data) == 4) Check(Marshal.ReadInt32(ev.Data, 4));
                     break;
                 }

@@ -80,7 +80,6 @@ class App extends StatefulWidget {
   State<App> createState() => _AppState();
 }
 
-/// Everything the light at the foot of the page can show.
 List<LightSource> _lightSources(BuildContext context) => [
   if (canMakeVideos) VideoLight(),
   DownloadLight(
@@ -109,8 +108,6 @@ class _AppState extends State<App> {
     super.initState();
     WidgetDeepLinkHandler.start();
     unawaited(NotificationTaps.install());
-    // Video renders killed with the app are reported as unfinished, and
-    // old or shared outputs are deleted (off the first frame).
     if (!kIsWeb && defaultTargetPlatform != TargetPlatform.linux) {
       Future<void>.delayed(const Duration(seconds: 3), () {
         if (mounted) unawaited(VideoRenderJobs.instance.restore());
@@ -313,15 +310,11 @@ class _AppState extends State<App> {
                         themeState.textScaleFactor;
                     final nativeTint = Theme.of(context).colorScheme.primary;
                     final menuL10n = AppLocalizations.of(context);
-                    // The iOS alarm alert is always night, like the
-                    // Android alarm screen: the dark Lantern tokens.
                     final alarmLantern = WidgetLanternTokens.of(
                       themeState.colorTheme,
                       Brightness.dark,
                       themeState.savedDetails,
                     );
-                    // Time format (Settings): resolved here once, and the
-                    // MediaQuery below carries it to Material widgets.
                     final use24HourClock = themeState.timeFormat.use24Hour(
                       device: MediaQuery.alwaysUse24HourFormatOf(context),
                     );
@@ -359,9 +352,6 @@ class _AppState extends State<App> {
                           debugPrint('iOS prayer presentation failed: $error');
                         }),
                       );
-                      // The alarm screen, the Miqaat lock screen and the
-                      // iOS shield speak the app's language and Numerals;
-                      // sent only when something changed.
                       unawaited(NativeAlarmLook.publish());
                       unawaited(
                         WindowsPrayerTaskbarBridge.syncPresentation(
@@ -422,7 +412,6 @@ class _AppState extends State<App> {
                           ),
                         ),
                         child: IOSFoldDisplayFeatures(
-                          // What still goes on stays reachable everywhere.
                           child: LivingLight(
                             navigatorKey: App.navigatorKey,
                             sources: _lightSources,

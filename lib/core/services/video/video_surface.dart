@@ -5,31 +5,22 @@ import 'package:huda/presentation/widgets/share/video/engine/film.dart';
 
 import 'video_render_state.dart';
 
-/// Where a job is, as the system surfaces show it (notifications, the Live
-/// Activity, the Dock, the menu-bar popover, the taskbar).
 enum VideoSurfaceStage {
-  /// Queued behind another video.
   waiting,
 
-  /// Fetching and measuring the recitation.
   preparing,
 
-  /// Painting and encoding frames.
   making,
 
-  /// Frames stopped until Huda is in front again.
   paused,
 
   done,
   failed,
   cancelled;
 
-  /// Still showing progress.
   bool get active => index <= paused.index;
 }
 
-/// The words the surfaces carry besides the job's own (passed once per
-/// update; native code has no strings of its own).
 @immutable
 class VideoSurfaceLabels {
   const VideoSurfaceLabels({
@@ -62,11 +53,6 @@ class VideoSurfaceLabels {
   int get hashCode => Object.hash(cancel, share, save, openFolder, channel);
 }
 
-/// One job as every system surface draws it (approved spec M3.2, the `n*`
-/// shots): the cover, a headline ("Making your video"), the subject
-/// ("Al-Baqarah 255–257"), one status ("1 min left"), and a bar that is
-/// segmented only when the video is split. Built from the job state by
-/// [VideoSurface.of]; sent to the platform by `VideoBackground.surface`.
 @immutable
 class VideoSurface {
   const VideoSurface({
@@ -90,54 +76,34 @@ class VideoSurface {
   final String job;
   final VideoSurfaceStage stage;
 
-  /// "Making your video", "Video paused", "Your video is ready".
   final String headline;
 
-  /// The video's title: the passage or the card.
   final String subject;
 
-  /// One line: "1 min left", "Part 2 of 3 · 1 min left", "Open Huda to
-  /// continue". Empty when the stage says it all.
   final String status;
 
-  /// [subject] and [status] on one line, for surfaces with a single text
-  /// line (the classic Android notification, the iOS system task):
-  /// "Al-Baqarah 255–257 · 1 min left".
   final String line;
 
-  /// The shortest form, for the Android status-bar chip: "1 min" or "62%".
   final String chip;
 
-  /// Compact Dynamic Island text, even when the Android chip shows time.
   final String percent;
 
-  /// 0–1, or null while it can't be measured (waiting, preparing).
   final double? progress;
 
-  /// The bar's segments as fractions of the whole (summing to 1). One
-  /// segment unless the video is split, then one per part.
   final List<double> segments;
 
-  /// The part being made (0-based).
   final int part;
 
   final Duration? eta;
 
-  /// A small poster PNG (the film's representative frame), or null.
   final String? cover;
 
-  /// Files made (for the done state).
   final int outputs;
 
   final VideoSurfaceLabels labels;
 
   bool get split => segments.length > 1;
 
-  /// Builds the surface for [state] of job [job] titled [title].
-  ///
-  /// [segments] are the parts' frame counts (null or one entry when not
-  /// split); [preparingShare] is the share of the bar the recitation takes
-  /// before the first frame (the render loop's `base`).
   factory VideoSurface.of({
     required String job,
     required String title,
@@ -161,7 +127,6 @@ class VideoSurface {
     final sep = texts.separator;
     final eta = state.eta;
     final String headline, status, chip;
-    // 100% only once the file is there.
     final percent = texts.percent(
       stage.active ? min(state.progress, .99) : state.progress,
     );
@@ -229,7 +194,6 @@ class VideoSurface {
     );
   }
 
-  /// Everything a surface draws, for the platform channel.
   Map<String, Object?> toMap() => {
     'job': job,
     'stage': stage.name,
@@ -239,7 +203,6 @@ class VideoSurface {
     'line': line,
     'chip': chip,
     'percent': percent,
-    // Permille, −1 while indeterminate (the channel's existing convention).
     'progress': progress == null ? -1 : (progress! * 1000).round(),
     'segments': [for (final s in segments) (s * 1000).round()],
     'part': part,
@@ -249,8 +212,6 @@ class VideoSurface {
     'labels': labels.toMap(),
   };
 
-  /// Same job, stage, headline, segments and cover: only the progress and
-  /// the time left may differ.
   bool sameShape(VideoSurface other) =>
       other.job == job &&
       other.stage == stage &&
@@ -268,9 +229,6 @@ class VideoSurface {
       '${progress?.toStringAsFixed(3)} $segments)';
 }
 
-/// The bar's segments: one per part, by frame count, with the recitation's
-/// [preparingShare] at the start of the first. A single video is one
-/// segment.
 List<double> surfaceSegments(List<int>? partFrames, double preparingShare) {
   if (partFrames == null || partFrames.length < 2) return const [1];
   final total = partFrames.fold<int>(0, (a, b) => a + b);
@@ -282,7 +240,6 @@ List<double> surfaceSegments(List<int>? partFrames, double preparingShare) {
   ];
 }
 
-/// The strings [VideoSurface] needs; `VideoJobTexts` implements them.
 abstract interface class VideoSurfaceTexts {
   String get makingTitle;
   String get pausedTitle;
@@ -302,27 +259,14 @@ abstract interface class VideoSurfaceTexts {
   VideoSurfaceLabels get labels;
 }
 
-/// What a throttle decided about a surface update.
 enum VideoSurfaceSend {
-  /// Send it now.
   now,
 
-  /// Too soon after the last: send it when the gap is over, unless a newer
-  /// one replaces it.
   later,
 
-  /// Nothing a viewer would notice changed: drop it.
   drop,
 }
 
-/// Limits how often a surface is updated.
-///
-/// Stage, headline, segments or cover changing always go at once. The
-/// progress and the time left (status, chip) wait [gap] since the last
-/// update; progress alone must also move at least [minStep] (a new time
-/// left is never dropped, only held). Platforms differ: the Android notification and the Dock take
-/// about one update a second; the Live Activity far fewer (ActivityKit
-/// budgets and coalesces updates).
 class VideoSurfaceThrottle {
   VideoSurfaceThrottle({required this.gap, this.minStep = 0});
 
@@ -334,7 +278,6 @@ class VideoSurfaceThrottle {
 
   VideoSurface? get last => _last;
 
-  /// Per platform: see the class comment.
   factory VideoSurfaceThrottle.forPlatform(TargetPlatform platform) =>
       switch (platform) {
         TargetPlatform.iOS => VideoSurfaceThrottle(
@@ -347,7 +290,6 @@ class VideoSurfaceThrottle {
         _ => VideoSurfaceThrottle(gap: const Duration(seconds: 1)),
       };
 
-  /// Decides about [next] at [now] without recording it.
   VideoSurfaceSend decide(VideoSurface next, DateTime now) {
     final last = _last, at = _at;
     if (last == null || at == null || !last.sameShape(next)) {
@@ -366,13 +308,11 @@ class VideoSurfaceThrottle {
         : VideoSurfaceSend.later;
   }
 
-  /// Records that [s] was sent at [now].
   void sent(VideoSurface s, DateTime now) {
     _last = s;
     _at = now;
   }
 
-  /// How long until a held update may go.
   Duration wait(DateTime now) {
     final at = _at;
     if (at == null) return Duration.zero;
@@ -386,6 +326,4 @@ class VideoSurfaceThrottle {
   }
 }
 
-/// The moment a film's cover (poster) is taken from: the first picture, which
-/// is complete and the one a chat shows.
 double filmCoverTime(Film film) => film is SceneFilm ? 0 : film.duration / 2;

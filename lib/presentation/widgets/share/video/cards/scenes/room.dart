@@ -8,8 +8,6 @@ import '../../engine/sketch.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// A quiet room of a mosque: the sun comes through a coloured window that we
-/// don't see, and its light wanders over the floor while the ayah is recited.
 class RoomPage extends CardPage {
   RoomPage(CardWords text)
     : super(
@@ -49,7 +47,6 @@ class RoomPage extends CardPage {
 
   double get _down => mix(mix(0, 104, rise), 118, back);
 
-  // The floor, seen from a little above: 600 wide and 420 deep.
   static const _wall = 654.0;
   void _onFloor(void Function() f) => onQuad(
     600,
@@ -58,7 +55,7 @@ class RoomPage extends CardPage {
     p(600, _wall),
     p(890, 1130),
     p(-350, 1130),
-    f, //
+    f,
   );
 
   static PixelField _plaster(double sunX, double sunY) => (n, x, y) {
@@ -90,7 +87,6 @@ class RoomPage extends CardPage {
     ]);
   }
 
-  /// Star-and-cross tiles along the foot of the wall.
   void _dado() {
     const top = _wall - 100;
     rect(-10, top, 560, 104, 0x1d5c66);
@@ -187,7 +183,6 @@ class RoomPage extends CardPage {
         }
       }
     });
-    // The wall's shadow where it meets the floor.
     rect(
       -10,
       _wall,
@@ -198,7 +193,6 @@ class RoomPage extends CardPage {
     _rug();
   }
 
-  /// A prayer rug, lying a little askew.
   void _rug() => _onFloor(() {
     place(352, 172, 1, -.13, () {
       c.drawRect(
@@ -279,8 +273,6 @@ class RoomPage extends CardPage {
     0xb8479b,
   ];
 
-  /// The light of two arched windows with coloured glass, as it lies on the
-  /// floor: soft at its edges, dark where the frames are.
   void _glass() {
     for (final x0 in const [6.0, 136.0]) {
       final arch = Path()
@@ -296,7 +288,6 @@ class RoomPage extends CardPage {
       c.drawPath(arch, soft(0xfff8e0, .80, 2.4));
       mask(arch, () {
         for (int j = 0; j < 11; j++) {
-          // Further from the window the light is softer.
           final blur = 1.0 + j * .18;
           for (int i = 0; i < 3; i++) {
             final x = x0 + 20 + i * 39.3, y = 22 + j * 39.3;
@@ -331,7 +322,6 @@ class RoomPage extends CardPage {
     }
   }
 
-  /// The shadow of a branch outside.
   void _branch() {
     Paint soft(double w) =>
         brush(0x3a1a10, w, 1)
@@ -361,13 +351,11 @@ class RoomPage extends CardPage {
   @override
   void paintWorld() {
     final down = _down;
-    // A cloud passes now and then; the light never goes out.
     final sun = .86 + .10 * sin(t * .43 + 1.2) + .04 * sin(t * 1.1);
     group(() {
       c.translate(0, down);
       layer('plaster');
     });
-    // The beam through the air, from the window high on the left.
     for (int k = 0; k < 7; k++) {
       final w = 1 - k * .12;
       path(
@@ -384,7 +372,6 @@ class RoomPage extends CardPage {
       c.translate(0, down);
       layer('dado');
       layer('floor');
-      // The light on the floor wanders to the right as the sun goes round.
       final go = mix(0, 74, life);
       void light(double a) => _onFloor(() {
         group(() {
@@ -422,7 +409,6 @@ class RoomPage extends CardPage {
         });
       });
       light(.88 * sun);
-      // Its glow on the tiles behind.
       rect(
         -10,
         _wall - 100,

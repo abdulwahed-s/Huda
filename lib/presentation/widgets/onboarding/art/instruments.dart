@@ -8,7 +8,6 @@ double _lampLevel(PrayerAlertStyle style) => switch (style) {
   PrayerAlertStyle.full || PrayerAlertStyle.alarm => 1.0,
 };
 
-// The three pivots sit just below the rosettes on the brass rail.
 final _lampRail = _start(-166, -43)
   ..cubicTo(-166, -77, -142, -94, -108, -94)
   ..cubicTo(-68, -94, -31, -83, 0, -102)
@@ -144,8 +143,6 @@ extension _Instruments on _Studio {
       }
       dot(0, -68, 5, _gold);
       dot(0, -76, 3.5, _gold);
-      // The upper dome and lower bowl are rigid. Open the glass
-      // between them as the rim descends, keeping the arches undistorted.
       canvas.save();
       canvas.clipRect(Rect.fromLTRB(-42, -25, 42, 40 - lift));
       final cage = _start(-36, -24)
@@ -216,7 +213,6 @@ extension _Instruments on _Studio {
   void lanterns() {
     dust(seed: 83);
     orbit(0, 19, 144, 86);
-    // The posts disappear into the same flowers that frame the lamps.
     draw(_lampRail, _brass, 8);
     draw(_lampRail, ink, 6);
     draw(_lampRail, _gold, 1.2);
@@ -238,7 +234,6 @@ extension _Instruments on _Studio {
       for (var i = 0; i < 5; i++) {
         jewel(166, -29 + i * 11.0, 1.8, 3.5, _gold);
       }
-      // Paired strands of beads are fastened at the rosettes.
       final strand = _start(0, -102)..quadraticBezierTo(56, -27, 108, -94);
       draw(strand, _tint(_brass, .85), 1);
       for (var i = 1; i < 14; i++) {
@@ -294,7 +289,6 @@ extension _Instruments on _Studio {
       final lower = ease(0, .46);
       final opening = ease(.1, .65);
       final lit = ease(.32, .83);
-      // The knob on top of the dome is 76 units above the lamp centre.
       final neck = 76 * scale;
       final chain = 6 + (y - pivot.dy - neck - 6) * lower;
       final t = _phase(time, delay + .1, 1);
@@ -308,8 +302,6 @@ extension _Instruments on _Studio {
           .013 * sway(17, pivot.dx / 95);
       final brightness = travel * (main ? 1 : .84) * flame * lit;
 
-      // Keep the links evenly spaced as the chain extends. The lamp
-      // and chain swing together about the eyelet on the rail.
       at(pivot.dx, pivot.dy, () {
         line(0, 3, 0, chain, _brass, .67);
         canvas.save();
@@ -435,7 +427,6 @@ extension _Instruments on _Studio {
 
   void escapement() {
     at(0, 2, () {
-      // Clockwork escapement, with a flower instead of a displayed time.
       at(0, 0, () {
         radial(8, () => jewel(0, -27, 5, 21, _gold));
         bloom(

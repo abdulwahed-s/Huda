@@ -154,8 +154,6 @@ extension M7Architecture on M7Stage {
     }
   }
 
-  // The open leaves are seen edge-on. A second, sunlit street recedes
-  // behind them, leading straight into the first bend of the road.
   void openGate() {
     final arch = d(
       'M 235 298 L 235 274 Q 235 260 251 251 Q 267 260 267 274 L 267 298 Z',
@@ -193,7 +191,6 @@ extension M7Architecture on M7Stage {
         line(242, 263, 242, 294, light, .9);
       }, 251);
     });
-    // Two loops of strung flowers, pinned to the gate towers.
     mirror(() {
       const loop = 'M 211 220 Q 231.5 236 252 220';
       path(loop, 0x604121, 1.6);
@@ -249,7 +246,6 @@ extension M7Architecture on M7Stage {
         petalInk[i % 5],
       );
     }
-    // Ocher and vermilion heads tucked into a narrow green verge.
     for (int i = 0; i < 16; i++) {
       final f = .31 + i * .033,
           x = road(f) + 14 + 79 * f,
@@ -288,7 +284,6 @@ extension M7Architecture on M7Stage {
         second: i.isOdd,
       );
     }
-    // A light breeze lifts loose petals a few inches above the path.
     for (int i = 0; i < 10; i++) {
       final q = (t * (.091 + .004 * (i % 3)) + .38197 * i) % 1;
       final f = .36 + .047 * i,
@@ -423,7 +418,6 @@ extension M7Architecture on M7Stage {
     });
   }
 
-  // Leave space above each finial even at the furthest camera offset.
   void atLamp(void Function() draw) => place(197, 367, .91, 0, draw);
 
   void roseGarden() {
@@ -448,8 +442,6 @@ extension M7Architecture on M7Stage {
     });
   }
 
-  // Twin enamel lamps seated among the roses. The folded roofs echo
-  // the pavilion above, with a pierced frieze over three glass panes.
   void gardenLamp() {
     final metal = gilt(-18, -19, 17, -14);
     const rim = 0x672436, green = 0x104641;

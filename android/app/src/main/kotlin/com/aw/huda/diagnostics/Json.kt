@@ -1,15 +1,5 @@
 package com.aw.huda.diagnostics
 
-/**
- * A minimal JSON writer for the native inbox records. It needs no Android
- * classes, so the crash handler and the parsers can be tested on the plain JVM,
- * and it never throws for the values it is given (unknown types become their
- * `toString()`).
- *
- * Supported values: `null`, [String], [Boolean], [Int]/[Long]/[Short]/[Byte],
- * finite [Double]/[Float] (others become `null`), [Map] (keys via
- * `toString()`), [Iterable] and [Array].
- */
 internal object Json {
     fun write(value: Any?): String {
         val out = StringBuilder(256)
@@ -84,7 +74,6 @@ internal object Json {
     }
 }
 
-/** Cuts [text] to at most [max] UTF-16 units without splitting a surrogate pair. */
 internal fun capText(text: String?, max: Int): String? {
     if (text == null) return null
     if (text.length <= max) return text

@@ -9,7 +9,6 @@ import '../../engine/sketch.dart';
 import '../../engine/sky.dart';
 import '../quran_page.dart';
 
-/// A field of sunflowers in the last hour of the day.
 class SunflowersPage extends QuranPage {
   SunflowersPage(QuranWords text)
     : super(
@@ -85,8 +84,6 @@ class SunflowersPage extends QuranPage {
     bake('leaf', box(-34, -72, 70, 86), _leaf, 5),
   ]);
 
-  /// Rows run to the hills. Each head is a stroke of gold far away, and a
-  /// flower near us.
   void _field() {
     final r = Random(7);
     rect(
@@ -178,7 +175,6 @@ class SunflowersPage extends QuranPage {
     );
   }
 
-  /// Two uneven whorls of folded rays around a spiral of disc florets.
   void _head(int variant) {
     final r = Random(509 + variant);
     for (int j = 0; j < 2; j++) {
@@ -261,8 +257,6 @@ class SunflowersPage extends QuranPage {
     );
   }
 
-  /// Where it stands, its root, its height, the size of its head, its lean,
-  /// and which head it has.
   static const _plants = [
     (-6.0, 1000.0, 236.0, .92, .03, 0),
     (548.0, 1000.0, 250.0, .96, -.03, 1),
@@ -312,7 +306,6 @@ class SunflowersPage extends QuranPage {
         });
       });
     }
-    // Pollen in the light.
     final r = Random(11);
     for (int i = 0; i < 34; i++) {
       final x =

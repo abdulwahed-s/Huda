@@ -11,15 +11,7 @@ import kotlin.math.sin
 internal fun withAlpha(color: Int, alpha: Float) =
     (color and 0x00FFFFFF) or ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24)
 
-/**
- * Lantern light (owner's pick "A", 2026-12-11): a pierced lantern seen from
- * below throws a ring of five-petal roses of light on the ceiling, one for
- * each prayer, the sounding prayer's rose brightest, with a heart rose in the
- * middle and fifteen pin-holes of light around. Light on a ceiling, not a
- * garland: soft pools and petals, no outlines.
- */
 internal class LanternLightView(context: Context, private val colors: AdhanAlarmLook.Colors) : View(context) {
-    /** 0 Fajr … 4 Isha; -1 lights none brighter. */
     var current = -1
         set(value) { field = value; invalidate() }
     var rtl = false
@@ -41,7 +33,6 @@ internal class LanternLightView(context: Context, private val colors: AdhanAlarm
         paint.shader = null
     }
 
-    /** Five soft petals of light around a bright heart. */
     private fun rose(canvas: Canvas, x: Float, y: Float, r: Float, a: Float, bloom: Float, rotation: Float) {
         val d = r * (.26f + .28f * bloom)
         val rx = r * (.28f + .2f * bloom)
@@ -54,7 +45,6 @@ internal class LanternLightView(context: Context, private val colors: AdhanAlarm
             canvas.save()
             canvas.translate(px, py)
             canvas.rotate(angle)
-            // Brightest toward the heart, as light through a petal-shaped piercing.
             paint.shader = RadialGradient(-.4f * rx, 0f, 1.4f * rx, withAlpha(colors.glowHi, a), withAlpha(colors.glow, a * .3f),
                 Shader.TileMode.CLAMP)
             oval.set(-rx, -ry, rx, ry)
@@ -79,7 +69,6 @@ internal class LanternLightView(context: Context, private val colors: AdhanAlarm
         paint.color = withAlpha(colors.gilt, .18f)
         canvas.drawCircle(cx, cy, r * 1.02f, paint)
         paint.style = Paint.Style.FILL
-        // Fajr at the top, then the day's prayers clockwise (anticlockwise right to left).
         for (i in 0 until 5) {
             val rad = Math.toRadians((-90.0 + (if (rtl) -1 else 1) * i * 72.0))
             val x = cx + r * cos(rad).toFloat()
@@ -97,7 +86,6 @@ internal class LanternLightView(context: Context, private val colors: AdhanAlarm
     }
 }
 
-/** A gilt rule that fills from the start edge as the adhan plays, led by a small diamond. */
 internal class GiltRuleView(context: Context, private val colors: AdhanAlarmLook.Colors) : View(context) {
     var fraction = 0f
         set(value) { if (field != value) { field = value.coerceIn(0f, 1f); invalidate() } }
@@ -107,7 +95,7 @@ internal class GiltRuleView(context: Context, private val colors: AdhanAlarmLook
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        setLayerType(LAYER_TYPE_SOFTWARE, null) // for the gilt's soft glow
+        setLayerType(LAYER_TYPE_SOFTWARE, null)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -129,10 +117,6 @@ internal class GiltRuleView(context: Context, private val colors: AdhanAlarmLook
     }
 }
 
-/**
- * The design system's engraving on a lit control: a six-circle rosette and
- * two rings, cut by the control's trailing-bottom corner.
- */
 internal class EngravingDrawable(private val color: Int, private val strokeWidth: Float, private val rtl: Boolean) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     override fun draw(canvas: Canvas) {

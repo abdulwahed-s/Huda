@@ -46,7 +46,6 @@ class PrayerCalendarExporter {
     final h = hijriDateFromDateTime(date);
     final times = data.calculate(date);
     final adjusted = {for (final key in _keys) key: data.adjusted(times, key)};
-    // Compare wall-calendar dates, independent of DST and the device zone.
     DateTime civil(DateTime t) => DateTime.utc(t.year, t.month, t.day);
     final selectedDay = civil(date);
     final method = prayerCalendarMethodLabel(l, data.resolvedMethod.name);
@@ -95,7 +94,6 @@ class PrayerCalendarExporter {
   }) async {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toString();
-    // The shared image/PDF reads like the app: Numerals and Time format.
     final format = HudaFormat.of(context);
     final palette = ShareImagePalette.of(context);
     final location = locationLabel(data, l10n, locale);
@@ -123,8 +121,6 @@ class PrayerCalendarExporter {
         preparedDay ?? dayContent(context, data, selectedDate),
         shareFormat,
       );
-      // Exact pixels per share format; the Card grows with its content
-      // between a square and 1:2.
       final bytes = shareFormat.autoHeight
           ? await ShareImageCapture.capturePng(
               context: context,
@@ -253,7 +249,6 @@ TextStyle _style(
   bool bold = false,
 }) => TextStyle(
   fontFamily: _rtl(locale) ? 'Amiri' : null,
-  // Bengali digits (Numerals setting) from the bundled digits face.
   fontFamilyFallback: const ['Amiri', 'HudaBengaliDigits'],
   fontSize: size,
   fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
@@ -263,7 +258,6 @@ TextStyle _style(
 
 const _keys = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
-/// One day's names: that day's Dhuhr is Jumu'ah on a Friday.
 List<String> _labels(AppLocalizations l10n, DateTime date) => [
   l10n.fajr,
   l10n.sunrise,
@@ -276,7 +270,6 @@ List<String> _labels(AppLocalizations l10n, DateTime date) => [
 String _formattedTime(DateTime? adjusted, HudaFormat format) =>
     adjusted == null ? format.digits('--:--') : format.time(adjusted);
 
-// Retained interim design for owner review.
 // ignore: unused_element
 class _PrayerDayCard extends StatelessWidget {
   const _PrayerDayCard({
@@ -332,9 +325,6 @@ class _PrayerDayCard extends StatelessWidget {
       height: fixed ? shareFormat.height : null,
       compact: compact,
       padding: switch (shareFormat) {
-        // The header and the times stay between the Story's overlay zones
-        // (nothing under the top 250 px); the brand footer rests in the
-        // bottom zone.
         ShareFormat.story => EdgeInsets.fromLTRB(
           24,
           shareFormat.safeTop + 4,
@@ -397,7 +387,6 @@ class _Metadata extends StatelessWidget {
   final ShareImagePalette palette;
   final bool compact;
 
-  /// All entries on one line (the Square format).
   final bool line;
 
   @override

@@ -13,9 +13,6 @@ import 'light_routes.dart';
 import 'light_source.dart';
 import 'ready_videos.dart';
 
-/// Videos being made, or whose result waits to be seen. Notification taps
-/// open their video too, and the render jobs get their notification words
-/// in the reader's language.
 class VideoLight extends LightSource {
   VideoLight({VideoRenderJobs? jobs}) : _given = jobs {
     _jobs.jobs.addListener(_jobsChanged);
@@ -30,11 +27,9 @@ class VideoLight extends LightSource {
   late final StreamSubscription<String> _opens;
   GlobalKey<NavigatorState>? _navigator;
 
-  /// Results that were opened or waved away: no light.
   static final _done = <String>{};
   final _listening = <VideoJob>{};
 
-  /// A new try is the same flower.
   final _first = <String, String>{};
 
   @override
@@ -50,10 +45,8 @@ class VideoLight extends LightSource {
     if (pending != null) unawaited(_open(pending));
   }
 
-  /// Jobs whose sheet is up, and those whose sheet is on its way down.
   final _sheeted = <String>{}, _left = <String>{};
 
-  /// Its own view shows it, so the light needn't.
   bool _viewed(String id) =>
       videoJobsOnScreen.value.contains(id) && !_left.contains(id);
 
@@ -65,8 +58,6 @@ class VideoLight extends LightSource {
     changed();
   }
 
-  /// The view goes away only after its sheet has slid out; the light takes
-  /// over as it starts to.
   void _sheetChanged() {
     if (LightRoutes.observer.overlayOnTop.value) return;
     _left.addAll(_sheeted);
@@ -85,7 +76,6 @@ class VideoLight extends LightSource {
     changed();
   }
 
-  /// A notification tap, or Open: the video's own sheet.
   Future<void> _open(String id) async {
     await _jobs.restore();
     final job = _jobs.job(id);
@@ -98,10 +88,6 @@ class VideoLight extends LightSource {
     changed();
   }
 
-  /// Finished and not yet looked at, the newest first. Only results of this
-  /// launch: restored ones wait in their notification, never as a light on a
-  /// fresh start. A render Huda was closed during has no notification, so it
-  /// is offered once.
   Iterable<VideoJob> _unseen(VideoJobPhase phase) =>
       _jobs.jobs.value.reversed.where(
         (j) =>
@@ -111,7 +97,6 @@ class VideoLight extends LightSource {
             (j.request != null || j.interruptedThisLaunch),
       );
 
-  /// Being made or waiting for it, in their turn.
   List<VideoJob> get _live {
     final running = _jobs.current;
     return [
@@ -124,13 +109,11 @@ class VideoLight extends LightSource {
     ].where((j) => !_viewed(j.id)).toList();
   }
 
-  /// The one being made, else one that failed, else the newest result.
   VideoJob? get _subject =>
       _live.firstOrNull ??
       _unseen(VideoJobPhase.failed).firstOrNull ??
       _unseen(VideoJobPhase.done).firstOrNull;
 
-  /// One opens at once; several are a list to choose from.
   void _openReady() {
     final ready = _unseen(VideoJobPhase.done).toList();
     if (ready.length == 1) {
@@ -160,7 +143,6 @@ class VideoLight extends LightSource {
         old.request ??
         await VideoRecipes.rebuild(old.recipe, w.l, w.digits, jobs: _jobs);
     if (request == null) {
-      // Its card or Mushaf is gone: the sheet says so.
       return _open(old.id);
     }
     final next = _jobs.enqueue(request);
@@ -177,7 +159,6 @@ class VideoLight extends LightSource {
 
   @override
   LightItem? describe(LightWords words) {
-    // A result its own view has shown is not news.
     for (final id in videoJobsOnScreen.value) {
       if (_jobs.job(id)?.value.phase.finished ?? false) _done.add(id);
     }

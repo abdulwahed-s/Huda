@@ -1,18 +1,9 @@
-// The video render job's Live Activity (phase 4c; spec M3.2 shots n4–n9):
-// the Lock Screen card and the Dynamic Island (compact, minimal, expanded).
-// The poster is the video's cover, painted in as the video is made (grey
-// below, colour above). Words come from the app (Dart) in its language.
-// Data and intents: HudaVideoActivityShared.swift.
-
 #if canImport(ActivityKit) && os(iOS)
   import ActivityKit
   import AppIntents
   import SwiftUI
   import WidgetKit
 
-  /// The app palette's night chrome and details, which Huda keeps in the App
-  /// Group (`HudaNightPalette`); teal before its first sync. Read each time a
-  /// view draws, so the card follows a palette changed while a video is made.
   private enum VideoInk {
     static var chromeA: Color { color("chromeEnd", 0x114642) }
     static var chromeB: Color { color("chrome", 0x0B2D2B) }
@@ -73,7 +64,6 @@
     }
   }
 
-  /// The Lock Screen card (n4 making, n5 paused, n6 ready).
   @available(iOS 16.1, *)
   private struct HudaVideoLockView: View {
     let attributes: HudaVideoAttributes
@@ -112,8 +102,6 @@
     }
   }
 
-  /// Under the words: the bar and the time left (or "Open Huda to
-  /// continue"), Cancel in the expanded island; Share once ready.
   @available(iOS 16.1, *)
   private struct HudaVideoFooter: View {
     let attributes: HudaVideoAttributes
@@ -174,7 +162,6 @@
           .buttonStyle(.plain)
           .accessibilityLabel(Text(verbatim: attributes.share))
       } else {
-        // iOS 16: a tap on the activity opens Huda on the result.
         label
       }
     }
@@ -195,7 +182,6 @@
     }
   }
 
-  /// The bar: one track, or one per part when the video is split.
   @available(iOS 16.1, *)
   private struct HudaVideoBar: View {
     let state: HudaVideoAttributes.ContentState
@@ -225,7 +211,6 @@
     }
   }
 
-  /// n7: the percentage and a ring; a pause or a play glyph when it stops.
   @available(iOS 16.1, *)
   private struct HudaVideoCompactTrailing: View {
     let state: HudaVideoAttributes.ContentState
@@ -257,7 +242,6 @@
     }
   }
 
-  /// A progress ring around [content] (n7, n8).
   @available(iOS 16.1, *)
   private struct HudaVideoRing<Content: View>: View {
     let state: HudaVideoAttributes.ContentState
@@ -278,7 +262,6 @@
     }
   }
 
-  /// The video's cover, painted in as it is made: grey below, colour above.
   @available(iOS 16.1, *)
   private struct HudaVideoPoster: View {
     let job: String
@@ -324,14 +307,12 @@
       .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 
-    /// The cover the app wrote into the App Group (small: about 150 × 267).
     static func image(job: String, version: Int) -> UIImage? {
       guard version > 0, let url = HudaVideoCover.url(job: job) else { return nil }
       return UIImage(contentsOfFile: url.path)
     }
   }
 
-  /// Huda's mark on its ink plate (the app icon's look).
   private struct HudaVideoMark: View {
     let size: CGFloat
     var plate = true

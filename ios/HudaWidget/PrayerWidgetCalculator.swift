@@ -11,8 +11,6 @@ struct PrayerWidgetDayTimes {
             if let milliseconds = precomputed[String(describing: prayer)] {
                 return Date(timeIntervalSince1970: milliseconds / 1000)
             }
-            // Older display snapshots stored the five obligatory prayers only.
-            // Recover sunrise for layouts that show all six daily times.
             guard prayer == .sunrise else { return nil }
         }
         guard let date = base.time(for: prayer) else { return nil }
@@ -193,8 +191,6 @@ enum PrayerWidgetCalculator {
             rounded(maghrib.addingTimeInterval(night * 2 / 3))
         )
     }
-
-    // MARK: Settings mapping
 
     static func method(from token: String, countryCode: String) -> CalculationMethod {
         if token.isEmpty || token == "auto" {

@@ -10,7 +10,6 @@ import 'day_moment.dart';
 import 'day_scene.dart';
 import 'day_stage.dart';
 
-/// Classic: the landing band opens onto the day.
 class HomeDayLanding implements HudaLandingScene {
   const HomeDayLanding(this.stage);
   final HomeDayController stage;
@@ -92,7 +91,6 @@ class _LandingDay implements HudaLandingView {
   int get hashCode => Object.hash(stage, moment, metrics);
 }
 
-/// A themed Home: the day opens between the hero and the page.
 class HomeDayStrip extends StatelessWidget {
   const HomeDayStrip({
     super.key,
@@ -103,13 +101,10 @@ class HomeDayStrip extends StatelessWidget {
   });
   final DayOpening opening;
 
-  /// The page scrolls apart from the hero, so nothing is above the strip.
   final bool pane;
 
-  /// The hero stands beside the page.
   final bool beside;
 
-  /// Shown on a day without an occasion.
   final Widget closed;
 
   @override
@@ -131,7 +126,6 @@ class HomeDayStrip extends StatelessWidget {
               DayPlace.strip,
               width: width,
               band: 0,
-              // On the page's own line.
               inset: math.max(gutter, (width - (pane ? 620 : 680)) / 2),
             );
             final under = pane
@@ -143,9 +137,6 @@ class HomeDayStrip extends StatelessWidget {
                   : m.extra * moment.foot + DayMetrics.curve,
               width: double.infinity,
               child: ClipRect(
-                // A turning leaf lifts past its own top edge, over the hero.
-                // Otherwise the strip laps two pixels under the hero, so no
-                // seam shows between them.
                 clipper: _Lap(
                   opening == DayOpening.leaf && moment.turn > 0 && moment.turn < 1
                       ? 900
@@ -188,8 +179,6 @@ class _Lap extends CustomClipper<Rect> {
   bool shouldReclip(_Lap old) => old.over != over;
 }
 
-/// The page beside Quran journey's hero. While the day's leaf turns it may
-/// pass over the hero, so the page does not clip it.
 class HomeLeafRoom extends StatelessWidget {
   const HomeLeafRoom({super.key, required this.child});
   final Widget child;
@@ -212,8 +201,6 @@ class HomeLeafRoom extends StatelessWidget {
   }
 }
 
-/// The day's light on the page, under the foot. [up] is how far the page's
-/// first block stands below the band.
 class HomeDayPool extends StatelessWidget {
   const HomeDayPool({super.key, required this.up, required this.child});
   final double up;
@@ -253,7 +240,6 @@ class HomeDayPool extends StatelessWidget {
   }
 }
 
-/// An ellipse of light that has faded out well inside its box.
 class _PoolPainter extends CustomPainter {
   _PoolPainter(this.stage, {required this.dark, required this.rtl})
     : super(repaint: stage);
@@ -299,8 +285,6 @@ class _PoolPainter extends CustomPainter {
       old.stage != stage || old.dark != dark || old.rtl != rtl;
 }
 
-/// The status bar's strip over a page beside its hero. It settles into the
-/// day's sky, which starts right under it.
 class HomeDayStatus extends StatelessWidget {
   const HomeDayStatus({super.key, required this.height});
   final double height;

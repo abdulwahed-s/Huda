@@ -75,8 +75,6 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
 
   bool _setupShown = false;
 
-  /// First-run setup (place, alerts, reliability) is over for this visit;
-  /// anything that comes up later goes to the ready card instead.
   bool _setupFinished = false;
 
   bool _locating = false;
@@ -191,14 +189,12 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
         onPicked: () {
           if (mounted) setState(() => _choosing = true);
         },
-        // Show the city's times now; its alerts keep scheduling behind.
         onShown: () {
           shown = true;
           if (mounted) setState(() => _choosing = false);
         },
       );
     } finally {
-      // Once shown, a newer action may own the busy state.
       if (mounted && !shown) setState(() => _choosing = false);
     }
   }
@@ -238,9 +234,6 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
     );
   }
 
-  /// The alert and reliability steps for first-run setup, or null when
-  /// setup isn't running. It only runs for someone who started on the
-  /// "Where are you?" step; returning users get the ready card instead.
   List<PrayerReadinessItem>? _setupItems(
     BuildContext context,
     PrayerTimesState state,
@@ -296,7 +289,6 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
       problem: prayerLocationProblemIn(state),
       canUseDeviceLocation: !cityOnly,
       canOpenSettings: !PlatformUtils.isLinux,
-      // The times show before their alerts finish scheduling.
       locating:
           (_locating && state is! PrayerTimesLoaded) ||
           (state is PrayerTimesLoading && !_choosing),
@@ -420,8 +412,6 @@ class _PrayerLoadedViewState extends State<_PrayerLoadedView> {
       state: state,
       access: access.access,
       isIOS: PlatformUtils.isIOS,
-      // Include the year: "Scheduled through Mon, Dec 6" reads as already past
-      // when the schedule actually ends next year.
       formatDate: (value) => context.hudaFormat.date(
         value.isUtc ? value.toLocal() : value,
         'yMMMEd',

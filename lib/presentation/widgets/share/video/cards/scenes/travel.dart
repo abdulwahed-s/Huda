@@ -8,8 +8,6 @@ import '../../engine/sketch.dart';
 import '../../engine/sky.dart';
 import 'journey.dart';
 
-/// Safe travels: the road itself, coming down from the mountains at sunrise
-/// and past the flowers at our feet.
 class TravelPage extends JourneyPage {
   TravelPage(super.text);
 
@@ -21,7 +19,7 @@ class TravelPage extends JourneyPage {
     await Future.wait([
       washSky('sky', box(-10, -240, 560, 1050), const [
         (0, 0x83bccb), (.30, 0xb4d6d0), (.52, 0xe4e4c8), (.68, 0xfddcac),
-        (.82, 0xffbe8a), (.93, 0xf59f80), (1, 0xe68c80), //
+        (.82, 0xffbe8a), (.93, 0xf59f80), (1, 0xe68c80),
       ], seed: 53),
       bakeClouds(),
       mountains(
@@ -53,7 +51,6 @@ class TravelPage extends JourneyPage {
     ]);
   }
 
-  /// The valley and its road, which comes over three rises.
   void _valley() {
     double y1(double x) => 716 - 14 * sin(x * .011 + .2) + 4 * sin(x * .032);
     slope(y1, [0xecc588, 0xb9b06c, 0x7d975e], 3);
@@ -72,7 +69,6 @@ class TravelPage extends JourneyPage {
         side: 1,
       );
     }
-    // The road comes over three rises.
     path(
       'M 356 712 C 352 722 330 726 322 734 L 334 735 C 342 728 362 724 364 712 Z',
       0xfff0cc,
@@ -121,14 +117,12 @@ class TravelPage extends JourneyPage {
     }
   }
 
-  /// Poppies, buttercups and cornflowers.
   static const _flowers = [
     [0xd8402c, 0xff7a52, 0xffc09a],
     [0xf2b53c, 0xffe27a, 0xfff8cc],
     [0x5a78c8, 0xa3bdf0, 0xe9f1ff],
   ];
 
-  /// The two banks beside us, full of grass and flowers.
   void _verge() {
     final r = Random(12);
     for (final s in const [-1.0, 1.0]) {

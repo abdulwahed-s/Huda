@@ -11,8 +11,6 @@ import '../card_stage.dart';
 import '../card_world.dart';
 import '../m6/m6.dart';
 
-/// Condolence: a garden at night. Nothing opens and nothing hurries; only the
-/// water moves, and one window stays lit.
 class CondolencePage extends CardPage {
   CondolencePage(CardWords text)
     : super(
@@ -58,8 +56,6 @@ class CondolencePage extends CardPage {
   @override
   FilmNature get nature => around(NatureSound.shore);
 
-  /// The garden and the pool of the approved condolence card, in that card's
-  /// own units.
   late final _garden = borrow(
     M6Stage(const CardFilmSpec.pieces(CardWorld.condolence, '21')),
   );
@@ -129,7 +125,6 @@ class CondolencePage extends CardPage {
         ..layer('water')
         ..reflection(296)
         ..layer('buildings');
-      // One window, steady.
       final v = .82 + .05 * sin(t * .7);
       dot(
         393,

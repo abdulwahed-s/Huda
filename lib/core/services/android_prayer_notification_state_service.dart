@@ -21,7 +21,6 @@ class AndroidPrayerNotificationStateService extends ChangeNotifier {
   StreamSubscription<Map<String, Object?>>? _subscription;
   final _events = StreamController<Map<String, Object?>>.broadcast();
 
-  /// Native events for widgets (the channel allows one listener: this one).
   Stream<Map<String, Object?>> get events => _events.stream;
   Future<void>? _refreshing;
   Timer? _reconnect;
@@ -48,7 +47,6 @@ class AndroidPrayerNotificationStateService extends ChangeNotifier {
     _subscription = platform.events.listen(
       (event) {
         _events.add(event);
-        // Full snapshots recover any missed, reordered or restarted advisory stream.
         if (event['type'] != 'flipProbe') unawaited(refresh());
       },
       onError: (Object streamError) {

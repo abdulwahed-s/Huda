@@ -2,10 +2,6 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
-// The tree without its colours: limbs that are born, lengthen and thicken
-// as cards are sent, the twigs their blossoms ride, and the spring in every
-// limb that lets a hand move it.
-
 double treeEase(double t) => t * t * (3 - 2 * t);
 double treePart(double t, double a, double b) =>
     ((t - a) / (b - a)).clamp(0.0, 1.0);
@@ -14,10 +10,7 @@ class Limb {
   Limb(this.parent, this.at, this.turn, this.len, this.bend, this.depth, this.birth, this.phase);
   final int parent, depth;
 
-  /// Where on its parent it leaves, the angle it leaves at, its length, how
-  /// much it curves, when it is born and its own rhythm in the wind.
   final double at, turn, len, bend, birth, phase;
-  /// Where along it, which side, the angle, the size and the shade.
   final leaves = <(double u, double side, double turn, double size, double tone)>[];
 }
 
@@ -28,8 +21,6 @@ class TreeShape {
   TreeShape._(this.limbs, this.slots);
   final List<Limb> limbs;
 
-  /// Twigs in the order blossoms take them: each as far as it can be from
-  /// those before it, so the crown fills evenly from the first card on.
   final List<int> slots;
   static final _made = <int, TreeShape>{};
   factory TreeShape([int seed = 14]) => _made[seed] ??= _grow(seed);
@@ -65,7 +56,6 @@ class TreeShape {
       }
       if (depth >= 5) return;
 
-      /// The child that leaves the crown fullest.
       void child(double u, double lo, double hi) {
         final p = _quad(from, mid, tip, u);
         final along = u >= 1 ? end : (tip - from).direction;
@@ -73,7 +63,6 @@ class TreeShape {
         for (var k = 0; k < 14; k++) {
           final off = rnd(lo, hi);
           var a = along + off;
-          // Young wood looks for the light; the outermost hangs a little.
           final up = -math.pi / 2;
           a += (up - a) * (depth < 3 ? .10 : .03);
           final q = p + _dir(a) * (lengths[depth + 1] * 1.25);
@@ -130,12 +119,9 @@ class TreeShape {
     return TreeShape._(limbs, slots);
   }
 
-  /// How old a tree of [cards] is, 0 to 1. The first ones show the most.
   static double age(double cards) => 1 - math.exp(-(cards + 3) / 42);
 }
 
-/// The tree at one moment, its foot at the origin and one unit tall. One
-/// pose is kept and set again every frame.
 class TreePose {
   TreePose(this.shape)
     : n = shape.limbs.length,
@@ -157,14 +143,10 @@ class TreePose {
   final TreeShape shape;
   final int n;
 
-  /// Every limb is a quadratic curve a–m–b, grown to [g] of its length,
-  /// [w0] wide where it leaves its parent and [w1] at its tip.
   final Float64List ax, ay, mx, my, bx, by, g, w0, w1;
 
-  /// How far each limb is bent from its rest, and how fast it swings.
   final Float64List _off, _vel;
 
-  /// The limbs from the trunk out to each twig.
   final List<List<int>> lines;
 
   double age = 0, size = 1;
@@ -191,7 +173,6 @@ class TreePose {
 
   double facing(int i, double u) => u >= 1
       ? math.atan2(by[i] - my[i], bx[i] - mx[i])
-      // Where a quadratic is heading at u.
       : math.atan2(
           (1 - u) * (my[i] - ay[i]) + u * (by[i] - my[i]),
           (1 - u) * (mx[i] - ax[i]) + u * (bx[i] - mx[i]),
@@ -237,8 +218,6 @@ class TreePose {
     }
   }
 
-  /// Lets every bent limb swing back: thick wood barely moves and settles
-  /// soon. Returns whether anything still moves.
   bool settle(double dt) {
     final steps = (dt * 120).ceil().clamp(1, 6), h = dt / steps;
     var moving = false;
@@ -266,8 +245,6 @@ class TreePose {
     return moving;
   }
 
-  /// Where the blossom on [slot] sits and the way its twig faces: out at
-  /// the end of its own line of growth, carried on as the twig lengthens.
   (double, double, double) blossom(int slot) {
     final k = slot % lines.length, line = lines[k];
     final u = .74 + .26 * ((k * .618) % 1);
@@ -283,7 +260,6 @@ class TreePose {
     return (px, py, face);
   }
 
-  /// The way light takes from the root to the blossom on [slot].
   List<Offset> way(int slot) {
     final line = lines[slot % lines.length];
     final out = [Offset.zero];

@@ -12,7 +12,6 @@ import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/data/models/cards/card_window.dart';
 import 'package:huda/presentation/widgets/home/home_actions.dart';
 
-// Exclude revision, notification status, iqamah and unrelated adjustments.
 Object? _settings(PrayerDisplaySnapshot? s) {
   if (s == null) return null;
   final p = s.location;
@@ -24,12 +23,9 @@ Object? _settings(PrayerDisplaySnapshot? s) {
   );
 }
 
-/// Reuse prayer state for place/settings updates. Sleep until the next
-/// boundary rather than polling or rebuilding on each countdown tick.
 class CardTiming extends StatefulWidget {
   const CardTiming({super.key, required this.clock, required this.builder});
   final DateTime Function() clock;
-  // null means unavailable. An empty list is a valid, closed window.
   final Widget Function(BuildContext, List<CardWindow>?) builder;
 
   @override
@@ -89,8 +85,6 @@ class _CardTimingState extends State<CardTiming> with WidgetsBindingObserver {
         ..reset()
         ..start();
       final offset = Duration(minutes: data.offsets['maghrib'] ?? 0);
-      // Undo the elapsed offset on the instant before looking up civil days.
-      // A late sunset can still belong to the preceding prayer date.
       final base = data.localToday(now.toUtc().subtract(offset));
       DateTime date(int delta) =>
           DateTime(base.year, base.month, base.day + delta);
@@ -127,7 +121,6 @@ class _CardTimingState extends State<CardTiming> with WidgetsBindingObserver {
           return null;
         }
         consider(end);
-        // Schedule the Friday reminder at the saved place's actual Asr.
         final asr = date(day).weekday == DateTime.friday
             ? times(day).asrInstantUtc?.add(
                 Duration(minutes: data.offsets['asr'] ?? 0),
@@ -151,7 +144,6 @@ class _CardTimingState extends State<CardTiming> with WidgetsBindingObserver {
         wake = Timer(next.difference(now), refresh);
       }
     } on Exception {
-      // A missing zone or unusable timetable cannot justify a timed hint.
       return null;
     }
   }

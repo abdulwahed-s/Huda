@@ -85,7 +85,7 @@ public sealed class TrayTests
         Assert.Equal("2026-10-03", tomorrow.CivilDate);
         Assert.Equal("fajr", tomorrow.Next?.Key);
         Assert.Equal(2, engine.CalculationCount);
-        clock.Now -= Duration.FromDays(1); // isolated clock jump backwards
+        clock.Now -= Duration.FromDays(1);
         Assert.Equal("2026-10-02", engine.Snapshot(config).CivilDate);
     }
     [Fact]

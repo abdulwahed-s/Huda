@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Huda's slate (owner's pick, 2026-12-24), raised: a video being made. Its
-     closed twin, ic_notification_video_ready, says it's done. The app draws the
-     same pair in lib/presentation/widgets/share/video/ui/huda_slate.dart. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

@@ -1,9 +1,3 @@
-// A minimal PostgREST RPC client for the service-role wrappers
-// (`public.crash_*`, each taking and returning one jsonb `p`). It sends the
-// same `apikey` + `Authorization: Bearer` pair supabase-js sends, without
-// pulling supabase-js into this function, so `deno check` and the tests run
-// offline and the fetch can be faked in tests.
-
 export interface RpcError {
   status: number;
   code: string | null;
@@ -38,8 +32,6 @@ export function createRpc(
       });
       const text = await response.text();
       if (!response.ok) {
-        // Only the status and SQLSTATE are kept: a PostgREST message can
-        // quote input values, and nothing from a payload may reach the logs.
         let code: string | null = null;
         try {
           const body = JSON.parse(text);
@@ -47,7 +39,6 @@ export function createRpc(
             code = body.code.slice(0, 16);
           }
         } catch {
-          // not JSON
         }
         return { data: null, error: { status: response.status, code } };
       }

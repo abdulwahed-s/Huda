@@ -1,18 +1,3 @@
-// The crash-ingest request handler (plan section 5, Phase 3 item 2), with its
-// dependencies injected so the Deno tests can run it without a network.
-//
-// Contract (tools/crash/fixtures/README.md, lib/core/diagnostics/sender.dart):
-//   POST {schema, events: [...], counts?: [...], feedback?: [...], health?: {...}}
-//   gzip or plain; `apikey` (or `Authorization: Bearer`) is the anon key or
-//   another configured client key.
-//   200 {accepted: [ids], rejected: [{id, reason, permanent}], health?, config?}
-//   ids: events by event_id, counts by batch_seq, feedback by feedback_id.
-// Only malformed items (fixture-proven) and per-install / per-event cap hits
-// are `permanent: true`. Everything else the server can't store now (database
-// errors, a spent global budget, the size breaker) is retryable, so neither a
-// bad deploy nor an abuser can delete a fleet's queue. Counts and feedback for
-// an event the server doesn't have are accepted (parked / stored unlinked).
-
 import { BodyError, drainBody, readRequestBody } from "./gzip.ts";
 import type { Rpc } from "./rpc.ts";
 import { sanitizeTree } from "./sanitize.ts";
@@ -59,12 +44,7 @@ export const DEFAULT_CONFIG: ClientConfig = {
 
 export interface HandlerDeps {
   rpc: Rpc;
-  /** Keys a client may send: the anon key, plus publishable/old keys. */
   keys: string[];
-  /**
-   * HMAC key for the client-IP group (`ipGroup`). The service-role key in
-   * production: secret, and nothing else needs to be configured.
-   */
   ipSecret: string;
   now?: () => number;
   log?: (line: string) => void;
@@ -90,15 +70,8 @@ export function createHandler(
   const log = deps.log ?? ((line: string) => console.log(line));
   const keys = deps.keys.filter((k) => k.length > 0);
   let cached: { config: ClientConfig; at: number } | null = null;
-  // Every argument that reaches Postgres goes through sanitizeTree (NUL and
-  // lone surrogates can't be stored).
   const rpc: Rpc = (name, p) => deps.rpc(name, sanitizeTree(p));
 
-  /**
-   * The owner's client config, cached for a minute. `null` when it can't be
-   * read and nothing is cached: the response then carries no `config`, so a
-   * database hiccup can't override a kill switch on clients for 24 h.
-   */
   async function config(): Promise<ClientConfig | null> {
     if (cached !== null && now() - cached.at < CONFIG_TTL_MS) {
       return cached.config;
@@ -111,8 +84,6 @@ export function createHandler(
 
   return async (req: Request): Promise<Response> => {
     const started = now();
-    // Every answer given before the body is read drains it first (bounded):
-    // the gateway doesn't deliver a response to an unread request (gzip.ts).
     if (req.method === "OPTIONS") {
       await drainBody(req);
       return new Response("ok", { headers: cors });
@@ -169,8 +140,6 @@ export function createHandler(
       return json({ error: "too_many_items" }, 413);
     }
 
-    // The limiter fails open: the per-install and global caps inside the
-    // ingest RPC are the real guard.
     const installId = requestInstallId(events, health);
     const ipKey = await ipGroup(clientIp(req), deps.ipSecret);
     const limited = await rpc("crash_rate_limit", {
@@ -195,7 +164,6 @@ export function createHandler(
       reasons[r.reason] = (reasons[r.reason] ?? 0) + 1;
     };
 
-    // Events first, so counts and feedback in the same request find them.
     const seen = new Map<string, Outcome>();
     for (let index = 0; index < events.length; index++) {
       const event = events[index];
@@ -324,7 +292,6 @@ export function createHandler(
   }
 }
 
-/** Maps an item RPC result to accepted / rejected. */
 export function mapItem(result: { data: unknown; error: unknown }): Outcome {
   if (result.error !== null || !isObject(result.data)) {
     return { accepted: false, reason: "server_error", permanent: false };
@@ -376,14 +343,6 @@ function requestInstallId(events: unknown[], health: unknown): string | null {
   return null;
 }
 
-/**
- * The client address for the per-IP limits: `cf-connecting-ip`, else the
- * first `x-forwarded-for` entry, else `x-real-ip` (as _shared/rate_limit.ts).
- * If the platform doesn't set the first one itself, the others can be chosen
- * by the client, so per-IP limits are a courtesy: the per-install and global
- * caps in the RPCs are the guard. `ipSource` logs which headers were present
- * (never their values) so the deployed platform can be checked.
- */
 export function clientIp(req: Request): string {
   const cf = req.headers.get("cf-connecting-ip")?.trim();
   if (cf) return cf.slice(0, 64);
@@ -395,12 +354,6 @@ export function clientIp(req: Request): string {
   return (req.headers.get("x-real-ip") ?? "unknown").slice(0, 64);
 }
 
-/**
- * The client's IP group: the first 3 hex digits (12 bits) of
- * HMAC-SHA256(secret, ip). The database only ever sees the group: it keys the
- * limiter buckets and the per-IP event budget, so their number is bounded
- * (4,096) and no IP can be recovered from them.
- */
 export async function ipGroup(ip: string, secret: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
@@ -455,7 +408,6 @@ function constantTimeEqual(left: string, right: string): boolean {
 }
 
 function summary(fields: Record<string, unknown>): string {
-  // Counts and reasons only: never ids, payloads, messages or emails.
   return JSON.stringify({ fn: "crash-ingest", ...fields });
 }
 

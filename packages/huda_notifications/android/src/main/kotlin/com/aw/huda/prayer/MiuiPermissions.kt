@@ -6,12 +6,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.Process
 
-/**
- * Xiaomi's own per-app permissions, off by default for apps installed outside its store:
- * "Show on lock screen" hides the adhan alarm screen behind the lock screen, and
- * "Display pop-up windows while running in background" blocks the Miqaat lock screen.
- * Both live on MIUI's "Other permissions" page. Elsewhere every check is true.
- */
 object MiuiPermissions {
     private const val OP_BACKGROUND_START_ACTIVITY = 10021
     private const val OP_SHOW_WHEN_LOCKED = 10020
@@ -25,7 +19,6 @@ object MiuiPermissions {
 
     fun backgroundPopups(context: Context) = allowed(context, OP_BACKGROUND_START_ACTIVITY)
 
-    /** MIUI's "Other permissions" page for this app, or null when it can't be opened. */
     fun settingsIntent(context: Context): Intent? {
         if (!isMiui) return null
         return listOf("com.miui.permcenter.permissions.PermissionsEditorActivity",
@@ -46,7 +39,6 @@ object MiuiPermissions {
                 Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java)
             check.invoke(ops, op, Process.myUid(), context.packageName) as Int == AppOpsManager.MODE_ALLOWED
         } catch (_: Throwable) {
-            // Unknown MIUI build: don't claim a problem we can't see.
             true
         }
     }

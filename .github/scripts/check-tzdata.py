@@ -33,8 +33,6 @@ def compile_latest(directory):
 
 
 def explicit_transitions(data):
-    # The TZif v2+ header follows the compatibility block. Read the 64-bit
-    # transition times to include even transitions that leave the offset intact.
     counts = struct.unpack_from(">6i", data, 20)
     ut, std, leap, time, kinds, chars = counts
     second_header = 44 + ut + std + 8 * leap + 5 * time + 6 * kinds + chars
@@ -48,8 +46,6 @@ def reference_offset(zone, timestamp):
 
 def reference_transitions(zone, raw, start, end):
     transitions = {t for t in explicit_transitions(raw) if start < t < end}
-    # TZif's POSIX footer can supply transitions after its explicit table ends.
-    # An hourly search plus bisection detects those recurring clock changes.
     previous = start
     old = reference_offset(zone, previous)
     for current in range(start + 3600, end + 3600, 3600):

@@ -35,8 +35,6 @@ class SettingsBody extends StatelessWidget {
     final space = context.tokens.space;
     var index = 0;
     Widget reveal(Widget child) => HudaReveal(index: index++, child: child);
-    // One line each, with room to breathe (owner, 2026-12-25: shorter rows
-    // felt shrunk).
     return ListTileTheme.merge(
       minTileHeight: 64,
       child: SettingsColumns(
@@ -59,8 +57,6 @@ class SettingsBody extends StatelessWidget {
   }
 }
 
-/// Light and dark, then one line for each of the rest: what is chosen shows on
-/// the line, and a tap opens only that.
 class SettingsAppearanceSection extends StatelessWidget {
   const SettingsAppearanceSection({super.key});
 
@@ -123,7 +119,6 @@ class SettingsAppearanceSection extends StatelessWidget {
   }
 }
 
-/// The chosen color with its details, as on the app itself.
 class _ColorPair extends StatelessWidget {
   const _ColorPair({required this.theme, required this.details});
 

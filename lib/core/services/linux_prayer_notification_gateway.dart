@@ -17,7 +17,6 @@ class LinuxPrayerStatus {
   bool get ready => values['ready'] == true;
   bool get supportsLockedAudio => values['supportsLockedAudio'] == true;
 
-  /// 2 and later: per-prayer settings and reminders before prayers.
   int get experienceVersion => values['experienceVersion'] as int? ?? 1;
   String get deliveryOwner => values['deliveryOwner'] as String? ?? 'legacy';
   String get startupState => LinuxPrayerTrayBridge.status.value.startupEnabled
@@ -34,7 +33,6 @@ class LinuxPrayerStatus {
           .toList();
 }
 
-/// Native receipts are authoritative. Preview commands never persist or transfer ownership.
 abstract final class LinuxPrayerNotificationGateway {
   static final status = ValueNotifier(const LinuxPrayerStatus({}));
   static Timer? _watch;
@@ -58,7 +56,6 @@ abstract final class LinuxPrayerNotificationGateway {
     try {
       await refresh();
     } catch (_) {
-      /* The first presentation publication starts the service. */
     }
     _watch = Timer.periodic(const Duration(milliseconds: 500), (_) {
       unawaited(refresh().catchError((Object _) => status.value));
@@ -121,10 +118,6 @@ abstract final class LinuxPrayerNotificationGateway {
     }
   }
 
-  /// Whether prayers can move to the companion with the default reminders:
-  /// it runs (started if needed), reports no error, still has the legacy
-  /// owner, and the desktop shows silent notifications. (Its `ready` flag
-  /// means native delivery is already active, so it is false until then.)
   static Future<bool> canAdoptDefault() async {
     if (!PlatformUtils.isLinux) return false;
     try {

@@ -3,10 +3,6 @@
 
 #include <dlfcn.h>
 
-// An editor launched from Snap can export old GNOME schemas to host apps.
-// GTK's Wayland backend then falls back to removed xsettings font keys and
-// aborts. Inspect sources directly: the default source is cached, so it must
-// not be initialized until after correcting the inherited override.
 static void configure_gsettings_schema_directory() {
   const char* inherited_directory = g_getenv("GSETTINGS_SCHEMA_DIR");
   if (!inherited_directory || !*inherited_directory) return;

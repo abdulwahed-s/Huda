@@ -66,7 +66,6 @@ class AppReviewService {
     await cache.saveData(key: _launchesKey, value: newLaunches);
   }
 
-  /// Hides the prompt until the app updates past the current version.
   static Future<void> recordLowRating() async {
     final version = (await PackageInfo.fromPlatform()).version;
     await getIt<CacheHelper>().saveData(
@@ -100,7 +99,6 @@ class AppReviewService {
           return;
         }
       } catch (e) {
-        //
       }
     }
   }

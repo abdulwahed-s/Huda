@@ -39,7 +39,6 @@ class ShareStylePicker extends StatefulWidget {
   final int fontRevision;
   final String? notice;
 
-  /// Whether the picker names itself; off where its sheet already does.
   final bool heading;
 
   @override
@@ -87,8 +86,6 @@ class _ShareStylePickerState extends State<ShareStylePicker> {
       _revision++;
       _cache.removeWhere((key, _) => changed || _pending.containsKey(key));
       _pending.clear();
-      // Visible tiles in the new format can start even when an old raster
-      // is still finishing. Completed rasters survive a format round trip.
       _queue = _start.future;
     }
   }
@@ -100,8 +97,6 @@ class _ShareStylePickerState extends State<ShareStylePicker> {
     super.dispose();
   }
 
-  // Queue only visible tiles. One probe and a small raster at a time, with
-  // the same page geometry and line breaks as a full export.
   Future<Uint8List?> _thumbnail(BuildContext tile, ShareStyle choice) {
     final format = widget.format;
     final key = (choice.id, format);
@@ -132,8 +127,6 @@ class _ShareStylePickerState extends State<ShareStylePicker> {
           style: style,
           content: widget.content,
           format: format,
-          // A format change can put a range over the export budget. Its
-          // first page still makes a valid thumbnail while the user trims.
           maxPages: widget.content is QuranShareContent
               ? (widget.content as QuranShareContent).length * 2 + 10
               : 10,
@@ -359,8 +352,6 @@ class _ShareStylePickerState extends State<ShareStylePicker> {
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           colors: [m.base, if (selected case PrintStyle(:final design)) design.drop(m) else m.glaze],
-                          // Cloth and paper keep a clean edge: blended, the
-                          // dark ones all turn the same grey.
                           stops: selected is PrintStyle && selected.craft != null ? const [.6, .62] : null,
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,

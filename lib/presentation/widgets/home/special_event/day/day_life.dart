@@ -6,20 +6,14 @@ import 'package:huda/presentation/widgets/share/video/engine/sketch.dart';
 
 import 'day_scene.dart';
 
-/// What keeps a day alive while Home rests: wind, water, light and depth.
-/// The painted layers are baked once; here they only bend and drift.
 extension DayLife on DayPanorama {
-  /// A slow breath of the camera. The middle of the view stays, the near
-  /// moves one way and the far the other.
   double get cam => (wide ? 26 : 16) * sin(t * .46);
 
-  /// [near] is 0 at the horizon, 1 at the foot.
   void at(double near, void Function() f) => group(() {
     c.translate(cam * (near - .4) + drift * (near - .4), 0);
     f();
   });
 
-  /// Draws a baked layer bent by [move], as one smooth cloth.
   void bend(
     String id,
     Offset Function(double x, double y) move, {
@@ -34,7 +28,6 @@ extension DayLife on DayPanorama {
       final y = b.top + b.height * j / cloth.ny;
       for (int i = 0; i <= cloth.nx; i++) {
         final x = b.left + b.width * i / cloth.nx, o = move(x, y);
-        // The two outer edges never leave the frame.
         final hold = pinned
             ? clamp((x - b.left) / 60) * clamp((b.right - x) / 60)
             : 1.0;
@@ -52,20 +45,17 @@ extension DayLife on DayPanorama {
     v.dispose();
   }
 
-  /// The wind as it crosses the view, with a gust now and then.
   double wind(double x) {
     final gust = .75 + .55 * pw(max(0.0, sin(t * .37 - x * .0018)), 3);
     return gust * (sin(t * 1.55 - x * .017) + .45 * sin(t * 2.9 - x * .041 + 1.3)) / 1.3 + .25 * (gust - .75);
   }
 
-  /// Plants: still at the root ([root]), free at the top.
   void sway(String id, {double root = 438, double tall = 70, double amount = 5, double step = 16}) => bend(id, (x, y) {
     final h = min(1.5, max(0.0, (root - y) / tall));
     final d = amount * pw(h, 1.35) * wind(x);
     return Offset(d, d.abs() * .12 * h);
   }, step: step);
 
-  /// Water below [top]: still at the shore, rolling towards us.
   void swell(String id, double top, {double amount = 1}) => bend(id, (x, y) {
     final h = clamp((y - top) / (foot - top));
     if (h <= 0) return Offset.zero;
@@ -75,7 +65,6 @@ extension DayLife on DayPanorama {
     );
   }, step: 14);
 
-  /// Light on moving water: short lines that slide and flash.
   void glitter(double top, int ink, {int n = 60, double a = .5, double from = -20}) {
     for (int i = 0; i < n * W / 480; i++) {
       final h = (i * .6180) % 1, y = top + 3 + (foot - top) * pw(h, 1.35);
@@ -88,8 +77,6 @@ extension DayLife on DayPanorama {
     }
   }
 
-  /// A soft shape as a small mesh, so it fades with no edge and no blur. [at]
-  /// gives a point and its strength, across (-1 to 1) and along (0 to 1).
   void soft(int across, int along, int ink, (double, double, double) Function(double q, double d) at) {
     final n = (across + 1) * (along + 1), row = across + 1;
     final pos = Float32List(n * 2), col = Int32List(n), tri = Uint16List(across * along * 6);
@@ -111,7 +98,6 @@ extension DayLife on DayPanorama {
     mesh.dispose();
   }
 
-  /// Soft beams about the sun, each with its own breath. None reach the words.
   void rays(double x, double y, double r, int ink, double a, {int n = 11, double from = 0, double to = 2 * pi}) {
     final round = to - from > 6;
     for (int i = 0; i < n; i++) {
@@ -127,7 +113,6 @@ extension DayLife on DayPanorama {
     }
   }
 
-  /// Long veils of sand that the wind draws over open land.
   void veils(double y0, double y1, int ink, {int n = 5, double a = .4, double speed = 38}) {
     for (int i = 0; i < n * (wide ? 2 : 1); i++) {
       final h = (i * .618 + .15) % 1, y = mix(y0, y1, h), long = mix(130, 270, h), span = W + long + 40;
@@ -140,7 +125,6 @@ extension DayLife on DayPanorama {
     }
   }
 
-  /// The shade of passing clouds on open land.
   void shades(double y0, double y1, {double a = .2, int k = 0x2a1530, double speed = 17}) {
     final span = W + 520;
     for (int i = 0; i < (wide ? 5 : 3); i++) {
@@ -149,7 +133,6 @@ extension DayLife on DayPanorama {
     }
   }
 
-  /// Clouds that cross the sky beside the greeting, and thin out at its edge.
   void sail(int n, double y0, double y1, double z, void Function(double x, double y, double z) draw, {double speed = 5}) {
     final lo = max(day.textEnd + 30, W * .3), span = W + 120 - lo;
     for (int i = 0; i < n; i++) {
@@ -167,7 +150,6 @@ extension DayLife on DayPanorama {
     }
   }
 
-  /// A few far birds: three strokes of ink, never more.
   void flock(double y, int ink, {double every = 23, int n = 6, double z = 1}) {
     final q = (t % every) / every, lo = max(day.textEnd, W * .3);
     if (q > .8) return;
@@ -179,7 +161,6 @@ extension DayLife on DayPanorama {
     }
   }
 
-  /// A star falls, once in a while.
   void falling({double every = 8.5, double y0 = 40, double y1 = 170}) {
     final n = (t / every).floor(), q = (t - n * every) / 1.15;
     if (q > 1) return;
@@ -192,14 +173,12 @@ extension DayLife on DayPanorama {
 
   Shader linear2(Offset a, Offset b, int k, double alpha) => grad(a.dx, a.dy, b.dx, b.dy, [k, k], null, [alpha, 0]);
 
-  /// 0 over the logo and the words, 1 away from them.
   double _clearOf(double x, double y) {
     if (day.textEnd <= 0) return 1;
     final dx = (x - day.textEnd - 12) / 46, dy = ((y - day.textMid).abs() - day.textTall * .5 - 26) / 34;
     return s01(clamp(max(dx, dy)));
   }
 
-  /// Motes of light, dust or petals carried by the wind across the view.
   void motes(int n, double y0, double y1, int ink, {double r = 1.6, double speed = 13, double up = 10, double a = .8, bool glow = true}) {
     final lo = W * .28, span = W * 1.1 - lo;
     for (int i = 0; i < n; i++) {
@@ -211,7 +190,6 @@ extension DayLife on DayPanorama {
     }
   }
 
-  /// Petals and leaves on the wind.
   void blown(int n, List<int> inks, {double y0 = 60, double y1 = 420, double speed = 34, double z = 1}) {
     final span = W * .95;
     for (int i = 0; i < n; i++) {

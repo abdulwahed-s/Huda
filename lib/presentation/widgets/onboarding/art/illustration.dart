@@ -20,8 +20,6 @@ part 'neighbourhood.dart';
 part 'sundial.dart';
 part 'motion.dart';
 
-/// A view of the choice on the page. Never saves a preference or asks
-/// for access. In particular, Home and the reading layout are still drafts.
 @immutable
 class OnboardingArt {
   const OnboardingArt({
@@ -64,8 +62,6 @@ class OnboardingArt {
   int get hashCode => _values.hashCode;
 }
 
-/// The illustration settles independently of the controls. A foreground
-/// painter keeps the small moving details separate from the detailed scene.
 class OnboardingIllustration extends StatefulWidget {
   const OnboardingIllustration({
     super.key,
@@ -94,8 +90,6 @@ class _IllustrationState extends State<OnboardingIllustration>
   late OnboardingArt _previous = widget.art;
   Animatable<Color?>? _silk;
   double _pageTarget = 0;
-  // Keep the visible weights on interruption so that reversing a choice
-  // does not pop another fully formed miniature onto the base.
   late List<double> _weights = [
     for (final home in HomeThemeId.values) home == widget.art.home ? 1 : 0,
   ];
@@ -176,8 +170,6 @@ class _IllustrationState extends State<OnboardingIllustration>
         curve: Curves.easeInOutCubic,
       );
     }
-    // These scenes carry their own reversible highlight. Restarting
-    // the response pulse would flash on a quick change of direction.
     if (!_highlightFollowsTravel) _answer();
   }
 
@@ -191,8 +183,6 @@ class _IllustrationState extends State<OnboardingIllustration>
     _response.duration = const Duration(milliseconds: 520);
     _response.forward(from: 0);
 
-    // Both resting ends show exactly the same open book. While the leaf
-    // is in the air keep it, even if the reader changes direction.
     final target = to.index > from.index ? 1.0 : 0.0;
     if (!_travel.isAnimating) {
       _travel.value = 1 - target;
@@ -219,8 +209,6 @@ class _IllustrationState extends State<OnboardingIllustration>
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    // Only the leaf, ribbon and lamps depend on these choices. Keep
-    // their detailed backgrounds cached throughout the transition.
     final fixedScene =
         widget.step == OnboardingStep.mushaf ||
         widget.step == OnboardingStep.alerts;
@@ -319,7 +307,6 @@ class _IllustrationPainter extends CustomPainter {
     );
     canvas.save();
     canvas.translate(size.width / 2, size.height / 2);
-    // The outer roses extend beyond the normal 390-unit drawing.
     final designWidth = step == OnboardingStep.welcome ? 432 : 390;
     final scale = math.min(size.width / designWidth, size.height / 228);
     canvas.scale(scale);

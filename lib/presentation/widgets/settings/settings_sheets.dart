@@ -49,8 +49,6 @@ Future<void> _show(
   builder: (_) => child,
 );
 
-/// Everything about color in one place: the palette, its details, the app
-/// icon and pure black.
 class ColorSettings extends StatelessWidget {
   const ColorSettings({super.key});
 
@@ -123,7 +121,6 @@ class ColorSettings extends StatelessWidget {
   }
 }
 
-/// Text size and font, under a line of real text that shows both.
 class TextSettings extends StatelessWidget {
   const TextSettings({super.key});
 
@@ -162,7 +159,6 @@ class TextSettings extends StatelessWidget {
   }
 }
 
-/// The digits and the clock, which belong together: every time has both.
 class NumberSettings extends StatelessWidget {
   const NumberSettings({super.key});
 

@@ -4,9 +4,7 @@ import 'dart:ui' hide Gradient, Image, TextStyle, window;
 
 import '../../engine/sketch.dart';
 
-/// Small helpers that several paintings share.
 extension SceneKit on Sketch {
-  /// Land whose crest follows [y], painted with short strokes along it.
   void meadow(
     double Function(double x) y,
     List<int> k,
@@ -53,7 +51,6 @@ extension SceneKit on Sketch {
     if (rim > 0) path(f, hi, 1, rim);
   }
 
-  /// Layer [id] leaning in the wind round the line [foot].
   void swayed(String id, double foot, double by, [double a = 1]) => group(() {
     c.translate(0, foot);
     c.skew(by, 0);
@@ -61,7 +58,6 @@ extension SceneKit on Sketch {
     layer(id, a);
   });
 
-  /// The soft shadow under a thing. Bake it.
   void shade(
     double x,
     double y,
@@ -75,8 +71,6 @@ extension SceneKit on Sketch {
     brush(k, 0, a)..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
   );
 
-  /// Draws [f], a flat picture [w] by [h], onto the four-cornered place
-  /// [a], [b] (its far side), [d], [e] (its near side, right then left).
   void onQuad(
     double w,
     double h,
@@ -93,7 +87,7 @@ extension SceneKit on Sketch {
         k = (x1 * y3 - x3 * y1) / n;
     c.transform(
       Float64List.fromList([
-        (b.dx - a.dx + g * b.dx) / w, (b.dy - a.dy + g * b.dy) / w, 0, g / w, //
+        (b.dx - a.dx + g * b.dx) / w, (b.dy - a.dy + g * b.dy) / w, 0, g / w,
         (e.dx - a.dx + k * e.dx) / h, (e.dy - a.dy + k * e.dy) / h, 0, k / h,
         0, 0, 1, 0, a.dx, a.dy, 0, 1,
       ]),
@@ -101,7 +95,6 @@ extension SceneKit on Sketch {
     f();
   });
 
-  /// A line through points, smooth.
   Path through(List<Offset> at) {
     final f = Path()..moveTo(at.first.dx, at.first.dy);
     for (int i = 1; i < at.length - 1; i++) {

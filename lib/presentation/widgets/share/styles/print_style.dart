@@ -19,8 +19,6 @@ import 'kit.dart';
 import 'palette.dart';
 import 'quran_layout.dart';
 
-/// Each print shares the paginator and text roles. Its composition, heading,
-/// divider, number mark and inks come from the same design and mood.
 class PrintStyle extends ShareStyle {
   const PrintStyle(
     this.design,
@@ -32,22 +30,16 @@ class PrintStyle extends ShareStyle {
     this.reach,
   });
 
-  /// How much of the picture is shown; null lets the words decide.
   final Reach? reach;
 
   PrintStyle _as(Reach r) => PrintStyle(design, mood, loaded: loaded, pattern: pattern, sender: sender, recipient: recipient, reach: r);
   bool _small(ShareFormat f, ShareContent c) => Fit.of(design, f, c, signed: signed || recipient != null, reach: reach).tight;
 
-  /// The same style with less picture, when these words would take fewer
-  /// images that way.
   PrintStyle? closer(ShareFormat f, ShareContent c) => craft != null || reach != null || _small(f, c) ? null : _as(Reach.small);
 
-  /// The same style with more picture, largest first, for a square with
-  /// short words. [tried]: the full picture was measured and is too much.
   List<PrintStyle> openers(ShareFormat f, ShareContent c, {bool tried = false}) => craft != null || reach != null || f != ShareFormat.square || !tried && !_small(f, c)
       ? const []
       : [
-          // The whole bough would put its moon behind the first line.
           if (!tried && design != Design.sprigs) _as(Reach.full),
           if (_middle.contains(design) && (c is CardShareContent || _short(c))) _as(Reach.middle),
         ];
@@ -112,8 +104,6 @@ class PrintStyle extends ShareStyle {
   String _family(ShareFont? f) =>
       f != null && loaded.contains(f) ? f.family : 'Amiri';
 
-  // The three parallel phrases in 2:152 have editorial line breaks.
-  // Keep the source intact for alternate readings and translations.
   String _phrases(ShareContent c, ShareText t) {
     if (c is! QuranShareContent ||
         c.surah != 2 ||
@@ -147,7 +137,6 @@ class PrintStyle extends ShareStyle {
     final b = _block(context, format, content, index);
     final art = craft;
     if (art == null || !art.start && art.reach == 1) return b;
-    // Words that begin at the edge, beside the band or on the letter.
     return ShareBlock(
       role: b.role,
       locale: b.locale,
@@ -333,7 +322,6 @@ class PrintStyle extends ShareStyle {
 
   ShareFont? _headingFor(ShareContent c, String language, {String? title}) {
     if (_glyph(c, language)) return null;
-    // A craft writes only Arabic titles in Ruqaa.
     if (craft != null && language != 'ar') return null;
     if (_heading == ShareFont.messiri &&
         _marksOrDigits.hasMatch(title ?? _headingText(c, language))) {
@@ -371,7 +359,6 @@ class PrintStyle extends ShareStyle {
     };
     return Text(
       caps ? capitals(title, language) : title,
-      // Urdu uses the Arabic surah title, unlike localized prose.
       locale: c is QuranShareContent && language == 'ur' ? const Locale('ar') : null,
       textAlign: TextAlign.center,
       textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
@@ -499,7 +486,6 @@ class PrintStyle extends ShareStyle {
                 ),
               ),
             ),
-            // The words begin below the lowest lantern, as they do on a card.
             SizedBox(height: design == Design.garland ? max(1, fit.gap - 2) : 1),
             Expanded(child: Center(child: text)),
             const SizedBox(height: 2),
@@ -519,13 +505,10 @@ class PrintStyle extends ShareStyle {
 
   static final _loads = Expando<Map<(Design, ShareFormat, String, bool), int>>();
 
-  /// How little of its picture a craft shows: 0 much, 1 some, 2 little. The
-  /// most that still leaves the words all their room at a comfortable size.
   int _load(BuildContext context, ShareFormat f, ShareContent c, Art art) {
     final named = sender != null || recipient != null;
     final key = (design, f, Localizations.localeOf(context).languageCode, named);
     return (_loads[c] ??= {})[key] ??= () {
-      // Words that could never fit beside a large picture need no measuring.
       if (c.texts.fold(0, (n, t) => n + t.text.length) > 1200) return 2;
       final blocks = [for (var i = 0; i < c.texts.length; i++) block(context, f, c, i)];
       double need(double width, double t) {
@@ -606,7 +589,6 @@ class PrintStyle extends ShareStyle {
           ),
           Positioned.fromRect(
             rect: r.text,
-            // Who it is for, the words and who sends them stay together.
             child: Align(
               alignment: Alignment(0, r.sit),
               child: Column(

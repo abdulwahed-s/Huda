@@ -108,7 +108,6 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     _isRatingCheckScheduled = true;
     try {
       await Future.delayed(const Duration(seconds: 5));
-      // Only over Home itself, never over a video, the reader or a sheet.
       if (mounted && _wasCurrent) {
         await RatingService.instance.checkAndShowRatingDialog(context);
       }
@@ -252,8 +251,6 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     if (mounted) _refreshHomeData();
   }
 
-  /// An app-icon shortcut tap, resolved now: the latest reading or listening
-  /// place, and the athkar for this hour.
   void _openShortcut(AppShortcut shortcut) {
     if (!mounted) return;
     void route(String name) => Navigator.pushNamed(context, name);

@@ -203,7 +203,6 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
     audioPlayer.play();
   }
 
-  /// The surah's card for the media notification, drawn on the phone.
   Future<Uri?> _surahArt(int number, String reciter) async {
     try {
       final art = await MediaArtwork.instance();
@@ -316,7 +315,6 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
     }
 
     setModalState?.call(() {});
-    // Videos made elsewhere (occasion cards) recite with this reciter too.
     unawaited(VideoReciterChoice.remember(newReaderId));
     context.read<AudioCubit>().fetchSurahAudio(newReaderId, surah);
   }

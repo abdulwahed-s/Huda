@@ -34,7 +34,6 @@ class LinuxPrayerNotificationScheduler implements LinuxPrayerScheduleWriter {
             );
       final directory = Directory(dataRoot);
       await directory.create(recursive: true);
-      // A lost Flutter/native acknowledgment must never restart legacy delivery.
       final owner = File(path.join(dataRoot, 'delivery-owner.json'));
       if (await owner.exists()) {
         final decision = jsonDecode(await owner.readAsString()) as Map;
@@ -46,8 +45,6 @@ class LinuxPrayerNotificationScheduler implements LinuxPrayerScheduleWriter {
       await temporaryFile.writeAsString(serialize(plan));
       await temporaryFile.rename(scheduleFile.path);
 
-      // snapd starts the Snap's helper at install and login, and it re-reads
-      // the schedule within a minute; a Snap app can't start it (snapctl).
       if (snapData != null && snapData.isNotEmpty) return true;
 
       final helperFile = File(path.join(dataRoot, 'notify-prayers.sh'));

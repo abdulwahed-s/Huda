@@ -12,8 +12,6 @@ class ColorThemePicker extends StatelessWidget {
 
   final bool showHeader;
 
-  /// False for five small colors in a row without their names, where the
-  /// chosen one is named above them.
   final bool showNames;
 
   const ColorThemePicker({

@@ -1,18 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/layout/fold.dart';
 
-/// Tabletop (a half-open horizontal fold): nothing may cross the band, so
-/// what to look at goes in the top half and the scrolling content in the
-/// bottom half, each with its own `MediaQuery` (its size, the insets of its
-/// own edges, no display features). See `design/RESPONSIVE.md`, "Tabletop
-/// posture". Generalized from Athkar's tabletop (changed in `hadith`).
 class TabletopSplit extends StatelessWidget {
   const TabletopSplit({super.key, required this.top, required this.bottom});
 
   final Widget top;
   final Widget bottom;
 
-  /// Whether the window is in tabletop posture.
   static bool applies(BuildContext context) => FoldInfo.of(context).isTabletop;
 
   @override
@@ -30,7 +24,6 @@ class TabletopSplit extends StatelessWidget {
           : media.viewPadding.copyWith(top: 0),
       displayFeatures: const [],
     );
-    // A page behind both halves (text styles, ink) and in the band.
     return Material(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: Column(

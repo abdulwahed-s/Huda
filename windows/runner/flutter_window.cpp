@@ -19,11 +19,8 @@ bool FlutterWindow::OnCreate() {
 
   RECT frame = GetClientArea();
 
-  // The size here must match the window dimensions to avoid unnecessary surface
-  // creation / destruction in the startup path.
   flutter_controller_ = std::make_unique<flutter::FlutterViewController>(
       frame.right - frame.left, frame.bottom - frame.top, project_);
-  // Ensure that basic setup of the controller was successful.
   if (!flutter_controller_->engine() || !flutter_controller_->view()) {
     return false;
   }
@@ -31,7 +28,7 @@ bool FlutterWindow::OnCreate() {
   try {
     diagnostics_ = std::make_unique<HudaDiagnostics>(
         flutter_controller_->engine()->messenger(), GetHandle());
-  } catch (...) { /* Keep the window usable if diagnostics is unavailable. */ }
+  } catch (...) { }
   notification_bridge_ = std::make_unique<WindowsNotificationBridge>(
       flutter_controller_->engine()->messenger(), GetHandle());
   prayer_taskbar_bridge_ = std::make_unique<PrayerTaskbarBridge>(
@@ -68,22 +65,19 @@ bool FlutterWindow::OnCreate() {
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() { this->Show(); });
 
-  // Flutter can complete the first frame before the "show window" callback is
-  // registered. The following call ensures a frame is pending to ensure the
-  // window is shown. It is a no-op if the first frame hasn't completed yet.
   flutter_controller_->ForceRedraw();
 
   return true;
 }
 
 void FlutterWindow::OnDestroy() {
-  diagnostics_.reset();  // WM_DESTROY: drain state updates and mark the run clean.
+  diagnostics_.reset();
   WindowsNotificationActivator::SetWindow(nullptr);
   notification_taps_.reset();
   notification_bridge_.reset();
   prayer_taskbar_bridge_.reset();
   gallery_image_saver_.reset();
-  video_encoder_.reset();  // Cancels open sessions and answers their replies.
+  video_encoder_.reset();
   video_jobs_taskbar_.reset();
   prayer_system_channel_.reset();
   if (flutter_controller_) {
@@ -107,7 +101,6 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   if (video_encoder_ && video_encoder_->HandleMessage(message)) return 0;
   if (video_jobs_taskbar_) video_jobs_taskbar_->HandleMessage(message, wparam);
   if (prayer_taskbar_bridge_) {
-    // Sign-out, restart and installers never wait on the exit question.
     if (message == WM_QUERYENDSESSION || message == WM_ENDSESSION) {
       prayer_taskbar_bridge_->AllowClose(message == WM_QUERYENDSESSION || wparam != FALSE);
     } else if (message == WM_CLOSE && prayer_taskbar_bridge_->InterceptClose()) {
@@ -115,13 +108,11 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     }
   }
   if (message == WindowsNotificationActivator::kMessage) {
-    // A toast was clicked: bring Huda forward, then Flutter takes the payload.
     ShowWindow(hwnd, SW_RESTORE);
     SetForegroundWindow(hwnd);
     if (notification_taps_) notification_taps_->InvokeMethod("tapped", nullptr);
     return 0;
   }
-  // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =
         flutter_controller_->HandleTopLevelWindowProc(hwnd, message, wparam,

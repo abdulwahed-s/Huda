@@ -20,14 +20,6 @@ import 'session_store.dart';
 
 part 'native/desktop_bridge.dart';
 
-// ---------------------------------------------------------------------------
-// Channel client (plan Phase 4 item 7). Native captures, persists and hands
-// over; everything below the channel (matching, attribution, scrubbing,
-// fingerprints) happens here, in Dart, where it is tested.
-// ---------------------------------------------------------------------------
-
-/// One native inbox file: its name (the acknowledgement id) and its JSON
-/// (`null` when it couldn't be read or parsed).
 class NativeRecord {
   const NativeRecord(this.file, this.json, {this.unreadException});
   final String file;
@@ -35,7 +27,6 @@ class NativeRecord {
   final ({int pid, int at})? unreadException;
 }
 
-/// What `collectPending` returned.
 class NativePending {
   const NativePending({
     this.records = const [],
@@ -49,28 +40,18 @@ class NativePending {
 
   final List<NativeRecord> records;
 
-  /// iOS/macOS: the last process states of earlier runs (`process_state`,
-  /// kept natively at launch). They name a run's session and build for a
-  /// MetricKit record that carries a pid, and say whether it quit cleanly.
   final List<NativeProcessState> processStates;
 
-  /// First observed I/O error in the current run of incomplete MetricKit reads.
   final int? incompleteDiagnosticsSinceMs;
 
-  /// Background `LOW_MEMORY`/`SIGNALED`/... counts for the heartbeat, keyed
-  /// `<name>` or `<name>@<build>`.
   final Map<String, int> exitCounts;
 
-  /// Names [exitCounts] (see `HealthStore.applyNativeExitCounts`).
   final int? countBatch;
 
-  /// Native pipeline counters (`native_evicted`, `native_parse_failures`,
-  /// `native_write_failures`, `handler_replaced`).
   final Map<String, int> stats;
   final bool? lowMemoryKillReportSupported;
 }
 
-/// What Dart has safely written and may now be forgotten natively.
 class NativeAck {
   const NativeAck({
     this.files = const [],
@@ -85,7 +66,6 @@ class NativeAck {
   final Map<String, int> stats;
 }
 
-/// A fatal record in the inbox, from its file name only (cheap, at launch).
 class NativeFatalHint {
   const NativeFatalHint({
     required this.file,
@@ -106,8 +86,6 @@ class NativeFatalHint {
   final int? uptimeMs;
 }
 
-/// One earlier run's `process_state` (iOS/macOS): what `setProcessState`
-/// last wrote, and `clean_exit` once `applicationWillTerminate` ran.
 class NativeProcessState {
   const NativeProcessState({
     required this.pid,
@@ -133,8 +111,6 @@ class NativeProcessState {
   final DateTime? updatedAt;
   final bool cleanExit;
 
-  /// The process-state summary shape the mapping reads (`session_id`,
-  /// `foreground`, `route`, `build`).
   Map<String, Object?> get summary => <String, Object?>{
     if (sessionId != null) 'session_id': sessionId,
     if (foreground != null) 'foreground': foreground,
@@ -184,8 +160,6 @@ class NativeProcessInfo {
   final bool? userUnlocked;
 }
 
-/// The native diagnostics API. `null` answers mean "not available here" (no
-/// channel in this isolate, an old platform, a timeout); callers carry on.
 abstract class NativeDiagnostics {
   Future<NativePending?> collectPending();
   Future<bool> ack(NativeAck ack);
@@ -196,7 +170,6 @@ abstract class NativeDiagnostics {
   Future<Map<String, Object?>?> deviceSnapshot();
 }
 
-/// `com.aw.huda/diagnostics` (Android in step 4; iOS/macOS/desktop later).
 class MethodChannelNativeDiagnostics implements NativeDiagnostics {
   MethodChannelNativeDiagnostics([MethodChannel? channel])
     : _channel = channel ?? const MethodChannel('com.aw.huda/diagnostics');
@@ -271,7 +244,6 @@ class MethodChannelNativeDiagnostics implements NativeDiagnostics {
     if (raw == null) return null;
     final boot = raw['boot_time_ms'];
     return NativeProcessInfo(
-      // Second resolution: the value moves by milliseconds between calls.
       bootTime: boot is int
           ? DateTime.fromMillisecondsSinceEpoch(
               boot ~/ 1000 * 1000,
@@ -301,11 +273,6 @@ class MethodChannelNativeDiagnostics implements NativeDiagnostics {
   }
 }
 
-/// Parses the `collectPending` answer. Unreadable records (too large to
-/// read, or not JSON) keep their file name with `json: null`, so they are
-/// acknowledged and counted, not retried forever. A file native couldn't read
-/// because of an I/O error is retried. Apple includes the filename hint
-/// for an unread exception so its MetricKit partner can wait.
 NativePending parsePending(Map<Object?, Object?> raw) {
   final records = <NativeRecord>[];
   final list = raw['records'];
@@ -390,12 +357,6 @@ List<NativeFatalHint> parseHints(List<Object?>? raw) {
   return out;
 }
 
-// ---------------------------------------------------------------------------
-// Crash loop (plan Phase 4 item 9)
-// ---------------------------------------------------------------------------
-
-/// A fatal record whose process died less than [window] after it started:
-/// the app may crash again right away, so collect and send early.
 bool isCrashLoop(
   List<NativeFatalHint> hints, {
   Duration window = const Duration(seconds: 10),
@@ -406,10 +367,6 @@ bool isCrashLoop(
   }
   return false;
 }
-
-// ---------------------------------------------------------------------------
-// Process-state summary (plan Phase 4 item 6)
-// ---------------------------------------------------------------------------
 
 class ProcessStateValue {
   const ProcessStateValue({
@@ -433,8 +390,6 @@ class ProcessStateValue {
   int get hashCode => Object.hash(sessionId, foreground, route);
 }
 
-/// At most one `setProcessState` per [interval]; the latest value always
-/// goes out (trailing call), and an unchanged value is not sent again.
 class ProcessStateThrottle {
   ProcessStateThrottle({
     required this.send,
@@ -490,30 +445,15 @@ class ProcessStateThrottle {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Session matching (plan Phase 4 item 8)
-// ---------------------------------------------------------------------------
-
 class SessionMatch {
   const SessionMatch(this.session, this.method);
   final SessionRecord session;
 
-  /// `process_summary`, `pid`, `pid_background` or `time_window`.
   final String method;
 
-  /// A foreground UI session (counted in `sessions`, so it can be credited
-  /// as crashed).
   bool get foreground => method != 'pid_background';
 }
 
-/// Which session a native record belongs to:
-/// 1. the session id in the process-state summary (exact);
-/// 2. Android pid: the newest foreground session that started before the
-///    record, if its pid is the record's pid (an older session with the same
-///    pid is pid reuse, not a match); then a headless background run with
-///    that pid that was alive shortly before;
-/// 3. without a pid: the newest session with
-///    `started_at ≤ occurred_at ≤ updated_at + 60 s`.
 SessionMatch? matchNativeSession({
   required int? pid,
   required DateTime occurredAt,
@@ -564,11 +504,6 @@ SessionMatch? matchNativeSession({
   return null;
 }
 
-// ---------------------------------------------------------------------------
-// Records → envelopes (plan Phase 4 item 8)
-// ---------------------------------------------------------------------------
-
-/// One envelope built from one or more inbox files.
 class NativeEventOut {
   NativeEventOut({
     required this.envelope,
@@ -580,27 +515,14 @@ class NativeEventOut {
 
   final Map<String, Object?> envelope;
 
-  /// Inbox files this event consumes (acknowledged once it is in the
-  /// outbox).
   final List<String> files;
   final String kind;
   final SessionMatch? match;
 
-  /// A fatal kind that the process survived (macOS: an exception AppKit
-  /// caught and reported, `appkit_caught`): it neither ends nor crashes the
-  /// session it matched.
   final bool nonFatal;
 
-  /// A fatal crash that no session file explains. With a summary session id:
-  /// that session crashed. Without one, in a visible activity (importance
-  /// 100, or a main-thread JVM crash with no exit record): the process died
-  /// before Dart wrote a session, so it is one session and one crashed
-  /// session of its build and day. `null` otherwise, and always when the
-  /// build is unknown.
   UnmatchedCrash? unmatched;
 
-  /// The session to credit as crashed (`fatal` kinds matched to a UI
-  /// session).
   SessionRecord? get creditSession =>
       match != null &&
           match!.foreground &&
@@ -610,8 +532,6 @@ class NativeEventOut {
       : null;
 }
 
-/// See [NativeEventOut.unmatched]. [id] (the event id) keeps the credit
-/// idempotent.
 class UnmatchedCrash {
   const UnmatchedCrash({
     required this.id,
@@ -626,9 +546,6 @@ class UnmatchedCrash {
   final int build;
   final String? channel;
 
-  /// The session the process-state summary names, when its file is missing:
-  /// credit that session as crashed (it was counted when it started) instead
-  /// of adding a session.
   final String? sessionId;
 }
 
@@ -660,14 +577,8 @@ class NativeMapResult {
 
   final List<NativeEventOut> events;
 
-  /// iOS/macOS: `exit_counts` from MetricKit (app exit metrics, CPU and disk
-  /// write exceptions, launch diagnostics), keyed `<name>[@<build>]`, per
-  /// inbox file. Only the files that are acknowledged count (a file whose
-  /// event failed is read again, counts and all, at the next launch). Added
-  /// to the native count batch, so a repeat after a lost ack adds nothing.
   final Map<String, Map<String, int>> exitCountsByFile;
 
-  /// All of [exitCountsByFile], summed.
   Map<String, int> get exitCounts {
     final out = <String, int>{};
     for (final counts in exitCountsByFile.values) {
@@ -676,48 +587,28 @@ class NativeMapResult {
     return out;
   }
 
-  /// Files whose only content is [exitCounts]: acknowledged with the batch.
   final List<String> countFiles;
 
-  /// Files whose crash is already covered by a durable NSException event:
-  /// acknowledged without rewriting it.
   final List<String> absorbedFiles;
 
-  /// Files waiting for their paired crash record to become readable. Other
-  /// events in the same MetricKit file can be written, but its ack must wait.
   final Set<String> deferredFiles;
 
-  /// MetricKit files with no diagnostic this mapping knows: acknowledged,
-  /// counted as `mx_unrecognized`.
   final List<String> unrecognizedFiles;
 
-  /// Pairing updates. For an in-batch exception, the reporter supplies its
-  /// outbox write result before persisting this state.
   final List<NsExceptionMemo> exceptionMemos;
 
-  /// Suspect sessions inside the time range of a fatal MetricKit crash that
-  /// matched no session ([appleCrashWindowSessions]): no `oom` for them.
   final List<String> crashWindowSessions;
 
-  /// Files that can't become an event: acknowledged and counted as
-  /// `native_parse_failures`.
   final List<String> unreadableFiles;
 
-  /// Reminder deliveries that failed before the first unlock, where the code
-  /// expects to fail (the repair re-arms them): acknowledged and counted as
-  /// `native_handled_locked`, not events.
   final List<String> lockedReminderFiles;
 }
 
-/// `PrayerDiagnostics` tags whose failure is expected before the first
-/// unlock (sinks 11 and 12 of the approved list).
 const Set<String> kLockedReminderTags = {
   'reminder_delivery_failed',
   'legacy_reminder_delivery_failed',
 };
 
-/// How far apart a JVM record and its exit record (or two exit records of
-/// one death) may be.
 const int _pairWindowMs = 60000;
 
 const Set<String> _fatalKinds = {
@@ -729,7 +620,6 @@ const Set<String> _fatalKinds = {
   EventKind.watchdog,
 };
 
-/// What the mapping needs from this run.
 class NativeMapContext {
   const NativeMapContext({
     required this.deviceApp,
@@ -746,9 +636,6 @@ class NativeMapContext {
     this.recentExceptions = const [],
   });
 
-  /// The current `app` block (channel, installer, build mode, Dart version).
-  /// Its `version`/`build` are **never** used for a native event (principle
-  /// 7) unless the record's own build equals [currentBuild].
   final Map<String, Object?> deviceApp;
   final Map<String, Object?> device;
   final DateTime capturedAt;
@@ -759,19 +646,13 @@ class NativeMapContext {
   final int? currentBuild;
   final String? currentVersion;
 
-  /// iOS/macOS: earlier runs' process states (see [NativePending]).
   final List<NativeProcessState> processStates;
 
-  /// First observed I/O error in the current run of incomplete MetricKit reads.
   final int? incompleteDiagnosticsSinceMs;
 
-  /// iOS/macOS: recent NSException writes and pending retries.
   final List<NsExceptionMemo> recentExceptions;
 }
 
-/// Pairs, maps and folds the records: an exit `CRASH` and the JVM record of
-/// the same pid (± 60 s) become one `jvm_crash`; identical `native_handled`
-/// records become one event with `occurrences`.
 NativeMapResult mapNativeRecords(
   List<NativeRecord> records,
   NativeMapContext context,
@@ -789,7 +670,6 @@ NativeMapResult mapNativeRecords(
     }
     final json = record.json;
     final type = json?['type'];
-    // iOS/macOS MetricKit records carry a time range, not a pid/timestamp.
     if (json != null && (type == 'mx_diagnostic' || type == 'mx_metric')) {
       (type == 'mx_metric' ? apple.metrics : apple.diagnostics).add(record);
       continue;
@@ -823,14 +703,6 @@ NativeMapResult mapNativeRecords(
 
   final events = <NativeEventOut>[];
   final paired = <NativeRecord>{};
-  // An exit `CRASH` with no JVM record of its own, within the 60 s pairing
-  // window of another event of the same pid, is the system's echo of that
-  // one death (seen on the emulator: a native crash after a lingering crash
-  // dialog leaves both CRASH_NATIVE and CRASH; a crashing service start
-  // leaves two CRASH records 3 ms apart). Its file is folded into the
-  // nearest such event. A process dies once, and the JVM recorder writes one
-  // record per crash, so this can't swallow a second, distinct crash of a
-  // process that is already gone.
   final echoes = <NativeRecord>[];
   final byPid = <int, List<(int, NativeEventOut)>>{};
   void index(Map<String, Object?> json, NativeEventOut event) => byPid
@@ -898,7 +770,6 @@ NativeMapResult mapNativeRecords(
       unreadable.add(exit.file);
     } else {
       events.add(event);
-      // A second CRASH record of the same death folds into this one.
       index(json, event);
     }
   }
@@ -937,8 +808,6 @@ NativeMapResult mapNativeRecords(
   );
 }
 
-// ---- shared pieces ----------------------------------------------------------
-
 const String _appPrefix = 'com.aw.huda';
 
 String _nativeEventId(String primaryFile) =>
@@ -952,10 +821,6 @@ class _Attribution {
   final bool unknown;
 }
 
-/// Principle 7: the build that crashed. The record's own build (JVM and
-/// handled records are written by the crashing process), else the
-/// process-state summary, else the matched session, else unknown. Never the
-/// running build.
 _Attribution _attribute(
   Map<String, Object?> json,
   Map<String, Object?>? summary,
@@ -1085,8 +950,6 @@ _Base _base(
   );
 }
 
-/// The envelope around [exception]/[threads] with everything the session and
-/// the record know. Scrubs every free-text part.
 NativeEventOut _envelope({
   required String primaryFile,
   required List<String> files,
@@ -1125,8 +988,6 @@ NativeEventOut _envelope({
     if (attribution.unknown) 'version_unknown',
   ];
 
-  // The running build's own facts (Dart version, build mode, installer) are
-  // only true of the crash when it is the same build.
   final sameBuild =
       !base.independentBuild &&
       attribution.build != null &&
@@ -1150,8 +1011,6 @@ NativeEventOut _envelope({
     runtime['launch_source'] = session.launchSource;
     if (session.lifecycle != null) runtime['lifecycle'] = session.lifecycle;
   }
-  // Only a summary Dart set (it names the session) knows the lifecycle; the
-  // native build-only baseline doesn't, and must not override importance.
   final summaryForeground = summary?['foreground'];
   if (summaryForeground is bool && summary?['session_id'] is String) {
     runtime['foreground'] = summaryForeground;
@@ -1262,9 +1121,6 @@ NativeEventOut _envelope({
       !nonFatal &&
       _fatalKinds.contains(kind)) {
     if (summarySession is String) {
-      // Dart named this session, so its own run counted it; only its file
-      // is missing (not written yet, or the write failed). Credit that
-      // session; don't add one.
       out.unmatched = UnmatchedCrash(
         id: event.eventId,
         at: base.occurredAt,
@@ -1273,13 +1129,6 @@ NativeEventOut _envelope({
         sessionId: summarySession,
       );
     } else {
-      // No session: a UI process that died before Dart wrote one. The exit
-      // record's importance decides (100: the activity was in front; a
-      // foreground service, 125, is adhan or audio with no UI session);
-      // without an exit record (API < 30) a main-thread JVM crash stands
-      // in. Never before the first unlock: no Flutter UI can run then (the
-      // JVM record says so, and the baseline summary marks a process that
-      // started locked).
       final visible = importance is int
           ? importance == 100
           : mainThread == true;
@@ -1308,8 +1157,6 @@ Map<String, Object?> _exitProcess(Map<String, Object?> json) {
     if (json['rss_kb'] is int && json['rss_kb'] != 0) 'rss_kb': json['rss_kb'],
   };
 }
-
-// ---- JVM ------------------------------------------------------------------
 
 List<Map<String, Object?>> _jvmFrames(Object? frames) => [
   for (final frame in _maps(frames))
@@ -1383,8 +1230,6 @@ NativeEventOut _jvmEvent(
   NativeMapContext context,
 ) {
   final json = record.json!;
-  // The exit record holds the OS-kept summary; the JVM record the in-memory
-  // copy. Either names the session.
   final merged = <String, Object?>{...json};
   final exitJson = exit?.json;
   if (merged['process_state'] == null && exitJson?['process_state'] != null) {
@@ -1427,8 +1272,6 @@ NativeEventOut _jvmEvent(
   );
 }
 
-// ---- exit records ---------------------------------------------------------
-
 const Map<int, String> _signalNames = {
   3: 'SIGQUIT',
   4: 'SIGILL',
@@ -1443,7 +1286,6 @@ const Map<int, String> _signalNames = {
   31: 'SIGSYS',
 };
 
-/// Signal plumbing that says nothing about the bug (plan section 4.3).
 bool _noiseFrame(Map<String, Object?> frame) {
   final function = frame['function'];
   if (function is! String) return false;
@@ -1511,8 +1353,6 @@ NativeEventOut? _exitEvent(NativeRecord record, NativeMapContext context) {
         process: process,
       );
     case EventKind.jvmCrash:
-      // A JVM crash whose own record is missing (written by a process
-      // without our handler, or the write failed): summary only.
       return _envelope(
         primaryFile: record.file,
         files: [record.file],
@@ -1577,8 +1417,6 @@ NativeEventOut _nativeCrash(
   final signal = _map(tombstone?['signal']);
   final status = json['status'];
   final number = (signal?['number'] as int?) ?? (status is int ? status : 0);
-  // Without a tombstone (Android 11) the status is the signal number, when
-  // the OS filled it in.
   final name =
       (signal?['name'] as String?) ??
       _signalNames[number] ??
@@ -1672,10 +1510,6 @@ NativeEventOut _nativeCrash(
   );
 }
 
-/// Where a blocked main thread merely waits (plan section 4.3, lead's Q3):
-/// left out of the ANR fingerprint, which is `anr` + the first three in-app
-/// main-thread frames, else the first three others. Otherwise every ANR
-/// stuck in a sleep or a lock wait would be one issue.
 bool _anrWaitFrame(Map<String, Object?> frame) {
   final module = frame['module'];
   final function = frame['function'];
@@ -1687,11 +1521,6 @@ bool _anrWaitFrame(Map<String, Object?> frame) {
       (module == 'android.os.MessageQueue' && function == 'nativePollOnce');
 }
 
-/// The ANR fingerprint's frames: the main thread's Java frames without the
-/// waits, when it has any (its `native: #NN` frames are the same
-/// `syscall`/`__epoll_pwait`/`art::…` in every ANR); else its native frames
-/// without libc/libart plumbing. Falls back to the unfiltered frames when
-/// nothing is left.
 List<Map<String, Object?>> _anrKeyFrames(List<Map<String, Object?>> frames) {
   final java = [
     for (final frame in frames)
@@ -1780,8 +1609,6 @@ NativeEventOut _anr(
   );
 }
 
-// ---- native handled (PrayerDiagnostics) -----------------------------------
-
 NativeEventOut _handledEvent(NativeRecord record, NativeMapContext context) {
   final json = record.json!;
   final base = _base(json, context);
@@ -1835,13 +1662,6 @@ NativeEventOut _handledEvent(NativeRecord record, NativeMapContext context) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// iOS/macOS records (plan Phase 5 item 2)
-// ---------------------------------------------------------------------------
-
-/// Pairs an NSException with its MetricKit crash across launches. A pending
-/// write can reserve a partner, but only a confirmed write justifies an ack.
-/// The name and reason are represented by their hash.
 class NsExceptionMemo {
   const NsExceptionMemo({
     required this.key,
@@ -1865,32 +1685,19 @@ class NsExceptionMemo {
   final String? sessionId;
   final String? executable;
 
-  /// The only MetricKit crash (`<mx file>#crash<index>`) paired with this
-  /// record, including while a failed merged write waits for retry.
   final String? consumedBy;
   final bool pendingWrite;
 
-  /// An observed ambiguity survives a retry with only one candidate visible.
   final bool standalone;
 
-  /// Transient dependencies on saving this decision before native ack.
   final Set<String> competingFiles;
 
-  /// When this record first reserved space in the memo store. MetricKit can
-  /// deliver an old crash today: its crash time still drives matching, while
-  /// its pairing must survive the next three days of partial reads.
   final DateTime? rememberedAt;
 
-  /// Set only by the mapper for a fresh NSException envelope. Its native
-  /// source file identifies that envelope's write result in the reporter.
-  /// The filename is unnecessary in the persisted memo.
   final String? eventFile;
 
-  /// Equal exceptions in two processes can be recorded in the same millisecond.
   String get id => '$key@${at.millisecondsSinceEpoch}/$pid/$build';
 
-  // Older readers index pairs by consumed_by. A unique non-MetricKit ref
-  // lets them drain each MX crash and keep an unwritten exception pending.
   static const _standalonePrefix = 'standalone:';
 
   NsExceptionMemo copyWith({
@@ -1940,7 +1747,6 @@ class NsExceptionMemo {
     final pid = raw['pid'];
     final ref = raw['consumed_by'];
     final consumedBy = ref is String && ref.length <= 160 ? ref : null;
-    // An older writer can retain the marker and drop the standalone field.
     final standaloneRef = consumedBy?.startsWith(_standalonePrefix) ?? false;
     final rememberedAt = raw['remembered_at'];
     return NsExceptionMemo(
@@ -1960,26 +1766,12 @@ class NsExceptionMemo {
   }
 }
 
-/// What an NSException and a MetricKit `exceptionReason` (iOS 17+, macOS
-/// 14+) have in common: the exception name and the reason text (MetricKit's
-/// `composedMessage`), compared on the first 200 characters.
 String nsExceptionKey(String name, String reason) {
   final text = reason.trim();
   final head = text.length > 200 ? text.substring(0, 200) : text;
   return sha1.convert(utf8.encode('${name.trim()}\n$head')).toString();
 }
 
-/// Which session a MetricKit record belongs to. It has a time range, not a
-/// time, and a pid only on iOS 17+/macOS 14+:
-/// 1. the session the run's process state names (found by pid);
-/// 2. with a pid: the newest session with that pid that was alive in the
-///    range;
-/// 3. without one (iOS 15/16, macOS 12/13), for a crash: the only *suspect*
-///    session alive in the range (last lifecycle `resumed`, no clean exit,
-///    not examined yet), which is the one that can have died in front. If
-///    there is no suspect at all, the only one that didn't quit cleanly. For
-///    a hang: the only session alive in the range. Two or more is
-///    ambiguous: no match.
 SessionMatch? matchAppleSession({
   required int? pid,
   required DateTime begin,
@@ -2029,8 +1821,6 @@ SessionMatch? matchAppleSession({
   return pool.length == 1 ? SessionMatch(pool.single, 'time_window') : null;
 }
 
-/// Alive in a MetricKit time range: started before its end and written to
-/// (plus a minute) after its begin, with 5 s of clock skew.
 bool _aliveIn(SessionRecord session, DateTime begin, DateTime end) {
   const skew = Duration(seconds: 5);
   const grace = Duration(seconds: 60);
@@ -2038,17 +1828,12 @@ bool _aliveIn(SessionRecord session, DateTime begin, DateTime end) {
       !session.updatedAt.add(grace).isBefore(begin.subtract(skew));
 }
 
-/// A session the unclean-exit heuristic could still flag: ended in front,
-/// no clean exit, not examined.
 bool _isSuspect(SessionRecord session) =>
     !session.background &&
     !session.examined &&
     !session.cleanExit &&
     session.lifecycle == 'resumed';
 
-/// The suspect sessions (see [matchAppleSession]) alive in the range of a
-/// pid-less fatal MetricKit crash that matched none of them: one of them probably is
-/// that crash, so the heuristic must not call any of them an `oom`.
 List<String> appleCrashWindowSessions({
   required DateTime begin,
   required DateTime end,
@@ -2062,9 +1847,6 @@ List<String> appleCrashWindowSessions({
       session.sessionId,
 ];
 
-/// MetricKit app exit metrics (a daily aggregate) → `exit_counts`, keyed
-/// `mx_<fg|bg>_<reason>[@<build>]`. Non-zero counts only. The build is left
-/// off when the payload spans an app update.
 Map<String, int> appleExitCounts(Map<String, Object?> record) {
   final out = <String, int>{};
   final metrics =
@@ -2107,7 +1889,6 @@ const Map<String, String> _appleExitNames = {
   'cumulativeBackgroundFetchCompletionTimeoutExitCount': 'fetch_timeout',
 };
 
-/// `<mach/exception_types.h>`.
 const Map<int, String> _machExceptions = {
   1: 'EXC_BAD_ACCESS',
   2: 'EXC_BAD_INSTRUCTION',
@@ -2124,7 +1905,6 @@ const Map<int, String> _machExceptions = {
   13: 'EXC_CORPSE_NOTIFY',
 };
 
-/// Darwin signal numbers (7, 10 and 12 differ from Linux).
 const Map<int, String> _darwinSignals = {
   1: 'SIGHUP',
   2: 'SIGINT',
@@ -2143,7 +1923,6 @@ const Map<int, String> _darwinSignals = {
   15: 'SIGTERM',
 };
 
-/// `abort()` plumbing, left out of an abort's fingerprint (section 4.3).
 const Set<String> _abortModules = {
   'libsystem_kernel.dylib',
   'libsystem_pthread.dylib',
@@ -2152,7 +1931,6 @@ const Set<String> _abortModules = {
   'libobjc.A.dylib',
 };
 
-/// The throw machinery at the top of every NSException stack.
 const Set<String> _throwFunctions = {
   '__exceptionPreprocess',
   'objc_exception_throw',
@@ -2178,8 +1956,6 @@ int? _intOf(Object? value) {
 String? _stringOf(Object? value) =>
     value is String && value.trim().isNotEmpty ? value : null;
 
-/// A string as it is (empty allowed), or `null`. Native records are read
-/// with type checks only: a malformed field must not stop the collect.
 String? _textOf(Object? value) => value is String ? value : null;
 
 List<Object?> _listOf(Object? value) =>
@@ -2190,7 +1966,6 @@ String _hex(int value) => '0x${value.toRadixString(16)}';
 bool _appleInApp(String module, String? executable) =>
     module == 'App' || (executable != null && module == executable);
 
-/// `module!function`, or `module+0xoffset` for an unsymbolicated frame.
 String _appleWhere(Map<String, Object?> frame) {
   final function = frame['function'];
   if (function is String) return '${frame['module']}!$function';
@@ -2200,9 +1975,6 @@ String _appleWhere(Map<String, Object?> frame) {
       : '${frame['module']}';
 }
 
-/// The fingerprint frames (section 4.3, Apple): the first three frames of
-/// the attributed thread as `binary+offset` (or the symbol name when the
-/// record has one), after the [skipModules] plumbing.
 List<DiagnosticFrame> _appleKeyFrames(
   List<Map<String, Object?>> frames, {
   Set<String> skipModules = const {},
@@ -2254,14 +2026,8 @@ class _AppleMapped {
   }
 }
 
-/// macOS: an exception AppKit caught on the main thread and reported
-/// (`-[NSApplication reportException:]`); the app kept running.
 bool _isAppKitCaught(Map<String, Object?> json) => json['caught'] == 'appkit';
 
-/// One MetricKit diagnostic (`crash` or `hang`) inside an `mx-*.json` file.
-/// [meta] holds the typed values native read from the Swift objects
-/// (`applicationVersion`, `metaData.applicationBuildVersion`, `pid`, ...);
-/// they win over the JSON, whose key names are Apple's to change.
 class _MxDiag {
   _MxDiag({
     required this.file,
@@ -2285,10 +2051,8 @@ class _MxDiag {
   final String? executable;
   final String? hash;
 
-  /// Set when this crash has an NSException partner, including a pending one.
   bool merged = false;
 
-  /// Names this diagnostic for [NsExceptionMemo.consumedBy].
   String get ref => '$file#$kind$index';
 
   Map<String, Object?> get _dm =>
@@ -2324,11 +2088,9 @@ class _MxDiag {
   bool get watchdog =>
       terminationReason?.toLowerCase().contains('0x8badf00d') ?? false;
 
-  /// A crash an uncaught NSException ends in (`abort()`: SIGABRT).
   bool get isAbort =>
       !watchdog && (signal == 6 || (signal == null && exceptionType == 10));
 
-  /// iOS 17+/macOS 14+: the Objective-C exception behind the crash.
   ({String name, String message, String? className})? get objcException {
     final typed = _map(meta['exception_reason']);
     final json =
@@ -2343,7 +2105,6 @@ class _MxDiag {
           _textOf(typed?['composed_message']) ??
           _textOf(json?['composedMessage']) ??
           '',
-      // The raw text: [nsExceptionKey] compares it with the record's.
       className:
           _stringOf(typed?['class_name']) ?? _stringOf(json?['className']),
     );
@@ -2377,7 +2138,6 @@ class _MxDiag {
       'device_type': type,
     if (_stringOf(meta['arch'] ?? _dm['platformArchitecture']) case final arch?)
       'arch': arch,
-    // iOS 17+/macOS 14+: `MXMetaData.isTestFlightApp`.
     if (meta['testflight'] is bool) 'testflight': meta['testflight'],
     if (exceptionType != null) 'exception_type': exceptionType,
     if (exceptionCode != null) 'exception_code': exceptionCode,
@@ -2388,8 +2148,6 @@ class _MxDiag {
   };
 }
 
-/// One thread's frames: `callStackRootFrames` is the top of the stack and
-/// each `subFrames` the caller below it.
 List<Map<String, Object?>> _mxThreadFrames(
   Map<String, Object?> stack,
   String? executable,
@@ -2417,8 +2175,6 @@ List<Map<String, Object?>> _mxThreadFrames(
   return out;
 }
 
-/// The attributed thread first (`crashed: true`), then the others (16
-/// frames each), at most 32 threads (section 4.5).
 List<Map<String, Object?>> _mxThreads(_MxDiag d, {bool othersOnly = false}) {
   final tree = _map(d.diag['callStackTree']);
   final stacks = _maps(tree?['callStacks']);
@@ -2477,7 +2233,6 @@ _Base _mxBase(_MxDiag d, NativeMapContext context, {required bool fatal}) {
   );
 }
 
-/// MetricKit can report both endpoints at the start of the crash minute.
 bool _isMinuteWindow(_MxDiag d) =>
     d.begin == d.end &&
     d.end.millisecondsSinceEpoch % Duration.millisecondsPerMinute == 0;
@@ -2528,7 +2283,6 @@ bool _mayBeUnreadPartner(_MxDiag d, ({int pid, int at}) hint) {
   if (d.watchdog || (d.signal != null && d.signal != 6)) return false;
   if (!d.isAbort && d.objcException == null) return false;
   if (d.pid != null && d.pid != hint.pid) return false;
-  // The native filename supplies the PID and time, never an assumed build.
   return _fitsExceptionTime(
     d,
     hint.at,
@@ -2538,9 +2292,6 @@ bool _mayBeUnreadPartner(_MxDiag d, ({int pid, int at}) hint) {
 
 enum _AppleRunMatch { compatible, uncertain, excluded }
 
-/// A PID belongs to at most one process at a time. A known start between
-/// the exception and the entire diagnostic window rules out that candidate,
-/// even if it falls inside the clock-skew allowance.
 _AppleRunMatch _historicalRun(
   _MxDiag d,
   NsExceptionMemo memo,
@@ -2567,7 +2318,6 @@ _AppleRunMatch _historicalRun(
 
   final earliestUpdate = d.begin.subtract(const Duration(minutes: 1));
   final currentStart = startAtBegin;
-  // Runs before the last known PID reuse have already ended at window begin.
   final states = history.where(
     (state) =>
         (d.build == null || state.build == null || d.build == state.build) &&
@@ -2653,9 +2403,6 @@ _AppleMapped _mapApple(_AppleRecords apple, NativeMapContext context) {
     List<_MxDiag> each(String kind, String key) {
       final list = _maps(payload[key]);
       final metas = _maps(metaAll[kind]);
-      // Typed values line up with the JSON array by index; if the lengths
-      // differ, the JSON alone is used. Without a payload (too large to
-      // keep), the typed values alone.
       final aligned = list.isEmpty || list.length == metas.length;
       final count = list.isEmpty ? metas.length : list.length;
       if (count > 0) recognized.add(record.file);
@@ -2679,9 +2426,6 @@ _AppleMapped _mapApple(_AppleRecords apple, NativeMapContext context) {
 
     crashes.addAll(each('crash', 'crashDiagnostics'));
     hangs.addAll(each('hang', 'hangDiagnostics'));
-    // CPU and disk-write exceptions and slow launches are not crashes: they
-    // are counted for the heartbeat (`exit_counts`), per build, and only
-    // once their file is acknowledged.
     for (final (kind, key, name) in const [
       ('cpu', 'cpuExceptionDiagnostics', 'mx_cpu_exception'),
       ('disk', 'diskWriteExceptionDiagnostics', 'mx_disk_write_exception'),
@@ -2694,8 +2438,6 @@ _AppleMapped _mapApple(_AppleRecords apple, NativeMapContext context) {
     }
   }
 
-  // Honor an existing pair before matching a new NSException. If both
-  // files survived a failed write or ack, reconstruct the same merged event.
   final partnerOf = <NsExceptionMemo, _MxDiag>{};
   final inBatch = {for (final item in items.keys) item.id: item};
   final pairsByRef = {
@@ -2769,8 +2511,6 @@ _AppleMapped _mapApple(_AppleRecords apple, NativeMapContext context) {
         singleCandidate[d] != memo ||
         standaloneIds.contains(memo.id) ||
         prolonged) {
-      // Re-reading only one participant after a failed standalone write
-      // must not convert a known ambiguity into permission to absorb it.
       final files = {for (final crash in entry.value) crash.file};
       competing[memo] = files;
       if (!items.containsKey(memo) && !memo.standalone) {
@@ -2778,12 +2518,8 @@ _AppleMapped _mapApple(_AppleRecords apple, NativeMapContext context) {
       }
       continue;
     }
-    // An unavailable candidate may prove unrelated when we can read it.
-    // Preserve the provisional match for reconsideration on that collection.
     if (waiting.contains(d)) continue;
     if (incompleteSince != null) {
-      // An unread diagnostic has no PID or time in its filename. A unique
-      // visible candidate may have a competitor in that file.
       d.merged = true;
       out.deferredFiles.add(d.file);
       continue;
@@ -2804,7 +2540,6 @@ _AppleMapped _mapApple(_AppleRecords apple, NativeMapContext context) {
     final partner = partnerOf[item];
     final pair = pairsById[item.id];
     if (partner == null && pair != null) {
-      // A partial read must not write a standalone event over a merged one.
       if (pair.pendingWrite) {
         out.deferredFiles.add(record.file);
       } else {
@@ -2870,10 +2605,6 @@ _AppleMapped _mapApple(_AppleRecords apple, NativeMapContext context) {
   return out;
 }
 
-/// Frames from the return addresses, located in the recorded binary images
-/// (`offset` from the image's load address, the same as MetricKit's
-/// `offsetIntoBinaryTextSegment`), named from `callStackSymbols` when the
-/// symbol is real.
 List<Map<String, Object?>> _nsxFrames(Map<String, Object?> json) {
   final executable = _stringOf(json['executable']);
   final images = _maps(json['binary_images']);
@@ -2922,10 +2653,6 @@ List<Map<String, Object?>> _nsxFrames(Map<String, Object?> json) {
   return out;
 }
 
-/// An uncaught NSException (fatal; [partner] is its MetricKit crash), or,
-/// with [appKitCaught], one AppKit caught and reported on macOS: severity
-/// `error`, tag `appkit_caught`, and the session goes on (not session-ending,
-/// no crash credit, never merged with a MetricKit crash).
 NativeEventOut _nsxEvent(
   NativeRecord record,
   _MxDiag? partner,
@@ -3140,13 +2867,6 @@ extension on String {
   String ifEmpty(String fallback) => isEmpty ? fallback : this;
 }
 
-// ---------------------------------------------------------------------------
-// Live device values for Dart events (plan Phase 4 item 7, section 4.1)
-// ---------------------------------------------------------------------------
-
-/// Adds the native snapshot's live values to a Dart event's `runtime` block:
-/// available memory, the OS low-memory flag, thermal state, power saving and
-/// free disk.
 void mergeLiveDevice(
   Map<String, Object?> runtime,
   Map<String, Object?>? snapshot,

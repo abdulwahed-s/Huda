@@ -139,7 +139,6 @@ class PrayerSoundSection extends StatelessWidget {
   }
 }
 
-/// While off, says how the phone's own volume will change the adhan.
 String _fullVolumeHint(
   AppLocalizations l10n,
   HudaFormat format, {

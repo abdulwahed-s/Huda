@@ -19,8 +19,6 @@ class QiblahPermissionDenied extends QiblahState {
   QiblahPermissionDenied(this.message);
 }
 
-/// Location services are off on the device (not a permission answer).
-/// A [QiblahPermissionDenied], so older checks still match it.
 class QiblahLocationServiceOff extends QiblahPermissionDenied {
   QiblahLocationServiceOff(super.message);
 }

@@ -14,7 +14,6 @@ import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/share/video/ui/huda_slate.dart';
 import 'package:just_audio/just_audio.dart';
 
-/// Something that stops when Huda closes, in the order the dialog lists it.
 enum WindowsExitLoss {
   focus,
   adhan,
@@ -28,10 +27,6 @@ enum WindowsExitLoss {
   video,
 }
 
-/// What closing would stop. [exit] is the tray's Exit, which stops everything.
-/// Otherwise the window's close button: the companion keeps prayers going, and
-/// a video (with any downloads) carries on without the window, so only the
-/// app's own audio, and downloads when no video is being made, stop.
 @visibleForTesting
 List<WindowsExitLoss> windowsExitLosses({
   required bool exit,
@@ -48,7 +43,6 @@ List<WindowsExitLoss> windowsExitLosses({
       losses.add(WindowsExitLoss.focus);
     }
     if (prayers.any((p) => p.playsAudio)) losses.add(WindowsExitLoss.adhan);
-    // Scheduled toasts outlive the companion, up to the date it covered.
     if (notificationsUntil != null) losses.add(WindowsExitLoss.notifications);
     losses.add(WindowsExitLoss.taskbar);
   }
@@ -69,12 +63,9 @@ List<WindowsExitLoss> windowsExitLosses({
   return losses;
 }
 
-/// Windows has no quit confirmation of its own, so Huda asks in Flutter, as
-/// macOS does natively: the native side holds the close until this answers.
 abstract final class WindowsExitConfirmation {
   static bool _asking = false;
 
-  /// The window was closed while a video was being made.
   static bool _inBackground = false;
   static AppLifecycleListener? _shown;
 
@@ -82,18 +73,15 @@ abstract final class WindowsExitConfirmation {
     bool exit, {
     required GlobalKey<NavigatorState> navigatorKey,
   }) async {
-    // A second Exit or close while the question is open: it's already in front.
     if (_asking) return;
     _asking = true;
     try {
       final preferences = WindowsPrayerTaskbarBridge.currentPreferences;
-      // The close button asks only when something would stop.
       if (preferences.confirmExit && (exit || _closeStopsSomething())) {
         WindowsExitAnswer? answer;
         try {
           answer = await _ask(exit, navigatorKey);
         } on _CannotAsk {
-          // Never leave a window that can't be closed.
           answer = const WindowsExitAnswer(dontAskAgain: false);
         }
         if (answer == null) return;
@@ -111,7 +99,6 @@ abstract final class WindowsExitConfirmation {
         try {
           await WindowsPrayerTaskbarBridge.stopCompanion();
         } catch (error) {
-          // Still exit: the user asked to, and the next launch restarts it.
           debugPrint('Windows prayer companion did not stop: $error');
         }
       }
@@ -125,8 +112,6 @@ abstract final class WindowsExitConfirmation {
     }
   }
 
-  /// Hides the window, lets the videos finish, then closes Huda. Opening Huda
-  /// meanwhile brings the window back and keeps it open.
   static Future<void> _finishInBackground() async {
     if (getIt.isRegistered<AudioPlayer>() && getIt<AudioPlayer>().playing) {
       await getIt<AudioPlayer>().pause();
@@ -139,7 +124,6 @@ abstract final class WindowsExitConfirmation {
   }
 
   static Future<void> _closeWhenDone() async {
-    // Idle this long, the "ready" notification has reached Windows.
     const settle = 5;
     var idle = 0;
     while (_inBackground) {
@@ -159,7 +143,6 @@ abstract final class WindowsExitConfirmation {
     state: DesktopQuitState.read(),
   ).isNotEmpty;
 
-  /// Shows the question. Null when the user keeps Huda open.
   static Future<WindowsExitAnswer?> _ask(
     bool exit,
     GlobalKey<NavigatorState> navigatorKey,
@@ -209,7 +192,6 @@ abstract final class WindowsExitConfirmation {
     );
   }
 
-  /// Exit can start Huda, so the first screen may not be built yet.
   static Future<BuildContext?> _context(
     GlobalKey<NavigatorState> navigatorKey,
   ) async {
@@ -223,7 +205,6 @@ abstract final class WindowsExitConfirmation {
   }
 }
 
-/// The question can't be shown, so the close goes ahead.
 class _CannotAsk implements Exception {
   const _CannotAsk();
 }
@@ -368,7 +349,6 @@ class _WindowsExitDialogState extends State<WindowsExitDialog> {
     );
   }
 
-  /// Null for a video, which has Huda's own slate.
   static IconData? _icon(WindowsExitLoss loss) => switch (loss) {
     WindowsExitLoss.focus => Icons.center_focus_strong_rounded,
     WindowsExitLoss.adhan => Icons.volume_up_rounded,
@@ -390,7 +370,6 @@ class _WindowsExitDialogState extends State<WindowsExitDialog> {
     WindowsExitLoss.focus => l10n.macPrayerQuitFocus,
     WindowsExitLoss.adhan => l10n.macPrayerQuitAdhan,
     WindowsExitLoss.notifications => l10n.macPrayerQuitNotifications(
-      // A year ahead, the same day without its year would read as today.
       format.date(
         widget.notificationsUntil!.toLocal(),
         widget.notificationsUntil!.toLocal().year == DateTime.now().year

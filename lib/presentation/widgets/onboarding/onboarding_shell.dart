@@ -78,9 +78,6 @@ class _OnboardingShellState extends State<OnboardingShell> {
     final back = !state.canGoBack || state.finishing || state.reviewing
         ? null
         : cubit.back;
-    // No "skip all" on the permissions step: App Review 5.1.1(iv) requires the
-    // system prompts to follow the explanation (the step offers its own skip
-    // once both prompts have been shown).
     final skip =
         state.isLast ||
             state.finishing ||
@@ -192,8 +189,6 @@ class _OnboardingShellState extends State<OnboardingShell> {
       child: HudaChromeFrame(
         actions: [if (skip != null) _ColumnSkip(onPressed: skip)],
         columnForeground: tokens.onChrome,
-        // Toasts stand above the buttons (Continue, and Skip this step over
-        // it), not on top of them.
         child: Theme(
           data: Theme.of(context).copyWith(
             snackBarTheme: Theme.of(context).snackBarTheme.copyWith(
@@ -287,8 +282,6 @@ class _TopRow extends StatelessWidget {
         : scale < 1.3 && labelWidth <= room * 2
         ? 2
         : 0;
-    // The progress track keeps its position and state when Skip all
-    // disappears for permissions or review, even with a two-row header.
     final besideLines = linesFor(media.size.width * 0.4 - 58);
     final split = !inColumn && (besideLines == 0 || media.size.width < 360);
     final skipLines = split ? linesFor(rowWidth - 58) : besideLines;
@@ -623,8 +616,6 @@ class _StepSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Only the painting animates between pages. Keep the action bar still
-    // and one live step in the tree, even on rapid Back / Continue.
     return OnboardingStepSlot(
       key: ValueKey(state.current),
       step: state.current,

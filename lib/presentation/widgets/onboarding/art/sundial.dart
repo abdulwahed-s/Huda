@@ -1,13 +1,10 @@
 part of 'illustration.dart';
 
-// A vertical pin and a single cast shadow. The two schools share the
-// same drawing, even partway through reversing a selection.
 const _foot = Offset(-60, 4);
 const _measure = Offset(84, 18);
 const _sand = Color(0xffd89757);
 
 extension _Sundial on _Studio {
-  // Both positions lie on the same quadratic arc.
   Offset get _sun {
     final t = .68 - .32 * travel;
     return Offset(-164 + 24 * t + 50 * t * t, 9 - 148 * t + 32 * t * t);
@@ -34,7 +31,6 @@ extension _Sundial on _Studio {
     dot(sun.dx, sun.dy, 18, warmth, .9);
     dot(sun.dx, sun.dy, 14.3, _mix(_cream, warmth, .57));
     glow(sun.dx, sun.dy, 15, 15, _paper, .85);
-    // Lift the entire instrument together so the shadow stays attached.
     at(0, 10 * (1 - rise), () {
       glow(0, 77, 192, 37, dark, .86);
       _dialCase();
@@ -44,7 +40,6 @@ extension _Sundial on _Studio {
   }
 
   void _dialCase() {
-    // The lower rail follows the front half of the dial in perspective.
     const lower = Rect.fromLTWH(-165, -23, 330, 124);
     final body = _start(-165, 22)
       ..lineTo(-165, 39)
@@ -105,7 +100,6 @@ extension _Sundial on _Studio {
         );
       }
     }
-    // An engraved sunburst at the foot of the pin.
     at(_foot.dx, _foot.dy, () {
       dot(0, 0, 47, etch, 1.3);
       dot(0, 0, 43, etch, .8);

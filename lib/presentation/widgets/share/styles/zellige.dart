@@ -4,13 +4,6 @@ import 'craft.dart';
 import 'fit.dart';
 import 'palette.dart';
 
-/// Cut and glazed mosaic: a tiled foot to a polished lime wall, as in the
-/// houses of Fez. Sixteen-fold roses, with an eight-fold star between each
-/// four, laid out by the makers' own rule: from the middle of every side of
-/// a hidden grid of polygons two lines leave at the same angle, and the
-/// pieces are what lies between the lines.
-///
-/// mat: strap, five glazes, the darkest glaze, grout.
 class Zellige {
   Zellige(this.c, this.s, this.m, this.fit);
   final Canvas c;
@@ -41,11 +34,9 @@ class Zellige {
       _rail(fit.story ? 75 : h < 400 ? 14.5 : 18, h < 400 ? 2.2 : 2.6);
       _merlons(foot - 1.8, 11.6, 15.2);
     }
-    // The tiles stand a little proud of the wall and catch its light.
     grain(c, s, Colors.black, Colors.white, a: .05, per: .012);
   }
 
-  /// Lime plaster rubbed with a stone until it shines, never quite even.
   void _wall() {
     c.drawRect(Offset.zero & s, ramp(Offset.zero, Offset(w * .8, h), [lerp(m.base, m.light, m.dark ? .10 : .55), m.base, lerp(m.base, m.edge, .75)], const [0, .45, 1]));
     final r = Random(31);
@@ -67,7 +58,6 @@ class Zellige {
     c.drawRect(r, ramp(r.topLeft, r.bottomLeft, [lerp(strap, Colors.white, .5), strap, lerp(strap, grout, .5)]));
   }
 
-  /// The stepped crest every tiled foot ends in.
   void _merlons(double y, double tall, double wide) {
     final n = (w / wide).round() | 1, k = w / n, u = k / 10, v = tall / 5;
     final dark = Mesh(), all = <Pts>[];
@@ -82,14 +72,12 @@ class Zellige {
     c.drawPath(outlines(all), fillOf(black));
     for (final (i, p) in all.indexed) {
       dark.bevel(p, tall * .10, lerp(black, Colors.white, .75), Colors.black, power: .75);
-      // A chip of colour set in each.
       final o = Offset(p[7].dx, y - 1.85 * v);
       dark.fan([o + Offset(0, -1.35 * v), o + Offset(1.9 * u, 0), o + Offset(0, 1.35 * v), o + Offset(-1.9 * u, 0)], argb(lerp(g(i.isEven ? 1 : 3), Colors.white, .35)), argb(g(i.isEven ? 1 : 3)));
     }
     dark.draw(c);
   }
 
-  /// Every piece whose polygon touches [clip], from a rose at [at].
   void _mosaic(Rect clip, Offset at, double l) {
     c.save();
     c.clipRect(clip);
@@ -99,7 +87,6 @@ class Zellige {
     final corners = <(int, int), (Offset, List<Offset>)>{};
     final gap = fine ? .28 : .45;
 
-    // One piece of glaze: no two fired quite alike, thicker in the middle.
     void piece(Pts p, Color glaze) {
       if (!p.any((q) => clip.inflate(2).contains(q))) return;
       final v = r.nextDouble(), body = v < .5 ? lerp(glaze, Colors.black, .20 * (.5 - v) * 2) : lerp(glaze, Colors.white, .15 * (v - .5) * 2);
@@ -111,8 +98,6 @@ class Zellige {
       if (!fine) mesh.bevel(q, .8, Colors.white, Colors.black, power: .5);
     }
 
-    /// Lines from the sides of a polygon; returns the sides' middles and the
-    /// places where neighbouring lines meet.
     (Pts, Pts) cast(Pts v) {
       final n = v.length, mid = <Offset>[], meet = <Offset>[];
       final o = centre(v);
@@ -130,7 +115,6 @@ class Zellige {
         final x = d.dx * f.dy - d.dy * f.dx, t = ((q.dx - p.dx) * f.dy - (q.dy - p.dy) * f.dx) / x, z = p + d * t;
         meet.add(z);
         straps..add(p)..add(z)..add(z)..add(q);
-        // The same corner reached from another polygon differs by a hair.
         final kx = (v[j].dx / 2).round(), ky = (v[j].dy / 2).round();
         (Offset, List<Offset>)? hold;
         for (var u = -1; u <= 1 && hold == null; u++) {
@@ -147,7 +131,6 @@ class Zellige {
       return (mid, meet);
     }
 
-    /// Rings of kites closing on a star.
     void rose(Offset o, Pts mid, Pts meet, List<double> rings, List<Color> colors) {
       final n = mid.length;
       var tips = mid, low = meet, back = true;
@@ -161,7 +144,6 @@ class Zellige {
         low = next;
         back = !back;
       }
-      // tips and low now alternate round the core.
       final core = [...tips, ...low]..sort((p, q) => (p - o).direction.compareTo((q - o).direction));
       piece(core, colors.last);
     }
@@ -176,7 +158,6 @@ class Zellige {
         rose(o, mid, meet, [a * .50, a * .355, a * .235], [g(odd ? 2 : 1), black, g(odd ? 1 : 3), g(3)]);
         final hub = [for (var k = 0; k < 16; k++) pol(o, a * (k.isEven ? .165 : .118), k * pi / 8)];
         piece(hub, g(odd ? 3 : 2));
-        // The octagon between four roses, and its four small triangles.
         final f = o + Offset(a, a), p = .3827 * e, q = 1.0898 * e;
         final (om, ox) = cast([f + Offset(q, -p), f + Offset(q, p), f + Offset(p, q), f + Offset(-p, q), f + Offset(-q, p), f + Offset(-q, -p), f + Offset(-p, -q), f + Offset(p, -q)]);
         rose(f, om, ox, [e * .52], [g(4), strap]);
@@ -192,7 +173,6 @@ class Zellige {
     for (final (o, pts) in corners.values) {
       if (pts.length < 5) continue;
       pts.sort((p, q) => (p - o).direction.compareTo((q - o).direction));
-      // Next to a side shared by two roses, or by the octagon.
       final d = o - at, near = min((d.dx / a - (d.dx / a).round()).abs(), (d.dy / a - (d.dy / a).round()).abs());
       piece(pts, near < .02 ? g(5) : g(2));
     }
@@ -200,7 +180,6 @@ class Zellige {
     lines(c, straps, lineOf(grout, l * .030 + .8, .85));
     lines(c, straps, lineOf(strap, l * .030));
     if (!fine) lines(c, [for (final p in straps) p + const Offset(-.4, -.5)], lineOf(Colors.white, .5, .55));
-    // Light slides over the glaze.
     c.drawRect(clip, ramp(Offset(clip.left, clip.top), Offset(clip.right, clip.bottom), [Colors.white.withValues(alpha: .20), Colors.white.withValues(alpha: 0), Colors.black.withValues(alpha: .03), Colors.black.withValues(alpha: .22)], const [0, .38, .6, 1]));
     c.restore();
   }

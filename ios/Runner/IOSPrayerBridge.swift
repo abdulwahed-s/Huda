@@ -100,7 +100,6 @@ final class IOSPrayerBridge {
     let state = try IOSPrayerStore(directory: IOSPrayerStore.sharedDirectory!).load()
     let reciter = args["reciterId"] as? String ?? state.configuration.experience.reciterId
     let version = args["audioVersion"] as? String ?? state.configuration.experience.audioVersion
-    // The same files the prayer itself would use.
     let store = IOSPrayerAudioStore()
     let custom = IOSPrayerAlarmScheduler().customSoundSupported
     let defaultReady = store.prepareDefault(full: custom)

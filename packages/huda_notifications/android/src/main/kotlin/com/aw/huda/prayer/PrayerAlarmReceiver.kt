@@ -13,7 +13,6 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        /** Delivers one alarm on the calling thread (the delivery executor in production). */
         internal fun deliver(context: Context, intent: Intent) {
             val runtime = PrayerNotificationRuntime.get(context)
             try {
@@ -27,8 +26,6 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 if (row.purpose == "followup") { runtime.store.dao.putEvent(row.copy(registration = "consumed")); return }
                 val policy = runtime.effective(row.prayer)
                 if (row.purpose == "advance") {
-                    // A reminder before a prayer: one plain notification, never audio,
-                    // the alarm screen or a missed summary.
                     val late = now - row.utcMillis > PrayerRules.LATE_WINDOW_MS
                     val wanted = policy.mode != "off" && policy.advanceMinutes > 0
                     if (!runtime.claim(row, "native", if (late || !wanted) "skipped" else "displayed",

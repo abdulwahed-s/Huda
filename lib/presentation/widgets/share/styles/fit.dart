@@ -4,12 +4,8 @@ import '../share_pagination.dart';
 import '../share_style.dart';
 import 'palette.dart';
 
-/// How much of its picture a page shows: all of it, a smaller one of the
-/// same kind for a square, or an edging that leaves the page to long words.
 enum Reach { full, middle, small }
 
-/// Where the words go in one design and format, and how much room its
-/// picture may take. Short words leave more to the picture.
 class Fit {
   const Fit({
     this.tight = false,
@@ -25,18 +21,13 @@ class Fit {
   });
   final bool tight, story;
 
-  /// The smaller picture of a square card.
   final bool mid;
 
-  /// The words' box: above the title, below the mark, and at each side.
   final double top, bottom, start, end;
   final double title, gap;
 
-  /// The design's own measure (how deep the picture comes in).
   final double art;
 
-  /// Whether a small thing (a star, a loose petal) may be at [p]: never
-  /// among the words, where it could be read as a letter's dot.
   bool free(Offset p, Size s) {
     final side = min(start, end) - (tight ? 12 : 5);
     return p.dx < side || p.dx > s.width - side || p.dy < top - 3 || p.dy > s.height - bottom + 3;
@@ -46,7 +37,6 @@ class Fit {
       (text.length * size * wide * 1.09 / width).ceilToDouble();
   static final _marks = RegExp(r'[\u064b-\u065f\u0670\u06d6-\u06ed]');
 
-  /// About how tall the words are at their full size.
   static double tall(ShareContent c, double width) {
     final card = c is CardShareContent, range = c is QuranShareContent && c.range;
     var y = 0.0;
@@ -70,8 +60,6 @@ class Fit {
     final long = tall(content, 280) + (signed ? 80 : 0);
     final spare = (story ? 640 - 83 - 134 : f.height) - (story ? 60 : 118) - long;
     final tight = reach == null ? spare < 14 : reach == Reach.small;
-    // Only a square with short words is given the middle picture: its last
-    // line is short, and the corners beside it are free.
     final mid = reach == Reach.middle && square;
     double room(double low, double high, double rest) => (f.height - long - rest).clamp(low, high);
     switch (d) {
@@ -86,7 +74,6 @@ class Fit {
           gap: square || tight ? 2 : 10,
         );
       case Design.garland:
-        // The outer lanterns hang beside the title and end above the words.
         final deep = tight ? (story ? 102.0 : 58.5) : story ? 214.0 : room(112, 186, 92), top = tight ? (story ? 106.0 : 26.0) : deep * .70 + 2;
         return Fit(
           tight: tight, story: story, art: deep,
@@ -134,7 +121,6 @@ class Fit {
           gap: tight || square ? 2 : 8,
         );
       case Design.dome:
-        // The words begin below this; the dome itself ends a little higher.
         final deep = tight ? (story ? 92.0 : 40.0) : story ? 190.0 : mid ? 52.2 : room(88, 166, 112);
         return Fit(
           tight: tight, story: story, mid: mid, art: deep - (tight ? 2 : 1.7),
@@ -144,8 +130,6 @@ class Fit {
           gap: tight || square ? 1 : 6,
         );
       case Design.mashrabiya:
-        // A strip of bare wall is kept between the screen and the words: the
-        // light falls and dies there.
         final card = content is CardShareContent && !square;
         final wide = tight ? (square ? 15.0 : 22.0) : mid ? 58.0 : card ? 64.0 : 76.0;
         return Fit(

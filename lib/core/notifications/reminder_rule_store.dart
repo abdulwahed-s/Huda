@@ -2,10 +2,6 @@ import 'dart:convert';
 
 import 'package:huda/core/cache/cache_helper.dart';
 
-/// The reminder rules a companion process holds (Linux delivers them,
-/// Windows renews their toasts). Kept in app storage so the prayer-tray and
-/// taskbar bridges republish them with every configuration, including after
-/// Huda restarts.
 abstract final class ReminderRuleStore {
   static const key = 'notification_reminder_rules_v1';
 

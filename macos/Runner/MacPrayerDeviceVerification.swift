@@ -3,8 +3,6 @@ import Cocoa
 import FlutterMacOS
 import UserNotifications
 
-/// Opt-in controller for signed, on-device verification of the real app.
-/// No command listener or files are created in ordinary launches or Release.
 final class MacPrayerDeviceVerification {
   private weak var delegate: AppDelegate?
   private var timer: Timer?
@@ -231,8 +229,6 @@ final class MacPrayerDeviceVerification {
       var result: [String: Any] = ["id": r.identifier, "prayer": MacPrayerService.isPrayerRequest(r), "sound": r.content.sound.map { String(describing: $0) } as Any? ?? NSNull(),
        "nextMillis": instant.map { $0.timeIntervalSince1970 * 1000 } as Any? ?? NSNull(),
        "key": r.content.userInfo["hudaKey"] as Any? ?? NSNull(), "category": r.content.categoryIdentifier]
-      // UNNotificationSound.description omits its name on this OS. Compare
-      // against actual bundle/staged filenames using public NSObject equality.
       let soundNames = bundleSounds + soundFiles + soundFiles.compactMap { service.audio.soundsDirectory?.appendingPathComponent($0).path }
       result["soundName"] = r.content.sound.flatMap { sound in
         sound == UNNotificationSound.default ? "default" : soundNames.first {

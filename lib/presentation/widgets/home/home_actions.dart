@@ -40,7 +40,6 @@ abstract final class HomeClock {
   static final Listenable minutes = _MinuteTick();
 }
 
-/// One minute-aligned wake-up shared by the prayer hero and invitations.
 class _MinuteTick extends ChangeNotifier {
   Timer? _timer;
 

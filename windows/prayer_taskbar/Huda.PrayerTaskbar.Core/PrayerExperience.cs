@@ -3,10 +3,8 @@ using NodaTime;
 
 namespace Huda.PrayerTaskbar.Core;
 
-/// One prayer's own settings; anything left out follows the defaults.
 public sealed record PrayerExperienceOverride
 {
-    /// silent, adhan, focus, or off for no alert (and no toast).
     public string? Mode { get; init; }
     public string? ReciterId { get; init; }
     public string? AudioVersion { get; init; }
@@ -24,18 +22,15 @@ public sealed record PrayerExperience
     public string Mode { get; init; } = "silent";
     public string ReciterId { get; init; } = BundledReciterId;
     public string AudioVersion { get; init; } = "v1";
-    // Read old exchanges without exposing a second playback-length setting.
     public string? Length { get; init; }
     public double Volume { get; init; } = .7;
     public int? StopAfterSeconds { get; init; }
     public int FocusDurationSeconds { get; init; } = 600;
     public bool FocusAudio { get; init; }
     public bool FocusPreventEarlyExit { get; init; }
-    /// Minutes before each prayer for a reminder toast while Huda runs; 0 for none.
     public int AdvanceMinutes { get; init; }
     public Dictionary<string, PrayerExperienceOverride>? Overrides { get; init; }
 
-    /// The settings one prayer uses: its own where it has them, otherwise these.
     public PrayerExperience For(string prayer)
     {
         if (Overrides?.GetValueOrDefault(prayer) is not { } own) return this with { Overrides = null };
@@ -53,8 +48,6 @@ public sealed record PrayerExperience
         ReciterId == "mishary-rashid-alafasy" ? BundledReciterId : ReciterId;
     public int? PlaybackCutoffSeconds => StopAfterSeconds ?? (Length == "short" ? 30 : null);
     public bool PlaysAudio => Configured && Enabled && (Mode == "adhan" || Mode == "focus" && FocusAudio);
-    /// Matches Huda's own (windows_prayer_experience.dart). Only prayers that are
-    /// off change which toasts are queued, so only they are part of it.
     public string DeliverySignature => Configured
         ? $"windows-reminders-v2:{(Enabled ? 1 : 0)}:{Mode}" +
             (Prayers.Where(prayer => Overrides?.GetValueOrDefault(prayer)?.Mode == "off").ToArray() is { Length: > 0 } off
@@ -109,7 +102,6 @@ public static class PrayerOccurrence
     }
 }
 
-/// Warm-up and UTC interval selection are independent of the taskbar countdown.
 public sealed class PrayerDueEvents
 {
     private Instant? _previous;
@@ -128,13 +120,11 @@ public sealed class PrayerDueEvents
         if (previous is null || now <= previous || config.Location is not { Verified: true } ||
             schedule is null || schedule.Error is not null ||
             config.PrayerExperience is not { Configured: true, Enabled: true } experience) return [];
-        // Silent prayers are only toasts, which Windows shows by itself.
         return schedule.Events.Where(item => item.Time > previous && item.Time >= _activeFrom &&
             item.Time <= now && now - item.Time <= Duration.FromSeconds(60) &&
             item.Key != "sunrise" && experience.For(item.Key) is { Enabled: true, Mode: not "silent" }).ToArray();
     }
 
-    /// Reminders due before a prayer, with the same window as prayers.
     public IReadOnlyList<(PrayerEvent Prayer, int Minutes)> PollAdvance(TaskbarConfiguration config,
         ScheduleSnapshot? schedule, Instant now)
     {
@@ -154,7 +144,6 @@ public sealed class PrayerDueEvents
     }
 }
 
-/// Persist before dispatch; after an interrupted dispatch prefer a missed alert to replay.
 public sealed class PrayerOccurrenceLedger(string path)
 {
     private readonly Dictionary<int, long> _handled = Load(path);

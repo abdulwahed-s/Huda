@@ -166,8 +166,6 @@ class _PrayerCalendarShareSheetState extends State<_PrayerCalendarShareSheet>
     try {
       _day = PrayerCalendarExporter.dayContent(context, data, _selected);
     } on UnsupportedCalendarDateError {
-      // The Gregorian picker extends beyond the Hijri table. PDF periods
-      // remain selectable and do not need a day preview.
       return;
     }
     if (previous != _day!.cacheKey) clearPageFeedback();
@@ -178,7 +176,6 @@ class _PrayerCalendarShareSheetState extends State<_PrayerCalendarShareSheet>
   @override
   void initState() {
     super.initState();
-    // Pin the verified location, time zone and adjustments through export.
     final snapshot = context.read<PrayerTimesCubit>().verifiedExportSnapshot;
     _data = snapshot == null ? null : PrayerCalendarData(snapshot);
     final now = DateTime.now();
@@ -250,7 +247,6 @@ class _PrayerCalendarShareSheetState extends State<_PrayerCalendarShareSheet>
       );
       if (mounted) Navigator.of(context).pop();
     } on PrayerCalendarCancelled {
-      // User cancelled the export; nothing to report.
     } catch (_) {
       if (mounted && !_cancelRequested) {
         setState(() => _error = l10n.prayerCalendarError);
@@ -371,8 +367,6 @@ class _PrayerCalendarShareSheetState extends State<_PrayerCalendarShareSheet>
               ),
             ),
           ),
-          // The day image comes in the share formats; month and year are
-          // PDFs.
           HudaAnimatedSize(
             child: isImage
                 ? Padding(

@@ -101,7 +101,6 @@ void main() {
     addTearDown(QuickActionsService.resetForTest);
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     final opened = <AppShortcut>[];
-    // Taps before Home exists wait for it.
     QuickActionsService.open('quran');
     expect(opened, isEmpty);
     QuickActionsService.attach(opened.add);

@@ -34,9 +34,7 @@ public sealed class CompanionCrashWriter
             using var process = Process.GetCurrentProcess();
             startedMs = new DateTimeOffset(process.StartTime.ToUniversalTime()).ToUnixTimeMilliseconds();
         }
-        catch { /* Process identity is still useful if the start time is unavailable. */ }
-        // The companion version comes from its own assembly. The fourth assembly version
-        // component defaults to zero, and isn't a Flutter release build number.
+        catch { }
         _identity = new ProcessIdentity(executable, Environment.ProcessId, startedMs,
             version?.ToString(3));
     }
@@ -113,15 +111,13 @@ public sealed class CompanionCrashWriter
                     if (!fatal || !CommitTrayCrash(record))
                         WriteInbox(record, $"dotnet-{record.Pid}-{timestamp}-{Interlocked.Increment(ref _sequence)}.json");
                 }
-                catch { /* Never re-enter diagnostics with its own failure. */ }
+                catch { }
                 finally
                 {
                     if (!fatal) Interlocked.Exchange(ref _nonFatalInProgress, 0);
                 }
             }
 
-            // Terminal capture has its own thread so a blocked pool cannot hold up
-            // the write. Joining it never delays the CLR handler past the deadline.
             if (fatal)
             {
                 var worker = new Thread(Write) { IsBackground = true, Name = "Huda fatal diagnostics" };
@@ -131,7 +127,6 @@ public sealed class CompanionCrashWriter
             else
             {
                 var task = Task.Run(Write);
-                // TaskScheduler's finalizer callback doesn't wait for disk.
                 if (wait) task.Wait(WriteBudget);
             }
         }
@@ -178,7 +173,6 @@ public sealed class CompanionCrashWriter
             }, JsonOptions);
             if (bytes.Length > MaxRecordBytes) throw new InvalidDataException("Oversized diagnostics record.");
         }
-        // Temp files stay outside the inbox. The final rename is on the same filesystem.
         var temporary = Path.Combine(DirectoryPath, $"dotnet-{Guid.NewGuid():N}.tmp");
         try
         {

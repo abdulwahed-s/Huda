@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-/// Material 3 window width classes. See `design/RESPONSIVE.md`.
 enum WindowWidthClass {
   compact,
   medium,
@@ -20,8 +19,6 @@ enum WindowWidthClass {
   bool operator <(WindowWidthClass other) => index < other.index;
 }
 
-/// Window height classes. Compact height is phone landscape and the
-/// iPhone Duo closed in landscape.
 enum WindowHeightClass {
   compact,
   medium,
@@ -37,10 +34,6 @@ enum WindowHeightClass {
   bool operator <(WindowHeightClass other) => index < other.index;
 }
 
-/// The size class of a window or of a component's constraints.
-///
-/// Page-level code reads `context.windowClass` (the window); components use
-/// [WindowClass.fromSize] with their `LayoutBuilder` constraints.
 @immutable
 class WindowClass {
   const WindowClass(this.width, this.height);

@@ -4,11 +4,6 @@ using Tmds.DBus.Protocol;
 
 namespace Huda.PrayerTray;
 
-/// <summary>
-/// Shows the reminders, random Athkar and calendar events Huda publishes in
-/// its configuration. Linux has no scheduled-notification queue, so this
-/// companion delivers them while the user session runs, with Huda closed.
-/// </summary>
 internal sealed class ReminderHost(DBusConnection connection, ConfigurationStore store, string directory) : IDisposable
 {
     private readonly PrayerNotificationDelivery _delivery = new(connection);
@@ -29,8 +24,6 @@ internal sealed class ReminderHost(DBusConnection connection, ConfigurationStore
             if (!_initialized) { await _delivery.Initialize(); _initialized = true; }
             await _delivery.Refresh();
             var open = config.Presentation.Strings.GetValueOrDefault("openHuda", "Open Huda");
-            // Each occurrence is already recorded: a failure loses it rather
-            // than repeating it later.
             foreach (var reminder in due)
                 await _delivery.NotifyReminder(reminder.Rule.Title, reminder.Body, open, config, reminder.Rule.Payload);
             Error = null;

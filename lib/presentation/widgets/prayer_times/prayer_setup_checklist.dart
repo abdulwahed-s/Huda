@@ -191,8 +191,6 @@ String prayerLocationProblemText(
 PrayerLocationProblem? prayerLocationProblemIn(PrayerTimesState state) =>
     state is PrayerTimesNeedsPlace ? state.problem : null;
 
-/// Whether [state] failed for a reason the user may have fixed outside the
-/// app (permission or location services), so coming back is worth a re-check.
 bool locationAccessMayBeRestored(PrayerTimesState state) {
   final problem = prayerLocationProblemIn(state);
   return problem == PrayerLocationProblem.denied ||
@@ -272,7 +270,6 @@ class PrayerSetupHeader extends StatelessWidget {
 
   final bool cityOnly;
 
-  /// Step 1 is done and setup has moved on to alerts.
   final bool placeSet;
 
   @override

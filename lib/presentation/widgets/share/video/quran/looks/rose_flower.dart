@@ -6,25 +6,19 @@ import '../../engine/noise.dart';
 import '../../engine/sketch.dart';
 import '../../engine/solid.dart';
 
-/// The rose at one moment of its opening, as pixels.
 class RosePicture {
   RosePicture(this.pixels, this.width, this.height, this.size, this.dew);
 
-  /// Premultiplied, over [roseArea].
   final Uint8List pixels;
   final int width, height;
 
-  /// How large the flower is: the radius of a disc that covers as much.
   final double size;
 
-  /// Where its drops of dew lie, round its middle.
   final List<(double, double)> dew;
 }
 
-/// What the picture of the flower covers, in leaf units round its middle.
 const roseArea = (left: -250.0, top: -240.0, width: 500.0, height: 440.0);
 
-/// Drops of dew: petal, place across and along it, size, lean.
 const roseDew = [
   (40, .42, .74, 6.6, .2),
   (40, .60, .84, 4.2, .1),
@@ -36,8 +30,6 @@ const roseDew = [
   (41, .35, .70, 5.0, .1),
 ];
 
-/// Works out the rose [open] (0 a bud, 1 in full bloom) at [res] pixels for a
-/// leaf unit, away from the UI.
 Future<RosePicture> pictureRose(double open, double res) =>
     Isolate.run(() => _picture(open, res));
 
@@ -77,7 +69,6 @@ class _Petals {
   final int count;
   final Noise _n, _m = Noise(77);
 
-  /// What makes each petal a little different from the next.
   final _own = <List<double>>[];
 
   static const _nu = 33, _nv = 28, _rows = 72, _steps = 56;
@@ -92,13 +83,7 @@ class _Petals {
     (1.0, 0xffece6),
   ]);
 
-  /// The petals at [open], facing [turn].
-  ///
-  /// They are shells inside one another. Each lies on a slow spiral: one side
-  /// tucks under its neighbour and the other lies over it, so that no two
-  /// surfaces ever cross.
   List<Patch> at(double open, double turn) {
-    // One table of nested shells: radius and height, by layer and length.
     const row = _steps + 1;
     final rr = Float64List((_rows + 1) * row), yy = Float64List(rr.length);
     for (int l = 0; l <= _rows; l++) {
@@ -135,7 +120,6 @@ class _Petals {
     for (int i = 0; i < count; i++) {
       final q = i / (count - 1), own = _own[i];
       final az = turn + i * 2.399963 + own[1] * .16;
-      // Inner petals wrap most of the way round; outer ones stand apart.
       final span = mix(2.25, .92, pow(q, .75).toDouble()) * (1 + own[3] * .08);
       final tall = 1 + own[2] * .045;
       final s = Patch(_nu, _nv);
@@ -151,7 +135,6 @@ class _Petals {
                   .05 * (_n.at(w * 1.5 + i * 3.1, i * 1.3) - .5) * round);
           final vv = v * tip;
           var (r, y) = shell(q + w * mix(1.9, 1.35, q) / count, vv);
-          // The sides roll back, which draws the outer petals to a point.
           final roll =
               pow(off, 3.2) *
               smooth(.45, 1, v) *
@@ -180,8 +163,6 @@ class _Petals {
     return out;
   }
 
-  /// Places on a petal, closer together at its rims: 0 to 1 along it, and -1
-  /// to 1 across.
   static double _along(int j) => 1 - pow(1 - j / (_nv - 1), 1.35).toDouble();
   static double _across(int i) {
     final g = i / (_nu - 1) * 2 - 1;
@@ -212,7 +193,6 @@ class _Petals {
             face * .7 - n.dot(eye.up) * .45 + n.dot(eye.right) * .35,
           );
           final day = clamp(nl * .62 + .38) * mix(.46, 1, open);
-          // Deep between the petals little light arrives.
           final deep =
               mix(.30, 1, smooth(.02, .86, v)) *
               mix(.72, 1, smooth(0, .5, q + v * .4));
@@ -221,7 +201,6 @@ class _Petals {
               (smooth(.45, 1.0, v) - .5) * .13 +
               (q - .5) * .08 +
               own[5] * .03;
-          // A thin petal lets the light through from behind.
           final through = clamp(-nl * .9 + .10) * open;
           final sheen = pow(1 - face, 3).toDouble() * .26 * open * deep;
           final edge = max(

@@ -65,11 +65,8 @@ internal object WidgetDataRepository {
         val translation: String?,
         val translationLanguage: String?,
         val translationSource: String?,
-        /** "Name • ayah", for the Samsung lock-screen verse. */
         val displayReference: String,
-        /** The surah's name in the app language, shown once in the cartouche. */
         val surahName: String?,
-        /** The ayah's pattern (`QuranStrapGeometry`), from its place in the rotation. */
         val pattern: Int,
         val appLanguage: String,
         val colors: QuranWidgetColorSet,
@@ -110,7 +107,6 @@ internal object WidgetDataRepository {
         )
     }
 
-    /** Catalog order is retained so compact-host fitting has stable hourly rotation. */
     fun candidates(
         context: Context,
         size: QuranWidgetSize,

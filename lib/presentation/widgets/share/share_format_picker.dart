@@ -5,12 +5,8 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/share/share_pagination.dart';
 
-/// What the picker knows about one format's series.
 enum ShareFormatStatus { unknown, ready, tooLong, failed }
 
-/// The share format picker: Story, Post, Square and Card, each drawn at
-/// its own aspect ratio. Lantern: the chosen format is lit (chrome), the
-/// others are quiet outlined tiles. A tile can show its image count.
 class ShareFormatPicker extends StatelessWidget {
   const ShareFormatPicker({
     super.key,
@@ -24,7 +20,6 @@ class ShareFormatPicker extends StatelessWidget {
   final ShareFormat value;
   final ValueChanged<ShareFormat>? onChanged;
 
-  /// Image count per format, once known.
   final Map<ShareFormat, int> counts;
   final Map<ShareFormat, ShareFormatStatus> status;
   final List<ShareFormat> formats;
@@ -71,8 +66,6 @@ class ShareFormatPicker extends StatelessWidget {
       label: l10n.shareFormat,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // Too narrow for a row of tiles that can show "5 images": two
-          // rows of two (the side column on tablets and desktops).
           final perTile =
               (constraints.maxWidth - space.xs * (formats.length - 1)) /
               formats.length;
@@ -94,7 +87,6 @@ class ShareFormatPicker extends StatelessWidget {
     );
   }
 
-  /// The narrowest tile that still fits its detail line.
   static const minTileWidth = 76.0;
 
   String? _detail(BuildContext context, ShareFormat format) {
@@ -188,8 +180,6 @@ class _FormatTile extends StatelessWidget {
                       ),
                       AnimatedSwitcher(
                         duration: change,
-                        // A rapid style change can repeat a count while its
-                        // previous appearance is still fading away.
                         transitionBuilder: _fadeCount,
                         child: detail == null
                             ? const SizedBox(height: 2)
@@ -221,7 +211,6 @@ class _FormatTile extends StatelessWidget {
   static Widget _fadeCount(Widget child, Animation<double> animation) =>
       FadeTransition(key: ObjectKey(animation), opacity: animation, child: child);
 
-  /// The glyph at the format's own aspect ratio, 26 tall at most.
   static Size _glyphSize(ShareFormat format) => switch (format) {
     ShareFormat.story => const Size(26 * 9 / 16, 26),
     ShareFormat.post => const Size(22 * 4 / 5, 22),
@@ -230,8 +219,6 @@ class _FormatTile extends StatelessWidget {
   };
 }
 
-/// A page outline at the format's aspect. The Card's open, dashed foot says
-/// "as tall as it needs".
 class _FormatGlyphPainter extends CustomPainter {
   const _FormatGlyphPainter({required this.color, required this.auto});
 

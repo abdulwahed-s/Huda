@@ -7,7 +7,6 @@ import android.content.Intent
 import android.util.Log
 import com.aw.huda.widget.WidgetBroadcastDispatcher
 
-/** The countdown's alarms, and its dismissal: a swiped-away countdown comes straight back. */
 class PrayerCountdownReceiver : BroadcastReceiver() {
     companion object {
         private const val TAG = "PrayerCountdownRx"

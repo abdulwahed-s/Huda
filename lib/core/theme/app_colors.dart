@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
-/// The palettes, in hue order (the picker shows them in this order).
-/// Saved by name; `AppColors.fromStorage` moves retired names.
 enum AppColorTheme {
   teal,
   green,
@@ -205,7 +203,6 @@ class AppColors {
       lightText: Color(0xFF2C2C2C),
       darkTabBackground: Color(0xFF2A201A),
     ),
-    // Yellow and cream merged (2026-11-13): they read as one color.
     AppColorTheme.gold: AppColorScheme(
       primary: Color(0xFF9A6B12),
       primaryVariant: Color(0xFFD4A537),
@@ -336,8 +333,6 @@ class AppColors {
     String? storedTheme, {
     AppColorTheme fallback = defaultTheme,
   }) {
-    // Retired palettes: gray became cream, then yellow and cream became
-    // gold.
     const retired = {'gray', 'yellow', 'cream'};
     final name = storedTheme?.replaceFirst('AppColorTheme.', '');
     if (retired.contains(name)) return AppColorTheme.gold;
@@ -386,11 +381,7 @@ class AppColors {
   }
 }
 
-/// What the details are made of: the logo, small titles, icons and lines.
-/// "Details" under the colors (Settings, Appearance); `HudaTheme.giltFor`
-/// has the tones.
 enum HudaDetails {
-  /// "My color": the palette's own light shade.
   own,
   gold,
   silver,
@@ -399,24 +390,13 @@ enum HudaDetails {
 
   static const storageKey = 'color_details';
 
-  /// The saved choice; null until someone makes one, when each palette
-  /// starts on [startOf] it.
   static HudaDetails? fromStorage(String? name) =>
       values.where((details) => details.name == name).firstOrNull;
 
-  /// Gold, as Huda always was; the silver palette starts on silver (owner,
-  /// 2026-12-24).
   static HudaDetails startOf(AppColorTheme theme) =>
       theme == AppColorTheme.silver ? silver : gold;
 }
 
-/// How deep a palette's chrome sits, as HSL lightness: the band's top, its
-/// bottom, and the lit controls.
-///
-/// Every palette shares [standard]: at night any deeper and neighbouring
-/// hues (red, pink, orange) collapse into the same near-black (owner,
-/// 2026-11-13). The two without a hue need their own, or both read as the
-/// same dark gray: [silver] sits higher, [ink] lower.
 enum PaletteDepth {
   standard(day: (0.14, 0.22, 0.22), night: (0.11, 0.17, 0.26)),
   silver(day: (0.20, 0.31, 0.31), night: (0.15, 0.24, 0.34)),
@@ -429,12 +409,6 @@ enum PaletteDepth {
 }
 
 class AppColorScheme {
-  /// "My color" details (see [HudaDetails.own]): the palette's own light
-  /// shade, on the chrome and on night pages ([own]) and on light pages
-  /// ([ownInk]). The gold palette has none: its own shade is gold.
-  ///
-  /// Calm on purpose, about half the hue's strength: a full light teal glows
-  /// aqua and reads as blue (owner, 2026-12-25).
   final Color? own;
   final Color? ownInk;
 

@@ -13,8 +13,6 @@ import '../card_stage.dart';
 import '../card_world.dart';
 import '../m7/m7.dart';
 
-/// Get well, and "with hardship comes ease": rain that thins and stops over a
-/// spring while the ayah is recited, and the sun finding the water.
 class GetWellPage extends CardPage {
   GetWellPage(CardWords text)
     : super(
@@ -54,7 +52,6 @@ class GetWellPage extends CardPage {
   @override
   FilmNature get nature => around(NatureSound.waterfall);
 
-  /// The ravine of the approved get-well card, in that card's own units.
   late final _ravine = borrow(
     M7Stage(const CardFilmSpec.pieces(CardWorld.getWell, '20')),
   );
@@ -126,14 +123,10 @@ class GetWellPage extends CardPage {
     ]);
   }
 
-  /// 0 while it rains, 1 when the sky is clear.
   double get _clear => e(1, duration * .62);
 
-  /// The sun comes up from behind the wood once the sky has turned warm. It is
-  /// hidden by the trees until then, never faded in.
   double get _sunrise => out(u(duration * .30, duration * .98));
 
-  /// How much of the rain still starts to fall at [at].
   double _raining(double at) => 1 - e(.2, duration * .5, at);
 
   @override
@@ -147,7 +140,6 @@ class GetWellPage extends CardPage {
     const sunX = 292.0;
     final up = _sunrise, wood = 640 + down * .9;
     final sunY = mix(676, 540, up) + down * .82;
-    // Its light is in the air before the sun itself is.
     dot(
       sunX,
       wood,
@@ -180,18 +172,13 @@ class GetWellPage extends CardPage {
     within(s, _zoom, _foot, down, () {
       s.layer('main');
       _spring();
-      // Spray where the water lands.
       for (int i = 0; i < 5; i++) {
         final x = 250 + i * 13.0 + 5 * sin(t * .7 + i * 2),
             y = 368 - 5 * (i % 2) + 2 * sin(t * .9 + i);
         oval(x, y, 34, 11, radial(x, y, 34, [0xffffff, 0xeafaf2], [.34, 0]));
       }
     });
-    // Light falls into the ravine as the rain stops.
-    // Soft at its sides: many narrow sheets of light, one inside the other.
     final fall = q * smooth(.12, .7, up);
-    // It brightens as one layer: eleven sheets changing by themselves would
-    // all take their tiny steps at the same moment, and flicker.
     veil(box(-30, sunY, 350, 970 - sunY), fall, () {
       final light = grad(
         sunX,
@@ -216,7 +203,6 @@ class GetWellPage extends CardPage {
       }
     });
     within(s, _zoom, _foot, down * 1.16, () => s.layer('front'));
-    // A drop that has started to fall falls to the ground; fewer and fewer start.
     final r = Random(29), rain = Strokes();
     for (int j = 0; j < 150; j++) {
       final x = -20 + r.nextDouble() * 600,
@@ -229,7 +215,6 @@ class GetWellPage extends CardPage {
     rain.paint(this);
   }
 
-  /// Two steps of falling water. Every streak slides in over the edge above it.
   void _spring() {
     for (int i = 0; i < 2; i++) {
       place(221.0 + i * 17, 243.0 + i * 62, 1, 0, () {
@@ -264,7 +249,6 @@ class GetWellPage extends CardPage {
           }
           streaks.paint(this);
         });
-        // Foam, in three layers that lie over one another.
         for (int k = 0; k < 3; k++) {
           final foam = Path();
           for (int j = k; j < 44; j += 3) {

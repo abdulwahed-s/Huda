@@ -1,4 +1,3 @@
-// A share image series: measure → paginate → render, per format, cached.
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -15,11 +14,7 @@ import 'styles/mushaf_style.dart';
 import 'styles/print_style.dart';
 import 'styles/quran_layout.dart';
 
-/// The last format used for each kind of content, in the app's
-/// preferences.
 abstract final class ShareFormatMemory {
-  /// Post everywhere except the prayer calendar, whose day sheet saves
-  /// best as one tall Card.
   static ShareFormat fallback(ShareContentKind kind) =>
       kind == ShareContentKind.prayerCalendar
       ? ShareFormat.card
@@ -51,13 +46,10 @@ abstract final class ShareFormatMemory {
     try {
       await _cache?.saveData(key: key(kind, cardId), value: format.name);
     } catch (_) {
-      // Not remembering a format is harmless; the next share starts at
-      // the default.
     }
   }
 }
 
-/// Persist style, mood and any pattern as a single variant ID.
 abstract final class ShareStyleMemory {
   static String key(ShareContentKind kind, [String? cardId]) =>
       'share_style_${kind.name}${cardId == null ? '' : '_$cardId'}';
@@ -74,13 +66,10 @@ abstract final class ShareStyleMemory {
     try {
       await ShareFormatMemory._cache?.saveData(key: key(kind, cardId), value: style.id);
     } catch (_) {
-      // A missing preference just restores the default next time.
     }
   }
 }
 
-/// A content laid out in one format: its resolved blocks, the text room
-/// the style leaves and the pages.
 class ShareSeriesLayout {
   const ShareSeriesLayout({
     required this.layout,
@@ -93,8 +82,6 @@ class ShareSeriesLayout {
   final List<ShareBlock> blocks;
   final Size room;
 
-  /// The style the pages are drawn in, when it is not quite the one asked
-  /// for: the same design with less or more of its picture.
   final ShareStyle? used;
 
   ShareFormat get format => layout.format;
@@ -102,8 +89,6 @@ class ShareSeriesLayout {
   bool get tooLong => layout.tooLong;
   double get pageHeight => layout.pageHeight;
 
-  /// Captures page [index] with what it paints from held (decoded print
-  /// pages) for exactly as long as the capture takes.
   Future<Uint8List> capturePage(
     BuildContext context,
     ShareStyle style,
@@ -120,7 +105,6 @@ class ShareSeriesLayout {
     }
   }
 
-  /// One page, exactly `360 × pageHeight` logical.
   Widget page(ShareStyle asked, ShareContent content, int index) =>
       _page(used ?? asked, content, index);
 
@@ -150,18 +134,11 @@ class ShareSeriesLayout {
       );
 }
 
-/// How many images a series may have. A Quran range (up to a whole surah,
-/// owner decision 7) splits into as many as it needs; the bound only stops
-/// a runaway. Everything else keeps the owner's 10.
 int shareSeriesLimit(ShareContent content) =>
     content is QuranShareContent ? quranSeriesLimit : 10;
 
-/// A runaway guard for Quran series: Al-Baqarah with its translation in
-/// the Story format is a few hundred images.
 const quranSeriesLimit = 2000;
 
-/// Resolves [content]'s blocks in [style], measures the style's text room
-/// in [format] (one off-screen layout in [context]'s themes) and paginates.
 Future<ShareSeriesLayout> measureShareSeries({
   required BuildContext context,
   required ShareStyle style,
@@ -183,7 +160,6 @@ Future<ShareSeriesLayout> measureShareSeries({
           for (var i = 0; i < content.texts.length; i++)
             style.block(context, format, content, i),
         ];
-        // A series' chrome (the page mark) is always reserved.
         return style.page(
           context,
           SharePageSpec(
@@ -223,9 +199,6 @@ Future<ShareSeriesLayout> measureShareSeries({
           maxPages: limit,
           breath: breath,
         );
-  // The words come first: when a smaller picture saves an image, it is used.
-  // Then a square with short words is given back as much of the picture as
-  // costs it nothing: still one image, and no letter smaller.
   if (style is PrintStyle && style.reach == null) {
     Future<ShareSeriesLayout> as(PrintStyle other) async {
       if (!context.mounted) throw const ShareSeriesStale();
@@ -260,7 +233,6 @@ Future<ShareSeriesLayout> measureShareSeries({
   return ShareSeriesLayout(layout: result.layout, blocks: evenShareBlocks(result), room: measured);
 }
 
-/// Paginates resolved [blocks] in a measured [room].
 Future<ShareSeriesLayout> paginateShareSeries({
   required List<ShareBlock> blocks,
   required Size room,
@@ -279,23 +251,16 @@ Future<ShareSeriesLayout> paginateShareSeries({
   return ShareSeriesLayout(layout: layout, blocks: blocks, room: room);
 }
 
-/// A [ShareBreath] that gives frames a turn every [budget] of work, so a
-/// long search never janks the sheet.
 ShareBreath shareFrameBreath([
   Duration budget = const Duration(milliseconds: 6),
 ]) {
   final watch = Stopwatch()..start();
-  // Synchronous (no future, no microtask) while the budget lasts, so the
-  // engine can call it after every step for free.
   return () {
     if (watch.elapsed < budget) return null;
     return Future<void>.delayed(Duration.zero).then((_) => watch.reset());
   };
 }
 
-/// Where the last line of a card's text would be a leftover word or two, the
-/// same words are set in a narrower column with the same number of lines, so
-/// they come out even. Same words, same size, same height.
 List<ShareBlock> evenShareBlocks(ShareSeriesLayout s, {double under = .4}) => [
   for (final (i, b) in s.blocks.indexed) _even(b, s.layout.sizes[i], s.room.width, under),
 ];
@@ -324,18 +289,12 @@ ShareBlock _even(ShareBlock b, double size, double room, double under) {
 
   final lines = at(wide), most = lines.reduce((a, b) => a > b ? a : b);
   final left = lines.last < most * under;
-  // Two lines that break in the middle of a phrase are moved to its comma or
-  // to the ayah's number, when there is such a place.
   if (lines.length < 2 || !left && (lines.length > 2 || _pause.hasMatch(broken().first))) {
     p.dispose();
     return b;
   }
-  // Every way the same number of lines can be set, from the widest column to
-  // the narrowest. A break after a comma, a stop or an ayah's number is worth
-  // most, a line that opens with a dash least; then the evenest wins.
   final asSet = broken(), tall = p.height;
   var best = double.negativeInfinity, width = wide, w = most - .1;
-  // As it stands it may already be the best: at a comma, and not too short.
   var first = lines.last >= most * .25 && b.text.trim().split(' ').last.length < asSet.last.length;
   if (first) w = wide;
   while (w > wide * .4) {
@@ -354,7 +313,6 @@ ShareBlock _even(ShareBlock b, double size, double room, double under) {
   }
   p.dispose();
   if (best == double.negativeInfinity || width == wide) return b;
-  // Centred words keep their middle, words at the edge keep their edge.
   final spare = wide - width, before = b.textAlign == TextAlign.center ? spare / 2 : 0.0;
   return ShareBlock(
     role: b.role, locale: b.locale, text: b.text, direction: b.direction, style: b.style, range: b.range,
@@ -363,7 +321,6 @@ ShareBlock _even(ShareBlock b, double size, double room, double under) {
   );
 }
 
-/// The result of saving a series: one honest answer for all its pages.
 @immutable
 class ShareSeriesSaveResult {
   const ShareSeriesSaveResult(this.result, {this.saved = 0, this.total = 0});
@@ -372,18 +329,9 @@ class ShareSeriesSaveResult {
   final int saved;
   final int total;
 
-  /// Some pages were saved and some weren't.
   bool get partial => saved > 0 && saved < total;
 }
 
-/// Measures, paginates and renders one content in one style, per format.
-/// Caches every layout and the last few PNGs, drops them when the content
-/// changes, and renders one page per frame.
-///
-/// Memory stays bounded for any number of pages (a whole surah is a few
-/// hundred images): at most [pngWindow] rendered pages stay in memory, the
-/// least recently used go first, and sharing and saving stream the pages
-/// (rendered one at a time, written to a file or saved, then dropped).
 class ShareSeries extends ChangeNotifier {
   ShareSeries({
     required this._context,
@@ -398,10 +346,8 @@ class ShareSeries extends ChangeNotifier {
   final ShareStyle style;
   final int maxPages;
 
-  /// Rendered pages kept in memory (about 1 MB each).
   final int pngWindow;
 
-  /// For tests: where shared pages are written (else the temp folder).
   @visibleForTesting
   static Future<Directory> Function()? debugDirectory;
   ShareContent _content;
@@ -416,25 +362,18 @@ class ShareSeries extends ChangeNotifier {
   final _pngs = <(ShareFormat, int), Future<Uint8List>>{};
   final _rendered = <(ShareFormat, int)>{};
 
-  /// Pages already saved by a save that stopped part-way, so "Try again"
-  /// saves only the rest (cleared when a save completes, or the content
-  /// changes).
   final _savedPages = <(ShareFormat, int)>{};
 
-  /// The finished layout of [format], if it is ready.
   ShareSeriesLayout? layoutOf(ShareFormat format) => _ready[format];
 
   ShareSeriesLayout? countOf(ShareFormat format) =>
       _ready[format] ?? _counts[format];
 
-  /// Measuring or paginating [format] failed.
   bool failed(ShareFormat format) => _failed.contains(format);
 
-  /// How many pages of [format] are rendered.
   int renderedCount(ShareFormat format) =>
       _rendered.where((r) => r.$1 == format).length;
 
-  /// Replaces the content; drops every cache when it really changed.
   void update(ShareContent content) {
     if (content.cacheKey == _content.cacheKey) {
       _content = content;
@@ -452,14 +391,11 @@ class ShareSeries extends ChangeNotifier {
     _notify();
   }
 
-  /// Drops the rendered PNGs of every format but [format] (about 1 MB a
-  /// page); their layouts stay, so the picker keeps its counts.
   void keepPngsOf(ShareFormat format) {
     _pngs.removeWhere((key, _) => key.$1 != format);
     _rendered.removeWhere((key) => key.$1 != format);
   }
 
-  /// Forgets a failure so the next call tries again.
   void retry(ShareFormat format) {
     _failed.remove(format);
     _layouts.remove(format);
@@ -507,7 +443,6 @@ class ShareSeries extends ChangeNotifier {
     return future;
   }
 
-  /// The PNG of one page.
   Future<Uint8List> page(ShareFormat format, int index) async {
     final generation = _generation;
     final series = await layout(format);
@@ -516,7 +451,7 @@ class ShareSeries extends ChangeNotifier {
     final key = (format, index);
     final cached = _pngs.remove(key);
     if (cached != null) {
-      _pngs[key] = cached; // most recently used
+      _pngs[key] = cached;
       return cached;
     }
     if (!_context.mounted) throw const ShareSeriesStale();
@@ -548,8 +483,6 @@ class ShareSeries extends ChangeNotifier {
     return future;
   }
 
-  /// Drops the least recently used rendered pages beyond [pngWindow]
-  /// (never one still rendering).
   void _evict() {
     final done = _pngs.keys.where(_rendered.contains).toList();
     for (var i = 0; i < done.length - pngWindow; i++) {
@@ -558,11 +491,8 @@ class ShareSeries extends ChangeNotifier {
     }
   }
 
-  /// Rendered pages in memory now (for tests and budgets).
   int get pngsInMemory => _rendered.length;
 
-  /// Every page of [format] in order, rendered one per frame and handed
-  /// to [use] one at a time, so no more than [pngWindow] are ever held.
   Future<void> _each(
     ShareFormat format,
     Future<void> Function(int index, int count, Uint8List png) use, {
@@ -570,8 +500,6 @@ class ShareSeries extends ChangeNotifier {
     void Function(int done, int total)? onProgress,
     bool Function(int index)? skip,
   }) async {
-    // One generation throughout: a content change mid-way is stale, never
-    // a mix of old and new pages.
     final generation = _generation;
     final series = await layout(format);
     if (generation != _generation) throw const ShareSeriesStale();
@@ -593,8 +521,6 @@ class ShareSeries extends ChangeNotifier {
 
   static bool _dropped = false;
 
-  /// Marbled paper was once stored as pictures; it is painted now, so what
-  /// an earlier version left behind goes.
   static Future<void> _dropOldPaper() async {
     if (_dropped) return;
     _dropped = true;
@@ -602,13 +528,9 @@ class ShareSeries extends ChangeNotifier {
       final old = Directory('${(await getApplicationSupportDirectory()).path}/share_ebru');
       if (await old.exists()) await old.delete(recursive: true);
     } catch (_) {
-      // Tried again the next time the app starts and shares.
     }
   }
 
-  /// Every page of [format] written to a file, ready to share: rendered one
-  /// at a time, so a series of hundreds never sits in memory. The files of
-  /// recent shares may still be in use by the receiving app.
   Future<List<String>> files(
     ShareFormat format, {
     required String fileName,
@@ -627,7 +549,6 @@ class ShareSeries extends ChangeNotifier {
         }
       }
     } on FileSystemException {
-      // Cleanup is best effort. Each export has its own directory.
     }
     final run = await folder.createTemp('share-');
     final paths = <String>[];
@@ -643,14 +564,11 @@ class ShareSeries extends ChangeNotifier {
       try {
         await run.delete(recursive: true);
       } on FileSystemException {
-        // A later sweep can retry cleanup.
       }
       rethrow;
     }
   }
 
-  /// Every page of [format] as bytes. Holds the whole series in memory, so
-  /// only for short series (copying one page, tests).
   Future<List<Uint8List>> pages(
     ShareFormat format, {
     void Function(int done, int total)? onProgress,
@@ -661,18 +579,11 @@ class ShareSeries extends ChangeNotifier {
     return out;
   }
 
-  /// File names for a series: `base.png`, or `base-1of3.png` and so on.
   static List<String> fileNames(String base, int count) => [
     for (var i = 0; i < count; i++)
       count == 1 ? base : '$base-${i + 1}of$count',
   ];
 
-  /// Saves every page of [format] through [ShareImageSaver], one result
-  /// for the series. After a save that stopped part-way, only the pages
-  /// that weren't saved are tried again.
-  ///
-  /// Throws [ShareSeriesStale] when the content changed meanwhile, and
-  /// [ShareSeriesTooLong] when the format can't take it as images.
   Future<ShareSeriesSaveResult> save(
     ShareFormat format, {
     required String fileName,
@@ -701,7 +612,6 @@ class ShareSeries extends ChangeNotifier {
         },
         onProgress: onProgress,
         cancelled: cancelled,
-        // After a save that stopped part-way, only the rest is rendered.
         skip: (i) => stopped != null || _savedPages.contains((format, i)),
       );
     } on ShareSeriesStale {
@@ -736,7 +646,6 @@ class ShareSeries extends ChangeNotifier {
     );
   }
 
-  /// Pages of [format] a part-way save already wrote.
   int savedPagesOf(ShareFormat format) =>
       _savedPages.where((p) => p.$1 == format).length;
 
@@ -752,12 +661,10 @@ class ShareSeries extends ChangeNotifier {
   }
 }
 
-/// The content changed (or the sheet closed) while rendering.
 class ShareSeriesStale implements Exception {
   const ShareSeriesStale();
 }
 
-/// The content is too long for images in this format.
 class ShareSeriesTooLong implements Exception {
   const ShareSeriesTooLong();
 }

@@ -10,8 +10,6 @@ import '../../engine/sketch.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// Neighbours: two doors in one white wall share a bougainvillea, and a warm
-/// dish under its cover waits on a doorstep.
 class TwoDoorsPage extends CardPage {
   TwoDoorsPage(CardWords text)
     : super(
@@ -113,7 +111,6 @@ class TwoDoorsPage extends CardPage {
       (_left, [0x3f7fb8, 0x22598f, 0x143d68], 0x2a6fa8),
       (_right, [0x4f9a72, 0x2c7352, 0x184a37], 0x2f7d5a),
     ]) {
-      // Tiles round the arch, then the wood.
       path(_arch(x, 17), 0xcdb79c);
       path(_arch(x, 16), 0xfdf5e4);
       final band = Path.combine(
@@ -149,7 +146,6 @@ class TwoDoorsPage extends CardPage {
             .10,
           );
         }
-        // Two leaves with panels.
         line(x, _top - 30, x, _street, blend(k[2], 0x000000, .3), 2.4);
         for (final s in const [-1.0, 1.0]) {
           for (final (y, h) in const [(694.0, 56.0), (760.0, 84.0)]) {
@@ -171,7 +167,6 @@ class TwoDoorsPage extends CardPage {
         }
       });
       path(_arch(x, 0), 0xffffff, 1, .3);
-      // Its step.
       shade(x, _street + 4, 170, 16, .3, 5, 0x4a3524);
       rect(
         x - 78,
@@ -182,7 +177,6 @@ class TwoDoorsPage extends CardPage {
       );
       line(x - 78, _street - 13.4, x + 78, _street - 13.4, 0xffffff, 1.4);
     }
-    // The wall's foot in ochre.
     for (final (a, b) in const [
       (-10.0, 58.0),
       (226.0, 314.0),
@@ -248,7 +242,6 @@ class TwoDoorsPage extends CardPage {
     for (final (i, w) in const [9.0, 5.0, 5.0, 3.6, 3.6].indexed) {
       bough(_wood[i], w, 1.4, dark: 0x4a3028, mid: 0x7c5844, hi: 0xd0a27c);
     }
-    // A clay pot between the doors.
     shade(270, _street + 2, 96, 14, .4, 5, 0x4a3524);
     path(
       'M 236 832 L 304 832 L 296 ${_street + 2} L 244 ${_street + 2} Z',
@@ -273,7 +266,6 @@ class TwoDoorsPage extends CardPage {
     }
   }
 
-  /// Bougainvillea: 0 leaves behind, 1 and 2 flowers.
   void _bloom(int depth) {
     final r = Random(60 + depth), places = <Offset>[];
     for (int i = 0; i < _wood.length; i++) {
@@ -327,7 +319,6 @@ class TwoDoorsPage extends CardPage {
     }
   }
 
-  /// Three papery leaves round a tiny white flower.
   void _bract(double x, double y, double z, double angle, List<int> k) =>
       place(x, y, z, angle, () {
         for (int i = 0; i < 3; i++) {
@@ -347,7 +338,6 @@ class TwoDoorsPage extends CardPage {
         dot(0, 0, 2, 0xfff6da);
       });
 
-  /// A dish under a woven cover.
   void _dish() {
     shade(2, 6, 120, 16, .4, 5, 0x4a3524);
     oval(0, 0, 60, 11, grad(-60, 0, 60, 0, [0xffffff, 0xe7eef2, 0xb7c7d0]));
@@ -452,7 +442,6 @@ class TwoDoorsPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('wall');
-      // The morning sun comes down the wall.
       final y = mix(330, 760, smooth(0, 1, life));
       path(
         Path()
@@ -465,7 +454,6 @@ class TwoDoorsPage extends CardPage {
       );
       layer('doors');
       layer('street');
-      // Shadows of the leaves on the wall.
       swayed('bloom0', 560, .02 * wind, .16);
       layer('vine');
       for (int i = 0; i < 3; i++) {
@@ -484,8 +472,6 @@ class TwoDoorsPage extends CardPage {
       place(_left - 8, _street - 13, .92, 0, () => layer('lemons'));
       _steam(_right, _street - 84);
       place(_right, _street - 14, .92, 0, () => layer('dish'));
-      // Now and then a petal comes loose among the flowers and drifts down to
-      // the stones, where it stays.
       final r = Random(21);
       for (int i = 0; i < 40; i++) {
         final x0 = 30 + r.nextDouble() * 480,

@@ -1,6 +1,5 @@
 package com.aw.huda.prayer
 
-/** App-selected locale, available before unlock (no Flutter strings at alarm time). */
 internal data class NativePrayerStrings(val stop: String, val open: String,
     val preparing: String, val playing: String, val flipHint: String) {
     companion object {
@@ -43,10 +42,8 @@ internal data class NativePrayerStrings(val stop: String, val open: String,
             }
             return names[if (mode == "short") 1 else 0]
         }
-        /** The reminder before a prayer: its title and "{prayer} in {minutes} minutes". */
         fun advance(locale: String, prayer: String, minutes: Int, localDate: String? = null): Pair<String, String> {
             val language = locale.substringBefore('-').substringBefore('_')
-            // Arabic-script and Bengali locales show their own digits, as Huda does.
             val zero = when (language) { "ar" -> '٠'; "ur" -> '۰'; "bn" -> '০'; else -> '0' }
             val n = minutes.toString().map { zero + (it - '0') }.joinToString("")
             val name = prayerName(locale, prayer, localDate)
@@ -63,7 +60,6 @@ internal data class NativePrayerStrings(val stop: String, val open: String,
                 else -> "Prayer reminder" to "$name in $n minutes"
             }
         }
-        /** Friday's Dhuhr is Jumu'ah, judged by the occurrence's date at the prayer location. */
         fun isJumuah(prayer: String, localDate: String?): Boolean = prayer == "dhuhr" && localDate != null &&
             runCatching { java.time.LocalDate.parse(localDate).dayOfWeek == java.time.DayOfWeek.FRIDAY }.getOrDefault(false)
         fun isJumuah(prayer: String, utcMillis: Long, zone: String?): Boolean = isJumuah(prayer, runCatching {
@@ -82,7 +78,6 @@ internal data class NativePrayerStrings(val stop: String, val open: String,
                 else -> listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
             }[index]
         }
-        /** Matches the app's `jumuah` string in each language. */
         fun jumuahName(locale: String): String = when (locale.substringBefore('-').substringBefore('_')) {
             "ar" -> "الجمعة"
             "fr" -> "Joumou’a"

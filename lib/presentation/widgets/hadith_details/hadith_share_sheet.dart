@@ -30,8 +30,6 @@ int _narrationStart(HadithEntry entry) {
   return _transmission.hasMatch(prefix) ? quote : 0;
 }
 
-/// Only a source boundary or a clear transmission ending can make text
-/// eligible for the quieter, Arabic-only chain.
 Iterable<ShareText> hadithImageArabic(
   HadithEntry entry, {
   required bool arabicUi,
@@ -62,8 +60,6 @@ Iterable<ShareText> hadithImageArabic(
   }
 }
 
-// Quoted headings need wrapping and the same minimum as the narration.
-// Older records sometimes have only the introductory formula or braces.
 ShareText? hadithSacredHeading(HadithEntry entry, bool arabicUi, String? title) {
   if (title == null) return null;
   final runs = entry.babRuns(arabicUi: arabicUi);

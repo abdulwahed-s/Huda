@@ -129,8 +129,6 @@ class _NotificationsState extends State<Notifications> {
     super.dispose();
   }
 
-  /// The page (which reminder is next, the day line) changes by the minute;
-  /// the chip's countdown ticks itself.
   void _scheduleMinute() {
     final now = DateTime.now();
     _minute = Timer(
@@ -182,7 +180,6 @@ class _NotificationsState extends State<Notifications> {
       try {
         await IOSPrayerBridge.openSettings();
       } on Object {
-        // Best effort: the settings page may be unavailable.
       }
     }
 
@@ -201,7 +198,6 @@ class _NotificationsState extends State<Notifications> {
               try {
                 await cubit.setSahurAlarmType(0);
               } on NotificationNotScheduledException {
-                // Sahur alarm couldn't be switched; the toggle below retries.
               }
               await _toggle(key, true, retry: true);
             },
@@ -900,7 +896,6 @@ class _Caption extends StatelessWidget {
   final String title;
   final String message;
 
-  /// The reminder's moment; a live countdown chip when within a day.
   final DateTime? until;
   final DateTime Function() clock;
 

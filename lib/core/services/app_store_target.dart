@@ -117,8 +117,6 @@ class AppStoreInfo {
         target: AppStoreTarget.snap,
         canPrompt: true,
         lookupId: _snapName,
-        // snap:// opens the Snap Store GUI; the edge function also returns the
-        // snapcraft.io URL as a fallback.
         storeUrl: 'snap://$_snapName',
       );
     }

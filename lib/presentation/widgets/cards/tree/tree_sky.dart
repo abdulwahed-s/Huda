@@ -15,8 +15,6 @@ Color treeColor(int v, [double a = 1]) =>
     Color(0xff000000 | v).withValues(alpha: a);
 Color treeMix(Color a, Color b, double k) => Color.lerp(a, b, k)!;
 
-/// The colours of the place at one hour of the day. The hours run Fajr 0,
-/// day 1, Asr 2, Maghrib 3, night 4 and round to Fajr again at 5.
 @immutable
 class SkyInk {
   const SkyInk._(
@@ -56,8 +54,6 @@ class SkyInk {
     );
   }
 
-  /// How far it is night (the moon), day (the sun's light) and whether the
-  /// sun's disc is up.
   static ({double night, double day, double disc}) light(double hour) {
     final h = wrap(hour);
     return (
@@ -81,7 +77,6 @@ class SkyInk {
   }
 }
 
-/// A blossom's colours, heart to edge: one flower per occasion.
 List<int> petalInk(CardShelf shelf) => switch (shelf) {
   CardShelf.jumuah => const [0xd8b25c, 0xfff3d4, 0xffffff],
   CardShelf.ramadan => const [0xb8761e, 0xf5c65e, 0xfff4c4],
@@ -96,8 +91,6 @@ List<int> petalInk(CardShelf shelf) => switch (shelf) {
   CardShelf.sky => const [0x56809c, 0xcfe4f0, 0xffffff],
 };
 
-/// The hour the sky keeps: the saved place's own prayer times, or the
-/// clock's usual hours when there is no place yet.
 class SkyClock {
   Object? _for;
   List<(double minute, double hour)> _day = const [];
@@ -117,13 +110,11 @@ class SkyClock {
     (isha, 9),
   ];
 
-  /// 0 to 5 at [now], a moment on the reader's own clock.
   double read(BuildContext context, DateTime now) {
     PrayerDisplaySnapshot? place;
     try {
       place = context.read<PrayerTimesCubit?>()?.verifiedExportSnapshot;
     } catch (_) {
-      // Without a prayer cubit above, the usual hours.
     }
     var clock = now;
     try {
@@ -149,7 +140,6 @@ class SkyClock {
         _for = null;
       }
     } catch (_) {
-      // An unknown zone cannot take the sky away.
       _day = const [];
       _for = null;
       clock = now;

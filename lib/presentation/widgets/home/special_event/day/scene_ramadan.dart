@@ -8,8 +8,6 @@ import 'package:huda/presentation/widgets/share/video/engine/sketch.dart';
 import 'day_life.dart';
 import 'day_scene.dart';
 
-/// Ramadan's dusk roofs, the last ten nights' prayer hall and Eid al-Fitr's
-/// morning at the town gate.
 DayPanorama ramadanDay(DayKind kind) => switch (kind) {
   DayKind.ramadan => RamadanDay(),
   DayKind.lastTen => LastTenDay(),
@@ -28,7 +26,6 @@ class RamadanDay extends M7Stage with DayPanorama {
   @override
   Offset get source => Offset(fx, 300);
 
-  /// The lamp cords: swags hung from the band's top edge.
   List<(double, double, double)> get swags {
     final from = pastWords(wide ? W * .34 : W * .40, roof + 140), span = wide ? 330.0 : W * .66;
     final n = max(1, ((W + 40 - from) / span).ceil());
@@ -68,7 +65,6 @@ class RamadanDay extends M7Stage with DayPanorama {
       }
     }, null, .6);
     await sheetLayer('roofs', () {
-      // The mosque of the quarter: a ribbed dome between two minarets.
       final m = fx + (wide ? 60 : 40);
       place(m, 332, wide ? 1.06 : .9, 0, () {
         rect(-62, -44, 124, 60, grad(-62, 0, 62, 0, [0x4c2348, 0x93405f, 0xe07a63, 0x7a3353]));
@@ -160,8 +156,6 @@ class RamadanDay extends M7Stage with DayPanorama {
     at(.15, () => layer('hills'));
     at(.42, () {
       layer('roofs');
-      // The quarter lights its windows, from the horizon towards you, and
-      // people come and go behind them.
       for (int i = 0; i < windows.length; i++) {
         final w = windows[i];
         final on = e(.25, .7, rise * 1.1 - .35 * ((i * .618) % 1));
@@ -186,7 +180,6 @@ class RamadanDay extends M7Stage with DayPanorama {
         final x = mix(g.$1, g.$2, (i + .5) / n);
         if (x > W + 16) continue;
         lamp++;
-        // The crescent keeps its own place between the lamps.
         final low = _moonRest - cord(x, g);
         if ((x - moonX).abs() < 44 && low > -20 && low < 76) continue;
         hung(x, cord(x, g), (i.isEven ? 1.0 : .7) * (wide ? .92 : .84), lamp - 1);
@@ -195,7 +188,6 @@ class RamadanDay extends M7Stage with DayPanorama {
   }
 
   void hung(double x, double y, double z, int i) {
-    // Each lamp takes its light in turn, then sways.
     final on = clamp((rise - .30 - .07 * (i % 8)) / .22);
     place(x, y, z, (.17 + .10 * (1 - s(rise))) * sin(1.25 * t - x * .02 + .3 * sin(t * .5 + i)), () {
       line(0, 0, 0, 14, 0x3c1833, 1.55);
@@ -242,7 +234,6 @@ class LastTenDay extends M7Stage with DayPanorama {
       tower(wide ? fx + 115 : fx + 58, 327, wide ? 1.12 : .94, true);
       if (wide) tower(fx - 345, 327, .92, true);
       rect(-20, 268, W + 40, 65, grad(0, 269, 0, 334, [0x122548, 0x183758, 0x071a35]));
-      // Merlons along the parapet.
       for (double x = -14; x < W + 16; x += 10) {
         place(x, 268, 1, 0, () => outline('M -3.4 0 L -3.4 -3 L 0 -8 L 3.4 -3 L 3.4 0', 0x2d4f8d, honey, .6));
       }
@@ -253,7 +244,6 @@ class LastTenDay extends M7Stage with DayPanorama {
         pointed(x, 325, 20, 45, grad(x, 282, x, 325, [0xe07b2b, 0xffc856, 0xfff7cf]), rim: honey);
         line(x - 11.5, 281, x - 11.5, 326, 0xbfcbe6, 1.2);
         rect(x - 13, 322, 4, 6, 0x0c1629);
-        // A lamp in every bay.
         line(x, 293, x, 301, 0x5b2f22, .8);
         dot(x, 303, 2.2, 0xffffef);
       }
@@ -264,7 +254,6 @@ class LastTenDay extends M7Stage with DayPanorama {
         line(x - 46, 228, x + 46, 228, honey, 1);
         pointed(x, 327, 66, 84, 0x112344, rim: light);
         pointed(x, 325, 54, 76, grad(x, 251, x, 324, [0xac4a1b, 0xffb947, 0xfff2bd]), rim: honey);
-        // The lit hall behind: rows of small arches and a hanging lamp.
         for (int i = -1; i <= 1; i++) {
           pointed(x + i * 15, 326, 12, 46, grad(0, 284, 0, 329, [0xd4742a, 0xffd873, 0xfffbdf]), rim: 0x8c4322);
         }
@@ -283,7 +272,6 @@ class LastTenDay extends M7Stage with DayPanorama {
     await sheetLayer('court', () {
       rect(-20, 328, W + 40, 116, grad(0, 328, 0, 432, [0x37548a, 0x1d467d, 0x0b2047]));
       line(-20, 328, W + 20, 328, honey, 1.7);
-      // The arcade's light lies along the marble.
       for (double x = -12; x < W + 20; x += 23) {
         final gate = gates.any((g) => (x - g).abs() < 30);
         if (!gate && gates.any((g) => (x - g).abs() < 53)) continue;
@@ -303,7 +291,6 @@ class LastTenDay extends M7Stage with DayPanorama {
     });
   }
 
-  /// The night itself is full of light: long soft veils of it come down.
   void _veils() {
     final n = wide ? 9 : 6;
     for (int i = 0; i < n; i++) {
@@ -334,13 +321,11 @@ class LastTenDay extends M7Stage with DayPanorama {
     for (final x in gates) {
       final q = (.82 + .18 * sin(t * .9 + x)) * rise;
       glowAt(x, 304, 78, [0xffc061, 0xef922c, 0xef922c], [.5 * q, .16 * q, 0]);
-      // Its light moves on the marble.
       for (int i = 0; i < 11; i++) {
         final y = 336 + i * 8.6, w = (9 + 1.5 * i) * (.7 + .3 * sin(t * .8 + i * 1.9));
         line(x - w + 6 * sin(t * .9 + i), y, x + w + 6 * sin(t * .9 + i), y, 0xfff0c4, 1.5, .7 * (.55 + .45 * sin(t * 1.1 + i * 2.4)) * rise);
       }
     }
-    // The lamps of the arcade are oil lamps.
     int bay = 0;
     for (double x = -12; x < W + 20; x += 23, bay++) {
       if (x < day.textEnd * .9 || gates.any((g) => (x - g).abs() < 53)) continue;
@@ -372,7 +357,6 @@ class FitrDay extends M7Stage with DayPanorama {
       dayRidge(262, 16, [0xe08a4c, 0xffc472], 2, rim: light);
     }, null, .84);
     await sheetLayer('town', () {
-      // Houses run the width of the window; the gate stands among them.
       final rng = Random(79);
       for (double x = -30; x < W + 20; x += 39) {
         final y = rand(rng, 226, 264);
@@ -439,7 +423,6 @@ class FitrDay extends M7Stage with DayPanorama {
     at(.42, () => layer('ground'));
     at(.42, () {
       c.translate(dx, 0);
-      // The gate and its road, without the frame's own houses at the sides.
       c.save();
       final gate = Path()..addRect(const Rect.fromLTRB(186, 170, 322, 299));
       final way = Path()..moveTo(242, 297);
@@ -482,7 +465,6 @@ class FitrDay extends M7Stage with DayPanorama {
     }
   }
 
-  /// Strings of small pennants from the band's top edge.
   void _garlands() {
     final from = pastWords(wide ? W * .36 : W * .46, roof + 84), span = wide ? 300.0 : W * .58;
     for (double a = from; a < W; a += span) {

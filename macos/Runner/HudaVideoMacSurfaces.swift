@@ -1,30 +1,12 @@
-// macOS system surfaces for video render jobs (phase 4c; spec M3.2 n11),
-// driven by `HudaVideoJobs` (`surface`, `dismissSurface`, `end`):
-//
-// - The Dock tile carries the job's progress: Huda's icon with a gilt bar
-//   (segmented when the video is split, dimmed while paused). The plain icon
-//   comes back when the job ends.
-// - The menu-bar companion's popover gets a row at its top while a video is
-//   made (title, subject, a gilt rule with a travelling diamond, time left,
-//   Cancel), then "ready" with Share… for a while. The popover's own
-//   activation behaviour is untouched: links only reveal the main window, as
-//   its Settings link does.
-//
-// ActivityKit doesn't exist on macOS; the done notification (with the cover
-// attached) is HudaVideoJobs' `notify`.
-
 import AppKit
 import SwiftUI
 
-/// The popover's video row (PrayerMenuBarController.video).
 struct PrayerMenuVideoRow: Equatable {
   let job: String
-  /// waiting | preparing | making | paused | done
   let stage: String
   let headline: String
   let subject: String
   let status: String
-  /// 0–1, or nil while indeterminate.
   let progress: Double?
   let segments: [Double]
   let coverPath: String?
@@ -37,7 +19,6 @@ struct PrayerMenuVideoRow: Equatable {
 final class HudaVideoMacSurfaces {
   static let shared = HudaVideoMacSurfaces()
 
-  /// To Dart: `cancelRequested`, `open`.
   var onCancel: ((String) -> Void)?
   var onOpen: ((String, String) -> Void)?
 
@@ -56,14 +37,12 @@ final class HudaVideoMacSurfaces {
     let active = ["waiting", "preparing", "making", "paused"].contains(stage)
     let labels = map["labels"] as? [String: Any] ?? [:]
 
-    // The Dock.
     if active {
       showDock(job: job, progress: progress ?? 0, segments: segments, paused: stage == "paused")
     } else if dockJob == job {
       clearDock()
     }
 
-    // The popover.
     let current = menu?.video
     if active || stage == "done" {
       if stage == "done", current?.job != job { return }
@@ -82,7 +61,6 @@ final class HudaVideoMacSurfaces {
         share: labels["share"] as? String ?? "Share"
       ))
       if stage == "done" {
-        // The ready row stays a while, then the popover is the prayers' again.
         readyTimer = Timer.scheduledTimer(withTimeInterval: 30 * 60, repeats: false) { [weak self] _ in
           self?.dismiss(job: job)
         }
@@ -101,13 +79,11 @@ final class HudaVideoMacSurfaces {
     if dockJob == job { clearDock() }
   }
 
-  /// The queue is empty: no Dock progress may remain.
   func end() {
     clearDock()
     if let row = menu?.video, row.active { menu?.setVideo(nil) }
   }
 
-  /// A popover link: Cancel, Share… or the row itself.
   func perform(job: String, action: String) {
     if action == "cancel" {
       onCancel?(job)
@@ -115,8 +91,6 @@ final class HudaVideoMacSurfaces {
       onOpen?(job, action)
     }
   }
-
-  // MARK: Dock
 
   private func showDock(job: String, progress: Double, segments: [Double], paused: Bool) {
     let tile = NSApp.dockTile
@@ -146,19 +120,16 @@ final class HudaVideoMacSurfaces {
   }
 }
 
-/// Huda's Dock icon with the job's bar along its foot (spec n11's Dock).
 final class HudaVideoDockView: NSView {
   var progress: Double = 0
   var segments: [Double] = [1]
   var paused = false
 
-  /// The palette's details on the dark bar.
   var gilt = PrayerMenuTokens.fallbackDark.gilt
 
   override func draw(_ dirtyRect: NSRect) {
     let bounds = self.bounds
     NSApp.applicationIconImage?.draw(in: bounds)
-    // The bar: an ink capsule with a fine light edge, the gilt inside.
     let inset = bounds.width * 6 / 52
     let height = max(6, bounds.height * 8 / 52)
     let bar = NSRect(x: bounds.minX + inset, y: bounds.minY + inset,
@@ -193,9 +164,6 @@ final class HudaVideoDockView: NSView {
   }
 }
 
-/// The popover's video row, in the popover's grammar: Amiri, a gilt rule
-/// that is the progress with a diamond travelling on it, and a quiet
-/// underlined link.
 struct PrayerMenuVideoLine: View {
   let row: PrayerMenuVideoRow
   let strong: Color
@@ -212,7 +180,6 @@ struct PrayerMenuVideoLine: View {
         .padding(.top, 3)
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 0) {
-        // The row's tap opens the video; VoiceOver gets it as a button here.
         VStack(alignment: .leading, spacing: 0) {
           Text(row.headline).font(font(15, true)).foregroundColor(strong).lineLimit(1)
           Text(row.subject).font(font(13, false)).foregroundColor(soft).lineLimit(1)
@@ -242,8 +209,6 @@ struct PrayerMenuVideoLine: View {
     .padding(.bottom, 12)
   }
 
-  /// The rule: a hairline, the gilt drawn to the progress (by part when
-  /// split), a diamond where it is.
   private var rule: some View {
     GeometryReader { proxy in
       let width = proxy.size.width
@@ -277,7 +242,6 @@ struct PrayerMenuVideoLine: View {
   }
 }
 
-/// The cover, painted in to the progress: faint pencil below, colour above.
 private struct PrayerMenuVideoPoster: View {
   let path: String?
   let reveal: Double

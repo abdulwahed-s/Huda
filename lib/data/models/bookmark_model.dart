@@ -9,9 +9,9 @@ class BookmarkModel {
   final String ayahText;
   final String surahName;
   final BookmarkType type;
-  final Color? color; // For bookmark type
-  final String? note; // For note type
-  final double? ayahPosition; // For accurate scrolling to the ayah
+  final Color? color;
+  final String? note;
+  final double? ayahPosition;
   final DateTime createdAt;
   final DateTime? updatedAt;
 
@@ -29,7 +29,6 @@ class BookmarkModel {
     this.updatedAt,
   });
 
-  // Convert to JSON for storage
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -46,7 +45,6 @@ class BookmarkModel {
     };
   }
 
-  // Create from JSON
   factory BookmarkModel.fromJson(Map<String, dynamic> json) {
     return BookmarkModel(
       id: json['id'] as String,
@@ -68,7 +66,6 @@ class BookmarkModel {
     );
   }
 
-  // Copy with method for updates
   BookmarkModel copyWith({
     String? id,
     int? surahNumber,
@@ -121,19 +118,18 @@ class BookmarkModel {
   }
 }
 
-// Predefined bookmark colors
 class BookmarkColors {
   static const List<Color> availableColors = [
-    Color(0xFFE74C3C), // Red
-    Color(0xFF3498DB), // Blue
-    Color(0xFF2ECC71), // Green
-    Color(0xFFF39C12), // Orange
-    Color(0xFF9B59B6), // Purple
-    Color(0xFFE67E22), // Dark Orange
-    Color(0xFF1ABC9C), // Turquoise
-    Color(0xFFF1C40F), // Yellow
-    Color(0xFF34495E), // Dark Blue-Gray
-    Color(0xFFE91E63), // Pink
+    Color(0xFFE74C3C),
+    Color(0xFF3498DB),
+    Color(0xFF2ECC71),
+    Color(0xFFF39C12),
+    Color(0xFF9B59B6),
+    Color(0xFFE67E22),
+    Color(0xFF1ABC9C),
+    Color(0xFFF1C40F),
+    Color(0xFF34495E),
+    Color(0xFFE91E63),
   ];
 
   static Color getDefaultColor() => availableColors.first;
@@ -156,7 +152,6 @@ class BookmarkColors {
   }
 }
 
-/// Represents a bookmark change event
 class BookmarkChange {
   final int surahNumber;
   final int ayahNumber;
@@ -171,7 +166,6 @@ class BookmarkChange {
   });
 }
 
-/// Types of bookmark change actions
 enum BookmarkChangeAction {
   added,
   removed,

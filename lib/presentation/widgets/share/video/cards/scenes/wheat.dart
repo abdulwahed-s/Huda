@@ -12,8 +12,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// Success and thanks: a field of ripe wheat at the end of the day. The wind
-/// goes through it in long waves of light.
 class WheatPage extends CardPage {
   WheatPage(CardWords text)
     : super(
@@ -67,7 +65,7 @@ class WheatPage extends CardPage {
         (.6, 0xffdf9f),
         (.74, 0xffc97c),
         (.86, 0xfcab62),
-        (1, 0xee8f56), //
+        (1, 0xee8f56),
       ], seed: 71),
       cloudBank(
         'streaks',
@@ -128,7 +126,6 @@ class WheatPage extends CardPage {
     );
   }
 
-  /// The far part of the field, too small for single ears.
   void _field() {
     meadow(
       _hill,
@@ -164,7 +161,6 @@ class WheatPage extends CardPage {
 
   static const _kinds = 6;
 
-  /// Six stalks: ears of wheat, one still a little green, and a poppy.
   void _ears() {
     for (int i = 0; i < _kinds; i++) {
       final x = 20.0 + i * 40, r = Random(20 + i);
@@ -200,13 +196,11 @@ class WheatPage extends CardPage {
         .7,
         .8,
       );
-      // A long dry leaf.
       final s = i.isEven ? 1.0 : -1.0;
       path(
         'M ${x - bend * .1} 116 Q ${x + s * 9} 92 ${x + s * 15} 104 Q ${x + s * 8} 98 ${x - bend * .1} 122 Z',
         k(0xd9a04a),
       );
-      // The ear: pairs of grains with long hairs.
       for (int j = 0; j < 9; j++) {
         final y = 58 - j * 5.0,
             xx = x + bend * (.5 + j * .035),
@@ -239,7 +233,6 @@ class WheatPage extends CardPage {
     }
   }
 
-  /// How far the wind bends the wheat at a place: long waves that travel.
   double _gust(double x, double z) {
     final a = x * .0072 - z * .55 - t * 1.05, b = x * .019 + z * .8 - t * 1.9;
     return .62 * sin(a) + .24 * sin(b) + .14 * sin(a * 2.3 + b);
@@ -276,7 +269,6 @@ class WheatPage extends CardPage {
         from[i * 4 + 1] = 0;
         from[i * 4 + 2] = (kind + 1) * cell;
         from[i * 4 + 3] = sheet.height.toDouble();
-        // Where the wind lies on the wheat it shows its light side.
         final v = clamp(.80 + .20 * g + .06 * f);
         ink[i] =
             0xff000000 |
@@ -293,7 +285,6 @@ class WheatPage extends CardPage {
         null,
         Paint()..filterQuality = FilterQuality.low,
       );
-      // Air between the rows.
       if (j < 6) {
         final h = 60.0 * z + 14;
         rect(
@@ -346,7 +337,6 @@ class WheatPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('field');
-      // The same wind over the far field: bands of light that travel with it.
       for (int j = 0; j < 9; j++) {
         final f = j / 8, y = _edge + 12 + f * 62;
         for (int i = 0; i < 15; i++) {

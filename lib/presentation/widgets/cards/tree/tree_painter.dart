@@ -10,8 +10,6 @@ import 'tree_play.dart';
 import 'tree_shape.dart';
 import 'tree_sky.dart';
 
-/// How a scene looks around the tree: its theme, the page it stands on and
-/// the moon of the Hijri day.
 @immutable
 class TreeLook {
   const TreeLook({
@@ -27,14 +25,11 @@ class TreeLook {
   final HudaTokens tokens;
   final bool dark, mirror;
 
-  /// The screen's pixels per point, so leaves and flowers stay crisp.
   final double ratio;
 
-  /// The page's colour, when the scene ends in the gilt curve.
   final Color? page;
   final int moonDay;
 
-  /// How far the sky deepens at its start, behind words that stand there.
   final double shade, shadeTo;
 
   Color get top => tokens.pureBlack ? Colors.black : tokens.chromeEnd;
@@ -74,7 +69,6 @@ void _glow(Canvas c, Offset at, double r, Color k, double a) => c.drawCircle(
     ),
 );
 
-/// Fixed places for the stars, clouds, glints and grass, made once.
 abstract final class _Sown {
   static List<T> _make<T>(int seed, int n, T Function(math.Random r, int i) one) {
     final r = math.Random(seed);
@@ -87,10 +81,6 @@ abstract final class _Sown {
   static final grass = _make(21, 1400, (r, i) => (r.nextDouble(), i % 3 == 0 ? 0.0 : math.pow(r.nextDouble(), 1.4).toDouble(), r.nextDouble(), r.nextDouble(), r.nextDouble()));
 }
 
-/// Brush strokes sent to the screen as one sheet of triangles, their edges
-/// feathered by hand. The tree has over a thousand moving strokes; as paths
-/// each frame would cost several times more, and on a Mac they would be
-/// drawn without the graphics chip.
 class _Mesh {
   static const _most = 48000;
   final _at = Float32List(_most * 2);
@@ -100,7 +90,6 @@ class _Mesh {
   double _ux = 1, _uy = 0, _soft = .5;
   bool _on = false;
 
-  /// [ratio] is the screen's pixels per point: an edge fades over one.
   void start(double ratio) {
     _n = _m = 0;
     _soft = .55 / ratio;
@@ -109,8 +98,6 @@ class _Mesh {
 
   void lift() => _on = false;
 
-  /// The stroke goes on to a place where its two sides are ([px], [py])
-  /// and ([qx], [qy]).
   void to(double px, double py, double qx, double qy, int inkP, int inkQ) {
     if (_n + 4 > _most) return;
     final dx = px - qx, dy = py - qy, len = math.sqrt(dx * dx + dy * dy);
@@ -130,7 +117,6 @@ class _Mesh {
       _at[o + 6] = qx - fx;
       _at[o + 7] = qy - fy;
     } else {
-      // Finer than a pixel: as wide as one, and fainter.
       final x = (px + qx) / 2, y = (py + qy) / 2, half = len / 2 + _soft;
       _at[o] = x + _ux * half;
       _at[o + 1] = y + _uy * half;
@@ -160,7 +146,6 @@ class _Mesh {
     _on = true;
   }
 
-  /// The same along a line: a place, the way across it, half its width.
   void along(double x, double y, double nx, double ny, double half, int ink) =>
       to(x + nx * half, y + ny * half, x - nx * half, y - ny * half, ink, ink);
 
@@ -179,15 +164,6 @@ class _Mesh {
   }
 }
 
-/// Pictures the scene draws once and uses again: the still parts of the
-/// sky and land, and one small sheet each of leaves and flowers.
-///
-/// Sheets are drawn at nearly the size they are shown, so they are used at
-/// low filter quality: a higher one makes smaller copies of the whole sheet
-/// for every draw of every frame.
-///
-/// The header and the tree's page share them, so opening the tree draws
-/// nothing twice.
 class TreeArt {
   ui.Picture? _sky, _far, _near;
   Object? _stillKey;
@@ -197,7 +173,6 @@ class TreeArt {
   final _beds = List<_Bed?>.filled(CardShelf.values.length, null);
   final _mesh = _Mesh();
 
-  // Room for every leaf, the three by each blossom, and the blossoms.
   Float32List _at = Float32List(0), _from = Float32List(0);
   Float32List _place = Float32List(0);
   Uint8List _cell = Uint8List(0);
@@ -205,8 +180,6 @@ class TreeArt {
   Float32List _haloAt = Float32List(0), _haloFrom = Float32List(0);
   Int32List _haloInk = Int32List(0);
 
-  /// The drawn sheets live on the graphics card, which may forget them
-  /// while the app is away.
   void forget() {
     for (final p in [_sky, _far, _near]) {
       p?.dispose();
@@ -231,13 +204,9 @@ class TreeArt {
     }
   }
 
-  /// Sizes move in steps of a quarter, so a growing scene doesn't redraw
-  /// its sheets on every frame.
   static double _step(double px, double lo, double hi) => math
       .pow(1.25, (math.log(px.clamp(lo, hi)) / math.log(1.25)).round())
       .toDouble();
-
-  // ---- leaves -----------------------------------------------------------
 
   static final Path _blade = Path()
     ..moveTo(0, 0)
@@ -250,8 +219,6 @@ class TreeArt {
   double get _leafW => (_leafPx * .84).ceilToDouble() + 4;
   double get _leafH => (_leafPx * 1.10).ceilToDouble() + 4;
 
-  /// Rows of five shades by three widths, behind the wood and before it,
-  /// then the three that sit under a blossom.
   void _sheet(SkyInk ink, TreeLook look, double hour, double px) {
     final step = _step(px, 9, 130);
     final key = ((hour * 32).round(), step, look.top, look.ratio);
@@ -281,8 +248,6 @@ class TreeArt {
               (group * 5 + i) * 3 + w,
               _widths[w],
               fill,
-              // Lit leaves keep a darker edge, so a bright side still reads
-              // as leaves.
               i == 2 ? ink.rim.withValues(alpha: .16) : i > 2 ? ink.leaf[1].withValues(alpha: i == 4 ? .50 : .32) : null,
               i == 2 ? .6 : .7,
             );
@@ -295,14 +260,8 @@ class TreeArt {
     });
   }
 
-  // ---- flowers ----------------------------------------------------------
-
-  /// How far each of the five ways a flower is drawn looks aside.
   static const _tilts = [.52, .63, .74, .85, .96];
 
-  /// Flowers of each occasion in [used], about [px] in radius. One already
-  /// drawn a little small serves until its turn: at most one sheet is
-  /// drawn again in a frame, so a growing scene never waits.
   void _bed(TreeLook look, double px, List<int> used) {
     if (_bedRatio != look.ratio) {
       for (final b in _beds) {
@@ -326,14 +285,12 @@ class TreeArt {
     }
   }
 
-  /// A soft round light, white, to be tinted.
   ui.Image get _soft => _halo ??= _image(96, 96, (c) {
     const at = Offset(48, 48);
     c.drawCircle(at, 47, Paint()..shader = ui.Gradient.radial(at, 47, const [Color(0xffffffff), Color(0x4dffffff), Color(0x00ffffff)], const [0, .45, 1]));
   });
 }
 
-/// One occasion's flower: five ways it looks, and a petal of it to fall.
 class _Bed {
   const _Bed(this.image, this.px, this.cell);
   final ui.Image image;
@@ -354,7 +311,6 @@ class _Bed {
   }
 }
 
-/// One petal of the jasmine, its tip up.
 Path petalPath(double w, double l) => Path()
   ..moveTo(0, 0)
   ..cubicTo(-w * .55, -l * .22, -w * 1.18, -l * .72, -w * .46, -l * .95)
@@ -363,8 +319,6 @@ Path petalPath(double w, double l) => Path()
   ..cubicTo(w * 1.18, -l * .72, w * .55, -l * .22, 0, 0)
   ..close();
 
-/// A five-petal blossom, the flower of the envelope's seal. [open] runs
-/// from a shut bud to a flower.
 void paintBlossom(Canvas c, Offset at, double r, List<int> k, {double open = 1, double turn = 0, double face = 0, double tilt = 1, double lean = 0, double glow = 0}) {
   final o = Curves.easeOutCubic.transform(open.clamp(0, 1));
   if (glow > 0) {
@@ -374,7 +328,6 @@ void paintBlossom(Canvas c, Offset at, double r, List<int> k, {double open = 1, 
   c.translate(at.dx, at.dy);
   c.rotate(face * (1 - o));
   final grow = r * (.42 + .58 * treeEase(treePart(open, 0, .8)));
-  // The green cup it opens from.
   final cup = Paint()..color = treeColor(0x3f7a5c);
   for (final s in const [-1.0, 1.0]) {
     c.drawPath(Path()..moveTo(0, grow * .30)..quadraticBezierTo(s * grow * .42, grow * .05, s * grow * .20, -grow * .52)..quadraticBezierTo(s * grow * .02, -grow * .1, 0, grow * .30), cup);
@@ -383,7 +336,6 @@ void paintBlossom(Canvas c, Offset at, double r, List<int> k, {double open = 1, 
   c.scale(1, ui.lerpDouble(1, tilt, o)!);
   c.rotate(turn * o);
   for (final i in const [0, 2, 4, 1, 3]) {
-    // Shut, every petal stands along the stem; open, they share the round.
     final full = i * 2 * math.pi / 5;
     final from = full > math.pi ? full - 2 * math.pi : full;
     c.save();
@@ -420,8 +372,6 @@ void paintBlossom(Canvas c, Offset at, double r, List<int> k, {double open = 1, 
   c.restore();
 }
 
-/// The tree and the place it stands in: a sky that keeps the hour, hills,
-/// a river, a rise of ground, and a blossom for every card sent.
 class TreePainter extends CustomPainter {
   TreePainter(this.play, this.look, this.place, {bool live = true})
     : super(repaint: live ? play : null);
@@ -478,7 +428,6 @@ class TreePainter extends CustomPainter {
     c.restore();
   }
 
-  /// While a finger turns the hours, the sun and moon cross the sky.
   TreePlace _turned(Size s, double night) {
     final k = play.turning;
     if (k <= 0) return place;
@@ -497,8 +446,6 @@ class TreePainter extends CustomPainter {
       moon: Offset.lerp(place.moon, moon, k)!,
     );
   }
-
-  // ---- the parts that stand still ---------------------------------------
 
   void _still(Size s, TreePlace set, SkyInk ink, ({double night, double day, double disc}) now, Offset source) {
     final key = (s, set, play.hour, look, (play.pose.age * 200).round());
@@ -530,7 +477,6 @@ class TreePainter extends CustomPainter {
     if (now.night > 0) {
       final at = set.moon, m = 13.0 * k;
       _glow(c, at, 130 * k, treeColor(0xffedbd), .26 * now.night);
-      // The moon as it is tonight, by the Hijri day.
       c.drawCircle(at, m, Paint()..color = treeColor(0xffedbd, .10 * now.night));
       final x = math.cos(look.moonDay / 29.53 * 2 * math.pi) * m;
       final half = Path()..addArc(Rect.fromCircle(center: Offset.zero, radius: m), -math.pi / 2, math.pi);
@@ -569,7 +515,6 @@ class TreePainter extends CustomPainter {
     final h = set.horizon, k = set.height / 300, bank = _bank(set);
     _ridge(c, s, h + 2, 40 * k, 1.2, _land(ink.far[0]), treeMix(ink.far[0], ink.low[2], .55), ink.rim.withValues(alpha: .45), h + 6);
     _ridge(c, s, h + 3, 24 * k, 4.1, _land(ink.far[1]), treeMix(ink.far[1], ink.low[2], .35), ink.rim.withValues(alpha: .40), h + 6);
-    // The river, holding the sky's light.
     c.drawRect(
       Rect.fromLTRB(-2, h, s.width + 2, bank + 4),
       Paint()..shader = ui.Gradient.linear(Offset(0, h), Offset(0, bank), [ink.water[0], _land(ink.water[1]), _land(ink.water[2])], const [0, .35, 1]),
@@ -588,7 +533,6 @@ class TreePainter extends CustomPainter {
     c.drawPath(g, Paint()..shader = ui.Gradient.linear(Offset(0, b.dy - 4), Offset(0, b.dy + set.height * .42), [_land(ink.ground[0], .06), _land(ink.ground[1])]));
     c.save();
     c.clipPath(g);
-    // Light falls across it from the sun's side; the tree's shade lies away.
     _glow(c, Offset(source.dx, b.dy + 6), set.height * .75, ink.sun, .22 - .12 * night);
     final away = b.dx - source.dx;
     final shade = treeMix(ink.ground[1], Colors.black, .35);
@@ -599,13 +543,10 @@ class TreePainter extends CustomPainter {
     c.restore();
   }
 
-  // ---- the air, the water and the grass ---------------------------------
-
   void _stars(Canvas c, Size s, TreePlace set, SkyInk ink, double night) {
     if (ink.stars <= .01) return;
     final n = math.min(_Sown.stars.length, s.width * set.horizon ~/ 1300);
     final clear = 20 * _scale(s);
-    // Four brightnesses of small star, and the few large ones.
     final by = List.generate(8, (_) => <double>[]);
     for (var i = 0; i < n; i++) {
       final (x, y, _, a, big) = _Sown.stars[i];
@@ -629,7 +570,6 @@ class TreePainter extends CustomPainter {
       final w = width * k, y = h * high;
       final x = (along * (s.width + 160) + play.time * (2 + i % 3)) % (s.width + 200) - 100;
       final a = (.30 - .20 * night) * thick;
-      // Long and thin, brightest at its underside.
       final over = ink.low[1].withValues(alpha: a * .5).toARGB32(), under = ink.rim.withValues(alpha: math.min(1, a * 1.6)).toARGB32();
       mesh.lift();
       for (var j = 0; j <= 16; j++) {
@@ -691,7 +631,6 @@ class TreePainter extends CustomPainter {
       final tall = (3.2 + gh * 5.5) * k * (1 + deep * 1.6);
       final lean = (gl - .5) * 5 * k + wind * 2.2 * k * math.sin(play.time * 2 + x * .03);
       final tone = tones[(gc * (deep == 0 ? .75 : .32) * 4).floor().clamp(0, 3)];
-      // A blade: broad at its foot, bending more towards its tip.
       mesh
         ..lift()
         ..along(x, y + 1, 1, 0, .60 * k, tone)
@@ -700,7 +639,6 @@ class TreePainter extends CustomPainter {
       if (i % 17 == 4) (i.isEven ? gold : white)..add(x + lean)..add(y - tall);
     }
     mesh.draw(c);
-    // Small flowers among it.
     for (final (at, ink) in [(gold, 0xffe9b0), (white, 0xffffff)]) {
       c.drawRawPoints(ui.PointMode.points, Float32List.fromList(at), _stroke(treeColor(ink, .9), 3 * k));
     }
@@ -731,8 +669,6 @@ class TreePainter extends CustomPainter {
     }
   }
 
-  // ---- the tree ---------------------------------------------------------
-
   void _taper(_Mesh to, int i, double flare, Offset b, double h, int Function(double x) bark) {
     final pose = play.pose, n = flare > 0 ? 18 : 7;
     to.lift();
@@ -748,13 +684,10 @@ class TreePainter extends CustomPainter {
     final pose = play.pose, limbs = pose.shape.limbs;
     final h = set.height, b = set.base, size = pose.size, age = pose.age;
     final crown = -.60 * size;
-    // The light also comes from above, so a low sun doesn't leave the crown
-    // flat.
     final to = source - (b + Offset(0, crown * h));
     final way = to / math.max(1, to.distance) + const Offset(0, -.75);
     final lit = way / way.distance;
 
-    // The crown's own shade, behind everything.
     final soft = art._soft, room = [for (var i = 0; i < pose.n; i++) if (limbs[i].depth == 3 && pose.g[i] >= .5) i];
     if (room.isNotEmpty) {
       final to = Float32List(room.length * 4), from = Float32List(room.length * 4);
@@ -773,8 +706,6 @@ class TreePainter extends CustomPainter {
     final (behind, before) = _leaves(b, h, lit);
     _spread(c, 0, behind);
 
-    // The wood: thick limbs as tapered shapes, twigs as lines, the light
-    // going from one side of the crown to the other.
     final wide = .34 * size * h * (lit.dx > 0 ? -1 : 1);
     final deep = treeMix(ink.bark[1], ink.bark[2], .4);
     final tones = [
@@ -791,7 +722,6 @@ class TreePainter extends CustomPainter {
         _taper(wood, i, d == 0 ? 1.15 : 0, b, h, bark);
         continue;
       }
-      // A young twig is as thin as the next one out.
       final half = math.max(.45, const [.0091, .0055, .0036, .0024][d - 3 + (g < .6 ? 1 : 0)] * full) / 2;
       final ax = b.dx + pose.ax[i] * h, ay = b.dy + pose.ay[i] * h, mx = b.dx + pose.mx[i] * h, my = b.dy + pose.my[i] * h, bx = b.dx + pose.bx[i] * h, by = b.dy + pose.by[i] * h;
       wood.lift();
@@ -803,7 +733,6 @@ class TreePainter extends CustomPainter {
         wood.along(x - dx * back, y - dy * back, -dy / len, dx / len, half, bark(x));
       }
     }
-    // Roots that hold: they run out from the foot and into the ground.
     final u = pose.w0[0] * h;
     for (final (dx, dy, w) in const [(-1.35, .24, .30), (1.25, .28, .28), (-.70, .40, .22), (.62, .42, .24), (1.75, .16, .12), (-1.85, .15, .12)]) {
       wood.lift();
@@ -821,7 +750,6 @@ class TreePainter extends CustomPainter {
     _spread(c, behind, before);
   }
 
-  /// Light along one side of each limb, grain down the trunk.
   void _bark(Canvas c, SkyInk ink, Offset b, double h, double side) {
     final pose = play.pose;
     final dark = ink.bark[0].withValues(alpha: .75).toARGB32(), light = ink.bark[2].withValues(alpha: .85).toARGB32();
@@ -840,7 +768,6 @@ class TreePainter extends CustomPainter {
             final w = (ui.lerpDouble(pose.w0[i], pose.w1[i], u)! + flare * pose.w0[i] * math.exp(-u * 8)) / 2;
             final cos = math.cos(a), sin = math.sin(a);
             final z = w * (k + (rim ? 0 : .10 * math.sin(u * 13 + k * 7))) * side * (cos >= 0 ? 1 : -1);
-            // A line of light thins out at both its ends.
             final half = (rim ? bold : fine) * (j == 0 || j == 10 ? .35 : 1);
             mesh.along(b.dx + (pose.x(i, u) + cos * z) * h, b.dy + (pose.y(i, u) + sin * z) * h, cos, sin, half, rim ? light : dark);
           }
@@ -850,9 +777,6 @@ class TreePainter extends CustomPainter {
     mesh.draw(c);
   }
 
-  /// Leaves live on the youngest wood, so they move outwards as the tree
-  /// ages. Fills the sheet's places, darkest first, and returns how many
-  /// hang behind the wood and how many before it.
   (int, int) _leaves(Offset b, double h, Offset lit) {
     final pose = play.pose, limbs = pose.shape.limbs, age = pose.age, size = pose.size;
     final wind = play.wind, time = play.time, crown = -.60 * size;
@@ -912,7 +836,6 @@ class TreePainter extends CustomPainter {
     return (behind, n - behind);
   }
 
-  /// Puts leaf [cell], its stem at ([x], [y]), into place [n].
   void _set(int n, int cell, double x, double y, double cos, double sin) {
     final cw = art._leafW, ch = art._leafH, ax = cw / 2, ay = ch - 3;
     final at = art._at, from = art._from, o = n * 4;
@@ -940,7 +863,6 @@ class TreePainter extends CustomPainter {
     );
   }
 
-  /// A thread of light: from the seal, through the root, up to its twig.
   void _light(Canvas c, TreePlace set) {
     final slot = play.thread, t = play.threadAt;
     if (slot == null || t <= 0 || t >= 1) return;
@@ -972,15 +894,11 @@ class TreePainter extends CustomPainter {
     c.drawCircle(tip, 2.2 * k, Paint()..color = treeColor(0xfffbe6, fade));
   }
 
-  // ---- the blossoms -----------------------------------------------------
-
   static double radius(double age, double height, int cards) =>
       height *
       ui.lerpDouble(.050, .033, treeEase(age))! *
-      // A tree in full flower has smaller ones, so its leaves still show.
       ui.lerpDouble(1, .70, treePart(cards.toDouble(), 150, 540))!;
 
-  /// Each flower has its own size and looks its own way, as on a tree.
   static (double size, double tilt, double lean) _own(int k) {
     double f(double m) => (k * m + .37) % 1;
     return (.74 + .44 * f(.381966), f(.7548), (f(.5698) - .5) * 2.4);
@@ -1014,7 +932,6 @@ class TreePainter extends CustomPainter {
         .._haloFrom = Float32List(most * 4)
         .._haloInk = Int32List(most);
     }
-    // Each occasion's flowers are on a sheet of their own.
     bool settled(int k) => k != lit && count - k >= 1;
     final used = Int32List(CardShelf.values.length);
     for (var k = first; k < sent.length; k++) {
@@ -1075,13 +992,11 @@ class TreePainter extends CustomPainter {
         if (to > from) c.drawRawAtlas(art._beds[i]!.image, Float32List.sublistView(art._bloomAt, from, to), Float32List.sublistView(art._bloomFrom, from, to), null, null, null, paint);
       }
     }
-    // The next one, waiting as a bud.
     if (waiting >= 0) {
       final (x, y, face) = pose.blossom(waiting);
       final k = lit == waiting ? play.litAt : 0.0;
       paintBlossom(c, at(x, y), r * (.95 + .75 * k), const [0x8fae72, 0xe8dca6, 0xfffbe6], open: .10 + .05 * k, face: face + math.pi / 2, glow: (.22 + .9 * k).clamp(0, 1));
     }
-    // The ones opening now, and the one picked, over the rest.
     for (var k = first; k < n; k++) {
       final part = (count - k).clamp(0.0, 1.0), chosen = k == lit ? play.litAt : 0.0;
       if (part <= 0 || (k != lit && part >= 1)) continue;

@@ -36,7 +36,6 @@ public sealed class ConfigurationStore(string path)
                 (next.Revision == prior.Revision && json != _accepted)))
                 throw new InvalidDataException("Stale or reused configuration revision.");
             var changed = Current?.Revision != next.Revision;
-            // Commit the accepted recovery copy before changing observable state.
             if (changed)
             {
                 Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);

@@ -59,7 +59,6 @@ class HomeGallery extends StatefulWidget {
   final int skip;
   final int? take;
 
-  /// Overrides the tile width the grid fits columns to (null: the default).
   final double? minTileWidth;
 
   static double medallionWidth(BuildContext context) =>
@@ -922,10 +921,8 @@ class HomeNextPrayerBuilder extends StatefulWidget {
   final PrayerTimesLoaded state;
   final Widget Function(BuildContext context, HomeNextPrayer? next) builder;
 
-  /// How long "Now" stays after a prayer arrives before Home moves on.
   static const arrivalHold = Duration(minutes: 5);
 
-  /// Call from a countdown's `onArrived` inside [builder].
   static void arrived(BuildContext context) =>
       context.findAncestorStateOfType<_HomeNextPrayerBuilderState>()?._arrived();
 
@@ -938,14 +935,10 @@ class _HomeNextPrayerBuilderState extends State<HomeNextPrayerBuilder> {
   NextPrayerCountdown? _later;
   Timer? _moveOn;
 
-  /// A countdown under this builder reached zero: hold the arrival a few
-  /// minutes, then move on to the next prayer (nothing else rebuilds Home
-  /// at that moment, so without this the dial would sit at "Now").
   void _arrived() {
     _moveOn?.cancel();
     _moveOn = Timer(HomeNextPrayerBuilder.arrivalHold, () {
       if (!mounted) return;
-      // After Isha there is no "today" left: start following tomorrow.
       _follow();
       setState(() {});
     });

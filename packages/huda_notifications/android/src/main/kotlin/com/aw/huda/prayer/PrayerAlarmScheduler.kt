@@ -25,7 +25,7 @@ internal class PrayerAlarmScheduler(private val context: Context) {
             try {
                 alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, row.utcMillis, intent)
                 return row.copy(precision = "exact", registration = "registered")
-            } catch (_: SecurityException) { /* Permission changed between check and registration. */ }
+            } catch (_: SecurityException) { }
         }
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, row.utcMillis, intent)
         return row.copy(precision = "inexact", registration = "registered")

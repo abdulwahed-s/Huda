@@ -62,8 +62,6 @@ class BrandedShareFrame extends StatelessWidget {
 
   static final _harakat = RegExp('[\u064B-\u0652]');
 
-  /// The app's name in the app's language for the small mark by the logo.
-  /// Harakat are left out: at that size they float into the logo.
   static String markName(BuildContext context) =>
       AppLocalizations.of(context)!.huda.replaceAll(_harakat, '');
 
@@ -76,17 +74,12 @@ class BrandedShareFrame extends StatelessWidget {
   final Widget child;
   final Widget? footnote;
 
-  /// The frame's width; share formats use 360 (× 3 = 1080 px).
   final double frameWidth;
 
-  /// A fixed height (a share format): the paper card takes the room left.
   final double? height;
 
-  /// Overrides the outer padding (a Story keeps its table out of the
-  /// overlay zones).
   final EdgeInsets? padding;
 
-  /// Tighter gaps and a smaller footer, for Post and Square.
   final bool compact;
 
   const BrandedShareFrame({

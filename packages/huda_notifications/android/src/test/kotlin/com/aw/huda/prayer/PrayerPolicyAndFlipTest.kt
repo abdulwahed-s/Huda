@@ -23,18 +23,16 @@ class PrayerPolicyAndFlipTest {
             catch (_: IllegalArgumentException) { }
         }
     }
-    /** Feeds [poses] (x, y, z) every 100 ms from [from]; true if it fired. */
     private fun FlipGestureRecognizer.feed(from: Long, until: Long, x: Double, y: Double, z: Double): Boolean {
         var fired = false
         for (time in from..until step 100) if (sample(x, y, z, time)) fired = true
         return fired
     }
     private val g = 9.81
-    private val tilt = 6.94 // 45 degrees
+    private val tilt = 6.94
 
     @Test fun alreadyFaceDownNeverStopsEvenAfterABogusStartupReading() {
         val gesture = FlipGestureRecognizer()
-        // Some phones report face up for the first readings, then the truth.
         assertFalse(gesture.feed(0, 900, 0.0, 0.0, g))
         assertFalse(gesture.feed(1000, 6000, 0.0, 0.0, -g))
         assertFalse(gesture.sample(0.0, 0.0, 30.0, 6100))
@@ -42,7 +40,7 @@ class PrayerPolicyAndFlipTest {
     }
     @Test fun flippingFromStandingUprightStops() {
         val gesture = FlipGestureRecognizer()
-        assertFalse(gesture.feed(0, 2000, 0.0, g, 0.0)) // on a stand
+        assertFalse(gesture.feed(0, 2000, 0.0, g, 0.0))
         assertEquals(FlipGestureRecognizer.State.ARMED, gesture.state)
         assertFalse(gesture.feed(2100, 2400, 0.0, 0.0, -g))
         assertTrue(gesture.sample(0.0, 0.0, -g, 2500))
@@ -59,17 +57,16 @@ class PrayerPolicyAndFlipTest {
     @Test fun aBriefFaceDownOrShakingDoesNotStop() {
         val gesture = FlipGestureRecognizer()
         assertFalse(gesture.feed(0, 2000, 0.0, 0.0, g))
-        assertFalse(gesture.feed(2100, 2300, 0.0, 0.0, -g)) // 300 ms only
+        assertFalse(gesture.feed(2100, 2300, 0.0, 0.0, -g))
         assertFalse(gesture.feed(2400, 2600, 0.0, 0.0, g))
         assertFalse(gesture.feed(2700, 2900, 0.0, 0.0, -g))
-        assertFalse(gesture.sample(0.0, 0.0, -30.0, 3000)) // shake resets the dwell
+        assertFalse(gesture.sample(0.0, 0.0, -30.0, 3000))
         assertFalse(gesture.feed(3100, 3400, 0.0, 0.0, -g))
         assertTrue(gesture.sample(0.0, 0.0, -g, 3500))
     }
     @Test fun aSlowSlideFaceDownIsNotAFlip() {
         val gesture = FlipGestureRecognizer()
         assertFalse(gesture.feed(0, 2000, 0.0, g, 0.0))
-        // Lying on its side between poses for three seconds, then face down.
         assertFalse(gesture.feed(2100, 5100, 0.0, 7.4, -6.4))
         assertFalse(gesture.feed(5200, 8000, 0.0, 0.0, -g))
         assertEquals(FlipGestureRecognizer.State.WAITING, gesture.state)

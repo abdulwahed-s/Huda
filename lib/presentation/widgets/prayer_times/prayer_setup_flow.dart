@@ -8,12 +8,6 @@ import 'package:huda/presentation/widgets/prayer_times/prayer_alerts_ready_card.
 import 'package:huda/presentation/widgets/prayer_times/prayer_palette.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_setup_checklist.dart';
 
-/// First-run setup on the Prayer Times page, one step at a time:
-/// 1 where you are, 2 prayer alerts, 3 reliable delivery.
-///
-/// Each step is answered by doing it or by "Not now" (the same snooze the
-/// ready card uses), so whatever is skipped here isn't asked again on the
-/// times page.
 class PrayerSetupFlow extends StatefulWidget {
   const PrayerSetupFlow({
     super.key,
@@ -25,15 +19,12 @@ class PrayerSetupFlow extends StatefulWidget {
     required this.onSnooze,
   });
 
-  /// The "Where are you?" card, shown while no place is set.
   final Widget place;
 
-  /// The chosen place once step 1 is done; null while it's still open.
   final String? placeName;
 
   final NotificationAccessController access;
 
-  /// Every readiness item that applies now, snoozed or not.
   final List<PrayerReadinessItem> items;
 
   final bool Function(PrayerReadinessKind kind) snoozed;
@@ -46,11 +37,8 @@ class PrayerSetupFlow extends StatefulWidget {
 class _PrayerSetupFlowState extends State<PrayerSetupFlow> {
   bool _busy = false;
 
-  /// The system prompt was answered with "Don't allow" here.
   bool _declined = false;
 
-  // Steps stay in the list once seen, so the count doesn't shrink as
-  // items are granted.
   bool _hasAlerts = false;
   bool _hasReliability = false;
 
@@ -235,7 +223,6 @@ class _Step {
   final PrayerSetupStepStatus status;
   final String summary;
 
-  /// What the step asks for while it's active (alerts and reliability).
   final PrayerReadinessItem? item;
 }
 

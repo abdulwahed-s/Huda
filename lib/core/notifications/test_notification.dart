@@ -9,30 +9,17 @@ import 'package:huda/core/services/notification_ids.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 enum TestNotificationOutcome {
-  /// Queued; it arrives even if Huda is closed.
   scheduled,
 
-  /// Queued, but Android denies exact alarms, so it may arrive late.
   mayBeLate,
 
-  /// Notifications are off for Huda.
   notificationsOff,
 
-  /// Linux: Huda's background service, which delivers reminders, is not
-  /// running.
   serviceNotRunning,
 
-  /// The system did not accept it.
   failed,
 }
 
-/// The Notifications page's test notification (README decision 6). It goes
-/// through the same path as real reminders, about [delay] ahead, so the user
-/// can close Huda and still see it arrive:
-/// - Android: the native reminder engine;
-/// - iOS and macOS: the runner's reminder channel;
-/// - Windows: a dated toast through the native worker;
-/// - Linux: a one-time rule delivered by the companion.
 abstract final class TestNotification {
   static const delay = Duration(seconds: 10);
   static const payloadTag = 'huda-test-v1';
@@ -69,8 +56,6 @@ abstract final class TestNotification {
               style: ReminderStyle.dailyReminder,
               title: title,
               body: body,
-              // The instant keeps every press distinct for backends that
-              // compare payloads.
               payload: jsonEncode([payloadTag, at.millisecondsSinceEpoch]),
               at: tz.TZDateTime.from(at, tz.local),
               repeat: NotificationRepeat.none,

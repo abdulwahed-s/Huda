@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- OEM metadata contract from the pinned blur-widget-demo example.
-         Values are Samsung host flags, not Android widget category constants. -->
     <attr name="targetHost" format="integer">
         <flag name="lock_and_aod" value="0x2" />
     </attr>

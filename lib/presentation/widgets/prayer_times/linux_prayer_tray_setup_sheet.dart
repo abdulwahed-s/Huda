@@ -5,8 +5,6 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/prayer_times/linux_prayer_panel_setup.dart';
 
-/// Panel setup from Prayer Times, for people who skipped it in onboarding.
-/// Closes with true by itself once the panel connects.
 Future<bool?> showLinuxPrayerTraySetup(BuildContext context) {
   return showModalBottomSheet<bool>(
     context: context,
@@ -37,7 +35,6 @@ class _LinuxPrayerTraySetupSheetState extends State<LinuxPrayerTraySetupSheet> {
 
   void _onChange() {
     if (_setup.ready && _close == null) {
-      // A moment to see the confirmation before the sheet closes.
       _close = Timer(const Duration(milliseconds: 1500), () {
         if (mounted) Navigator.of(context).pop(true);
       });

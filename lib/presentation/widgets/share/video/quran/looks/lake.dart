@@ -12,8 +12,6 @@ import '../../engine/strokes.dart';
 import '../../engine/water.dart';
 import '../quran_page.dart';
 
-/// High mountains at dawn. The sun reaches the summits first, and its light
-/// comes down the snow to the lake while the ayat are recited.
 class LakePage extends QuranPage {
   LakePage(QuranWords text)
     : super(
@@ -71,7 +69,6 @@ class LakePage extends QuranPage {
       alpha: .85,
       where: _aroundSummits,
     ),
-    // The same ground twice, before the sun and in it.
     _range(
       'cool',
       0x8a9db8,
@@ -177,7 +174,6 @@ class LakePage extends QuranPage {
     scale: 2,
   );
 
-  /// A fir with layered boughs, [h] tall, its light on the left.
   void _fir(
     double x,
     double y,
@@ -351,7 +347,6 @@ class LakePage extends QuranPage {
     farBirds(150 + t * 4, under(612), k: 0x4a5a78, count: 4, z: .7, a: .7);
     layer('behind');
     layer('cool');
-    // The light comes down the slopes, and then into the water.
     litDownTo(
       mix(626, 820, s(clamp(life * 1.12))),
       58,

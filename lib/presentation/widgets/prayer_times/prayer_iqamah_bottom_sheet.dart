@@ -13,7 +13,6 @@ import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_palette.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
 
-/// Iqamah is a setting about the prayer slot, so Dhuhr stays Dhuhr.
 String iqamahSummary(PrayerIqamahSettings settings, HudaFormat format) {
   final l10n = format.l10n;
   return settings

@@ -32,7 +32,6 @@ internal object PrayerCapabilities {
         return CapabilityData(NotificationManagerCompat.from(context).areNotificationsEnabled(),
             channel(PrayerNotifications.SILENT_CHANNEL), channel(PrayerNotifications.ADHAN_CHANNEL),
             Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms(),
-            // On Xiaomi the alarm screen also needs "Show on lock screen", or it stays behind the lock screen.
             systemFullScreen(context) && MiuiPermissions.showOnLockScreen(context),
             sensor != null, sensor?.isWakeUpSensor == true,
             context.getSystemService(UserManager::class.java).isUserUnlocked,
@@ -41,7 +40,6 @@ internal object PrayerCapabilities {
             audio.getStreamVolume(AudioManager.STREAM_ALARM).toDouble() /
                 audio.getStreamMaxVolume(AudioManager.STREAM_ALARM).coerceAtLeast(1))
     }
-    /** Android's own full-screen grant: whether the alarm may use a full-screen intent at all. */
     fun systemFullScreen(context: Context) = Build.VERSION.SDK_INT < 34 ||
         context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
     fun audioBlockReason(capabilities: CapabilityData, policy: EffectivePolicy): String? = when {
@@ -49,7 +47,6 @@ internal object PrayerCapabilities {
         !capabilities.exactAlarms -> "exactAccessDenied"
         policy.respectRinger && capabilities.ringerMode != AudioManager.RINGER_MODE_NORMAL.toLong() -> "ringerSuppressed"
         capabilities.dndAllowsAlarms != true -> "dndSuppressed"
-        // A muted Alarm volume is raised for the adhan when the user asked for full volume.
         capabilities.alarmVolume == 0.0 && !policy.raiseVolume || policy.gain == 0.0 -> "volumeMuted"
         else -> null
     }

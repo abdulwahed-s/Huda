@@ -7,8 +7,6 @@ import 'dart:ui' show Rect;
 
 import 'sketch.dart';
 
-/// Seeded value noise, the same on every device: the grain of water, haze
-/// and other things that are computed point by point instead of drawn.
 class Noise {
   Noise(int seed) {
     final r = Random(seed);
@@ -18,7 +16,6 @@ class Noise {
   }
   final _v = Float64List(65536);
 
-  /// 0..1 at a point; repeats every 256 units.
   double at(double x, double y) {
     final ix = x.floor(), iy = y.floor();
     double fx = x - ix, fy = y - iy;
@@ -31,7 +28,6 @@ class Noise {
     return p + (q - p) * fy;
   }
 
-  /// The value at a point and how it rises along x and y.
   (double, double, double) slope(double x, double y) {
     final ix = x.floor(), iy = y.floor();
     final fx = x - ix, fy = y - iy;
@@ -50,7 +46,6 @@ class Noise {
     );
   }
 
-  /// Several sizes of noise on top of each other, 0..1 around .5.
   double fbm(double x, double y, [int octaves = 5, double gain = .5]) {
     double v = 0, a = 1, n = 0;
     for (int i = 0; i < octaves; i++) {
@@ -63,8 +58,6 @@ class Noise {
     return v / n;
   }
 
-  /// Like [fbm], but it repeats every [wrap] units, for a picture that is laid
-  /// side by side.
   double tile(double x, double y, int wrap, [int octaves = 4]) {
     double v = 0, a = 1, n = 0;
     for (int i = 0; i < octaves; i++) {
@@ -90,8 +83,6 @@ class Noise {
     return p + (q - p) * fy;
   }
 
-  /// How far the nearest and the second nearest of many scattered points are;
-  /// there is about one in every unit square. Repeats every [wrap] units.
   (double, double) cells(double x, double y, [int wrap = 256]) {
     final ix = x.floor(), iy = y.floor();
     double a = 9, b = 9;
@@ -115,10 +106,8 @@ class Noise {
   double nearest(double x, double y) => cells(x, y).$1;
 }
 
-/// 0 below [a], 1 above [b], easing in between.
 double smooth(double a, double b, double x) => s(clamp((x - a) / (b - a)));
 
-/// A colour as red, green and blue in 0..1.
 class Rgb {
   const Rgb(this.r, this.g, this.b);
   Rgb.hex(int k)
@@ -131,14 +120,12 @@ class Rgb {
       Rgb(r + (o.r - r) * f, g + (o.g - g) * f, b + (o.b - b) * f);
   Rgb operator *(double f) => Rgb(r * f, g * f, b * f);
 
-  /// [o] laid over it as light, [a] strong.
   Rgb screen(Rgb o, double a) => Rgb(
     1 - (1 - r) * (1 - o.r * a),
     1 - (1 - g) * (1 - o.g * a),
     1 - (1 - b) * (1 - o.b * a),
   );
 
-  /// As a colour with the opacity [a].
   int argb([double a = 1]) =>
       (clamp(a) * 255).round() << 24 |
       (clamp(r) * 255).round() << 16 |
@@ -146,7 +133,6 @@ class Rgb {
       (clamp(b) * 255).round();
 }
 
-/// A ramp through colours at given places, read in between.
 class Ramp {
   Ramp(List<(double, int)> stops)
     : _at = [for (final v in stops) v.$1],
@@ -165,12 +151,8 @@ class Ramp {
   }
 }
 
-/// The colour and opacity (straight) of one point, in leaf units. It runs on
-/// another isolate, so it may hold plain data only: use a static function, or
-/// one that a top-level function returns.
 typedef PixelField = (Rgb, double) Function(Noise n, double x, double y);
 
-/// A picture to compute: [area] of the leaf at [scale] pixels per unit.
 class _PixelJob {
   const _PixelJob(this.area, this.scale, this.seed, this.field);
   final (double, double, double, double) area;
@@ -190,7 +172,6 @@ class _PixelJob {
           area.$1 + (x + .5) / scale,
           area.$2 + (y + .5) / scale,
         );
-        // Premultiplied, as decodeImageFromPixels expects.
         final q = clamp(a) * 255;
         out[i] = (clamp(c.r) * q).round();
         out[i + 1] = (clamp(c.g) * q).round();
@@ -204,7 +185,6 @@ class _PixelJob {
   static Future<Uint8List> run(_PixelJob job) => Isolate.run(job.compute);
 }
 
-/// Computes layer [id] of [k] with [field], away from the UI.
 Future<void> bakePixels(
   Sketch k,
   String id,
@@ -226,8 +206,6 @@ Future<void> bakePixels(
   );
 }
 
-/// The same for several layers at once, so that what they share is worked out
-/// only once: [put] says what a point is in one of them.
 typedef PixelLayers =
     void Function(
       Noise n,
@@ -270,7 +248,6 @@ class _LayersJob {
       Isolate.run(job.compute);
 }
 
-/// Computes the layers `[id]0`, `[id]1`… of [k], [count] of them.
 Future<void> bakeLayers(
   Sketch k,
   String id,
@@ -292,7 +269,6 @@ Future<void> bakeLayers(
   }
 }
 
-/// Premultiplied RGBA bytes as a picture.
 Future<ui.Image> imageOf(Uint8List bytes, int width, int height) {
   final ready = Completer<ui.Image>();
   ui.decodeImageFromPixels(

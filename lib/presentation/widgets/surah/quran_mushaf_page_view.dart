@@ -1312,8 +1312,6 @@ class _QuranMushafPageState extends State<_QuranMushafPage> {
       ink: textColor,
       muted: textColor.withValues(alpha: 0.72),
     );
-    // The headpiece writes itself in as its page appears (reduce motion:
-    // drawn at once), as it does at the top of the scrolling reader.
     return ColoredBox(
       color: page,
       child: QuranIlluminate(
@@ -1713,8 +1711,6 @@ class _MushafPageImageState extends State<_MushafPageImage> {
                     rect: _scaleRect(banner.rect, scale),
                     child: FittedBox(
                       fit: BoxFit.contain,
-                      // Take the slot's own shape so the headpiece spans
-                      // the text block's full width on every Mushaf.
                       child: SizedBox(
                         width: banner.rect.height > 0
                             ? _bannerHeight *

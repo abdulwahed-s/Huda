@@ -1,44 +1,28 @@
 part of 'envelope.dart';
 
-/// What an envelope wears for its moment: its paper, the cut of its flap,
-/// its lining and what holds it shut. All of them fold, open and move the
-/// same way, so every card surface can use any of them.
 enum EnvelopeDress {
-  /// Jumu'ah, and the house: the palette's own paper, gilt wax, and a
-  /// sprig of jasmine slipped under the seal.
   jumuah,
 
-  /// A night-blue envelope closed by a small brass lantern, lit within.
   ramadan,
 
-  /// Ivory printed with tulips, lined in turquoise, tied with silk.
   eid,
 
-  /// Blush paper with a scalloped flap, marbled inside, a rose in wax.
   life,
 
-  /// Honey handmade paper with a button and string, daisies inside.
   kind,
 
-  /// Dusk paper with a flap as round as a full moon; dawn inside.
   fasts,
 
-  /// The people dear to you: linen, embroidered by hand, a shell button.
   dear,
 
-  /// Those he, peace be upon him, loved: pomegranate silk and a tassel.
   loved,
 
-  /// Words of the prophets: an old binding, tooled in gold.
   prophets,
 
-  /// For a heavy day: mist blue, an olive twig, morning inside.
   heavy,
 
-  /// Rain, moon and thunder: rain on it, clouds in it, closed by a drop.
   sky,
 
-  /// Condolences: plain stone paper and an unmarked seal.
   quiet;
 
   static EnvelopeDress of(String cardId) => switch (cardId) {
@@ -64,8 +48,6 @@ enum EnvelopeDress {
 const _coral = Color(0xffd5503f), _cobalt = Color(0xff1c4a9c), _turquoise = Color(0xff118a92);
 
 EnvelopeInk _dressed(EnvelopeDress d, {required bool night}) {
-  // Printed papers keep their colours in every palette, as the cards do; at
-  // night the pale ones are a little lower, so they do not glare.
   Color p(int v) => night ? _mix(Color(v), const Color(0xff17120f), .10) : Color(v);
   return switch (d) {
     EnvelopeDress.ramadan => EnvelopeInk(
@@ -151,18 +133,14 @@ EnvelopeInk _dressed(EnvelopeDress d, {required bool night}) {
   };
 }
 
-/// What each dress adds to [EnvelopeArt]: the flap's outline, prints,
-/// linings and closures.
 extension _Dressing on EnvelopeArt {
   EnvelopeDress get dress => ink.dress;
 
-  /// The flap's outline from the hinge down to [tip], between [l] and [r].
   Path _cut(double l, double r, double y, double tip) {
     final d = tip - y, half = (r - l) / 2;
     final path = Path()..moveTo(l, y);
     switch (dress) {
       case EnvelopeDress.ramadan:
-        // A pointed arch, as over a niche.
         path
           ..cubicTo(l + half * .10, y + d * .50, cx - half * .50, y + d * .64, cx - half * .20, y + d * .83)
           ..quadraticBezierTo(cx - half * .055, y + d * .915, cx, tip)
@@ -178,7 +156,6 @@ extension _Dressing on EnvelopeArt {
           ..quadraticBezierTo(cx + half * .39, tip, cx + half * .50, y + d * .82)
           ..lineTo(r, y);
       case EnvelopeDress.life when !tiny:
-        // Even scallops down both sides, the widest one the tip.
         const n = 7, end = .15;
         final low = tip - half * .085;
         void side(double s, double from, double to) {
@@ -208,7 +185,6 @@ extension _Dressing on EnvelopeArt {
 
   Paint _fill(Color c) => Paint()..color = c;
 
-  /// A quiet print on the paper itself.
   void _paper(Canvas c, Path area, {bool flapSide = false}) {
     if (!fine) return;
     c.save();
@@ -219,7 +195,6 @@ extension _Dressing on EnvelopeArt {
         _lattice(c, area, Colors.white.withValues(alpha: .06), w * .1);
         return;
       case EnvelopeDress.ramadan:
-        // A clear night: a few stars, far apart, of three sizes.
         final r = math.Random(flapSide ? 5 : 9), b = area.getBounds();
         for (var i = 0; i < 46; i++) {
           final at = Offset(b.left + r.nextDouble() * b.width, b.top + r.nextDouble() * b.height);
@@ -228,7 +203,6 @@ extension _Dressing on EnvelopeArt {
           c.drawCircle(at, math.max(.35, s), _fill(ink.ivory.withValues(alpha: k > .9 ? .85 : .42)));
         }
       case EnvelopeDress.kind:
-        // Fibres in the pulp.
         final r = math.Random(flapSide ? 3 : 7), b = area.getBounds();
         for (var i = 0; i < 70; i++) {
           final at = Offset(b.left + r.nextDouble() * b.width, b.top + r.nextDouble() * b.height);
@@ -244,7 +218,6 @@ extension _Dressing on EnvelopeArt {
       case EnvelopeDress.dear || EnvelopeDress.prophets || EnvelopeDress.loved || EnvelopeDress.heavy || EnvelopeDress.sky:
         _craftPaper(c, area, flapSide);
       case EnvelopeDress.eid || EnvelopeDress.life || EnvelopeDress.fasts || EnvelopeDress.quiet:
-        // Laid paper: the faint lines of its mould.
         final b = area.getBounds();
         final line = _fill((ink.dress == EnvelopeDress.fasts ? Colors.white : ink.goldDark).withValues(alpha: .035));
         for (var y = b.top; y < b.bottom; y += math.max(2.4, w * .014)) {
@@ -254,8 +227,6 @@ extension _Dressing on EnvelopeArt {
     c.restore();
   }
 
-  /// The lining, seen inside the envelope and on the open flap. On the
-  /// flap [up] is how far it reaches; its tip ends up on top.
   void _lining(Canvas c, Path area, {double? up}) {
     final b = area.getBounds();
     c.save();
@@ -267,7 +238,6 @@ extension _Dressing on EnvelopeArt {
         if (fine) _lattice(c, area, ink.gold.withValues(alpha: up == null ? .34 : .5), w * .1);
         return;
       case EnvelopeDress.ramadan:
-        // Lantern light through pierced brass.
         final glow = Rect.fromCircle(center: Offset(cx, rect.top), radius: w * .62);
         c.drawRect(
           b,
@@ -306,7 +276,6 @@ extension _Dressing on EnvelopeArt {
     c.restore();
   }
 
-  /// Calls [draw] on a half-drop repeat over [b].
   void _drop(Rect b, double step, void Function(Offset at, bool odd) draw) {
     final rows = (b.height / (step * .5)).ceil() + 1, n = (b.width / step / 2).ceil() + 1;
     for (var row = 0; row <= rows; row++) {
@@ -316,7 +285,6 @@ extension _Dressing on EnvelopeArt {
     }
   }
 
-  /// A lantern's brass wall: pointed cells with the light behind them.
   void _pierced(Canvas c, Rect b) {
     final step = w * .092, brass = Path();
     final rows = (b.height / (step * .72)).ceil() + 1, n = (b.width / step / 2).ceil() + 1;
@@ -336,7 +304,6 @@ extension _Dressing on EnvelopeArt {
     c.drawPath(brass, _line(const Color(0xff7a3d12).withValues(alpha: .62), (w * .0052).clamp(.5, 2.2)));
   }
 
-  /// Marbled paper: inks laid in lines, then drawn through with a comb.
   void _marbled(Canvas c, Rect b) {
     c.drawRect(b, _fill(const Color(0xfffbe9e0)));
     const inks = [Color(0xffcf7180), Color(0xfffdf4ea), Color(0xffefb0a2), Color(0xffa84660), Color(0xfffbded0), Color(0xffd9ab62)];
@@ -345,7 +312,6 @@ extension _Dressing on EnvelopeArt {
     for (var i = -4; i < rows; i++) {
       final y = b.top + i * step, drag = step * (3.1 + .5 * math.sin(i * 1.7)), p = Path()..moveTo(b.left - comb, y);
       for (var x = b.left - comb; x < b.right + comb; x += comb) {
-        // Pulled to a point under each tooth, round between two.
         p
           ..cubicTo(x + comb * .10, y + drag * .72, x + comb * .34, y + drag, x + comb * .5, y + drag)
           ..cubicTo(x + comb * .66, y + drag, x + comb * .90, y + drag * .72, x + comb, y);
@@ -355,13 +321,11 @@ extension _Dressing on EnvelopeArt {
     }
   }
 
-  /// The hour before Fajr: night above, first light at the hinge.
   void _dawn(Canvas c, Rect b, double? up) {
     if (up == null) {
       c.drawRect(b, _wash(b, const [Color(0xff8c5a78), Color(0xff33224e)]));
       return;
     }
-    // On the flap's plane down is up once it is open.
     c.drawRect(
       b,
       Paint()
@@ -389,7 +353,6 @@ extension _Dressing on EnvelopeArt {
     }
   }
 
-  /// A tulip on its stem with two long leaves, [turn]ed about its foot.
   void _tulip(Canvas c, Offset at, double s, double turn, {required Color petals, required Color leaf, required Color throat, double lean = 0}) {
     c.save();
     c.translate(at.dx, at.dy);
@@ -427,7 +390,6 @@ extension _Dressing on EnvelopeArt {
     c.restore();
   }
 
-  /// A carnation: a fan of cut petals.
   void _carnation(Canvas c, Offset at, double s, double turn, Color petals, Color leaf) {
     c.save();
     c.translate(at.dx, at.dy);
@@ -447,7 +409,6 @@ extension _Dressing on EnvelopeArt {
     c.restore();
   }
 
-  /// Eid's printed spray, growing from a lower corner. [side] is -1 left.
   void _spray(Canvas c, double side, {double size = 1}) {
     if (!fine) return;
     final s = math.min(w * .115, h * .19) * size, x = side < 0 ? rect.left : rect.right, y = rect.bottom;
@@ -479,7 +440,6 @@ extension _Dressing on EnvelopeArt {
     }
   }
 
-  /// Pinholes in the lace edge, one in each scallop.
   void _lace(Canvas c) {
     if (dress != EnvelopeDress.life || !fine) return;
     const n = 7, end = .15;
@@ -494,7 +454,6 @@ extension _Dressing on EnvelopeArt {
     }
   }
 
-  /// Things that lie across the front, under the flap.
   void _across(Canvas c) {
     if (dress != EnvelopeDress.eid || tiny) return;
     final t = w * .036, y = rect.top + reach - w * .05;
@@ -513,7 +472,6 @@ extension _Dressing on EnvelopeArt {
     c.drawRect(Rect.fromLTWH(rect.left, y + t * .28, w, math.max(.5, t * .06)), _fill(Colors.white.withValues(alpha: .22)));
   }
 
-  /// What holds the flap shut, drawn on the flap's own plane.
   void _closure(Canvas c, double lift, {double? floor}) {
     final tip = rect.top + reach;
     switch (dress) {
@@ -551,9 +509,6 @@ extension _Dressing on EnvelopeArt {
     }
   }
 
-  /// The string that ties the kind envelope: wound while shut, let go as
-  /// the flap lifts. It stays on the pocket's own button. Above a name
-  /// ([floor]) its end lies to the side, away from where the name starts.
   void _string(Canvas c, {double? floor, bool rtl = false}) {
     if (dress != EnvelopeDress.kind || tiny) return;
     final (b, r) = held(floor);
@@ -592,7 +547,6 @@ extension _Dressing on EnvelopeArt {
     }
   }
 
-  /// A round board button held by an eyelet.
   void _button(Canvas c, Offset at, double r) {
     if (!tiny) c.drawCircle(at + Offset(0, r * .16), r, _soft(ink.shadow.withValues(alpha: .5), r * .16));
     c.drawCircle(
@@ -611,7 +565,6 @@ extension _Dressing on EnvelopeArt {
     c.drawCircle(at, r * .13, _fill(ink.goldDark));
   }
 
-  /// A silk bow: two loops, two tails and the knot over them.
   void _bow(Canvas c, Offset at, double s) {
     const silk = _coral;
     final light = _mix(silk, Colors.white, .34), dark = _mix(silk, const Color(0xff4d0f12), .55);
@@ -651,7 +604,6 @@ extension _Dressing on EnvelopeArt {
       );
     }
     for (final k in [-1.0, 1.0]) {
-      // The dark inside of each loop, and its creases.
       c.drawPath(
         Path()
           ..moveTo(k * s * .20, -s * .08)
@@ -671,20 +623,17 @@ extension _Dressing on EnvelopeArt {
     c.restore();
   }
 
-  /// A small brass lantern hanging from the flap's tip.
   void _lantern(Canvas c, Offset top, double s) {
     c.save();
     c.translate(top.dx, top.dy);
     final brass = [_mix(ink.wax, Colors.white, .50), ink.wax, _mix(ink.wax, ink.goldDark, .75)];
     Paint metal(Rect r) => Paint()..shader = LinearGradient(colors: brass, stops: const [.05, .45, 1]).createShader(r);
-    // What it throws on the paper around it.
     final glow = Rect.fromCircle(center: Offset(0, s * .60), radius: s * 1.25);
     c.drawCircle(
       glow.center,
       glow.width / 2,
       Paint()..shader = RadialGradient(colors: [const Color(0xffffc766).withValues(alpha: .55), const Color(0xffffb050).withValues(alpha: .16), const Color(0x00ffb050)], stops: const [0, .48, 1]).createShader(glow),
     );
-    // Its hasp on the flap, and a ring.
     c.drawCircle(Offset(0, -s * .02), s * .085, metal(Rect.fromCircle(center: Offset(0, -s * .02), radius: s * .085)));
     c.drawCircle(Offset(0, s * .10), s * .085, _line(ink.wax, s * .035));
     final cap = Path()
@@ -729,7 +678,6 @@ extension _Dressing on EnvelopeArt {
     c.restore();
   }
 
-  /// Jasmine picked for Friday, its stem held by the wax.
   void _sprig(Canvas c, Offset seal, double r) {
     final leaf = _mix(ink.body, const Color(0xff9ccb83), .62), stem = _mix(leaf, ink.deep, .35);
     c.save();
@@ -769,7 +717,6 @@ extension _Dressing on EnvelopeArt {
     c.restore();
   }
 
-  /// A pressed seal in the dress's own wax and with its own mark.
   void _wax(Canvas c, Offset at, double r) {
     final wax = Path();
     for (var i = 0; i <= 60; i++) {
@@ -806,7 +753,6 @@ extension _Dressing on EnvelopeArt {
       case EnvelopeDress.quiet:
         return;
       case EnvelopeDress.fasts:
-        // The young crescent, bright on its evening.
         c.drawCircle(at, r * .66, _fill(_mix(ink.goldDark, ink.deep, .45)));
         c.drawPath(
           Path.combine(
@@ -817,7 +763,6 @@ extension _Dressing on EnvelopeArt {
           _fill(ink.ivory),
         );
       case EnvelopeDress.life:
-        // A rose from above: petals closing on their heart.
         for (final (q, n, turn) in const [(.62, 6, 0.0), (.44, 5, .5), (.26, 4, .2)]) {
           final petals = Path();
           for (var i = 0; i < n; i++) {

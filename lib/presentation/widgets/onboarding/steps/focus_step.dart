@@ -39,7 +39,6 @@ class _FocusStepState extends State<FocusStep> {
         preferences.load().copyWith(selectedTheme: _theme),
       );
       if (!mounted) return;
-      // The preferences service returns void even if the cache refuses a write.
       if (preferences.load().selectedTheme != _theme) {
         showOnboardingError(context);
         return;
@@ -111,8 +110,6 @@ class _FocusStepState extends State<FocusStep> {
           ],
         ),
         SizedBox(height: space.md),
-        // Reserve the tallest translation so the drawing stays put as
-        // the user tries the three Home styles.
         Semantics(
           liveRegion: true,
           child: IndexedStack(

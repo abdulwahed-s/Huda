@@ -53,8 +53,6 @@ class NotificationAccessController extends ChangeNotifier
 
   Future<void> Function()? onAccessGained;
 
-  /// Whether a granted permission also shows a toast. A page that shows the
-  /// new status itself doesn't need one on top of it.
   final bool announceGranted;
 
   NotificationAccess? _access;
@@ -78,9 +76,6 @@ class NotificationAccessController extends ChangeNotifier
     if (await _publish()) await onAccessGained?.call();
   }
 
-  /// Reads and publishes the current access; true when alerts must be
-  /// scheduled again because of it. When a newer read overtakes this one, it
-  /// waits for that, so [access] is up to date once this completes.
   Future<bool> _publish() => _latestRead = _read();
 
   Future<bool> _read() async {
@@ -183,7 +178,6 @@ class NotificationAccessController extends ChangeNotifier
     try {
       await request();
     } finally {
-      // The answer is ready now; scheduling the alerts goes on after it.
       if (!_disposed && await _publish()) unawaited(onAccessGained?.call());
     }
   }

@@ -2,8 +2,6 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
-/// Linux ownership belongs to the open file description. Keep the lock file
-/// permanently: unlinking it could give a waiting process a different inode.
 final class LinuxPrayerStorageLock {
   LinuxPrayerStorageLock._(this._descriptor);
 
@@ -46,7 +44,6 @@ final class LinuxPrayerStorageLock {
       pointer.asTypedList(bytes.length + 1)
         ..setRange(0, bytes.length, bytes)
         ..[bytes.length] = 0;
-      // O_RDWR | O_CREAT | O_CLOEXEC, owner read/write only.
       final descriptor = _open(pointer, 0x80042, 0x180);
       if (descriptor < 0) {
         throw FileSystemException(
@@ -62,9 +59,9 @@ final class LinuxPrayerStorageLock {
   }
 
   bool tryClaim() {
-    if (_flock(_descriptor, 6) == 0) return true; // LOCK_EX | LOCK_NB
+    if (_flock(_descriptor, 6) == 0) return true;
     final error = _errno().value;
-    if (error == 11 || error == 4) return false; // EWOULDBLOCK / EINTR
+    if (error == 11 || error == 4) return false;
     throw FileSystemException(
       'Cannot claim prayer ownership',
       '',
@@ -73,5 +70,5 @@ final class LinuxPrayerStorageLock {
   }
 
   void close() =>
-      _close(_descriptor); // Kernel release also covers process death.
+      _close(_descriptor);
 }

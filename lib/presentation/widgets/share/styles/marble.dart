@@ -7,12 +7,6 @@ import 'palette.dart';
 
 enum _Pull { tide, comb, shawl, nest, swell }
 
-/// Marbled paper, made as it is made: colour is dropped on water, every
-/// new drop pushes the others aside, and a comb or a needle is drawn
-/// through them. The sums are exact, so the veins stay sharp at any size
-/// and nothing has to be baked or stored.
-///
-/// mat: water, then the colours in the order they are thrown.
 class Marble {
   Marble(this.c, this.s, this.m, this.fit);
   final Canvas c;
@@ -35,7 +29,6 @@ class Marble {
     _ => _Pull.swell,
   };
 
-  // Drops, last thrown last: x, y, r², colour, and the pulls through them.
   late final List<(double, double, double, int)> _drops = () {
     final r = Random(m.id.codeUnits.fold<int>(17, (a, b) => (a * 31 + b) & 0xffff)), out = <(double, double, double, int)>[];
     const pad = 70.0;
@@ -46,7 +39,6 @@ class Marble {
         out.add((r.nextDouble() * (w + 2 * pad) - pad, r.nextDouble() * (h + 2 * pad) - pad, v * v, color));
       }
     }
-    // A drop inside a drop inside a drop, for ringed stones.
     void ringed(double per, double lo, double hi, List<int> colors) {
       for (var i = 0; i < per * k; i++) {
         final v = lo + (hi - lo) * pow(r.nextDouble(), 1.5), x = r.nextDouble() * (w + 2 * pad) - pad, y = r.nextDouble() * (h + 2 * pad) - pad;
@@ -107,7 +99,6 @@ class Marble {
 
   List<(int, Path)> _made() {
     final drops = _drops, n = drops.length, out = <(int, Path)>[];
-    // Flat numbers: this loop runs millions of times.
     final xs = Float64List(n), ys = Float64List(n), qs = Float64List(n);
     for (final (i, d) in drops.indexed) {
       xs[i] = d.$1;
@@ -167,8 +158,6 @@ class Marble {
     _page();
   }
 
-  /// The page for the words, pasted on and ruled the way a manuscript is:
-  /// a fine line, a band of gold leaf, a fine line, and one line of colour.
   void _page() {
     final i = fit.art, r = fit.story ? Rect.fromLTRB(i, 70, w - i, h - 116) : Rect.fromLTRB(i, i, w - i, h - i);
     c.drawRect(r.shift(const Offset(0, 2.6)), soft(Colors.black, m.dark ? .55 : .34, 5.5));

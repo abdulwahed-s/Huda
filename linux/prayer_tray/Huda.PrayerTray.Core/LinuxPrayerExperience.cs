@@ -2,10 +2,8 @@ using System.Text.RegularExpressions;
 
 namespace Huda.PrayerTray.Core;
 
-/// One prayer's own settings; anything left out follows the defaults.
 public sealed record LinuxPrayerOverride
 {
-    /// silent, adhan, focus, or off for no alert.
     public string? Mode { get; init; }
     public string? ReciterId { get; init; }
     public string? AudioVersion { get; init; }
@@ -33,12 +31,10 @@ public sealed record LinuxPrayerExperience
     public string FocusDisplay { get; init; } = "current";
     public bool Quiet { get; init; }
     public bool AllowLockedAudio { get; init; }
-    /// Minutes before each prayer for a quiet reminder; 0 for none.
     public int AdvanceMinutes { get; init; }
     public Dictionary<string, LinuxPrayerOverride>? Overrides { get; init; }
     public bool NeedsAudio => Mode == "adhan" || Mode == "focus" && FocusAudio;
 
-    /// The settings one prayer uses: its own where it has them, otherwise these.
     public LinuxPrayerExperience For(string prayer)
     {
         if (Overrides?.GetValueOrDefault(prayer) is not { } own) return this with { Overrides = null };
@@ -53,9 +49,6 @@ public sealed record LinuxPrayerExperience
         };
     }
 
-    /// Every prayer's settings, for checking the recordings they need. A
-    /// method, not a property: the status JSON serializes every public
-    /// property, and each result has this again (an endless object cycle).
     public IEnumerable<LinuxPrayerExperience> Effective() => Prayers.Select(For);
     public void Validate()
     {

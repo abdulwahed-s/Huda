@@ -5,10 +5,7 @@ import '../../engine/sketch.dart';
 import '../card_page.dart';
 import '../m7/m7.dart';
 
-/// Marigolds, jasmine and leaves on cords over the street with three small
-/// lanterns, the same for both Eids.
 mixin EidGarland on CardPage {
-  /// Whose leaves and flowers hang on the cords.
   M7Stage get street;
 
   Future<void> bakeGarland() => Future.wait([
@@ -59,7 +56,6 @@ mixin EidGarland on CardPage {
     cord(196, -18, 344, -18, 22, 7, 2);
   }
 
-  /// Strung over the street, swaying a little.
   void paintGarland() {
     place(270, -30, 1, .006 * sin(t * .62), () {
       c.translate(-270, 30 + 1.5 * sin(t * .9));

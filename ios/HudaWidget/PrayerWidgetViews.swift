@@ -1,10 +1,6 @@
 import SwiftUI
 import WidgetKit
 
-// The lock-screen accessories. The system tints them, so they are type and
-// one small mark: the garland's rose (owner pick, 2026-12-10). The countdown
-// is the system's live timer.
-
 enum PrayerAccessoryScheduleSegment {
     case early
     case late
@@ -17,7 +13,6 @@ enum PrayerAccessoryScheduleSegment {
     }
 }
 
-/// The garland's rose, small, for marking the coming prayer.
 private struct PrayerRoseMark: View {
     var size: CGFloat = 9
     var bloom: CGFloat = 1
@@ -48,7 +43,6 @@ private extension PrayerWidgetEntry {
     }
 }
 
-/// A time with a small day period.
 private func accessoryTime(_ format: PrayerWidgetFormat, _ date: Date, size: CGFloat, weight: Font.Weight) -> Text {
     let parts = format.clockParts(date)
     let clock = Text(parts.time).font(.system(size: size, weight: weight)).monospacedDigit()
@@ -64,8 +58,6 @@ private func accessoryCountdown(_ entry: PrayerWidgetEntry, size: CGFloat, weigh
         .minimumScaleFactor(0.6)
 }
 
-/// Circular: a small wreath, opening as the prayer nears, round the
-/// prayer's name and the countdown.
 struct PrayerAccessoryCircularView: View {
     let entry: PrayerWidgetEntry
 
@@ -94,7 +86,6 @@ struct PrayerAccessoryCircularView: View {
     }
 }
 
-/// Rectangular: three prayers as a contents page, the coming one marked.
 struct PrayerAccessoryRectangularView: View {
     let entry: PrayerWidgetEntry
     let segment: PrayerAccessoryScheduleSegment
@@ -125,8 +116,6 @@ struct PrayerAccessoryRectangularView: View {
     }
 }
 
-/// Path: the prayer that began, the coming one, the one after, and the
-/// countdown.
 struct PrayerAccessoryPathView: View {
     let entry: PrayerWidgetEntry
 
@@ -139,11 +128,6 @@ struct PrayerAccessoryPathView: View {
             : entry.followingPrayer.flatMap { p in entry.followingPrayerDate.map { (p, $0) } }
         VStack(spacing: 2) {
             HStack(alignment: .lastTextBaseline, spacing: 4) {
-                // The rules are the most flexible children, so without
-                // priorities the HStack splits the width evenly and the
-                // coming prayer (the widest label) is cut first. The coming
-                // prayer claims its width first, then its neighbours, and
-                // the rules take what is left.
                 if let before { Text(format.prayerName(before.0, on: before.1)).font(.system(size: 12)).opacity(0.8).layoutPriority(1) }
                 rule
                 HStack(spacing: 3) {
@@ -166,8 +150,6 @@ struct PrayerAccessoryPathView: View {
     }
 }
 
-/// Almanac: the day (Gregorian and Hijri), the coming prayer and its time,
-/// and the countdown.
 struct PrayerAccessoryAlmanacView: View {
     let entry: PrayerWidgetEntry
 
@@ -184,9 +166,6 @@ struct PrayerAccessoryAlmanacView: View {
             .padding(.trailing, 2)
             Rectangle().frame(width: 1).opacity(0.35).padding(.vertical, 6)
             VStack(alignment: .leading, spacing: 0) {
-                // One Text, not an HStack: split across two views, the
-                // name was offered only part of the width and truncated
-                // ("Magh…"); as one run the whole line scales together.
                 nameAndTime(format)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -205,7 +184,6 @@ struct PrayerAccessoryAlmanacView: View {
     }
 }
 
-/// Inline: one line beside the clock.
 struct PrayerAccessoryInlineView: View {
     let entry: PrayerWidgetEntry
 
@@ -226,7 +204,6 @@ struct PrayerAccessoryInlineView: View {
     }
 }
 
-/// Before a location is set.
 struct PrayerWidgetEmptyView: View {
     let entry: PrayerWidgetEntry
     let family: WidgetFamily

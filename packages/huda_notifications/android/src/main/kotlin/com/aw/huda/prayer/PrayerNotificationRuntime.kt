@@ -11,7 +11,6 @@ import java.util.UUID
 import java.util.concurrent.*
 import java.util.concurrent.atomic.AtomicLong
 
-/** Application-scoped; no Activity, engine or messenger is retained here. */
 internal class PrayerNotificationRuntime private constructor(val context: Context) {
     val store = PrayerStore(PrayerAlarmDatabase.open(context))
     val maintenance = Executors.newSingleThreadExecutor { Thread(it, "prayer-maintenance") }
@@ -35,17 +34,14 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
     @Volatile var liveSession: SessionData? = null
     @Volatile var navigationToken: String? = null
     private val reminderTaps = ArrayDeque<String>()
-    // The activity receives taps on the main thread; Flutter polls on the delivery executor.
     fun enqueueReminderTap(payload: String) = synchronized(reminderTaps) {
         if (reminderTaps.size == 32) reminderTaps.removeFirst()
         reminderTaps.addLast(payload)
     }
     fun takeReminderTap(): String? = synchronized(reminderTaps) { reminderTaps.removeFirstOrNull() }
     @Volatile var livePolicy = PrayerPolicy.initial()
-    /** The alarm screen's look as Huda last sent it (see [AdhanAlarmLook]); read once, kept in memory. */
     @Volatile var alarmLook: String? = null
         private set
-    /** The one tone of every Huda notification, for the phone's dark or light shade ([AdhanAlarmLook.notice]). */
     fun accent(): Int = AdhanAlarmLook.parse(alarmLook, "en").notice(
         context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES,
     )
@@ -73,7 +69,6 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
         epochValue = store.text("epoch")
         sahur.load()
         recoverInterruptedSession()
-        // No adhan plays yet in a new process, so a raised Alarm volume left by a killed one is stale.
         runCatching { AlarmVolumeOverride.recover(context) }
         notifications.createChannels()
         initialized = true
@@ -109,23 +104,19 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
         it.utcMillis > nowMillis() && it.registration == "registered" &&
             (it.purpose != "prayer" || store.dao.claim(it.id) == null)
     }
-    /** Alarms other than prayers and their reminders: plugin and app reminders plus external reservations. */
     private fun committedAlarms(): Long {
         val q = store.read("quota", QuotaData::class.java) ?: QuotaData(100, 30, 8, 4, 1)
-        // App-owned reminders share the alarm budget with plugin reminders.
         val standard = maxOf(q.standardCount, store.dao.states("standard:%").size.toLong()) +
             store.dao.states("${ReminderScheduler.KEY}%").size
         return standard + q.sahurReservation + q.widgetReservation + q.auxiliaryReservation + q.migrationReservation
     }
     fun quota(): Long {
-        // Reminders before prayers reserve their 14-day window only while one is on.
         val advance = if (PrayerPolicy.advanceActive(policy())) PrayerRules.ADVANCE_RESERVATION else 0L
         return (PrayerRules.TOTAL_QUOTA - committedAlarms() - advance).coerceIn(0, PrayerRules.MAX_PRAYERS.toLong())
     }
     fun updateQuota(quota: QuotaData): Long = store.transaction {
         require(listOf(quota.standardCount, quota.sahurReservation, quota.widgetReservation,
             quota.auxiliaryReservation, quota.migrationReservation).all { it in 0..450 }) { "invalidQuota" }
-        // Conservative external reservations cannot be removed by an unaware caller.
         store.write("quota", quota.copy(sahurReservation = maxOf(30, quota.sahurReservation),
             widgetReservation = maxOf(8, quota.widgetReservation), auxiliaryReservation = maxOf(4, quota.auxiliaryReservation),
             migrationReservation = maxOf(1, quota.migrationReservation)))
@@ -172,11 +163,8 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
         return result
     }
 
-    /** Ownership and the unique canonical claim are committed together. Never replay uncertain attempts. */
     fun claim(row: AlarmRow, backend: String, outcome: String, reason: String, sessionId: String?): Boolean = store.transaction {
         if (row.purpose != "prayer") {
-            // A reminder before a prayer is claimed by its occurrence, so a
-            // re-created row (new token) can never show it twice.
             val key = when (row.purpose) {
                 "advance" -> "auxclaim:advance:${row.id}"
                 "sahur" -> "auxclaim:sahur:${row.localDate}"
@@ -203,7 +191,6 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
         }
         emit("deliveryRecorded", mapOf("occurrenceId" to id, "outcome" to outcome, "reason" to reason))
     }
-    /** Bounded local trace, separate from the 400-day canonical suppression ledger. */
     fun diagnostic(id: Long, outcome: String, reason: String, details: Map<String, Any?> = emptyMap()) = store.transaction {
         val ordinal = store.text("diagnosticOrdinal", "0").toLong() + 1
         store.putText("diagnosticOrdinal", ordinal.toString())
@@ -261,19 +248,12 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
             catch (failure: Exception) { PrayerDiagnostics.report("prayer_repair_failed", failure); emit("snapshotChanged", mapOf("reason" to "storageUnavailable")) }
         }
     }
-    /**
-     * Derives the reminders before prayers from the owned prayer rows: one per
-     * future prayer whose reminder falls in the next 14 days, at the prayer
-     * minus its minutes. Cancels every other reminder row. Idempotent; runs on
-     * maintenance after any change to the prayer rows or the policy.
-     */
     fun syncAdvance(): Unit = synchronized(advanceLock) {
         val now = nowMillis()
         val policy = policy()
         val locale = policy.values["localeCode"] as? String ?: "en"
         val parents = ownedFuture().filter { it.purpose == "prayer" }
         val current = store.dao.events().filter { it.purpose == "advance" }.associateBy { it.key }
-        // Reminders only use room prayers leave, so they never displace a prayer.
         val room = (PrayerRules.TOTAL_QUOTA - committedAlarms() - parents.size)
             .coerceIn(0, PrayerRules.ADVANCE_RESERVATION).toInt()
         val desired = parents.mapNotNull { parent ->
@@ -281,14 +261,12 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
             if (resolved.mode == "off" || resolved.advanceMinutes == 0) return@mapNotNull null
             val id = PrayerRules.advanceId(parent.id)
             val at = parent.utcMillis - resolved.advanceMinutes * 60_000L
-            // Claimed by occurrence: a reminder already shown is never re-created.
             if (at > now + PrayerRules.ADVANCE_WINDOW_MS || store.dao.state("auxclaim:advance:$id") != null) return@mapNotNull null
             val (title, body) = NativePrayerStrings.advance(locale, parent.prayer, resolved.advanceMinutes, parent.localDate)
             val installed = current["advance:$id"]?.takeIf {
                 it.registration == "registered" && it.epoch == parent.epoch && it.generation == parent.generation &&
                     it.utcMillis == at && it.title == title && it.body == body
             }
-            // A registered reminder stays even when due; a new one is never made inside the protected window.
             installed ?: if (at - now <= PrayerRules.PROTECTED_WINDOW_MS) null else parent.copy(key = "advance:$id",
                 id = id, utcMillis = at, title = title, body = body, token = UUID.randomUUID().toString(),
                 precision = "unknown", registration = "staged", purpose = "advance")
@@ -297,7 +275,7 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
         current.values.filter { it.token !in kept }.forEach { alarms.cancel(it); store.dao.deleteEvent(it.key) }
         for (row in desired) {
             if (row.registration == "registered") continue
-            store.dao.putEvent(row) // Stage before touching AlarmManager.
+            store.dao.putEvent(row)
             try { store.dao.putEvent(alarms.register(row)) }
             catch (_: Exception) { store.dao.putEvent(row.copy(registration = "uncertain")) }
         }
@@ -319,10 +297,8 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
                 store.dao.states("diagnostic:%").forEach { store.dao.deleteState(it.key) }
                 epochValue = UUID.randomUUID().toString(); store.putText("epoch", epochValue)
             }
-            // An app-wide reset must not opt a legacy installation into rollout.
             store.putText("backend", if (previousBackend == "legacy") "legacy" else "native")
         }
-        // Callers reset the whole app, so app-owned reminders go too.
         reminders.clear()
         sahur.apply(SahurSettings())
         notifications.clearPrayerSummaries()

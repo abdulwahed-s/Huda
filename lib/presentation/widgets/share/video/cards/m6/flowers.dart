@@ -1,7 +1,6 @@
 part of 'm6.dart';
 
 extension M6Flowers on M6Stage {
-  // Leaves have a folded, two-colour blade, a gilt midrib and engraved side veins.
   void leaf(
     double x,
     double y,
@@ -37,7 +36,6 @@ extension M6Flowers on M6Stage {
     }, len / 40);
   }
 
-  // Open the outer corolla before the inner cup. Separate folds catch different light.
   void bloom(
     double x,
     double y,

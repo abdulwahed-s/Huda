@@ -13,9 +13,6 @@ import 'card_print.dart';
 import 'cards_screen.dart' show shelfTitle;
 import 'envelope.dart';
 
-/// Wide windows: a row for each moment. It starts with the moment's own
-/// envelope, then as many of its cards as fit. Where there are more, the
-/// envelope opens in its place and they come out of it, below the first.
 class CardRows extends StatefulWidget {
   const CardRows({super.key, required this.onOpen});
   final OpenCard onOpen;
@@ -24,7 +21,6 @@ class CardRows extends StatefulWidget {
 }
 
 class _CardRowsState extends State<CardRows> {
-  /// Rows left open stay so when they scroll away and back.
   final _open = <CardShelf>{};
 
   @override
@@ -53,7 +49,6 @@ class _CardRowsState extends State<CardRows> {
   }
 }
 
-/// Where the envelope and the cards beside it stand.
 @immutable
 class _Plan {
   const _Plan({required this.envelope, required this.tile, required this.gap, required this.near, required this.columns, required this.hinge, required this.name});
@@ -66,10 +61,7 @@ class _Plan {
     double envelope, tile;
     int near, columns;
     if (fold.splitsHorizontally) {
-      // Each page of a book has whole cards, the envelope one or two of
-      // them wide.
       final page = (extent - hinge - gap) / 2;
-      // Two across at the least, so a row is never one card alone.
       final far = math.max(page >= 240 ? 2 : 1, ((page + gap) / (min + gap)).floor());
       tile = (page - gap * (far - 1)) / far;
       final span = far >= 3 ? 2 : 1;
@@ -85,20 +77,16 @@ class _Plan {
     return _Plan(envelope: envelope, tile: tile, gap: gap, near: near, columns: columns, hinge: hinge, name: _name(context, envelope));
   }
 
-  /// The envelope's width over a card's.
   static const _wide = 1.5;
 
   final double envelope, tile, gap, hinge;
 
-  /// How many cards stand beside the envelope before a hinge, and in all.
   final int near, columns;
 
-  /// The names' style: the largest in which every one keeps to its line.
   final TextStyle? name;
 
   double get high => tile * 1.25;
 
-  /// How far column [c] is from the row's start.
   double at(int c) => envelope + gap + c * (tile + gap) + (c >= near ? hinge : 0);
 
   static TextStyle? _name(BuildContext context, double envelope) {
@@ -152,7 +140,6 @@ class _RowState extends State<_Row> with SingleTickerProviderStateMixin {
   @override
   void didUpdateWidget(_Row old) {
     super.didUpdateWidget(old);
-    // A wider window may show every card beside the envelope.
     if (_isOpen && _more.isEmpty) {
       _isOpen = false;
       _go.value = 0;
@@ -174,8 +161,6 @@ class _RowState extends State<_Row> with SingleTickerProviderStateMixin {
     _ahead();
   }
 
-  /// Draws the cards still in the envelope while the page is still, one by
-  /// one, so none has to be drawn on its way out.
   void _ahead() {
     _next?.cancel();
     _next = Timer(const Duration(milliseconds: 700), () async {
@@ -198,7 +183,6 @@ class _RowState extends State<_Row> with SingleTickerProviderStateMixin {
   static double _part(double v, double a, double b, [Curve curve = Curves.easeInOutCubic]) =>
       curve.transform(((v - a) / (b - a)).clamp(0.0, 1.0));
 
-  /// The envelope opens first, and shuts last.
   static const _mouth = .42;
 
   void _turn() {
@@ -209,7 +193,6 @@ class _RowState extends State<_Row> with SingleTickerProviderStateMixin {
     unawaited(_go.animateTo(_isOpen ? 1 : 0, duration: motion.of(context, motion.long * (_isOpen ? 2.9 : 2.2))));
   }
 
-  /// Every card is already out: it only shows its lining, and shuts.
   void _peek() {
     final motion = context.tokens.motion;
     final time = motion.of(context, motion.long * 1.5);
@@ -268,7 +251,6 @@ class _RowState extends State<_Row> with SingleTickerProviderStateMixin {
                       top: tops[r],
                       child: _flown(v, r * plan.columns + c, more.length, Offset(plan.at(c), tops[r]), envelope, rtl, id),
                     ),
-              // Over the ones still coming out, which slip down from under it.
               for (final (c, id) in first.indexed)
                 PositionedDirectional(key: ValueKey(id), start: plan.at(c), top: 0, child: tile(id)),
               PositionedDirectional(
@@ -295,18 +277,15 @@ class _RowState extends State<_Row> with SingleTickerProviderStateMixin {
     );
   }
 
-  /// Card [i] on its way from inside the envelope to [slot].
   Widget _flown(double v, int i, int n, Offset slot, Size envelope, bool rtl, String id) {
     final late = n < 2 ? 0.0 : .20 * i / (n - 1);
     final f = _part(v, .26 + late, .80 + late);
     final plan = widget.plan;
     final tile = Size(plan.tile, plan.high);
-    // Standing in the pocket, small enough to be inside it.
     final inside = (envelope.height / 1.62 * .80 / tile.height).clamp(.2, .6);
     final k = inside + (1 - inside) * f;
     final from = Offset(envelope.width / 2, envelope.height - tile.height * inside * .56);
     final to = slot + tile.center(Offset.zero);
-    // Up out of the mouth, across behind the first row, down into place.
     final a = from - Offset(0, tile.height * .62), b = to - Offset(0, tile.height * .92), g = 1 - f;
     final p = from * (g * g * g) + a * (3 * g * g * f) + b * (3 * g * f * f) + to * (f * f * f);
     final d = p - to;
@@ -364,19 +343,16 @@ class _RowState extends State<_Row> with SingleTickerProviderStateMixin {
   }
 }
 
-/// The moment's name on its envelope, and how many cards are in it.
 class _Name extends StatelessWidget {
   const _Name({required this.shelf, required this.ink, required this.style, required this.turned});
   final CardShelf shelf;
   final EnvelopeInk ink;
   final TextStyle? style;
 
-  /// Whether it is open; null when there is nothing more to show.
   final bool? turned;
 
   static bool _small(BuildContext context, TextStyle? style) => style == Theme.of(context).textTheme.titleSmall;
 
-  /// How much of the envelope's foot it takes.
   static double high(BuildContext context, CardShelf shelf, TextStyle? style, double envelope) {
     final t = context.tokens;
     final l = AppLocalizations.of(context)!;

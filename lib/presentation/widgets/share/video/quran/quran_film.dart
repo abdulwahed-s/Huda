@@ -8,7 +8,6 @@ export 'mushaf_source.dart';
 export 'quran_look.dart';
 export 'quran_page.dart' show QuranWords;
 
-/// Ayat recited in one of the looks: one ayah, up to a whole surah.
 class QuranFilm extends SceneFilm implements SplittableFilm {
   QuranFilm(this.look, this.words, {this.mushaf})
     : super(look.page(words, mushaf));
@@ -16,12 +15,10 @@ class QuranFilm extends SceneFilm implements SplittableFilm {
   final QuranLook look;
   final QuranWords words;
 
-  /// The printed pages, for the look that shows them.
   final MushafSource? mushaf;
 
   QuranScene get page => scene as QuranScene;
 
-  /// The place is heard around the voice, never under it.
   @override
   FilmNature? get nature => switch (look.nature) {
     final sound? => FilmNature(sound, [
@@ -41,7 +38,6 @@ class QuranFilm extends SceneFilm implements SplittableFilm {
     overhead: (_) => page.lead + page.tail,
   );
 
-  /// Each part is a film of its own ayat, with their own reference.
   @override
   QuranFilm part(FilmPart part) =>
       QuranFilm(look, words.part(part.first, part.last), mushaf: mushaf);

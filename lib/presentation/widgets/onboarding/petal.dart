@@ -5,8 +5,6 @@ import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 
-/// Paper and ink for the onboarding sheet only. Keep Huda's palette, font
-/// family and night theme so the stage and the rest of the app are unchanged.
 ThemeData petalTheme(ThemeData page) {
   final base = page.colorScheme;
   final night = base.brightness == Brightness.dark;
@@ -79,7 +77,6 @@ Color petalSelection(ColorScheme scheme) => Color.alphaBlend(
   scheme.surfaceContainerLowest,
 );
 
-/// A section heading between tapered rules in the palette's details. The words can wrap.
 class PetalHeading extends StatelessWidget {
   const PetalHeading(this.text, {super.key});
   final String text;
@@ -132,8 +129,6 @@ class PetalHeading extends StatelessWidget {
   }
 }
 
-/// The outer frame, inner gilt line and paper fill animate independently of
-/// the contents. Their thickness never moves text or changes the hit target.
 class PetalChoice extends StatelessWidget {
   const PetalChoice({
     super.key,
@@ -208,7 +203,6 @@ class PetalChoice extends StatelessWidget {
   }
 }
 
-/// Reserve the same space in both states, including beside the Mushaf name.
 class PetalSeal extends StatelessWidget {
   const PetalSeal(this.selected, {super.key, this.size = 24});
   final bool selected;

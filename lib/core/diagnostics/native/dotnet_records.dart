@@ -4,9 +4,6 @@ import '../dart_stack.dart';
 const dotnetTaskbarExecutable = 'Huda.PrayerTaskbar.exe';
 const dotnetTrayExecutable = 'huda-prayer-tray';
 
-/// Validated companion data for desktop pairing and the shared native
-/// envelope builder. These process IDs identify companions, so they may be
-/// paired with OS evidence but should never be matched to Flutter sessions.
 class DotnetRecord {
   const DotnetRecord._({
     required this.file,
@@ -43,7 +40,6 @@ class DotnetRecord {
   bool get canConfirmWithWindowsDeath =>
       process == dotnetTaskbarExecutable && source == 'winui';
 
-  /// Preserve just the parsed exception and method names for Windows pairing.
   Map<String, Object?> toReceipt() {
     final rules = {...scrubbed};
     Map<String, Object?> managed(_ManagedException error) {
@@ -138,8 +134,6 @@ class DotnetRecord {
     );
   }
 
-  /// [confirmedWindowsDeath] is for a WinUI record matched to a 1026/1000
-  /// death. An unobserved task can never become a death record.
   DotnetEventData forEnvelope({bool confirmedWindowsDeath = false}) {
     final error = _exception;
     if (error == null) {
@@ -201,8 +195,6 @@ class DotnetRecord {
   }
 }
 
-/// Inputs for the common envelope builder, which adds attribution,
-/// deterministic event ID, scrubbing and the final size cap.
 class DotnetEventData {
   const DotnetEventData({
     required this.kind,
@@ -287,8 +279,6 @@ class _ManagedException {
   };
 }
 
-/// Parses the scrubbed companion stack, and can also consume Event 1026
-/// managed stack text. Signatures and line numbers are not grouping keys.
 List<DiagnosticFrame> parseDotnetFrames(String stack, {int limit = 64}) {
   final bounded = capText(stack, 64 * 1024);
   final frames = <DiagnosticFrame>[];
@@ -298,7 +288,6 @@ List<DiagnosticFrame> parseDotnetFrames(String stack, {int limit = 64}) {
     if (symbol == null || !_symbol.hasMatch(symbol)) continue;
     var separator = symbol.lastIndexOf('.');
     if (separator < 1 || separator == symbol.length - 1) continue;
-    // .ctor and .cctor begin with a dot.
     if (symbol[separator - 1] == '.') separator--;
     if (separator < 1) continue;
     final type = symbol.substring(0, separator);

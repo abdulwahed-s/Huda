@@ -7,29 +7,15 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_identity.dart';
 
-/// The surah headpiece, one design per way of reading:
-/// - [scribe]: the Madinah Mushaf's frame, a gilt band with corner rosettes,
-///   the name in a lobed cartouche, the surah number and ayah count in ayah
-///   rosettes.
-/// - [finials]: "سورة" and the name set large and free, a gilt double rule
-///   and a line-drawn half rose at each end.
-/// - [kashida]: the name resting on one tapered gilt stroke with a rosette
-///   at its centre.
-/// - [indopak]: the South Asian Mushaf's box, a solid gilt band with paisleys
-///   cut out of it; the ayah count, the name with مكية/مدنية and the ruku
-///   count, in the IndoPak script with Urdu numerals.
-///
-/// Every design is written in right to left as it draws in ([draw] 0 → 1).
 enum QuranHeadpieceStyle { scribe, finials, kashida, indopak }
 
-/// Rukus per surah as printed in IndoPak Mushafs (558 in all).
 const List<int> quranRukuCounts = [
-  1, 40, 20, 24, 16, 20, 24, 10, 16, 11, 10, 12, 6, 7, 6, 16, 12, 12, 6, 8, //
-  7, 10, 6, 9, 6, 11, 7, 9, 7, 6, 4, 3, 9, 6, 5, 5, 5, 5, 8, 9, //
-  6, 5, 7, 3, 4, 4, 4, 4, 2, 3, 3, 2, 3, 3, 3, 3, 4, 3, 3, 2, //
-  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, //
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, //
-  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, //
+  1, 40, 20, 24, 16, 20, 24, 10, 16, 11, 10, 12, 6, 7, 6, 16, 12, 12, 6, 8,
+  7, 10, 6, 9, 6, 11, 7, 9, 7, 6, 4, 3, 9, 6, 5, 5, 5, 5, 8, 9,
+  6, 5, 7, 3, 4, 4, 4, 4, 2, 3, 3, 2, 3, 3, 3, 3, 4, 3, 3, 2,
+  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
 ];
 
 class QuranHeadpieceColors {
@@ -57,8 +43,6 @@ class QuranHeadpieceColors {
   int get hashCode => Object.hash(accent, page, ink, muted);
 }
 
-/// A surah headpiece filling its box. Give it a height; the designs reflow
-/// to any width.
 class QuranHeadpiece extends StatelessWidget {
   const QuranHeadpiece({
     super.key,
@@ -73,7 +57,6 @@ class QuranHeadpiece extends StatelessWidget {
   final QuranHeadpieceColors colors;
   final ValueListenable<double>? draw;
 
-  /// The height each design wants in the reader, before scaling.
   static double heightOf(QuranHeadpieceStyle style, {bool compact = false}) =>
       switch (style) {
         QuranHeadpieceStyle.finials ||
@@ -161,9 +144,6 @@ class _HeadpiecePainter extends CustomPainter {
     }
   }
 
-  // ------------------------------------------------------------- shared
-
-  /// Lays out the surah-name calligraphy at [height], shrunk to [maxWidth].
   TextPainter _name(double height, double maxWidth, {bool word = false}) {
     var fs = height;
     late TextPainter tp;
@@ -183,7 +163,6 @@ class _HeadpiecePainter extends CustomPainter {
     return tp;
   }
 
-  /// Paints [tp] centred on [center], revealed right to left by [reveal].
   void _writeIn(Canvas canvas, TextPainter tp, Offset center, double reveal) {
     if (reveal <= 0) return;
     final box = Rect.fromCenter(
@@ -204,7 +183,6 @@ class _HeadpiecePainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// Clips to the part of the canvas already laid, sweeping right to left.
   void _rtlClip(Canvas canvas, Size size, double t) => canvas.clipRect(
     Rect.fromLTRB(size.width * (1 - t), -50, size.width, size.height + 50),
   );
@@ -276,8 +254,6 @@ class _HeadpiecePainter extends CustomPainter {
     }
     return p;
   }
-
-  // ------------------------------------------------- A · the scribe's frame
 
   void _scribe(Canvas canvas, Size size, double t) {
     final w = math.max(1.0, size.height / 60);
@@ -370,8 +346,6 @@ class _HeadpiecePainter extends CustomPainter {
     }
   }
 
-  // ------------------------------------- E · open calligraphy, half-roses
-
   void _finials(Canvas canvas, Size size, double t) {
     final w = math.max(1.0, size.height / 70);
     final y = size.height / 2;
@@ -447,8 +421,6 @@ class _HeadpiecePainter extends CustomPainter {
     canvas.drawCircle(o, r * 0.16 * ki, _fill(accent));
   }
 
-  // --------------------------------------------- F · the kashida stroke
-
   void _kashida(Canvas canvas, Size size, double t) {
     final w = math.max(1.0, size.height / 70);
     final cx = size.width / 2;
@@ -485,8 +457,6 @@ class _HeadpiecePainter extends CustomPainter {
     final name = _name(size.height * 0.62, size.width * 0.7, word: true);
     _writeIn(canvas, name, Offset(cx, size.height * 0.4), _ph(t, 0.2, 0.8));
   }
-
-  // ------------------------------------------- K3 · IndoPak paisley band
 
   static Path _paisley(double r) {
     final b = Offset(0, r * 0.18);

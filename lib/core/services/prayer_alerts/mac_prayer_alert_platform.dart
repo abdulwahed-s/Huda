@@ -6,7 +6,6 @@ import 'package:huda/core/services/prayer_alerts/prayer_alert_platform.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alert_settings.dart';
 import 'package:uuid/uuid.dart';
 
-/// macOS: the native service saves its settings and rebuilds its queue.
 class MacPrayerAlertPlatform extends PrayerAlertPlatform<MacPrayerExperience> {
   MacPrayerAlertPlatform() {
     MacPrayerBridge.status.addListener(_sync);
@@ -38,8 +37,6 @@ class MacPrayerAlertPlatform extends PrayerAlertPlatform<MacPrayerExperience> {
         perPrayer: true,
         perPrayerReciter: true,
         beforeMinutes: const [5, 10, 15, 30],
-        // Here the two really differ: the notification's own sound (up to
-        // 30 s, even with Huda closed) or Huda playing the whole adhan.
         styleNames: const {
           PrayerAlertStyle.short: 'prayerAlertStyleNotificationAdhan',
         },
@@ -248,7 +245,6 @@ class MacPrayerAlertPlatform extends PrayerAlertPlatform<MacPrayerExperience> {
         'timeSensitive' => settings.copyWith(timeSensitive: value),
         'allowLockedAudio' => settings.copyWith(allowLockedAudio: value),
         'quiet' => settings.copyWith(quiet: value),
-        // Starting at login needs Huda to keep running in the menu bar.
         'backgroundEnabled' => settings.copyWith(
           backgroundEnabled: value,
           startAtLogin: value == true ? null : false,
@@ -332,10 +328,6 @@ class MacPrayerAlertPlatform extends PrayerAlertPlatform<MacPrayerExperience> {
     } catch (_) {}
   }
 
-  /// The full adhan and Focus are played by Huda, so choosing one turns on
-  /// running in the menu bar and starting at login, as their tiles say.
-  /// Turning those off later (More options) is kept until such a style is
-  /// chosen again.
   static MacPrayerExperience _keepRunning(
     MacPrayerExperience next,
     PrayerAlertChange change,

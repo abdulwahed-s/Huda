@@ -95,7 +95,6 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
         }
       }).toList();
 
-      // The notification's artwork, drawn on the phone for each surah.
       MediaArtwork? art;
       try {
         art = await MediaArtwork.instance();

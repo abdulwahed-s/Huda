@@ -188,7 +188,6 @@ class _PrayerWidgetTabState extends State<PrayerWidgetTab> {
                 swatches: [
                   for (final theme in PrayerWidgetVisualTheme.values)
                     () {
-                      // The swatch is the widget's own plate and rose.
                       final c = PrayerWidgetPreview.colorsFor(
                         theme.palette ?? appColorTheme,
                         Brightness.dark,

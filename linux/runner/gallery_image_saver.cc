@@ -9,7 +9,6 @@
 
 namespace {
 
-// Downloads, else ~/Downloads (created) when XDG has no such folder.
 gchar* downloads_folder() {
   const char* xdg = g_get_user_special_dir(G_USER_DIRECTORY_DOWNLOAD);
   gchar* folder = xdg ? g_strdup(xdg) : g_build_filename(g_get_home_dir(), "Downloads", nullptr);
@@ -17,7 +16,6 @@ gchar* downloads_folder() {
   return folder;
 }
 
-// Path separators and control characters become underscores.
 gchar* sanitize(const char* name) {
   gchar* clean = g_strndup(name, 120);
   for (char* c = clean; *c; c++) {
@@ -27,8 +25,6 @@ gchar* sanitize(const char* name) {
   return clean;
 }
 
-// Writes [bytes] to a new file: O_EXCL never replaces one, so a taken name
-// moves on to the next "(n)". Returns an error message, or nullptr.
 gchar* save(const uint8_t* bytes, size_t length, const char* name) {
   g_autofree gchar* folder = downloads_folder();
   for (int index = 1; index < 1000; index++) {
@@ -115,7 +111,6 @@ void copy_image(FlMethodCall* call, FlValue* bytes) {
   }
   gtk_clipboard_set_image(board, image);
   gtk_clipboard_set_can_store(board, nullptr, 0);
-  // The callback may run synchronously for a local offer.
   auto* pending = new PendingCopy{FL_METHOD_CALL(g_object_ref(call)),
                                   GDK_PIXBUF(g_object_ref(image))};
   gtk_clipboard_request_image(board, confirm_copy, pending);
@@ -166,7 +161,7 @@ void method_call(FlMethodChannel*, FlMethodCall* call, gpointer) {
   fl_method_call_respond_success(call, saved, nullptr);
 }
 
-}  // namespace
+}
 
 FlMethodChannel* gallery_image_saver_new(FlView* view) {
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();

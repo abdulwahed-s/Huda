@@ -1,16 +1,3 @@
-// Crash-reporting capture for iOS and macOS (plan Phase 5).
-//
-// The same file lives in `ios/Runner/` and `macos/Runner/`. Keep the two
-// byte-identical (platform code goes in `#if os(iOS)` / `#if os(macOS)`
-// blocks). macOS also uses `HudaApplication` (bottom of the file) as its
-// `NSPrincipalClass`.
-//
-// Native code captures, persists and hands over; Dart maps, scrubs and sends
-// (principle 2). There is no signal or Mach exception handler here
-// (principle 1): the OS records crashes through MetricKit, and the only hook
-// is the language-level NSException handler, which always chains to the
-// previous one.
-
 #if os(iOS)
 import BackgroundTasks
 @preconcurrency import Flutter
@@ -25,35 +12,10 @@ import Foundation
 import MachO
 import MetricKit
 
-/// The C entry point for `NSSetUncaughtExceptionHandler`. No captures; any
-/// thread, so not main-actor isolated.
 nonisolated private let hudaUncaughtExceptionHandler: @convention(c) (NSException) -> Void = { exception in
   HudaDiagnostics.handleUncaughtException(exception)
 }
 
-/// Files, all under the Dart diagnostics directory (`Application Support/
-/// diagnostics/`, plus the bundle id on macOS, the same rule as
-/// path_provider), which is excluded from backup:
-/// - `inbox/nsx-<pid>-<epochMs>[-u<uptimeMs>].json`: an uncaught NSException
-/// - `inbox/mx-<sha256 prefix>.json`: one MetricKit diagnostic payload, as
-///   delivered (`payload`), plus the typed fields Dart can't get from JSON
-/// - `inbox/mxm-<sha256 prefix>.json`: a metric payload's app exit counts
-/// - `inbox/handled-<pid>-<epochMs>-n<seq>.json`: an approved handled failure
-/// - `native_state.json`: count batch, pipeline stats, the payload seen-set,
-///   and the last process states of earlier runs
-/// - `process_state`: this run's build, session, route (`setProcessState`),
-///   and `clean_exit` once `applicationWillTerminate` ran
-///
-/// - `inbox/nsc-<pid>-<epochMs>-n<seq>.json` (macOS): an exception AppKit
-///   caught on the main thread and reported (the app went on)
-///
-/// `start()` does only two things on the main thread: it installs the
-/// exception handler and registers the MetricKit subscriber. Everything else
-/// runs on a `.utility` queue. MetricKit payloads are written synchronously
-/// inside the callback (they are delivered once).
-///
-/// `@unchecked Sendable`: every mutable value is guarded by `memoryLock`,
-/// `ioLock` or `handlerLock` (statics), as noted where it is declared.
 final class HudaDiagnostics: NSObject, @unchecked Sendable {
   static let shared = HudaDiagnostics()
   static let channelName = "com.aw.huda/diagnostics"
@@ -68,26 +30,18 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
   private static let maxHistory = 8
   private static let maxFrames = 64
 
-  /// The handler that was installed before ours (chained), and the first
-  /// one we saw (called if a later handler re-enters ours). Written under
-  /// `handlerLock`.
   nonisolated(unsafe) private static var previousHandler: (@convention(c) (NSException) -> Void)?
   nonisolated(unsafe) private static var originalHandler: (@convention(c) (NSException) -> Void)?
   nonisolated(unsafe) private static var handlerInstalled = false
   private static let handlerLock = NSLock()
-  /// Threads inside our handler, including those only chaining, under `handlerLock`.
   nonisolated(unsafe) private static var activeThreads = Set<pthread_t>()
 
   #if os(macOS)
-  /// AppKit can report the very same object during uncaught-exception
-  /// termination. Guarded by the existing handler lock.
   nonisolated(unsafe) private static weak var uncaughtException: NSException?
   #endif
 
   private let queue = DispatchQueue(label: "com.aw.huda.diagnostics", qos: .utility)
-  /// Guards the inbox, `native_state.json` and `process_state`.
   private let ioLock = NSLock()
-  /// Guards the in-memory values below.
   private let memoryLock = NSLock()
   private var processStartMs: Int?
   private var sessionId: String?
@@ -104,10 +58,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
 
   private override init() { super.init() }
 
-  // MARK: - Start
-
-  /// The first statement of launch. Installs the chained NSException handler
-  /// and the MetricKit subscriber; the rest runs on the utility queue.
   func start() {
     guard !started else { return }
     started = true
@@ -120,8 +70,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     queue.async { [self] in prepare() }
   }
 
-  /// `applicationWillTerminate`: a normal quit, not a kill. Written
-  /// synchronously, the process ends right after.
   func markCleanExit() {
     memoryLock.lock()
     cleanExit = true
@@ -143,8 +91,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     guard let directory = Self.directory, inbox() != nil else { return }
     _ = Self.excludeFromBackup(directory)
     var state = loadState()
-    // The previous run's state: kept (it names its session and build for
-    // MetricKit records without a pid, and says whether it quit cleanly).
     if let previous = readJSONObject(Self.processStateURL), let pid = previous["pid"] as? Int,
       pid != Int(getpid())
     {
@@ -159,8 +105,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
         _ = persistMetric(payload, state: &state)
       }
     }
-    // Launches that never collect (background-only, no consent yet) must
-    // not grow the inbox without bound.
     let evicted = enforceCaps()
     if evicted > 0 { addStat(&state, "native_evicted", evicted) }
     saveState(state)
@@ -168,8 +112,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     Self.scheduleLabTriggerFromArguments()
     #endif
   }
-
-  // MARK: - Paths
 
   static let directory: URL? = {
     guard var base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
@@ -185,7 +127,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
   private static var stateURL: URL? { directory?.appendingPathComponent("native_state.json") }
   private static var processStateURL: URL? { directory?.appendingPathComponent("process_state") }
 
-  /// The inbox, created if needed.
   private func inbox() -> URL? {
     guard let url = Self.inboxURL else { return nil }
     do {
@@ -196,8 +137,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     }
   }
 
-  /// Excluding a directory excludes everything in it (`install_id`, the
-  /// outbox, sessions, the inbox). Principle 10.
   @discardableResult
   static func excludeFromBackup(_ url: URL) -> Bool {
     var target = url
@@ -219,8 +158,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return pattern.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)) != nil
   }
 
-  // MARK: - NSException
-
   private static func installHandler() {
     handlerLock.lock()
     defer { handlerLock.unlock() }
@@ -238,23 +175,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
       == unsafeBitCast(hudaUncaughtExceptionHandler, to: UnsafeRawPointer.self)
   }
 
-  /// Chain check (plan Phase 4 item 2, same on Apple): a plugin or SDK may
-  /// have replaced the handler after launch. Counted as `handler_replaced`,
-  /// then ours goes back on top and chains to theirs. If theirs calls ours
-  /// again, ours sees the re-entry and only calls the original handler.
-  ///
-  /// Known gaps, both rare and both accepted:
-  /// 1. Concurrent throws: the second thread to throw while the first is
-  ///    still inside our handler writes no record (one per crash is enough;
-  ///    the process is ending) but still chains to `previousHandler`, so the
-  ///    SDK behind us sees it. A thread that re-enters our handler (through
-  ///    a handler we chained to) calls only `originalHandler`.
-  /// 2. A second replacement: if SDK A replaced ours (we re-wrapped and
-  ///    chain to A) and SDK B later replaces ours again, `previousHandler`
-  ///    becomes B and A is reached only if B chains to what it saw (ours:
-  ///    that call is a re-entry, which goes to the original handler, not to
-  ///    A). Keeping a list would fix it; no SDK in this app replaces the
-  ///    handler today, and `handler_replaced` makes it visible.
   private func verifyChain() {
     Self.handlerLock.lock()
     let current = NSGetUncaughtExceptionHandler()
@@ -283,7 +203,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     #endif
     handlerLock.unlock()
     guard entered else {
-      // A replacement handler chained back on this same thread.
       next?(exception)
       return
     }
@@ -296,8 +215,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     next?(exception)
   }
 
-  /// Synchronous, on the throwing thread, while the process is still intact
-  /// (this is not a signal handler). Never waits on a lock.
   private func writeException(_ exception: NSException) {
     let now = Self.nowMs()
     var startMs: Int?
@@ -317,8 +234,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
   }
 
   #if os(macOS)
-  /// Snapshot the throw at the AppKit callback. Keep at most eight records
-  /// per process, including any still waiting for the event loop to resume.
   @MainActor
   func recordCaughtException(_ exception: NSException) {
     let now = Self.nowMs()
@@ -341,8 +256,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     else { return }
     let name = "nsc-\(getpid())-\(now)-n\(sequence).json"
 
-    // Returning from reportException alone does not establish recovery: its
-    // caller can still rethrow before returning to the main event loop.
     DispatchQueue.main.async { [self] in
       Self.handlerLock.lock()
       let wasUncaught = Self.uncaughtException === exception
@@ -365,7 +278,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
   }
   #endif
 
-  /// One NSException as a record, and the process uptime it names.
   private static func exceptionRecord(
     _ exception: NSException, now: Int, startMs: Int?, state: [String: Any]?
   ) -> ([String: Any], Int?) {
@@ -400,9 +312,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return (record, uptime)
   }
 
-  /// The loaded images that contain one of [addresses], plus the main
-  /// executable and the Flutter/Dart frameworks: name, `LC_UUID`, load
-  /// address, `__TEXT` size, slide and arch, so `atos -l` works offline.
   private static func binaryImages(containing addresses: [UInt]) -> [[String: Any]] {
     var out: [[String: Any]] = []
     let executable = executableName
@@ -460,12 +369,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     }
   }
 
-  // MARK: - MetricKit
-
-  /// One diagnostic payload: the raw `jsonRepresentation()` as delivered,
-  /// wrapped with the payload's time range and each diagnostic's typed
-  /// version, build and pid (the JSON key names are Apple's to change).
-  /// Deduplicated by its hash, also after Dart acknowledged it.
   @available(iOS 14.0, macOS 12.0, *)
   fileprivate func persistDiagnostics(_ payloads: [MXDiagnosticPayload]) {
     ioLock.lock()
@@ -490,7 +393,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     if changed { saveState(state) }
   }
 
-  /// With `ioLock` held. Returns whether [state] changed.
   @available(iOS 14.0, macOS 12.0, *)
   private func persistDiagnostic(_ payload: MXDiagnosticPayload, state: inout NativeState) -> Bool {
     let raw = payload.jsonRepresentation()
@@ -533,8 +435,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
       return true
     }
     if keep, data.last == 0x7D {
-      // `{…header…, "payload": <raw>}`: the payload bytes are written as
-      // delivered, never re-encoded through Foundation collections.
       data.removeLast()
       data.append(contentsOf: Array(",\"payload\":".utf8))
       data.append(raw)
@@ -549,8 +449,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return true
   }
 
-  /// A metric payload: only the app exit counts (a daily aggregate for the
-  /// heartbeat's `exit_counts`, never events), in Apple's JSON key names.
   @available(iOS 14.0, macOS 12.0, *)
   private func persistMetric(_ payload: MXMetricPayload, state: inout NativeState) -> Bool {
     guard let exits = payload.applicationExitMetrics else { return false }
@@ -648,10 +546,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     SHA256.hash(data: data).prefix(8).map { String(format: "%02x", $0) }.joined()
   }
 
-  /// The dedupe key of a payload: the hash of its JSON with sorted keys, so
-  /// the same payload from the callback and from `past…Payloads` matches
-  /// even if Foundation orders its keys differently. The parsed object is
-  /// only re-encoded, never cast to Swift types (no NSNull bridging).
   private static func payloadHash(_ raw: Data) -> String {
     guard let object = try? JSONSerialization.jsonObject(with: raw),
       JSONSerialization.isValidJSONObject(object),
@@ -660,7 +554,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return hashPrefix(canonical)
   }
 
-  /// Every past payload counts as seen: FOSS without consent (principle 6).
   private func markPastPayloadsSeen(_ state: inout NativeState) {
     if #available(iOS 14.0, macOS 12.0, *) {
       for payload in MXMetricManager.shared.pastDiagnosticPayloads {
@@ -672,11 +565,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     }
   }
 
-  // MARK: - Handled failures (D12)
-
-  /// One record for an approved native handled-failure site. Sends the
-  /// error's domain, code and type; its message goes through the Dart
-  /// scrubber like every native string. At most 20 per process.
   func recordHandled(_ reason: String, _ error: Error? = nil) {
     let now = Self.nowMs()
     let main = Thread.isMainThread
@@ -734,8 +622,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     }
   }
 
-  /// A pipeline statistic (`native_state.json`, sent with the next batch),
-  /// for an expected failure that is counted instead of reported.
   func countStat(_ name: String) {
     queue.async { [self] in
       ioLock.lock()
@@ -747,9 +633,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
   }
 
   #if os(iOS)
-  /// Site 1 (`ios_bg_submit_failed`). `unavailable` (Background App Refresh
-  /// off, or the simulator) is expected on every activation: counted as
-  /// `bg_submit_unavailable`. Every other code is reported.
   func recordBackgroundSubmitFailed(_ error: Error) {
     let value = error as NSError
     if value.domain == BGTaskScheduler.errorDomain && value.code == BGTaskScheduler.Error.Code.unavailable.rawValue {
@@ -760,20 +643,12 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
   }
   #endif
 
-  // MARK: - Channel
-
-  /// `com.aw.huda/diagnostics`, the same API as Android: `collectPending`,
-  /// `ack`, `discardPending`, `setProcessState`, `crashLoopHint`,
-  /// `processInfo`, `deviceSnapshot`, plus `excludeFromBackup`. Work runs on
-  /// the utility queue; replies go back on the main thread.
   static func register(messenger: FlutterBinaryMessenger) -> FlutterMethodChannel {
     let channel = FlutterMethodChannel(name: channelName, binaryMessenger: messenger)
     shared.start()
     shared.verifyChain()
     channel.setMethodCallHandler { call, result in
       let method = call.method
-      // Plain JSON-like values and Flutter's reply block, handed from the
-      // main thread to the utility queue and back, one owner at a time.
       let arguments = Unchecked(call.arguments as? [String: Any])
       let reply = Unchecked(result)
       #if os(iOS) && HUDA_LAB
@@ -828,7 +703,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     }
   }
 
-  /// Flutter's `FlutterMethodNotImplemented` (a C global, so read once).
   nonisolated(unsafe) private static let notImplemented: Any = FlutterMethodNotImplemented
 
   private func collectPending() -> [String: Any] {
@@ -848,13 +722,9 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     if dropped > 0 { addStat(&state, "appkit_caught_dropped", dropped) }
     if evicted > 0 || replaced > 0 || dropped > 0 { saveState(state) }
     var records: [[String: Any]] = []
-    // MetricKit filenames contain a payload hash, without a PID or time range.
-    // Remember when the inventory first became incomplete across collections.
     let now = Self.nowMs()
     let since = min(state.incompleteDiagnosticsSince ?? now, now)
     var incompleteDiagnostics = false
-    // A filename still identifies a possibly related exception on a transient
-    // read failure. Other processes and other MetricKit windows can drain.
     func noteUnread(_ name: String) {
       if name.hasPrefix("mx-") {
         incompleteDiagnostics = true
@@ -865,11 +735,9 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     }
     for entry in inboxEntries(onUnread: noteUnread) {
       if entry.size > Self.maxReadBytes {
-        // Can never be read: Dart acknowledges it and counts a parse failure.
         records.append(["file": entry.name, "reason": "too_large"])
         continue
       }
-      // An I/O error leaves the file for the next collect.
       guard let data = try? Data(contentsOf: entry.url) else {
         noteUnread(entry.name)
         continue
@@ -905,8 +773,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     defer { ioLock.unlock() }
     deleteInbox(files)
     var state = loadState()
-    // Counts and stats are one batch: only the current batch is subtracted,
-    // and then the next one starts.
     if batch == state.countBatch && (!counts.isEmpty || !stats.isEmpty) {
       for (name, amount) in stats {
         let left = (state.stats[name] ?? 0) - amount
@@ -947,7 +813,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return writeProcessStateFile()
   }
 
-  /// The crash-loop hint: NSException records, from their file names.
   private func crashLoopHint() -> [[String: Any]] {
     ioLock.lock()
     let entries = inboxEntries()
@@ -978,9 +843,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
   }
 
   #if os(iOS) && !targetEnvironment(simulator)
-  // A device list in the signed profile identifies development and ad hoc
-  // builds. An App Store distribution profile has no device list. If the
-  // profile format is unrecognized, keep the receipt-based classification.
   private static let isDeviceProvisioned: Bool = {
     let url = Bundle.main.bundleURL.appendingPathComponent("embedded.mobileprovision")
     guard let profile = try? Data(contentsOf: url, options: .mappedIfSafe) else { return false }
@@ -1010,7 +872,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     out["distribution"] = "simulator"
     #else
     if let model = Self.sysctlString("hw.machine") { out["model_identifier"] = model }
-    // A local build's receipt URL can have the same name as TestFlight's.
     if Self.isDeviceProvisioned {
       out["distribution"] = "direct"
     } else {
@@ -1025,8 +886,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     if let model = Self.sysctlString("hw.model") { out["model_identifier"] = model }
     if let translated = Self.sysctlInt32("sysctl.proc_translated") { out["rosetta"] = translated == 1 }
     if let available = Self.macAvailableMemoryMb() { out["mem_avail_mb"] = available }
-    // On macOS the URL always names `Contents/_MASReceipt/receipt`; only a
-    // store install has the file.
     if let receipt = Bundle.main.appStoreReceiptURL, FileManager.default.fileExists(atPath: receipt.path) {
       out["distribution"] = receipt.lastPathComponent == "sandboxReceipt" ? "sandbox" : "macappstore"
     } else {
@@ -1036,7 +895,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return out
   }
 
-  /// Only the Dart diagnostics directory (or something inside it).
   private func excludeFromBackupPath(_ path: String?) -> Bool {
     guard let path, let directory = Self.directory else { return false }
     let target = URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
@@ -1045,8 +903,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return Self.excludeFromBackup(target)
   }
 
-  // MARK: - Inbox
-
   private struct InboxEntry {
     let name: String
     let url: URL
@@ -1054,7 +910,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     let modified: Date
   }
 
-  /// Our inbox files (by name grammar), oldest first. `ioLock` held.
   private func inboxEntries(onUnread: ((String) -> Void)? = nil) -> [InboxEntry] {
     guard let inbox = Self.inboxURL else { return [] }
     let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
@@ -1083,7 +938,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return out.sorted { $0.modified == $1.modified ? $0.name < $1.name : $0.modified < $1.modified }
   }
 
-  /// Deletes the named inbox files (our grammar only, never a path).
   private func deleteInbox(_ names: [String]) {
     guard let inbox = Self.inboxURL else { return }
     for name in names where Self.isInboxName(name) {
@@ -1091,8 +945,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     }
   }
 
-  /// At most 50 files and 2 MB (plan section 4.5): handled records go first,
-  /// then the oldest. Returns how many were evicted. `ioLock` held.
   private func enforceCaps() -> Int {
     let entries = inboxEntries()
     var count = entries.count
@@ -1114,8 +966,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     }
     return evicted
   }
-
-  // MARK: - State
 
   private struct NativeState {
     var countBatch: Int
@@ -1148,8 +998,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     state.stats[name] = min((state.stats[name] ?? 0) + by, Int(Int32.max))
   }
 
-  /// `ioLock` held. A missing or unreadable file starts a new state whose
-  /// batch is the wall clock, so it can't repeat a batch Dart remembers.
   private func loadState() -> NativeState {
     var state = NativeState(countBatch: Self.nowMs())
     guard let object = readJSONObject(Self.stateURL) else { return state }
@@ -1172,7 +1020,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return state
   }
 
-  /// `ioLock` held.
   private func saveState(_ state: NativeState) {
     guard let url = Self.stateURL, inbox() != nil else { return }
     var object: [String: Any] = [
@@ -1189,7 +1036,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     try? data.write(to: url, options: .atomic)
   }
 
-  /// A JSON object from [url], or `nil`. Explicit type checks only.
   private func readJSONObject(_ url: URL?) -> [String: Any]? {
     guard let url, let data = try? Data(contentsOf: url), data.count <= 262_144,
       let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
@@ -1197,8 +1043,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return object
   }
 
-  /// Keeps only strings, booleans and integers (drops `NSNull` and the rest),
-  /// so nothing that went through Foundation collections bridges NSNull.
   private static func plainValues(_ object: [String: Any]) -> [String: Any] {
     var out: [String: Any] = [:]
     for (key, value) in object {
@@ -1215,8 +1059,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return out
   }
 
-  /// With `memoryLock` held: the summary Dart named (session, route,
-  /// foreground, build), or `nil` before the first `setProcessState`.
   private func processStateSummary() -> [String: Any]? {
     guard let sessionId else { return nil }
     var out: [String: Any] = ["session_id": sessionId, "foreground": foreground]
@@ -1225,7 +1067,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return out
   }
 
-  /// `ioLock` held. Returns the bytes written.
   @discardableResult
   private func writeProcessStateFile() -> Int {
     memoryLock.lock()
@@ -1247,8 +1088,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
       return 0
     }
   }
-
-  // MARK: - Small helpers
 
   private static let versionName = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
   private static let buildNumber = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String)
@@ -1307,7 +1146,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return value
   }
 
-  /// `kern.boottime`, for the unclean-exit heuristic's reboot check.
   static func bootTimeMs() -> Int? {
     var mib: [Int32] = [CTL_KERN, KERN_BOOTTIME]
     var value = timeval()
@@ -1324,7 +1162,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     return info
   }
 
-  /// `P_TRACED`: a debugger is attached (it intercepts crashes).
   static func debuggerAttached() -> Bool? {
     guard let info = processRecord() else { return nil }
     return (info.kp_proc.p_flag & P_TRACED) != 0
@@ -1355,12 +1192,10 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
   }
   #endif
 
-  // MARK: - Lab triggers (Profile builds only)
-
   #if os(iOS) && HUDA_LAB
   private static let isIPhoneJetsamLab = Bundle.main.bundleIdentifier == "com.aw.huda.phase8biphone"
   private static let jetsamBlockBytes = 16 * 1024 * 1024
-  private static let jetsamMaxBlocks = 128 // 2,048 MiB
+  private static let jetsamMaxBlocks = 128
   @MainActor private var jetsamBlocks: [UnsafeMutableRawPointer] = []
   @MainActor private var jetsamTimer: Timer?
   @MainActor private var jetsamFromLaunch: Bool?
@@ -1398,7 +1233,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
       stopIPhoneJetsam("Native memory allocation failed")
       return
     }
-    // Fill every page so it is resident and cannot cheaply compress to zeros.
     arc4random_buf(block, Self.jetsamBlockBytes)
     jetsamBlocks.append(block)
     if jetsamBlocks.count == Self.jetsamMaxBlocks {
@@ -1421,9 +1255,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
   #endif
 
   #if HUDA_LAB
-  /// `-hudaLab <mode>` (and optionally `-hudaLabDelay <seconds>`, default 8)
-  /// on the launch command line, e.g.
-  /// `xcrun simctl launch <device> com.aw.huda -hudaLab nsexception`.
   private static func scheduleLabTriggerFromArguments() {
     let arguments = ProcessInfo.processInfo.arguments
     guard let index = arguments.firstIndex(of: "-hudaLab"), index + 1 < arguments.count else { return }
@@ -1437,7 +1268,6 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     DispatchQueue.main.asyncAfter(deadline: .now() + delay) { _ = labTrigger(mode) }
   }
 
-  /// Crash-reporting lab triggers (plan Phase 8). Main thread.
   static func labTrigger(_ mode: String) -> Bool {
     NSLog("HUDA_LAB trigger: %@", mode)
     switch mode {
@@ -1465,15 +1295,11 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
   #endif
 }
 
-/// A value moved between queues by a single owner at a time (Swift 6 can't
-/// see that `[String: Any]` from the channel is only plain values).
 private struct Unchecked<Value>: @unchecked Sendable {
   let value: Value
   init(_ value: Value) { self.value = value }
 }
 
-/// The MetricKit subscriber. Payloads are written synchronously inside the
-/// callback (any thread), because MetricKit delivers each one once.
 @available(iOS 14.0, macOS 12.0, *)
 private final class HudaMetricSubscriber: NSObject, MXMetricManagerSubscriber {
   func didReceive(_ payloads: [MXDiagnosticPayload]) {
@@ -1486,10 +1312,6 @@ private final class HudaMetricSubscriber: NSObject, MXMetricManagerSubscriber {
 }
 
 #if os(macOS)
-/// macOS principal class (`NSPrincipalClass` in `macos/Runner/Info.plist`).
-/// AppKit reports both recoverable event-loop exceptions and some uncaught
-/// exceptions during termination. Let AppKit report first: it can terminate
-/// here, or call the chained uncaught handler before returning.
 @objc(HudaApplication)
 final class HudaApplication: NSApplication {
   override func reportException(_ exception: NSException) {

@@ -87,7 +87,6 @@ class _PrayerAlertsStepState extends State<PrayerAlertsStep> {
     final scope = OnboardingScope.of(context);
     final onboarding = context.read<OnboardingCubit>();
     final alerts = scope.environment.alerts?.call();
-    // The headline describes the chosen style, so it follows the choice too.
     return ListenableBuilder(
       listenable: Listenable.merge([scope.access, ?alerts]),
       builder: (context, _) {
@@ -217,7 +216,6 @@ class _PrayerAlertsStepState extends State<PrayerAlertsStep> {
   }
 }
 
-/// Describes what the chosen alert style does, not always the full adhan.
 String _grantedMessage(AppLocalizations l10n, PrayerAlertStyle? style) =>
     switch (style) {
       PrayerAlertStyle.silent => l10n.setupAlertsMessageSilent,

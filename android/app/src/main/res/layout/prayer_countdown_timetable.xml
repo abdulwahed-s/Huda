@@ -1,10 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Expanded Timetable style: the timer line, the day's string of rosettes
-  (one over each cell, C2) and the day's times, the prayer the timer is
-  about in gold. The code fills the cells in
-  mirrored order for Arabic and Urdu and hides unused ones.
--->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

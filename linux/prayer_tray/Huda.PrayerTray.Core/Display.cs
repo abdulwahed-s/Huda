@@ -15,7 +15,6 @@ public sealed record DisplaySnapshot(int SchemaVersion, long AppliedRevision, st
     public ulong ChangeSerial { get; init; }
 }
 
-// The injected clock is used by tests only; the shipped service uses SystemClock.
 public sealed class DisplayEngine(IClock clock)
 {
     private readonly ScheduleCalculator _calculator = new(new RamadanCalendar());
@@ -53,7 +52,6 @@ public sealed class DisplayEngine(IClock clock)
             ? LocationClock.Resolve(now.InZone(DateTimeZoneProviders.Tzdb[loc.TimeZoneId]).Date
                 .PlusDays(1).AtMidnight(), DateTimeZoneProviders.Tzdb[loc.TimeZoneId])
             : now + Duration.FromHours(1);
-        // A disconnected extension expires its display; cached schedules never remain authoritative forever.
         var expiry = new[] { midnight, next?.Time ?? midnight, currentUntil ?? midnight, now + Duration.FromMinutes(2) }.Min();
         return new DisplaySnapshot(1, config?.Revision ?? 0, state, now.ToUnixTimeMilliseconds(),
             expiry.ToUnixTimeMilliseconds(), _schedule?.Today.ToString("yyyy-MM-dd", null),

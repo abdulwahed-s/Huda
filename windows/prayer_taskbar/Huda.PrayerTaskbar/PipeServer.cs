@@ -41,7 +41,6 @@ internal sealed class PipeServer(DispatcherQueue dispatcher,
             }
             catch (Exception error) when (error is IOException or OperationCanceledException or JsonException or InvalidDataException or UnauthorizedAccessException)
             {
-                // Also bound retries when a competing process holds the name.
                 try { await Task.Delay(100, _stop.Token); }
                 catch (OperationCanceledException) { }
             }
@@ -70,7 +69,6 @@ internal sealed class PipeServer(DispatcherQueue dispatcher,
             using var response = JsonDocument.Parse(ReadFrame(pipe, timeout.Token).GetAwaiter().GetResult());
             if (!response.RootElement.TryGetProperty("stopped", out var stopped) || stopped.ValueKind != JsonValueKind.True)
                 throw new IOException("The countdown companion did not acknowledge shutdown.");
-            // Give the primary process time to release installed binaries before an upgrade.
             bool exited;
             try { exited = guard.WaitOne(TimeSpan.FromSeconds(5)); }
             catch (AbandonedMutexException) { exited = true; }

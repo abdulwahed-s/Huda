@@ -11,13 +11,6 @@ import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
-/// How the Miqaat lock screen over a limited app looks and speaks ("Light
-/// behind the door", owner's pick 2026-12-11): always night, the carved
-/// door in the palette's gilt and wood, in the app's language, Numerals,
-/// Time format and day-period words. Android keeps it with the lock's
-/// settings (`MiqaatLockLook.kt`), iOS in the app group for the Screen Time
-/// shield (`MiqaatShieldText.swift`); before Huda sends one, they use the
-/// default palette and the phone's language.
 abstract final class NativeMiqaatLook {
   static const version = 1;
 
@@ -41,20 +34,16 @@ abstract final class NativeMiqaatLook {
           details: details,
           pureBlack: pureBlack,
         ),
-        // The door's leaves: the deep palette tone, a little darker.
         'wood': WidgetLanternTokens.hex(
           Color.lerp(dark.chrome, const Color(0xFF000000), 0.2)!,
         ),
       },
-      // Android's countdown, video and Quran player notifications.
       'notice': WidgetLanternTokens.notices(palette),
-      // The video's Live Activity on iOS: always on the night chrome.
       'night': {
         'chrome': WidgetLanternTokens.hex(dark.chrome),
         'chromeEnd': WidgetLanternTokens.hex(dark.chromeEnd),
         'gilt': WidgetLanternTokens.hex(dark.gilt),
       },
-      // The iOS Screen Time shield follows the phone's light or dark look.
       'shield': {'dark': _shield(dark, true), 'light': _shield(light, false)},
       'strings': {
         'am': l10n.timeAm,
@@ -135,8 +124,6 @@ abstract final class NativeMiqaatLook {
   static const _channel = MethodChannel('com.aw.huda/miqaat_lock');
   static String? _lastSent;
 
-  /// Sends the look to the Android lock screen or the iOS shield when it
-  /// changed. Never throws.
   static Future<void> publish({CacheHelper? cache}) async {
     if (!PlatformUtils.isAndroid && !PlatformUtils.isIOS) return;
     try {

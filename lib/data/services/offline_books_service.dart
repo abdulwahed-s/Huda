@@ -272,7 +272,6 @@ class OfflineBooksService {
       await CacheHelper.sharedPreferences
           .setString(_downloadProgressKey, jsonEncode(progressMap));
     } catch (e) {
-      // print('Failed to remove download progress: $e');
     }
   }
 
@@ -309,7 +308,6 @@ class OfflineBooksService {
         }
       }
     } catch (e) {
-      // print('Failed to cleanup orphaned files: $e');
     }
   }
 

@@ -50,8 +50,6 @@ class SamsungLockLifecycleTest {
     }
 
     private fun remove(id: Int) {
-        // Robolectric 4.16 exposes binding but no removal helper. Change only
-        // its host inventory so production discovery observes actual absence.
         ReflectionHelpers.getField<MutableMap<Int, Any>>(shadowOf(manager), "widgetInfos").remove(id)
     }
 

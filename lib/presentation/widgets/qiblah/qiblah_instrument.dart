@@ -104,15 +104,10 @@ class _QiblahInstrumentState extends State<QiblahInstrument>
 
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
 
-  /// Heading changes smaller than this keep the current target, so a phone
-  /// held still lets the dial settle instead of chasing sensor noise.
   static const double _headingDeadband = 0.4;
 
-  /// The heading the dial was last sent to, unwrapped like [_heading].
   double? _target;
 
-  /// Whether [a] and [b] differ only in what the dial and header animate
-  /// (the heading), so nothing rebuilt from the reading would change.
   static bool _sameShown(QiblahReading a, QiblahReading b) =>
       a.hasHeading == b.hasHeading &&
       a.qiblahBearing == b.qiblahBearing &&
@@ -128,8 +123,6 @@ class _QiblahInstrumentState extends State<QiblahInstrument>
     if (!mounted) return;
     final previous = _reading;
     final first = previous == null || !previous.hasHeading;
-    // Readings arrive at the sensor rate (100+ a second). The heading itself
-    // reaches the screen through [_heading], so rebuild only for the rest.
     final refreshed = reading.fix != QiblahFixState.refining && _refreshing;
     if (previous == null || refreshed || !_sameShown(previous, reading)) {
       setState(() {
@@ -330,8 +323,6 @@ class QiblahDial extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // One shape for every phase: swapping the face in and out of the
-              // builder would discard its rendered image.
               AnimatedBuilder(
                 animation: heading,
                 builder: (context, child) => Transform.rotate(
@@ -1201,13 +1192,6 @@ class _ReadoutPane extends StatelessWidget {
   }
 }
 
-/// Paints [painter] once into an image and shows that image.
-///
-/// The face turns with every compass reading. Impeller keeps no raster cache,
-/// so a rotated vector face (~150 paths and its numerals) is tessellated again
-/// on every frame, which stutters on weaker GPUs. A rotated image is a single
-/// textured quad. The image is redrawn only when the size, pixel ratio or
-/// painter's look changes.
 class _RasterizedFace extends StatefulWidget {
   const _RasterizedFace({required this.painter});
 
@@ -1255,9 +1239,6 @@ class _RasterizedFaceState extends State<_RasterizedFace> {
         }
         final painted = _painted;
         final rendered = _size;
-        // The dial shrinks while the calibration card shows, which can flicker
-        // with compass accuracy. Scaling the image down within a margin keeps
-        // it sharp and skips a full re-render per toggle.
         final fits =
             rendered != null &&
             size.width <= rendered.width &&

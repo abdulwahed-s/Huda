@@ -6,8 +6,6 @@ import '../../engine/recited.dart';
 import '../../engine/sketch.dart';
 import '../quran_page.dart';
 
-/// Afternoon light: a white wall, sun through an arched window, and the shadow
-/// of an olive branch that moves when the air does.
 class LightPage extends QuranPage {
   LightPage(QuranWords text)
     : super(
@@ -69,7 +67,6 @@ class LightPage extends QuranPage {
       return _Twig(x, y, degrees * pi / 180, length, bend, soft, dark, leaves);
     }
 
-    // Nearest the wall is sharpest. Most of it stays clear of the words.
     return [
       twig(560, 60, 158, 330, .55, 3.2, .80),
       twig(575, 150, 171, 250, .40, 4.6, .72),
@@ -101,7 +98,6 @@ class LightPage extends QuranPage {
       ),
   ]);
 
-  /// The plaster: broad trowel marks and fine grain, lit from the left.
   static (Rgb, double) _wall(Noise n, double x, double y) {
     double height(double x, double y) =>
         n.fbm(x * .010 + y * .004, y * .018 - x * .003, 4) * 2.4 +
@@ -117,8 +113,6 @@ class LightPage extends QuranPage {
     );
   }
 
-  /// The wall around the light of a pointed window, which leans as the sun
-  /// does: sharp at the top, softer where the light has travelled further.
   static (Rgb, double) _window(Noise n, double x, double y) {
     final across = x - 282 + (y - 480) * .115, down = y + (x - 270) * .10;
     const half = 226.0, spring = 236.0;
@@ -126,7 +120,6 @@ class LightPage extends QuranPage {
     if (down > spring) {
       inside = half - across.abs();
     } else {
-      // Two arcs that meet in a point.
       final dx = across.abs() + 96, dy = down - spring;
       inside = half + 96 - sqrt(dx * dx + dy * dy);
     }
@@ -134,20 +127,15 @@ class LightPage extends QuranPage {
     return (const Rgb(1, 1, 1), 1 - smooth(-soft, soft, inside));
   }
 
-  /// A leaf's shadow is baked this long, and this wide from its rib.
   static const _long = 48.0, _wide = 6.5;
 
   static PixelField _leafShadow(double soft, double dark) => (n, x, y) {
     final u = clamp(x / _long);
     final edge = _wide * pow(sin(pi * (.03 + .94 * pow(u, .82))), .8);
     final off = y.abs() - edge + (x - u * _long).abs();
-    // Leaf over leaf is a little darker, never black.
     return (const Rgb(1, 1, 1), .86 * dark * smooth(soft, -soft, off));
   };
 
-  // ----------------------------------------------------------------- the air
-
-  /// Long, uneven breaths of the breeze.
   double _breath(double k) =>
       (sin(t * .52 + k) +
           .55 * sin(t * .91 + k * 2.3) +
@@ -176,7 +164,6 @@ class LightPage extends QuranPage {
           leaf.angle +
           _breath(leaf.own) * .10 * gust +
           sin(t * 2.6 + leaf.own * 5) * .030 * gust;
-      // Leaves turn a little, so their shadows thin and fill.
       final turn = .80 + .20 * sin(t * .8 + leaf.own * 3) * gust;
       place(
         o.dx,
@@ -189,8 +176,6 @@ class LightPage extends QuranPage {
     }
   }
 
-  /// A thin stem with soft edges: shapes within each other, whose shadows add
-  /// up to one that fades from its middle to its sides.
   void _stem(_Twig twig, List<Offset> at, List<double> angles) {
     const n = 6;
     final soft = twig.soft * .8;
@@ -220,8 +205,6 @@ class LightPage extends QuranPage {
   @override
   void paintWorld() {
     layer('wall');
-    // All shadows together, and then their colour: cool, and warmer near the
-    // ground.
     c.saveLayer(_all, Paint());
     group(() {
       c.translate(glide(.16, 28), 0);

@@ -36,7 +36,6 @@ import 'package:huda/presentation/widgets/share/styles/style_picker.dart';
 
 part 'share_studio.dart';
 
-/// Opens the share sheet for [content] drawn in [style].
 Future<void> showHudaShareSheet({
   required BuildContext context,
   required String title,
@@ -61,13 +60,6 @@ Future<void> showHudaShareSheet({
   ),
 );
 
-/// The share sheet: a format picker, a preview of the image series, and
-/// share image, share text, copy text and save.
-///
-/// The body owns a [ShareSeries]: it lays out and renders the chosen format
-/// ahead while the sheet opens, keeps every page per format, and drops
-/// them when [content] changes (an option was ticked). The format is
-/// remembered per content kind.
 class HudaShareSheetBody extends StatefulWidget {
   const HudaShareSheetBody({
     super.key,
@@ -92,38 +84,27 @@ class HudaShareSheetBody extends StatefulWidget {
     this.names,
   });
 
-  /// The screen under the sheet: images render in its overlay and themes,
-  /// and failure toasts show on it.
   final BuildContext captureContext;
   final ShareContent content;
   final ShareStyle style;
   final bool catalogue;
   final ShareFontService? fontService;
 
-  /// What a card adds: its wordings and its arrival.
   final ShareStudio? studio;
 
-  /// After an image was shared (the share sheet closed without being
-  /// dismissed) or saved.
   final VoidCallback? onDelivered;
 
-  /// The names as typed (null when not set), shared with a video made
-  /// from the same sheet: either side's change shows on both.
   final ValueNotifier<(String?, String?)>? names;
 
-  /// The file name without extension; a series adds `-1of3`.
   final String fileName;
 
-  /// The text that travels with the shared images.
   final String imageText;
   final String? imageSubject;
   final String? previewLabel;
   final VoidCallback onShareText;
 
-  /// Options (include translation, include tafsir…).
   final Widget? controls;
 
-  /// One option that switches on its own, shown as a chip.
   final ShareToggle? toggle;
   final bool validatingRange;
   final Widget Function(ShareStyle, ShareFormat, bool)? rangeControls;
@@ -182,10 +163,8 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
   final _namesKey = GlobalKey();
   String? _sender, _recipient;
 
-  /// The names as typed, for a names sheet opened again.
   String? _fromName, _toName;
 
-  /// Ticks after each build, so a choice sheet over the body follows it.
   final _changes = ValueNotifier<int>(0);
 
   void _namesChanged(String? from, String? to) {
@@ -222,10 +201,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
         )
       : choice;
 
-  /// Where the images render and failures show: the screen under the
-  /// sheet while it can (mounted, under an overlay). A caller that passed a
-  /// context that can't (a navigator's own, a dialog that closed) gets the
-  /// sheet's, so the card still renders.
   BuildContext get _capture {
     final screen = widget.captureContext;
     if (screen.mounted && Overlay.maybeOf(screen) != null) return screen;
@@ -234,8 +209,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
 
   late BuildContext _seriesContext;
 
-  /// The series renders with its context; if that one left the tree, start
-  /// again with one that can.
   void _keepSeriesContext() {
     if (_seriesContext.mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -363,8 +336,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
     if (shared != null && (shared.$1 != null || shared.$2 != null)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _namesFromVideo());
     } else if (widget.content is CardShareContent) {
-      // A card is signed with the saved name from the start; the names
-      // sheet only opens to change it.
       ShareSender.read().then((name) {
         if (!mounted || name == null || name.isEmpty || _fromName != null) {
           return;
@@ -422,7 +393,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
     }
   }
 
-  /// Names typed in the video studio of the same sheet.
   void _namesFromVideo() {
     final names = widget.names?.value;
     if (!mounted || names == null) return;
@@ -459,8 +429,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
     _pages = GlobalKey<_PreviewPagesState>();
   }
 
-  /// Lays out the chosen format first (the preview), then renders its
-  /// pages one per frame, then counts the other formats.
   void _renderAhead([Duration delay = const Duration(milliseconds: 300)]) {
     _ahead?.cancel();
     _ahead = Timer(delay, () async {
@@ -475,10 +443,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
       try {
         final series = await _series.layout(format);
         if (!current()) return;
-        // A series too long for this format has no images to render, but
-        // the other formats are still counted, so the picker shows where
-        // it does fit. A long series (a whole surah) renders only the page
-        // on show ahead; sharing and saving stream the rest.
         final first = _page;
         final ahead = series.count <= owner.pngWindow ? series.count : 1;
         for (var i = 0; !series.tooLong && i < ahead; i++) {
@@ -495,7 +459,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
           await _series.layout(other, countOnly: true);
         }
       } catch (_) {
-        // The series shows the failure; nothing to do here.
       }
     });
   }
@@ -530,7 +493,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
       await copy();
       success = true;
     } catch (_) {
-      // A failed clipboard write can be retried from the sheet.
     }
     if (!mounted) return;
     setState(() {
@@ -562,9 +524,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
     if (mounted && total > 1) setState(() => _progress = (done, total));
   }
 
-  /// Saves the series. A tap before measuring finishes waits for it; an
-  /// option changed meanwhile saves the new content; too long for this
-  /// format shows that state, never a failure.
   Future<void> _save() async {
     if (_exporting || _downloading) return;
     setState(() {
@@ -588,9 +547,9 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
         } on ShareSeriesCancelled {
           return;
         } on ShareSeriesStale {
-          saved = null; // The content changed: save the current one.
+          saved = null;
         } on ShareSeriesTooLong {
-          saved = null; // The preview shows the too-long note.
+          saved = null;
           break;
         }
       }
@@ -652,11 +611,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
       _stopping = false;
     });
     try {
-      // A tap before measuring finishes waits for it; an option changed
-      // meanwhile shares the new content; too long for this format shows
-      // that state (the preview's note), never a failure.
-      // Written to files page by page, so a long series (a whole surah)
-      // never sits in memory.
       List<String>? files;
       for (var attempt = 0; attempt < 3 && files == null; attempt++) {
         if (!mounted || _downloading) return;
@@ -708,7 +662,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
     onChanged: _exporting || pending ? null : _select,
     counts: {
       for (final f in ShareFormat.values)
-        // A card is one page; only a rare second one is worth a number.
         if (_series.countOf(f) case final s?
             when !s.tooLong && (_card == null || s.count > 1))
           f: s.count,
@@ -997,10 +950,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
     );
   }
 
-  /// The series preview: the pages at the format's aspect, swipeable, with
-  /// a page indicator; a quiet panel while measuring, when the content is
-  /// too long, or after a failure. A card's [frame] goes around its page
-  /// and stays while the page changes.
   Widget _preview(
     BuildContext context,
     double maxHeight, {
@@ -1095,7 +1044,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
           child: _EaseSize(
             duration: change,
             curve: motion.standard,
-            // A card's envelope is wider than its page.
             clip: frame == null ? Clip.hardEdge : Clip.none,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1180,8 +1128,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
   }
 }
 
-// AnimatedSwitcher keeps the outgoing view alive until its fade finishes.
-// Its controller must live exactly as long as that view.
 class _PreviewPages extends StatefulWidget {
   const _PreviewPages({
     required super.key,
@@ -1212,7 +1158,6 @@ class _PreviewPagesState extends State<_PreviewPages> {
     onDetach: (p) => p.isScrollingNotifier.removeListener(_scrollChanged),
   );
 
-  // Check synchronously on tap too, before the disabled actions rebuild.
   bool get scrolling => controller.hasClients && controller.position.isScrollingNotifier.value;
 
   void _scrollChanged() => widget.onScrollChanged();
@@ -1233,7 +1178,6 @@ class _PreviewPagesState extends State<_PreviewPages> {
   );
 }
 
-/// The preview's quiet panel: measuring (a lamp), too long, or failed.
 class _PreviewPanel extends StatelessWidget {
   const _PreviewPanel({
     super.key,
@@ -1365,8 +1309,6 @@ class HudaShareOption extends StatelessWidget {
       liveRegion: announce,
       label: label,
       excludeSemantics: true,
-      // Unavailable (a series too long for this format): quieted, so it
-      // doesn't read as an action.
       child: AnimatedOpacity(
         opacity: onTap == null && !busy && !announce ? 0.42 : 1,
         duration: fade,

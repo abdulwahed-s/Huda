@@ -36,8 +36,6 @@ void callbackDispatcher() {
     }
     return guardBackgroundTask(task, () async {
       WidgetsFlutterBinding.ensureInitialized();
-      // `return await` matters: without `await` the surrounding catch only
-      // sees synchronous throws and async failures escape unreported.
       switch (task) {
         case PrayerNotificationBackgroundScheduler.taskName:
         case PrayerNotificationBackgroundScheduler.legacyTaskName:
@@ -64,24 +62,11 @@ Future<bool> _runLabTask(String task) async {
     }
     throw StateError('Lab one-off WorkManager failure');
   });
-  // WorkManager maps false to retry. This lab job must run just once.
   return true;
 }
 
-/// A task that ran at least this long skips the post-task send.
 const Duration _longTask = Duration(seconds: 20);
 
-/// Runs a background [body] so every failure is reported and none is lost.
-///
-/// WorkManager may run a task in a headless engine, where `main.dart`'s zone
-/// and handlers do not exist, or in-process on the main engine (workmanager
-/// 0.9.3). So "background" is "the main-isolate flag is unset", and the
-/// platform handler is only replaced in a headless engine.
-///
-/// Reports through `CrashReporter` (mechanism `background_isolate`), waits for
-/// the outbox write, then flushes with a 5 s budget when headless: the sender
-/// needs no Supabase, and people who rely on background adhan rarely open the
-/// app. Returns `false` when [body] threw.
 Future<bool> guardBackgroundTask(String task, Future<bool> Function() body) {
   final completer = Completer<bool>();
   final headless = !CrashReporter.isMainIsolate;
@@ -106,7 +91,6 @@ Future<bool> guardBackgroundTask(String task, Future<bool> Function() body) {
           succeeded = await body();
           Breadcrumbs.add('background', 'task $task finished ok=$succeeded');
         } catch (error, stackTrace) {
-          // Nothing in here may throw: the task must always complete.
           try {
             debugPrint('Workmanager task $task failed: $error');
             Breadcrumbs.add('background', 'task $task failed');
@@ -122,8 +106,6 @@ Future<bool> guardBackgroundTask(String task, Future<bool> Function() body) {
           await CrashReporter.awaitPendingWrites(
             timeout: const Duration(seconds: 2),
           );
-          // Nothing queued is a cheap no-op inside flush. A task that already
-          // ran long (an iOS BGTask is close to its limit) doesn't send.
           if (headless && clock.elapsed < _longTask) {
             await CrashReporter.flushWithBudget();
           }
@@ -134,7 +116,6 @@ Future<bool> guardBackgroundTask(String task, Future<bool> Function() body) {
       }
     },
     (error, stackTrace) {
-      // An async error nobody awaited. Report it; the task result stands.
       CrashReporter.report(
         error,
         stackTrace,
@@ -290,7 +271,6 @@ Future<bool> _renewAthkar() async {
   final cache = CacheHelper();
   await cache.init();
   if (cache.getData(key: 'randomAthkar') != true) return true;
-  // An incomplete sync registers its own retry task.
   await NotificationOrchestrator(cache: cache).syncNow(
     'athkar-background-renewal',
     categories: {ReminderCategory.randomAthkar},

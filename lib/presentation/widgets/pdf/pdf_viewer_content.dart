@@ -134,7 +134,6 @@ class _PdfViewerContentState extends State<PdfViewerContent> {
         if (!_isCurrentLoad(generation, source)) return;
         setState(() => _previewDocument = preview);
       } on Object {
-        // Preview is optional; the full document still loads.
       }
     }
 

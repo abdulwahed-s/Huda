@@ -74,7 +74,6 @@ class HudaAiMarkdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: hudaAiTextDirection(data),
-    // flutter_markdown_plus still draws with Flutter's own Material library.
     // ignore: deprecated_member_use
     child: MaterialUiCompatibilityBridge(
       child: MarkdownBody(

@@ -5,23 +5,16 @@ import 'package:huda_notifications/huda_notifications.dart';
 import 'package:permission_handler/permission_handler.dart' as handler;
 import 'package:url_launcher/url_launcher.dart';
 
-/// What Huda can do about notification access right now.
 enum NotificationPermissionState {
-  /// Notifications are allowed.
   granted,
 
-  /// Apple's quiet delivery: allowed, without banners or sound.
   provisional,
 
-  /// The system prompt can still be shown.
   promptable,
 
-  /// Only the user can change it, in the system settings.
   settingsOnly,
 }
 
-/// Whether Huda may show notifications, and the system prompts and settings
-/// for it, through Huda's own platform code on every platform.
 abstract final class NotificationPermissions {
   static TargetPlatform? get _platform =>
       kIsWeb ? null : defaultTargetPlatform;
@@ -31,11 +24,8 @@ abstract final class NotificationPermissions {
   @visibleForTesting
   static PrayerHostApi android = PrayerHostApi();
 
-  /// Android refused the last request without showing its prompt. Its status
-  /// alone never says so, so the answer is kept until the settings open.
   static bool _androidBlocked = false;
 
-  /// Notifications are allowed (Android also needs the permission on 13+).
   static Future<bool> areEnabled() async => switch (_platform) {
     TargetPlatform.android => (await android.getCapabilities()).notifications,
     TargetPlatform.iOS ||
@@ -48,7 +38,6 @@ abstract final class NotificationPermissions {
     _ => true,
   };
 
-  /// The single source for notification access, shared by every page.
   static Future<NotificationPermissionState> state() async {
     try {
       switch (_platform) {
@@ -83,8 +72,6 @@ abstract final class NotificationPermissions {
     }
   }
 
-  /// Shows the system prompt where one exists; true when allowed afterwards.
-  /// Never opens the system settings; see [openSettings].
   static Future<bool> request() async {
     switch (_platform) {
       case TargetPlatform.android:
@@ -102,8 +89,6 @@ abstract final class NotificationPermissions {
     }
   }
 
-  /// Opens the system page where the user can allow Huda's notifications.
-  /// Only call this from something the user tapped.
   static Future<void> openSettings() async {
     try {
       switch (_platform) {
@@ -127,8 +112,6 @@ abstract final class NotificationPermissions {
     }
   }
 
-  /// `authorized`, `denied`, `provisional` or `notDetermined` on iOS and
-  /// macOS; empty elsewhere or when it can't be read.
   static Future<String> appleAuthorization() async {
     if (!_apple) return '';
     try {
@@ -142,7 +125,6 @@ abstract final class NotificationPermissions {
     }
   }
 
-  /// Shows the system prompt on iOS and macOS; true when granted.
   static Future<bool> requestApple() async {
     if (!_apple) return false;
     try {
@@ -156,7 +138,6 @@ abstract final class NotificationPermissions {
     }
   }
 
-  /// Opens Huda's page in macOS Notifications settings.
   static Future<bool> openMacOSSettings() async {
     if (_platform != TargetPlatform.macOS) return false;
     try {
@@ -170,7 +151,6 @@ abstract final class NotificationPermissions {
     }
   }
 
-  /// Exact alarms are allowed. Always true outside Android.
   static Future<bool> canScheduleExact() async {
     if (_platform != TargetPlatform.android) return true;
     try {
@@ -181,8 +161,6 @@ abstract final class NotificationPermissions {
     }
   }
 
-  /// Opens Android's exact alarm setting. Returns the current state; the
-  /// caller checks again when Huda resumes.
   static Future<bool> requestExact() async {
     if (await canScheduleExact()) return true;
     try {

@@ -6,15 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:huda/core/services/widget_lantern_tokens.dart';
 import 'package:huda/core/theme/app_colors.dart';
 
-/// The Quran verse widget's design, "gilt strapwork" (owner pick,
-/// 2026-12-10): the surah's pattern carved as gilt-edged strapwork fills the
-/// widget, and the ayah sits in a scalloped 12-lobed medallion opened in it,
-/// with the surah's name in a cartouche on the medallion's crown.
-///
-/// Colours are derived here from the app's Lantern tokens and sent to the
-/// native widgets as `quranWidgetColors` (see [toJson]); the Swift and Kotlin
-/// widgets and the Settings preview draw the same geometry
-/// ([QuranWidgetGeometry]), so keep the three in step.
 @immutable
 class QuranWidgetColors {
   const QuranWidgetColors({
@@ -32,32 +23,24 @@ class QuranWidgetColors {
     required this.rosette,
   });
 
-  /// The widget's ground, a diagonal gradient.
   final Color field;
   final Color fieldEnd;
 
-  /// The strapwork: a gilt edge around a band of [strapFill].
   final Color strapEdge;
   final Color strapFill;
 
-  /// The medallion's inside (a radial light from [medallion] at the centre to
-  /// [medallionEnd]) and its gilt rim.
   final Color medallion;
   final Color medallionEnd;
   final Color rim;
 
-  /// The name's cartouche on the crown.
   final Color cartouche;
   final Color name;
 
   final Color ayah;
   final Color translation;
 
-  /// The 12-lobed rosette that ends the ayah, with its number.
   final Color rosette;
 
-  /// Dark: the palette's deep chrome plate with luminous gilt. Light: a page
-  /// tinted with the palette, the ayah in its deep ink, engraved gilt.
   factory QuranWidgetColors.of(
     AppColorTheme palette,
     Brightness brightness, [
@@ -113,8 +96,6 @@ class QuranWidgetColors {
     'rosette': WidgetLanternTokens.hex(rosette),
   };
 
-  /// The `quranWidgetColors` payload: both appearances, so the widget can
-  /// follow the system's light/dark switch without waiting for the app.
   static String payload(
     AppColorTheme palette, [
     HudaDetails? details,
@@ -126,19 +107,12 @@ class QuranWidgetColors {
   });
 }
 
-/// The widget family a size falls in. Android's resizable widget maps its
-/// cell size here (see `QuranWidgetSize.fromDimensions` in Kotlin).
 enum QuranWidgetFamily { small, medium, large }
 
-/// The widget's geometry, shared (as numbers) with `HudaWidget.swift` and
-/// `QuranWidgetRenderer.kt`.
 abstract final class QuranWidgetGeometry {
-  /// The medallion's lobes (Quran's count) and their depth.
   static const lobes = 12;
   static const lobeDepth = 0.05;
 
-  /// The outer hairline sits a little outside the rim; the strapwork stops
-  /// there.
   static const outerScale = 1.035;
 
   static QuranWidgetFrame frame(Size size, QuranWidgetFamily family) {
@@ -171,8 +145,6 @@ abstract final class QuranWidgetGeometry {
     );
   }
 
-  /// A point on the scalloped medallion at angle [a] (radians), scaled by
-  /// [k]. The cusps fall between the lobes.
   static Offset lobed(QuranWidgetFrame f, double a, [double k = 1]) {
     final r = k * (1 + lobeDepth * ((math.cos(lobes / 2 * a)).abs() - 1));
     return Offset(
@@ -181,19 +153,12 @@ abstract final class QuranWidgetGeometry {
     );
   }
 
-  /// The medallion outline as points (closed).
   static List<Offset> medallion(QuranWidgetFrame f, [double k = 1]) => [
     for (var i = 0; i < 240; i++) lobed(f, i / 240 * 2 * math.pi, k),
   ];
 
-  /// The order patterns come in as the ayat rotate: all thirteen, the
-  /// owner's four favourites (rosettes, six-pointed stars, hexagrams, close
-  /// twelve-pointed stars) twice, and never the same one twice running.
   static const cycle = [4, 5, 0, 6, 2, 7, 3, 8, 1, 9, 4, 10, 0, 11, 2, 12, 3];
 
-  /// The pattern for the ayah at [position] of the [count] the widget
-  /// rotates through. Fixed per ayah; the next ayah always differs, including
-  /// across the wrap from the last ayah back to the first.
   static QuranWidgetPattern patternAt(int position, int count) {
     var k = math.max(position, 0) % cycle.length;
     if (count > 1 && position == count - 1 && cycle[k] == cycle[0]) {
@@ -218,21 +183,14 @@ class QuranWidgetFrame {
   final double radiusX;
   final double radiusY;
 
-  /// The pattern's cell and the strap's width.
   final double unit;
   final double strap;
 
-  /// Where the ayah and translation are set, inside the medallion.
   final Rect text;
 
-  /// The cartouche's centre: the medallion's crown.
   Offset get crown => Offset(center.dx, center.dy - radiusY);
 }
 
-/// Five patterns built with Hankin's polygons-in-contact method on
-/// Archimedean tilings (the construction behind classical girih): rays leave
-/// every edge's midpoint at the contact angle and meet their neighbours'.
-/// None is the 8-fold khatam (the system's) or a weekday engraving.
 enum QuranWidgetPattern {
   hexagonal('6.6.6', 60, 1.0),
   twelveStars('4.6.12', 52, 2.2),
@@ -252,14 +210,10 @@ enum QuranWidgetPattern {
 
   final String tiling;
 
-  /// The contact angle, in degrees.
   final double contact;
 
-  /// The lattice spacing, in pattern units.
   final double scale;
 
-  /// The pattern's segments covering [size], centred on [origin], as
-  /// x1, y1, x2, y2 quadruples.
   List<double> segments(double unit, Size size, Offset origin) {
     final out = <double>[];
     final l = unit * scale;
@@ -311,7 +265,6 @@ void _tile(
   double halfH,
   void Function(List<Offset>) f,
 ) {
-  // The square-lattice tilings first.
   if (tiling == '4.4.4.4') {
     _square(
       l,
@@ -322,7 +275,6 @@ void _tile(
     return;
   }
   if (tiling == '3.3.4.3.4') {
-    // Snub square: squares turned ±15° alternately, triangles between.
     final s = l / ((math.sqrt(6) + math.sqrt2) / 2);
     final squares = <List<Offset>>[];
     _square(l, halfW, halfH, (p) {
@@ -423,9 +375,6 @@ void _square(double l, double halfW, double halfH, void Function(Offset) f) {
   }
 }
 
-/// Emits [squares] and the equilateral triangles between them: on each
-/// square edge, the outward triangle whose apex is another square's corner.
-/// Every polygon is wound the same way, so the rays all turn inward.
 void _withTriangles(
   List<List<Offset>> squares,
   double s,

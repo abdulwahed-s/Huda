@@ -11,8 +11,6 @@ import '../../engine/strokes.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// Thunder: a storm stands far away over the plain. Light breathes inside its
-/// clouds, softly and slowly; it moves off, and behind it the stars are clear.
 class StormPage extends CardPage {
   StormPage(CardWords text)
     : super(
@@ -59,7 +57,6 @@ class StormPage extends CardPage {
   double get _down => mix(mix(0, 138, rise), 128, back);
   double get _away => e(1, duration);
 
-  /// The cloud: puffs heaped on a wide flat foot, and higher in the middle.
   static final List<(double, double, double)> _puffs = () {
     final r = Random(12), out = <(double, double, double)>[];
     for (final (cx, cy, rx, ry, n, z) in const [
@@ -69,7 +66,7 @@ class StormPage extends CardPage {
       (250.0, 444.0, 74.0, 46.0, 13, 40.0),
       (384.0, 590.0, 92.0, 34.0, 12, 36.0),
       (74.0, 606.0, 92.0, 22.0, 10, 30.0),
-      (300.0, 404.0, 44.0, 22.0, 6, 30.0), //
+      (300.0, 404.0, 44.0, 22.0, 6, 30.0),
     ]) {
       for (int i = 0; i < n; i++) {
         final a = r.nextDouble() * tau, l = sqrt(r.nextDouble());
@@ -83,8 +80,6 @@ class StormPage extends CardPage {
     return out;
   }();
 
-  /// The puffs round every place, in squares of [_square]; empty where the
-  /// sky is.
   static const _square = 32.0;
   static final _near = <int, List<(double, double, double)>>{};
   static List<(double, double, double)> _puffsAt(double x, double y) {
@@ -97,11 +92,9 @@ class StormPage extends CardPage {
     ];
   }
 
-  /// How far [at] is from the [i]th row of squares.
   static double _gap(double at, int i) =>
       max(0, max(i * _square - at, at - (i + 1) * _square));
 
-  /// Where a point lies on the heap: how it leans to us, and how solid it is.
   static (double, double, double, double) _heap(Noise n, double x, double y) {
     final a = n.fbm(x * .016, y * .016, 5) - .5,
         b = n.fbm(x * .016 + 31, y * .016 + 9, 5) - .5,
@@ -114,7 +107,6 @@ class StormPage extends CardPage {
       final dx = (wx - cx) / r, dy = (wy - cy) / r, q = dx * dx + dy * dy;
       edge = min(edge, (sqrt(q) - 1) * r);
       if (q < 1.3) {
-        // Puffs melt into each other where they meet.
         final w = exp((q < 1 ? sqrt(1 - q) * r : (1 - q) * r) / 5.5);
         sum += w;
         nx += dx * w;
@@ -148,7 +140,6 @@ class StormPage extends CardPage {
     return (k, solid * _foot(y));
   }
 
-  /// The same heap, seen by the lights inside it.
   static void _lit(
     Noise n,
     double x,
@@ -195,7 +186,7 @@ class StormPage extends CardPage {
           (.56, 0x263a68),
           (.74, 0x46608a),
           (.87, 0x7f93a8),
-          (1, 0xc0b8ac), //
+          (1, 0xc0b8ac),
         ],
         seed: 181,
         stroke: 0xd5e2ff,
@@ -271,7 +262,6 @@ class StormPage extends CardPage {
       strokes: 2000,
       z: 1.3,
     );
-    // Wet places that hold the sky.
     final r = Random(5);
     for (final (x, y, w, h) in const [
       (150.0, 716.0, 90.0, 5.0),
@@ -369,7 +359,6 @@ class StormPage extends CardPage {
         layer('high');
       });
     });
-    // Slow breaths of light, each somewhere else in the heap.
     double breath(double from, double long) =>
         pow(sin(pi * clamp((t - from) / long)), 2).toDouble();
     final glow = [
@@ -378,19 +367,16 @@ class StormPage extends CardPage {
     ];
     group(() {
       c.translate(0, down * .97);
-      // The storm goes: smaller, further to the left.
       final z = mix(.80, .46, off), x = mix(10, -40, off);
       group(() {
         c.translate(200 + x, 652);
         c.scale(z);
         c.translate(-200, -652);
-        // Rain under it, like a curtain.
         final s = Strokes(), r = Random(6);
         for (int i = 0; i < 150; i++) {
           final x = 30 + r.nextDouble() * 400,
               f = (r.nextDouble() + t * .5) % 1,
               y = 610 + f * 40;
-          // It thins out over the water.
           final a = (6 * (1 - smooth(.5, 1, f))).ceil() / 6;
           s.line(x, y, x - 5, y + 22, 0xb8c6d4, 1, .30 * a);
         }
@@ -418,7 +404,6 @@ class StormPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('plain');
-      // The ground answers the light a little.
       rect(
         -10,
         660,

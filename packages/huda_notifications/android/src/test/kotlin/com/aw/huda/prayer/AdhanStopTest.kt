@@ -14,7 +14,6 @@ import org.robolectric.*
 import org.robolectric.annotation.Config
 import java.util.concurrent.*
 
-/** Stop always wins: from the notification, the alarm screen, and before the player exists. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class AdhanStopTest {
@@ -30,7 +29,6 @@ class AdhanStopTest {
         context.createDeviceProtectedStorageContext().deleteDatabase("huda_prayer_execution.db")
         runtime = PrayerNotificationRuntime.get(context)
         offMain { runtime.initialize() }
-        // Busy delivery work: the preview's asset lookup queues behind it.
         runtime.delivery.execute { gate.await(30, TimeUnit.SECONDS) }
     }
     @After fun cleanup() { gate.countDown(); PrayerNotificationRuntime.clearForTesting(); io.shutdownNow() }
@@ -47,7 +45,6 @@ class AdhanStopTest {
         PrayerActionReceiver().onReceive(runtime.context, stop)
         assertNull("Stop must not wait for the delivery executor", runtime.liveSession)
         drain()
-        // The asset lookup that was queued before Stop never starts a player.
         assertNull(runtime.liveSession)
     }
 
@@ -95,14 +92,12 @@ class AdhanStopTest {
         assertEquals(evening, look.clock(java.time.ZonedDateTime.parse("2026-12-11T18:42:00+04:00[Asia/Muscat]"), true))
         assertEquals("متبقٍ ٣:٠٥", look.left(look.digits("3:05")))
         assertNull(look.callMeaning("fajr"))
-        // A look sent in another language keeps its colours and numerals but not its words.
         val english = AdhanAlarmLook.parse(runtime.alarmLook, "en")
         assertEquals(0xFF5B3A8C.toInt(), english.colors.lit)
         assertEquals("Prayer is better than sleep", english.callMeaning("fajr"))
         assertEquals(AdhanAlarmLook.Clock("٠٥:١٨", null, false),
             AdhanAlarmLook.parse("""{"version":1,"language":"en","digits":"arabicIndic","use24h":true,"colors":{}}""", "en")
                 .clock(java.time.ZonedDateTime.parse("2026-12-11T05:18:00Z"), false))
-        // Stored before the first unlock, read back by a new process.
         PrayerNotificationRuntime.clearForTesting()
         runtime = PrayerNotificationRuntime.get(RuntimeEnvironment.getApplication())
         offMain { runtime.initialize() }
@@ -117,7 +112,6 @@ class AdhanStopTest {
         assertEquals(AdhanAlarmLook.Clock("5:18", "ÖÖ", true),
             AdhanAlarmLook.parse(null, "tr").clock(java.time.ZonedDateTime.parse("2026-12-11T05:18:00Z"), false))
         assertTrue(fresh.eyebrow(java.time.LocalDate.parse("2026-12-11")).contains("১১"))
-        // Unreadable or unknown payloads never reach the screen.
         assertThrows(IllegalArgumentException::class.java) { AdhanAlarmLook.validate("""{"version":2,"colors":{}}""") }
         assertThrows(IllegalStateException::class.java) { AdhanAlarmLook.validate("not json") }
         assertEquals(AdhanAlarmLook.fallbackColors, AdhanAlarmLook.parse("""{"version":1,"colors":{"top":"nope"}}""", "en").colors)
@@ -130,7 +124,6 @@ class AdhanStopTest {
     }
 
     @Test fun fridayDhuhrIsJumuah() {
-        // 2026-12-11 is a Friday; 2026-12-10 a Thursday.
         assertEquals("Jumu'ah", NativePrayerStrings.prayerName("en", "dhuhr", "2026-12-11"))
         assertEquals("الجمعة", NativePrayerStrings.prayerName("ar", "dhuhr", "2026-12-11"))
         assertEquals("Dhuhr", NativePrayerStrings.prayerName("en", "dhuhr", "2026-12-10"))

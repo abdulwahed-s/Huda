@@ -8,33 +8,6 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-/**
- * `com.aw.huda/video_jobs` (`VideoBackground` in Dart,
- * `lib/core/services/video/video_background.dart`): the render job's
- * foreground service, its progress notification and the done notification.
- *
- * - `begin {job, title, text, progress, cancel, channel}` → whether the
- *   foreground service started.
- * - `update {job, title, text, progress}`, `end {job}`.
- * - `notify {id, title, body, payload, channel}` → `posted` / `notAllowed` /
- *   `failed`. The tap opens Huda with the payload, which reaches
- *   `NotificationTaps` through huda_notifications' reminder taps.
- * - `dismiss {id}`.
- * - `surface {…}` (phase 4c): the job as the ongoing notification shows it
- *   ([VideoSurfaceNotification]: Android 16 ProgressStyle, promoted to a Live
- *   Update; the classic bar before). `dismissSurface {job}`, `liveActivity`
- *   (false: iOS only) and `pendingOpen` (null: taps arrive as payloads).
- * - `notify` also takes `cover` (the large icon) and `actions`
- *   (`[{label, action, payload}]`, e.g. Share and Save): each opens Huda with
- *   its payload, which `NotificationTaps` routes with the action.
- * - Calls Dart: `cancelRequested {job}` (the Cancel action), `timeout {job}`
- *   (Android ended the service).
- *
- * Lives with the engine ([attach]), so a render survives the Activity being
- * recreated. When the engine is destroyed (the task swiped away) the render
- * dies with it: the service stops and Dart reports the job as interrupted on
- * the next launch.
- */
 class VideoJobsChannel private constructor(
     private val context: Context,
     engine: FlutterEngine,
@@ -125,7 +98,6 @@ class VideoJobsChannel private constructor(
         val job = Regex("\"job\":\"([^\"]*)\"").find(call.argument<String>("payload").orEmpty())
             ?.groupValues?.get(1).orEmpty()
         val builder = NotificationCompat.Builder(context, VideoRenderService.CHANNEL_ID)
-            // Only a ready video has buttons (Share, Save): the closed slate.
             .setSmallIcon(
                 if (call.argument<List<*>>("actions").isNullOrEmpty()) R.drawable.ic_notification_video
                 else R.drawable.ic_notification_video_ready,
@@ -137,7 +109,6 @@ class VideoJobsChannel private constructor(
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(VideoRenderService.openIntent(context, job, id))
-        // `n2`: the cover beside the words, then Share and Save.
         VideoSurfaceNotification.doneCover(call.argument<String>("cover"))?.let { builder.setLargeIcon(it) }
         call.argument<List<Map<String, Any?>>>("actions")?.forEachIndexed { index, action ->
             val label = action["label"] as? String ?: return@forEachIndexed
@@ -145,7 +116,6 @@ class VideoJobsChannel private constructor(
             val intent = VideoRenderService.openIntent(
                 context,
                 job,
-                // Distinct from the tap's request code (the id itself).
                 id xor (0x40000000 + index + 1),
                 action = name,
                 actionPayload = action["payload"] as? String,

@@ -55,12 +55,10 @@ class PrayerCountdownModelTest {
     fun highlightsThePrayerTheTimerIsAbout() {
         val content = build(at(7, 0))
 
-        // Sunrise is in the table but never counted down to.
         assertEquals(PrayerKind.DHUHR, content.focus.kind)
         assertEquals(6, content.rows.size)
         assertEquals(listOf(PrayerKind.DHUHR), highlighted(content))
 
-        // During the Iqamah window after the adhan, the prayer that just started.
         assertEquals(listOf(PrayerKind.ASR), highlighted(build(at(15, 40))))
     }
 
@@ -74,7 +72,6 @@ class PrayerCountdownModelTest {
         val afterIsha = build(at(23, 0))
         assertEquals(PrayerKind.FAJR, afterIsha.focus.kind)
         assertEquals(at(29, 0), afterIsha.focus.time)
-        // The table moves to tomorrow, the day of the Fajr it counts to.
         assertEquals(at(29, 0), afterIsha.rows.first { it.kind == PrayerKind.FAJR }.time)
         assertEquals(listOf(PrayerKind.FAJR), highlighted(afterIsha))
         assertEquals(at(29, 0), afterIsha.nextRefresh)

@@ -37,8 +37,6 @@ Map DeviceSnapshot() {
   registry(L"DisplayVersion", "display_version");
   registry(L"EditionID", "edition");
   USHORT process = 0, native = 0;
-  // NativeMachine names the host architecture even under x64 emulation.
-  // https://learn.microsoft.com/windows/win32/api/wow64apiset/nf-wow64apiset-iswow64process2
   if (IsWow64Process2(GetCurrentProcess(), &process, &native)) {
     const char* arch = native == IMAGE_FILE_MACHINE_ARM64 ? "arm64" :
                        native == IMAGE_FILE_MACHINE_AMD64 ? "x64" :
@@ -59,8 +57,6 @@ Map DeviceSnapshot() {
     sprintf_s(text, "0x%04x", desc.VendorId); gpu[Value("vendor_id")] = Value(text);
     sprintf_s(text, "0x%04x", desc.DeviceId); gpu[Value("device_id")] = Value(text);
     LARGE_INTEGER driver{};
-    // IDXGIDevice is the supported IID for retrieving the UMD version.
-    // https://learn.microsoft.com/windows/win32/api/dxgi/nf-dxgi-idxgiadapter-checkinterfacesupport
     if (SUCCEEDED(adapter->CheckInterfaceSupport(__uuidof(IDXGIDevice), &driver))) {
       sprintf_s(text, "%u.%u.%u.%u", static_cast<unsigned>(HIWORD(driver.HighPart)),
                 static_cast<unsigned>(LOWORD(driver.HighPart)), static_cast<unsigned>(HIWORD(driver.LowPart)),
@@ -83,4 +79,4 @@ Map DeviceSnapshot() {
   out[Value("windows")] = Value(windows);
   return out;
 }
-}  // namespace huda_diag
+}

@@ -8,8 +8,6 @@ import '../../engine/sketch.dart';
 
 const plantCell = 120.0, plantTall = 170.0, plantKinds = 12;
 
-/// Grass 0 to 3, daisies 4, poppies 5, lavender 6, a rose bush 7, a stone 8, a
-/// cypress 9, an orange bush 10, marigolds 11, and how high each is in metres.
 const plantMetres = [
   .34,
   .40,
@@ -25,8 +23,6 @@ const plantMetres = [
   .62,
 ];
 
-/// What is painted of each cell of the sheet: from, to and how high. Many
-/// plants stand over each other, so no empty paper is drawn with them.
 const plantCuts = [
   (0.0, 120.0, 116.0),
   (0.0, 120.0, 116.0),
@@ -42,7 +38,6 @@ const plantCuts = [
   (15.0, 110.0, 141.0),
 ];
 
-/// Small plants on one sheet, drawn many at a time.
 extension SmallPlants on Sketch {
   static final plantsArea = const Rect.fromLTWH(
     0,
@@ -51,12 +46,10 @@ extension SmallPlants on Sketch {
     plantTall,
   );
 
-  /// Bake it into [plantsArea].
   void plantSheet() {
     for (int i = 0; i < plantKinds; i++) {
       final r = Random(30 + i);
       c.save();
-      // Nothing may reach into the next picture on the sheet.
       c.clipRect(Rect.fromLTWH(i * plantCell + 1, 0, plantCell - 2, plantTall));
       c.translate(i * plantCell + plantCell / 2, plantTall - 8);
       if (i < 4) {
@@ -104,7 +97,6 @@ extension SmallPlants on Sketch {
           );
         }
       } else if (i == 7 || i == 10) {
-        // A round bush, with roses or oranges.
         final h = i == 7 ? 92.0 : 112.0;
         roundTree(
           0,
@@ -131,7 +123,6 @@ extension SmallPlants on Sketch {
           }
         }
       } else {
-        // Stalks with flowers.
         final k = const {
           4: [0xe6e2d2, 0xffffff, 0xffffff],
           5: [0xb81f1c, 0xf0503a, 0xffa27a],
@@ -184,8 +175,6 @@ extension SmallPlants on Sketch {
     }
   }
 
-  /// Draws plants of the sheet [id]: the place of the foot, the height, the
-  /// kind and how far it leans.
   void plantsAt(
     Iterable<(double, double, double, int, double)> all, {
     String id = 'plants',

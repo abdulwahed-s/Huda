@@ -9,8 +9,6 @@ import '../../engine/sketch.dart';
 import '../../engine/sky.dart';
 import '../card_page.dart';
 
-/// You left it for Allah: close to us a branch holds its last golden leaf. It
-/// lets go. In its place a bud swells, opens, and then the whole branch does.
 class BudPage extends CardPage {
   BudPage(CardWords text)
     : super(
@@ -50,7 +48,6 @@ class BudPage extends CardPage {
   double get _down => mix(mix(0, 96, rise), 88, back);
   double get _spring => e(2, duration * .9);
 
-  /// A garden far out of focus: only its colours and light.
   static PixelField _far(List<int> k, int seed) => (n, x, y) {
     final a = n.fbm(x * .0046 + seed, y * .0036, 3),
         b = n.fbm(x * .012 + 7, y * .009 + seed, 3),
@@ -116,11 +113,8 @@ class BudPage extends CardPage {
     }
   }
 
-  /// Every place where something opens: on which wood, how far along, on
-  /// which side, when, and whether it is a flower or a leaf.
   late final List<(Offset, double, double, bool, double)> _places = () {
     final out = <(Offset, double, double, bool, double)>[], r = Random(17);
-    // The first one: where the old leaf was.
     out.add((p(312, 652), -.15, 0, true, 1.25));
     void along(String f, int n, double z) {
       for (final m in d(f).computeMetrics()) {
@@ -162,8 +156,6 @@ class BudPage extends CardPage {
     );
   }
 
-  /// A bud on its way to an open flower: the petals grow out of it while its
-  /// green opens and stays behind them.
   void _flower(double z, double open) {
     final g = clamp((open - .30) / .70), wide = s(smooth(0, .46, g));
     void bud(double f) => group(() {
@@ -179,7 +171,6 @@ class BudPage extends CardPage {
         grad(-9, 0, 9, 0, const [0xb9d47c, 0x7fa850, 0x4f7a3a]),
       );
     });
-    // It swells out of the wood.
     if (g <= 0) return bud(pow(open / .30, .45).toDouble());
     if (wide >= 1) bud(1);
     final f = s(g);
@@ -227,7 +218,6 @@ class BudPage extends CardPage {
         wind = sin(t * .8) + .4 * sin(t * 1.9 + 1);
     layer('autumn');
     layer('spring', spring);
-    // Light through far leaves: large soft rounds that drift.
     final r = Random(8);
     for (int i = 0; i < 17; i++) {
       final x = r.nextDouble() * 580 - 20 + 12 * sin(t * .22 + i),
@@ -271,7 +261,6 @@ class BudPage extends CardPage {
           }
         });
       }
-      // The last leaf: it trembles, lets go, and sails down.
       final go = duration * .125, fall = u(go, go + 6.5);
       if (fall < 1) {
         final f = s(fall),

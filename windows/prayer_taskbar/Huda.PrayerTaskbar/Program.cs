@@ -48,7 +48,6 @@ internal static class Program
             catch (Exception error) { Console.Write(JsonSerializer.Serialize(new { startupState = "unavailable", error = error.Message })); }
             return;
         }
-        // Maintenance commands work without starting WinUI or creating surfaces.
         if (args.Contains("--shutdown") || args.Contains("--uninstall"))
         {
             var stopped = PipeServer.RequestShutdown();
@@ -57,7 +56,7 @@ internal static class Program
                 StartupRegistration.RemoveUnpackaged();
                 NotificationUninstall.Run();
             }
-            else if (!stopped) Environment.ExitCode = 3; // Installer: no running helper to resume.
+            else if (!stopped) Environment.ExitCode = 3;
             return;
         }
         using var guard = new Mutex(false, Paths.MutexName);
@@ -73,7 +72,7 @@ internal static class Program
                     typeof(Program).Assembly);
                 Diagnostics.Install();
             }
-            catch { /* Keep starting when diagnostics storage is unavailable. */ }
+            catch { }
             RunApplication(args);
         }
         catch (Exception error)

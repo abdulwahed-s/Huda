@@ -61,7 +61,6 @@ class _LocationStepState extends State<LocationStep> {
   bool _locating = false;
   bool _choosing = false;
 
-  // Back from Settings with location now on and allowed: carry on.
   late final _lifecycle = AppLifecycleListener(
     onResume: () async {
       if (!mounted || _locating || _choosing) return;
@@ -108,14 +107,12 @@ class _LocationStepState extends State<LocationStep> {
         onPicked: () {
           if (mounted) setState(() => _choosing = true);
         },
-        // Show the city's times now; its alerts keep scheduling behind.
         onShown: () {
           shown = true;
           if (mounted) setState(() => _choosing = false);
         },
       );
     } finally {
-      // Once shown, a newer action may own the busy state.
       if (mounted && !shown) setState(() => _choosing = false);
     }
   }
@@ -127,8 +124,6 @@ class _LocationStepState extends State<LocationStep> {
     final scope = OnboardingScope.of(context);
     final onboarding = context.read<OnboardingCubit>();
     final state = context.watch<PrayerTimesCubit>().state;
-    // The times show before their alerts finish scheduling, which can take
-    // several seconds more; don't hold the step for that.
     final locating =
         _choosing ||
         state is PrayerTimesLoading ||
@@ -279,7 +274,6 @@ class _PrayerDay extends StatelessWidget {
   final PrayerTimesLoaded state;
   final String? place;
 
-  /// The user chose this city rather than using their location.
   final bool chosen;
 
   static const _prayers = [

@@ -1,7 +1,5 @@
 part of 'illustration.dart';
 
-// Pigments shared by the painted miniatures. The enamel and shadows
-// always come from the user's palette.
 const _gold = Color(0xffffd695);
 const _brass = Color(0xffc99952);
 const _ochre = Color(0xff925025);
@@ -45,8 +43,6 @@ class _Studio {
   final bool rtl;
   final double? phase;
 
-  // Whole waves close at the loop boundary. With reduced motion the
-  // composition stays at its resting position, including the foreground.
   double sway(int waves, [double offset = 0]) =>
       phase == null ? 0 : math.sin(_tau * (waves * phase! + offset));
 
@@ -163,7 +159,6 @@ class _Studio {
     double strength,
   ) {
     if (strength <= .001) return;
-    // RadialGradient uses the shortest side, so draw in a scaled circle.
     at(x, y, () {
       final circle = Rect.fromCircle(center: Offset.zero, radius: rx);
       canvas.drawOval(

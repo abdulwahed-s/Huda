@@ -5,19 +5,6 @@ import android.os.Looper
 import com.aw.huda.prayer.HudaPrayerNotificationsPlugin
 import com.aw.huda.prayer.PrayerDiagnostics
 
-/**
- * The app's `Application` (plan Phase 4 item 1). The merged manifest's
- * `${applicationName}` resolved to `android.app.Application` (spike S3), so
- * this extends it directly.
- *
- * `onCreate` runs in every process start, including background-only ones
- * (widgets, WorkManager, tile, alarm receivers) and **before the first unlock**
- * (the plugin's direct-boot-aware adhan receivers and service). So it does
- * three cheap things and touches no credential-encrypted storage:
- * 1. wraps the JVM uncaught-exception handler (no I/O until a crash),
- * 2. sets the `PrayerDiagnostics` sink (writes happen on a background thread),
- * 3. starts the throttled exit-record drain on a low-priority thread.
- */
 class HudaApplication : Application() {
     override fun onCreate() {
         super.onCreate()

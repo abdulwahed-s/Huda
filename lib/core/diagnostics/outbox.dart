@@ -12,7 +12,6 @@ import 'pipeline_stats.dart';
 
 enum OutboxItemType { event, counts, feedback }
 
-/// Limits from plan section 4.5.
 class OutboxCaps {
   const OutboxCaps({
     this.maxFiles = 100,
@@ -25,7 +24,6 @@ class OutboxCaps {
   final Duration ttl;
 }
 
-/// One file in the outbox, parsed.
 class OutboxItem {
   OutboxItem({
     required this.type,
@@ -41,7 +39,6 @@ class OutboxItem {
   final int bytes;
   final DateTime modified;
 
-  /// The id the server echoes in `accepted` / `rejected`.
   String get ackId => switch (type) {
     OutboxItemType.event => json['event_id'] as String,
     OutboxItemType.counts => json['batch_seq'] as String,
@@ -60,12 +57,6 @@ class _Listed {
   final DateTime modified;
 }
 
-/// One JSON file per item in `<diagnostics>/outbox/`.
-///
-/// Files are written atomically under unique names, so two isolates or two
-/// processes can use the same directory. The only way out is the sender
-/// deleting after a server answer, the 30-day TTL, or eviction when full
-/// (benign first, then handled, then the oldest). Every drop is counted.
 class Outbox {
   Outbox(
     Directory root, {
@@ -105,8 +96,6 @@ class Outbox {
     }
   }
 
-  /// Writes an event and applies the caps, or reuses its richer native copy.
-  /// Returns whether the event reached the outbox.
   Future<bool> writeEvent(Map<String, Object?> envelope) async {
     final id = envelope['event_id'];
     if (id is! String) return false;
@@ -119,8 +108,6 @@ class Outbox {
             sources is List &&
             sources.contains('ns_exception_handler') &&
             !sources.contains('metrickit')) {
-          // The pairing memo can expire while its merged event is still queued.
-          // A standalone replay must preserve the MetricKit attachment and TTL.
           try {
             final stored = jsonDecode(await target.readAsString());
             if (stored is Map &&
@@ -128,10 +115,9 @@ class Outbox {
                 stored['kind'] == EventKind.nsException &&
                 stored['sources'] is List &&
                 (stored['sources'] as List).contains('metrickit')) {
-              return false; // A richer native copy already exists.
+              return false;
             }
           } on PathNotFoundException {
-            // First write for this ID. Other read errors leave the input for retry.
           }
         }
         await writeJsonAtomic(target, envelope);
@@ -147,8 +133,6 @@ class Outbox {
     }
   }
 
-  /// Queues the person's note for an event. The sender posts it to
-  /// `crash-ingest`; it may arrive before or after the event itself.
   Future<String?> writeFeedback({
     required String eventId,
     required String message,
@@ -176,9 +160,6 @@ class Outbox {
     }
   }
 
-  /// Folds [add] repeats into the event. While its file is unsent the file's
-  /// `occurrences` grows; once it has gone, the repeats accumulate in a
-  /// `counts` entry for the next batch (plan Phase 1 item 5).
   Future<void> addOccurrences(String eventId, int add) async {
     if (add <= 0) return;
     try {
@@ -189,8 +170,6 @@ class Outbox {
         if (event != null) {
           final current = event['occurrences'];
           event['occurrences'] = (current is int ? current : 1) + add;
-          // Keep the original modified time: TTL and eviction order measure the
-          // age of the event, and a repeating error must not stay alive forever.
           final originalTime = (await eventFile.stat()).modified;
           await writeJsonAtomic(eventFile, event);
           await eventFile.setLastModified(originalTime);
@@ -242,8 +221,6 @@ class Outbox {
 
   Future<int> count() async => (await _list()).length;
 
-  /// Every readable item, oldest first. Unreadable files are skipped (and age
-  /// out through the TTL); they are never sent.
   Future<List<OutboxItem>> pending() async {
     final items = <OutboxItem>[];
     for (final entry in await _list()) {
@@ -279,18 +256,15 @@ class Outbox {
     try {
       await mutateStorage(mutation, file.delete);
     } catch (_) {
-      // Already gone, or held open on Windows: the next sweep gets it.
     }
   }
 
-  /// Rewrites an event in place (used to re-truncate an oversize event).
   Future<void> rewrite(OutboxItem item, Map<String, Object?> json) async {
     try {
       await mutateStorage(mutation, () => writeJsonAtomic(item.file, json));
     } catch (_) {}
   }
 
-  /// TTL, stale temp files, then the size caps. Safe to call from any isolate.
   Future<void> sweep() async {
     await _expire();
     await enforceCaps();
@@ -339,8 +313,6 @@ class Outbox {
     }
   }
 
-  /// Evicts until the file and byte caps hold: benign, then handled, then the
-  /// oldest. Counts each eviction.
   Future<void> enforceCaps() async {
     final listed = await _list();
     var files = listed.length;
@@ -361,7 +333,6 @@ class Outbox {
     }
   }
 
-  /// Removes everything (consent withdrawn).
   Future<void> clear() async {
     try {
       await mutateStorage(mutation, () async {
@@ -371,8 +342,6 @@ class Outbox {
   }
 }
 
-/// `<diagnostics>/install_id` (plan D1): a random UUID, permanent for this
-/// install, outside backups, reset by a reinstall. Never the prayer-push id.
 abstract final class InstallId {
   static const String fileName = 'install_id';
   static final RegExp _valid = RegExp(
@@ -392,7 +361,6 @@ abstract final class InstallId {
       return id;
     }
     try {
-      // Exclusive create: of several isolates racing here, one wins.
       await file.create(exclusive: true);
       await file.writeAsString(id, flush: true);
       return id;
@@ -402,7 +370,6 @@ abstract final class InstallId {
         if (winner != null) return winner;
         await Future<void>.delayed(const Duration(milliseconds: 40));
       }
-      // The creator died between create and write: replace the empty file.
       try {
         await writeStringAtomic(file, id);
       } catch (_) {}
@@ -429,5 +396,4 @@ abstract final class InstallId {
   }
 }
 
-/// The body encoding used for sizing: what actually goes on the wire.
 int jsonBytes(Object? json) => utf8.encode(jsonEncode(json)).length;

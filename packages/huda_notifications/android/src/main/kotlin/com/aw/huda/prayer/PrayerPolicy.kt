@@ -11,9 +11,7 @@ internal object PrayerRules {
     const val MAX_PRAYERS = 300
     const val TOTAL_QUOTA = 450
     const val HORIZON_DAYS = 60L
-    /** Reminders before a prayer: the prayer's ID + this offset (440,000,000–539,999,999). */
     const val ADVANCE_OFFSET = 140_000_000L
-    /** Reminders are kept for the next 14 days only, so prayers keep most of the budget. */
     const val ADVANCE_WINDOW_MS = 14L * 86400_000
     const val ADVANCE_RESERVATION = 70L
     val advanceMinutes = listOf(0, 5, 10, 15, 30)
@@ -32,7 +30,6 @@ internal data class EffectivePolicy(
     val fadeSeconds: Int, val cutoffSeconds: Int?, val screen: Boolean, val flip: Boolean,
     val vibrate: Boolean, val respectRinger: Boolean, val stopOnNoisy: Boolean,
     val advanceMinutes: Int = 0,
-    /** Raise the phone's Alarm volume to full while the adhan plays, then restore it. */
     val raiseVolume: Boolean = false,
 )
 
@@ -43,7 +40,6 @@ internal object PrayerPolicy {
         "alarmScreenEnabled" to true, "flipToStopEnabled" to true,
         "respectRingerMode" to false, "respectDoNotDisturb" to true, "vibrate" to true,
         "stopOnHeadsetDisconnect" to true, "showNextPrayer" to true,
-        // Ignore the persisted legacy "followUpEnabled" field.
         "showMissedSummary" to false, "followUpEnabled" to false, "localeCode" to "en",
         "advanceMinutes" to 0L, "raiseAlarmVolume" to false, "perPrayer" to emptyMap<String, Any?>(),
     )
@@ -83,8 +79,6 @@ internal object PrayerPolicy {
     @Suppress("UNCHECKED_CAST")
     fun effective(policy: PolicyData, prayer: String): EffectivePolicy {
         require(prayer in PrayerRules.prayers) { "invalidPrayer" }
-        // A stored policy predates keys added later (5.0.0 has no "raiseAlarmVolume"), and
-        // policy() returns it as stored. Missing keys take their defaults.
         val global = defaults + policy.values
         val perPrayer = global["perPrayer"] as? Map<String, Map<String, Any?>> ?: emptyMap()
         val override = perPrayer[prayer] ?: emptyMap()
@@ -114,7 +108,6 @@ internal object PrayerPolicy {
             global["respectRingerMode"] as Boolean, global["stopOnHeadsetDisconnect"] as Boolean, advance.toInt(),
             global["raiseAlarmVolume"] as Boolean)
     }
-    /** Whether any prayer has a reminder before it; reminders then reserve part of the alarm budget. */
     fun advanceActive(policy: PolicyData) = PrayerRules.prayers.any {
         effective(policy, it).let { resolved -> resolved.mode != "off" && resolved.advanceMinutes > 0 }
     }

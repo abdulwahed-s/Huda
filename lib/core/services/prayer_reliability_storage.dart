@@ -43,21 +43,11 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
   static const String fileName = 'prayer_reliability_state_v1.json';
   static const int storageSchemaVersion = 1;
   static const Duration defaultLockTimeout = Duration(seconds: 20);
-  // How long a lock file may lack an owner record before it counts as
-  // abandoned. A live owner writes its record right after creating the file
-  // and holds the file lock while it runs, which recovery checks anyway, so
-  // this only covers that instant. A process that dies in it (a native crash
-  // during startup) used to block every launch for 10 minutes.
   static const Duration defaultStaleLockAge = Duration(seconds: 2);
-  // How long a same-process owner may take to answer a liveness ping. Its
-  // action awaits I/O, so a live owner answers within one event-loop turn.
   static const Duration _ownerPingTimeout = Duration(seconds: 3);
   static const String _ownerPortPrefix = 'huda.prayer.storage.owner.';
   static final Map<String, Lock> _processLocks = <String, Lock>{};
   static final Random _secureRandom = Random.secure();
-  // Windows enforces byte-range locks on reads through other handles too.
-  // Keep the ownership byte beyond the JSON metadata so a second handle can
-  // still verify that the path refers to this owner's record.
   static final int _ownershipLockStart = Platform.isWindows ? 1 << 32 : 0;
   static final int _ownershipLockEnd = Platform.isWindows
       ? _ownershipLockStart + 1
@@ -68,9 +58,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
   final Duration _staleLockAge;
   final bool? _useValidationWorkerOverride;
 
-  // The Android foreground scheduler also runs on Flutter's UI isolate.
-  // Keep typed validation and time-zone parsing with serialization in the
-  // worker; moving only JSON encoding leaves large state walks on the UI.
   bool get _useValidationWorker =>
       _useValidationWorkerOverride ??
       ((Platform.isWindows || Platform.isAndroid) &&
@@ -164,9 +151,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
       final ownerToken =
           '$pid-${DateTime.now().microsecondsSinceEpoch}-'
           '${_secureRandom.nextInt(1 << 32)}';
-      // Every engine in this process (WorkManager runs a headless one) shares
-      // the pid, and file locks are per process, so neither tells a waiter
-      // whether a same-pid owner is still alive. This port answers for it.
       final liveness = ReceivePort()
         ..listen((message) {
           if (message is SendPort) message.send(true);
@@ -209,7 +193,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
               _ownershipLockEnd,
             );
           } on FileSystemException {
-            // Closing the handle below still releases the ownership lock.
           }
         }
         await pathVerificationHandle?.close();
@@ -218,7 +201,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
           try {
             await lockFile.delete();
           } on FileSystemException {
-            // A competing handle may retain the file; stale recovery retries.
           }
         }
         IsolateNameServer.removePortNameMapping(livenessName);
@@ -227,11 +209,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
     });
   }
 
-  /// Whether the isolate that wrote [ownerToken] in this process still runs.
-  ///
-  /// An engine destroyed mid-action (Android stopping a WorkManager worker)
-  /// never runs its `finally`, so its record outlives it. Its port then stays
-  /// registered but nothing answers.
   Future<bool> _sameProcessOwnerAlive(String ownerToken) async {
     final name = '$_ownerPortPrefix$ownerToken';
     final port = IsolateNameServer.lookupPortByName(name);
@@ -273,11 +250,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
         return false;
       }
       if (futureDated && !hasCompleteOwnerRecord) return false;
-      // Windows locks belong to the file handle, including handles opened by
-      // different isolates in this process. An exited isolate can leave its
-      // record behind, so verify physical ownership before reclaiming it.
-      // Other platforms use process-scoped locks, so a same-pid owner must
-      // prove it is alive instead.
       if (ownerPid == pid &&
           !Platform.isWindows &&
           ownerToken is String &&
@@ -297,8 +269,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
       );
       if (lockedRecord != observedRecord) return false;
       if (Platform.isWindows) {
-        // Dart's Windows handles deny deletion while open. A competing owner
-        // that opens the path before this delete also prevents its removal.
         await verificationHandle.unlock(_ownershipLockStart, _ownershipLockEnd);
         await verificationHandle.close();
         verificationHandle = null;
@@ -315,7 +285,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
             _ownershipLockEnd,
           );
         } on FileSystemException {
-          // Closing the verification handle below also releases its lock.
         }
         await verificationHandle.close();
       }
@@ -357,9 +326,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
           return PrayerReliabilityState.tryParse(_verifiedStateJson(contents));
         });
       }
-      // JSON parsing and checksum verification run off the UI isolate. The
-      // typed parse stays here: its time zone validation needs this
-      // isolate's time zone database.
       final stateValue = await Isolate.run(() => _verifiedStateJson(contents));
       return PrayerReliabilityState.tryParse(stateValue);
     } catch (_) {
@@ -367,8 +333,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
     }
   }
 
-  /// Returns the raw state JSON when [contents] is a legacy unwrapped state
-  /// or an envelope whose checksum matches; null otherwise.
   static Object? _verifiedStateJson(String contents) {
     try {
       final decoded = jsonDecode(contents);
@@ -390,9 +354,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
     }
   }
 
-  /// Encodes and checksums [stateJson] in a single encode pass. The output is
-  /// byte-identical to `jsonEncode` of the envelope map, which
-  /// [_verifiedStateJson] relies on.
   static String _encodeEnvelope(Map<String, Object?> stateJson) {
     final encodedState = jsonEncode(stateJson);
     final checksum = sha256.convert(utf8.encode(encodedState)).toString();
@@ -453,7 +414,6 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
         try {
           await temporary.delete();
         } on FileSystemException {
-          // A later write or stale-file cleanup can remove this temporary file.
         }
       }
     }

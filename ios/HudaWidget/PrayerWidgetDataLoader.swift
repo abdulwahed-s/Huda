@@ -50,17 +50,12 @@ enum PrayerWidgetDataLoader {
     #endif
   }
 
-  // HUDA_PRAYER_STORE: the widget-logic package (Package.swift) compiles the
-  // prayer store on macOS for its tests.
   #if os(iOS) || HUDA_PRAYER_STORE
   static func loadSettings(from defaults: UserDefaults?, native: IOSPrayerState? = nil) -> PrayerWidgetSettings {
     let stored = loadStoredSettings(from: defaults)
     guard let native, ["native", "retired"].contains(native.configuration.migration),
       let schedule = native.configuration.schedule,
       schedule.location.revision >= stored.locationRevision else { return stored }
-    // Background refills and native travel updates can advance without Flutter.
-    // Keep the user's widget appearance and use the accepted native calculator
-    // inputs rather than stale precomputed Dart days.
     let prayers: [Prayer] = [.fajr, .sunrise, .dhuhr, .asr, .maghrib, .isha]
     let nativeOffsets = Dictionary(uniqueKeysWithValues: zip(IOSPrayerSchedule.names, prayers).map {
       ($0.1, schedule.offsets[$0.0] ?? 0)
@@ -79,7 +74,6 @@ enum PrayerWidgetDataLoader {
       iqamah: stored.iqamah, appearance: stored.appearance, needsVerification: stored.needsVerification)
   }
   #else
-  // The macOS widget doesn't compile the iOS prayer store.
   static func loadSettings(from defaults: UserDefaults?) -> PrayerWidgetSettings {
     loadStoredSettings(from: defaults)
   }
@@ -439,9 +433,7 @@ struct PrayerWidgetSettings {
   let configurationSignature: String
   var precomputedDays: [String: [String: Double]] = [:]
   var iqamah = PrayerIqamahWindows()
-  /// The garland's colours and words, sent by the app.
   var appearance = PrayerWidgetAppearance()
-  /// The saved location needs confirming in the app.
   var needsVerification = false
 
   var effectiveLanguage: String {
@@ -503,13 +495,9 @@ struct PrayerWidgetSettings {
   }
 }
 
-/// The garland's look from `appearance` (see `PrayerWidgetColors` and
-/// `PrayerWidgetText` in Dart): both colour sets as `#AARRGGBB`, the app's
-/// light/dark choice, and the widget's words.
 struct PrayerWidgetAppearance {
   var light: [String: String] = [:]
   var dark: [String: String] = [:]
-  /// "light", "dark", or "system" (follow the device).
   var mode = "system"
   var text: PrayerWidgetText?
 

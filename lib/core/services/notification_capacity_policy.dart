@@ -33,26 +33,19 @@ class NotificationCapacityPolicy {
   final Duration prayerHorizon;
   final bool supportsNativeScheduling;
 
-  /// Windows has no background Athkar renewal, so it fills more of its queue.
   final Duration randomAthkarHorizon;
 
-  /// The most calendar events queued at once; the nearest come first.
   final int calendarLimit;
 
-  /// Slots random Athkar may use as repeating triggers, which never run out.
-  /// Zero where Athkar are queued one by one instead.
   final int repeatingAthkarLimit;
 
   final int? _prayerReservedPending;
 
-  /// Slots other notifications must leave for prayers. Reminders, calendar
-  /// events and Athkar share `totalPendingLimit - prayerReservedPending`.
   int get prayerReservedPending => _prayerReservedPending ?? prayerPendingLimit;
 
   static NotificationCapacityPolicy get current =>
       debugOverride ?? forPlatform(detect());
 
-  /// Lets tests use another platform's limits than the host's.
   @visibleForTesting
   static NotificationCapacityPolicy? debugOverride;
 
@@ -93,8 +86,6 @@ class NotificationCapacityPolicy {
           repeatingAthkarLimit: 12,
         );
       case HudaNotificationPlatform.macos:
-        // Conservative shared budget until macOS queue acceptance/readback
-        // tests justify a larger limit; 64 is not a verified macOS guarantee.
         return const NotificationCapacityPolicy(
           platform: HudaNotificationPlatform.macos,
           totalPendingLimit: 60,
@@ -118,8 +109,6 @@ class NotificationCapacityPolicy {
           calendarLimit: 500,
         );
       case HudaNotificationPlatform.linux:
-        // The companion delivers reminders itself; these limits only keep
-        // its configuration small. Prayers are planned separately.
         return const NotificationCapacityPolicy(
           platform: HudaNotificationPlatform.linux,
           totalPendingLimit: 1000,

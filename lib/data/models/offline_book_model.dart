@@ -12,7 +12,7 @@ class OfflineBookModel extends Equatable {
   final List<OfflinePreparedBy> preparedBy;
   final DateTime downloadedAt;
   final DateTime updatedAt;
-  final int fileSize; // Total size in bytes
+  final int fileSize;
 
   const OfflineBookModel({
     required this.id,
@@ -231,7 +231,7 @@ class OfflinePreparedBy extends Equatable {
 class DownloadProgress extends Equatable {
   final int bookId;
   final String fileName;
-  final double progress; // 0.0 to 1.0
+  final double progress;
   final int downloadedBytes;
   final int totalBytes;
   final DownloadStatus status;

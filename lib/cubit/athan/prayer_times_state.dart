@@ -74,9 +74,6 @@ class PrayerTimesLoaded extends PrayerTimesState {
   }
 }
 
-/// No times yet: Huda has no place to calculate them for. [problem] says
-/// why the last attempt didn't give one (null before any attempt, or when
-/// the user simply hasn't chosen yet). [detail] is for logs only.
 class PrayerTimesNeedsPlace extends PrayerTimesState {
   PrayerTimesNeedsPlace({this.problem, this.detail});
 

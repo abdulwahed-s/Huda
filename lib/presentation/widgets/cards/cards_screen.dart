@@ -57,8 +57,6 @@ String shelfTitle(AppLocalizations l, CardShelf shelf) => switch (shelf) {
   CardShelf.sky => l.cardsShelfSky,
 };
 
-/// The timely cards for a Hijri day, most fitting first. Timed invitations
-/// are independent; this only orders the gallery's "Today".
 List<String> seasonalOrder(int month, int day) => switch (month) {
   8 when day >= 25 => ['05', '29'],
   8 => ['29'],
@@ -76,7 +74,6 @@ List<String> seasonalOrder(int month, int day) => switch (month) {
   _ => [],
 };
 
-/// Today's card: the season's, Friday's, or a kind word that changes daily.
 String todayCard(DateTime now, HijriDate? hijri) {
   final seasonal = hijri == null
       ? const <String>[]
@@ -94,7 +91,6 @@ String todayCard(DateTime now, HijriDate? hijri) {
   return dailyKind[day % dailyKind.length];
 }
 
-/// A card's picture at [height], for a page outside the cards' own.
 mixin CardPrintPreview<T extends StatefulWidget> on State<T> {
   Widget cardPreview(String id, double height, {String? wording}) => CardPrint(
     id,
@@ -108,7 +104,6 @@ mixin CardPrintPreview<T extends StatefulWidget> on State<T> {
 bool _large(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(16) > 22;
 
-/// The page's margin: centred up to [cap], clear of a phone's side cutout.
 double _gutter(BuildContext context, double cap) {
   final width = MediaQuery.sizeOf(context).width;
   final insets = MediaQuery.paddingOf(context), space = context.tokens.space;
@@ -117,8 +112,6 @@ double _gutter(BuildContext context, double cap) {
   return side == 0 ? own : math.max(own, side + space.xs);
 }
 
-/// The Cards page: today's card in its envelope beside the reader's tree,
-/// where every card sent is a blossom, and under them every card there is.
 class CardsScreen extends StatefulWidget {
   const CardsScreen({super.key, this.date});
   final DateTime? date;
@@ -137,7 +130,6 @@ class _CardsScreenState extends State<CardsScreen>
   late final AnimationController _going;
   TreePlay? _play;
 
-  /// How many cards are in flower.
   int _grown = 0;
   bool _current = false, _treeOpen = false, _inView = true;
   Animation<double>? _entrance;
@@ -163,7 +155,6 @@ class _CardsScreenState extends State<CardsScreen>
     final play = _play;
     if (play == null) {
       _play = TreePlay(sent: _shelves(), count: _grown.toDouble(), home: hour, still: still)
-        // A breath of wind as the page opens.
         ..breeze(.9);
     } else {
       play.still = still;
@@ -186,7 +177,6 @@ class _CardsScreenState extends State<CardsScreen>
   void _setHour(double hour) {
     final play = _play!;
     play.home = hour;
-    // Nothing moves by itself with reduced motion, so it is simply there.
     if (play.still && play.turning == 0) play.hour = hour;
   }
 
@@ -197,8 +187,6 @@ class _CardsScreenState extends State<CardsScreen>
     if (_current) _later();
   }
 
-  /// A card sent since the tree was last seen opens as its page comes
-  /// back into view.
   void _later() {
     _soon?.cancel();
     if (SentCards.all.length <= _grown) return;
@@ -288,7 +276,6 @@ class _CardsScreenState extends State<CardsScreen>
     setState(() => _query = value);
     final after = _searchKey(value).isEmpty;
     if (before == after) return;
-    // The results start at the top; so does the page that comes back.
     if (_scroll.hasClients) _scroll.jumpTo(0);
     if (after) _later();
   }
@@ -325,7 +312,6 @@ class _CardsScreenState extends State<CardsScreen>
     });
   }
 
-  /// The header's front once more, to fade as the scene opens over it.
   Widget _still(TreeMetrics m, double scrolled, String today) => Builder(
     builder: (context) => Stack(
       children: [
@@ -386,7 +372,6 @@ class _CardsScreenState extends State<CardsScreen>
     ];
   }
 
-  /// The page's name stands large in the scene, where nothing else does.
   bool _headline(BuildContext context, TreeMetrics m) =>
       !m.words && MediaQuery.sizeOf(context).height >= 480;
 
@@ -408,13 +393,11 @@ class _CardsScreenState extends State<CardsScreen>
     final rtl = Directionality.of(context) == TextDirection.rtl;
     _play!.ramadan = hijri?.month == 9;
 
-    // On a wide window the search stays at hand in the bar.
     final searchInBar =
         size.width >= 840 && size.height >= 480 && !fold.avoided && !_large(context);
     final search = HudaSearchField(
       controller: _search,
       onChanged: _ask,
-      // The long hint names examples; large text would cut it.
       hintText: _large(context) || size.width < 340 ? l.cardsSearchShort : l.cardsSearchHint,
     );
 
@@ -515,7 +498,6 @@ class _CardsScreenState extends State<CardsScreen>
 
     final Widget page;
     if (fold.isTabletop) {
-      // Things to look at above the fold, controls and the cards below it.
       page = TabletopSplit(
         top: Builder(builder: (context) {
           final m = TreeMetrics.of(context, gutter: gutter, fills: true);
@@ -575,7 +557,6 @@ class _CardsScreenState extends State<CardsScreen>
   }
 }
 
-/// Opens the tree for a keyboard and a screen reader, as a tap on it does.
 class _Reachable extends StatefulWidget {
   const _Reachable({required this.label, required this.onOpen, required this.child});
   final String label;
@@ -609,13 +590,11 @@ class _ReachableState extends State<_Reachable> {
   }
 }
 
-/// The page's bar: clear over the scene, solid once the scene has gone.
 class _Bar extends StatelessWidget {
   const _Bar({required this.scroll, required this.gutter, required this.after, required this.solid, required this.titled, this.search});
   final ScrollController scroll;
   final double gutter, after;
 
-  /// [titled] keeps the title on it over the scene too.
   final bool solid, titled;
   final Widget? search;
 
@@ -659,7 +638,6 @@ class _Bar extends StatelessWidget {
   }
 }
 
-/// The search field, a little lower, for the bar.
 class _Dense extends StatelessWidget {
   const _Dense({required this.child});
   final Widget child;
@@ -676,8 +654,6 @@ class _Dense extends StatelessWidget {
   }
 }
 
-/// Today's card in its envelope. When a card has been sent, it goes back
-/// in and is sealed, and its light sets out for the tree.
 class _Waiting extends StatefulWidget {
   const _Waiting({required this.id, required this.m, required this.going});
   final String id;
@@ -704,7 +680,6 @@ class _WaitingState extends State<_Waiting> {
   }
 }
 
-/// Out, in and sealed, then out again.
 class _Reopening extends Animatable<double> {
   @override
   double transform(double t) {
@@ -718,7 +693,6 @@ class _TodayWords extends StatelessWidget {
   final String id;
   final DateTime now;
 
-  /// On the painted scene, not on the page.
   final bool onScene;
 
   @override
@@ -748,7 +722,6 @@ class _TodayWords extends StatelessWidget {
         HudaEyebrow(eyebrow, color: onScene ? t.gilt : null),
         SizedBox(height: t.space.xxs),
         Text(title, style: (!onScene ? theme.textTheme.titleLarge : short ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall)?.copyWith(color: onScene ? treeIvory : null)),
-        // Some languages name the card with the same words as the line.
         if (line != null && line != title)
           Text(line, style: (onScene ? theme.textTheme.bodyLarge : theme.textTheme.bodySmall)?.copyWith(color: onScene ? treeIvory.withValues(alpha: .84) : theme.colorScheme.onSurfaceVariant)),
       ],
@@ -770,7 +743,6 @@ class _MakeToday extends StatelessWidget {
   );
 }
 
-/// Today's words and their button on the page, under the scene.
 class _TodayRow extends StatelessWidget {
   const _TodayRow({required this.id, required this.now, required this.onOpen, this.stack = false});
   final String id;
@@ -789,7 +761,6 @@ class _TodayRow extends StatelessWidget {
   }
 }
 
-/// A book or a hinge: nothing crosses the fold.
 class _TwoPages extends StatelessWidget {
   const _TwoPages({required this.fold, required this.gutter, required this.near, required this.far});
   final FoldInfo fold;
@@ -811,7 +782,6 @@ class _TwoPages extends StatelessWidget {
   }
 }
 
-/// Phones: one moment, its cards side by side.
 class _Shelf extends StatelessWidget {
   const _Shelf({required this.shelf, required this.gutter, required this.onOpen, required this.onAll});
   final CardShelf shelf;
@@ -826,7 +796,6 @@ class _Shelf extends StatelessWidget {
     final f = context.hudaFormat;
     final l = AppLocalizations.of(context)!;
     final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
-    // Two and a half cards: the cut one says there is more.
     final tile = AdaptiveGrid.tileWidth(context, ((MediaQuery.sizeOf(context).width - gutter) / 2.55 - t.space.sm).clamp(124.0, 168.0));
     final title = shelfTitle(l, shelf);
     return Column(
@@ -949,7 +918,6 @@ class _Results extends StatelessWidget {
   }
 }
 
-/// Nothing found: the envelope, open and empty.
 class _NothingFound extends StatelessWidget {
   const _NothingFound({required this.onClear});
   final VoidCallback onClear;
@@ -970,7 +938,6 @@ class _NothingFound extends StatelessWidget {
   }
 }
 
-/// A moment's own page: its cards large, then the other moments.
 class CardShelfPage extends StatelessWidget {
   const CardShelfPage({super.key, required this.shelf});
   final CardShelf shelf;
@@ -995,7 +962,6 @@ class CardShelfPage extends StatelessWidget {
           sliver: SliverLayoutBuilder(builder: (context, box) {
             final hinge = fold.splitsHorizontally ? fold.end - fold.start : 0.0;
             final fit = AdaptiveGrid.columns(width: box.crossAxisExtent - hinge, minTileWidth: min, spacing: gap, maxColumns: 4, preferEven: fold.hasFold);
-            // As many in a row as leaves the last row full.
             var n = fit;
             if (width >= 600 && !fold.hasFold) {
               int blank(int n) => (n - shelf.ids.length % n) % n;
@@ -1037,8 +1003,6 @@ class CardShelfPage extends StatelessWidget {
   }
 }
 
-/// The other moments, sealed, in one row: all of them where they fit,
-/// scrolling on a phone.
 class _Others extends StatelessWidget {
   const _Others({required this.others, required this.gutter});
   final List<CardShelf> others;
@@ -1054,8 +1018,6 @@ class _Others extends StatelessWidget {
       final min = AdaptiveGrid.tileWidth(context, 138);
       final w = fit >= min ? fit : AdaptiveGrid.tileWidth(context, 176);
       final th = Theme.of(context);
-      // The name sits under the envelope, as it does under a card, so the
-      // seal stays clear and a long name has room for a second line.
       Widget envelope(CardShelf s) => SizedBox(
         width: w,
         child: Semantics(

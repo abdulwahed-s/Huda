@@ -4,14 +4,11 @@ import 'package:huda/core/routes/app_route.dart';
 
 import 'light_item.dart';
 
-/// Tracks which full page is on top, and whether a sheet or dialog covers
-/// it. Add [LightRoutes.observer] to the app's navigator observers.
 class LightRoutes extends NavigatorObserver {
   static final observer = LightRoutes();
 
   final ValueNotifier<bool> overlayOnTop = ValueNotifier(false);
 
-  /// The name of the page on top.
   final ValueNotifier<String?> page = ValueNotifier(null);
   final _stack = <Route<dynamic>>[];
 
@@ -60,10 +57,7 @@ class LightRoutes extends NavigatorObserver {
   }
 }
 
-/// Holds the page while the garden is open: Back closes the garden, and
-/// keys and screen readers leave the page alone. It shows nothing itself.
 class GardenRoute extends PopupRoute<void> {
-  // The garden's own buttons take the focus.
   GardenRoute(this.onPop) : super(requestFocus: false);
 
   final VoidCallback onPop;
@@ -91,8 +85,6 @@ class GardenRoute extends PopupRoute<void> {
   }
 }
 
-/// Around a full audio bar or player: while it is on the page in front, the
-/// light doesn't say the same thing.
 class LightCover extends StatefulWidget {
   const LightCover({
     super.key,

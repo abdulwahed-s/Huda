@@ -133,17 +133,12 @@ class OnboardingStage extends StatelessWidget {
             ),
           );
         }
-        // Let the heading take as many lines as its language and scale need.
-        // Only the illustration shrinks on short screens. The whole header
-        // scrolls with the fields, leaving the actions within reach.
         final compact =
             media.size.height < 735 || media.textScaler.scale(16) > 20;
         final maxWidth = math.min(680.0, width);
         final desired = math.min(maxWidth * .585, compact ? 145.0 : 222.0);
         final minimum = switch (step) {
           OnboardingStep.welcome => desired * .8,
-          // On larger portrait screens keep the size tied to the
-          // viewport, independent of the selection below the painting.
           OnboardingStep.alerts ||
           OnboardingStep.mushaf when !compact && width >= 600 => math.max(
             desired,

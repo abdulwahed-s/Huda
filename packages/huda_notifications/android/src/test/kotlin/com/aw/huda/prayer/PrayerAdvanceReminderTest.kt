@@ -13,7 +13,6 @@ import org.robolectric.annotation.Config
 import java.time.*
 import java.util.concurrent.*
 
-/** Reminders before a prayer: derived natively from the owned prayer rows. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class PrayerAdvanceReminderTest {
@@ -33,8 +32,6 @@ class PrayerAdvanceReminderTest {
     }
     @After fun cleanup() { PrayerNotificationRuntime.clearForTesting(); io.shutdownNow() }
 
-    // AlarmManager registration rejects deadlines before the real clock, so
-    // every fixture starts tomorrow (UTC) at fixed hours.
     private val base = Instant.now().atZone(ZoneOffset.UTC).toLocalDate().plusDays(1)
     private val hours = mapOf("fajr" to 5L, "dhuhr" to 12L, "asr" to 15L, "maghrib" to 18L, "isha" to 20L)
     private fun events(days: Int, prayers: List<String> = PrayerRules.prayers) = (0 until days).flatMap { day ->
@@ -53,7 +50,6 @@ class PrayerAdvanceReminderTest {
         assertEquals(prepared.error, "prepared", prepared.state)
         return runtime.plans.activate(id, generation)
     }
-    /** Saves the policy, then waits for the reminder sync it queues. */
     private fun policy(vararg values: Pair<String, Any?>) {
         runtime.setPolicy(runtime.policy().copy(values = runtime.policy().values + values), runtime.policy().revision)
         runtime.maintenance.submit {}.get(30, TimeUnit.SECONDS)
@@ -85,7 +81,6 @@ class PrayerAdvanceReminderTest {
         val fajr = reminders.first { it.prayer == "fajr" }
         assertEquals("Fajr in 10 minutes", fajr.body)
         assertEquals(reminders.map { it.utcMillis }.sorted(), advanceAlarms().map { it.triggerAtTime }.sorted())
-        // Dart's plan, coverage and digests only ever see prayers.
         assertTrue(runtime.snapshot().plan!!.registrations.all { PrayerRules.prayerId(it.event.id) })
     }
 
@@ -108,7 +103,6 @@ class PrayerAdvanceReminderTest {
         assertTrue(old.none { runtime.store.dao.eventByToken(it.token) != null })
         assertTrue(reminders().all { minutesBefore(it) == 15L })
         assertEquals(5, advanceAlarms().size)
-        // An alarm Android already queued for the old reminder finds nothing to show.
         runtime.wallClock = { oldFajr.utcMillis + 1000 }
         PrayerAlarmReceiver.deliver(runtime.context, runtime.alarms.intent(oldFajr))
         assertTrue(posted().isEmpty())
@@ -151,11 +145,9 @@ class PrayerAdvanceReminderTest {
         plan(all.take(257))
         policy("advanceMinutes" to 10L)
         assertEquals(187, runtime.quota())
-        // Prayers already fill the budget: no reminder pushes one out.
         assertTrue(reminders().isEmpty())
         assertEquals(257, prayers().size)
 
-        // Dart then plans within the smaller quota; the farthest prayers make room.
         plan(all.take(187), "second", 1)
         val now = runtime.nowMillis()
         val inWindow = prayers().count { it.utcMillis - 600_000 <= now + PrayerRules.ADVANCE_WINDOW_MS }
@@ -189,7 +181,6 @@ class PrayerAdvanceReminderTest {
         policy("advanceMinutes" to 10L)
         plan(events(2))
         val fajr = reminders().minBy { it.utcMillis }
-        // A reboot loses every alarm.
         alarmManager.scheduledAlarms.toList().forEach {
             runtime.context.getSystemService(AlarmManager::class.java).cancel(it.operation!!)
         }
@@ -199,7 +190,6 @@ class PrayerAdvanceReminderTest {
         assertTrue(reminders().none { it.id == fajr.id })
         assertEquals(9, reminders().size)
         assertEquals(reminders().map { it.utcMillis }.sorted(), advanceAlarms().map { it.triggerAtTime }.sorted())
-        // Its prayer is still ahead and still armed.
         assertTrue(prayers().any { PrayerRules.advanceId(it.id) == fajr.id })
     }
 
@@ -221,7 +211,6 @@ class PrayerAdvanceReminderTest {
 
         manager.cancelAll()
         PrayerAlarmReceiver.deliver(runtime.context, runtime.alarms.intent(reminder))
-        // A re-created row (new token) for the same occurrence is never shown again either.
         runtime.syncAdvance()
         assertTrue(reminders().none { it.id == reminder.id })
         runtime.store.dao.putEvent(reminder.copy(key = "advance:again", token = "again"))
@@ -243,7 +232,6 @@ class PrayerAdvanceReminderTest {
     @Test fun policyValidationAcceptsOnlyTheOfferedMinutes() {
         val initial = PrayerPolicy.initial()
         assertEquals(0, PrayerPolicy.effective(PrayerPolicy.validate(initial), "fajr").advanceMinutes)
-        // Policies saved before this key existed still load.
         val legacy = initial.copy(values = initial.values - "advanceMinutes")
         assertFalse(PrayerPolicy.advanceActive(PrayerPolicy.validate(legacy)))
         for (bad in listOf(7L, -5L, 60L, 10.5, "10")) {
@@ -255,7 +243,6 @@ class PrayerAdvanceReminderTest {
                 fail("$bad override accepted")
             } catch (_: Exception) { }
         }
-        // Gson reads stored numbers back as doubles.
         val stored = PrayerPolicy.validate(initial.copy(values = initial.values + ("advanceMinutes" to 15.0)))
         assertEquals(15, PrayerPolicy.effective(stored, "asr").advanceMinutes)
         assertTrue(PrayerPolicy.advanceActive(stored))

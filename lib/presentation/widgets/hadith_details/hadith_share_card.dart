@@ -13,7 +13,6 @@ import 'package:huda/presentation/widgets/share/share_image_frame.dart';
 import 'package:huda/presentation/widgets/share/share_pagination.dart';
 import 'package:huda/presentation/widgets/share/share_style.dart';
 
-/// A hadith's runs as share text runs (narrators, Quran quotes, bold).
 List<ShareTextRun> hadithShareRuns(List<HadithTextRun> runs) => [
   for (final run in runs)
     ShareTextRun(run.text, {
@@ -24,10 +23,6 @@ List<ShareTextRun> hadithShareRuns(List<HadithTextRun> runs) => [
     }),
 ];
 
-/// The Hadith share look (interim, phase 1): a ruled paper page, the
-/// collection and chapter at the head, the chain-of-narrators ornament,
-/// the text, the grade colophon, and the collection's seal with the Huda
-/// mark at the foot. Always on light paper, as today.
 class HadithShareStyle extends ShareStyle {
   const HadithShareStyle();
 
@@ -37,7 +32,6 @@ class HadithShareStyle extends ShareStyle {
   @override
   bool fits(ShareContent content) => content is HadithShareContent;
 
-  /// Space between the Arabic and the translation (the rule band).
   static const double blockGap = 14 + 10 + 14;
 
   static const _sacredMax = 28.0;

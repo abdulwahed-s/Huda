@@ -18,20 +18,16 @@ struct _MyApplication {
   FlMethodChannel* gallery_channel;
   FlMethodChannel* diagnostics_channel;
   gboolean settings_pending;
-  // The payload of a clicked companion notification, until a window exists.
   char* tap_pending;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 static void diagnostics_realized(FlView* view, MyApplication* self) {
-  // FlView realizes its render area and starts the Flutter engine in its
-  // class realize handler. Run afterwards even on a lazily realized backend.
   g_clear_object(&self->diagnostics_channel);
   self->diagnostics_channel = huda_diagnostics_channel(view);
 }
 
-// Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
   GtkWindow* existing = gtk_application_get_active_window(GTK_APPLICATION(application));
@@ -46,13 +42,6 @@ static void my_application_activate(GApplication* application) {
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
 
-  // Use a header bar when running in GNOME as this is the common style used
-  // by applications and is the setup most users will be using (e.g. Ubuntu
-  // desktop).
-  // If running on X and not using GNOME then just use a traditional title bar
-  // in case the window manager does more exotic layout, e.g. tiling.
-  // If running on Wayland assume the header bar will work (may need changing
-  // if future cases occur).
   gboolean use_header_bar = TRUE;
 #ifdef GDK_WINDOWING_X11
   GdkScreen* screen = gtk_window_get_screen(window);
@@ -75,9 +64,6 @@ static void my_application_activate(GApplication* application) {
 
   gtk_window_set_default_size(window, 1280, 720);
 
-  // Window icon: installed next to the binary by CMake (assets/linux), so
-  // resolve it from the executable, not the working directory (the snap and
-  // desktop launchers start elsewhere). `flutter run` falls back to the repo.
   g_autofree gchar* exe = g_file_read_link("/proc/self/exe", nullptr);
   g_autofree gchar* exe_dir = exe != nullptr ? g_path_get_dirname(exe) : nullptr;
   g_autofree gchar* icon = exe_dir != nullptr
@@ -114,7 +100,6 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
-// Implements GApplication::local_command_line.
 static int my_application_command_line(GApplication* application, GApplicationCommandLine* command) {
   MyApplication* self = MY_APPLICATION(application);
   int count = 0;
@@ -144,23 +129,17 @@ static int my_application_command_line(GApplication* application, GApplicationCo
   return 0;
 }
 
-// Implements GApplication::startup.
 static void my_application_startup(GApplication* application) {
-  //MyApplication* self = MY_APPLICATION(object);
-
-  // Perform any actions required at application startup.
 
   G_APPLICATION_CLASS(my_application_parent_class)->startup(application);
 }
 
-// Implements GApplication::shutdown.
 static void my_application_shutdown(GApplication* application) {
   huda_diagnostics_shutdown();
 
   G_APPLICATION_CLASS(my_application_parent_class)->shutdown(application);
 }
 
-// Implements GObject::dispose.
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
@@ -186,17 +165,10 @@ static int my_application_command_line_signal(GApplication* application,
 }
 
 static void my_application_init(MyApplication* self) {
-  // gtk.dart registers a generic command-line signal handler during plugin setup.
-  // GApplication uses the first handler's result, so install our route first.
-  // The class virtual alone is preempted after the first Flutter window is created.
   g_signal_connect(self, "command-line", G_CALLBACK(my_application_command_line_signal), nullptr);
 }
 
 MyApplication* my_application_new() {
-  // Set the program name to the application ID, which helps various systems
-  // like GTK and desktop environments map this running application to its
-  // corresponding .desktop file. This ensures better integration by allowing
-  // the application to be recognized beyond its binary name.
   g_set_prgname(APPLICATION_ID);
 
   return MY_APPLICATION(g_object_new(my_application_get_type(),

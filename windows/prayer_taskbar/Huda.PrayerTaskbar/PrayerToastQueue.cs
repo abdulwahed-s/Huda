@@ -8,7 +8,6 @@ using Windows.UI.Notifications;
 
 namespace Huda.PrayerTaskbar;
 
-/// Adds future events to the same OS queue. It never emits an immediate toast.
 internal sealed class PrayerToastQueue
 {
     private const string AppId = "awr.Huda-IslamicCompanionApp";
@@ -53,7 +52,6 @@ internal sealed class PrayerToastQueue
         if (!acquired) { _nextCheck = now + Duration.FromMinutes(1); return; }
         try {
             token.ThrowIfCancellationRequested();
-            // Reject a revision that changed while this task waited to execute.
             var store = new ConfigurationStore(Paths.TestToastQueue ? Paths.PrototypeConfiguration! : Paths.Configuration);
             if (!store.Reload() || store.Current?.Revision != config.Revision) return;
             var notifier = StartupRegistration.IsPackaged
@@ -62,9 +60,6 @@ internal sealed class PrayerToastQueue
             TopUpReminders(config, now, token, notifier);
         } finally { owner.ReleaseMutex(); }
     }
-    /// Shows the toasts Windows dropped while the PC slept or was off, and
-    /// removes every past-due toast from the queue (see MissedToastPolicy).
-    /// Runs after any queued work, under the same queue mutex as Huda.
     public void CatchUp(Instant now, bool prototype, Func<MissedToast, Instant?> prayerEnd)
     {
         if (prototype && !Paths.TestToastQueue) return;
@@ -95,7 +90,7 @@ internal sealed class PrayerToastQueue
                 now, prayerEnd).Select(item => item.Tag).ToHashSet();
             foreach (var toast in due) {
                 try { notifier.RemoveFromSchedule(toast); }
-                catch (Exception) { /* Shown or removed meanwhile. */ continue; }
+                catch (Exception) {   continue; }
                 if (show.Remove(toast.Tag)) notifier.Show(new ToastNotification(toast.Content) { Tag = toast.Tag });
             }
         } finally { owner.ReleaseMutex(); }
@@ -118,7 +113,6 @@ internal sealed class PrayerToastQueue
             !contract.ConfigurationSignature.Contains(config.PrayerExperience!.DeliverySignature, StringComparison.Ordinal)) return;
         var pending = notifier.GetScheduledToastNotifications();
         var prayers = pending.Where(IsPrayer).ToArray();
-        // Flutter may be committing a newer schedule before publishing its exchange.
         foreach (var toast in prayers.Where(item => item.DeliveryTime > now.ToDateTimeOffset().AddSeconds(30))) {
             using var payload = JsonDocument.Parse(toast.Content.DocumentElement.GetAttribute("launch"));
             if (payload.RootElement.GetProperty("configurationSignature").GetString() != contract.ConfigurationSignature) return;
@@ -144,7 +138,6 @@ internal sealed class PrayerToastQueue
             token.ThrowIfCancellationRequested();
             var prayer = events[i];
             if (prayer.Time > through) break;
-            // A prayer that is off has no toast (Huda's planner skips it too).
             if (!config.PrayerExperience!.For(prayer.Key).Enabled) continue;
             var id = PrayerOccurrence.Id(prayer, config.Location.TimeZoneId).ToString(CultureInfo.InvariantCulture);
             if (!ids.Add(id)) continue;
@@ -164,9 +157,6 @@ internal sealed class PrayerToastQueue
             _receipt = _receipt with { Coverage = scheduled.DeliveryTime };
         }
     }
-    /// Keeps reminder toasts topped up from the rules Huda published, with the
-    /// same expansion as Huda's own Windows backend: dated toasts for daily and
-    /// weekly reminders, and the random Athkar series with random text each.
     private static void TopUpReminders(TaskbarConfiguration config, Instant now, CancellationToken token, ToastNotifier notifier)
     {
         if (config.ReminderRules.Count == 0) return;
@@ -185,8 +175,6 @@ internal sealed class PrayerToastQueue
                 { Tag = toast.Id.ToString(CultureInfo.InvariantCulture) });
         }
     }
-    /// Matches the reminder XML of Huda's notification worker: Windows' default
-    /// duration, the launch payload for taps, title, body and default sound.
     internal static string ReminderXml(ReminderToast toast) =>
         $"<toast launch=\"{SecurityElement.Escape(toast.Payload)}\" useButtonStyle=\"true\">" +
         "<visual><binding template=\"ToastGeneric\">" +

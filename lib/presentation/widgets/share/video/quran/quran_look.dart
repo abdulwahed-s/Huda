@@ -14,22 +14,15 @@ import 'looks/sunflowers.dart';
 import 'mushaf_source.dart';
 import 'quran_page.dart';
 
-/// The pictures a Quran video can have. Their names are saved with the videos
-/// people have made: they are never renamed or removed, and new ones go at the
-/// end.
 enum QuranLook {
-  /// A mountain lake in the morning.
   highPass,
 
-  /// The desert in the morning.
   caravanserai,
   sunflowers,
 
-  /// A decorated page, by day and by night.
   iznik,
   damask,
 
-  /// Not offered any more: these videos are made again with [rose].
   roseFountain,
   rose,
   sea,
@@ -40,7 +33,6 @@ enum QuranLook {
   mushafPage,
   quiet;
 
-  /// Those the maker offers, in its order.
   static const shown = [
     rose,
     sea,
@@ -57,10 +49,8 @@ enum QuranLook {
     quiet,
   ];
 
-  /// It shows the printed page, and needs a Mushaf on the device.
   bool get mushaf => this == mushafPage;
 
-  /// The sound of its place; plain paper has none.
   NatureSound? get nature => switch (this) {
     highPass => NatureSound.lake,
     caravanserai => NatureSound.plain,

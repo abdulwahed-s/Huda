@@ -9,10 +9,6 @@ import '../palette.dart';
 part 'iznik.dart';
 part 'light.dart';
 
-// The first lantern night and İznik blossoms. The Mushaf style, the Huda AI
-// card and the prayer calendar are laid out around these flowers; the share
-// styles that took their names are painted anew (see art.dart).
-
 const lantern = [
   Palette('midnight', true, '10243e 04132a fff4de d0dde1 f8d18a 60afa5 096a70 f89d78 ffffca'),
   Palette('dawn', false, 'fff4df f2b6a3 432630 654046 bd8027 6a9582 624058 d96363 ffffee'),
@@ -59,8 +55,6 @@ class ClassicScene extends CustomPainter {
       old.d != d || old.m != m || old.rtl != rtl || old.long != long || old.ai != ai || old.crop != crop;
 }
 
-/// The rose between two fine lines that parts the texts, and the ring behind
-/// a number.
 class ClassicDetail extends CustomPainter {
   ClassicDetail(this.m, {this.divider = false});
   final Palette m;

@@ -18,12 +18,6 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-// The prayer widget's garland (owner pick, 2026-12-10): a wreath of soft
-// five-petal roses and leaves that opens from buds into bloom as the prayer
-// comes nearer. The drawing mirrors `PrayerGarlandDraw` (iOS/macOS) and
-// `PrayerGarlandPaint` (Settings › Widgets preview); keep the three in step.
-
-/** The garland's colours, computed by the app from the palette's Lantern tokens. */
 internal data class PrayerGarlandColors(
     val plate: Int,
     val plateEnd: Int,
@@ -39,7 +33,6 @@ internal data class PrayerGarlandColors(
     val petalIn: Int,
     val petalOut: Int,
     val leaf: Int,
-    /** The painted plate's layers ([PrayerGarlandDraw.plate]); plain for colours stored before it. */
     val plateTop: Int = plate,
     val plateBottom: Int = plateEnd,
     val lantern: Int = Color.TRANSPARENT,
@@ -47,7 +40,6 @@ internal data class PrayerGarlandColors(
     val vignette: Int = Color.TRANSPARENT,
 ) {
     companion object {
-        /** Reads one appearance (`light` or `dark`) of the app's payload. */
         fun parse(json: JsonObject?): PrayerGarlandColors? = runCatching {
             if (json == null) return null
             fun color(key: String): Int? = json.get(key)
@@ -81,7 +73,6 @@ internal data class PrayerGarlandColors(
             }
         }.getOrNull()
 
-        /** Teal, for before the app's first sync (the values the app computes). */
         private val fallbackLight = PrayerGarlandColors(
             plate = 0xFFECEDEC.toInt(), plateEnd = 0xFFDAE3E1.toInt(), rim = 0x2E806C1E,
             ink = 0xFF0E3936.toInt(), body = 0xFF1A1C1B.toInt(), muted = 0xE6464746.toInt(),
@@ -101,7 +92,6 @@ internal data class PrayerGarlandColors(
             roseLight = 0x29ADB376, vignette = 0x42000000,
         )
 
-        /** Follows the app's appearance: its own choice, or the device's. */
         fun resolve(context: Context, snapshot: PrayerWidgetSnapshot): PrayerGarlandColors {
             val dark = isDark(context, snapshot)
             val colors = snapshot.look.colors
@@ -122,7 +112,6 @@ internal data class PrayerGarlandColors(
 
 internal enum class PrayerRoseState { PASSED, NEXT, FUTURE }
 
-/** The garland's drawing, in canvas pixels. */
 internal class PrayerGarlandDraw(
     private val canvas: Canvas,
     private val colors: PrayerGarlandColors,
@@ -130,12 +119,6 @@ internal class PrayerGarlandDraw(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val unit = RectF(-1f, -1f, 1f, 1f)
 
-    /**
-     * The plate (owner pick "A + B", 2026-12-10), as Dart's `PrayerPlate`: a
-     * deeper 170° fall, a lantern light from above, the next prayer's rose
-     * ([lightX], [lightY]; nearness [near]) lighting the plate, and a faint
-     * vignette. Fills [width] × [height]; the caller clips the corners.
-     */
     fun plate(width: Float, height: Float, lightX: Float?, lightY: Float?, near: Float) {
         val c = colors
         val dx = 0.17365f
@@ -164,7 +147,6 @@ internal class PrayerGarlandDraw(
         paint.shader = null
     }
 
-    /** A radial gradient stretched to an ellipse of radii [rx] × [ry], over the whole plate. */
     private fun ellipse(
         width: Float, height: Float, cx: Float, cy: Float, rx: Float, ry: Float, stops: IntArray, at: FloatArray,
     ) {
@@ -177,7 +159,6 @@ internal class PrayerGarlandDraw(
         paint.shader = null
     }
 
-    /** A hollow five-petal rose of [r] at ([cx], [cy]): the mark for "something to check". */
     fun hollowRose(cx: Float, cy: Float, r: Float, color: Int, stroke: Float) {
         paint.reset(); paint.isAntiAlias = true
         paint.style = Paint.Style.STROKE
@@ -195,7 +176,6 @@ internal class PrayerGarlandDraw(
         paint.style = Paint.Style.FILL
     }
 
-    /** A soft pool of light. */
     fun glow(cx: Float, cy: Float, r: Float, color: Int, alpha: Float) {
         if (r <= 0f || alpha <= 0f) return
         paint.reset(); paint.isAntiAlias = true
@@ -209,7 +189,6 @@ internal class PrayerGarlandDraw(
         paint.shader = null
     }
 
-    /** A rose of light: five soft petals; [bloom] opens it from a bud (0) to a flower (1). */
     fun rose(
         cx: Float, cy: Float, r: Float,
         alpha: Float = 0.85f, bloom: Float = 1f, rotation: Float = 0f, glowAlpha: Float = 0f,
@@ -240,7 +219,6 @@ internal class PrayerGarlandDraw(
         canvas.drawCircle(cx, cy, r * 0.16f, paint)
     }
 
-    /** A leaf [length] long, turned [degrees] from upright. */
     fun leaf(x: Float, y: Float, length: Float, degrees: Float, alpha: Float) {
         val h = length / 2f
         val b = length * 0.3f
@@ -259,7 +237,6 @@ internal class PrayerGarlandDraw(
         canvas.restore()
     }
 
-    /** The wreath: roses and pairs of leaves round a hairline, open up to [progress]. */
     fun garland(
         cx: Float, cy: Float, radius: Float, roses: Int, progress: Float,
         rtl: Boolean, hairline: Float, roseScale: Float = 1f,
@@ -302,7 +279,6 @@ internal class PrayerGarlandDraw(
         )
     }
 
-    /** A prayer's rose on the vine. */
     fun mark(cx: Float, cy: Float, r: Float, state: PrayerRoseState, rotationSeed: Float) {
         val rotation = rotationSeed % 72f
         when (state) {
@@ -312,12 +288,6 @@ internal class PrayerGarlandDraw(
         }
     }
 
-    /**
-     * "The day": a soft stem through the roses with a pair of leaves between
-     * each, across ([vertical] false) or down. [unit] is one design point in
-     * pixels, for the nudges and the stroke; seeds keep each rose's turn the
-     * same as on iOS.
-     */
     fun vine(
         slots: List<Triple<Float, Float, PrayerRoseState>>,
         seeds: List<Float>,
@@ -370,7 +340,6 @@ internal class PrayerGarlandDraw(
         const val SMALL_ROSE = 0.075f
         const val HEAD_ROSE = 0.16f
 
-        /** Radians of [fraction] round the wreath: from the top, clockwise (anticlockwise in RTL). */
         fun angle(fraction: Float, rtl: Boolean): Float =
             Math.toRadians((-90.0 + (if (rtl) -1 else 1) * fraction * 360.0)).toFloat()
 

@@ -1,6 +1,5 @@
 part of '../native_bridge.dart';
 
-/// Counters committed together with their receipt in the health store.
 class DesktopNativeCounts {
   const DesktopNativeCounts({
     this.stats = const {},
@@ -222,8 +221,6 @@ bool _sameCompanionDeath(WindowsIncident incident, DotnetRecord record) {
   if (incident.exceptionType case final type?) {
     return type == record.exceptionType;
   }
-  // Without a managed subtype, the fault code must establish a managed
-  // exception. A WinUI callback alone can describe a recovered exception.
   return incident.exceptionCode == '0xc000027b' ||
       (record.fatal && incident.exceptionCode == '0xe0434352');
 }
@@ -267,8 +264,6 @@ Future<void> _mapWindows(
         continue;
       }
     }
-    // A physically present but unreadable Windows member can still be part
-    // of an outstanding incident. Decide after grouping its readable mates.
   }
 
   final unreadable = active.difference({...windows.keys, ...companions.keys});
@@ -281,8 +276,6 @@ Future<void> _mapWindows(
   );
   final incidents = grouped.incidents;
   final pairs = <WindowsIncident, DotnetRecord>{};
-  // A confirmed association remains bound during a partial replay or when
-  // another candidate arrives later.
   for (final incident in incidents) {
     final receipt = incident.files
         .map((file) => prior[file])
@@ -413,7 +406,6 @@ Future<void> _mapWindows(
   }
 }
 
-/// Projected evidence and proof that the whole incident reached the outbox.
 class WindowsNativeWrite {
   WindowsNativeWrite({
     required this.seed,
@@ -434,7 +426,6 @@ class WindowsNativeWrite {
   final bool supplement;
   final bool nonFatal;
 
-  /// Set while outbox persistence has yet to be confirmed in the receipt.
   String? digest;
 
   Map<String, Object?> toJson() => {
@@ -462,8 +453,6 @@ class WindowsNativeWrite {
       );
 }
 
-/// A pending receipt names the precise outbox write that can confirm it. The
-/// previous confirmed evidence remains available while an enrichment retries.
 class WindowsNativeReceipts {
   WindowsNativeReceipts(Directory root, this.now)
     : _file = File(p.join(root.path, 'windows_outbox_receipts.json'));
@@ -509,7 +498,6 @@ class WindowsNativeReceipts {
         }
       }
     } on PathNotFoundException {
-      // First collection.
     }
     String? recovered;
     for (final item in _pending.values.toList()) {
@@ -534,9 +522,6 @@ class WindowsNativeReceipts {
         ...receipt.evidence.map((entry) => entry.$1),
   };
 
-  // A WER status alone cannot prove a death. Keep its vetted report ID in
-  // the receipt ledger before acknowledging it so later Event Log pages can
-  // still associate it without blocking native cursor advancement.
   Future<void> preserveSupplements(Iterable<WindowsRecord> records) async {
     String? last;
     for (final record in records) {
@@ -577,8 +562,6 @@ class WindowsNativeReceipts {
         return true;
       }
       if (!await outbox.hasEvent(old.id)) {
-        // The confirmed event already left the outbox. A later OS record
-        // supplements the same incident and must not produce a new event.
         _confirm(item);
         await _save(preserve: item.id);
         return true;

@@ -109,7 +109,6 @@ internal sealed class PrayerExperienceHost : IPathMethodHandler, IAsyncDisposabl
         var current = _store.Current;
         if (owner?.Owner == "native" && owner.Revision == intended.Revision && current?.Revision >= intended.Revision)
         {
-            // The ownership decision was committed but its reply/journal completion was lost.
             DurableFile.Write(path, JsonSerializer.Serialize(new { phase = "committed", revision = current.Revision,
                 recovered = true }, TrayConfiguration.JsonOptions));
             return;
@@ -148,7 +147,6 @@ internal sealed class PrayerExperienceHost : IPathMethodHandler, IAsyncDisposabl
             var now = _clockSource.GetCurrentInstant();
             var wall = now.ToUnixTimeMilliseconds();
             var elapsed = _clock.ElapsedMilliseconds;
-            // Wall/monotonic divergence or a missed dispatcher interval is a resume/clock boundary.
             var discontinuity = _lastTick != 0 && (elapsed - _lastTick > 5000 ||
                 Math.Abs((wall - _lastWall) - (elapsed - _lastTick)) > 5000);
             _lastWall = wall; _lastTick = elapsed;
@@ -192,7 +190,6 @@ internal sealed class PrayerExperienceHost : IPathMethodHandler, IAsyncDisposabl
                 if (_appOwner is null && _locked == false && (pending.Preview || mayDeliver)) await StartPlayer(pending);
                 else _audioError = "Frontend audio handoff was not acknowledged.";
             }
-            // A prayer missed during sleep is shown once, silently: no late adhan or Focus.
             if (missed is not null && mayDeliver && config is not null)
             {
                 using var dispatch = new DispatchLock(System.IO.Path.Combine(_legacyDirectory, "dispatch.lock"));
@@ -219,7 +216,6 @@ internal sealed class PrayerExperienceHost : IPathMethodHandler, IAsyncDisposabl
             {
                 if (config is null) break;
                 using var dispatch = new DispatchLock(System.IO.Path.Combine(_legacyDirectory, "dispatch.lock"));
-                // Before-prayer reminders: the prayer's occurrence id plus 140,000,000.
                 var id = PrayerOccurrence.Id(prayer, config.Location!.TimeZoneId) + AdvanceIdOffset;
                 if (_ledger?.Claim(id, now) != true) continue;
                 await DeliverAdvance(prayer, minutes, config);
@@ -247,7 +243,6 @@ internal sealed class PrayerExperienceHost : IPathMethodHandler, IAsyncDisposabl
         var focus = _preview?.FocusState is "pending" or "presented" ? _preview : _live?.FocusState is "pending" or "presented" ? _live : null;
         var remaining = focus is null ? 0 : Math.Max(0, focus.FocusSeconds - (focus.FocusTimer?.Elapsed.TotalSeconds ?? 0));
         var status = new {
-            // 2: per-prayer settings and reminders before prayers.
             version = 1, experienceVersion = 2, changeSerial = ++_serial, appliedRevision = config?.Revision ?? 0,
             locationRevision = config?.NotificationContract?.LocationRevision ?? 0,
             scheduleRevision = config?.NotificationContract?.ScheduleRevision ?? 0,
@@ -258,7 +253,6 @@ internal sealed class PrayerExperienceHost : IPathMethodHandler, IAsyncDisposabl
             effectiveStartAtLogin = config?.Preferences.StartAtLogin ?? false,
             frontendPresent = _appOwner is not null, locked = _locked,
             suspendObservation = new { source = _session.Source, sleeping = _session.Sleeping, error = _session.Error },
-            // Locked playback remains unavailable until strict-profile transition tests verify it.
             supportsLockedAudio = false, focusAvailable = _environment.Available && _environment.Unlocked &&
                 _locked == false && _clock.ElapsedMilliseconds - _shellSeen <= 35000,
             displays = _environment.Displays, presentation = config?.Presentation,
@@ -356,10 +350,6 @@ internal sealed class PrayerExperienceHost : IPathMethodHandler, IAsyncDisposabl
                     case "Activate":
                         if (_pending != json) throw new InvalidDataException("Prepared revision does not match activation.");
                         var next = TrayConfiguration.Parse(json);
-                        // Unpackaged, Huda stops the legacy helper first, which frees its lifetime lock.
-                        // The Snap can't stop its own daemon: there the dispatch lock alone guards the
-                        // handover, because the helper re-reads the owner under it before every delivery
-                        // and exits once native owns delivery (its script always comes from this Snap).
                         using (var legacy = Environment.GetEnvironmentVariable("SNAP") is null
                             ? new DispatchLock(System.IO.Path.Combine(_legacyDirectory, "helper.lock")) : null)
                         using (var dispatch = new DispatchLock(System.IO.Path.Combine(_legacyDirectory, "dispatch.lock")))
@@ -368,15 +358,12 @@ internal sealed class PrayerExperienceHost : IPathMethodHandler, IAsyncDisposabl
                             var imported = next.HandledOccurrenceIds.ToList();
                             if (File.Exists(history) && int.TryParse(File.ReadAllText(history).Trim(), out var id)) imported.Add(id);
                             _ledger?.ImportMany(imported, _clockSource.GetCurrentInstant());
-                            // Native dispatch is still standby. Persist configuration first, then owner.
                             if (!_store.Accept(json)) throw new IOException(_store.Error);
                             DurableFile.Write(_configPath, json);
                             DurableFile.Write(System.IO.Path.Combine(_legacyDirectory, "delivery-owner.json"),
                                 JsonSerializer.Serialize(new DeliveryOwner("native", next.Revision,
                                     DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), TrayConfiguration.JsonOptions));
                             _owner = "native"; _pending = null; _prepared = null; _error = null;
-                            // Applying a draft cleans its previews in Flutter. An unrelated live
-                            // prayer retains its original policy unless live effects are disabled.
                             if (next.Experience is { Enabled: false } or { Quiet: true } or { Mode: "silent" })
                                 await EndAll();
                             _due.Reset(_clockSource.GetCurrentInstant());
@@ -440,7 +427,6 @@ internal sealed class PrayerExperienceHost : IPathMethodHandler, IAsyncDisposabl
             if (_live is { FocusState: "pending" or "presented" } || _player.Status is { State: "loading" or "playing", SessionId: var liveAudio } && liveAudio == _live?.Id)
                 throw new InvalidDataException("A scheduled prayer takes precedence over previews.");
             command.Settings.Validate();
-            // The prayer the person picked under "Try it"; older Huda versions send none.
             var key = command.Prayer ?? "dhuhr";
             if (!LinuxPrayerExperience.Prayers.Contains(key)) throw new InvalidDataException("Unknown preview prayer.");
             if (_locked != false || _session.Sleeping) throw new IOException("An unlocked active desktop is required for previews.");
@@ -512,7 +498,6 @@ internal sealed class PrayerExperienceHost : IPathMethodHandler, IAsyncDisposabl
     }
     public const int AdvanceIdOffset = 140_000_000;
 
-    /// A quiet notification some minutes before a prayer; no adhan or Focus.
     private async Task DeliverAdvance(PrayerEvent prayer, int minutes, TrayConfiguration config)
     {
         var labels = config.Presentation.Strings;

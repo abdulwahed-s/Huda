@@ -27,12 +27,6 @@ import com.aw.huda.widget.prayer.useArabicNumeralsForWidget
 import java.util.Calendar
 import java.util.Date
 
-/**
- * Huda's app-icon shortcuts. The app sends its words ([ShortcutSpec]); the
- * labels that follow the clock are composed here from the prayer widget's
- * snapshot and refreshed at each prayer by a non-waking alarm, so they stay
- * true while Huda is closed.
- */
 internal object HudaShortcuts {
     private const val TAG = "HudaShortcuts"
     private const val PREFS = "huda_shortcuts"
@@ -41,10 +35,8 @@ internal object HudaShortcuts {
     private const val REQUEST_CODE = 0xA51
     internal const val ACTION_REFRESH = "com.aw.huda.shortcuts.REFRESH"
 
-    /** The launch extra carrying a shortcut's id; checked against [ids] on arrival. */
     internal const val EXTRA_SHORTCUT = "com.aw.huda.shortcut"
 
-    /** Shortcuts made by the old quick_actions plugin (pinned copies can outlive it). */
     internal const val LEGACY_EXTRA = "some unique action key"
     internal val legacy = mapOf(
         "action_quran" to "quran",
@@ -59,7 +51,6 @@ internal object HudaShortcuts {
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** Stores the app's words and publishes; the app is in front, so no rate limit applies. */
     fun update(context: Context, json: String): Boolean {
         if (ShortcutSpec.decode(json) == null) return false
         prefs(context).edit().putString(K_SPEC, json).apply()
@@ -73,7 +64,6 @@ internal object HudaShortcuts {
             .onFailure { Log.w(TAG, "Clearing shortcuts failed", it) }
     }
 
-    /** Recomposes the labels for now and schedules the next change. */
     fun refresh(context: Context, now: Date = Date(), foreground: Boolean = false): Boolean {
         val spec = prefs(context).getString(K_SPEC, null)?.let(ShortcutSpec::decode)
             ?: return false
@@ -88,11 +78,6 @@ internal object HudaShortcuts {
         }
     }
 
-    /**
-     * The app icon changed its launcher entry. Shortcuts hang from an entry
-     * and go with it, so they are published again on the new one, and pinned
-     * copies older versions aimed at the old entry open Huda itself.
-     */
     fun onIconChanged(context: Context) {
         prefs(context).edit().remove(K_PUBLISHED).apply()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) runCatching {
@@ -106,7 +91,6 @@ internal object HudaShortcuts {
         refresh(context, foreground = true)
     }
 
-    /** Notes a tap so launchers can rank Huda's shortcuts. */
     fun reportUsed(context: Context, id: String) {
         runCatching { ShortcutManagerCompat.reportShortcutUsed(context, id) }
     }
@@ -118,8 +102,6 @@ internal object HudaShortcuts {
             runCatching { PrayerWidgetCalculator.eventTimeline(it, now) }.getOrNull()
         }.orEmpty().map { ShortcutComposer.Event(it.kind, it.time) }
         val zone = snapshot?.displayTimeZone ?: java.util.TimeZone.getDefault()
-        // The app's words for times and names (Numerals, AM/PM, Jumuʿah)
-        // when the widget payload is in the app's language.
         val format = snapshot?.let { s ->
             runCatching { PrayerGarlandFormat(context, s) }.getOrNull()
                 ?.takeIf { it.language == language }
@@ -156,20 +138,17 @@ internal object HudaShortcuts {
         val unchanged = store.getString(K_PUBLISHED, null) == signature &&
             ShortcutManagerCompat.getDynamicShortcuts(context).isNotEmpty()
         if (unchanged) return true
-        // Background updates are rate limited; the next prayer or app visit retries.
         if (!foreground && ShortcutManagerCompat.isRateLimitingActive(context)) {
             Log.i(TAG, "Rate limited; keeping the current shortcuts")
             return false
         }
         val max = ShortcutManagerCompat.getMaxShortcutCountPerActivity(context).coerceAtLeast(1)
         val infos = lines.take(max).mapIndexed { rank, line -> info(context, line, rank) }
-        // Also rewrites pinned copies with the same id.
         val ok = ShortcutManagerCompat.setDynamicShortcuts(context, infos)
         if (ok) store.edit().putString(K_PUBLISHED, signature).apply()
         return ok
     }
 
-    /** Opens the activity itself, not the launcher entry, which changes with the app icon. */
     private fun open(context: Context, id: String) = Intent(context, HudaActivity::class.java)
         .setAction(Intent.ACTION_RUN)
         .putExtra(EXTRA_SHORTCUT, id)
@@ -194,7 +173,6 @@ internal object HudaShortcuts {
             .build()
     }
 
-    /** The shortcut's gold glyph on the app icon's palette. */
     private fun onGround(context: Context, ground: Drawable, glyph: Int): Bitmap {
         val size = (108 * context.resources.displayMetrics.density).toInt()
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -229,11 +207,6 @@ internal object HudaShortcuts {
         else -> R.drawable.shortcut_quran
     }
 
-    /**
-     * A non-waking alarm at the next prayer: a sleeping phone gets it as it
-     * wakes, before anyone can open the menu. Exact when Huda may (it does
-     * for adhan), otherwise within a few minutes.
-     */
     private fun scheduleAlarm(context: Context, at: Date?) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = alarmIntent(context)

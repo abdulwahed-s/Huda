@@ -11,8 +11,6 @@ import '../../engine/sky.dart';
 import '../../engine/water.dart';
 import '../card_page.dart';
 
-/// The fasts: a great moon over still water, almond trees in flower. The
-/// moon follows the card: full for the white days, thin for a new month.
 class FastsPage extends CardPage {
   FastsPage(CardWords text)
     : super(
@@ -27,15 +25,14 @@ class FastsPage extends CardPage {
         ),
       );
 
-  /// How much of the moon is lit, card by card.
   static const _phases = {
-    '13': .74, // Ashura, the tenth night
-    '14': .14, // Muharram begins
-    '15': .42, // the sacred months
-    '16': .54, // Mondays and Thursdays
-    '17': 1.0, // the white days
-    '28': .30, // six days of Shawwal
-    '29': .86, // Sha'ban, waning
+    '13': .74,
+    '14': .14,
+    '15': .42,
+    '16': .54,
+    '17': 1.0,
+    '28': .30,
+    '29': .86,
   };
   late final double _phase = _phases[text.entry.id] ?? 1;
 
@@ -74,10 +71,8 @@ class FastsPage extends CardPage {
 
   double get _down => mix(mix(0, 150, rise), 116, back);
 
-  /// Where the water begins, and the moon's radius and place.
   static const _waterline = 716.0, _moon = 82.0, _moonX = 278.0;
 
-  /// The lit windows of the mosque across the water.
   final _lamps = <Offset>[];
 
   static double _low(double x, double y) =>
@@ -158,7 +153,6 @@ class FastsPage extends CardPage {
 
   void _shore() {
     final r = Random(31);
-    // Woods along the water, a small mosque among them.
     void hill(double y, double amp, int k, int seed) {
       final f = Path()..moveTo(-10, 730);
       for (double x = -10; x <= 550; x += 3) {
@@ -209,7 +203,6 @@ class FastsPage extends CardPage {
         );
       }
     }
-    // The mosque: one dome, one minaret, warm windows.
     rect(388, 686, 74, 34, grad(388, 0, 462, 0, [0x5c7a92, 0x34567a]));
     line(386, 686, 464, 686, 0xf4dcb4, 1.4, .9);
     path(
@@ -265,7 +258,6 @@ class FastsPage extends CardPage {
 
   static const _petals = [0xc97f9f, 0xf3dfe9, 0xffffff];
 
-  /// A closed bud on a short stalk.
   void _bud(double x, double y, double r, double angle) {
     const cup = 0x5b3148;
     place(x, y, r / 8, angle, () {
@@ -382,7 +374,6 @@ class FastsPage extends CardPage {
       stars('stars', .75);
     });
     twinkle(box(10, 14, 520, 460), 14, 15, .8);
-    // The moon climbs a little while the ayah is recited.
     final my = 556 + down * .84 - 24 * out(life), full = mix(.55, 1, _phase);
     dot(
       _moonX,
@@ -442,7 +433,6 @@ class FastsPage extends CardPage {
         );
       }
     });
-    // Mist lying on the far water.
     for (int i = 0; i < 4; i++) {
       final x = 70 + i * 140.0 + 14 * sin(t * .16 + i * 2),
           y = w + 8 + (i % 2) * 10;
@@ -456,7 +446,6 @@ class FastsPage extends CardPage {
       c.translate(20, -60);
       layer('spray');
     });
-    // One petal lets go now and then.
     final q = Random(4);
     for (int i = 0; i < 5; i++) {
       final from = 3 + i * 4.6 + q.nextDouble() * 2, f = (t - from) / 7;

@@ -28,7 +28,6 @@ class _PermissionsStepState extends State<PermissionsStep> {
   bool _requesting = false;
   bool _declined = false;
 
-  // Back from Settings with location now on and allowed: carry on.
   late final _lifecycle = AppLifecycleListener(
     onResume: () async {
       if (!mounted || _locating) return;
@@ -104,8 +103,6 @@ class _PermissionsStepState extends State<PermissionsStep> {
     return ListenableBuilder(
       listenable: scope.access,
       builder: (context, _) {
-        // The times show before their alerts finish scheduling, which can
-        // take several seconds more; don't hold the step for that.
         final locating =
             prayer is PrayerTimesLoading ||
             (_locating && prayer is! PrayerTimesLoaded);
@@ -124,13 +121,9 @@ class _PermissionsStepState extends State<PermissionsStep> {
           locationDetail = l10n.setupLocating;
         } else if (found) {
           locationStatus = OnboardingPermissionStatus.allowed;
-          // The name can come a moment after the times; coordinates would
-          // only flash by in its place.
           final place = context.read<PrayerTimesCubit>().placeNameKnown
               ? onboardingPlaceName(prayer)
               : null;
-          // A city chosen by hand says so: it doesn't mean the system
-          // granted location access.
           final how =
               context.read<PrayerTimesCubit>().locationMode ==
                   PrayerLocationMode.manual
@@ -214,8 +207,6 @@ class _PermissionsStepState extends State<PermissionsStep> {
             alertsStatus != OnboardingPermissionStatus.notAsked;
         final OnboardingAction primary;
         if (locationStatus == OnboardingPermissionStatus.notAsked) {
-          // App Review 5.1.1(iv): the button before a system prompt says
-          // "Continue", never "Allow".
           primary = OnboardingAction(
             l10n.continueButton,
             key: const ValueKey('onboarding-allow-location'),
@@ -244,8 +235,6 @@ class _PermissionsStepState extends State<PermissionsStep> {
         }
         final continuing =
             primary.key == const ValueKey('onboarding-permissions-continue');
-        // App Review 5.1.1(iv): after this message the system prompts must
-        // follow, so there is no skip until both have been shown.
         final promptsPending =
             locationStatus == OnboardingPermissionStatus.notAsked ||
             alertsStatus == OnboardingPermissionStatus.notAsked;

@@ -61,8 +61,6 @@ struct IOSPrayerNotificationScheduler {
       trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
   }
   func remove(_ ids: [String]) { if !ids.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ids) } }
-  /// Package timers no longer run; remove their notifications and saved state
-  /// once, including the warning queued when the old app was terminated.
   func removeLegacySahur() async {
     let defaults = UserDefaults.standard
     guard !defaults.bool(forKey: "hudaNativeSahurMigrationV1") else { return }
@@ -94,8 +92,6 @@ struct IOSPrayerNotificationScheduler {
     guard enabled, let coverage else { return }
     let pending = await center.pendingNotificationRequests()
     guard pending.count < 60 else { return }
-    // A day before coverage ends, 15 minutes after that day's prayer so the
-    // two alerts don't arrive together.
     let fire = max(Date().addingTimeInterval(60), coverage.addingTimeInterval(-86400 + 900))
     guard fire < coverage else { return }
     let content = UNMutableNotificationContent()

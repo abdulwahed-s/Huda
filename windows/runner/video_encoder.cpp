@@ -20,9 +20,7 @@ namespace {
 
 constexpr char kChannel[] = "com.aw.huda/video";
 constexpr char kFramesPrefix[] = "com.aw.huda/video/frames/";
-// WM_APP + 0x61…0x67 are taken by the other runner bridges.
 constexpr UINT kPostedMessage = WM_APP + 0x68;
-// Enough for 8K portrait; the app sends 1080×1920 or 720×1280.
 constexpr int64_t kMaxSide = 8192;
 
 using flutter::EncodableList;
@@ -52,7 +50,6 @@ const std::string* Text(const EncodableValue* value) {
   return value == nullptr ? nullptr : std::get_if<std::string>(value);
 }
 
-// UTF-8 from Dart → a wide Windows path with backslashes.
 std::optional<std::wstring> WidePath(const std::string& utf8) {
   if (utf8.empty() || utf8.size() > static_cast<size_t>(INT_MAX)) return std::nullopt;
   const int length = static_cast<int>(utf8.size());
@@ -100,7 +97,6 @@ std::optional<VideoConfig> ParseConfig(const EncodableMap& arguments, VideoError
     return std::nullopt;
   }
   const auto duration = Number(Field(arguments, "duration"));
-  // A day is far beyond any surah; it keeps the time arithmetic small.
   if (!duration || !std::isfinite(*duration) || !(*duration > 0) || *duration > 86400) {
     problem = Invalid("duration");
     return std::nullopt;
@@ -144,34 +140,27 @@ std::vector<uint8_t> FrameReply(const std::optional<VideoError>& error) {
 
 VideoError Closed(const char* why) { return VideoError{"closed", why}; }
 
-}  // namespace
-
-// ---------------------------------------------------------------------------
-// Worker → platform thread hand-off: tasks queue here and one posted window
-// message runs them all. After the bridge is gone, posts are dropped.
+}
 
 class VideoEncoderBridge::Mailbox {
  public:
   explicit Mailbox(HWND window) : window_(window) {}
 
-  // Any thread.
   void Post(std::function<void()> task) {
     bool notify = false;
     {
       std::lock_guard<std::mutex> lock(mutex_);
-      if (closed_) return;  // The bridge is gone; [task] is dropped here.
+      if (closed_) return;
       tasks_.push_back(std::move(task));
       notify = !message_pending_;
       message_pending_ = true;
     }
     if (notify && !PostMessageW(window_, kPostedMessage, 0, 0)) {
-      // Let the next post try again (the bridge drains on destruction).
       std::lock_guard<std::mutex> lock(mutex_);
       message_pending_ = false;
     }
   }
 
-  // Platform thread.
   std::deque<std::function<void()>> Take(bool close) {
     std::deque<std::function<void()>> tasks;
     std::lock_guard<std::mutex> lock(mutex_);
@@ -189,10 +178,6 @@ class VideoEncoderBridge::Mailbox {
   bool closed_ = false;
 };
 
-// ---------------------------------------------------------------------------
-// One open MP4. The platform thread queues frames and requests; the session
-// thread owns the Mp4Writer and answers everything through Post.
-
 class VideoEncoderBridge::Session {
  public:
   Session(VideoEncoderBridge* bridge, std::shared_ptr<Mailbox> mailbox, int64_t id,
@@ -207,8 +192,6 @@ class VideoEncoderBridge::Session {
 
   ~Session() {
     if (!thread_.joinable()) return;
-    // The worker keeps its own session alive, so the last owner can be the
-    // worker itself (after a detach).
     if (thread_.get_id() == std::this_thread::get_id()) {
       thread_.detach();
     } else {
@@ -221,7 +204,6 @@ class VideoEncoderBridge::Session {
 
   const std::string& channel() const { return channel_; }
 
-  // Platform thread.
   bool frames_registered = false;
   bool opened = false;
 
@@ -230,21 +212,16 @@ class VideoEncoderBridge::Session {
     thread_ = std::thread([self]() { self->Run(); });
   }
 
-  // True once the worker has posted its last task.
   bool exited() const { return exited_.load(); }
 
   void Join() {
     if (thread_.joinable()) thread_.join();
   }
 
-  // For a worker stuck inside Media Foundation at shutdown: let it go. Its
-  // later posts are dropped by the closed mailbox.
   void Detach() {
     if (thread_.joinable()) thread_.detach();
   }
 
-  // Platform thread: copies the frame and queues it. The reply is sent once
-  // it is encoded, which keeps Dart's in-flight frames (two) the only queue.
   void OnFrame(const uint8_t* data, size_t size, const flutter::BinaryReply& reply) {
     std::optional<VideoError> refusal;
     {
@@ -260,7 +237,6 @@ class VideoEncoderBridge::Session {
                                                    " bytes, got " + std::to_string(size) + "."};
     }
     if (!refusal && received_ >= frame_limit_) {
-      // At or after the duration: ignored, as on the other platforms.
       const auto accepted = FrameReply(std::nullopt);
       reply(accepted.data(), accepted.size());
       return;
@@ -287,7 +263,6 @@ class VideoEncoderBridge::Session {
     wake_.notify_one();
   }
 
-  // Platform thread. False when the session is already closing or done.
   bool RequestFinish(Result result) {
     {
       std::lock_guard<std::mutex> lock(mutex_);
@@ -299,8 +274,6 @@ class VideoEncoderBridge::Session {
     return true;
   }
 
-  // Platform thread. False when the session thread is already done (nothing
-  // left to delete, and nobody would answer [result]).
   bool RequestCancel(Result result) {
     {
       std::lock_guard<std::mutex> lock(mutex_);
@@ -318,7 +291,6 @@ class VideoEncoderBridge::Session {
     flutter::BinaryReply reply;
   };
 
-  // Everything still waiting for an answer when the session ends.
   struct Leftovers {
     std::deque<Job> jobs;
     Result finish;
@@ -355,7 +327,7 @@ class VideoEncoderBridge::Session {
           });
           Loop(writer);
         }
-      }  // The writer (and any partial file) is gone before MFShutdown.
+      }
       if (error) {
         Answer(End(), *error);
         mailbox_->Post([result = std::move(open_result_), failure = *error]() {
@@ -363,7 +335,6 @@ class VideoEncoderBridge::Session {
         });
       }
     }
-    // Last: the platform thread joins this thread and forgets the session.
     mailbox_->Post([bridge = bridge_, id = id_]() { bridge->Reap(id); });
     exited_.store(true);
   }
@@ -419,7 +390,6 @@ class VideoEncoderBridge::Session {
     }
     Leftovers leftovers = End();
     if (!error && leftovers.cancelled) {
-      // A cancel that arrived while finalising wins: the file goes.
       writer.Abort();
       error = Closed("Cancelled.");
     }
@@ -433,7 +403,6 @@ class VideoEncoderBridge::Session {
     }
   }
 
-  // Frames still queued get [why]; a pending finish gets [why]; cancels get null.
   void Answer(Leftovers leftovers, const VideoError& why) {
     for (auto& job : leftovers.jobs) ReplyFrame(std::move(job.reply), why);
     if (leftovers.finish) {
@@ -452,7 +421,6 @@ class VideoEncoderBridge::Session {
     });
   }
 
-  // Only used inside posted tasks, which run while the bridge exists.
   VideoEncoderBridge* const bridge_;
   const std::shared_ptr<Mailbox> mailbox_;
   const int64_t id_;
@@ -461,14 +429,12 @@ class VideoEncoderBridge::Session {
   const int64_t frame_limit_;
   const VideoConfig config_;
 
-  // Platform thread only.
   int64_t received_ = 0;
-  Result open_result_;  // Handed to the session thread by Start.
+  Result open_result_;
 
   std::thread thread_;
   std::atomic<bool> exited_{false};
 
-  // Guarded by mutex_.
   std::mutex mutex_;
   std::condition_variable wake_;
   std::deque<Job> jobs_;
@@ -479,8 +445,6 @@ class VideoEncoderBridge::Session {
   bool done_ = false;
   std::optional<VideoError> failure_;
 };
-
-// ---------------------------------------------------------------------------
 
 VideoEncoderBridge::VideoEncoderBridge(flutter::BinaryMessenger* messenger, HWND window)
     : messenger_(messenger), mailbox_(std::make_shared<Mailbox>(window)) {
@@ -515,14 +479,10 @@ VideoEncoderBridge::VideoEncoderBridge(flutter::BinaryMessenger* messenger, HWND
 VideoEncoderBridge::~VideoEncoderBridge() {
   destroying_ = true;
   channel_->SetMethodCallHandler(nullptr);
-  // Cancel everything; each session deletes its partial file.
   for (auto& entry : sessions_) {
     Unregister(*entry.second);
     entry.second->RequestCancel(nullptr);
   }
-  // Workers normally stop within milliseconds. One stuck inside a driver
-  // (an encoder that never returns from Finalize) must not keep the window
-  // from closing: after a few seconds it is let go.
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
   for (auto& entry : sessions_) {
     while (!entry.second->exited() && std::chrono::steady_clock::now() < deadline) {
@@ -534,8 +494,6 @@ VideoEncoderBridge::~VideoEncoderBridge() {
       entry.second->Detach();
     }
   }
-  // A driver probe can hang just like a writer. Its only route back to
-  // the bridge is the mailbox, closed below before leaving this thread.
   if (probe_.joinable()) {
     if (probing_) {
       probe_.detach();
@@ -543,7 +501,6 @@ VideoEncoderBridge::~VideoEncoderBridge() {
       probe_.join();
     }
   }
-  // Replies own engine response handles: send them before the engine goes.
   RunPosted();
   for (auto& task : mailbox_->Take(true)) task();
   for (const auto& waiter : supported_waiters_) waiter->Success(EncodableValue(false));
@@ -658,7 +615,7 @@ void VideoEncoderBridge::Finish(const EncodableMap& arguments, const Result& res
 void VideoEncoderBridge::Cancel(const EncodableMap& arguments, const Result& result) {
   const auto session = Find(arguments);
   if (!session) {
-    result->Success();  // Unknown or gone: nothing left to delete.
+    result->Success();
     return;
   }
   Unregister(*session);
@@ -676,7 +633,7 @@ void VideoEncoderBridge::Reap(int64_t id) {
   const std::shared_ptr<Session> session = found->second;
   Unregister(*session);
   sessions_.erase(found);
-  session->Join();  // It posted this as its last act, so this is brief.
+  session->Join();
 }
 
 void VideoEncoderBridge::Unregister(Session& session) {

@@ -13,10 +13,6 @@ using Windows.UI.ViewManagement;
 
 namespace Huda.PrayerTaskbar;
 
-/// The tray icon's right-click menu, drawn by Huda: the almanac's acrylic and
-/// palette, and the home plates' glyphs beside each place. Windows' own tray
-/// menu can't show icons or hide what doesn't apply, and H.NotifyIcon's WinUI
-/// menu window clips its text, so this is a small window of its own.
 internal sealed class TrayMenu
 {
     public sealed record Entry(string Key, string? Glyph, string Symbol, Action Action, bool Logo = false);
@@ -57,7 +53,6 @@ internal sealed class TrayMenu
             if (args.Key == Windows.System.VirtualKey.Escape) { args.Handled = true; Hide(); }
             if (args.Key is Windows.System.VirtualKey.Down or Windows.System.VirtualKey.Up)
             {
-                // Windows' menus move through their items with the arrow keys, wrapping.
                 var shown = _buttons.Where(button => button.Visibility == Visibility.Visible).ToList();
                 if (shown.Count == 0) return;
                 var index = shown.IndexOf(FocusManager.GetFocusedElement(_root.XamlRoot) as Button ?? shown[0]);
@@ -68,8 +63,6 @@ internal sealed class TrayMenu
         };
     }
 
-    /// Lays the menu out for [config]: [groups] are separated by a rule, and
-    /// [shown] decides, at each open, which entries apply.
     public void Show(TaskbarConfiguration config, IReadOnlyList<IReadOnlyList<Entry>> groups, Func<string, bool> shown,
         Func<string, bool> enabled)
     {
@@ -113,8 +106,6 @@ internal sealed class TrayMenu
             TextTrimming = TextTrimming.CharacterEllipsis };
         PresentationAssets.Almanac(text, p, 14, 1.2, false, false);
         text.Foreground = new SolidColorBrush(c.OnSurface);
-        // The glyph is tinted the palette's ornament, as on the home plates;
-        // a contrast theme uses its own text colour throughout.
         var tint = c.HighContrast ? c.OnSurface : c.Ornament;
         FrameworkElement icon;
         if (entry.Logo)
@@ -159,7 +150,6 @@ internal sealed class TrayMenu
         return button;
     }
 
-    /// At the pointer, on the taskbar's side of it, inside the work area, as Windows' tray menus open.
     private RectInt32 Place()
     {
         NativeMethods.GetCursorPos(out var cursor);

@@ -163,7 +163,6 @@ class _HadithChaptersState extends State<HadithChapters> {
       onPopWithResult: (_) => _nested.currentState?.maybePop(),
       child: Navigator(
         key: _nested,
-        // One observer per navigator (it can't be shared), so a new one per build.
         observers: [DiagnosticsNavigatorObserver(scope: 'hadith')],
         pages: [
           MaterialPage<void>(

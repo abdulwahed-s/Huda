@@ -37,7 +37,6 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
     private readonly TextBlock _measurement = new() { FontSize = 13 };
     private int _width = 160, _height = 64;
     public int Width => Volatile.Read(ref _width);
-    /// The stacked caption's height on a side taskbar, in DIPs.
     public int Height => Volatile.Read(ref _height);
     private bool _vertical;
     public string Placement { get; private set; } = "hidden";
@@ -55,14 +54,11 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
         var iconOnly = config.Preferences.Style == "iconOnly";
         var showIcon = iconOnly || config.Preferences.ShowIcon;
         var amiri = config.Presentation.FontFamily == "Amiri";
-        // Amiri sizes; Segoe sets a little smaller for the same look.
         var fontSize = config.Preferences.TextSize switch { "small" => 13, "large" => 16.5, _ => 14.5 } * (amiri ? 1 : 0.86);
-        // Measure the complete translated text at the native font size in DIPs.
         _measurement.FontFamily = PresentationAssets.AlmanacFont(config.Presentation);
         _measurement.FontSize = fontSize;
         if (_measurement.Text != text) _measurement.Text = text;
         _measurement.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        // Digits are set in equal cells as they roll: allow a little more than the text.
         var lamp = config.Location is { Verified: false } ? 12 : 0;
         Volatile.Write(ref _width, iconOnly ? 40 : Math.Clamp((int)Math.Ceiling(_measurement.DesiredSize.Width * 1.06) +
             (showIcon ? 50 : 22) + lamp, 56, 380));
@@ -71,7 +67,6 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
         {
             ApplyAppearance(config);
             ApplyCaption(config, text, caption, fontSize, iconOnly, showIcon);
-            // The logo keeps its place on the right in every language; only the words run right to left.
             _button.FlowDirection = FlowDirection.LeftToRight;
             _caption!.FlowDirection = config.Presentation.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             var tooltip = config.Location is { Verified: false }
@@ -82,16 +77,12 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
         _text = text;
     }
 
-    /// The almanac in miniature: the app's wording with rolling digits, a fine
-    /// rule under it with a gilt diamond travelling toward the prayer (beating
-    /// in the last ten minutes), and the name catching the light as it comes in.
     private void ApplyCaption(TaskbarConfiguration config, string text, AlmanacCaption? caption, double size,
         bool iconOnly, bool showIcon)
     {
         var p = config.Presentation;
         var format = new PrayerFormat(p);
         _content!.Orientation = _vertical ? Orientation.Vertical : Orientation.Horizontal;
-        // Beside the text, the logo is on the right; above it on a side taskbar.
         UIElement[] order = _vertical ? [_logo!, _lamp!, _caption!] : [_lamp!, _caption!, _logo!];
         if (!order.SequenceEqual(_content.Children))
         {
@@ -132,7 +123,6 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
         }
     }
 
-    /// The caption's gilt: the palette's ornament on a light taskbar, its gilt on a dark one.
     private Windows.UI.Color Ornament(TaskbarConfiguration config)
     {
         if (_accessibility.HighContrast) return _systemColors.UIElementColor(UIElementType.Highlight);
@@ -154,14 +144,10 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
             {
                 DisposeHost();
                 _host = new NativeWindow();
-                // Avoid SetParent's cross-process DPI reset on an incompatible Explorer.
                 if (!NativeMethods.AreDpiAwarenessContextsEqual(
                     NativeMethods.GetWindowDpiAwarenessContext(_host.Handle),
                     NativeMethods.GetWindowDpiAwarenessContext(layout.Handle)))
                     throw new InvalidOperationException("Explorer DPI context differs.");
-                // Initialize the island while its host still belongs to our
-                // top-level window tree. WinUI cannot initialize through an
-                // Explorer ancestor owned by another process.
                 _source = new DesktopWindowXamlSource();
                 _source.Initialize(Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_host.Handle));
                 var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7,
@@ -171,8 +157,6 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
                 _lamp = new Ellipse { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center,
                     HorizontalAlignment = HorizontalAlignment.Center, Visibility = Visibility.Collapsed };
                 _caption = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-                // New parts for every host: those of an island that went down
-                // with Explorer never let go of their old parent.
                 _line = new(); _time = new(); _leader = new(5);
                 _caption.Children.Add(_line.Panel);
                 _caption.Children.Add(_time.Panel);
@@ -204,8 +188,6 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
                 Update(_config!, _text!, _almanac);
             }
             if (_vertical != layout.Vertical) { _vertical = layout.Vertical; Update(_config!, _text!, _almanac); }
-            // Horizontal taskbars give the caption a run of their width; side
-            // taskbars a run of their height, the full width across.
             var (x, y, width, height) = layout.Vertical
                 ? (0, layout.Y - layout.Bounds.Top, layout.Bounds.Width, layout.Height)
                 : (layout.X - layout.Bounds.Left, 0, layout.Width, layout.Bounds.Height);
@@ -228,12 +210,8 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
     private void ApplyAppearance(TaskbarConfiguration config)
     {
         var preferences = config.Preferences;
-        // The transparent caption sits on Windows' taskbar, which can use a
-        // different theme from both Huda and Windows application windows.
         var theme = preferences.TransparentBackground ? TaskbarTheme() : Theme(config.Presentation.ThemeMode);
         var highContrast = _accessibility.HighContrast;
-        // The palette's tone for this background: its light shade on a dark
-        // taskbar, its deep one on a light taskbar.
         var dark = theme == ElementTheme.Dark;
         var palette = config.Presentation.Palette;
         var primary = palette is null ? config.Presentation.PrimaryColor
@@ -282,9 +260,6 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
     private void Hide() { if (_host is not null) NativeMethods.ShowWindow(_host.Handle, 0); Anchor = null; }
     private void DisposeHost()
     {
-        // Explorer takes the host down with it when it restarts. The island's
-        // bridge is then gone too, and touching its backdrop is an access
-        // violation that ends the companion.
         if (_source is not null && _host is not null && NativeMethods.IsWindow(_host.Handle))
             _source.SystemBackdrop = null;
         _source?.Dispose(); _source = null; _button = null; _logo = null; _appearance = null;

@@ -34,7 +34,6 @@ class _MemorizationCompletedDialogState
     final theme = Theme.of(context);
     return AlertDialog(
       key: const ValueKey('quran-memorized'),
-      // A moment: good news, so the engraving opens wider.
       shape: HudaTheme.momentShape(theme),
       icon: Semantics(
         excludeSemantics: true,

@@ -21,12 +21,9 @@ struct WindowsToastSnapshot {
   std::vector<WindowsPendingToast> items;
 };
 
-// Video toasts (phase 4c): a local picture beside the text (the video's
-// cover) and buttons whose arguments are tap payloads, delivered through the
-// toast activator like the toast's own launch payload.
 struct WindowsToastExtras {
-  std::string image;  // a local file path; empty for none
-  std::vector<std::pair<std::string, std::string>> actions;  // label, arguments
+  std::string image;
+  std::vector<std::pair<std::string, std::string>> actions;
 };
 
 struct WindowsToastMutation {
@@ -34,8 +31,6 @@ struct WindowsToastMutation {
   int removed = 0;
 };
 
-// Construct, use and destroy on the bridge's single MTA thread. No WinRT
-// object or native notification handle crosses that thread boundary.
 class WindowsNotificationWorker {
  public:
   WindowsNotificationWorker();
@@ -44,8 +39,6 @@ class WindowsNotificationWorker {
   WindowsNotificationWorker& operator=(const WindowsNotificationWorker&) = delete;
 
   bool Initialize(const std::string& app_id);
-  // The Flutter plugin owns the live COM callback. Complete its persistent
-  // desktop registration without changing Windows notification preferences.
   void RegisterApp(const std::string& app_id, const std::string& app_name,
                    const std::string& activator_guid);
   int NotificationSetting(const std::string& app_id);

@@ -27,9 +27,6 @@ bool Mkdir(const wchar_t* path) {
   return CreateDirectoryW(path, nullptr) || GetLastError() == ERROR_ALREADY_EXISTS;
 }
 
-// The writer uses fixed buffers and never calls the loader for a module handle.
-// K32GetMappedFileNameW resolves a mapped view through the memory manager.
-// https://learn.microsoft.com/windows/win32/api/psapi/nf-psapi-getmappedfilenamew
 struct Buffer {
   char data[49152]{};
   size_t used = 0;
@@ -54,9 +51,6 @@ bool Read(uintptr_t address, void* out, size_t count) {
                            out, count, &read) && read == count;
 }
 
-// AddressOfRawData is an RVA in the *mapped image*. Never trust file offsets or
-// read the PDB filename following the fixed RSDS GUID + age.
-// https://learn.microsoft.com/windows/win32/debug/pe-format#debug-directory-image-only
 void CodeView(uintptr_t base, Buffer& b) {
   IMAGE_DOS_HEADER dos{};
   IMAGE_NT_HEADERS64 nt{};
@@ -122,10 +116,6 @@ void Frame(uintptr_t pc, Buffer& b) {
   b.Add("}");
 }
 
-// Each successful x64 unwind must consume stack. A leaf pops its return PC.
-// The unwind routine can itself fault on corrupt metadata/stack: stop the walk
-// at the last complete frame in that case.
-// https://learn.microsoft.com/windows/win32/api/winnt/nf-winnt-rtlvirtualunwind
 void Walk(Buffer& b) {
   CONTEXT c = fault_context;
 #ifdef _M_X64
@@ -186,9 +176,6 @@ DWORD WINAPI Writer(void*) {
   }
   return 0;
 }
-// Copy immediately: EXCEPTION_POINTERS and its pointees belong to Windows and
-// may go out of scope after our bounded wait. Never acquire a process lock.
-// https://learn.microsoft.com/windows/win32/api/errhandlingapi/nf-errhandlingapi-setunhandledexceptionfilter
 LONG WINAPI Filter(EXCEPTION_POINTERS* p) {
   if (p && p->ContextRecord && p->ExceptionRecord && wake &&
       InterlockedCompareExchange(&busy, 1, 0) == 0) {
@@ -200,7 +187,7 @@ LONG WINAPI Filter(EXCEPTION_POINTERS* p) {
   if (previous && previous != Filter) previous(p);
   return EXCEPTION_CONTINUE_SEARCH;
 }
-}  // namespace
+}
 
 bool EnsureInbox() { return root[0] && Mkdir(parent) && Mkdir(root) && Mkdir(inbox); }
 int64_t NowMs() noexcept {
@@ -209,14 +196,13 @@ int64_t NowMs() noexcept {
   return static_cast<int64_t>((Ticks(t) - kEpoch) / 10000);
 }
 void CheckFilter() noexcept {
-  // There is no public getter. Restore the post-engine chain immediately.
   const auto current = SetUnhandledExceptionFilter(Filter);
   if (current != Filter) { SetUnhandledExceptionFilter(current); InterlockedIncrement(&replaced); }
 }
 LONG TakeReplacements() noexcept { return InterlockedExchange(&replaced, 0); }
 LONG TakeWriteFailures() noexcept { return InterlockedExchange(&failures, 0); }
 bool UsedPathFallback() noexcept { return fallback; }
-}  // namespace huda_diag
+}
 
 void HudaDiagnostics::Install() noexcept {
   using namespace huda_diag;

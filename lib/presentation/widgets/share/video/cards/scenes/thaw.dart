@@ -12,8 +12,6 @@ import '../../engine/strokes.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// Forgiveness: the last day of a long winter. The ice on a brook breaks and
-/// drifts away, the snow draws back, and an almond branch comes into flower.
 class ThawPage extends CardPage {
   ThawPage(CardWords text)
     : super(
@@ -53,10 +51,7 @@ class ThawPage extends CardPage {
 
   double get _down => mix(mix(0, 128, rise), 120, back);
 
-  /// The whole thaw, 0 to 1.
   double get _warm => u(1.2, duration - 3.2);
-
-  // ------------------------------------------------------------- the ground
 
   static const _top = 650.0;
   static double _crest(double x) =>
@@ -66,7 +61,6 @@ class ThawPage extends CardPage {
       292 + 74 * sin(_deep(y) * 3.1 + .2) - 96 * _deep(y);
   static double _half(double y) => 5 + 150 * pow(_deep(y), 1.35).toDouble();
 
-  /// The brook at [u] of its width, -1 to 1, and [v] of its length.
   static Offset _brook(double u, double v) {
     final y = _top + 330 * pow(v, 1.7).toDouble();
     return Offset(_middle(y) + u * _half(y), y);
@@ -86,7 +80,6 @@ class ThawPage extends CardPage {
     return f..close();
   }
 
-  /// When the snow of a place has gone, 0 to 1: first beside the water.
   static double _gone(Noise n, double x, double y) {
     final d = _deep(y),
         far = ((x - _middle(y)).abs() - _half(y)) / (40 + 230 * d);
@@ -100,7 +93,6 @@ class ThawPage extends CardPage {
 
   static const _steps = 11;
 
-  /// The snow that is left at every step of the thaw.
   static void _snow(
     Noise n,
     double x,
@@ -110,7 +102,6 @@ class ThawPage extends CardPage {
     if (y < _crest(x) - 1) return;
     final off = (x - _middle(y)).abs() - _half(y) - 3 * _deep(y);
     if (off < 0) return;
-    // Soft drifts, lit from the left, with a fine sparkle.
     final d = _deep(y), q = .30 + d;
     double lie(double x, double y) =>
         n.fbm(x * .0052 / q, y * .0125 / q, 3, .42);
@@ -128,7 +119,6 @@ class ThawPage extends CardPage {
     for (int i = 1; i < _steps; i++) {
       final left = gone - .12 - .74 * i / _steps;
       if (left <= -.012) return;
-      // Its thin edge is blue, like all old snow.
       put(
         i,
         k.mix(blue, .7 * (1 - smooth(0, .07, left))),
@@ -145,7 +135,7 @@ class ThawPage extends CardPage {
         (.34, 0xbccdd8),
         (.64, 0xd9e2e6),
         (.86, 0xecefed),
-        (1, 0xf3f0e8), //
+        (1, 0xf3f0e8),
       ], seed: 81),
       washSky('mild', box(-10, -150, 560, 880), const [
         (0, 0x8cc3da),
@@ -153,7 +143,7 @@ class ThawPage extends CardPage {
         (.58, 0xe1eee4),
         (.78, 0xfdeed6),
         (.92, 0xffdcc0),
-        (1, 0xfac9b4), //
+        (1, 0xfac9b4),
       ], seed: 82),
       cloudBank(
         'grey',
@@ -209,10 +199,8 @@ class ThawPage extends CardPage {
 
   static double _everywhere(double x, double y) => 1 - smooth(470, 620, y);
 
-  /// The meadow as it is when the snow has gone.
   void _spring() {
     final r = Random(17);
-    // A wood of firs at the back; their snow is painted over them.
     for (int i = 0; i < 30; i++) {
       final x = i * 19.0 - 6 + r.nextDouble() * 8, h = 34 + r.nextDouble() * 42;
       if ((x - 270).abs() < 46) continue;
@@ -244,7 +232,6 @@ class ThawPage extends CardPage {
       _water(),
       grad(0, _top, 0, 980, [0xd8ecee, 0x8fc6d0, 0x3f8fa6, 0x1d6480]),
     );
-    // Grass, then crocuses and snowdrops on both banks.
     for (int j = 0; j < 9; j++) {
       final y = _top + 14 + 310 * pow((j + .5) / 9, 1.5).toDouble(),
           z = .4 + 1.5 * _deep(y);
@@ -298,8 +285,6 @@ class ThawPage extends CardPage {
     line(0, -13, 0, -20, 0xf7c64a, .9);
   });
 
-  // ------------------------------------------------------------- the branch
-
   static const _wood = [
     'M 560 716 C 500 700 470 664 410 660 C 340 655 300 640 226 598',
     'M 450 672 C 430 640 410 618 372 598',
@@ -313,7 +298,6 @@ class ThawPage extends CardPage {
     }
   }
 
-  /// Places on the wood, with the direction there.
   late final _twigs = memo(#twigs, () {
     final out = <(Offset, double)>[];
     for (final (i, n) in const [12, 6, 5, 4].indexed) {
@@ -339,7 +323,6 @@ class ThawPage extends CardPage {
       final open = smooth(when, when + .20, warm);
       final tip = o + Offset(cos(a), sin(a)) * (10 + r.nextDouble() * 7);
       line(o.dx, o.dy, tip.dx, tip.dy, 0x6d4c4c, 1.6);
-      // The bud is there from the first moment.
       place(
         tip.dx,
         tip.dy,
@@ -369,7 +352,6 @@ class ThawPage extends CardPage {
     }
   }
 
-  /// Snow that lies on the wood, until it slides off.
   void _caps(double warm) {
     final r = Random(12);
     for (int i = 0; i < 9; i++) {
@@ -404,7 +386,6 @@ class ThawPage extends CardPage {
           );
         },
       );
-      // It melts at one end first: a drop swells there and falls.
       final f = (t * .8 + i * .37) % 1,
           then = clamp((t - f / .8 - 1.2) / (duration - 4.4));
       if (then > when - .08 && then < when && f > .08) {
@@ -421,8 +402,6 @@ class ThawPage extends CardPage {
       }
     }
   }
-
-  // ------------------------------------------------------------- the ice
 
   static const _across = 4, _along = 10;
 
@@ -448,7 +427,6 @@ class ThawPage extends CardPage {
           cu += a / 4;
           cv += b / 4;
         }
-        // The nearest pieces leave first and make room for the others.
         final when = .10 + .46 * (1 - cv) + .05 * ((i * 3 + j) % 4),
             go = max(0.0, warm - when);
         final dv = 2.1 * go * go + .55 * go,
@@ -544,7 +522,6 @@ class ThawPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('spring');
-      // The snow draws back step by step, each a little smaller than the last.
       final at = clamp((warm - .04) / .80) * _steps, i = at.floor();
       if (i < _steps) {
         if (i + 1 < _steps) layer('snow${i + 1}');
@@ -565,7 +542,6 @@ class ThawPage extends CardPage {
       _blossoms(warm);
       _caps(warm);
     });
-    // It still snows a little when the film opens.
     final r = Random(77), flakes = <int, Path>{};
     for (int i = 0; i < 80; i++) {
       final v = .045 + r.nextDouble() * .05,

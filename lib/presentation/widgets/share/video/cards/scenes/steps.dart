@@ -11,9 +11,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'small_plants.dart';
 
-/// The whole Quran: stone steps up a flowering hill. We climb them with the
-/// voice, step by step, and when we reach the top the world opens behind it:
-/// a sea of clouds, far summits and the morning sun.
 class StepsPage extends CardPage {
   StepsPage(CardWords text)
     : super(
@@ -53,8 +50,6 @@ class StepsPage extends CardPage {
 
   double get _down => mix(mix(0, 122, rise), 114, back);
 
-  // ------------------------------------------------------------- the climb
-
   static const _focal = 330.0,
       _eye = 1.6,
       _level = 582.0,
@@ -62,17 +57,13 @@ class StepsPage extends CardPage {
       _tread = .39;
   static const _slope = _riser / _tread, _top = 42 * _tread;
 
-  /// How far we stand from the top, in metres.
   double get _s {
     final f = u(.4, (recited ? letter : duration * .8) + 2.6);
     return _top - mix(13.2, 2.15, f + .055 * sin(f * tau * .5) * (1 - f));
   }
 
-  /// The way winds a little.
   static double _bend(double z) => 1.05 * sin(z * .46 + .5);
 
-  /// The screen place of a point [x] to the side of the way, [h] above the
-  /// slope and [z] along it.
   Offset? _at(double x, double z, [double h = 0]) {
     final s = _s, far = z - s;
     if (far < .35) return null;
@@ -84,9 +75,6 @@ class StepsPage extends CardPage {
 
   static double _rim(double x) => _top - .030 * x * x - .30 * sin(x * .55 + 1);
 
-  // ------------------------------------------------------------- the plants
-
-  /// (z, x, kind, size, phase) for every step, the farthest first.
   late final _plants = memo(#plants, () {
     final r = Random(8), out = <(double, double, int, double, double)>[];
     void put(double x, double z, int k, double size) =>
@@ -132,7 +120,6 @@ class StepsPage extends CardPage {
     return beside;
   });
 
-  /// What grows beside step [i].
   void _grow(int i) {
     final s = _s, all = <(double, double, double, int, double)>[];
     for (final (z, x, kind, size, phase) in _plants[i]) {
@@ -153,8 +140,6 @@ class StepsPage extends CardPage {
     plantsAt(all);
   }
 
-  // ------------------------------------------------------------- the world
-
   static double _streaks(double x, double y) =>
       smooth(60, 230, y) * (1 - smooth(470, 560, y));
 
@@ -168,7 +153,7 @@ class StepsPage extends CardPage {
         (.62, 0xfbf0cd),
         (.74, 0xffdfa6),
         (.83, 0xffc88c),
-        (1, 0xf6a97c), //
+        (1, 0xf6a97c),
       ], seed: 101),
       cloudBank(
         'streaks',
@@ -272,7 +257,6 @@ class StepsPage extends CardPage {
     );
   };
 
-  /// A small lamp of stone and brass beside the way.
   void _lamp() {
     path(
       'M -9 2 L -6 -48 L 6 -48 L 9 2 Z',
@@ -297,7 +281,6 @@ class StepsPage extends CardPage {
   }
 
   void _hill() {
-    // From the rim down to us.
     final land = Path(), rim = <Offset>[];
     for (double x = -13; x <= 13.01; x += .5) {
       final z = _rim(x), q = _at(x, z);
@@ -338,14 +321,11 @@ class StepsPage extends CardPage {
     path(land, 0xfffbd6, 1.4, .8);
   }
 
-  /// Step [i]; a nearer one is painted over it and over what grows beside it.
   void _stair(int i) {
     const half = .92;
     final s = _s;
     {
       final z0 = i * _tread, z1 = z0 + _tread;
-      // Heights over the slope: the slope itself passes through the front
-      // edges of the steps.
       final a = _at(-half, z0),
           b = _at(half, z0),
           a1 = _at(-half, z0, _riser),
@@ -362,7 +342,6 @@ class StepsPage extends CardPage {
       final far = z0 - s, haze = clamp((far - 2) / 11) * .55;
       int k(int v) => blend(v, 0xffeec0, haze);
       final r = Random(i);
-      // The tread, when we look down on it.
       if (a2.dy < a1.dy) {
         path(
           Path()
@@ -439,7 +418,6 @@ class StepsPage extends CardPage {
 
   static const _veils = [3.2, 3.7, 4.3, 4.9, 5.6, 6.4, 7.3, 8.3, 9.5, 11.0];
 
-  /// Warm air over the far part of the hill.
   void _air(double far, double a) {
     final s = _s,
         top = _at(0, _top)!.dy - 26,
@@ -503,7 +481,6 @@ class StepsPage extends CardPage {
     });
     group(() {
       c.translate(0, down);
-      // The view behind the hill was there all the time.
       final sunY = _level - 16 - 26 * near;
       beams(284, sunY, 760, 0xfff6cf, .16, seed: 3);
       sunOrb(284, sunY, 31, core: 0xfffeee, halo: 0xffe19a, glow: .95);
@@ -544,7 +521,6 @@ class StepsPage extends CardPage {
         if (i < 42) _stair(i);
         _lamps(far, far + _tread);
         _grow(i);
-        // Thin veils of air, so that what comes nearer clears little by little.
         for (final at in _veils) {
           if (far >= at && far - _tread < at) _air(at, .11);
         }

@@ -112,7 +112,6 @@ CardShareContent cardContent(BuildContext context, CardWording wording) {
   final lang = Localizations.localeOf(context).languageCode;
   final texts = <ShareText>[];
   for (final w in [wording, ?wording.supporting]) {
-    // A card whose message is an ayah shows the ayah alone, as its video.
     final alone =
         w.kind == WordingKind.quran &&
         (cardCatalog[w.cardId]?.reciteIsWording ?? false);
@@ -147,8 +146,6 @@ CardShareContent cardContent(BuildContext context, CardWording wording) {
   );
 }
 
-/// The line that says who said the words keeps its last few together, so
-/// that none of them is left alone under it.
 String _tied(String source) {
   final lines = source.split('\n');
   if (lines.length < 2) return source;
@@ -168,8 +165,6 @@ String cardSharedText(CardShareContent card, AppLocalizations l) =>
       l.shareDownload,
     ].join('\n\n');
 
-/// Opens a card ready to send: the finished card, its quiet choices and
-/// the send bar (see [showCardSheet]).
 Future<void> openCard(
   BuildContext context,
   String id, {
@@ -182,9 +177,6 @@ Future<void> openCard(
   initialWording: initialWording,
 );
 
-/// Opens [options] (one card's wordings, or a day's across several cards)
-/// as one card to send. [choose] lights the Wording chip, for days that
-/// ask for a deliberate choice; [label] names each wording there.
 Future<void> openCardSheet(
   BuildContext context,
   List<CardWording> options, {
@@ -229,14 +221,11 @@ class CardEditor extends StatefulWidget {
     this.title,
   });
 
-  /// The sheet's title: with it the sheet draws its own head, with the
-  /// Image | Video switch (see [ShareModes]).
   final String? title;
   final String? initialWording;
   final BuildContext captureContext;
   final String id;
 
-  /// The wordings to choose from; the card's own when null.
   final List<CardWording>? options;
   final bool choose;
   final String Function(CardWording)? label;
@@ -252,7 +241,6 @@ class _CardEditorState extends State<CardEditor> {
     orElse: () => options.first,
   );
 
-  /// The names as typed, the same in Image and Video.
   final _names = ValueNotifier<(String?, String?)>((null, null));
 
   @override
@@ -289,7 +277,6 @@ class _CardEditorState extends State<CardEditor> {
       studio: ShareStudio(
         wordsLabel: l.cardsWording,
         chooseFirst: widget.choose && options.length > 1,
-        // One wording: nothing to choose, so no Words chip.
         words: options.length < 2
             ? null
             : CardWordings(
@@ -308,8 +295,6 @@ class _CardEditorState extends State<CardEditor> {
     );
     final title = widget.title;
     if (title == null) return image;
-    // The card's world as a film: its wording, the names set on the
-    // sheet, recited or silent.
     return ShareModes(
       title: title,
       card: true,
@@ -332,8 +317,6 @@ class _CardEditorState extends State<CardEditor> {
   }
 }
 
-/// The card's wordings, one chosen; each shows its Arabic, meaning and
-/// source.
 class CardWordings extends StatelessWidget {
   const CardWordings({
     super.key,
@@ -346,7 +329,6 @@ class CardWordings extends StatelessWidget {
   final CardWording selected;
   final ValueChanged<CardWording> onSelected;
 
-  /// A short name over each wording (a day's choices across cards).
   final String Function(CardWording)? label;
 
   @override
@@ -391,7 +373,6 @@ class CardWordings extends StatelessWidget {
                         ? () {
                             if (!on) HudaHaptics.selection(context);
                             onSelected(w);
-                            // In its own sheet, a pick shows the card again.
                             ShareChoiceSheet.done(context);
                           }
                         : null,

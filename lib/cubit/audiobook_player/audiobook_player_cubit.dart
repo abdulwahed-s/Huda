@@ -93,7 +93,6 @@ class AudiobookPlayerCubit extends Cubit<AudiobookPlayerState>
         }
       }
 
-      // A book without a cover gets a card drawn on the phone.
       Uri? fallbackArt;
       if (artUrl == null || artUrl.isEmpty) {
         try {

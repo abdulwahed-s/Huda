@@ -13,12 +13,6 @@ import 'pipeline_stats.dart';
 
 enum DiagnosticsPlatform { android, ios, macos, windows, linux }
 
-/// The one place that decides where diagnostics live (plan section 3).
-///
-/// Nothing here may use `getApplicationSupportDirectory()` on Windows: that is
-/// the roaming profile. Windows uses `%LOCALAPPDATA%\Huda\Diagnostics` (the
-/// existing companion convention), or the native `diagnosticsDir` answer when
-/// the runner provides one (step 5b).
 abstract final class DiagnosticsPaths {
   static const MethodChannel _channel = MethodChannel(
     'com.aw.huda/diagnostics',
@@ -26,10 +20,6 @@ abstract final class DiagnosticsPaths {
 
   static Future<Directory?>? _cached;
 
-  /// Pure resolution, so every platform can be tested from any host.
-  ///
-  /// [nativeDir] is the runner's own answer (Windows/Linux). It wins when it
-  /// is present. [supportDirectory] is only read for Android/iOS/macOS.
   static String? pathFor({
     required DiagnosticsPlatform platform,
     required Map<String, String> environment,
@@ -78,8 +68,6 @@ abstract final class DiagnosticsPaths {
     return null;
   }
 
-  /// The directory for this process, created on first use. `null` means
-  /// diagnostics are unavailable here (web, unknown platform, no usable path).
   static Future<Directory?> resolve() => _cached ??= _resolve();
 
   @visibleForTesting
@@ -115,17 +103,12 @@ abstract final class DiagnosticsPaths {
           );
           if (!sameDirectory) await _migrateDesktopDirectory(source, directory);
         } on FileSystemException {
-          // Leave unresolved items in the fallback for the next launch.
-          // The native inbox can continue to drain from its actual path.
         }
       }
     }
     return directory;
   }
 
-  /// Clear both desktop spellings without migrating data into the active
-  /// directory first. In a shared native root, leave the inbox and its lock
-  /// to the native discard call so it can retire records under its own lock.
   static Future<void> wipe({bool strict = false}) async {
     final platform = currentPlatform;
     if (platform == null) return;
@@ -170,8 +153,6 @@ abstract final class DiagnosticsPaths {
     if (await root.exists()) {
       final rootPath = await root.resolveSymbolicLinks();
       if (oldPath == rootPath || p.isWithin(rootPath, oldPath)) return;
-      // The native answer can be nested under the fallback. Keep the path
-      // to that directory while deleting the fallback's other contents.
       if (p.isWithin(oldPath, rootPath)) {
         var directory = oldPath;
         for (final part in p.split(p.relative(rootPath, from: oldPath))) {
@@ -218,8 +199,6 @@ abstract final class DiagnosticsPaths {
         ? p.relative(resolvedTarget, from: resolvedSource)
         : null;
 
-    // When the target is nested inside the fallback, skip its subtree before
-    // listing it. The same check works if either path resolves through a link.
     Future<List<File>> collect(Directory directory) async {
       final files = <File>[];
       await for (final entity in directory.list(followLinks: false)) {
@@ -235,7 +214,6 @@ abstract final class DiagnosticsPaths {
     }
 
     final stats = PipelineStats(target);
-    // Copy any fallback counters before recording the move.
     final files = await collect(source);
     String relativeOf(File file) => p.relative(
       file.path.replaceFirst(_migrationClaim, ''),
@@ -266,7 +244,6 @@ abstract final class DiagnosticsPaths {
         }
         if (digest != sha256.convert(await destination.readAsBytes())) {
           if (p.dirname(relative) == 'inbox') {
-            // Native collectors accept a numeric suffix on a record name.
             final suffix = int.parse(
               digest.toString().substring(0, 14),
               radix: 16,
@@ -276,8 +253,6 @@ abstract final class DiagnosticsPaths {
               p.join(target.path, 'inbox', '$name-$suffix.json'),
             );
           } else {
-            // Singleton state and outbox IDs already belong to the preferred
-            // install. Preserve the conflicting bytes under their own hash.
             destination = File(
               p.join(target.path, 'migration_conflicts', '$digest', relative),
             );
@@ -310,9 +285,6 @@ abstract final class DiagnosticsPaths {
         counted = true;
       }
 
-      // Claim the path atomically before deleting. If a concurrent atomic
-      // writer replaced it, the claim holds that replacement for the next
-      // pass. A writer after the claim leaves its new file at the old path.
       final claim = _migrationClaim.hasMatch(file.path)
           ? file
           : await file.rename(
@@ -352,22 +324,15 @@ abstract final class DiagnosticsPaths {
       await directory.create(recursive: true);
       if (platform == DiagnosticsPlatform.ios ||
           platform == DiagnosticsPlatform.macos) {
-        // Principle 10: the whole directory (outbox, sessions, `install_id`,
-        // the native inbox) is left out of iCloud and Time Machine backups.
-        // Not awaited: the channel runs behind native `prepare()` on its
-        // serial queue, and native sets it at every launch anyway.
         unawaited(_excludeFromBackup(directory.path));
       }
       return directory;
     } catch (_) {
-      // Retry on the next call: the plugin may simply not be ready yet.
       _cached = null;
       return null;
     }
   }
 
-  /// iOS/macOS: `isExcludedFromBackup` on [path] (native also sets it at
-  /// every launch). No answer (a background engine has no channel) is fine.
   static Future<void> _excludeFromBackup(String path) async {
     try {
       await _channel
@@ -378,8 +343,6 @@ abstract final class DiagnosticsPaths {
     } catch (_) {}
   }
 
-  /// Steps 4 to 5b add the native method. Until then (or in an isolate with
-  /// no channel) the answer is "none", never an error.
   static Future<String?> _nativeDiagnosticsDir() async {
     try {
       return await _channel

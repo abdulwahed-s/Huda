@@ -7,8 +7,6 @@ Color _ribbonShade(QuranReadingMode mode) => switch (mode) {
   QuranReadingMode.indopak => const Color(0xff77368e),
 };
 
-// Share the resting book's paper and ruling with the turning leaf.
-// The sample points are built once, never per frame.
 const _ivory = [Color(0xffffe4a6), _paper, _cream, Color(0xffe9c489)];
 List<Offset> _sampleEdge(Path path, int segments) {
   final edge = path.computeMetrics().first;
@@ -209,9 +207,6 @@ extension _Inlay on _Studio {
 
   double get _spread => .78 + .22 * _open(_phase(time, .08, .84));
 
-  // Model the illustrated leaf as a continuous strip. The outer corner
-  // lags the crease. At the spine both sides of the fold are visible, so
-  // filling a single outline here would leave a gap where it crosses itself.
   void turningLeaf() {
     if (travel <= 0 || travel >= 1) return;
     final facing = math.cos(travel * math.pi);
@@ -518,8 +513,6 @@ extension _Inlay on _Studio {
       for (final kind in HomeThemeId.values) {
         final weight = _weight(weights[kind.index], kind == art.home, answer);
         if (weight < .002) continue;
-        // Let the outgoing piece sink into the light as the new object
-        // rises. Never distort the drawing. Only blend during a change.
         if (weight < .998) {
           const bounds = Rect.fromLTRB(-150, -160, 150, 42);
           canvas.save();

@@ -1,6 +1,3 @@
-// Paper garden: the Ottoman art of cut paper (kaatı). Sheets of coloured paper,
-// each cut into tulips, cypress and leaves, stand one behind the other with
-// real shade between them; the words are on the far, lit sheet.
 import 'core.dart';
 
 class Paper extends Art {
@@ -10,7 +7,6 @@ class Paper extends Art {
   double _low(Frame f) => switch (f.load) { 0 => f.square ? 104 : 150, 1 => f.square ? 74 : 104, _ => 52 };
   double _tall(Frame f) => switch (f.load) { 0 => f.square ? 42 : 86, 1 => f.square ? 34 : 54, _ => 26 };
 
-  /// In a story the garden stands on a higher sheet, with another in front.
   double _floor(Frame f) => f.h - (f.story ? 134 : 0);
 
   @override
@@ -30,7 +26,6 @@ class Paper extends Art {
   @override
   Color footQuiet(Palette m) => m.dark ? m.quiet : const Color(0xfffff0cf);
 
-  // Plain paper: a patch would show, so the sheet itself is deep enough.
   @override
   double calm(Palette m) => 0;
 
@@ -62,7 +57,6 @@ class Paper extends Art {
 
   void _add(Path to, Path p, Offset o, double a, double s, [double sx = 1]) => to.addPath(p, Offset.zero, matrix4: _at(o, a, s, sx).storage);
 
-  /// A pointed tulip; its slits are cut right through.
   static final _tulip = Path()
     ..moveTo(0, 2)
     ..cubicTo(-7, 0, -8.5, -8, -5.6, -14)
@@ -84,7 +78,6 @@ class Paper extends Art {
     ..quadraticBezierTo(w, -l * .5, 0, 0)
     ..close();
 
-  /// A carnation: a saw-edged fan on a cup.
   static final _pink = () {
     final p = Path()..moveTo(-2.6, 0);
     for (var i = 0; i <= 12; i++) {
@@ -143,7 +136,6 @@ class Paper extends Art {
 
     double groundY(double y, int seed, double amp, double x) => y + (_n.one(x * .011 + seed * 3.7) - .5) * amp;
     final e0 = _floor(f);
-    // Sheet 1: the far hill and its cypress trees.
     final far = ground(e0 - low * .72, 1, 34 * g);
     for (final (x, t, s) in [(300.0, 1.0, 1.0), (326.0, .74, .9), (272.0, .6, .8), (40.0, .52, .8), (62.0, .38, .7)]) {
       final y = groundY(e0 - low * .72, 1, 34 * g, x) + 5, tall = _tall(f) * t;
@@ -159,7 +151,6 @@ class Paper extends Art {
       );
     }
     _sheet(c, f, far, m[1], m, 1.3);
-    // Slits in the cypress show the light behind.
     final slits = Path();
     for (final (x, t) in [(300.0, 1.0), (326.0, .74), (272.0, .6), (40.0, .52), (62.0, .38)]) {
       final y = groundY(e0 - low * .72, 1, 34 * g, x) + 5, tall = _tall(f) * t;
@@ -175,8 +166,6 @@ class Paper extends Art {
       final p = ground(y, seed, amp), blooms = <(Path, Path, Offset, double, double, Color)>[];
       final rng = Random(seed);
       for (var i = 0; i < leaves; i++) {
-        // Spaced out, and clear of the flowers' own leaves: two blades cut from
-        // one sheet melt together into odd shapes.
         final x = (i + rnd(rng, .2, .8)) / leaves * (w + 12) - 6;
         final blade = _leaf(rnd(rng, 2.6, 4.4), rnd(rng, 13, 27), rnd(rng, -7, 7));
         if (plants.any((q) => (q.$1 - x).abs() < 13 * size + 3)) continue;
@@ -215,7 +204,6 @@ class Paper extends Art {
     bed(e0 - low * .30, 7, 22 * g, m[3], m[2], 1.8, f.load == 2
         ? const [(44, 30, 0), (120, 22, 2), (268, 30, 0), (344, 34, 2)]
         : const [(30, 64, 0), (72, 52, 1), (128, 36, 2), (176, 30, 0), (222, 36, 1), (258, 48, 0), (304, 66, 2), (338, 74, 0)], f.load == 2 ? .7 : .86 + .14 * g, 40);
-    // The nearest sheet: broad leaves only, dark and close.
     final near = ground(e0 - 34, 11, 12), rng = Random(2);
     for (var i = 0; i < 30; i++) {
       final x = i * 12.6 - 4, e = (x / w - .5).abs() * 2;
@@ -223,7 +211,6 @@ class Paper extends Art {
     }
     _sheet(c, f, near, m[4], m, 2.1);
     if (f.story) {
-      // Below the mark: two more sheets, close to us.
       bed(h - 58, 13, 16, m[3], m[4], 2, const [(24, 44, 2), (66, 32, 0), (104, 42, 1), (150, 28, 2), (196, 38, 0), (240, 29, 1), (284, 41, 0), (328, 35, 2)], 1.05, 44);
       final last = ground(h - 20, 17, 14);
       for (var i = 0; i < 30; i++) {
@@ -233,8 +220,6 @@ class Paper extends Art {
       _sheet(c, f, last, m[4].down(m.dark ? .2 : .25), m, 2.4);
     }
 
-    // The nearest trees reach over us: two sheets of hanging leaves, deep at
-    // the sides and thin above the title, so the words lie in a clearing.
     final z = f.story ? 1.75 : f.load == 2 || f.square ? .62 : f.load == 1 ? .8 : 1.0;
     void canopy(double mid, double side, int n, int seed, Color k, double lift, List<(double, double, int)> hung) {
       final rng = Random(seed);
@@ -252,7 +237,6 @@ class Paper extends Art {
       }
       final blooms = <Offset>[];
       for (final (x, drop, _) in hung) {
-        // A flower on its thread of paper.
         final o = Offset(x, low(x) + drop * z);
         p.addRect(Rect.fromLTRB(x - .7, low(x) - 6, x + .7, o.dy));
         blooms.add(o);

@@ -12,12 +12,6 @@ import 'package:huda/presentation/widgets/design/huda_search_field.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_index_widgets.dart';
 
-/// Choose ayah: one surah's ayat as rows (the number, two lines of the
-/// ayah), the chosen one lit, opened on it. A number jumps to that ayah; a
-/// word filters the rows and marks the words it found. For To, the ayat
-/// before From can't be chosen.
-///
-/// Returns the chosen ayah, or null when closed.
 Future<int?> showAyahPicker(
   BuildContext context, {
   required int surah,
@@ -63,25 +57,18 @@ class AyahPicker extends StatefulWidget {
 
   final int surah;
 
-  /// The surah's ayat, in order (index 0 is ayah 1).
   final List<String> verses;
 
-  /// Choosing To: the ayat before [from] are disabled.
   final bool to;
   final int selected;
   final int? from;
   final String? fontFamily;
   final ValueChanged<int> onChosen;
 
-  /// For previews and tests: the search as typed.
   final String? initialQuery;
 
-  /// The surah's translation in the app's language, by ayah: what is saved
-  /// on the device (never fetched for a search), or for tests.
   final Future<Map<int, String>?>? meanings;
 
-  /// The translation open in the reader, searched when the device holds none
-  /// in the app's language.
   final Map<int, String> shown;
 
   @override
@@ -117,7 +104,6 @@ class _AyahPickerState extends State<AyahPicker> {
                 online: false,
               ).then((t) => t?.texts));
     } catch (_) {
-      // The Arabic and the numbers still search.
     }
     if (meanings == null || meanings.isEmpty) meanings = widget.shown;
     if (!mounted || meanings.isEmpty) return;
@@ -135,8 +121,6 @@ class _AyahPickerState extends State<AyahPicker> {
   void _changed(String value) {
     final result = _search.find(value);
     setState(() => _result = result);
-    // A search starts at its first row; clearing it returns to the
-    // chosen ayah.
     final scroll = _scroll, extent = _extent;
     if (scroll == null || !scroll.hasClients || extent == null) return;
     scroll.jumpTo(result.all ? _start(extent, _viewport) : 0);
@@ -157,8 +141,6 @@ class _AyahPickerState extends State<AyahPicker> {
   bool _disabled(int ayah) =>
       widget.to && widget.from != null && ayah < widget.from!;
 
-  /// Opens on the chosen ayah with one row of context above it; in To,
-  /// with From in view when it is close.
   ScrollController _controller(double extent, double viewport) {
     _viewport = viewport;
     final existing = _scroll;
@@ -166,7 +148,6 @@ class _AyahPickerState extends State<AyahPicker> {
     final keep = existing != null && existing.hasClients
         ? existing.offset
         : null;
-    // The list still holds the old one until it rebuilds.
     if (existing != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => existing.dispose());
     }
@@ -191,8 +172,6 @@ class _AyahPickerState extends State<AyahPicker> {
       color: scheme.onSurface,
     );
     final scaler = MediaQuery.textScalerOf(context);
-    // Every row is two lines of the ayah beside the number circle, so the
-    // list can jump straight to any of 286 rows.
     final line = scaler.scale(quran.fontSize!) * quran.height!;
     final extent = (2 * line + 16).ceilToDouble();
     final dialog = ModalRoute.of(context) is DialogRoute;
@@ -321,8 +300,6 @@ class _AyahRow extends StatelessWidget {
   final String text;
   final Set<int>? marks;
 
-  /// The translation and its words the search found, when it found any
-  /// there and none in the Arabic.
   final (String, Set<int>)? meaning;
   final TextStyle style;
   final bool selected, disabled;
@@ -339,7 +316,6 @@ class _AyahRow extends StatelessWidget {
         ? scheme.onSurfaceVariant.withValues(alpha: .4)
         : scheme.onSurface;
     final radius = BorderRadius.circular(tokens.radius.lg);
-    // A word search shows the words around the first match.
     TextSpan marked(String text, Set<int>? found) {
       final words = text.split(' ');
       final from = found == null || found.isEmpty
@@ -422,8 +398,6 @@ class _AyahRow extends StatelessWidget {
                   Expanded(
                     child: switch (meaning) {
                       null => arabic,
-                      // Found in the translation: one line of each, in the
-                      // same two-line row.
                       (final translation, final found) => Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -457,7 +431,6 @@ class _AyahRow extends StatelessWidget {
   }
 }
 
-/// What a search of the picker shows.
 @immutable
 class AyahSearchResult {
   const AyahSearchResult(
@@ -467,25 +440,15 @@ class AyahSearchResult {
     this.all = false,
   });
 
-  /// The rows, in order.
   final List<int> ayat;
 
-  /// For a word search: per ayah, the indices of the words (split on
-  /// spaces) the search found.
   final Map<int, Set<int>> words;
 
-  /// The ayat found only in their translation: it, and the indices of the
-  /// words found there.
   final Map<int, (String, Set<int>)> meanings;
 
-  /// No search: every ayah.
   final bool all;
 }
 
-/// Finds ayat by number or by a word, ignoring harakat, Quranic marks,
-/// tatweel and the forms of alif, ya and ta marbuta, so a plainly typed
-/// word finds the Uthmani text. With [meanings] (the translation by ayah) a
-/// word finds the ayat there too, ignoring case and accents.
 class AyahSearch {
   AyahSearch(this.verses, {this.meanings = const {}});
 
@@ -497,10 +460,9 @@ class AyahSearch {
   );
 
   static const _digits = {
-    0x0660: 0x30, 0x06F0: 0x30, 0x09E6: 0x30, // Arabic, Persian, Bengali
+    0x0660: 0x30, 0x06F0: 0x30, 0x09E6: 0x30,
   };
 
-  /// Western digits for the Arabic-Indic, Persian and Bengali ones.
   static String westernDigits(String value) {
     final out = StringBuffer();
     for (final rune in value.runes) {
@@ -513,9 +475,6 @@ class AyahSearch {
     return out.toString();
   }
 
-  /// One word reduced to its letters. The small (dagger) alif is dropped,
-  /// or kept as itself with [keepDagger] (the index keeps it, so a typed
-  /// word may spell it as a full alif or leave it out).
   @visibleForTesting
   static String fold(String value, {bool keepDagger = false}) {
     var v = keepDagger ? value : value.replaceAll(_dagger, '');
@@ -531,8 +490,6 @@ class AyahSearch {
 
   static const _dagger = '\u0670';
 
-  /// Per ayah: its folded words joined by single spaces, and where each
-  /// word starts.
   late final List<(String, List<int>)> _texts = [
     for (final verse in verses)
       _join(verse, (word) => fold(word, keepDagger: true)),
@@ -557,7 +514,7 @@ class AyahSearch {
   }
 
   static const _plain = {
-    'a': 'àáâãäåāă', 'c': 'çćč', 'd': 'ḍďđ', 'e': 'èéêëēęě', //
+    'a': 'àáâãäåāă', 'c': 'çćč', 'd': 'ḍďđ', 'e': 'èéêëēęě',
     'g': 'ğġ', 'h': 'ḥħ', 'i': 'ìíîïīıİ', 'n': 'ñńň',
     'o': 'òóôõöōø', 's': 'şṣśš', 't': 'ṭţť', 'u': 'ùúûüū',
     'y': 'ýÿ', 'z': 'ẓżźž', 'е': 'ё', "'": '’‘ʼʿʾ`',
@@ -567,14 +524,11 @@ class AyahSearch {
       for (final c in accented.split('')) c: plain,
   };
 
-  /// One translated word for searching: lower case, without accents (and
-  /// for Urdu, folded like the Arabic).
   @visibleForTesting
   static String foldMeaning(String value) => [
     for (final c in fold(value.replaceAll('İ', 'i')).split('')) _accents[c] ?? c,
   ].join();
 
-  /// The words of [text] that [matches] touch.
   static Set<int> _wordsAt(
     Iterable<Match> matches,
     int length,
@@ -599,14 +553,12 @@ class AyahSearch {
     }
     final needle = fold(typed).replaceAll(RegExp(r'\s+'), ' ');
     if (needle.trim().isEmpty) return const AyahSearchResult([]);
-    // A small alif in the text matches a typed alif or nothing.
     final pattern = RegExp(
       [
         for (final c in needle.split(''))
           c == 'ا' ? '(?:ا|$_dagger)' : RegExp.escape(c),
       ].join('$_dagger?'),
     );
-    // One letter is in every translated ayah: a meaning needs two.
     final meant = foldMeaning(typed).replaceAll(RegExp(r'\s+'), ' ');
     final ayat = <int>[];
     final words = <int, Set<int>>{};

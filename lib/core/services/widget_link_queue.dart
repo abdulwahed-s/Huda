@@ -1,6 +1,5 @@
 import 'package:huda/core/routes/app_route.dart';
 
-/// Retains the latest widget destination until an app navigator can accept it.
 class WidgetLinkQueue {
   String? _pendingRoute;
 

@@ -5,11 +5,7 @@ import 'noise.dart';
 import 'sketch.dart';
 import 'strokes.dart';
 
-/// Water with what it holds: ripples, a mirrored shore and a path of light.
 extension WaterBrush on Sketch {
-  /// Water [depth] deep with its far edge at 0: [stops] are its colours from
-  /// far to near, under two sheets of [light] and [dark] brush strokes. Less
-  /// [calm] is stiller.
   Future<void> layWater(
     String id,
     double depth,
@@ -63,8 +59,6 @@ extension WaterBrush on Sketch {
     };
   }
 
-  /// [layWater]'s water with its far edge at [y]; the two sheets of strokes
-  /// slide past each other.
   void water(String id, double y) => group(() {
     c.translate(0, y);
     layer('$id body');
@@ -79,8 +73,6 @@ extension WaterBrush on Sketch {
     }
   });
 
-  /// Layer [id] upside down in the water, broken by the ripples: its line
-  /// [foot] lies on [y].
   void mirrored(
     String id, {
     required double foot,
@@ -115,7 +107,6 @@ extension WaterBrush on Sketch {
     }
   }
 
-  /// The path of light a sun or a moon at [x] lays on water, [reach] long.
   void lightPath(
     double x,
     double y,

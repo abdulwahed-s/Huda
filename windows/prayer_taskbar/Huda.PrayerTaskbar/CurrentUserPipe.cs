@@ -6,9 +6,6 @@ namespace Huda.PrayerTaskbar;
 
 internal static class CurrentUserPipe
 {
-    // CurrentUserOnly uses WindowsIdentity.Owner, which becomes Administrators
-    // under elevation. Bind to the actual user SID so an elevated uninstaller
-    // can stop that user's ordinary helper without granting other users access.
     public static NamedPipeServerStream Server(string name)
     {
         using var identity = WindowsIdentity.GetCurrent();

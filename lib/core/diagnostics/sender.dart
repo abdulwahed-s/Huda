@@ -15,39 +15,27 @@ import 'pipeline_stats.dart';
 
 typedef HttpClientFactory = HttpClient Function();
 
-/// Where the daily heartbeat (plan section 4.6) comes from and where its
-/// outcome goes. The sender attaches one to a request, never more than one.
 abstract class HeartbeatSource {
-  /// The row to send now, or `null`.
   Future<Heartbeat?> next();
 
-  /// What the server said about [heartbeat] (see [HealthAnswer]).
   Future<void> resolve(Heartbeat heartbeat, HealthAnswer answer);
 }
 
-/// Where an event is on its way to the server (drives the error screen's
-/// status line; plan Phase 1 item 7).
 enum DeliveryState {
-  /// Written to the outbox, nothing attempted yet.
   saved,
 
-  /// In a request right now.
   sending,
 
-  /// A 2xx listed it as accepted. The only state that may say "Sent".
   sent,
 
-  /// The attempt failed or was skipped; it stays queued and will be retried.
   retryLater,
 
-  /// The server permanently rejected it; it will not be retried.
   rejected,
 }
 
 typedef DeliveryListener =
     void Function(Iterable<String> eventIds, DeliveryState state);
 
-/// Config the server returns with every 2xx (plan Phase 1 item 4).
 class SenderConfig {
   const SenderConfig({
     this.enabled = true,
@@ -125,25 +113,18 @@ class SenderState {
 }
 
 enum SendStatus {
-  /// Nothing to do.
   idle,
 
-  /// Everything attempted was accepted or permanently rejected.
   complete,
 
-  /// Some items stay queued (failure, partial acceptance, time budget).
   incomplete,
 
-  /// Waiting out a backoff.
   backoff,
 
-  /// The server's config turned sending off.
   disabled,
 
-  /// Another isolate or process holds the lease.
   leaseHeld,
 
-  /// No `dart:io` or no usable directory.
   unsupported,
 }
 
@@ -165,8 +146,6 @@ class SendReport {
       'SendReport($status, requests: $requests, accepted: ${accepted.length})';
 }
 
-/// Limits and timings. Tests shrink them; production uses the defaults from
-/// plan sections 4.5 and 5 Phase 1.
 class SenderTuning {
   const SenderTuning({
     this.maxEventsPerRequest = 10,
@@ -195,11 +174,6 @@ class SenderTuning {
   final Duration leaseStaleAfter;
 }
 
-/// A lease file (`send.lock`) that keeps two isolates or processes from
-/// sending at once: owner pid + timestamp, stale after 60 s. A stale lease is
-/// taken over by an atomic replace followed by a re-read; if two takers race,
-/// the loser sees the other's token and backs off. A duplicate send in the
-/// remaining window is harmless because the server is idempotent.
 class SendLease {
   SendLease(
     Directory root, {
@@ -233,7 +207,6 @@ class SendLease {
       _token = token;
       return true;
     } on FileSystemException {
-      // It exists: someone holds it, or died holding it.
     }
 
     final existing = await readJsonObject(file);
@@ -243,7 +216,6 @@ class SendLease {
       heldSince = DateTime.fromMillisecondsSinceEpoch(ts, isUtc: true);
     }
     if (heldSince == null) {
-      // Empty or unreadable: its creator may be between create and write.
       try {
         heldSince = (await file.stat()).modified;
       } catch (_) {
@@ -264,7 +236,6 @@ class SendLease {
     return false;
   }
 
-  /// Refreshes the timestamp while we still hold the lease.
   Future<void> renew() async {
     final token = _token;
     if (token == null) return;
@@ -296,13 +267,6 @@ class _Response {
 
 enum _Outcome { proceed, stop }
 
-/// Posts the outbox to `crash-ingest` (plan Phase 1 item 4).
-///
-/// Deletion rules (plan section 3, principle 8): a file leaves the outbox only
-/// when a 2xx lists it as `accepted`, when a 2xx marks it `permanent: true`,
-/// when a single oversize event still gets 413 after being cut to 64 KB, or
-/// when its 30-day TTL expires. Nothing else deletes: not a 4xx or 5xx, not an
-/// unparseable 2xx, not a network error, not a config change.
 class DiagnosticsSender {
   DiagnosticsSender({
     required Directory root,
@@ -342,7 +306,6 @@ class DiagnosticsSender {
 
   bool get _canSend => !_cancelled && (_allowed?.call() ?? true);
 
-  /// Stop this consent epoch's sender and abort any request still in flight.
   void cancel() {
     _cancelled = true;
     for (final client in _clients) {
@@ -367,8 +330,6 @@ class DiagnosticsSender {
     } catch (_) {}
   }
 
-  /// Sends what is queued. [force] skips the backoff (the person tapped
-  /// retry). [budget] bounds the whole call (background tasks use 5 s).
   Future<SendReport> flush({bool force = false, Duration? budget}) async {
     if (kIsWeb) return const SendReport(SendStatus.unsupported);
     if (!_canSend) return const SendReport(SendStatus.idle);
@@ -398,8 +359,6 @@ class DiagnosticsSender {
         all,
         config != null && config.isFresh(now) ? config : null,
       );
-      // The daily heartbeat rides on the first request; with nothing queued it
-      // is a request of its own. The server can switch it off in its config.
       Heartbeat? due;
       final fresh = config != null && config.isFresh(now) ? config : null;
       if (fresh == null || fresh.heartbeat) {
@@ -431,8 +390,6 @@ class DiagnosticsSender {
         );
         final outcome = await _sendBatch(batch, context);
         requests += context.requests;
-        // Whatever the first request did with the heartbeat, later batches
-        // carry none (it was resolved, or it waits for the next flush).
         due = null;
         if (outcome == _Outcome.stop) {
           complete = false;
@@ -469,8 +426,6 @@ class DiagnosticsSender {
     }
   }
 
-  /// feedback and counts first (tiny), then events: worst severity first,
-  /// oldest first within a severity.
   List<OutboxItem> _eligible(List<OutboxItem> all, SenderConfig? config) {
     final minRank = config?.minSeverity == null
         ? -1
@@ -481,7 +436,6 @@ class DiagnosticsSender {
     for (final item in all) {
       switch (item.type) {
         case OutboxItemType.event:
-          // Skipped, not deleted: a config change must never wipe a queue.
           if (Severity.rank(item.severity) < minRank) continue;
           if (item.fingerprint != null && dropped.contains(item.fingerprint)) {
             continue;
@@ -500,10 +454,6 @@ class DiagnosticsSender {
     return [...extras, ...events];
   }
 
-  /// Greedy, size-aware batching: at most [SenderTuning.maxEventsPerRequest]
-  /// events and [SenderTuning.maxExtrasPerRequest] counts/feedback entries
-  /// per request, and at most [SenderTuning.maxRequestBytes] serialized. An
-  /// item bigger than the byte limit travels alone.
   static List<List<OutboxItem>> planBatches(
     List<OutboxItem> items,
     SenderTuning tuning,
@@ -553,8 +503,6 @@ class DiagnosticsSender {
     if (!_canSend) return _Outcome.stop;
     onDelivery?.call(_eventIds(batch), DeliveryState.sending);
 
-    // A request can take a while (connect + send + read timeouts), and 413
-    // splitting sends several: keep the lease fresh before each one.
     await mutateStorage(mutation, _lease.renew);
     if (!_canSend) return _Outcome.stop;
     _Response response;
@@ -563,13 +511,9 @@ class DiagnosticsSender {
       response = await _post(batch, context);
     } catch (_) {
       if (!await _confirmSending()) return _Outcome.stop;
-      // Network error, timeout, TLS failure: nothing is known about the
-      // server's view, so nothing is deleted (the heartbeat waits too).
       context.returnHeartbeat();
       final budget = context.budget;
       if (budget != null && context.clock.elapsed >= budget) {
-        // Our own time budget ran out mid-request. That says nothing about the
-        // server, so no backoff and no failure count; the files just wait.
         onDelivery?.call(_eventIds(batch), DeliveryState.retryLater);
         return _Outcome.stop;
       }
@@ -601,7 +545,6 @@ class DiagnosticsSender {
       await _failed(context, _FailureClass.clientError, batch);
       return _Outcome.stop;
     }
-    // 1xx / 3xx: not an answer we understand. Keep everything.
     await _failed(context, _FailureClass.transient, batch);
     return _Outcome.stop;
   }
@@ -615,7 +558,6 @@ class DiagnosticsSender {
     try {
       decoded = jsonDecode(response.body);
     } catch (_) {}
-    // The heartbeat is settled first, whatever happens to the rest.
     final carried = context.inFlightHeartbeat;
     context.inFlightHeartbeat = null;
     if (carried != null) {
@@ -627,7 +569,6 @@ class DiagnosticsSender {
       );
     }
     if (decoded is! Map) {
-      // A 2xx we can't read says nothing about what was stored. Keep all.
       await _failed(context, _FailureClass.transient, batch);
       return _Outcome.stop;
     }
@@ -690,7 +631,6 @@ class DiagnosticsSender {
       await stats?.markSuccess();
       return _Outcome.proceed;
     }
-    // Partly or not acknowledged: those files stay, and we back off.
     final pendingEvents = [
       for (final item in batch)
         if (item.type == OutboxItemType.event &&
@@ -732,14 +672,12 @@ class DiagnosticsSender {
     final item = batch.single;
     final limit = tuning.singleEventRetruncateBytes;
     if (retruncated) {
-      // Cut to 64 KB and still too big: dropped and counted (plan section 4.5).
       await outbox.delete(item);
       await stats?.increment(PipelineStats.droppedOversize);
       onDelivery?.call([item.ackId], DeliveryState.rejected);
       return _Outcome.proceed;
     }
     if (item.type != OutboxItemType.event || item.bytes <= limit) {
-      // Nothing left to cut: the server's limit, not this payload, is wrong.
       await _failed(context, _FailureClass.clientError, batch);
       return _Outcome.stop;
     }
@@ -826,8 +764,6 @@ class DiagnosticsSender {
     );
   }
 
-  /// D10 FOSS shadow insert. Shares the same consent and cancellation path as
-  /// crash-ingest, while the legacy REST endpoint accepts plain JSON.
   Future<void> postLegacy(
     Uri uri,
     Map<String, Object?> row, {
@@ -856,8 +792,6 @@ class DiagnosticsSender {
     final client = _clientFactory()
       ..connectionTimeout = tuning.connectionTimeout;
     _clients.add(client);
-    // An in-flight headless client also closes when the UI advances the
-    // generation. A request already delivered to the server cannot be recalled.
     var checking = false;
     final consentWatch = confirmAllowed == null
         ? null
@@ -875,9 +809,6 @@ class DiagnosticsSender {
     try {
       final timeout = requestTimeout();
       final request = await client.postUrl(uri).timeout(timeout);
-      // Check the generation and start sending in one critical section.
-      // Release the lock as soon as the body is dispatched, before waiting
-      // for the server.
       final started = await mutateStorage(mutation, () {
         if (!_canSend) return null;
         request.headers.contentType = ContentType.json;
@@ -925,10 +856,8 @@ class _FlushContext {
   final Set<String> accepted;
   int requests = 0;
 
-  /// The heartbeat that hasn't been put in a request yet.
   Heartbeat? heartbeat;
 
-  /// The one riding on the request that is out right now.
   Heartbeat? inFlightHeartbeat;
 
   Heartbeat? takeHeartbeat() {
@@ -938,15 +867,12 @@ class _FlushContext {
     return taken;
   }
 
-  /// The request failed or was refused as a whole: the heartbeat goes back,
-  /// so a retried (split) request carries it.
   void returnHeartbeat() {
     final back = inFlightHeartbeat;
     inFlightHeartbeat = null;
     if (back != null) heartbeat = back;
   }
 
-  /// The per-request timeout, shortened to what is left of the budget.
   Duration remaining(Duration normal) {
     final limit = budget;
     if (limit == null) return normal;

@@ -22,7 +22,6 @@ import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/error/system_identity.dart';
 
-// Matches the native splash and the app icon: warm ink, gilt wordmark.
 const Color _bootBackground = Color(0xFF1D1914);
 const LinearGradient _bootGilt = LinearGradient(
   begin: Alignment.topLeft,
@@ -63,10 +62,6 @@ class _BootstrapperState extends State<Bootstrapper> {
     super.dispose();
   }
 
-  // Huawei preloads the app off screen and freezes it, so the first attempt
-  // can fail before anyone sees it. Don't greet the user with that failure:
-  // keep the splash and try again once the app is actually in front.
-  // Android only: it always reports `resumed` once the activity is shown.
   bool get _onScreen =>
       defaultTargetPlatform != TargetPlatform.android ||
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;

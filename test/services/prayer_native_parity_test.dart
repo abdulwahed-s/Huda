@@ -1,7 +1,3 @@
-// The checked-in native fixture inputs are the source of truth. To deliberately
-// replace their expected values after reviewing a calculation change, run
-// HUDA_REGENERATE_PRAYER_FIXTURES=1 flutter test test/services/prayer_native_parity_test.dart
-// and review the fixture diff and all native test results before committing.
 import 'dart:convert';
 import 'dart:io';
 
@@ -22,7 +18,6 @@ typedef _Json = Map<String, dynamic>;
 final _regenerate =
     Platform.environment['HUDA_REGENERATE_PRAYER_FIXTURES'] == '1';
 
-// Inputs are shared when generating both native fixture formats.
 const _highLatitudeCases = [
   (
     'london-before-fallback',
@@ -427,7 +422,6 @@ void main() {
   });
 }
 
-// Exercise the shared Swift wire format with the same UTC expectations as C#.
 const _applePath = 'test/fixtures/mac_prayer_calculation_parity.json';
 
 _Json _appleFixture(_Json fixture) {

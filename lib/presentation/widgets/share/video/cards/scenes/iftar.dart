@@ -10,8 +10,6 @@ import '../../engine/sketch.dart';
 import '../../engine/sky.dart';
 import '../card_page.dart';
 
-/// The table at sunset: dates, water and a lamp on the roof, with the city
-/// below. For suhoor it is the same table in the blue before _dawn.
 class IftarPage extends CardPage {
   IftarPage(CardWords text)
     : super(
@@ -26,7 +24,6 @@ class IftarPage extends CardPage {
         ),
       );
 
-  /// Suhoor.
   late final bool _dawn = text.entry.id == '23';
 
   @override
@@ -50,7 +47,6 @@ class IftarPage extends CardPage {
           shadowColor: 0x31123c,
         );
 
-  /// The sky burns low over the city.
   @override
   int? footInk(double y) => !_dawn && y > 505 ? 0x43102f : null;
   @override
@@ -81,10 +77,8 @@ class IftarPage extends CardPage {
 
   double get _down => mix(mix(0, 86, rise), 74, back);
 
-  /// The night, which comes at sunset and goes before _dawn.
   double get _night => _dawn ? 1 - e(1, duration) : e(.5, duration * .85);
 
-  /// The lit windows of the city.
   final _windows = <Offset>[];
 
   static final _lastMoon = Path.combine(
@@ -112,7 +106,7 @@ class IftarPage extends CardPage {
           air,
           const [
             (0, 0x070d2c), (.30, 0x10214f), (.54, 0x274a80), (.72, 0x5587ab),
-            (.83, 0xa6c4c4), (.90, 0xf0dcb4), (1, 0xf6b98c), //
+            (.83, 0xa6c4c4), (.90, 0xf0dcb4), (1, 0xf6b98c),
           ],
           seed: 5,
           stroke: 0xcfe0ff,
@@ -139,7 +133,7 @@ class IftarPage extends CardPage {
           air,
           const [
             (0, 0x2a1a52), (.26, 0x4c2261), (.46, 0x8b2f67), (.62, 0xcd4a5e),
-            (.74, 0xf57a50), (.84, 0xffb060), (.93, 0xffdb8c), (1, 0xffe7a6), //
+            (.74, 0xf57a50), (.84, 0xffb060), (.93, 0xffdb8c), (1, 0xffe7a6),
           ],
           seed: 5,
           stroke: 0xffd0b0,
@@ -150,7 +144,7 @@ class IftarPage extends CardPage {
           air,
           const [
             (0, 0x170f3c), (.30, 0x2e1a56), (.52, 0x5a2766), (.68, 0x98385f),
-            (.80, 0xd85c50), (.90, 0xf79a5e), (1, 0xffc27c), //
+            (.80, 0xd85c50), (.90, 0xf79a5e), (1, 0xffc27c),
           ],
           seed: 6,
           stroke: 0xffc0a8,
@@ -197,7 +191,6 @@ class IftarPage extends CardPage {
     ]);
   }
 
-  /// The soft shadow under something on the table.
   void _shadow(double x, double y, double w, double h, double a, double blur) =>
       c.drawOval(
         Rect.fromCenter(center: p(x, y), width: w, height: h),
@@ -205,7 +198,6 @@ class IftarPage extends CardPage {
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
       );
 
-  /// The roofs in three rows, each darker than the one behind it.
   Future<void> _city() async {
     final [far, middle, near] = _dawn
         ? const [
@@ -272,10 +264,7 @@ class IftarPage extends CardPage {
     ]);
   }
 
-  // ---- the table ------------------------------------------------------------
-
   void _table() {
-    // The low wall we lean on.
     rect(
       -10,
       0,
@@ -290,7 +279,6 @@ class IftarPage extends CardPage {
       ),
     );
     line(-10, 1, 550, 1, _dawn ? 0xd9e2e8 : 0xffd592, 2.2, .95);
-    // The runner: woven bands that grow towards us.
     const red = 0x8b1d34,
         deep = 0x5d1230,
         gold0 = 0xe6ae55,
@@ -342,7 +330,6 @@ class IftarPage extends CardPage {
         y += h + 6 * z;
         z *= 1.10;
       }
-      // The weave itself.
       final r = Random(3);
       for (int i = 0; i < 1500; i++) {
         final x = r.nextDouble() * 580 - 20, yy = 24 + r.nextDouble() * 236;
@@ -361,7 +348,6 @@ class IftarPage extends CardPage {
     line(506, 24, 570, 262, gold0, 2.2);
   }
 
-  /// One date: long, glossy, creased along its length.
   void _date(double x, double y, double z, double angle, int seed) {
     final r = Random(seed * 31 + 7);
     final amber = r.nextDouble();
@@ -403,7 +389,6 @@ class IftarPage extends CardPage {
   }
 
   void _bowl() {
-    // Shadow, inside, the heap, then the glazed front.
     _shadow(8, 64, 236, 40, .55, 9);
     oval(0, 0, 116, 25, grad(0, -25, 0, 25, [0x123f4c, 0x2c7a80]));
     final r = Random(17);
@@ -425,7 +410,6 @@ class IftarPage extends CardPage {
     row(2, 21, -47, .93, 40);
     row(6, 90, -2, 1.0, 50);
     row(5, 66, 11, 1.02, 70);
-    // Leaves tucked behind the rim.
     for (final (x, y, a, l) in const [
       (-96.0, -6.0, -1.1, 40.0),
       (-84.0, -14.0, -.55, 44.0),
@@ -440,7 +424,6 @@ class IftarPage extends CardPage {
       grad(-116, 0, 116, 0, [0xbfd8d2, 0xfffbef, 0xeaf2ea, 0x9fbfc4, 0x5f8a9a]),
     );
     mask(d(front), () {
-      // A band of leaves and stars in cobalt, turquoise and red.
       path('M -116 4 C -98 24 -52 33 0 33 C 52 33 98 24 116 4', 0x1c4f8f, 2.4);
       path(
         'M -104 26 C -84 46 -44 54 0 54 C 44 54 84 46 104 26',
@@ -506,7 +489,6 @@ class IftarPage extends CardPage {
     const shape = 'M -33 -122 L -25 -4 Q -23 6 0 6 Q 23 6 25 -4 L 33 -122 Z';
     path(shape, 0xfff1d8, 0, .12);
     mask(d(shape), () {
-      // Water turns the evening upside down.
       rect(
         -34,
         -98,
@@ -548,8 +530,6 @@ class IftarPage extends CardPage {
     path('M -33 -122 Q 0 -108 33 -122', 0xecb95f, 1.4, .9);
   }
 
-  // ---- the film ---------------------------------------------------------------
-
   @override
   void paintWorld() {
     final down = _down, n = _night;
@@ -561,7 +541,6 @@ class IftarPage extends CardPage {
     });
     if (_dawn) {
       twinkle(box(10, 20, 520, 380), 8, 14, n);
-      // The last thin moon, lit from below on the left, where the sun will rise.
       final mx = 458.0, my = 512 + down * .5 - 26 * life;
       dot(mx, my, 110, radial(mx, my, 110, [0xfff2d0, 0xfff2d0], [.26, 0]));
       place(mx, my, 1, 0, () => path(_lastMoon, 0xfffbe8));
@@ -579,7 +558,6 @@ class IftarPage extends CardPage {
         ),
       );
     } else {
-      // The sun goes down behind the city while the ayah is recited.
       final sy = 556 + 112 * e(0, duration * .92) + down * .72;
       dot(
         372,
@@ -610,7 +588,6 @@ class IftarPage extends CardPage {
       c.translate(0, down * .78);
       layer('far');
     });
-    // Evening air between the roofs.
     rect(
       0,
       600 + down * .8,
@@ -655,7 +632,6 @@ class IftarPage extends CardPage {
     group(() {
       c.translate(0, 736 + down);
       layer('table');
-      // The lamp's light on the cloth.
       final lit = _dawn ? .9 : .35 + .65 * n;
       oval(
         104,
@@ -678,7 +654,6 @@ class IftarPage extends CardPage {
       place(432, 116, 1.02, 0, () => layer('glass'));
       place(278, 88, 1, 0, () => layer('bowl'));
       place(418, 182, 1.12, 0, () => layer('few'));
-      // Small light on the water.
       final v = .5 + .5 * sin(t * 1.4);
       oval(
         428 + 3 * sin(t * .8),
@@ -689,7 +664,6 @@ class IftarPage extends CardPage {
         0,
         .35 + .4 * v,
       );
-      // Warm edges from the lamp.
       dot(
         214,
         78,

@@ -59,20 +59,7 @@ import 'scenes/yard.dart';
 export 'card_page.dart' show CardGreeting;
 export 'card_world.dart';
 
-/// An occasion card as a film: a painting for its occasion, its ayah recited
-/// unless it is made without, and its message.
 abstract final class CardFilm {
-  /// The film of a card, from the app's card data.
-  ///
-  /// [title] is the localised card title (`cardPresentation`) and [greeting]
-  /// its first words, [language] the UI language code. [clips] are the
-  /// measured lengths of the card's ayat in the user's reciter, null for a
-  /// card without a recitation, and [times] their words as they are recited
-  /// (an empty list where that isn't known). [translation] holds the
-  /// ayat in the reader's language, one by one; it falls back to the
-  /// catalogue's English. [reference] is the formatted reference line (for
-  /// example `Al-Ahzab · 56`); by default it is built from the surah's
-  /// localised name with Latin digits.
   static SceneFilm card({
     required CardWording wording,
     required String title,
@@ -90,8 +77,6 @@ abstract final class CardFilm {
       for (int a = entry.firstAyah; a <= entry.lastAyah; a++)
         quran.getVerse(entry.surah, a),
     ];
-    // The approved English is never filler for another language: without a
-    // translation the ayah stands alone.
     final meaning = language == 'ar'
         ? const <String>[]
         : translation != null && translation.length == arabic.length
@@ -177,8 +162,6 @@ abstract final class CardFilm {
     CardWorld.lane => LanePage(words),
   };
 
-  /// `Surah · 5` or `Surah · 5–7`, Latin digits (never a `·` before
-  /// Arabic-Indic digits).
   static String defaultReference(CardEntry entry, String language) {
     final name = quran.getSurahNameLocalized(entry.surah, language);
     final range = entry.firstAyah == entry.lastAyah

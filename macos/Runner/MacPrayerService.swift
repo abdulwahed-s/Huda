@@ -3,9 +3,6 @@ import FlutterMacOS
 import UserNotifications
 import Security
 
-/// One resident native owner for calculation, due effects and queue renewal.
-/// All mutation/due dispatch is serialized on the main run loop. OS queue work
-/// uses callbacks; subsequent reconciliations coalesce until readback finishes.
 final class MacPrayerService {
   private struct Due {
     let event: MacPrayerEvent
@@ -43,7 +40,6 @@ final class MacPrayerService {
   private var commandError: String?
   private var offlineReady = false
   private var previewSession: String?
-  // A numeric identifier keeps the existing plugin's pending/tap parsers valid.
   private let previewNotificationId = "299999999"
   static let renewalIdentifier = "huda.prayer.renewal"
   private var previewExpiry: Timer?
@@ -87,7 +83,6 @@ final class MacPrayerService {
   }
 
   var backgroundEnabled: Bool { configuration.experience.backgroundEnabled }
-  /// The last prayer the system notification queue covers.
   var coverageEnd: Date? { coverage }
   static var supportsTimeSensitive: Bool {
     guard let task = SecTaskCreateFromSelf(nil) else { return false }
@@ -115,8 +110,6 @@ final class MacPrayerService {
     workspaceObservers.append(workspace.addObserver(forName: NSWorkspace.sessionDidResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
       self?.setLocked(true)
     })
-    // Lock broadcasts complement workspace session changes (ordinary screen
-    // locking need not switch the console user). No global input monitoring.
     let distributed = DistributedNotificationCenter.default()
     for (name, isLocked) in [("com.apple.screenIsLocked", true), ("com.apple.screenIsUnlocked", false)] {
       distributedObservers.append(distributed.addObserver(forName: NSNotification.Name(name), object: nil, queue: .main) { [weak self] _ in
@@ -139,7 +132,6 @@ final class MacPrayerService {
     for observer in observers { NotificationCenter.default.removeObserver(observer) }; observers.removeAll()
     for observer in workspaceObservers { NSWorkspace.shared.notificationCenter.removeObserver(observer) }; workspaceObservers.removeAll()
     for observer in distributedObservers { DistributedNotificationCenter.default().removeObserver(observer) }; distributedObservers.removeAll()
-    // Explicit Quit preserves startup registration and existing system requests.
   }
   private func stopLiveEffects() { audio.stop(); panels.dismiss(force: true) }
   private func setLocked(_ value: Bool) {
@@ -149,14 +141,10 @@ final class MacPrayerService {
       panels.dismiss(force: true)
       if !configuration.experience.allowLockedAudio { audio.stop() }
     } else {
-      // An adhan allowed to play while locked keeps playing after unlock;
-      // Focus was already closed at lock and isn't shown late.
       resumeWithoutStaleEffects(stoppingLiveEffects: false)
     }
     emit()
   }
-  /// After sleep or a clock change, due effects may be stale: stop them and
-  /// re-arm from now. Unlocking only re-arms.
   private func resumeWithoutStaleEffects(stoppingLiveEffects: Bool = true) {
     suspended = false
     if stoppingLiveEffects { stopLiveEffects() }
@@ -171,8 +159,6 @@ final class MacPrayerService {
     try next.validate(); try store.save(next)
     configuration = next
     if !next.legacyNotifications {
-      // A deliberate Silent choice overrides audible captured policies while
-      // keeping their near-due instants stable across a settings cutover.
       due = due.map { item in
         let policy = next.experience.effective(for: item.event.prayer)
         guard policy.mode == .silent else { return item }
@@ -210,25 +196,19 @@ final class MacPrayerService {
     dueTimer?.invalidate(); dueTimer = nil
     if let dueActivity { ProcessInfo.processInfo.endActivity(dueActivity) }; dueActivity = nil
   }
-  /// How long before a live adhan/Focus effect App Nap is held off. App Nap
-  /// may delay a coarse timer by tens of seconds; this leaves room for that.
   static let liveEffectLead: TimeInterval = 5 * 60
   private func armDueTimer() {
     invalidateDueTimer()
     guard started, !suspended, let next = due.first else { return }
-    // An absolute wall-clock fire date is re-armed after clock/wake changes.
-    // Silent/short notifications are delivered by UNUserNotificationCenter.
     let live = next.configuration.experience.playerAudio || next.configuration.experience.mode == .focus
     let lead = next.event.instant.timeIntervalSinceNow - Self.liveEffectLead
     if live && lead > 0 {
-      // Far from the prayer: a coarse wake-up, letting App Nap save energy.
       let timer = Timer(fire: Date().addingTimeInterval(lead), interval: 0, repeats: false) { [weak self] _ in self?.armDueTimer() }
       timer.tolerance = 60
       RunLoop.main.add(timer, forMode: .common); dueTimer = timer
       return
     }
     if live {
-      // Close to an opted-in live effect: keep the exact timer out of App Nap.
       dueActivity = ProcessInfo.processInfo.beginActivity(options: [.userInitiatedAllowingIdleSystemSleep], reason: "Waiting for the next prayer reminder")
     }
     let timer = Timer(fire: next.event.instant, interval: 0, repeats: false) { [weak self] _ in self?.dispatchDue() }
@@ -274,7 +254,6 @@ final class MacPrayerService {
     guard let id = Int(request.identifier) else { return false }
     return (300_000_000..<400_000_000).contains(id) || (2000...2599).contains(id)
   }
-  /// A quiet notification some minutes before a prayer.
   private func advanceRequest(for due: Due, minutes: Int, at: Date) -> UNNotificationRequest {
     let event = due.event, config = due.configuration
     let format = MacPrayerFormat(config)
@@ -352,10 +331,8 @@ final class MacPrayerService {
   }
   private func applyQueue(_ pending: [UNNotificationRequest], completion: (() -> Void)?) {
     guard started else { finishReconcile(completion); return }
-    // Refresh the rolling horizon without moving captured near-due policies.
     rebuildDue(preserveNearDue: true)
     let native = pending.filter(Self.isPrayerRequest)
-    // The renewal notice sits outside the prayer budget (60 of macOS's 64).
     let renewal = pending.contains { $0.identifier == Self.renewalIdentifier } ? 1 : 0
     let others = pending.count - native.count - renewal
     let budget = MacPrayerDuePolicy.capacity(otherCount: others)
@@ -372,7 +349,6 @@ final class MacPrayerService {
       }
       return request(for: item, sound: soundNames[key])
     }
-    // Reminders before prayers: the next 48 hours, in the space prayers leave.
     let now = Date()
     let reminders = Array(due.compactMap { item -> UNNotificationRequest? in
       let policy = item.configuration.experience
@@ -392,8 +368,6 @@ final class MacPrayerService {
     func add(_ index: Int) {
       guard self.started else { self.finishReconcile(completion); return }
       if index == requests.count {
-        // Keep working requests when additions fail; trim obsolete ones only
-        // after replacements have been submitted. Disable is an explicit clear.
         if self.queueError == nil || !self.configuration.experience.enabled {
           self.center.removePendingNotificationRequests(withIdentifiers: obsolete.map(\.identifier))
         }
@@ -405,8 +379,6 @@ final class MacPrayerService {
       let request = requests[index]
       if let existing = byId[request.identifier], self.matches(existing, request) { add(index + 1); return }
       if byId[request.identifier] == nil && count >= 60 {
-        // Free only one obsolete, distant request to make room; never clear a
-        // working queue first and never cancel another reminder's identifier.
         guard let candidate = obsolete.first,
           ((candidate.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() ?? .distantFuture).timeIntervalSinceNow > 120 else {
           self.queueError = "Prayer notification capacity is exhausted."; add(index + 1); return
@@ -445,9 +417,6 @@ final class MacPrayerService {
     }
     scheduleRenewal(existing: byId[Self.renewalIdentifier])
   }
-  /// "Extend prayer alerts", a day before the queue runs out and 15 minutes
-  /// after that day's prayer. Each refill moves it later, so it only shows
-  /// once Huda has stopped running (quit, or not opened at login).
   private func scheduleRenewal(existing: UNNotificationRequest?) {
     let fire = coverage.map { max(Date().addingTimeInterval(60), $0.addingTimeInterval(-86400 + 900)) }
     guard configuration.experience.enabled, let coverage, let fire, fire < coverage else {
@@ -470,9 +439,6 @@ final class MacPrayerService {
   }
   private func finishReconcile(_ completion: (() -> Void)?) {
     reconciling = false; emit(); completion?()
-    // Run every queued command. One that reconciles again resumes the rest
-    // when it finishes; ones that don't (startup, stale revision, errors)
-    // must not leave the others waiting for the next maintenance pass.
     while !deferredCommands.isEmpty && !reconciling {
       let (call, result) = deferredCommands.removeFirst()
       handle(call, result: result)
@@ -522,8 +488,6 @@ final class MacPrayerService {
     guard let args = call.arguments as? [String: Any], args["schemaVersion"] as? Int == 1 else {
       result(FlutterError(code: "unsupported_schema", message: "macOS prayer API v1 is required.", details: nil)); return
     }
-    // Status requests promise fresh OS readback. Defer them too so an active
-    // renewal cannot acknowledge a queue snapshot from the previous pass.
     if reconciling && ["status", "configure", "setExperience", "setPresentation", "setStartup"].contains(call.method) {
       guard deferredCommands.count < 16 else {
         result(FlutterError(code: "busy", message: "Prayer service has too many pending changes.", details: nil)); return
@@ -612,11 +576,9 @@ final class MacPrayerService {
         try previewConfig.experience.validate()
         guard !locked, !suspended else { throw MacPrayerError.invalid("Unlock the Mac to preview a prayer reminder.") }
         clearPreview(); previewSession = session
-        // The prayer being tested; older callers didn't send one.
         let prayer = (args["prayer"] as? String).flatMap { ["fajr", "dhuhr", "asr", "maghrib", "isha"].contains($0) ? $0 : nil } ?? "fajr"
         if call.method == "previewNotification" {
           let content = UNMutableNotificationContent()
-          // A test sent on a Friday says Jumu'ah, as that day's real one would.
           let key = MacPrayerFormat.prayerKey(prayer, at: Date(), zone: configuration.schedule?.location.zone ?? .current)
           content.title = configuration.strings["\(key)Title"] ?? configuration.strings["\(prayer)Title"] ?? "Time for \(prayer.capitalized)"
           content.body = configuration.strings["\(key)Body"] ?? configuration.strings["\(prayer)Body"] ?? "It is time to pray."

@@ -11,7 +11,6 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
 
-/** Measures the delay for the exact AAC encoder and format used by AudioTimeline. */
 internal object AacPriming {
     data class Delay(val frames: Int, val source: String)
 
@@ -28,9 +27,6 @@ internal object AacPriming {
         setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, PACKET * CHANNELS * 2 * 4)
     }
 
-    // MediaCodec has no component-version API. The build fingerprint identifies
-    // the vendor build. Keep the cache process-local so a restarted media module
-    // cannot leave a stale measurement on disk.
     @Synchronized
     fun resolve(codec: MediaCodec): Delay {
         val key = codec.name to Build.FINGERPRINT
@@ -115,7 +111,6 @@ internal object AacPriming {
         }
     }
 
-    /** Feed small buffers with a hard deadline. Codec-config bytes live in the format. */
     private inline fun pump(
         codec: MediaCodec,
         input: (ByteBuffer) -> Pair<Int, Long>,

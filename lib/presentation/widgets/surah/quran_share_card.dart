@@ -9,15 +9,9 @@ import 'package:huda/presentation/widgets/share/share_image_frame.dart';
 import 'package:huda/presentation/widgets/share/share_pagination.dart';
 import 'package:huda/presentation/widgets/share/share_style.dart';
 
-/// The Quran share look (interim, phase 1): illuminated gold bands around a
-/// vellum page with the surah headpiece, the ayah in the reader's Quran
-/// font with its rosette, then the translation and tafsir. The reference
-/// sits at the foot with the Huda mark; a series' page number rides the
-/// frame's bottom border.
 class QuranShareStyle extends ShareStyle {
   const QuranShareStyle({this.quranFontFamily});
 
-  /// The reader's Quran font (Settings), as today's card used.
   final String? quranFontFamily;
 
   @override
@@ -26,7 +20,6 @@ class QuranShareStyle extends ShareStyle {
   @override
   bool fits(ShareContent content) => content is QuranShareContent;
 
-  /// Space between the ayah, translation and tafsir (the rosette rule).
   static const double blockGap = 12 + 12 + 12;
 
   static const _band = 20.0;
@@ -131,8 +124,6 @@ class QuranShareStyle extends ShareStyle {
     final headpiece = square ? 44.0 : 54.0;
     const top = _band + 14;
     const bottom = 12 + _foot + 14 + _band;
-    // Story: the headpiece starts below the 250 px line and the text room
-    // ends on the 400 px line; the foot rests in the bottom zone.
     final storyTop = format == ShareFormat.story
         ? math.max(0.0, format.safeTop - top)
         : 0.0;
@@ -202,7 +193,6 @@ class QuranShareStyle extends ShareStyle {
               ),
             ),
           ),
-          // The page number rides the frame's foot like a small tab.
           if (spec.count > 1)
             Positioned(
               left: 0,

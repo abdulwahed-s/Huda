@@ -493,8 +493,6 @@ internal object PrayerWidgetRepository {
                     backgroundEnabled = appearance.requiredBoolean("backgroundEnabled"),
                     contentSize = appearance.requiredInt("contentSize"),
                     appearanceMode = appearance.optionalString("appearanceMode") ?: "system",
-                    // The garland's colours and words; a bad block only costs
-                    // the fallback, never the prayer times.
                     look = PrayerWidgetLook(
                         colors = appearance.get("colors")?.takeIf { it.isJsonObject }?.asJsonObject,
                         text = appearance.get("text")?.takeIf { it.isJsonObject }?.asJsonObject,
@@ -592,11 +590,6 @@ internal data class PrayerNativeLocationCandidate(
     val nonce: String,
 )
 
-/**
- * The garland's colours (`PrayerWidgetColors.payload` in Dart) and words
- * (`PrayerWidgetText.payload`), kept as sent and read by
- * [PrayerGarlandColors] and [PrayerGarlandFormat].
- */
 internal data class PrayerWidgetLook(
     val colors: JsonObject?,
     val text: JsonObject?,
@@ -648,7 +641,6 @@ internal data class PrayerWidgetSnapshot(
     val numerals: PrayerWidgetNumerals,
     val backgroundEnabled: Boolean,
     val contentSize: Int,
-    /** The app's light/dark choice: "light", "dark" or "system". */
     val appearanceMode: String = "system",
     val look: PrayerWidgetLook = PrayerWidgetLook.NONE,
     val needsVerification: Boolean = false,

@@ -4,13 +4,6 @@ import 'package:huda/core/notifications/reminder_model.dart';
 import 'package:huda/core/notifications/reminder_planner.dart';
 import 'package:huda_notifications/huda_notifications.dart';
 
-/// Android reminders in Huda's native engine (`huda_notifications`).
-/// Each reminder is one alarm that re-arms itself, so daily, weekly and
-/// Athkar reminders never run out, and random Athkar pick their text when
-/// they fire. Reminders that Huda 4.3.0 and earlier scheduled through
-/// flutter_local_notifications (FLN), which the native package still holds,
-/// appear as legacy: the planner schedules them here again, which cancels the
-/// old copy.
 class AndroidReminderBackend implements ReminderBackend {
   AndroidReminderBackend({
     PrayerHostApi? host,
@@ -21,7 +14,6 @@ class AndroidReminderBackend implements ReminderBackend {
   final PrayerHostApi _host;
   final Future<void> Function() _prepare;
 
-  /// Old FLN reminder IDs at the last inventory.
   Set<int> _legacy = {};
   Future<void>? _cleanup;
 
@@ -41,10 +33,6 @@ class AndroidReminderBackend implements ReminderBackend {
     }
   }
 
-  /// Old FLN entries that neither a reminder nor a prayer owns, such as
-  /// 4.3.0's yearly calendar events under hashed IDs. Their replacements are
-  /// planned from settings, so they would only fire twice. Nothing schedules
-  /// through FLN anymore, so once per launch is enough.
   Future<void> _cancelUnknownLegacy() async {
     final unknown = [
       for (final old in await _host.getLegacyNotifications())
@@ -56,9 +44,6 @@ class AndroidReminderBackend implements ReminderBackend {
   @override
   Future<T> session<T>(Future<T> Function() action) => action();
 
-  /// One entry per ID; the native entry wins. An ID FLN still holds is
-  /// legacy, so the planner schedules it again and [apply] cancels the old
-  /// copy. Old prayers are listed too; the prayer scheduler moves them.
   @override
   Future<List<QueuedNotification>> inventory() async {
     final native = await _host.getReminders();
@@ -78,8 +63,6 @@ class AndroidReminderBackend implements ReminderBackend {
             payload: event.compatiblePayload,
             legacy: _legacy.contains(event.id),
           ),
-      // Native delivery times move with every repeat; the payload, which
-      // carries a one-time reminder's instant, is compared instead.
       for (final reminder in native)
         QueuedNotification(
           id: reminder.id,
@@ -103,8 +86,6 @@ class AndroidReminderBackend implements ReminderBackend {
 
   @override
   Future<ApplyReport> apply(ReminderChanges changes) async {
-    // Old FLN copies of every touched reminder go first, so an ID is never
-    // delivered twice.
     final old = [
       for (final id in {
         ...changes.cancel,

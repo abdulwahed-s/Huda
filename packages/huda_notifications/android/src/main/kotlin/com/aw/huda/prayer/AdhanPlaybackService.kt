@@ -16,7 +16,6 @@ class AdhanPlaybackService : Service() {
             return START_NOT_STICKY
         }
         try {
-            // No database, file, hash, focus or plan work precedes foreground promotion.
             promote(session, intent.getStringExtra("title").orEmpty(), intent.getStringExtra("body").orEmpty())
             runtime.playback.attachService(id, this)
         } catch (failure: Exception) {

@@ -139,8 +139,6 @@ struct IOSPrayerSchedule: Codable, Equatable {
     for (name, prayer) in zip(Self.names, prayers) {
       guard let instant = base.time(for: prayer) else { continue }
       let parts = fixed.dateComponents([.year, .month, .day, .hour, .minute, .second], from: instant)
-      // Resolve local wall time in the selected zone first, then apply the manual
-      // offset as elapsed minutes exactly once, including civil-date crossings.
       guard let zoned = calendar.date(from: parts) else { continue }
       result[name] = zoned.addingTimeInterval(Double(offsets[name] ?? 0) * 60)
     }
@@ -157,8 +155,6 @@ struct IOSPrayerSchedule: Codable, Equatable {
     calendar.timeZone = location.zone
     let midnight = calendar.startOfDay(for: now)
     var result: [IOSPrayerEvent] = []
-    // The app supports offsets up to seven days in either direction. Include
-    // source dates on both sides, then bound the authoritative instant horizon.
     let end = calendar.date(byAdding: .day, value: days, to: midnight)!
     for delta in -7..<(days + 7) {
       guard let day = calendar.date(byAdding: .day, value: delta, to: midnight) else { continue }
@@ -179,9 +175,6 @@ struct IOSPrayerEvent {
   let revision: Int64
   let signature: String
   var key: String { "\(civilDay)/\(prayer)" }
-  // The OS request belongs to the source prayer day. An offset or a captured
-  // settings cutover can put two different days' prayers on the same wall day.
-  // Keep the scheduled-date ID below for the shared Dart receipt/payload format.
   var legacyNotificationIdentifier: String {
     let day = Int(civilDay.replacingOccurrences(of: "-", with: ""))!
     return String(300_000_000 + (day - 20_000_000) * 10 +

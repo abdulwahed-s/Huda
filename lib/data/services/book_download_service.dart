@@ -13,7 +13,6 @@ class BookDownloadService {
 
   Function(DownloadProgress)? onProgressUpdate;
 
-  /// What is downloading now, also shown by the light at the page's foot.
   final _shown = <int, ActiveDownload>{};
 
   static bool get isSupported => !kIsWeb;
@@ -44,7 +43,6 @@ class BookDownloadService {
           localImagePath =
               await _downloadImage(offlineBook.id, bookDetail.image!);
         } catch (e) {
-          //
         }
       }
 
@@ -230,7 +228,6 @@ class BookDownloadService {
 
       await _cleanupPartialDownload(bookId);
     } catch (e) {
-      //
     }
   }
 
@@ -238,7 +235,6 @@ class BookDownloadService {
     try {
       await _offlineBooksService.deleteBook(bookId);
     } catch (e) {
-      //
     }
   }
 

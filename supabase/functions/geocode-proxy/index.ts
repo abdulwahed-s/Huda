@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
     }
 
     const r = await fetch(url);
-    const data = await r.text(); // pass through verbatim
+    const data = await r.text();
     return new Response(data, {
       status: r.status,
       headers: { ...cors, "Content-Type": "application/json" },

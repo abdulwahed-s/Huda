@@ -29,9 +29,6 @@ internal data class QuranWidgetInstances(val home: IntArray, val lock: IntArray)
     val count: Int get() = home.size + lock.size
 }
 
-/** Native instances use the same AppWidgetManager ownership as home widgets.
- * Samsung picker discovery and these IDs still require OEM device verification.
- */
 internal object SamsungLockWidgetRegistry {
     fun prayers(context: Context): PrayerWidgetInstances = PrayerWidgetInstances(
         ids(context, PrayerWidgetReceiver::class.java),

@@ -11,29 +11,20 @@ class ReminderBackendCapabilities {
     this.repeatsAthkar = false,
   });
 
-  /// The platform can hold reminders at all.
   final bool supported;
 
-  /// Random Athkar become a few repeating triggers (iOS, macOS). Elsewhere
-  /// they are one interval rule and the backend picks the text at delivery.
   final bool repeatsAthkar;
 }
 
-/// Where reminders are scheduled on one platform. Every method works on
-/// whole batches, so a sync reads the queue once and applies once.
 abstract interface class ReminderBackend {
   ReminderBackendCapabilities get capabilities;
 
-  /// Loads the plugin, time zone and channels before a sync.
   Future<void> prepare();
 
-  /// Runs [action] against one consistent view of the queue.
   Future<T> session<T>(Future<T> Function() action);
 
   Future<List<QueuedNotification>> inventory();
 
-  /// Android schedule mode recorded in payloads, so a permission change
-  /// replaces notifications scheduled under the other mode.
   Future<String> scheduleMode();
 
   Future<ApplyReport> apply(ReminderChanges changes);
@@ -50,7 +41,6 @@ abstract interface class ReminderBackend {
   }
 }
 
-/// The web and other platforms without scheduled notifications.
 class UnsupportedReminderBackend implements ReminderBackend {
   const UnsupportedReminderBackend();
 

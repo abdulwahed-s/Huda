@@ -7,8 +7,6 @@ import '../../engine/sketch.dart';
 import '../../engine/sky.dart';
 import '../card_page.dart';
 
-/// What the journeys share: their colours and inks, and fields that roll away
-/// under a wide sky.
 abstract class JourneyPage extends CardPage {
   JourneyPage(CardWords text)
     : super(
@@ -45,7 +43,6 @@ abstract class JourneyPage extends CardPage {
 
   double get down => mix(mix(0, 178, rise), 146, back);
 
-  /// Clouds at the sides, away from the words.
   Future<void> bakeClouds() => cloudBank(
     'cloud',
     box(-80, 20, 760, 620),
@@ -65,7 +62,6 @@ abstract class JourneyPage extends CardPage {
       (1 - smooth(540, 640, y)) *
       smooth(130, 330, (x - 270).abs() + 60);
 
-  /// The sky with its sun, clouds and far birds, then the land behind.
   void paintDistance({
     required double sunX,
     required double sunY,
@@ -104,7 +100,6 @@ abstract class JourneyPage extends CardPage {
 
   static const _hedge = 0x55704a;
 
-  /// A field whose top edge follows [y], with rows that run down it.
   void slope(double Function(double) y, List<int> k, int seed, {double z = 1}) {
     final f = Path()..moveTo(-10, 1020);
     for (double x = -10; x <= 550; x += 4) {

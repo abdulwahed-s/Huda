@@ -7,7 +7,6 @@ import com.google.gson.Gson
 @Entity(tableName = "state")
 internal data class StateRow(@PrimaryKey val key: String, val value: String)
 
-/** Contains no coordinates, raw configuration signature or schema-3 payload. */
 @Entity(tableName = "events", indices = [Index(value = ["token"], unique = true)])
 internal data class AlarmRow(
     @PrimaryKey val key: String,
@@ -88,7 +87,7 @@ internal abstract class PrayerAlarmDatabase : RoomDatabase() {
         fun open(context: Context) = Room.databaseBuilder(
             context.createDeviceProtectedStorageContext(), PrayerAlarmDatabase::class.java,
             "huda_prayer_execution.db",
-        ).build() // No destructive migration or main-thread queries.
+        ).build()
     }
 }
 

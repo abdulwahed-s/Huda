@@ -1,68 +1,24 @@
 import Foundation
 
-/// The daily prayer times for a location and date.
-///
-/// Each time is a true UTC instant (or `nil` when the sun never reaches the
-/// required angle). Format them with a `DateFormatter` whose `timeZone` you set —
-/// the instants themselves carry no wall-clock zone.
-///
-/// ```swift
-/// var params = CalculationMethod.oman.parameters
-/// let times = PrayerTimes(
-///     coordinates: Coordinates(latitude: 24.3486, longitude: 56.6953, altitude: 5),
-///     date: DateComponents(year: 2026, month: 6, day: 28),
-///     calculationParameters: params,
-///     utcOffset: 4 * 3600,
-///     countryCode: "OM",
-///     cityName: "sohar"
-/// )
-///
-/// let formatter = DateFormatter()
-/// formatter.dateFormat = "HH:mm"
-/// formatter.timeZone = TimeZone(secondsFromGMT: 4 * 3600)
-/// times.fajr.map { formatter.string(from: $0) }   // "03:59"
-/// ```
 public struct PrayerTimes: Sendable {
-    /// Dawn.
     public let fajr: Date?
-    /// Sunrise, which bounds the end of the Fajr period.
     public let sunrise: Date?
-    /// Solar noon prayer.
     public let dhuhr: Date?
-    /// Afternoon prayer.
     public let asr: Date?
-    /// Sunset, from which Maghrib is derived.
     public let sunset: Date?
-    /// Sunset prayer.
     public let maghrib: Date?
-    /// Night prayer.
     public let isha: Date?
 
-    /// The location these times were computed for.
     public let coordinates: Coordinates
-    /// The parameters as supplied by the caller.
     public let calculationParameters: CalculationParameters
-    /// Seconds east of UTC used to place the times (fixed; includes DST).
     public let utcOffset: TimeInterval
-    /// The location's country code, if supplied.
     public let countryCode: String
-    /// The location's city name, if supplied.
     public let cityName: String
 
     let year: Int
     let month: Int
     let day: Int
 
-    /// Computes the prayer times for a location and date.
-    ///
-    /// - Parameters:
-    ///   - coordinates: The observer's location.
-    ///   - date: The calendar date; only its year, month and day are used.
-    ///   - calculationParameters: Angles, offsets, madhab and high-latitude rule.
-    ///   - utcOffset: Seconds east of UTC for the location (include DST yourself).
-    ///   - countryCode: ISO-3166 alpha-2 code, used for the elevation-dip and
-    ///     Ramadan rules. Optional.
-    ///   - cityName: The city name, retained for reference. Optional.
     public init(
         coordinates: Coordinates,
         date: DateComponents,
@@ -146,7 +102,6 @@ public struct PrayerTimes: Sendable {
         let center = solve(0)
         var times = center.times
         if center.estimated || abs(coordinates.latitude) >= 60 {
-            // Symmetric seven-day blend, using the center's offset and method parameters.
             let radius = 3
             let samples = (-radius...radius).map { delta in
                 (radius + 1 - abs(delta), delta == 0 ? center : solve(delta))
@@ -179,7 +134,7 @@ public struct PrayerTimes: Sendable {
 
     private static func ordered(_ times: [Int?], allowMissingTwilight: Bool) -> Bool {
         var previous: Int?
-        for (index, time) in times.enumerated() where index != 4 { // Sunset is separate from Maghrib.
+        for (index, time) in times.enumerated() where index != 4 {
             guard let time else {
                 if allowMissingTwilight && (index == 0 || index == 6) { continue }
                 return false
@@ -191,7 +146,6 @@ public struct PrayerTimes: Sendable {
     }
 
     private static func civilTimes(_ times: DayTimes) -> [Int?] {
-        // Restore the civil day before converting from the fixed offset.
         let fajr = times.fajr.map { minute in
             if let sunrise = times.sunrise, minute - sunrise > 12 * 60 { return minute - 24 * 60 }
             return minute
@@ -211,7 +165,6 @@ public struct PrayerTimes: Sendable {
                 times.sunset.map { $0 + eveningShift }, times.maghrib.map { $0 + eveningShift }, isha]
     }
 
-    /// The prayer times for the current calendar day at the given UTC offset.
     public static func today(
         coordinates: Coordinates,
         calculationParameters: CalculationParameters,
@@ -234,7 +187,6 @@ public struct PrayerTimes: Sendable {
         )
     }
 
-    /// The time for a specific prayer.
     public func time(for prayer: Prayer) -> Date? {
         switch prayer {
         case .fajr: fajr
@@ -246,7 +198,6 @@ public struct PrayerTimes: Sendable {
         }
     }
 
-    /// The prayer currently in effect at `time`, or `nil` before Fajr.
     public func currentPrayer(at time: Date = Date()) -> Prayer? {
         if let isha, time >= isha { return .isha }
         if let maghrib, time >= maghrib { return .maghrib }
@@ -257,7 +208,6 @@ public struct PrayerTimes: Sendable {
         return nil
     }
 
-    /// The next upcoming prayer at `time`, or `nil` after Isha.
     public func nextPrayer(at time: Date = Date()) -> Prayer? {
         if let fajr, time < fajr { return .fajr }
         if let sunrise, time < sunrise { return .sunrise }
@@ -268,7 +218,6 @@ public struct PrayerTimes: Sendable {
         return nil
     }
 
-    /// The prayer times for the day after this one, using the same inputs.
     func dayAfter() -> PrayerTimes {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
@@ -288,8 +237,6 @@ public struct PrayerTimes: Sendable {
         )
     }
 
-    /// Extracts year/month/day, resolving through a Gregorian calendar if the
-    /// components are incomplete.
     private static func gregorianYearMonthDay(
         _ components: DateComponents
     ) -> (year: Int, month: Int, day: Int) {

@@ -12,8 +12,6 @@ import 'screen.dart';
 import 'vault.dart';
 import 'zellige.dart';
 
-// Outer envelope of chords joining vertex j to j+k in a regular n-gon.
-// Neighbouring chord intersections lie on the angular bisectors.
 double ratio(int n, int k) => cos(pi * k / n) / cos(pi * (k - 1) / n);
 Path star(Offset o, double r, int n, int k, {double turn = 0}) => poly([
   for (var j = 0; j < 2 * n; j++)
@@ -78,7 +76,6 @@ class Scene extends CustomPainter {
   void paint(Canvas c, Size s) {
     c.save();
     c.clipRect(Offset.zero & s);
-    // The picture follows the reading side; the lit side of a carving does not.
     final turn = !rtl && (d == Design.sprigs || d == Design.iznik) || rtl == false && d == Design.mashrabiya;
     if (turn) {
       c.translate(s.width, 0);

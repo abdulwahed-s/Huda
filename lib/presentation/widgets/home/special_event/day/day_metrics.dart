@@ -5,19 +5,14 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/home/special_event/home_occasion.dart';
 
-/// Where a day's view stands.
 enum DayPlace {
-  /// Classic: the landing band itself.
   band,
 
-  /// A themed Home: between its hero and its page.
   strip,
 
-  /// The head of the day's own sheet. No envelope stands on its foot.
   sheet,
 }
 
-/// How tall a day is for its window, and where its greeting stands.
 class DayMetrics {
   DayMetrics._(
     this.place, {
@@ -52,7 +47,6 @@ class DayMetrics {
     }
 
     textHeight = measure(title, titleStyle) + gap + measure(wish, wishStyle);
-    // What the view keeps under the greeting, and its height without one.
     final (ground, least) = switch (place) {
       DayPlace.sheet => (
         low
@@ -79,7 +73,6 @@ class DayMetrics {
   static DayMetrics? _last;
   static Object? _key;
 
-  /// The opening asks for the same measures sixty times a second.
   factory DayMetrics.of(
     BuildContext context,
     HomeOccasion day,
@@ -139,10 +132,8 @@ class DayMetrics {
 
   final DayPlace place;
 
-  /// The window's width, and the height of the band above the day.
   final double width, band;
 
-  /// From the start edge to the greeting, on the page's own line.
   final double inset;
   final bool compact, low;
   final TextScaler scaler;
@@ -150,19 +141,15 @@ class DayMetrics {
   final TextStyle titleStyle, wishStyle;
   late final double textWidth, textHeight;
 
-  /// The longest line of the greeting.
   double reach = 0;
 
-  /// How far the day lowers the band's foot.
   late final double extra;
 
   bool get big => scaler.scale(1) > 1.3;
   bool get strip => place != DayPlace.band;
 
-  /// Between the title and the wish.
   static const gap = 4.0;
 
-  /// Room for the foot's curve.
   static const curve = 28.0;
   double get height => band + extra + curve;
 }

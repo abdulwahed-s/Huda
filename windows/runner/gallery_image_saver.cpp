@@ -47,8 +47,6 @@ std::string WideToUtf8(const std::wstring& text) {
   return utf8;
 }
 
-// Characters Windows doesn't allow in file names become underscores; trailing
-// dots and spaces, which Windows drops, are trimmed.
 std::wstring Sanitize(std::wstring name) {
   for (auto& c : name) {
     if (c < 32 || wcschr(L"<>:\"/\\|?*", c) != nullptr) c = L'_';
@@ -67,8 +65,6 @@ std::optional<std::wstring> DownloadsFolder() {
   return folder;
 }
 
-// Writes [bytes] to a new file: CREATE_NEW never replaces one, so a taken
-// name moves on to the next "(n)".
 std::optional<std::string> Save(const std::vector<uint8_t>& bytes, const std::wstring& name) {
   const auto folder = DownloadsFolder();
   if (!folder) return "The Downloads folder is unavailable.";
@@ -95,8 +91,6 @@ std::optional<std::string> Save(const std::vector<uint8_t>& bytes, const std::ws
   return "Too many files with this name in Downloads.";
 }
 
-// Videos\Huda, created when missing. Images go to Downloads; finished videos
-// get their own place in the Videos library, like Movies/Huda on Android.
 std::optional<std::wstring> HudaVideosFolder() {
   PWSTR path = nullptr;
   const HRESULT hr = SHGetKnownFolderPath(FOLDERID_Videos, KF_FLAG_CREATE, nullptr, &path);
@@ -104,7 +98,7 @@ std::optional<std::wstring> HudaVideosFolder() {
   if (SUCCEEDED(hr) && path != nullptr) folder = std::wstring(path) + L"\\Huda";
   CoTaskMemFree(path);
   if (!folder) return std::nullopt;
-  CreateDirectoryW(folder->c_str(), nullptr);  // Already there is fine; checked below.
+  CreateDirectoryW(folder->c_str(), nullptr);
   const DWORD attributes = GetFileAttributesW(folder->c_str());
   if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY)) {
     return std::nullopt;
@@ -117,12 +111,6 @@ std::string LastErrorText(const char* what, const std::wstring& path) {
          std::to_string(GetLastError()) + ").";
 }
 
-// Copies the MP4 at [source] into [folder] as "<name>.mp4", or "<name> (n).mp4"
-// beside a taken one. The copy goes to a ".part" file in the same folder
-// (not a video to Photos or Explorer), is checked (same size, flushed to disk) and only then
-// renamed, so the library never shows half a video and success means the
-// whole file is there. Runs on a worker thread: a whole-surah film is
-// hundreds of MB.
 std::optional<std::string> SaveVideoFile(const std::wstring& source, const std::wstring& folder,
                                          const std::wstring& name) {
   WIN32_FILE_ATTRIBUTE_DATA info{};
@@ -140,13 +128,11 @@ std::optional<std::string> SaveVideoFile(const std::wstring& source, const std::
   if (!CopyFileExW(source.c_str(), partial.c_str(), nullptr, nullptr, nullptr,
                    COPY_FILE_FAIL_IF_EXISTS)) {
     const DWORD error = GetLastError();
-    // A name clash means the file isn't ours; anything else may have left a stub.
     if (error != ERROR_FILE_EXISTS && error != ERROR_ALREADY_EXISTS) DeleteFileW(partial.c_str());
     SetLastError(error);
     return LastErrorText("Could not copy the video to", partial);
   }
 
-  // Verify before claiming success: the size matches and the bytes are on disk.
   bool verified = false;
   HANDLE file = CreateFileW(partial.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr,
                             OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -161,8 +147,6 @@ std::optional<std::string> SaveVideoFile(const std::wstring& source, const std::
     return "The copy of the video in " + WideToUtf8(folder) + " didn't check out.";
   }
 
-  // MoveFileExW without REPLACE_EXISTING never overwrites: a taken name moves
-  // on to the next "(n)". Same folder, so the rename is atomic.
   for (int index = 1; index < 1000; index++) {
     std::wstring path = folder + L"\\" + name;
     if (index > 1) path += L" (" + std::to_wstring(index) + L")";
@@ -180,7 +164,6 @@ std::optional<std::string> SaveVideoFile(const std::wstring& source, const std::
 
 using Microsoft::WRL::ComPtr;
 
-// Movable memory remains ours until Windows accepts the corresponding format.
 struct ClipBlock {
   HGLOBAL handle = nullptr;
   ~ClipBlock() { if (handle) GlobalFree(handle); }
@@ -213,7 +196,6 @@ bool MakeDib(IWICImagingFactory* factory, const std::vector<uint8_t>& png, ClipB
                                    WICBitmapDitherTypeNone, nullptr, 0,
                                    WICBitmapPaletteTypeCustom))) return false;
 
-  // The exported page already includes its opaque ground. CF_DIB has no file header.
   const UINT stride = (width * 3 + 3) & ~3u;
   const UINT bytes = stride * height;
   dib.handle = GlobalAlloc(GHND, sizeof(BITMAPINFOHEADER) + bytes);
@@ -263,10 +245,6 @@ const char* CopyImage(HWND owner, const std::vector<uint8_t>& png) {
 
 using VideoResult = std::unique_ptr<flutter::MethodResult<EncodableValue>>;
 
-// `saveVideo {path, name}`: `true` once the MP4 is copied and verified in
-// Videos\Huda; `invalid_arguments` or `save_failed` otherwise (the codes the
-// other platforms use). The copy runs on its own thread; the client wrapper's
-// reply may be sent from any thread and is dropped if the engine is gone.
 void SaveVideo(const flutter::MethodCall<EncodableValue>& call, VideoResult result) {
   const auto* arguments = std::get_if<EncodableMap>(call.arguments());
   const std::string* path = nullptr;
@@ -306,7 +284,7 @@ void SaveVideo(const flutter::MethodCall<EncodableValue>& call, VideoResult resu
   }
 }
 
-}  // namespace
+}
 
 std::unique_ptr<flutter::MethodChannel<EncodableValue>>
 RegisterGalleryChannel(flutter::BinaryMessenger* messenger, HWND owner) {

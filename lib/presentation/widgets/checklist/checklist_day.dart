@@ -472,9 +472,6 @@ class ChecklistDayCard extends StatelessWidget {
   }
 }
 
-/// The run under the day's headline: this week's stars over the lattice of
-/// weeks and months, and the words for it (or the merge's caption while one
-/// lands).
 class _Streak extends StatefulWidget {
   const _Streak({
     required this.streak,

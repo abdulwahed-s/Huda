@@ -201,7 +201,7 @@ final class MacPrayerServiceTests: XCTestCase {
     service.start(); defer { service.stop() }
     let status = try configure(service)
     XCTAssertEqual(status["pendingCount"] as? Int, 45)
-    XCTAssertEqual(fake.pending.count, 61) // + the renewal notice, outside the budget
+    XCTAssertEqual(fake.pending.count, 61)
     XCTAssertNotNil(status["coverageMillis"] as? Double)
     XCTAssertTrue(fake.removals.allSatisfy { $0 == "299999999" || (Int($0).map { $0 >= 300_000_000 } ?? false) })
     for request in fake.pending.values.filter(MacPrayerService.isPrayerRequest) {
@@ -224,7 +224,6 @@ final class MacPrayerServiceTests: XCTestCase {
     let coverage = Date(timeIntervalSince1970: try XCTUnwrap(status["coverageMillis"] as? Double) / 1000)
     let fire = try XCTUnwrap((renewal.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate())
     XCTAssertEqual(fire.timeIntervalSince(coverage), -86400 + 900, accuracy: 1)
-    // A full prayer queue beside it: the notice doesn't take a prayer's slot.
     XCTAssertEqual(status["pendingCount"] as? Int, 50)
     XCTAssertEqual(try configure(service)["pendingCount"] as? Int, 50)
   }
@@ -254,8 +253,6 @@ final class MacPrayerServiceTests: XCTestCase {
     let service = MacPrayerService(directory: directory, notifications: fake)
     service.start(); defer { service.stop() }
     _ = try configure(service)
-    // Dictionary order is random per process; the renewal notice isn't a
-    // prayer alert and isn't repaired, so pick a prayer request explicitly.
     let original = try XCTUnwrap(
       fake.pending.values.filter(MacPrayerService.isPrayerRequest).min { $0.identifier < $1.identifier })
     let content = original.content.mutableCopy() as! UNMutableNotificationContent
@@ -304,7 +301,7 @@ final class MacPrayerServiceTests: XCTestCase {
     XCTAssertNotNil(fake.pending["299999999"])
     _ = apply(service, method: "stopPreview", values: ["sessionId": "preview:unit-test"])
     XCTAssertNil(fake.pending["299999999"])
-    XCTAssertEqual(fake.pending.count, 51) // + the renewal notice
+    XCTAssertEqual(fake.pending.count, 51)
   }
   func testRequestIdentityUsesSourcePrayerDayAcrossDateOffsets() throws {
     let location = try MacPrayerJSON.decode(MacPrayerSchedule.self, schedule()).location
@@ -362,7 +359,6 @@ final class MacPrayerServiceTests: XCTestCase {
     let visible = NSApp.windows.filter { String(describing: type(of: $0)) == "MacPrayerPanel" && $0.isVisible }
     XCTAssertEqual(visible.count, 1)
     XCTAssertEqual(visible.first?.frame.size, NSSize(width: 420, height: 480))
-    // Above the menu bar and full-screen apps, below system alerts.
     XCTAssertEqual(visible.first?.level, .statusBar)
     visible.first?.contentView?.layoutSubtreeIfNeeded()
     XCTAssertEqual(visible.first?.frame.size, NSSize(width: 420, height: 480))
@@ -372,8 +368,6 @@ final class MacPrayerServiceTests: XCTestCase {
     XCTAssertEqual(panels.session, "preview:panel-test")
     NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
     XCTAssertEqual(panels.deadline, deadline)
-    // A display change moves the same panel; it isn't rebuilt (no replayed
-    // opening, no second grab of the keyboard).
     let after = NSApp.windows.filter { String(describing: type(of: $0)) == "MacPrayerPanel" && $0.isVisible }
     XCTAssertEqual(after.count, 1)
     XCTAssertTrue(after.first === visible.first)
@@ -388,9 +382,6 @@ final class MacPrayerServiceTests: XCTestCase {
     service.start(); defer { service.stop() }
     _ = try configure(service)
     let before = fake.pending
-    // The production cutover intentionally preserves policies within two
-    // minutes of prayer. Reject a distant replacement so this test is stable
-    // even when the suite happens to run near an actual prayer time.
     let identifier = try XCTUnwrap(before.values.filter {
       (($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate()?.timeIntervalSinceNow ?? 0) > 300
     }.map(\.identifier).sorted().first)
@@ -440,8 +431,6 @@ final class MacPrayerServiceTests: XCTestCase {
     XCTAssertEqual(saved.playback, "suppressed")
     XCTAssertEqual(saved.overlay, "notRequested")
     XCTAssertFalse(try MacPrayerLedger(directory: directory).claim("2026-10-10/fajr", at: now))
-    // A damaged ledger is set aside: prayers that could already have run are
-    // refused, later ones are delivered and recorded again.
     try Data("corrupt".utf8).write(to: directory.appendingPathComponent("occurrences.json"))
     let recovered = MacPrayerLedger(directory: directory, now: now)
     XCTAssertNil(recovered.error)
@@ -461,7 +450,6 @@ final class MacPrayerServiceTests: XCTestCase {
     let audio = MacPrayerAudio(directory: directory)
     _ = try audio.paths()
     XCTAssertTrue(audio.isReady(MacPrayerExperience()))
-    // The independently normalized clip is packaged as a signed root-bundle WAV.
     XCTAssertFalse(FileManager.default.fileExists(atPath: audio.bundledDirectory.appendingPathComponent("v1/huda-default/notification.caf").path))
     let sound = try audio.notificationSound(MacPrayerExperience())
     XCTAssertTrue(sound.hasPrefix("huda-short-")); XCTAssertTrue(sound.hasSuffix(".wav"))
@@ -487,7 +475,6 @@ final class MacPrayerServiceTests: XCTestCase {
     }
   }
   func testDownloadedClipResolvesToItsBundledSoundByHash() throws {
-    // A small bundle: the real default plus one clip made from a known source.
     let bundleURL = directory.appendingPathComponent("Fake.bundle", isDirectory: true)
     let adhan = bundleURL.appendingPathComponent("Adhan/v1/huda-default", isDirectory: true)
     try FileManager.default.createDirectory(at: adhan, withIntermediateDirectories: true)
@@ -511,7 +498,6 @@ final class MacPrayerServiceTests: XCTestCase {
         AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16], commonFormat: .pcmFormatFloat32, interleaved: false)
       try wav.write(from: buffer)
     }
-    // Downloaded clips are bundled as downloaded.
     func sha(_ url: URL) throws -> String { SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined() }
     let clipHash = try sha(source), sourceHash = clipHash
     let clipName = "huda-short-\(clipHash.prefix(16)).wav"
@@ -530,7 +516,6 @@ final class MacPrayerServiceTests: XCTestCase {
       "notification": ["bytes": bytes, "sha256": sourceHash]]]).write(to: folder.appendingPathComponent("manifest.json"))
     XCTAssertEqual(try audio.notificationSound(policy), clipName)
     XCTAssertNil(audio.error)
-    // A corrupt downloaded source cannot bypass verification by matching ID.
     try Data([0]).write(to: folder.appendingPathComponent("notification.wav"))
     XCTAssertEqual(try audio.notificationSound(policy), builtIn["filename"] as? String)
     XCTAssertNotNil(audio.error)
@@ -548,8 +533,6 @@ final class MacPrayerServiceTests: XCTestCase {
     defer { audio.stop() }
     var policy = MacPrayerExperience(); policy.volume = 0; policy.stopAfterSeconds = 1
     XCTAssertTrue(audio.play(policy, session: "preview:cutoff-test"))
-    // Generous: the host app's Flutter startup can hold the main thread for
-    // seconds on CI. A timer missing from event-tracking mode never fires.
     let deadline = Date().addingTimeInterval(10)
     while Date() < deadline && audio.session != nil {
       _ = RunLoop.main.run(mode: .eventTracking, before: deadline)

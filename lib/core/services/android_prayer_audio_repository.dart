@@ -7,7 +7,6 @@ import 'package:huda/core/services/prayer_audio_repository.dart';
 import 'package:huda_notifications/huda_notifications.dart';
 import 'package:path/path.dart' as p;
 
-/// Downloads share the catalog workflow; the host verifies and pins immutable DP files.
 class AndroidPrayerAudioRepository extends PrayerAudioRepository {
   AndroidPrayerAudioRepository._(this.api, this.storage)
     : super(
@@ -56,7 +55,6 @@ class AndroidPrayerAudioRepository extends PrayerAudioRepository {
   Future<bool> isSelectionReadyFields(String reciterId, String audioVersion) =>
       api.isAudioReady(reciterId, audioVersion);
 
-  /// The native store keeps it while a prayer or a session still uses it.
   @override
   Future<void> delete(PrayerAudioReciter reciter, String version) async {
     if (reciter.isBundled) return;

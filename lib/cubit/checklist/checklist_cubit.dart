@@ -89,11 +89,6 @@ class ChecklistCubit extends Cubit<ChecklistState>
         completedItems: updatedCompletions,
       );
 
-      // Today counts toward the streak once it's complete. Step the streak
-      // with the check itself, so the day card never sees today complete
-      // with yesterday's count; the repository's value below confirms it.
-      // A check on yesterday can join or split runs, so it waits for the
-      // repository.
       final wasComplete = currentState.dailyChecklist.isCompleted;
       final nowComplete = updatedDailyChecklist.isCompleted;
       final optimisticStreak = !isToday
@@ -198,7 +193,6 @@ class ChecklistCubit extends Cubit<ChecklistState>
 
     try {
       await _repository.removeChecklistItem(itemId);
-      // The screen commits a pending removal as it closes.
       if (isClosed) return;
 
       final updatedDailyChecklist =
@@ -246,7 +240,6 @@ class ChecklistCubit extends Cubit<ChecklistState>
         await loadChecklist(currentState.currentDate);
       }
     } catch (e) {
-      //
     }
   }
 }

@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 
-/// The foot of a themed Home's hero on phones: a soft curve with a gilt rule, so the night
-/// gives way to the page without a hard edge.
 class HomeHeroCurve extends StatelessWidget {
   const HomeHeroCurve({super.key});
 
@@ -63,8 +61,6 @@ class _CurvePainter extends CustomPainter {
       old.fill != fill || old.rule != rule || old.stroke != stroke;
 }
 
-/// Over the status bar: clear while the hero is at the top, the chrome
-/// colour once the page scrolls under it.
 class HomeStatusVeil extends StatelessWidget {
   const HomeStatusVeil({super.key, required this.scroll});
 

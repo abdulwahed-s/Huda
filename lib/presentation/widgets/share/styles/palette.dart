@@ -9,7 +9,6 @@ import 'crafts/letter.dart';
 import 'crafts/paper.dart';
 import 'crafts/sadu.dart';
 
-/// The print styles, in the order they are offered: neighbours differ.
 enum Design {
   sprigs(almond),
   letter(pressed, Letter()),
@@ -28,7 +27,6 @@ enum Design {
   const Design(this.moods, [this.craft]);
   final List<Palette> moods;
 
-  /// The styles that lay out their own page (see crafts/core.dart).
   final Art? craft;
 
   String label(AppLocalizations l) => switch (this) {
@@ -47,24 +45,18 @@ enum Design {
     mashrabiya => l.shareMashrabiya,
   };
 
-  /// The colour that tells [m] apart from this design's other moods.
   Color drop(Palette m) => craft != null ? m.glaze : m.mat[this == sprigs || this == ebru ? 2 : 1];
 }
 
-// Each row is a fixed print palette. Ground, edge, ink, secondary ink,
-// gilt, glaze or foliage, contrast colour, petal or reflected light, highlight.
 class Palette {
   const Palette(this.id, this.dark, this.values, [this.stuff = '']);
   final String id, values;
 
-  /// The design's own materials (stone, glazes, woods), named where it paints.
   final String stuff;
   List<Color> get mat => _read(stuff);
   Color operator [](int i) => mat[i];
   final bool dark;
 
-  /// [c], taken towards the ink as far as it must go to be read easily on
-  /// this ground.
   Color clear(Color c) {
     double on(Color v) {
       final a = v.computeLuminance();
@@ -195,17 +187,12 @@ enum LatticePattern {
   };
 }
 
-/// The crafts' accent ink is chosen for reading as it is.
 class _Craft extends Palette {
   const _Craft(super.id, super.dark, super.values, super.stuff);
   @override
   Color get brass => gold;
 }
 
-// Every palette: ground, edge, ink, quiet ink, gilt, glaze, contrast, petal,
-// highlight; then the design's own materials, named where they are painted.
-
-/// bark, petal heart, petal, petal tip, leaf, young leaf, anthers, sky disc
 const almond = [
   Palette('midnight', true, '11294a 081a35 fff4de d3dfee f6d38f 60afa5 096a70 f89d78 ffffca', '3a2430 d8607a f6b9bb fff0e6 3f6b58 8db98a ffd27a ffe9bd'),
   Palette('dawn', false, 'fff4e6 ffd3bd 47212e 6b3a48 9a3f3a 6a9582 624058 d96363 ffffee', '6b4238 e0506e ffb3ba fff3ec 5f8a5a a6c47c e8a22e fff6d8'),
@@ -216,7 +203,6 @@ const almond = [
   Palette('pomegranate', true, '4a1420 2b0913 fff1e2 f4d3cc f7c987 c96a5a 7a1c2c ff9d80 ffe9c9', '260d12 b01e2a f0553f ffb296 4c6b45 9fb873 ffd98a f9b58a'),
 ];
 
-/// brass shade, brass, brass shine, three glasses, water, far light
 const strung = [
   Palette('midnight', true, '0e2244 081531 fff4de d3dfee f8d18a 60afa5 096a70 f89d78 ffffca', '4a2a12 c98a2e ffe6a0 d2452e f2a11f 1f8f9e 0d2350 3a4c86'),
   Palette('dawn', false, 'fff3e2 ffd3c0 47212e 6b3a48 a14f2a 6a9582 b8707a d96363 ffffee', '6b2f1e c9703c ffd9a8 e0605a f6b04a 3f9d98 e7b7ae ffb8a0'),
@@ -227,7 +213,6 @@ const strung = [
   Palette('apricot', false, 'fff1d8 ffcd98 4d2413 71422c 9a4214 d98a3a b8552a f08050 fffbe8', '5c3014 b4742a ffe9b0 d9502e f7a82c 7a8f3a f3c394 ff9f62'),
 ];
 
-/// strap, five glazes, the darkest glaze, grout
 const mosaic = [
   Palette('alabaster', false, 'fffaee f0e4c8 0e3742 345153 85601c 158584 123e58 bbd5bd fffdf2', 'fbf5e2 158a88 1f4f96 dc9a2c 6db9a4 b5482c 0f2a3c 6b6250'),
   Palette('alhambra', true, '0f4a4c 07282f fff5e0 c9e4de eec981 2b9994 072032 8fcfbc fff4cf', 'f3ead0 2ea79c 1b5a9c e3a83a 7ccab4 c65a34 081f2c 2e3a38'),
@@ -238,7 +223,6 @@ const mosaic = [
   Palette('charcoal', true, '25282d 141619 f7f5ee d2d2cc e8c982 8a8f94 0d0f12 bfc3c4 ffffff', 'f6f4ec 5d656d 9ba4aa d8b25a d9dcda 3b7f86 0a0b0d 34373b'),
 ];
 
-/// stone, second stone, ground behind the carving, shade, shine
 const stucco = [
   Palette('alabaster', false, 'fffaee f4e8d2 1d3a3c 43585a 85601c 158584 123e58 bbd5bd fffdf4', 'f3e6cc e6cba0 b99463 6b4a2c fffdf2'),
   Palette('alhambra', true, '123d42 0b2c33 fff5e0 cfe5df edc877 2b9994 072032 8fcfbc fff4cf', 'd9bd86 2f7f7c 123f46 0a1f28 fff0c9'),
@@ -249,7 +233,6 @@ const stucco = [
   Palette('night-stone', true, '16264f 0b1535 fff6e2 d0daf0 f2cd86 5a7fc4 0a1230 a9bfe8 fff5d8', '6f86b8 2c4480 121d44 070c22 dfe8fb'),
 ];
 
-/// the water, then the colours in the order they are thrown
 const water = [
   Palette('rose', false, 'fff8ee f6d9cd 492234 693846 963f30 ab3f52 6f233a e98476 fffce5', 'fbe6d2 8f2743 d9566a f3a48f 5b2a4a fff3e2 d6a04a'),
   Palette('peacock', true, '0e3346 0a2438 fff6df c9e4ee ebc46b 53c4b8 072442 71bfb8 fff6d4', '0a2740 0d6f78 123a6b 1fa39a 0a1a34 d8efe2 e8b85c'),
@@ -260,7 +243,6 @@ const water = [
   Palette('indigo', true, '1a2358 0f1538 f8f5ff d3d9f4 f0cd88 5a74d8 0b1030 9fb2f0 f4f2ff', '131a46 2c3f9e 5474d0 1d2a70 0b1030 eef0fb d8b060'),
 ];
 
-/// line, tomato red, cobalt, turquoise, green, white, joint
 const panel = [
   Palette('porcelain', false, 'fefef8 d8ebee 0d2c5e 2f4b74 8a3a22 009d9b 144798 e44634 fffff8', '12285a d8391f 1f52b0 2fb0b8 2f8a5c ffffff 5f86a8'),
   Palette('cobalt', true, '143c86 0a2258 fffbe6 d0e4fb f9d27c 26c4c0 82bbf6 ff664b fffff6', '081a48 ef5a3c 5f9be8 3cc6c8 4fb884 ffffff 0a1f55'),
@@ -271,7 +253,6 @@ const panel = [
   Palette('cream', false, 'fff6e0 f2dfb4 3c2a18 5f4a34 8c3a18 5a8a86 2a4a6a d0502c fffdf0', '3a2416 c4442a 2a5a94 4a9a9a 5f8a4a fffdf4 b09a6a'),
 ];
 
-/// cell in light, half light, shade, rib, glow, sky
 const muqarnas = [
   Palette('rose-light', false, 'fff4ee f6cfc8 481e31 72404a 963a40 de847e a84445 f8ac84 fffdeb', 'fff0e6 f3b3a8 b3586a ffe2c0 fff3d8 bfe3f2'),
   Palette('lapis', true, '10295e 070f35 fff5df d1e2fd f5c678 247c9d 082053 f9895e fff3bf', '8fc4ef 2f68b4 0d2560 f0c674 ffe9ac fff2c8'),
@@ -282,8 +263,6 @@ const muqarnas = [
   Palette('amber', true, '4a2410 2a1208 fff2d8 f4d7b4 ffcf7a d98b3a 260f06 ff9d5a ffe9b4', 'ffd28a c8742c 5a2610 ffdf9c ffe09a fff0c4'),
 ];
 
-/// wood in light, wood, wood in shade, behind (near the sun), behind (far),
-/// the light on the wall
 const turned = [
   Palette('honey', false, 'f9e2b8 eec283 462109 6b391f 7c3c10 9f531d 502008 de9340 fffdd4', 'e0a058 a05c26 43200e fff2c0 ffb95a fff6d2'),
   Palette('rose-dusk', false, 'fbdccb f0b19c 401c28 5a2836 822a35 953a39 4e1829 f69079 ffe0db', 'd08a6a 8a4434 3c1620 ffe4c0 f58a7a fff0dc'),
@@ -294,7 +273,6 @@ const turned = [
   Palette('lamplight', true, '4a2614 2a130a fff0d8 f3d3b4 ffcb78 c8702c 220d06 ff9a52 ffe2a4', 'c87a3a 74401c 1e0c06 ffe6a0 f08a30 ffc070'),
 ];
 
-/// 0 wall, 1 line, 2 red, 3 yellow, 4 blue, 5 green, 6 orange, 7 chalk
 const List<Palette> gypsum = [
   _Craft('gypsum', false, 'faf4e6 faf4e6 2b1d1a 57433b 9a2417 d2301f 2b1d1a d2301f ffffff', 'faf4e6 1f1a1c d2301f f4b61f 1f63b4 23895a ee7622 fffaf0'),
   _Craft('sky', false, 'aedcf0 aedcf0 10294a 324a66 8f2318 d93a2b 10294a d93a2b ffffff', 'aedcf0 14233f d93a2b f9c637 1b5fae 1f8767 f0813a fffaf0'),
@@ -306,7 +284,6 @@ const List<Palette> gypsum = [
   _Craft('clay', true, '782413 782413 fff3de ffe6d4 ffe08c f0583a fff3de f0583a ffffff', '782413 2c100c f0583a fac548 4ba3d2 3f9d70 f59340 fff3de'),
 ];
 
-/// 0 field, 1 field shade, 2 red, 3 black, 4 white, 5 orange, 6 second, 7 sand behind
 const List<Palette> wool = [
   _Craft('madder', true, '8a1f22 8a1f22 fff5e2 f6e0c8 ffce7a f3e6cd fff5e2 f3e6cd ffffff', '8a1f22 741619 8a1f22 221815 f3e6cd e08a2e 2f5a4a d9b98a'),
   _Craft('camel', false, 'ecd2a8 ecd2a8 2a160c 41291a 6b1a08 faf0dc 2a160c faf0dc ffffff', 'ecd2a8 e0c08f 9c2a22 2a1a14 faf0dc d9772b 2f5a63 f0dcb8'),
@@ -316,7 +293,6 @@ const List<Palette> wool = [
   _Craft('cotton', false, 'f2e8d6 f2e8d6 26160f 41302a 7a150d fffaf0 26160f fffaf0 ffffff', 'f2e8d6 e6d9c2 b02a24 241a18 fffaf0 dc7f2a 2a5f78 c9a87a'),
 ];
 
-/// 0 field, 1 dark cloth, 2 flower, 3 second flower, 4 third, 5 leaf, 6 cream, 7 yellow
 const List<Palette> cloth = [
   _Craft('tent-red', true, '8c1a22 8c1a22 fff6e4 ffecda ffe09a 2a9a97 fff6e4 2a9a97 ffffff', '8c1a22 1b2b55 f6e6c6 2a9a97 233f86 2f7a57 f8ecd3 f0b13a'),
   _Craft('nile', true, '1c3164 1c3164 fff6e3 dfe6f6 ffd079 3bb0ab fff6e3 3bb0ab ffffff', '1c3164 101c3f e04a3c 3bb0ab f08a4b 4a9a72 f8ecd3 f4bd48'),
@@ -328,7 +304,6 @@ const List<Palette> cloth = [
   _Craft('plum', true, '4d1f4e 4d1f4e fff3e4 f0dceb ffd184 4db0a6 fff3e4 4db0a6 ffffff', '4d1f4e 260f2e f08a5a 4db0a6 f6d9b0 5f9c74 f8ecd3 f4bd48'),
 ];
 
-/// 0 table, 1 paper, 2 paper shade, 3 petal, 4 petal deep, 5 heart, 6 leaf, 7 wax ; flower is by index
 const List<Palette> pressed = [
   _Craft('poppy', false, 'faf1de faf1de 33261c 5a4a3c 99301c f2583a 33261c f2583a ffffff', '5b7066 faf1de dcc6a0 f2583a b3201c 231520 6d8a4e a8342c'),
   _Craft('black-seed', false, 'e6eff3 e6eff3 14304c 3a546b 1c5687 7fb4ec 14304c 7fb4ec ffffff', '86684a e6eff3 b7cdd8 7fb4ec 2f62b4 1f2f5c 5f8a62 2c5b86'),
@@ -340,7 +315,6 @@ const List<Palette> pressed = [
   _Craft('nisreen', true, '702b1d 702b1d fff6e8 fae6d8 ffe2ae fff7ea fff6e8 fff7ea ffffff', '4a5a4c 702b1d 521e14 fff7ea f0cfb4 f4b83a a9b97c d8a24a'),
 ];
 
-/// 0 far sheet, 1-4 sheets toward us, 5 flower, 6 flower two, 7 light
 const List<Palette> layers = [
   _Craft('spring-green', false, 'cfe3c2 cfe3c2 173b34 3b574f 8f3a1f 3f9180 173b34 3f9180 ffffff', 'f6f3de cfe3c2 8fc4a2 3f9180 134f4b e8674b f5b94c ffffff'),
   _Craft('lilac', true, '6a4590 6a4590 fff6ee eadff2 ffd9a0 3a2459 fff6ee 3a2459 ffffff', '3e2560 6a4590 8f63b0 3a2459 24143d f58ba0 ffc36b 8a63b8'),

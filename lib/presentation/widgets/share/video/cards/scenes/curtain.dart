@@ -9,8 +9,6 @@ import '../../engine/sketch.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// A daughter is born: the first morning. A white curtain breathes in front of
-/// the open window, and the roses on the sill open.
 class CurtainPage extends CardPage {
   CurtainPage(CardWords text)
     : super(
@@ -150,7 +148,6 @@ class CurtainPage extends CardPage {
         ][i % 3],
       );
     }
-    // A blossoming bough reaches into the picture.
     final at = bough(
       'M 484 540 C 430 552 400 588 350 584 C 326 582 312 594 296 612',
       8,
@@ -173,7 +170,6 @@ class CurtainPage extends CardPage {
   }
 
   void _frame() {
-    // White wood round the opening, the sill, and the wall under it.
     final hole = Path()..addRect(box(_l, _top, _r - _l, _sill - _top));
     path(
       Path.combine(
@@ -204,7 +200,6 @@ class CurtainPage extends CardPage {
       grad(0, _sill, 0, _sill + 20, const [0xffffff, 0xf3e4e0, 0xd3b7b8]),
     );
     line(_l - 34, _sill + 1, _r + 34, _sill + 1, 0xffffff, 1.6);
-    // The pole.
     line(_l - 44, _top - 24, _r + 44, _top - 24, 0xb98a58, 7);
     line(_l - 44, _top - 26, _r + 44, _top - 26, 0xffe6bc, 1.6, .9);
     for (final x in const [_l - 46, _r + 46]) {
@@ -236,7 +231,6 @@ class CurtainPage extends CardPage {
     path('M -15 -62 Q 0 -57 15 -62', 0xffffff, 2);
   }
 
-  /// One curtain that hangs from [x0] to [x1] and moves more, the lower it is.
   void _cloth(double x0, double x1, double side, double breath) {
     const n = 26;
     double at(double u, double v) {
@@ -263,7 +257,6 @@ class CurtainPage extends CardPage {
         f.lineTo(at(b, v), y0 + h * v * foot(b));
       }
       f.close();
-      // The slope of the fold decides how much light it holds.
       final m = .5 + .5 * sin(a * 21 + t * 1.1 + 1.2) * .8 + .1 * sin(a * 47),
           k = blend(0xe2c9d2, 0xffffff, clamp(m));
       path(
@@ -279,7 +272,6 @@ class CurtainPage extends CardPage {
         ),
       );
     }
-    // Its lace hem.
     for (int i = 0; i < 40; i++) {
       final u = (i + .5) / 40, x = at(u, .985), y = y0 + h * .985 * foot(u);
       dot(x, y, 2.6, 0xffffff, .95);
@@ -301,7 +293,6 @@ class CurtainPage extends CardPage {
         for (int i = 0; i < 14; i++) {
           final long = 7.0 + r.nextDouble() * 4,
               f = (r.nextDouble() + t / long) % 1,
-                  // From beyond the window to behind its sill.
                   x =
                   524 - 400 * f - 40 * r.nextDouble(),
               y = 560 + 60 * r.nextDouble() + 310 * f + 14 * sin(f * 9 + i);
@@ -319,7 +310,6 @@ class CurtainPage extends CardPage {
         }
       });
       layer('frame');
-      // Morning light on the sill and the wall.
       dot(
         270,
         700,
@@ -329,7 +319,6 @@ class CurtainPage extends CardPage {
       _cloth(_l - 34, 232, -1, breath);
       _cloth(318, _r + 34, 1, breath * .9 + .04 * sin(t * .8));
       place(270, _sill + 6, 1.02, 0, () {
-        // Roses in a jug: two open, one still a bud that opens now.
         const stems = [
           (-30.0, -118.0, 17.0, -2.0, [0xe07a96, 0xffb9c8, 0xffe9ec]),
           (28.0, -124.0, 18.0, -1.0, [0xf0b7a2, 0xffe2d2, 0xffffff]),

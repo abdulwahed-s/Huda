@@ -1,21 +1,6 @@
 import Flutter
 import UIKit
 
-/// Reports the iPhone Duo's fold and inner camera to Flutter, which doesn't
-/// populate `MediaQuery.displayFeatures` on iOS yet (flutter/flutter#192515).
-///
-/// iOS 27.1 describes them as reserved regions on a view: `.division` where
-/// content should split in two (the fold) and `.occlusion` where hardware
-/// covers the screen (the inner camera). A transparent probe view pinned to
-/// the Flutter view re-reads them on every layout pass, and a hinge
-/// interaction on it reports the posture. Dart turns the payload into
-/// `DisplayFeature`s at the app root (`lib/core/services/ios_fold_bridge.dart`).
-///
-/// It takes a plugin registrar rather than a view controller so it works with
-/// the app-delegate window today and with the UIScene lifecycle, where the
-/// Flutter view only exists once a scene connects: it attaches to
-/// `registrar.viewController` at creation if there is one, and otherwise
-/// when Dart first asks for the state.
 @MainActor
 final class IOSFoldBridge {
   private let channel: FlutterMethodChannel
@@ -81,10 +66,6 @@ final class IOSFoldBridge {
     channel.invokeMethod("stateChanged", arguments: state)
   }
 
-  /// Region frames are in the Flutter view's points, which are Flutter's
-  /// logical pixels. Inactive regions are included (flagged): iOS marks the
-  /// fold inactive while the device is flat, and Dart still reports it as a
-  /// flat fold.
   private func state() -> [String: Any] {
     var regions: [[String: Any]] = []
     #if compiler(>=6.4)
@@ -130,8 +111,6 @@ final class IOSFoldBridge {
   #endif
 }
 
-/// Follows the Flutter view's bounds and reports every layout pass. It draws
-/// nothing and never takes touches or accessibility focus.
 private final class FoldProbeView: UIView {
   var onLayout: (() -> Void)?
 

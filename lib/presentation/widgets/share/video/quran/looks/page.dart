@@ -10,9 +10,6 @@ import '../../engine/recited.dart';
 import '../../engine/sketch.dart';
 import '../quran_page.dart';
 
-/// The illuminated opening of a Mushaf: lapis, gold and flowers around a calm
-/// sheet. Light moves slowly over the gold, as when a page is held. With
-/// [night] it is a dark sheet with rose and gold.
 class DecoratedPage extends QuranPage {
   DecoratedPage(QuranWords text, {bool night = false})
     : super(text, night ? _nightInks : _dayInks);
@@ -88,21 +85,16 @@ class DecoratedPage extends QuranPage {
     };
   }
 
-  // -------------------------------------------------------------- the frame
-
   static const _gilt = 0xe9bb5c, _bright = 0xf2c667, _pale = 0xffedb4;
   static const _red = 0xc8322a, _blue = 0x1c5b9c, _rust = 0xffcf8f;
 
   static const _rule = Rect.fromLTWH(16, 128, 508, 724);
 
-  /// Clears what is drawn under it.
   static Paint get _cut => Paint()..blendMode = BlendMode.dstOut;
 
-  /// 1 for the piece above the text, less for the flatter one under it.
   double _flat = 1;
   double _v(double y) => 214 - (214 - y) * _flat;
 
-  /// The same art again, turned over and flatter, under the text.
   void _under(void Function() f) => group(() {
     c.translate(0, 996);
     c.scale(1, -1);
@@ -111,7 +103,6 @@ class DecoratedPage extends QuranPage {
     _flat = 1;
   });
 
-  /// The head-piece: a cusped dome of lapis over the text.
   Path _dome(double grow) {
     final half = Path()
       ..moveTo(270, 34 - grow * 1.3)
@@ -139,8 +130,6 @@ class DecoratedPage extends QuranPage {
         ..[12] = dx
         ..[13] = dy;
 
-  /// A vine that curls into itself, with leaves and small flowers unless only
-  /// its [gold] is wanted.
   void _scroll(
     double x,
     double y,
@@ -264,7 +253,6 @@ class DecoratedPage extends QuranPage {
           (362.0, 78.0, .50, .35, false),
           (498.0, 186.0, .56, -.6, false),
         ]) {
-          // Where a flower lies over the gold, no light runs through it.
           gold
               ? c.drawCircle(p(x, _v(y)), (peony ? 26 : 15) * r * z, _cut)
               : _flower(x, _v(y), r * z, a, peony);
@@ -278,7 +266,6 @@ class DecoratedPage extends QuranPage {
     path(_dome(-5), _gilt, .8, .9);
   }
 
-  /// Fine rays around the edge, tipped with buds.
   void _rays(Path edge) {
     final m = edge.computeMetrics().first;
     for (int i = 0; i * 9.4 < m.length; i++) {
@@ -306,7 +293,6 @@ class DecoratedPage extends QuranPage {
     }
   }
 
-  /// The surah's name on gold, held by two smaller stars.
   void _cartouche({required bool gold}) {
     const shape =
         'M 270 126 C 330 126 352 132 376 132 C 384 146 396 150 408 160 C 396 170 384 174 376 188 C 352 188 330 194 270 194 C 210 194 188 188 164 188 C 156 174 144 170 132 160 C 144 150 156 146 164 132 C 188 132 210 126 270 126 Z';
@@ -332,7 +318,6 @@ class DecoratedPage extends QuranPage {
       path(shape, night ? 0x2a1030 : 0xfffaea);
       path(shape, 0xb87a2c, 1);
     }, .84);
-    // As the Mushaf writes it above the first ayah.
     final name = data.surah[text.surah - 1]['arabicName'] as String;
     say(
       name,
@@ -355,7 +340,6 @@ class DecoratedPage extends QuranPage {
     );
   }
 
-  /// Flowers instead of a name, on the lower piece.
   void _medallion({required bool gold}) => group(() {
     const shape =
         'M 270 132 C 306 132 322 140 336 160 C 322 180 306 188 270 188 C 234 188 218 180 204 160 C 218 140 234 132 270 132 Z';
@@ -391,7 +375,6 @@ class DecoratedPage extends QuranPage {
     frame(0, night ? 0x6a3a50 : 0x154a90, 6);
     frame(0, _gilt, 3);
     frame(8, night ? 0xc98a5c : _red, 1);
-    // Small leaves run beside the text.
     mirror(() {
       for (double y = 236; y < 770; y += 19) {
         place(20, y, 1, 0, () {
@@ -413,10 +396,8 @@ class DecoratedPage extends QuranPage {
     });
   }
 
-  /// Only what is gold, for the moving light.
   void _goldwork() {
     path(Path()..addRect(_rule), 0xffffff, 2.6);
-    // The rules run behind the two pieces.
     c.drawPath(_dome(3), _cut);
     _under(() => c.drawPath(_dome(3), _cut));
     _panel(gold: true);
@@ -431,7 +412,6 @@ class DecoratedPage extends QuranPage {
   void paintWorld() {
     layer('paper');
     layer('art');
-    // The light crosses the page slowly, once on the way in and once out.
     final x = 270 + 460 * sin(t * .30 - 1.1);
     c.saveLayer(_all, Paint());
     layer('gold');

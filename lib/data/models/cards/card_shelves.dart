@@ -1,5 +1,3 @@
-/// The gallery's shelves, one per intent, in the order they are shown.
-/// Every card is on exactly one.
 enum CardShelf {
   jumuah(['01', '02', '03', '04']),
   ramadan(['05', '06', '07', '23', '24', '25']),
@@ -20,6 +18,4 @@ enum CardShelf {
       values.firstWhere((s) => s.ids.contains(id));
 }
 
-/// The kind words that can be "today's card": not the answers to another
-/// card (63 to 65), which need one to answer.
 const dailyKind = ['36', '37', '38', '39', '40', '41', '42', '43', '79'];

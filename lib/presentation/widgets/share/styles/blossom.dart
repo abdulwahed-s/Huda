@@ -4,10 +4,6 @@ import 'craft.dart';
 import 'fit.dart';
 import 'palette.dart';
 
-/// An almond bough in flower, the moon (or the early sun) behind it.
-///
-/// mat: bark, petal at its heart, petal, petal's tip, leaf, young leaf,
-/// anthers, the disc in the sky.
 class Blossom {
   Blossom(this.c, this.s, this.m, this.fit);
   final Canvas c;
@@ -32,7 +28,6 @@ class Blossom {
     c.scale(z * (fit.story ? 1.05 : fit.tight ? .92 : .78));
     _spray();
     c.restore();
-    // A few petals let go.
     final r = Random(12);
     for (final (x, y, k) in fit.tight ? const [(.965, .30, .5), (.03, .60, .45)] : fit.story ? const [(.90, .16, .9), (.07, .30, .7), (.95, .44, .6), (.07, .56, .8), (.30, .87, 1.0), (.14, .76, .8)] : const [(.93, .20, .8), (.055, .50, .7), (.95, .47, .55), (.15, .83, .85), (.045, .69, .5)]) {
       final turn = r.nextDouble() * 6;
@@ -58,7 +53,6 @@ class Blossom {
         c.drawCircle(p, .25 + .5 * q.nextDouble(), fillOf(m.light, .2 + .4 * q.nextDouble()));
       }
     }
-    // Flowers further off, out of focus.
     final q = Random(8);
     for (var i = 0; i < 16; i++) {
       final far = i < 11, p = far ? Offset(z * 220 * pow(q.nextDouble(), 1.2), z * 96 * pow(q.nextDouble(), 1.5)) : Offset(w - z * 90 * q.nextDouble(), h - z * 60 * q.nextDouble()), k = z * (9 + 10 * q.nextDouble());
@@ -66,7 +60,6 @@ class Blossom {
     }
   }
 
-  /// A living branch: thick to thin, its lit side towards the light.
   void _branch(Pts spine, double from, double to) {
     final n = spine.length, a = <Offset>[], b = <Offset>[], lit = <Offset>[];
     for (var i = 0; i < n; i++) {
@@ -90,9 +83,7 @@ class Blossom {
   static final _wide = (Pen(0, 0)..c(-.14, -.12, -.56, -.40, -.50, -.74)..c(-.46, -.98, -.20, -1.04, -.06, -.95)..q(-.01, -.91, .06, -.94)..c(.24, -1.00, .50, -.94, .50, -.70)..c(.52, -.38, .14, -.10, 0, 0)).pts;
   static final _narrow = (Pen(0, 0)..c(-.12, -.10, -.40, -.45, -.34, -.80)..c(-.28, -1.02, -.10, -1.05, 0, -.94)..c(.12, -1.04, .32, -.98, .36, -.76)..c(.40, -.42, .12, -.10, 0, 0)).pts;
 
-  /// One open flower at [o]. [lean] tips it away along [to].
   void _flower(Offset o, double r, double turn, {double lean = 0, double to = 0, double shade = 0}) {
-    // Some have just opened and are deep in colour, some are nearly spent.
     final age = (sin(o.dx * 1.7 + o.dy * .9) * .5 + .5), petal = lerp(lerp(this.petal, heart, .16), lerp(this.petal, this.tip, .62), age), tip = lerp(this.tip, this.petal, .34 * (1 - age));
     c.save();
     c.translate(o.dx, o.dy);
@@ -109,7 +100,6 @@ class Blossom {
       c.scale(size * (i == 1 ? -1 : 1), size);
       final p = outline((i + (turn * 10).round()).isEven ? _petal : _wide), k = shade + (i == 2 || i == 3 ? .10 : 0);
       c.drawPath(p, pool(Offset.zero, 1.06, [lerp(heart, bark, k), lerp(heart, petal, .62), lerp(petal, bark, k), lerp(tip, bark, k * .7)], const [0, .30, .62, 1]));
-      // One half in the petal's own shade, and its veins.
       c.drawPath(outline((Pen(0, -.02)..c(.16, -.10, .60, -.40, .53, -.76)..c(.48, -1.02, .20, -1.06, .06, -.95)..q(.10, -.5, 0, -.02)).pts), fillOf(deep, .13));
       for (final v in const [-.26, -.09, .10, .27]) {
         c.drawPath((Path()..moveTo(v * .2, -.22)..quadraticBezierTo(v * .9, -.5, v * 1.15, -.78)), lineOf(deep, .018, .36));
@@ -129,7 +119,6 @@ class Blossom {
     c.restore();
   }
 
-  /// A flower seen from the side, or a bud when [open] is small.
   void _bud(Offset o, double r, double a, double open) {
     c.save();
     c.translate(o.dx, o.dy);
@@ -176,7 +165,6 @@ class Blossom {
   }
 
   void _bough() {
-    // Behind: small twigs and leaves.
     _twig(const Offset(4, 122), const Offset(26, 126), const Offset(17, 156), 2.6, .9);
     _twig(const Offset(150, 26), const Offset(186, 20), const Offset(214, 34), 2.2, .8);
     _branch((Pen(-12, 142)..c(14, 110, 30, 82, 66, 60, 14)..c(86, 48, 96, 44, 120, 38, 8)..c(158, 28, 190, 20, 236, 9, 16)).pts, 9.5, 1.6);
@@ -188,13 +176,11 @@ class Blossom {
     ]) {
       _leaf(Offset(x, y), r, a, f);
     }
-    // Buds at the ends.
     for (final (x, y, r, a, o) in const [
       (17.0, 160.0, 10.0, 1.7, .8), (27.0, 142.0, 8.0, .9, .2), (90.0, 92.0, 10.5, 1.7, .8), (217.0, 37.0, 10.0, .6, .8), (240.0, 8.0, 9.5, -.1, .2), (190.0, 33.0, 8.5, 1.2, .2), (104.0, 72.0, 8.0, .7, .2),
     ]) {
       _bud(Offset(x, y), r, a, o);
     }
-    // The open flowers: those turned away first, then the open faces.
     for (final (x, y, r, a, k, t, sh) in const [
       (10.0, 22.0, 15.5, .5, .24, .8, .24), (92.0, 13.0, 14.0, 1.3, .28, 1.2, .22), (22.0, 108.0, 13.5, .2, .34, 2.2, .22), (134.0, 12.0, 12.5, .9, .30, 1.4, .18), (166.0, 34.0, 11.5, .1, .36, .8, .16), (68.0, 82.0, 12.5, .5, .34, 1.8, .20), (34.0, 14.0, 12.0, 1.1, .30, .2, .2),
       (54.0, 34.0, 18.5, .2, .10, .4, .06), (4.0, 82.0, 19.5, .9, .14, .2, .06), (200.0, 14.0, 13.5, .4, .22, .9, .06), (106.0, 40.0, 16.5, .65, .12, 1.2, .04), (150.0, 21.0, 14.0, 1.5, .14, .5, .0), (38.0, 72.0, 22.0, 1.15, .04, .5, .0), (20.0, 50.0, 15.5, .3, .20, .9, .03),

@@ -2,11 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-/// Grams in a troy ounce, the unit gold and silver are quoted in.
 const double gramsPerTroyOunce = 31.1034768;
 
-/// Gold and silver market prices in every currency the feed has, per troy
-/// ounce, keyed by lower-case ISO code, and the day they're from.
 class MetalPrices {
   const MetalPrices({
     required this.date,
@@ -50,16 +47,10 @@ class MetalPrices {
   };
 }
 
-/// Where the zakat calculator gets gold and silver prices.
 abstract class MetalPriceSource {
   Future<MetalPrices> fetch();
 }
 
-/// The open, keyless fawazahmed0/currency-api: static files updated daily
-/// on two CDNs (jsDelivr, then its Cloudflare mirror), so it has no quota
-/// to share between users and no key to ship in the app. Each file gives
-/// one unit (here a troy ounce of gold, `xau`, or silver, `xag`) in every
-/// currency.
 class CurrencyApiMetalPriceSource implements MetalPriceSource {
   CurrencyApiMetalPriceSource({http.Client? client})
     : _client = client ?? http.Client();
@@ -84,7 +75,6 @@ class CurrencyApiMetalPriceSource implements MetalPriceSource {
         ]);
         final (goldDate, gold) = results[0];
         final (silverDate, silver) = results[1];
-        // The older of the two days, so the date never overstates.
         final date = goldDate.isBefore(silverDate) ? goldDate : silverDate;
         return MetalPrices(date: date, gold: gold, silver: silver);
       } catch (error) {

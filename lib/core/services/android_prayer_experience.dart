@@ -3,7 +3,6 @@ import 'package:huda_notifications/huda_notifications.dart';
 
 enum AndroidPrayerMode { off, silent, short, full }
 
-/// Native policy is authoritative. Sparse overrides inherit the global value.
 class AndroidPrayerExperience {
   AndroidPrayerExperience._(this.policyRevision, this.values);
   static const schemaVersion = 1;
@@ -18,24 +17,16 @@ class AndroidPrayerExperience {
     'fadeInSeconds': 0,
     'stopAfterSeconds': null,
     'alarmScreenEnabled': true,
-    // On by default; it does nothing on phones without the sensors.
     'flipToStopEnabled': true,
     'respectRingerMode': false,
     'respectDoNotDisturb': true,
     'vibrate': true,
     'stopOnHeadsetDisconnect': true,
-    // Ignored since notifications became one prayer each; kept because the
-    // native policy validator rejects unknown or missing keys.
     'showNextPrayer': true,
     'showMissedSummary': false,
-    // Ignored since "Remind me in 5 minutes" was removed (one Stop on every
-    // platform); kept for the same reason as showNextPrayer.
     'followUpEnabled': false,
     'localeCode': 'en',
-    // Minutes of the reminder before each prayer; 0 is none.
     'advanceMinutes': 0,
-    // Raises the phone's Alarm volume to full while the adhan plays, then
-    // puts it back; off by default so system settings change only on request.
     'raiseAlarmVolume': false,
     'perPrayer': <String, Object?>{},
   };
@@ -177,8 +168,6 @@ class AndroidPrayerExperience {
   Set<String> get enabledPrayers =>
       prayers.where((prayer) => effective(prayer)['mode'] != 'off').toSet();
 
-  /// Whether a prayer that alerts has a reminder before it. Native then
-  /// reserves part of the alarm budget for reminders, so fewer prayers fit.
   bool get advanceActive => prayers.any((prayer) {
     final resolved = effective(prayer);
     return resolved['mode'] != 'off' && (resolved['advanceMinutes'] as num) > 0;

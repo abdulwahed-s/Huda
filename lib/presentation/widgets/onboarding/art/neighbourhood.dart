@@ -1,7 +1,5 @@
 part of 'illustration.dart';
 
-// An imagined hillside neighbourhood. The light depends on whether Huda
-// has a place for prayer times. The architecture is always illustrative.
 final _window = _start(-116, 85)
   ..lineTo(-116, -7)
   ..cubicTo(-116, -39, -100, -53, -66, -61)
@@ -16,7 +14,6 @@ const _limewash = Color(0xffffdda0);
 const _sandstone = Color(0xffe5a667);
 
 extension _Neighbourhood on _Studio {
-  // An arched opening with a recess and an amber pane.
   Path _opening(double x, double y, double w, double h) {
     return _start(x - w / 2, y + h)
       ..lineTo(x - w / 2, y + w * .59)
@@ -125,7 +122,6 @@ extension _Neighbourhood on _Studio {
         ..lineTo(-126, 88);
       draw(path, _mix(const Color(0xffff9878), evening, .32 + i * .25));
     }
-    // Distant terraces pick up just the last of the sky.
     final random = math.Random(31);
     for (var i = 0; i < 25; i++) {
       final x = i * 10.0 - 124;
@@ -153,7 +149,6 @@ extension _Neighbourhood on _Studio {
     _house(-47, 36, 30, _terracotta, bays: 2);
     _house(-21, 20, 42, _limewash, gate: true);
 
-    // A narrow stairway leads through the houses to the blue door.
     for (var i = 0; i < 8; i++) {
       final half = 10 + i * 2.0;
       final y = 63 + i * 3.5;
@@ -175,7 +170,6 @@ extension _Neighbourhood on _Studio {
   }
 
   void _shutter() {
-    // Hinged leaves with pierced brass panels.
     final leaf = _start(119, -11)
       ..lineTo(155, -31)
       ..lineTo(155, 72)

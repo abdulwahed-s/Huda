@@ -5,19 +5,6 @@ import java.util.IdentityHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
-/**
- * Records uncaught JVM exceptions into the native inbox (plan Phase 4 item 2),
- * then **always** hands the exception to the handler that was installed before
- * (in `finally`), so the OS still records the crash and kills the process
- * exactly as it would without us.
- *
- * - Language-level hook only (principle 1): no signal handlers.
- * - Synchronous, bounded write (≤ [MAX_RECORD_BYTES], temp file + `fd.sync()` +
- *   rename) into device-protected storage, so it works before the first unlock
- *   (direct-boot adhan) and is never backed up.
- * - One record per process: a second crash on another thread while the first
- *   is being written only delegates.
- */
 internal object JvmCrashRecorder {
     const val MAX_RECORD_BYTES = 64 * 1024
 
@@ -31,7 +18,6 @@ internal object JvmCrashRecorder {
     @Volatile private var capture: ((String, String, String) -> Unit)? = null
     @Volatile private var mainThread: Thread? = null
 
-    /** What the record needs from Android, gathered at crash time. */
     class CrashFacts(
         val pid: Int,
         val processName: String?,
@@ -43,11 +29,6 @@ internal object JvmCrashRecorder {
         val processState: ProcessStateSummary.Decoded?,
     )
 
-    /**
-     * Wraps the current default handler. Called first thing in
-     * `HudaApplication.onCreate`; does no I/O ([store] and [facts] are only
-     * called when an exception arrives).
-     */
     fun install(
         store: () -> InboxStore?,
         mainThread: Thread?,
@@ -63,17 +44,6 @@ internal object JvmCrashRecorder {
         wrapCurrent()
     }
 
-    /**
-     * Chain check (plan Phase 4 item 2): `true` when another SDK or plugin
-     * replaced the default handler since [install]. Then the replacement is
-     * wrapped in turn (it keeps running after us) and the `handler_replaced`
-     * statistic is bumped.
-     *
-     * `handler_replaced` means "the default handler was not ours", not "our
-     * record was lost": a replacement that delegates back to us is counted
-     * too, because its inside can't be seen. Re-wrapping keeps recording
-     * correct in both cases (our older handler then only delegates).
-     */
     fun verifyChain(): Boolean {
         if (installed == null) return false
         val current = Thread.getDefaultUncaughtExceptionHandler()
@@ -83,7 +53,6 @@ internal object JvmCrashRecorder {
         return true
     }
 
-    /** Takes the `handler_replaced` count gathered so far. */
     fun takeReplaced(): Int = replaced.getAndSet(0)
 
     private fun wrapCurrent() {
@@ -94,12 +63,6 @@ internal object JvmCrashRecorder {
         Thread.setDefaultUncaughtExceptionHandler(handler)
     }
 
-    /**
-     * Writes the record. Returns whether this call took the once-at-a-time
-     * flag (then the handler releases it after the previous handler
-     * returned, which only happens when the process survives the crash, for
-     * example behind a crash dialog).
-     */
     private fun record(thread: Thread, error: Throwable): Boolean {
         if (!recording.compareAndSet(false, true)) return false
         val consent = generation
@@ -114,10 +77,6 @@ internal object JvmCrashRecorder {
         return true
     }
 
-    /**
-     * The record as JSON, at most [MAX_RECORD_BYTES] UTF-8 bytes: fewer
-     * frames and causes are kept until it fits.
-     */
     fun buildRecord(thread: Thread, error: Throwable, facts: CrashFacts, timestamp: Long, isMain: Boolean): String {
         for ((frames, otherFrames, causes) in BUDGETS) {
             val map = linkedMapOf<String, Any?>(
@@ -151,11 +110,6 @@ internal object JvmCrashRecorder {
 
     private val BUDGETS = listOf(Triple(64, 16, 5), Triple(32, 8, 3), Triple(16, 4, 1), Triple(8, 0, 0))
 
-    /**
-     * Exception chain (plan Phase 4 item 2): the top exception with up to
-     * [frames] frames, up to [causes] causes and 3 suppressed exceptions with
-     * [otherFrames] frames each. Cycles are cut.
-     */
     fun describe(error: Throwable, frames: Int, otherFrames: Int, causes: Int): Map<String, Any?> {
         val seen = Collections.newSetFromMap(IdentityHashMap<Throwable, Boolean>())
         seen.add(error)
@@ -208,7 +162,6 @@ internal object JvmCrashRecorder {
         )
     }
 
-    /** For tests: forget the process-wide state. */
     internal fun resetForTest() {
         recording.set(false)
         replaced.set(0)
@@ -221,13 +174,8 @@ internal object JvmCrashRecorder {
     }
 }
 
-/**
- * The installed handler. Whatever happens while recording, the previous
- * handler runs afterwards with the same thread and exception.
- */
 internal class CrashHandler(
     private val previous: Thread.UncaughtExceptionHandler?,
-    /** Returns whether it took the recording flag. */
     private val recorder: (Thread, Throwable) -> Boolean,
     private val noPrevious: (Thread, Throwable) -> Unit = ::terminate,
     private val release: () -> Unit = {},
@@ -237,23 +185,15 @@ internal class CrashHandler(
         try {
             took = recorder(thread, error)
         } catch (_: Throwable) {
-            // Recording must never change how the app dies (or fails to).
             took = true
         } finally {
             val next = previous
             if (next != null) next.uncaughtException(thread, error) else noPrevious(thread, error)
-            // Only reached when the process outlived the crash: the next
-            // uncaught exception may be recorded again.
             if (took) release()
         }
     }
 
     companion object {
-        /**
-         * Android always installs its own default handler before the
-         * Application starts; this only runs if something removed it. It does
-         * what that handler would: report and end the process.
-         */
         fun terminate(thread: Thread, error: Throwable) {
             try {
                 System.err.println("FATAL EXCEPTION: ${thread.name}")

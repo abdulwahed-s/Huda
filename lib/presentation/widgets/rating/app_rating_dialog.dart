@@ -146,7 +146,6 @@ class _AppRatingDialogState extends State<_AppRatingDialog>
         child: ScaleTransition(
           scale: Tween<double>(begin: 0.96, end: 1).animate(curve),
           child: Dialog(
-            // A moment, so the engraving opens wider.
             shape: HudaTheme.momentShape(Theme.of(context)),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),

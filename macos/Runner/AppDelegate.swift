@@ -32,10 +32,7 @@ class AppDelegate: FlutterAppDelegate {
   }
 
   override func applicationDidFinishLaunching(_ notification: Notification) {
-    // Flutter forwards plugin lifecycle notifications through its registrar;
-    // FlutterAppDelegate does not implement this optional delegate selector.
     MacPrayerLaunchClassifier.shared.finishIfNoOpenEvent()
-    // Install after plugin launch observers have registered their URL handler.
     prayerURLHandler.onOpenURL = { [weak self] url in
       guard url.scheme == "huda", let self else { return }
       self.revealMainWindow()
@@ -48,7 +45,6 @@ class AppDelegate: FlutterAppDelegate {
   }
 
   override func applicationWillTerminate(_ notification: Notification) {
-    // A normal quit, not a kill (the unclean-exit heuristic).
     HudaDiagnostics.shared.markCleanExit()
     prayerURLHandler.restoreHandler()
     prayerService.stop()
@@ -75,8 +71,6 @@ class AppDelegate: FlutterAppDelegate {
     initialLinkRequested = true
     defer { pendingWidgetURL = nil }
     if let pendingWidgetURL { return pendingWidgetURL }
-    // A cold-launch URL can arrive before our forwarding handler is installed.
-    // app_links retains that event; its public initial-link method replies synchronously.
     var initialURL: String?
     AppLinks.shared.handle(FlutterMethodCall(methodName: "getInitialLink", arguments: nil)) { value in
       if let text = value as? String, URL(string: text)?.scheme == "huda" { initialURL = text }
@@ -96,36 +90,23 @@ class AppDelegate: FlutterAppDelegate {
   func revealMainWindow() {
     guard let window = NSApp.windows.first(where: { $0 is MainFlutterWindow }) else { return }
     (window as? MainFlutterWindow)?.allowPresentation = true
-    // A window left open on another Space would pull the user there; bring
-    // it to the Space they're on instead (a full-screen window keeps its own).
     if window.isVisible, !window.isOnActiveSpace, !window.styleMask.contains(.fullScreen) {
       window.orderOut(nil)
     }
     NSApp.setActivationPolicy(.regular)
     NSApp.activateCompat()
     window.makeKeyAndOrderFront(nil)
-    // If macOS declines the activation, the window still comes forward.
     if !NSApp.isActive { window.orderFrontRegardless() }
   }
 
-  // MARK: Quitting
-
-  /// Set once the user confirmed (or nothing needed asking); Flutter's own
-  /// exit request then re-enters `applicationShouldTerminate`.
   private var quitConfirmed = false
-  /// The open quit question. A second quit request (⌘Q again, the Dock)
-  /// brings it forward instead of stacking another modal behind it.
   private var quitAlertWindow: NSWindow?
   private var quitPending = false
   static let quitConfirmationSuppressedKey = "huda_quit_confirmation_suppressed_v1"
 
-  /// Asks before a quit that would stop something the user relies on: the
-  /// companion's prayer effects, audio that's playing, or downloads. Never
-  /// asks when macOS logs out, restarts or shuts down.
   override func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
     if quitConfirmed || Self.isSystemQuit ||
       UserDefaults.standard.bool(forKey: Self.quitConfirmationSuppressedKey) {
-      // FlutterAppDelegate asks the Dart side before exiting; keep that step.
       return super.applicationShouldTerminate(sender)
     }
     if quitPending {
@@ -141,20 +122,17 @@ class AppDelegate: FlutterAppDelegate {
       if quit {
         self.quitConfirmed = true
         NSApp.terminate(nil)
-        // If Flutter declines the exit, ask again next time.
         DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in self?.quitConfirmed = false }
       }
     }
     return .terminateCancel
   }
 
-  /// Logout, restart and shutdown send the quit event with a reason.
   private static var isSystemQuit: Bool {
-    let reason: AEKeyword = 0x7768_793F  // 'why?', keyAEQuitReason
+    let reason: AEKeyword = 0x7768_793F
     return NSAppleEventManager.shared().currentAppleEvent?.attributeDescriptor(forKeyword: reason) != nil
   }
 
-  /// What quitting would stop, in the app's language; empty if nothing.
   func quitLines(audio: String?, downloads: Bool) -> [String] {
     MacQuitConfirmation.lines(configuration: prayerService.configuration,
       companionRunning: prayerService.backgroundEnabled, coverage: prayerService.coverageEnd,
@@ -172,8 +150,6 @@ class AppDelegate: FlutterAppDelegate {
     alert.showsSuppressionButton = true
     alert.suppressionButton?.title = strings["quitDontAsk"] ?? "Don't ask again"
     alert.layout()
-    // Huda may be running from the menu bar only, and macOS may decline to
-    // activate it: keep the question in front, on the Space the user is on.
     alert.window.level = .modalPanel
     alert.window.collectionBehavior.insert([.moveToActiveSpace, .fullScreenAuxiliary])
     quitAlertWindow = alert.window
@@ -193,8 +169,6 @@ class AppDelegate: FlutterAppDelegate {
   func application(_ app: NSApplication, shouldRestoreApplicationState coder: NSCoder) -> Bool { false }
 }
 
-/// The lines of the quit confirmation. Prayer lines only while the companion
-/// runs in the background (otherwise the user chose the app-only mode).
 enum MacQuitConfirmation {
   static func lines(configuration: MacPrayerConfiguration, companionRunning: Bool, coverage: Date?,
     audio: String?, downloads: Bool) -> [String] {

@@ -71,8 +71,6 @@ void showOnboardingError(BuildContext context) => showHudaToast(
 class OnboardingSession {
   bool notificationsDeclined = false;
 
-  // On wide displays the artwork lives in a sibling pane. Send the exact
-  // draft currently on the page, without persisting a half-made choice.
   final paneArt = ValueNotifier<({OnboardingStep step, OnboardingArt art})?>(
     null,
   );
@@ -198,8 +196,6 @@ class OnboardingStepFrame extends StatelessWidget {
         veiled ? FadeTransition(opacity: scope.veil, child: child) : child;
 
     final message = this.message;
-    // Give short, centered introductions a comfortable line length.
-    // Longer explanations and right-to-left scripts use the full column.
     final compactIntro =
         mode == OnboardingFrameMode.stacked &&
         Directionality.of(context) == TextDirection.ltr &&
@@ -276,8 +272,6 @@ class OnboardingStepFrame extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
               child: _StageFill(
-                // Download controls and alert descriptions can change
-                // height during a tap. Let the panel absorb that space.
                 expandStage:
                     step != OnboardingStep.mushaf &&
                     step != OnboardingStep.alerts,
@@ -806,7 +800,6 @@ class _LitButton extends StatelessWidget {
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Keep the bouquet out of the label at narrow widths and large text.
         final room = constraints.maxWidth / scale;
         final reach = room >= 200
             ? 58.0

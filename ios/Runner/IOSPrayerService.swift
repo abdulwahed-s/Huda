@@ -16,12 +16,8 @@ actor IOSPrayerService {
     let group = directory ?? IOSPrayerStore.sharedDirectory
     groupAvailable = group != nil
     let local = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("IOSPrayer")
-    // The lock stays in the app's own container; a lock held in the App Group
-    // at suspension gets the app killed with 0xdead10cc.
     store = IOSPrayerStore(directory: group ?? local, lockDirectory: directory == nil ? local : nil)
   }
-  /// Takes the store lock and asks iOS for background time until it's released,
-  /// so a reconcile started near suspension finishes instead of freezing midway.
   private func beginExclusive() async throws -> IOSPrayerBackgroundLease {
     try store.beginExclusive()
     return await MainActor.run { IOSPrayerBackgroundLease() }
@@ -148,8 +144,6 @@ actor IOSPrayerService {
     state.lastAttempt = now
     let proposed = state.operation?.configuration ?? state.configuration
     if !groupAvailable { throw IOSPrayerError.invalid("appGroupUnavailable") }
-    // Pending legacy enrollment retains its existing local/server boundary.
-    // Preparing a native configuration never creates overlapping ownership.
     let prayersReady = !["pending", "uninitialized"].contains(proposed.migration) && proposed.schedule != nil
     if !prayersReady && proposed.sahur?.enabled != true && !state.accepted.values.contains(where: { $0.kind == "sahur" }) {
       state.configuration = proposed; state.operation = nil
@@ -158,8 +152,6 @@ actor IOSPrayerService {
     }
     state.configuration = proposed
     let interrupted = state.operation?.desired ?? []
-    // Retirement and its boundary are durable before removing legacy requests.
-    // Retained imminent legacy alerts still count against the OS queue budget.
     if prayersReady { await notifications.removeLegacy(preserveThrough: proposed.experience.enabled ? proposed.nativeNotBefore : nil) }
     let (c, _) = await capabilities(state)
     var snapshot = await notifications.snapshot()
@@ -186,14 +178,12 @@ actor IOSPrayerService {
     state.operation = IOSPrayerOperation(configuration: proposed, desired: desired, started: state.operation?.started ?? now)
     state.error = sahurAudioUnavailable ? "sahurAudioUnavailable" : nil
     try store.save(state)
-    // The mapping is durable before any OS mutation, including new alarm UUIDs.
     var previous = Dictionary(uniqueKeysWithValues: interrupted.map { ($0.key, $0) })
     previous.merge(state.accepted) { _, accepted in accepted }
     let wanted = Dictionary(uniqueKeysWithValues: desired.map { ($0.key, $0) })
     var preserved: [String: IOSPrayerOccurrence] = [:]
     for old in previous.values {
       if old.instant <= now {
-        // Expiration is an inferred outcome; it is never called delivery.
         state.outcomes[old.key] = state.outcomes[old.key] ?? "elapsedUnobserved"
         state.outcomeDates[old.key] = state.outcomeDates[old.key] ?? now
       }
@@ -207,7 +197,6 @@ actor IOSPrayerService {
         notifications.remove([old.identifier])
       }
     }
-    // Recover obsolete owned records left by a prior interrupted operation.
     let retainedIDs = Set(desired.map(\.identifier) + preserved.values.map(\.identifier))
     notifications.remove(snapshot.requests.keys.filter {
       !retainedIDs.contains($0) && !$0.hasPrefix(IOSPrayerNotificationScheduler.previewPrefix) && $0 != IOSPrayerNotificationScheduler.renewalIdentifier
@@ -220,8 +209,6 @@ actor IOSPrayerService {
       if alarmSubmissionFailed && event.policy.backend == "alarm" { continue }
       let old = previous[event.key]
       do {
-        // Remove the old backend before submitting the new one. A crash leaves
-        // a journaled gap that recovery repairs, never two live owners.
         if let old, old.policy.backend != event.policy.backend {
           if old.policy.backend == "alarm", alarmSnapshot[old.alarmID] != nil { try alarms.cancel(old.alarmID) }
           else { notifications.remove([old.identifier]) }
@@ -239,7 +226,6 @@ actor IOSPrayerService {
       catch {
         HudaDiagnostics.shared.recordHandled("ios_prayer_submit_failed", error)
         state.error = event.policy.backend == "alarm" ? "alarmSubmitFailed" : "notificationSubmitFailed"
-        // Retain already accepted near-term records on a backend limit error.
         if event.policy.backend == "alarm" { alarmSubmissionFailed = true }
       }
     }
@@ -340,8 +326,6 @@ actor IOSPrayerService {
     return await statusLocked(state)
   }
   func observe(key: String, outcome: String, alarmID: UUID? = nil) async throws {
-    // Stop the audible alarm even if a concurrent refill owns the store. The
-    // observed outcome may be retried; silencing the system alert cannot wait.
     if let alarmID { try alarms.stop(alarmID) }
     guard !running else { throw IOSPrayerError.invalid("busy") }
     let lease = try await beginExclusive(); defer { endExclusive(lease) }
@@ -363,8 +347,6 @@ actor IOSPrayerService {
     let actualAlarms = try alarms.snapshot()
     let candidates = Array(state.accepted.values) + (state.operation?.desired ?? [])
     for event in candidates where ids == nil || ids!.contains(event.integerID) {
-      // Keep the active alarm's mapping so Stop and recovery can still
-      // observe it after the user disables future prayer alerts.
       if actualAlarms[event.alarmID]?.active == true { continue }
       notifications.remove([event.identifier])
       if actualAlarms[event.alarmID] != nil, actualAlarms[event.alarmID]?.active != true { try alarms.cancel(event.alarmID) }
@@ -382,8 +364,6 @@ actor IOSPrayerService {
   }
 }
 
-/// Background time for one exclusive store section. Ends when the section
-/// finishes or when iOS expires it, whichever comes first.
 @MainActor final class IOSPrayerBackgroundLease {
   private var identifier: UIBackgroundTaskIdentifier = .invalid
   init() {

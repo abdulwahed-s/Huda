@@ -96,7 +96,6 @@ gpointer watch(gpointer) {
       wall = huda_wall_ms();
       reported = false;
       ping_outstanding = true;
-      // Default priority avoids starvation by a continuously busy GTK loop.
       ping_source = g_idle_add_full(G_PRIORITY_DEFAULT, ping, nullptr, nullptr);
     } else if (!reported && now - sent >= 5 * G_USEC_PER_SEC) {
       reported = true;
@@ -112,8 +111,6 @@ gpointer watch(gpointer) {
 
 FlValue* device() {
   g_autoptr(FlValue) linux_info = fl_value_new_map();
-  // os-release(5): read only public ID/VERSION_ID. An inaccessible host
-  // inside a strict snap has unknown distro; the base image is misleading.
   const char* os = g_getenv("SNAP") ? "/var/lib/snapd/hostfs/etc/os-release" : "/etc/os-release";
   gchar* contents = nullptr;
   if (g_file_get_contents(os, &contents, nullptr, nullptr)) {
@@ -169,8 +166,6 @@ FlValue* process_info() {
   return value;
 }
 
-// Only immutable committed files are visible. Retry transient I/O failures;
-// deliver a null JSON for invalid bytes/oversize so Dart can count and ack.
 FlValue* read_record(int dir, const char* name) {
   const int fd = openat(dir, name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
   if (fd < 0) return nullptr;
@@ -297,15 +292,13 @@ void method(FlMethodChannel*, FlMethodCall* call, gpointer) {
   FlValue* args = fl_method_call_get_args(call);
   g_autoptr(FlValue) value = nullptr;
   if (!strcmp(name, "restartApp")) {
-    // proc_pid_exe(5): when an updater replaces the running binary, Linux
-    // appends " (deleted)" to the link. Restart the executable at its path.
     g_autofree gchar* path = g_file_read_link("/proc/self/exe", nullptr);
     const char suffix[] = " (deleted)";
     if (path) {
       if (g_str_has_suffix(path, suffix)) path[strlen(path) - strlen(suffix)] = 0;
       huda_exec_restart(path);
     }
-    value = fl_value_new_bool(false);  // A successful exec never returns.
+    value = fl_value_new_bool(false);
   } else if (!strcmp(name, "diagnosticsDir")) {
     value = *huda_root() ? fl_value_new_string(huda_root()) : fl_value_new_null();
   } else if (!strcmp(name, "setProcessState")) {
@@ -341,7 +334,7 @@ void method(FlMethodChannel*, FlMethodCall* call, gpointer) {
   } else { fl_method_call_respond_not_implemented(call, nullptr); return; }
   fl_method_call_respond_success(call, value, nullptr);
 }
-}  // namespace
+}
 
 FlMethodChannel* huda_diagnostics_channel(FlView* view) {
   if (!primary) {
@@ -360,7 +353,7 @@ FlMethodChannel* huda_diagnostics_channel(FlView* view) {
 }
 
 void huda_diagnostics_shutdown() {
-  if (!primary) return;  // A forwarding GApplication never owned the active session.
+  if (!primary) return;
   process_state(true);
   g_mutex_lock(&watch_mutex);
   stopping = true;

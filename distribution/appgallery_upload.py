@@ -75,7 +75,6 @@ def main():
         "Content-Type": "application/json",
     }
 
-    # 1. Get upload URL
     meta = requests.get(
         f"{BASE}/upload-url?appId={app_id}&suffix=aab&releaseType=1",
         headers=auth_headers,
@@ -86,7 +85,6 @@ def main():
     auth_code = meta["authCode"]
     print("✓ Got upload URL")
 
-    # 2. Upload AAB (no JSON content-type on the multipart POST)
     file_size = os.path.getsize(args.aab)
     with open(args.aab, "rb") as f:
         up = requests.post(upload_url, data={
@@ -100,7 +98,6 @@ def main():
         die(f"Upload response unexpected: {json.dumps(up_json, indent=2)}")
     print("✓ AAB uploaded")
 
-    # 3. Update app file info
     resp = requests.put(f"{BASE}/app-file-info?appId={app_id}", headers=auth_headers, json={
         "fileType": 5,
         "files": [{"fileName": os.path.basename(args.aab),
@@ -110,13 +107,10 @@ def main():
         die(f"app-file-info failed: {resp.status_code} — {resp.text}")
     print("✓ App file info updated")
 
-    # 4. Give Huawei time to compile the AAB server-side before submitting.
-    #    (Huawei queues compilation; a short wait avoids submitting too early.)
     if not args.no_submit:
         print("… waiting 90s for AAB server-side compilation")
         time.sleep(90)
 
-    # 5. Release notes — PUT app-language-info with lang + newFeatures in body
     for filepath in sorted(glob.glob(os.path.join(args.whatsnew, "whatsnew-*"))):
         langs = LOCALE_MAP.get(os.path.basename(filepath))
         if not langs:
@@ -134,7 +128,6 @@ def main():
             if ok:
                 break
 
-    # 6. Submit
     if args.no_submit:
         print("\n✓ Upload complete (submit skipped)")
         return

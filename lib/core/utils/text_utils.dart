@@ -3,32 +3,25 @@ class TextUtils {
     final diacriticRegex = RegExp(r'[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED]');
     String result = input.replaceAll(diacriticRegex, '');
 
-    // Normalize Arabic letters
-    result = result.replaceAll('ٱ', 'ا'); // Alef Wasla → Alef
+    result = result.replaceAll('ٱ', 'ا');
     result = result.replaceAll('أ', 'ا');
     result = result.replaceAll('إ', 'ا');
     result = result.replaceAll('آ', 'ا');
-    result = result.replaceAll('ؤ', 'و'); // Waw Hamza Above → Waw
-    result = result.replaceAll('ئ', 'ي'); // Ya Hamza Above → Ya
-    result = result.replaceAll('ى', 'ي'); // Alif Maqsura → Ya
-    result = result.replaceAll('ة', 'ه'); // Ta marbuta → Ha
-    result = result.replaceAll('\u0640', ''); // Remove Tatweel (Kashida)
-    result = result.replaceAll('ی', 'ي'); // Farsi Yeh → Arabic Yeh
-    result = result.replaceAll('ك', 'ك'); // Normalize Kaf (keep as Arabic Kaf)
+    result = result.replaceAll('ؤ', 'و');
+    result = result.replaceAll('ئ', 'ي');
+    result = result.replaceAll('ى', 'ي');
+    result = result.replaceAll('ة', 'ه');
+    result = result.replaceAll('\u0640', '');
+    result = result.replaceAll('ی', 'ي');
+    result = result.replaceAll('ك', 'ك');
     result = result.replaceAll(
-        '\u0670', ''); // Remove Superscript Alef (diacritical mark)
+        '\u0670', '');
 
-    // Collapse runs of whitespace left by removed Quranic markers (e.g. ۖ ۞)
     result = result.replaceAll(RegExp(r'\s+'), ' ').trim();
 
     return result;
   }
 
-  /// Where [query] matches in [text] the way [removeDiacriticsAndNormalize]
-  /// compares them (marks dropped, letters folded, spaces collapsed, Latin
-  /// case ignored), as ranges of [text] (start inclusive, end exclusive),
-  /// in order and not overlapping. A range takes in the marks that follow
-  /// its last letter, so a highlighted word keeps its harakat.
   static List<(int, int)> normalizedMatchRanges(String text, String query) {
     final needle = removeDiacriticsAndNormalize(query.toLowerCase());
     if (needle.isEmpty) return const [];
@@ -52,11 +45,9 @@ class TextUtils {
     };
     final space = RegExp(r'\s');
 
-    // The normalized text, and for each of its units the unit of [text]
-    // it came from.
     final normal = StringBuffer();
     final origin = <int>[];
-    var lastWasSpace = true; // drops leading spaces, as trim() does
+    var lastWasSpace = true;
     final lower = text.toLowerCase();
     if (lower.length != text.length) return const [];
     for (var i = 0; i < lower.length; i++) {
@@ -92,11 +83,6 @@ class TextUtils {
     return ranges;
   }
 
-  /// [text] reduced to what a search compares: lower case, Arabic marks and
-  /// letter variants folded ([removeDiacriticsAndNormalize]), Latin accents
-  /// dropped, and spaces, hyphens, apostrophes and dots removed. So "yusuf"
-  /// finds "Yūsuf", "al kahf" finds "Al-Kahf", "اذكار" finds "أذكارٌ" and
-  /// "abdul basit" finds "Abdulbasit".
   static String searchFold(String text) {
     final folded = removeDiacriticsAndNormalize(text.toLowerCase());
     final buffer = StringBuffer();
@@ -106,8 +92,6 @@ class TextUtils {
     return buffer.toString().replaceAll(_searchSeparators, '');
   }
 
-  /// Whether [query] (as typed) appears in any of [candidates], compared
-  /// with [searchFold]. An empty query matches everything.
   static bool searchMatches(String query, Iterable<String?> candidates) {
     final needle = searchFold(query);
     if (needle.isEmpty) return true;

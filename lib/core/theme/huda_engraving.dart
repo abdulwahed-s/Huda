@@ -4,36 +4,21 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/painting.dart';
 
-/// The corner engraving's pattern. Each is an authentic Andalusian
-/// lattice, and each weekday has its own (owner, 2026-12-07); Jumuʿah keeps
-/// the hexafoil, the app's first engraving.
 enum HudaPattern {
-  /// Six petals around an eye (never the Athkar 8-fold rosette).
   hexafoil,
 
-  /// Pajarita nazarí, the Alhambra's "bird": a triangle lattice whose sides
-  /// are S-curves.
   bird,
 
-  /// Hueso nazarí, the "bone": squares whose sides carry a trapezoid,
-  /// alternating so bones lie across and along.
   bone,
 
-  /// The Nasrid "avión": a square lattice turned 45° whose sides carry a
-  /// tooth on each half.
   tooth,
 
-  /// A Mudéjar ceiling lattice: octagons and squares, drawn as a doubled
-  /// strap.
   ceiling,
 
-  /// Interlaced circles (Madinat al-Zahra, Alhambra plasterwork).
   circles,
 
-  /// Sebka (Almohad, the Giralda): a tall lozenge net of S-curves.
   sebka;
 
-  /// The pattern for [date]'s weekday.
   static HudaPattern forDay(DateTime date) => switch (date.weekday) {
     DateTime.saturday => bone,
     DateTime.sunday => bird,
@@ -44,25 +29,15 @@ enum HudaPattern {
     _ => hexafoil,
   };
 
-  /// Today's pattern. Borders resolve it when they paint, so it changes at
-  /// midnight without rebuilding the theme.
   static HudaPattern today() => debugToday ?? forDay(DateTime.now());
 
-  /// Pins [today], for tests and previews.
   @visibleForTesting
   static HudaPattern? debugToday;
 }
 
-/// Paints the engraving: the day's pattern seen through a round window,
-/// fading from the centre, framed by two contour rings. Shapes call it from
-/// their `paint`, already clipped to their outline.
 abstract final class HudaEngraving {
   static final _cache = <(HudaPattern, double, double), Path>{};
 
-  /// Paints one engraving centred on [center]. [reach] is the outer ring's
-  /// radius; [cell] the lattice's cell (a fraction of [reach] by default).
-  /// Without [rings] (a lit button inside an engraved dialog or sheet, so
-  /// the rings show once per view) the window opens to the full [reach].
   static void paint(
     Canvas canvas, {
     required HudaPattern pattern,
@@ -111,7 +86,6 @@ abstract final class HudaEngraving {
       line.shader = null;
     }
     if (!rings) return;
-    // Two contour rings, the outer one fainter.
     for (final (r, alpha) in [(reach * 0.78, 0.8), (reach, 0.5)]) {
       line.color = color.withValues(alpha: color.a * alpha);
       canvas.drawCircle(center, r, line);
@@ -139,10 +113,8 @@ abstract final class HudaEngraving {
       ..drawCircle(c, petal * 0.2, line);
   }
 
-  /// The lattice over the square [-span, span]², around the origin.
   static Path _lattice(HudaPattern pattern, double u, double span) {
     final path = Path();
-    // The tooth lattice is turned 45°.
     final turn = pattern == HudaPattern.tooth ? math.pi / 4 : 0.0;
     final cosT = math.cos(turn), sinT = math.sin(turn);
     Offset rot(Offset o) =>
@@ -155,8 +127,6 @@ abstract final class HudaEngraving {
       }
     }
 
-    // An S-shaped edge, one half bowing out and the other in: the Nasrid
-    // way of turning a polygon tiling into figures.
     void sEdge(Offset p, Offset q, double h) {
       final d = q - p;
       final n = Offset(-d.dy, d.dx) / d.distance * h * d.distance;
@@ -272,10 +242,6 @@ abstract final class HudaEngraving {
   }
 }
 
-/// A raised surface's shape (dialogs, sheets, menus): a rounded rectangle
-/// whose top-trailing corner (or bottom-trailing, for menus) carries the
-/// day's engraving. Painted faint, like the lit button's, so the content
-/// always wins. Without [engraving] it is a plain [RoundedRectangleBorder].
 class HudaSurfaceBorder extends OutlinedBorder {
   const HudaSurfaceBorder({
     super.side,
@@ -288,16 +254,12 @@ class HudaSurfaceBorder extends OutlinedBorder {
 
   final BorderRadiusGeometry borderRadius;
 
-  /// The engraving's color (keep it faint); null draws none.
   final Color? engraving;
 
-  /// The outer ring's radius.
   final double reach;
 
-  /// Engraves the bottom-trailing corner instead of the top-trailing one.
   final bool atBottom;
 
-  /// The pattern; null follows the day ([HudaPattern.today]).
   final HudaPattern? pattern;
 
   RoundedRectangleBorder get _base =>

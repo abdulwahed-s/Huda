@@ -55,7 +55,6 @@ internal class AdhanSessionCoordinator(private val runtime: PrayerNotificationRu
                 current.scheduledUtcMillis == dispatch.row.utcMillis && current.occurrenceId >= dispatch.row.id)) {
             runtime.delivery.execute { runtime.outcome(dispatch.row.id, "skipped", "overlapSuppressed") }
             runtime.notifications.summary(dispatch.row)
-            // Keep the already playing service and its foreground notification.
             currentRow?.let { playbackService.promote(current, it.title, it.body) }
             return
         }
@@ -77,7 +76,6 @@ internal class AdhanSessionCoordinator(private val runtime: PrayerNotificationRu
         return session
     }
     private fun begin(row: AlarmRow, session: SessionData, playbackService: AdhanPlaybackService?, override: EffectivePolicy? = null) {
-        // An incoming prayer supersedes preview or an older occurrence, without stopping the reused service.
         val previousService = service
         service = null
         stopCurrent("superseded", false)
@@ -135,7 +133,6 @@ internal class AdhanSessionCoordinator(private val runtime: PrayerNotificationRu
             if (dismissing) runtime.notifications.dismiss(row.id) else runtime.notifications.summary(row, reason)
         }
         runtime.delivery.execute {
-            // The serial control executor orders this cleanup before a newer session's persistence.
             runtime.store.dao.deleteState("session")
             if (session.automatic) runtime.outcome(row.id, when (reason) {
                 "completed", "cutoff" -> "completed"

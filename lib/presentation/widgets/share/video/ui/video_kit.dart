@@ -11,8 +11,6 @@ import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 
 import 'huda_slate.dart';
 
-/// One tool under the stage: Verses (Names on a card), Reciter, Nature,
-/// Options.
 class VideoTool {
   const VideoTool(
     this.id,
@@ -26,23 +24,15 @@ class VideoTool {
   final String id, label;
   final IconData icon;
 
-  /// Its sheet is open, or it is switched on (the stadium fills).
   final bool on;
 
-  /// It switches something on and off instead of opening a sheet.
   final bool toggle;
 
-  /// Off where it has no use; it keeps its place.
   final bool enabled;
 
-  /// Said instead of [label], where the row only has room for a short word.
   final String? semantics;
 }
 
-/// The studio's tools on one row: icon above label in equal columns, the
-/// icon in a soft stadium that fills with the chip colour while its sheet
-/// is open. Four fit at 360 in every language; when a label can't fit its
-/// column (large text) the row keeps one line and scrolls sideways.
 class ToolRow extends StatelessWidget {
   const ToolRow({super.key, required this.tools, required this.onTap});
   final List<VideoTool> tools;
@@ -99,8 +89,6 @@ class ToolRow extends StatelessWidget {
                     shape: const StadiumBorder(),
                     color: fill,
                   ),
-                  // The lit stadium takes the lit text colour, never the
-                  // default primary (owner M2: the icon must read).
                   child: Icon(
                     t.icon,
                     size: 20,
@@ -128,7 +116,6 @@ class ToolRow extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, box) {
-        // Columns stay a calm width on wide sheets and three-tool rows.
         final column = (box.maxWidth / tools.length).clamp(0.0, 96.0);
         final need = tools.map((t) => width(t.label)).reduce(math.max) + 12;
         if (need <= column) {
@@ -157,7 +144,6 @@ class ToolRow extends StatelessWidget {
   }
 }
 
-/// Image | Video, at the end of the share sheet's title row.
 class ShareModeSwitch extends StatelessWidget {
   const ShareModeSwitch({
     super.key,
@@ -200,7 +186,6 @@ class ShareModeSwitch extends StatelessWidget {
   );
 }
 
-/// A small chrome mark on the art: Preview / Play, the length, the parts.
 class StagePill extends StatelessWidget {
   const StagePill({
     super.key,
@@ -217,10 +202,8 @@ class StagePill extends StatelessWidget {
   final VoidCallback? onTap;
   final bool tabular;
 
-  /// A lamp turns in place of the icon.
   final bool busy;
 
-  /// What tapping it does, for screen readers, when [text] is only a time.
   final String? label;
   final bool? toggled;
 
@@ -288,9 +271,6 @@ class StagePill extends StatelessWidget {
   }
 }
 
-/// The film on the stage at 9:16, as large as the room allows, with its
-/// marks along the bottom: [start] (Preview / Play) and [end] (parts,
-/// length). The film itself can be tapped too ([onTap]).
 class FilmStage extends StatelessWidget {
   const FilmStage({
     super.key,
@@ -304,8 +284,6 @@ class FilmStage extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
 
-  /// What a tap on the film does, for screen readers; null where [start]
-  /// already says and does the same.
   final String? tapLabel;
   final Widget? start;
   final List<Widget> end;
@@ -359,7 +337,6 @@ class FilmStage extends StatelessWidget {
                       bottom: 10,
                       start: 10,
                       end: 10,
-                      // Marks on the art stay small with large text.
                       child: MediaQuery.withClampedTextScaling(
                         maxScaleFactor: 1.2,
                         child: OverflowBar(
@@ -392,8 +369,6 @@ class FilmStage extends StatelessWidget {
   }
 }
 
-/// The app's Settings grammar: rows on one card, dividers between, and
-/// an optional footer line under the card.
 class SettingsCard extends StatelessWidget {
   const SettingsCard(this.children, {super.key, this.footer});
   final List<Widget> children;
@@ -439,7 +414,6 @@ class SettingsCard extends StatelessWidget {
   }
 }
 
-/// A compact segmented choice (Quality, part length, Recited | Silent).
 class VideoSegments<T> extends StatelessWidget {
   const VideoSegments({
     super.key,
@@ -464,7 +438,6 @@ class VideoSegments<T> extends StatelessWidget {
       for (final (i, v) in values.indexed)
         ButtonSegment(
           value: v,
-          // Two lines where large text leaves too little room for one.
           label: Text(labels[i], maxLines: 2, textAlign: TextAlign.center),
         ),
     ],
@@ -478,8 +451,6 @@ class VideoSegments<T> extends StatelessWidget {
   );
 }
 
-/// A one-line row that opens its own sheet (Verses and Reciter in the
-/// wide side column).
 class VideoDisclosure extends StatelessWidget {
   const VideoDisclosure({
     super.key,
@@ -535,11 +506,6 @@ class VideoDisclosure extends StatelessWidget {
   }
 }
 
-/// While a film is made its poster is painted in: a warm sketch on paper
-/// (pencil lines from the art itself and a faint wash), and colour washing
-/// down over it with a soft, uneven watercolour front and a gilt glow.
-/// [progress] 0 is the sketch alone (also a video that stopped), 1 the
-/// finished colour.
 class PaintedReveal extends StatefulWidget {
   const PaintedReveal({
     super.key,
@@ -617,13 +583,6 @@ class _PaintedRevealState extends State<PaintedReveal> {
   }
 }
 
-/// The poster as a pencil sketch on paper: a faint warm wash of its values,
-/// and lines where it differs from itself shifted a hair.
-///
-/// It is computed once, not blended while painting: blend modes that read
-/// the canvas back (difference, multiply, screen) apply twice along the seam
-/// of a rectangle's two triangles on some phone GPUs (seen on a Mali), which
-/// drew a line from corner to corner.
 class PosterSketch {
   PosterSketch._(this.image);
   final ui.Image image;
@@ -632,7 +591,6 @@ class PosterSketch {
   static Color paper(bool dark) =>
       dark ? const Color(0xff1f2427) : const Color(0xfff4ecdc);
 
-  /// Null when the image was closed before it was read.
   static Future<PosterSketch?> of(
     ui.Image image, {
     required bool dark,
@@ -695,7 +653,6 @@ class PosterSketch {
           final p = base[c];
           final art = math.min(255, gray[i] * tone[c] + lift[c]) / 255;
           final mark = math.min(255, k * ink[c] * line) / 255;
-          // Screened on dark paper, multiplied on light.
           final washed = p + ((dark ? (255 - p) * art : p * (art - 1)) * wash);
           final v = dark
               ? washed + (255 - washed) * mark
@@ -719,7 +676,6 @@ class RevealPainter extends CustomPainter {
   });
   final ui.Image image;
 
-  /// Null for the moment it is being drawn: the paper alone.
   final ui.Image? sketch;
   final double progress;
   final bool dark;
@@ -754,7 +710,6 @@ class RevealPainter extends CustomPainter {
       draw(Paint(), sketch);
     }
 
-    // Paper grain (seeded: the same on every frame).
     final rnd = math.Random(11);
     final grain = Paint()
       ..color = (dark ? Colors.white : const Color(0xff5a4630)).withValues(
@@ -775,8 +730,6 @@ class RevealPainter extends CustomPainter {
 
     if (progress <= 0) return;
 
-    // Colour washes down: an uneven front, blooms bleeding past it, and a
-    // second, paler front still wet below.
     final w = size.width, h = size.height;
     final e = h * progress;
     final amp = h * .02;
@@ -821,7 +774,6 @@ class RevealPainter extends CustomPainter {
     draw(Paint()..blendMode = BlendMode.srcIn);
     canvas.restore();
 
-    // A soft gilt glow along the wet edge.
     final edge = Path()..moveTo(0, front(0, 0));
     for (var x = 0.0; x <= w; x += 3) {
       edge.lineTo(x, front(x, 0));

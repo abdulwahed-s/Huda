@@ -11,12 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'video_audio.dart';
 
-/// When each word of a whole recitation is recited, packed by
-/// `local/tools/video/timings/whole.py`: how many words are heard in each
-/// ayah, the pause before each of them and its length in 25ths of a second,
-/// and where the reciter goes back to say some words again.
 class Recitation {
-  /// Throws when [packed] isn't a complete one.
   factory Recitation.read(List<int> packed) =>
       Recitation.unpacked(Uint8List.fromList(gzip.decode(packed)));
 
@@ -46,13 +41,10 @@ class Recitation {
   static const ayat = 6236, _second = 25;
   final Uint8List _bytes;
 
-  /// Where the numbers of each ayah begin.
   final Uint32List _pauses, _lengths;
 
-  /// By ayah: after how many words he goes back, and by how many.
   final Map<int, List<(int, int)>> _back;
 
-  /// The words in the order they are said; empty when that isn't known.
   List<WordTime> words(VideoAyah a) {
     final ayah = VideoAudioSource.globalAyah(a.surah, a.ayah) - 1;
     final back = _back[ayah] ?? const [], out = <WordTime>[];
@@ -71,7 +63,6 @@ class Recitation {
     return out;
   }
 
-  /// The number that begins at [at], and where the next one does.
   static (int, int) _number(Uint8List bytes, int at) {
     int value = 0, shift = 0;
     while (bytes[at] >= 128) {
@@ -82,13 +73,9 @@ class Recitation {
   }
 }
 
-/// The whole recitations whose word times Huda has. One comes with the app;
-/// another is fetched from the file host the first time it is wanted, about
-/// 100 KB, and kept.
 abstract final class Recitations {
   static const own = VideoReciter.alafasyId;
 
-  /// Not packed: F-Droid builds no source that has a .gz in it.
   static const asset = 'assets/json/recitation_alafasy.dat';
   static const hosted = {
     'ar.husary',
@@ -121,10 +108,8 @@ abstract final class Recitations {
   @visibleForTesting
   static void forget() => _open.clear();
 
-  /// Those that were read. Not their futures: whoever asks first may go away.
   static final _open = <String, Recitation>{};
 
-  /// [id]'s, or null when Huda has none or can't get it now. Never throws.
   static Future<Recitation?> of(String id) async {
     if (_open[id] case final known?) return known;
     try {
@@ -173,7 +158,6 @@ abstract final class Recitations {
         await part.writeAsBytes(packed, flush: true);
         await part.rename(file.path);
       } on FileSystemException {
-        // No room to keep it: it is fetched again next time.
       }
       return read;
     } finally {

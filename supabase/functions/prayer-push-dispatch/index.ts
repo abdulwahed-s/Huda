@@ -123,8 +123,6 @@ async function processInstallation(
   const coverageEpoch = installation.local_coverage_until
     ? Math.floor(new Date(installation.local_coverage_until).getTime() / 1000)
     : 0;
-  // Never deliver an alert more than ten minutes after its prayer time. Skip
-  // stale events after a provider outage instead of presenting a burst.
   const staleBefore = nowEpoch - 10 * 60;
   if (eventEpoch <= coverageEpoch || eventEpoch < staleBefore) {
     await settle(installation, event, {
@@ -183,8 +181,6 @@ async function processInstallation(
 
   const failures = installation.failure_count + 1;
   if (failures >= 5) {
-    // Preserve later prayers while abandoning one event that could no longer
-    // be delivered near its intended time.
     await settle(installation, event, {
       outcome: "suppressed",
       status: apns.status,
@@ -259,10 +255,6 @@ async function settle(
   }
 }
 
-// Keeping each installation's year-long schedule in Postgres avoids sending
-// location data. Only the current compact event reaches this worker; advancing
-// to the next event is performed by the database RPC above.
-
 async function sendApns(
   installation: Installation,
   event: CompactEvent,
@@ -298,7 +290,6 @@ async function sendApns(
           "apns-topic": APNS_TOPIC,
           "apns-push-type": "alert",
           "apns-priority": "10",
-          // Do not let APNs present a stale prayer alert long after its time.
           "apns-expiration": String(event[0] + 10 * 60),
           "apns-collapse-id": `prayer-${event[1]}`,
           "content-type": "application/json",
@@ -328,10 +319,6 @@ async function sendApnsWithEnvironmentRecovery(
   const initial = await sendApns(installation, event, content);
   if (initial.ok || initial.reason !== "BadDeviceToken") return initial;
 
-  // Xcode normally derives aps-environment from the provisioning profile, but
-  // custom release/development signing can differ from the build configuration
-  // reported by the app. APNs token keys work in both environments, so recover
-  // once from that mismatch before treating the token as invalid.
   const correctedEnvironment =
     installation.apns_environment === "development"
       ? "production"
@@ -394,7 +381,6 @@ async function refreshProviderJwt(): Promise<string> {
         return parsed.token;
       }
     } catch {
-      // Replace malformed private cache data below.
     }
   }
 
@@ -461,9 +447,6 @@ function privateKeyDer(): Uint8Array {
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
-// WebCrypto returns a 64-byte IEEE-P1363 signature in current Edge runtimes.
-// Accept DER too so a runtime implementation change cannot invalidate APNs
-// provider tokens.
 function ecdsaJoseSignature(signature: Uint8Array): Uint8Array {
   if (signature.length === 64) return signature;
   if (signature[0] !== 0x30) throw new Error("Unsupported ECDSA signature");

@@ -8,22 +8,9 @@ import android.graphics.Shader
 import kotlin.math.cos
 import kotlin.math.sin
 
-/**
- * C2 "String of lights" (owner's pick, 2026-12-11): the day as a thread
- * strung with a soft five-petal rosette for each prayer, evenly spaced so the
- * names under them never collide. Passed prayers glow softly, the prayer the
- * timer is about is lit with a halo, and the light runs along the thread up
- * to now. Drawn as a bitmap for RemoteViews; the rosette is the prayer
- * widget's (five round petals around a heart).
- */
 internal object PrayerCountdownThread {
     data class Colors(val tone: Int, val muted: Int)
 
-    /**
-     * [count] rosettes; [lit] is the one the timer is about; [now] is where
-     * the light has reached, in rosette units (2.4 = 40% of the way from the
-     * third rosette to the fourth), or negative before the first.
-     */
     fun draw(
         count: Int,
         lit: Int,
@@ -34,15 +21,12 @@ internal object PrayerCountdownThread {
         density: Float,
         compact: Boolean = false,
     ): Bitmap {
-        // Compact: the collapsed card, which most phones cap at a few dp of
-        // height; a 34 dp bitmap is scaled down there to a third of its width.
         val height = ((if (compact) 18 else 34) * density).toInt()
         val bitmap = Bitmap.createBitmap(widthPx.coerceAtLeast(1), height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val y = height / 2f
         val cell = widthPx / count.coerceAtLeast(1).toFloat()
-        // The cells under the thread are equal weights, so rosette i sits over cell i.
         fun at(position: Float): Float {
             val x = cell * (position + 0.5f)
             return if (rtl) widthPx - x else x
@@ -68,7 +52,6 @@ internal object PrayerCountdownThread {
                 else -> rosette(canvas, paint, x, y, 5.5f * density, colors.muted, 0.35f)
             }
         }
-        // The light's leading point, between two rosettes.
         if (reach > 0f && reach < lit.toFloat()) {
             paint.shader = null
             paint.color = colors.tone
@@ -77,7 +60,6 @@ internal object PrayerCountdownThread {
         return bitmap
     }
 
-    /** One lit rosette, for the start of the line. */
     fun single(colors: Colors, sizePx: Int): Bitmap {
         val bitmap = Bitmap.createBitmap(sizePx.coerceAtLeast(1), sizePx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         rosette(Canvas(bitmap), Paint(Paint.ANTI_ALIAS_FLAG), sizePx / 2f, sizePx / 2f, sizePx * 0.46f, colors.tone, 1f)

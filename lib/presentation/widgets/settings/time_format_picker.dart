@@ -4,8 +4,6 @@ import 'package:huda/core/theme/huda_time_format.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/settings/settings_choice_cells.dart';
 
-/// Settings › Numbers and time › Time format: each choice shows 5:30 PM its
-/// own way, in the chosen digits.
 class TimeFormatPicker extends StatelessWidget {
   const TimeFormatPicker({
     super.key,
@@ -21,8 +19,6 @@ class TimeFormatPicker extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final format = context.hudaFormat;
-    // The device's own choice, which Automatic follows. The app's
-    // MediaQuery already carries the setting, so read the platform.
     final device24Hour = View.of(context)
         .platformDispatcher
         .alwaysUse24HourFormat;

@@ -8,7 +8,6 @@
 
 namespace {
 
-// {a8c22b55-049e-422f-b30f-863694de08c8}
 constexpr CLSID kActivator = {
     0xa8c22b55, 0x049e, 0x422f, {0xb3, 0x0f, 0x86, 0x36, 0x94, 0xde, 0x08, 0xc8}};
 
@@ -44,7 +43,6 @@ class Activator final : public INotificationActivationCallback {
     if (left == 0) delete this;
     return left;
   }
-  // The arguments are the toast's launch attribute: Huda's payload.
   HRESULT STDMETHODCALLTYPE Activate(LPCWSTR, LPCWSTR arguments,
                                      const NOTIFICATION_USER_INPUT_DATA*,
                                      ULONG) override {
@@ -62,7 +60,6 @@ class Activator final : public INotificationActivationCallback {
   std::atomic<ULONG> references_{1};
 };
 
-// One static factory for the process lifetime.
 class Factory final : public IClassFactory {
  public:
   HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void** object) override {
@@ -92,7 +89,7 @@ class Factory final : public IClassFactory {
 
 Factory factory;
 
-}  // namespace
+}
 
 namespace WindowsNotificationActivator {
 
@@ -125,4 +122,4 @@ std::optional<std::string> TakePayload() {
   return payload;
 }
 
-}  // namespace WindowsNotificationActivator
+}

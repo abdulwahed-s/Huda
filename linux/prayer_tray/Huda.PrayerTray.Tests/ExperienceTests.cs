@@ -20,8 +20,6 @@ public sealed class ExperienceTests
     [Fact]
     public void SettingsSerializeWithoutACycle()
     {
-        // The companion's status JSON includes these settings: a computed
-        // property that returns more settings made serialization endless.
         var settings = new LinuxPrayerExperience { Configured = true, Mode = "focus",
             Overrides = new() { ["asr"] = new() { Mode = "adhan" } } };
         var json = JsonSerializer.Serialize(settings, TrayConfiguration.JsonOptions);
@@ -68,9 +66,7 @@ public sealed class ExperienceTests
             sunrise = new ScheduleCalculator(new RamadanCalendar()).Calculate(config.ToCalculationConfiguration(), fajr.CivilDate).Times["sunrise"]!.Value;
         engine.Reset(fajr.Time - Duration.FromMinutes(10));
         Assert.Equal(fajr, engine.Missed(config, fajr.Time + Duration.FromMinutes(5)));
-        // Fajr's time ends at sunrise, and sunrise itself is never shown.
         Assert.Null(engine.Missed(config, sunrise + Duration.FromMinutes(1)));
-        // Nothing before the gap, and no catch-up on a cold start.
         Assert.Null(new LinuxPrayerDueEvents().Missed(config, fajr.Time + Duration.FromMinutes(5)));
         engine.Reset(fajr.Time + Duration.FromMinutes(1));
         Assert.Null(engine.Missed(config, fajr.Time + Duration.FromMinutes(5)));
@@ -186,7 +182,6 @@ public sealed class ExperienceTests
         Assert.Equal(("adhan", "huda-default", 10), (experience.For("dhuhr").Mode, experience.For("dhuhr").ReciterId,
             experience.For("dhuhr").AdvanceMinutes));
         Assert.Null(experience.For("fajr").Overrides);
-        // Older settings without the new fields read as before.
         var saved = JsonSerializer.Deserialize<LinuxPrayerExperience>(
             "{\"version\":1,\"configured\":true,\"mode\":\"adhan\"}", TrayConfiguration.JsonOptions)!;
         saved.Validate();
@@ -226,7 +221,6 @@ public sealed class ExperienceTests
         Assert.Single(due); Assert.Equal((prayer, 10), due[0]);
         engine.Poll(config, at + Duration.FromSeconds(1), true);
         Assert.Empty(engine.PollAdvance(config, at + Duration.FromSeconds(1), true));
-        // Not while delivery is off, and not after a long gap.
         var quiet = new LinuxPrayerDueEvents(); quiet.Poll(config, initial, true);
         quiet.Reset(at - Duration.FromSeconds(1));
         Assert.Empty(quiet.PollAdvance(config, at, false));

@@ -3,24 +3,13 @@ import 'package:flutter/widgets.dart';
 import 'breadcrumbs.dart';
 import 'live_state.dart';
 
-/// What a route is, for crumbs of routes that have no name.
 enum RouteKind { page, sheet, dialog, popup }
 
-/// Records navigation as breadcrumbs: route **names only**. The route's
-/// arguments are never read anywhere in this file.
-///
-/// The root observer (`scope == null`) also keeps `LiveState.route` and
-/// `routeStack`. Nested navigators pass a [scope] label and only leave crumbs,
-/// because their pages are not the app's route.
-///
-/// A `NavigatorObserver` can belong to one navigator only, so each navigator
-/// builds its own instance (once, in its `State`).
 class DiagnosticsNavigatorObserver extends NavigatorObserver {
   DiagnosticsNavigatorObserver({this.scope});
 
   final String? scope;
 
-  /// The root observer's view of the stack: names plus whether each is a page.
   final List<_Entry> _stack = <_Entry>[];
 
   bool get _isRoot => scope == null;
@@ -68,7 +57,6 @@ class DiagnosticsNavigatorObserver extends NavigatorObserver {
     final suffix = scope == null ? '' : ' [$scope]';
     final kind = routeKind(route);
     final label = routeLabel(route);
-    // Unnamed routes carry their kind so "sheet" and "page" stay apart.
     final named = route.settings.name != null;
     Breadcrumbs.add(
       'nav',
@@ -94,16 +82,12 @@ class DiagnosticsNavigatorObserver extends NavigatorObserver {
     LiveState.setRoute(top, [for (final entry in _stack) entry.label]);
   }
 
-  /// The label for [route]: its (cleaned) name, else its runtime type without
-  /// generics. Never reads the route's arguments.
   static String routeLabel(Route<dynamic> route) {
     final name = route.settings.name;
     if (name != null && name.isNotEmpty) return cleanRouteName(name);
     return _typeName(route);
   }
 
-  /// A route name without query or fragment (an OS-provided initial route can
-  /// carry both), and short.
   static String cleanRouteName(String name) {
     var clean = name;
     final query = clean.indexOf('?');

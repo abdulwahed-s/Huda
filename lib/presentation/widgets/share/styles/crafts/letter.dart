@@ -1,5 +1,3 @@
-// A letter: handmade paper that was folded and opened, with a garden flower
-// pressed into the pulp and a drop of wax. Each paper keeps its own flower.
 import '../palette.dart' show pressed;
 import 'core.dart';
 import 'flora.dart';
@@ -21,7 +19,6 @@ class Letter extends Art {
 
   static const kinds = [Bloom.poppy, Bloom.nigella, Bloom.daisy, Bloom.jasmine, Bloom.rose, Bloom.lavender, Bloom.mimosa, Bloom.rose];
 
-  // The spray: how far each stem leans, how long it is, how wide its flower.
   static const _stems = [(-1.22, 176.0, 21.0), (-.92, 136.0, 30.0), (-.58, 178.0, 25.0), (-.2, 136.0, 33.0), (.18, 178.0, 24.0), (.40, 98.0, 21.0), (-1.42, 104.0, 17.0), (-.62, 88.0, 21.0)];
   double _grown(Frame f) => switch (f.load) { 0 => f.square ? .5 : f.story ? 1.1 : .84, 1 => f.square ? .36 : f.story ? .85 : .52, _ => .6 };
   double _wide(Frame f) => .62 + .38 * min(1, _grown(f));
@@ -33,7 +30,6 @@ class Letter extends Art {
     final top = f.story ? 100.0 : f.square || f.load == 2 ? 24.0 : 30.0;
     final side = f.load == 2 ? 34.0 : 40.0;
     final tip = _sprig(f) ? f.h - 60 : _root(f) - 175 * _grown(f) - 27 * _wide(f) - 6;
-    // In a story the source stands over the flowers; elsewhere under them.
     final foot = f.story ? tip - 4 : f.h - 20.0, far = _sprig(f) ? 126.0 : 106.0;
     return Room(
       title: Rect.fromLTWH(side, top, 360 - side * 2, 28),
@@ -50,7 +46,6 @@ class Letter extends Art {
     final r = Offset.zero & f.s, w = f.w, h = f.h;
     c.drawRect(r, line(r, [m[0].up(.12), m[0], m[0].down(.2)], from: Alignment.topLeft, to: Alignment.bottomRight));
     Tex.cloth(c, r, .16, scale: .5);
-    // A deckle edge: thin, soft, uneven, never a zigzag.
     const inset = 11.0;
     final box = Rect.fromLTRB(inset, inset, w - inset, h - inset);
     double wob(double t) => (_n.one(t * .06) - .5) * 4.2 + (_n.one(t * .28 + 90) - .5) * 1.8 + (_n.one(t * .9 + 300) - .5) * .7;
@@ -68,7 +63,6 @@ class Letter extends Art {
     c.drawPath(paper, line(box, [m[1].up(m.dark ? .05 : .28), m[1], mix(m[1], m[2], .34)], from: Alignment.topLeft, to: Alignment.bottomRight));
     c.save();
     c.clipPath(paper);
-    // Pulp is never even: soft clouds, thicker at the rim.
     sheet(c, box, 60, (h / 6).round(), (x, y) {
       final v = _n.fbm(x * .03, y * .03, 4) - .5;
       return argb(v > 0 ? (m.dark ? m[2] : Colors.white) : m[2], v.abs() * (m.dark ? .8 : .9));
@@ -77,7 +71,6 @@ class Letter extends Art {
     c.drawPath(paper, stroke(m[2].at(.34), 4));
     c.drawPath(paper, stroke(m[1].up(m.dark ? .26 : .8).at(.55), 1.2));
     Tex.grain(c, box, m.dark ? .5 : .42);
-    // Fibres, and crumbs of petal and leaf caught in the pulp, away from the words.
     final words = room(f), clear = [words.title.inflate(4), words.text.inflate(6), words.foot.inflate(8)];
     bool free(Offset o) => clear.every((q) => !q.contains(o));
     final rng = Random(21);
@@ -98,7 +91,6 @@ class Letter extends Art {
       if (!free(o)) continue;
       put(c, o, turn, size, () => c.drawPath(Flora.leafPath(.4, 1.2), fill((i.isEven ? m[3] : m[6]).at(m.dark ? .3 : .34))));
     }
-    // Where it was folded.
     for (final y in [h * .335, h * .668]) {
       final q = Rect.fromLTWH(0, y - 26, w, 52);
       c.drawRect(q, line(q, [m[2].down(.25).at(0), m[2].down(.25).at(m.dark ? .3 : .16), m[1].up(m.dark ? .2 : .9).at(m.dark ? .2 : .5), m[1].at(0)], stops: const [0, .492, .508, 1]));
@@ -106,7 +98,6 @@ class Letter extends Art {
     c.restore();
 
     hush(c, this, f, m);
-    // The flowers sweep up from the far corner.
     final kind = kinds[pressed.indexOf(m)];
     final flora = Flora(c, petal: m[3], deep: m[4], heart: m[5], leaf: m[6], dark: m.dark);
     c.save();
@@ -120,7 +111,6 @@ class Letter extends Art {
     } else {
       final k = _grown(f), z = _wide(f) * (thin ? .8 : 1), root = Offset(w - 84, _root(f));
       flora.spray(kind, root, z, [
-        // No flower hangs lower than the root: the source line is there.
         for (final (a, l, r) in _stems) (max(a, -acos(min(.95, (r * z + 1) / (l * k + 5)))), (l * k + 5) * (thin ? .86 : 1), r),
         if (thin) (-.02, 156 * k, 22),
       ]);
@@ -130,7 +120,6 @@ class Letter extends Art {
     shade(c, f.s, Colors.black, m.dark ? .16 : .11, light: Offset(w * .35, h * .25), reach: .95);
   }
 
-  /// Wax pressed with a five-petalled flower.
   static void seal(Canvas c, Offset o, double r, Color k) {
     final p = blob([for (var i = 0; i < 14; i++) polar(o, r * (1.02 + .05 * sin(i * 2.6) + .035 * cos(i * 4.7)), i * 2 * pi / 14)]);
     soft(c, o + const Offset(1.5, 3), r * 1.5, r * 1.45, Colors.black, .38, .45);

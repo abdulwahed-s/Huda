@@ -5,9 +5,6 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import '../design/feature_identity.dart';
 import '../design/ornament/ornaments.dart';
 
-/// Cards: Maktub, "it is written". A sealed envelope whose seal is a
-/// five-petal jasmine (owner pick B, round 1). The signature motion is the
-/// card rising out of its envelope as the card maker opens.
 final cardsIdentity = FeatureIdentity(
   id: 'cards',
   motif: 'A sealed envelope; its seal is a five-petal jasmine',
@@ -17,7 +14,6 @@ final cardsIdentity = FeatureIdentity(
   headerArt: (style) => Envelope(style),
 );
 
-/// A five-petal jasmine: each petal is two curves from the heart to its tip.
 Path jasmine(Offset center, double radius, [double turn = 0]) {
   final path = Path();
   for (var i = 0; i < 5; i++) {
@@ -35,17 +31,9 @@ Path jasmine(Offset center, double radius, [double turn = 0]) {
   return path;
 }
 
-/// The cards mark, drawn in a 56-unit box centred in the canvas: a closed
-/// envelope sealed with a jasmine. It is drawn solid: each part first
-/// clears the lines behind it, so nothing shows through on any ground.
-///
-/// [open] runs the draw-in: 0 has the flap up, by .6 it has folded shut,
-/// then the seal presses on; 1 is the resting mark. A landing passes its
-/// draw-in as [draw] instead.
 class Envelope extends CustomPainter {
   Envelope(this.style, {this.open = 1, this.draw}) : super(repaint: draw);
 
-  /// The mark as a plain ink line, for buttons and placeholders.
   Envelope.ink(Color color, {double stroke = 1.6, this.open = 1})
     : draw = null,
       style = OrnamentStyle(
@@ -62,7 +50,6 @@ class Envelope extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final side = size.shortestSide;
     if (side <= 0) return;
-    // The stroke stays its token width at any size.
     final st = style.copyWith(stroke: style.stroke * 56 / side * 1.15);
     final t = draw?.value ?? open;
     final fold = Curves.easeInOutCubic.transform((t / .6).clamp(0, 1));
@@ -70,7 +57,6 @@ class Envelope extends CustomPainter {
     canvas.save();
     canvas.translate((size.width - side) / 2, (size.height - side) / 2);
     canvas.scale(side / 56);
-    // One layer, so clearing only removes the mark's own lines.
     canvas.saveLayer(const Rect.fromLTRB(-4, -4, 60, 60), Paint());
     void solid(Path path, double tint) {
       canvas.drawPath(path, Paint()..blendMode = BlendMode.clear);
@@ -78,7 +64,6 @@ class Envelope extends CustomPainter {
     }
 
     const top = 14.0, bottom = 44.0, left = 5.0, right = 51.0;
-    // The flap's tip swings from above the envelope (open) to its middle.
     final tipY = top - 12 + 31 * fold;
     final flap = Path()
       ..moveTo(left, top)
@@ -96,7 +81,6 @@ class Envelope extends CustomPainter {
     }
     solid(body, .10);
     st.draw(canvas, body);
-    // The back folds meet under the flap.
     st.draw(
       canvas,
       Path()
@@ -111,8 +95,6 @@ class Envelope extends CustomPainter {
       st.draw(canvas, flap);
     }
     if (press > 0) {
-      // The seal at the flap's tip, carrying the jasmine. Small marks keep
-      // only the disc and its heart, so the petals don't blur into a blot.
       const seal = Offset(28, 31.5);
       final r = 7.4 * press;
       final disc = Path()..addOval(Rect.fromCircle(center: seal, radius: r));

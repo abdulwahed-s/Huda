@@ -43,9 +43,7 @@ class HijriCalendarCubit extends Cubit<HijriCalendarState> {
       });
       emit(state.copyWith(events: loaded));
     } on FormatException {
-      // A truncated preference leaves the calendar empty.
     } on TypeError {
-      // An unsupported saved shape leaves the calendar empty.
     }
   }
 
@@ -56,7 +54,6 @@ class HijriCalendarCubit extends Cubit<HijriCalendarState> {
     await cacheHelper.saveData(key: 'events', value: encoded);
   }
 
-  /// Completes with false when the event's reminder could not be scheduled.
   Future<bool> addEvent(DateTime selectedGregorian, HijriEvent event) async {
     final hijriDate = calendarService.toHijri(selectedGregorian);
     final key = HijriCalendarService.eventKey(hijriDate);
@@ -74,7 +71,6 @@ class HijriCalendarCubit extends Cubit<HijriCalendarState> {
     final hijriDate = calendarService.toHijri(selectedGregorian);
     final key = HijriCalendarService.eventKey(hijriDate);
 
-    // Create a completely new map and new lists
     final newEvents = Map<String, List<HijriEvent>>.fromEntries(
       state.events.entries.map((entry) {
         if (entry.key == key) {
@@ -95,8 +91,6 @@ class HijriCalendarCubit extends Cubit<HijriCalendarState> {
     return addEvent(selectedGregorian, newEvent);
   }
 
-  /// Applies the saved events' reminders. False when [eventId]'s reminder
-  /// was not accepted; past events have nothing to accept.
   Future<bool> _syncReminders(String? eventId) async {
     if (kIsWeb) return true;
     final result = await (_reminders ?? NotificationOrchestrator.shared)
@@ -107,7 +101,6 @@ class HijriCalendarCubit extends Cubit<HijriCalendarState> {
             !result.failed.contains(NotificationIds.calendar(eventId));
   }
 
-  /// Completes with false when the event's reminder could not be scheduled.
   Future<bool> editEvent(
       DateTime selectedGregorian, HijriEvent updatedEvent) async {
     final hijriDate = calendarService.toHijri(selectedGregorian);

@@ -1,6 +1,3 @@
-// Khayamiya: the tentmakers' appliqué of Cairo. Cut cotton, turned under and
-// sewn on in layers; a lotus plant grows from the foot of the tent wall and the
-// scalloped valance hangs over the words.
 import 'dart:ui' as ui;
 import 'dart:typed_data';
 import 'core.dart';
@@ -29,7 +26,6 @@ class Khayamiya extends Art {
   @override
   double calm(Palette m) => .4;
 
-  // The mark always sits on the dark hem.
   @override
   Color footInk(Palette m) => const Color(0xffffe0a0);
   @override
@@ -39,7 +35,6 @@ class Khayamiya extends Art {
   void paint(Canvas c, Frame f, Palette m) {
     final r = Offset.zero & f.s, w = f.w, h = f.h;
     c.drawRect(r, line(r, [m[0].down(.1), m[0], m[0], m[0].down(.12)], stops: const [0, .2, .75, 1]));
-    // The wall hangs in soft folds.
     for (final (x, wide, a) in const [(38.0, 50.0, .10), (118.0, 66.0, .06), (214.0, 58.0, .08), (306.0, 62.0, .11)]) {
       final q = Rect.fromLTWH(x - wide / 2, 0, wide, h);
       c.drawRect(q, line(q, [Colors.black.at(0), Colors.black.at(a), Colors.white.at(a * .55), Colors.white.at(0)], from: Alignment.centerLeft, to: Alignment.centerRight, stops: const [0, .42, .6, 1]));
@@ -88,7 +83,6 @@ class Khayamiya extends Art {
 
   void _base(Canvas c, _Cut cut, Palette m, Rect r, Frame f) {
     cut(Path()..addRect(r.inflate(3).translate(0, 3)), m[1]);
-    // A row of pointed leaves stands on the hem.
     const n = 15;
     for (var i = 0; i < n; i++) {
       final x = (i + .5) * 360 / n;
@@ -132,7 +126,6 @@ class Khayamiya extends Art {
     cut(Path()..addOval(Rect.fromCircle(center: o, radius: r * .24)), k[2], lift: .4);
   }
 
-  /// The lotus from the side: three rows of petals on a calyx.
   static void lotus(Canvas c, _Cut cut, Offset o, double r, double turn, List<Color> k, Color leaf) {
     put(c, o, turn, 1, () {
       for (final a in [-1.38, 1.38, -1.0, 1.0]) {
@@ -154,7 +147,6 @@ class Khayamiya extends Art {
     });
   }
 
-  /// A split leaf, the oldest leaf of the arabesque.
   static Path split(double l, double w) => Path()
     ..moveTo(0, 0)
     ..cubicTo(-w * .5, -l * .1, -w * 1.1, -l * .34, -w * .86, -l * .66)
@@ -170,7 +162,6 @@ class Khayamiya extends Art {
       c.save();
       c.translate(180, 0);
       c.scale(s, 1);
-      // The stems: one long scroll and one small.
       final long = Path();
       run(long, [
         Offset(0, y),
@@ -244,7 +235,6 @@ class Khayamiya extends Art {
   }
 }
 
-/// Scissors, needle and thread.
 class _Cut {
   _Cut(this.c, this.m);
   final Canvas c;
@@ -261,7 +251,6 @@ class _Cut {
     _sew(p, k);
   }
 
-  /// Small hem stitches just inside the turned edge.
   void _sew(Path p, Color k) {
     final area = _turn(p);
     final pts = along(p, 3.1, from: 1);

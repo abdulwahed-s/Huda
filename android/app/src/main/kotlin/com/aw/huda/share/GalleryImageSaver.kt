@@ -29,15 +29,6 @@ import java.io.File
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 
-/**
- * The "Save image" action of the share sheets (`ShareImageSaver` in Dart):
- * `saveImage` with `{bytes: PNG, name: file name without extension}` puts the
- * image in `Pictures/Huda` and returns `true`.
- *
- * Android 10+ inserts into MediaStore, which needs no permission. Android 7-9
- * writes the file itself, so it asks for WRITE_EXTERNAL_STORAGE first
- * (declared with maxSdkVersion 28); a refusal is a `PERMISSION_DENIED` error.
- */
 class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
 
     companion object {
@@ -47,7 +38,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
         private const val CLIP_KEY = "com.aw.huda.clip"
         private const val CLIP_PREFIX = "page-clip-"
         private const val MAX_CLIPS = 8
-        // Main thread only. A replacement Activity can attach during an IO job.
         private var writing = false
     }
 
@@ -120,7 +110,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
             try {
                 val file = File(call.argument<String>("path").orEmpty())
                 require(file.isFile && file.extension == "mp4")
-                // The device's own player, with read access to this file only.
                 host.startActivity(
                     Intent(Intent.ACTION_VIEW)
                         .setDataAndType(FileProvider.getUriForFile(context, authority, file), "video/mp4")
@@ -128,7 +117,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
                 )
                 result.success(true)
             } catch (e: Exception) {
-                // No player installed (ActivityNotFoundException), or the file is gone.
                 result.error("PLAY_FAILED", e.message, null)
             }
             return
@@ -151,7 +139,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
             context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            // One request at a time: a second tap while the dialog is up fails.
             if (pending != null || pendingVideo != null) {
                 result.error("BUSY", "A save is already waiting for permission.", null)
                 return
@@ -225,8 +212,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
     private suspend fun copyImage(bytes: ByteArray): String? {
         val folder = directory
         folder.mkdirs()
-        // Repeated lost readbacks can leave several possible active files.
-        // At the limit consult only our metadata, never the previous content.
         val existing = clipFiles(folder)
         if (existing.size >= MAX_CLIPS) {
             val activeName = withContext(Dispatchers.Main) {
@@ -241,7 +226,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
                 trimClips(folder, activeName)
                 if (clipFiles(folder).size >= MAX_CLIPS) return "busy"
             } else if (existing.count { it.name.startsWith(CLIP_PREFIX) } >= MAX_CLIPS) {
-                // Unmarked legacy clips must survive until a confirmed replacement.
                 return "busy"
             }
         }
@@ -258,7 +242,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
                     ?: return@withContext "busy"
                 val clipboard = host.getSystemService(ClipboardManager::class.java)
                     ?: return@withContext "unsupported"
-                // Once the binder call starts a lost reply need not mean failure.
                 attempted = true
                 clipboard.setPrimaryClip(clip)
                 val active = clipboard.primaryClip
@@ -288,7 +271,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
     @Suppress("DEPRECATION")
     private fun displaySize(): android.graphics.Point? {
         val window = currentActivity()?.windowManager ?: return null
-        // Use the full display even when Huda only occupies one pane.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val bounds = window.maximumWindowMetrics.bounds
             return android.graphics.Point(bounds.width(), bounds.height())
@@ -342,7 +324,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
         }
     }
 
-    /** Forwarded from `HudaActivity.onRequestPermissionsResult`. */
     fun onPermissionResult(requestCode: Int, grantResults: IntArray): Boolean {
         if (requestCode != PERMISSION_REQUEST_CODE) return false
         pendingVideo?.let { video ->
@@ -421,7 +402,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
         MediaScannerConnection.scanFile(context, arrayOf(file.path), arrayOf("image/png"), null)
     }
 
-    /** `name.png`, else `name (2).png` and so on, like the system does. */
     private fun uniqueFile(directory: File, name: String): File {
         var file = File(directory, "$name.png")
         var index = 2
@@ -432,11 +412,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
         return file
     }
 
-    /**
-     * `saveVideo {path, name}`: copies a finished MP4 into `Movies/Huda`
-     * (MediaStore Video on Android 10+; a file plus a media scan on 7–9, after
-     * the same storage permission images ask for). `true` once written.
-     */
     private fun saveVideoCall(call: MethodCall, result: MethodChannel.Result) {
         val file = call.argument<String>("path")?.let(::File)
         val name = call.argument<String>("name")?.let(::sanitize)
@@ -523,7 +498,6 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
             target = File(directory, "$name ($index).mp4")
             index++
         }
-        // Reserve our own file so a failed copy never deletes another save.
         check(target.createNewFile()) { "Could not reserve the video file." }
         try {
             file.inputStream().use { input -> target.outputStream().use { input.copyTo(it) } }

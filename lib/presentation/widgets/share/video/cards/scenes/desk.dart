@@ -8,9 +8,6 @@ import '../../engine/sketch.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// To my teacher: a writing desk from above. On the sheet the first letters
-/// are written, each measured with the dots of the pen, as every teacher of
-/// writing shows it; the light of the window wanders over the desk.
 class DeskPage extends CardPage {
   DeskPage(CardWords text)
     : super(
@@ -83,7 +80,6 @@ class DeskPage extends CardPage {
     ]);
   }
 
-  /// Thin lines drawn with a point, and the paper's lower edge.
   void _rules() {
     for (final y in const [644.0, 756.0]) {
       line(20, y, 520, y, 0xb98a78, .9, .5);
@@ -108,7 +104,6 @@ class DeskPage extends CardPage {
         const [.5, 0],
       ),
     );
-    // Two reed pens, the inkwell and a glass of tea.
     void pen(
       double x,
       double y,
@@ -195,10 +190,6 @@ class DeskPage extends CardPage {
     }
   }
 
-  // ------------------------------------------------------------- the letters
-
-  /// A stroke of a reed pen: its nib is held slanted, so the line swells and
-  /// thins by itself. It touches the paper with a corner first.
   void _pen(String shape, double nib, double f) {
     if (f <= 0) return;
     final wide = nib * min(1.0, sqrt(f / .02));
@@ -218,7 +209,6 @@ class DeskPage extends CardPage {
     path(out, 0x241c18, .8);
   }
 
-  /// The square dot of the pen.
   void _nokta(double x, double y, double z, double f, [int k = 0xb8341f]) {
     if (f <= 0) return;
     path(
@@ -237,15 +227,12 @@ class DeskPage extends CardPage {
       layer('wood');
       layer('paper');
       layer('rule');
-      // Three lines of practice; the first letters are there from the start.
       double w(double a, double b) =>
           e(1.0 + a * (duration - 4) / 10, 1.0 + b * (duration - 4) / 10);
-      // Alif, five dots high.
       _pen('M 466 572 C 463 590 462 616 465 642', 15, 1);
       for (int i = 0; i < 5; i++) {
         _nokta(488, 579 + i * 14.2, 6.6, 1);
       }
-      // Ba, and its dot.
       _pen(
         'M 408 612 C 408 634 396 642 366 643 C 338 644 322 640 316 622',
         15,
@@ -255,7 +242,6 @@ class DeskPage extends CardPage {
       for (int i = 0; i < 5; i++) {
         _nokta(334 + i * 14.6, 628, 5.6, w(2.4 + i * .16, 2.7 + i * .16));
       }
-      // Jim: its head, then the bowl that turns back under it.
       _pen('M 208 609 C 220 598 236 607 258 602', 14, w(3.5, 4.2));
       _pen(
         'M 256 603 C 226 612 196 632 200 660 C 204 688 238 692 262 676',
@@ -263,19 +249,16 @@ class DeskPage extends CardPage {
         w(4.2, 5.8),
       );
       _nokta(236, 650, 8, w(5.8, 6.2), 0x241c18);
-      // Dal.
       _pen(
         'M 118 604 C 130 612 144 628 140 637 C 134 645 112 643 92 639',
         14,
         w(6.6, 8.0),
       );
-      // The second line begins with the same alif.
       _pen('M 466 686 C 463 704 462 728 465 754', 15, w(8.4, 9.2));
       for (int i = 0; i < 5; i++) {
         _nokta(488, 692 + i * 14.2, 6.6, w(9.2 + i * .1, 9.4 + i * .1));
       }
       layer('things');
-      // Light of the window with the shadow of a branch in it.
       final go = 60 * life, sun = .85 + .1 * sin(t * .5) + .05 * sin(t * 1.2);
       for (final x in const [40.0, 296.0]) {
         path(

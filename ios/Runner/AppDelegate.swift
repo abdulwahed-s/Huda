@@ -37,21 +37,16 @@ import workmanager_apple
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    // Crash capture first, also for background launches without an engine.
     HudaDiagnostics.shared.start()
     WorkmanagerPlugin.setPluginRegistrantCallback { registry in
       GeneratedPluginRegistrant.register(with: registry)
     }
     IOSPrayerBackgroundRefresh.shared.register()
-    // Native enrollment and travel monitoring also run on a cold background
-    // launch where there is no Flutter view controller.
     prayerTravelMonitor = PrayerTravelMonitor(channel: nil)
     IOSPrayerBackgroundRefresh.shared.refreshLocation = { [weak self] in
       await self?.prayerTravelMonitor?.recoverNativeCandidate()
     }
 
-    // With the UIScene lifecycle UIKit sends activation to the scene, not
-    // to the app-level callbacks.
     NotificationCenter.default.addObserver(
       self, selector: #selector(sceneDidActivate),
       name: UIScene.didActivateNotification, object: nil)
@@ -73,9 +68,6 @@ import workmanager_apple
     return launched
   }
 
-  /// The Flutter engine is created with the first scene's view controller,
-  /// after launch. Background launches without a scene never get here, so
-  /// native work must not depend on these channels.
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "IOSFoldBridge") {
@@ -200,7 +192,6 @@ import workmanager_apple
   }
 
   override func applicationWillTerminate(_ application: UIApplication) {
-    // A normal termination, not a kill (the unclean-exit heuristic).
     HudaDiagnostics.shared.markCleanExit()
     super.applicationWillTerminate(application)
   }
@@ -211,7 +202,6 @@ import workmanager_apple
       "systemChanged",
       arguments: "significantTimeChange"
     )
-    // FlutterAppDelegate has no implementation or plugin forwarder for this optional callback.
   }
 
   override func application(
@@ -279,7 +269,6 @@ import workmanager_apple
       completionHandler()
       return
     }
-    // Reminders, and anything older releases queued through the plugin.
     if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
       let payload = response.notification.request.content.userInfo["payload"] as? String
     {
@@ -625,15 +614,8 @@ final class PrayerAppleLocationResolver {
   }
 }
 
-/// Reminders, random Athkar and calendar events for `AppleReminderBackend`.
-/// Requests keep the identifier and userInfo keys flutter_local_notifications
-/// used (the decimal ID, `NotificationId`, `payload`), so requests from older
-/// releases are listed, replaced and cancelled the same way, and taps route by
-/// payload. The macOS runner has the same channel in `MainFlutterWindow.swift`.
 enum ReminderNotificationsChannel {
   private static weak var channel: FlutterMethodChannel?
-  /// The latest tap, until Flutter takes it; it also covers the tap that
-  /// launched Huda.
   private static var pendingTap: String?
 
   static func register(messenger: FlutterBinaryMessenger) -> FlutterMethodChannel {
@@ -691,7 +673,6 @@ enum ReminderNotificationsChannel {
     return channel
   }
 
-  /// A tapped notification with a payload: Flutter opens its page.
   static func tapped(_ payload: String) {
     DispatchQueue.main.async {
       pendingTap = payload
@@ -699,8 +680,6 @@ enum ReminderNotificationsChannel {
     }
   }
 
-  /// How a notification with a payload shows while Huda is in front, from the
-  /// `present*` flags flutter_local_notifications stored (absent means shown).
   static func presentation(_ userInfo: [AnyHashable: Any]) -> UNNotificationPresentationOptions? {
     guard userInfo["payload"] is String else { return nil }
     let flag = { (key: String) in userInfo[key] as? Bool ?? true }
@@ -712,8 +691,6 @@ enum ReminderNotificationsChannel {
     return options
   }
 
-  /// Repeating: fixed minute, optional hour and Apple weekday (Sunday = 1),
-  /// with no time zone so it follows the device. Once: a fixed instant.
   static func request(_ arguments: [String: Any], repeating: Bool) -> UNNotificationRequest? {
     guard
       let id = arguments["id"] as? Int,
@@ -764,9 +741,6 @@ enum ReminderNotificationsChannel {
     return UNNotificationRequest(identifier: String(id), content: content, trigger: trigger)
   }
 
-  /// The plugin's shape. The ID comes from the identifier or `NotificationId`,
-  /// so prayers queued by `IOSPrayerNotificationScheduler` are listed too.
-  /// `yearly` marks the yearly calendar triggers Huda 4.3.0 queued.
   static func describe(_ request: UNNotificationRequest) -> [String: Any]? {
     guard let id = Int(request.identifier) ?? request.content.userInfo["NotificationId"] as? Int else {
       return nil
@@ -782,13 +756,7 @@ enum ReminderNotificationsChannel {
   }
 }
 
-/// The "Save image" action of the share sheets (`ShareImageSaver` in Dart):
-/// `saveImage` with `{bytes: PNG, name: String}` adds the image to Photos and
-/// returns `true`. Add-only access, so Huda never sees the library; a refusal
-/// is a `permission_denied` error.
 enum GalleryImageChannel {
-  /// `saveVideo {path, name}`: adds a finished MP4 to Photos with add-only
-  /// access; `true` once Photos confirms.
   static func saveVideo(_ arguments: Any?, _ result: @escaping FlutterResult) {
     guard
       let arguments = arguments as? [String: Any],
@@ -901,11 +869,7 @@ enum GalleryImageChannel {
   }
 }
 
-/// Finished videos handed to the system: the share sheet and the player
-/// (`VideoShare` in Dart).
 enum HudaVideoHandoff {
-  /// `shareVideos {paths, subject, cover, origin: [x, y, w, h]}`: the share
-  /// sheet with every part, named and pictured. Answers `success` or `dismissed` when it closes.
   static func share(_ arguments: Any?, _ result: @escaping FlutterResult) {
     let arguments = arguments as? [String: Any] ?? [:]
     let paths = arguments["paths"] as? [String] ?? []
@@ -919,12 +883,9 @@ enum HudaVideoHandoff {
     }
     let title = arguments["subject"] as? String ?? "Huda"
     let cover = (arguments["cover"] as? String).flatMap(UIImage.init(contentsOfFile:))
-    // Only the first file carries the title and poster: with several titled
-    // items the sheet says "5 Documents".
     var items: [Any] = paths.map(URL.init(fileURLWithPath:))
     items[0] = HudaVideoShareItem(url: URL(fileURLWithPath: paths[0]), title: title, cover: cover)
     let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
-    // iPad: from the Share button.
     if let popover = sheet.popoverPresentationController {
       popover.sourceView = host.view
       let origin = (arguments["origin"] as? [Double]) ?? []
@@ -939,8 +900,6 @@ enum HudaVideoHandoff {
     }
     var answered = false
     sheet.completionWithItemsHandler = { activity, completed, _, _ in
-      // Called again when an app's own sheet, opened from here, is cancelled
-      // and the share sheet stays up.
       if !completed && activity != nil && sheet.presentingViewController != nil { return }
       guard !answered else { return }
       answered = true
@@ -949,7 +908,6 @@ enum HudaVideoHandoff {
     host.present(sheet, animated: true)
   }
 
-  /// `playVideo {path}`: the system player, full screen; `true` once shown.
   static func play(_ arguments: Any?, _ result: @escaping FlutterResult) {
     guard
       let path = (arguments as? [String: Any])?["path"] as? String,
@@ -962,13 +920,11 @@ enum HudaVideoHandoff {
       result(FlutterError(code: "unavailable", message: "No window to present from.", details: nil))
       return
     }
-    // The recitation is heard with the silent switch on, like the reader's.
     let session = AVAudioSession.sharedInstance()
     if session.category != .playback { try? session.setCategory(.playback) }
     let screen = AVPlayerViewController()
     screen.player = AVPlayer(url: URL(fileURLWithPath: path))
     screen.allowsPictureInPicturePlayback = false
-    // The Lock Screen controls belong to the Quran player.
     screen.updatesNowPlayingInfoCenter = false
     host.present(screen, animated: true) { screen.player?.play() }
     result(true)
@@ -985,7 +941,6 @@ enum HudaVideoHandoff {
   }
 }
 
-/// One finished video in the share sheet, with the film's title and poster.
 final class HudaVideoShareItem: NSObject, UIActivityItemSource {
   init(url: URL, title: String, cover: UIImage?) {
     self.url = url

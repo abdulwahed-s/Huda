@@ -16,7 +16,6 @@
             android:gravity="start" android:textAlignment="viewStart"
             android:maxLines="1" android:includeFontPadding="true" />
     </LinearLayout>
-    <!-- Baseline-aligned so the prayer time sits on the countdown's text line. -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:baselineAligned="true">
         <TextView android:id="@+id/samsung_prayer_countdown" android:text="@string/samsung_lock_prayer_preview_countdown"

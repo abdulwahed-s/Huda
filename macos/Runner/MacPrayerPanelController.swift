@@ -6,10 +6,7 @@ private final class MacPrayerPanel: NSPanel {
   override var canBecomeKey: Bool { true }
   override var canBecomeMain: Bool { false }
   var emergencyExit: (() -> Void)?
-  /// Return / keypad Enter: the Dismiss action (it refuses while committed).
   var confirm: (() -> Void)?
-  /// Focus takes the keyboard at prayer time, possibly mid-typing. Return and
-  /// Escape meant for the user's own app are ignored until then.
   var acceptsKeysAfter = Date.distantPast
   private var settling: Bool { Date() < acceptsKeysAfter }
   override func cancelOperation(_ sender: Any?) { if !settling { emergencyExit?() } }
@@ -20,7 +17,6 @@ private final class MacPrayerPanel: NSPanel {
     return super.performKeyEquivalent(with: event)
   }
   override func sendEvent(_ event: NSEvent) {
-    // The earliest point: before key equivalents and SwiftUI shortcuts.
     if event.type == .keyDown && [36, 53, 76].contains(event.keyCode) && settling { return }
     super.sendEvent(event)
   }
@@ -98,8 +94,6 @@ final class MacPrayerPanelController: ObservableObject {
     return policy.focusStyle == .immersive ? screen.frame
       : NSRect(x: visible.maxX - 436, y: visible.maxY - 496, width: 420, height: 480)
   }
-  /// Displays were added, removed or rearranged. Existing panels only move,
-  /// without taking the keyboard again or replaying their opening.
   private func screensChanged() {
     guard session != nil else { return }
     let selected = selectedScreens()
@@ -116,31 +110,21 @@ final class MacPrayerPanelController: ObservableObject {
       panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
       if #available(macOS 13.0, *) { panel.collectionBehavior.insert(.canJoinAllApplications) }
       panel.hidesOnDeactivate = false; panel.isFloatingPanel = true
-      // isFloatingPanel resets the level to floating; apply our level last.
-      // Above the menu bar, Dock and full-screen apps; below system alerts and
-      // the screen saver, so macOS can still surface what it needs to.
       panel.level = .statusBar
       panel.isReleasedWhenClosed = false
-      // The Focus page draws its own shape: a rounded card, or the whole screen.
       panel.isOpaque = false; panel.backgroundColor = .clear; panel.hasShadow = !immersive
       panel.emergencyExit = { [weak self] in self?.dismiss(force: true) }
       panel.confirm = { [weak self] in self?.dismiss() }
       if configuration.themeMode != "system" {
         panel.appearance = NSAppearance(named: configuration.themeMode == "dark" ? .darkAqua : .aqua)
       }
-      // The page follows the window's size, so a display change only resizes.
       let host = NSHostingController(rootView: MacPrayerFocusView(controller: self)
         .environment(\.layoutDirection, PrayerMenuBarController.usesRightToLeftLayout(for: configuration.locale) ? .rightToLeft : .leftToRight)
         .frame(maxWidth: .infinity, maxHeight: .infinity))
-      // A flexible ScrollView has no intrinsic height. The screen selection
-      // owns sizing, so SwiftUI must not resize the window to that ideal size.
       if #available(macOS 13.0, *) { host.sizingOptions = [] }
       panel.contentViewController = host
       panel.setFrame(frame, display: false)
       panel.orderFrontRegardless()
-      // Nonactivating panels can receive keyboard input without activating the
-      // app, including over another app's Space. Escape works once the panel
-      // has settled (acceptsKeysAfter).
       if takingKeyboard || panels.isEmpty && NSApp.keyWindow == nil {
         panel.acceptsKeysAfter = Date().addingTimeInterval(1.5)
         panel.makeKey()
@@ -168,7 +152,6 @@ final class MacPrayerPanelController: ObservableObject {
   }
   var textScale: Double { configuration.textScale ?? 1 }
   private var format: MacPrayerFormat { MacPrayerFormat(configuration) }
-  /// Jumu'ah for a Friday Dhuhr.
   var prayerName: String { format.prayerName(prayer, at: prayerTime, zone: zone) }
   var clock: String { format.clock(prayerTime, zone: zone) }
   var countdown: String {
@@ -177,21 +160,15 @@ final class MacPrayerPanelController: ObservableObject {
   }
   var progress: Double { min(1, max(0, 1 - remaining / total)) }
   var isRightToLeft: Bool { PrayerMenuBarController.usesRightToLeftLayout(for: configuration.locale) }
-  /// "Tuesday 8 December", in the app's language.
   var dayText: String {
     format.date(prayerTime, zone: zone, template: "EEEEdMMMM")
   }
-  /// The day's engraving, as in the menu bar.
   var pattern: String {
     var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
     return PrayerMenuSnapshot.pattern(weekday: calendar.component(.weekday, from: prayerTime))
   }
 }
 
-/// Focus at prayer time, in the menu almanac's language (owner-approved
-/// 2026-12-08): the prayer's name is the headline, the verse is set like the
-/// menu's line, and the time left is a contents-page leader. Compact is a
-/// Tinted card; immersive covers the screen in the palette's chrome.
 private struct MacPrayerFocusView: View {
   @ObservedObject var controller: MacPrayerPanelController
   @Environment(\.colorScheme) private var colorScheme
@@ -211,7 +188,6 @@ private struct MacPrayerFocusView: View {
   private var tint: (surface: Double, glow: Double) {
     !dark ? (0.11, 0.40) : tokens.pureBlack ? (0.20, 0.50) : (0.30, 0.60)
   }
-  // Compact is Tinted; immersive is Deep (chrome, its cream text and gilt).
   private var ink: Color { immersive ? tokens.onChrome.color : tokens.onSurface.color }
   private var soft: Color { immersive ? tokens.onChrome.color.opacity(0.68) : tokens.onSurfaceVariant.color }
   private var ornament: Color { immersive ? tokens.gilt.color : tokens.ornament.color }
@@ -248,8 +224,6 @@ private struct MacPrayerFocusView: View {
     .onAppear(perform: open)
   }
 
-  // MARK: The opening
-
   private func open() {
     guard !reduceMotion else { opened = true; return }
     DispatchQueue.main.async {
@@ -266,8 +240,6 @@ private struct MacPrayerFocusView: View {
     }
   }
 
-  // MARK: Background
-
   @ViewBuilder private var background: some View {
     if immersive {
       ZStack {
@@ -275,7 +247,6 @@ private struct MacPrayerFocusView: View {
                        startPoint: UnitPoint(x: 0.4, y: 0), endPoint: UnitPoint(x: 0.6, y: 1))
         EllipticalGradient(colors: [tokens.gilt.color.opacity(0.16), .clear],
                        center: UnitPoint(x: 0.5, y: -0.1), startRadiusFraction: 0, endRadiusFraction: 0.7)
-        // The lantern glow breathes slowly while Focus lasts.
         EllipticalGradient(colors: [tokens.gilt.color.opacity(0.12), .clear],
                        center: UnitPoint(x: 0.5, y: 0), startRadiusFraction: 0, endRadiusFraction: 0.4)
           .opacity(breathing ? 0.35 : 1)
@@ -295,7 +266,6 @@ private struct MacPrayerFocusView: View {
     }
   }
 
-  /// The day's engraving centred [inset] points in from [corner].
   @ViewBuilder private func engraving(reach: Int, corner: Alignment, inset: CGFloat) -> some View {
     if let image = menu?.engraving(controller.pattern, reach: reach) {
       let size = CGFloat(reach * 2 + 4)
@@ -315,11 +285,8 @@ private struct MacPrayerFocusView: View {
     }
   }
 
-  // MARK: The page
-
   private var column: some View {
     VStack(alignment: .leading, spacing: 0) {
-      // Large text scrolls; the timer and the exits always stay in view.
       FitsOrScrolls { content }
       if !immersive { Spacer(minLength: 12) } else { Spacer().frame(height: 56) }
       timer.rise(opened, 0.8)
@@ -358,7 +325,6 @@ private struct MacPrayerFocusView: View {
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  /// The prayer's name; light passes across it twice as Focus opens.
   private var name: some View {
     let font = amiri(immersive ? 132 : 64)
     let title = controller.prayerName
@@ -371,7 +337,6 @@ private struct MacPrayerFocusView: View {
         GeometryReader { proxy in
           let band = proxy.size.width * 0.7
           let travel = rtl ? 1 - shine : shine
-          // Positioned in left-to-right space so the sweep ends off the text.
           LinearGradient(
             colors: [.clear, shineTone.color, shineTone.mixed(with: .init(argb: 0xFFFFFFFF), 0.45).color,
                      shineTone.color, .clear],
@@ -386,9 +351,7 @@ private struct MacPrayerFocusView: View {
       }
   }
 
-  /// An-Nisa 4:103 in the original, in the reader's Quran font.
   private var verse: some View {
-    // The verse is always Arabic, so it and its reference sit on the right.
     VStack(alignment: rtl ? .leading : .trailing, spacing: 4) {
       Text(controller.text("verse", "Indeed, prayer has been decreed upon the believers at specified times."))
         .font(controller.font(immersive ? 34 : 22))
@@ -404,9 +367,6 @@ private struct MacPrayerFocusView: View {
     .frame(maxWidth: .infinity, alignment: rtl ? .leading : .trailing)
   }
 
-  /// "Time remaining", a leader, and the time: the gilt rule and its diamond
-  /// travel toward the numbers as Focus passes; the diamond beats while
-  /// Focus is committed.
   private var timer: some View {
     HStack(alignment: .firstTextBaseline, spacing: 10) {
       Text(controller.text("remaining", "Time remaining"))
@@ -431,8 +391,6 @@ private struct MacPrayerFocusView: View {
     }
   }
 
-  /// One action at a time: Dismiss also stops the adhan (onDismiss), so the
-  /// adhan's Stop only appears while Focus can't be closed yet.
   @ViewBuilder private var status: some View {
     if locked {
       HStack(spacing: 8) {
@@ -502,7 +460,6 @@ private struct MacPrayerFocusView: View {
     .padding(.top, immersive ? 0 : 14)
   }
 
-  /// Amiri's middle dot reads as an Arabic-Indic zero beside those digits.
   static func separated(_ text: String) -> String {
     text.unicodeScalars.contains { (0x0660...0x0669).contains($0.value) }
       ? text.replacingOccurrences(of: " · ", with: "، ") : text

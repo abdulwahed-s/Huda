@@ -1,15 +1,3 @@
-// Server-side port of the client scrubber (plan section 4.4).
-//
-// This is a line-by-line port of `scrubText()` / `scrubTree()` in
-// `lib/core/diagnostics/classify.dart`, specified in
-// `tools/crash/fixtures/README.md` and pinned by the shared vectors in
-// `tools/crash/fixtures/scrub_vectors.json` (`scrub_test.ts` runs all of
-// them). Change the Dart code, the README, the vectors and this file together.
-//
-// Dart and JavaScript regular expressions share ECMAScript semantics (no `u`
-// flag here, so both work on UTF-16 code units). `matchAsPrefix(s, i)` is a
-// sticky (`y`) match at `lastIndex = i`.
-
 export interface ScrubResult {
   text: string;
   rules: Set<string>;
@@ -23,7 +11,6 @@ function rx(source: string, flags = ""): RegExp {
   return new RegExp(source, flags);
 }
 
-/** Dart `pattern.matchAsPrefix(input, start)`. */
 function matchAsPrefix(
   sticky: RegExp,
   input: string,
@@ -51,8 +38,6 @@ const formatSource = rx(
 );
 const jwt = rx(R`\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*`, "g");
 const bearer = rx(R`\b[Bb]earer\s+[A-Za-z0-9._~+/=-]+`, "g");
-// A URL scheme, starting where a run of scheme characters starts. At least two
-// characters: `D://Work/x.pdf` is a drive, not a URL.
 const urlScheme = rx(R`(?<![A-Za-z0-9+.\-])[A-Za-z][A-Za-z0-9+.\-]+://`, "g");
 const credentialPair = rx(
   R`\b(apikey|api_key|access_token|refresh_token|token|key|secret|password|passwd|auth)=[^&\s"` +
@@ -60,9 +45,6 @@ const credentialPair = rx(
     R`<>)]+`,
   "gi",
 );
-// `user:password@` (or `user@`) in a URL's authority (Dart `_urlUserinfo`).
-// A `user@` has no `/` or blank; a `user:password@` may have them in the
-// password (at most 64 characters each), but not a port.
 const urlUserinfo = rx(
   R`(?<![A-Za-z0-9+.\-])([A-Za-z][A-Za-z0-9+.\-]+://)(?:[^/?#@\s"` + "'" +
     R`<>\\]+|[^/?#@\s:"` + "'" +
@@ -81,10 +63,6 @@ const email = rx(
 const sid = rx(R`\bS-1-5-21(?:-\d+){3,}\b`, "g");
 const decimal = rx(R`(?<![\w.])-?\d+\.\d{4,}(?!\w|\.\d)`, "g");
 
-// ---------------------------------------------------------------------------
-// Paths: `app_path`, `home_path`, `user_file`.
-// ---------------------------------------------------------------------------
-
 const notAfterPathChar = R`(?<![A-Za-z0-9_.\-])`;
 const sep = R`(?:\\{1,2}|/)`;
 const userChar = R`(?:[^\\/\n\r\t"<>|:*?']|'(?=[A-Za-z0-9_\u0080-\uffff]))`;
@@ -99,7 +77,6 @@ const iosContainerPath = rx(
   R`/(?:private/)?var/mobile/Containers/(?:Data/Application|Shared/AppGroup|Data/PluginKitPlugin)/[0-9A-Fa-f-]{36}/`,
   "g",
 );
-// The iOS app bundle container (its id changes with every install/update).
 const iosBundlePath = rx(
   R`/(?:private/)?var/containers/Bundle/Application/[0-9A-Fa-f-]{36}/`,
   "g",
@@ -139,7 +116,6 @@ const linuxHomePath = rx(
 function homePaths(input: string, route: boolean): string {
   // deno-lint-ignore no-explicit-any
   const swap = (...args: any[]): string => {
-    // args: match, g1, g2, ..., offset, string
     const groups = args.slice(1, args.length - 2);
     for (const g of groups) {
       if (g !== undefined) return "~/";
@@ -207,7 +183,6 @@ const wellKnownFolders = new Set([
   "onedrive",
 ]);
 
-/** URL schemes whose path names the person's document or share. */
 const documentSchemes = new Set([
   "content://",
   "smb://",
@@ -491,8 +466,6 @@ function userFiles(input: string, route: boolean): string {
         if (slash + 1 < stop) {
           let name = lastSegment(input.substring(slash + 1, stop));
           let extension = ownExtension.exec(name)?.[1];
-          // A share path: a name with spaces runs on as in a user location
-          // (rule 7). A content URI's path is percent-encoded.
           if (
             lower !== "content://" && extension === undefined && stop < n &&
             (input.charCodeAt(stop) === SPACE || input.charCodeAt(stop) === TAB)
@@ -689,14 +662,12 @@ const rules: Rule[] = [
   { name: "decimal", apply: (s) => replaceAllLiteral(s, decimal, "<num>") },
 ];
 
-/** Same as Dart `kMaxScrubInputChars`. */
 export const MAX_SCRUB_INPUT_CHARS = 64 * 1024;
 
 export function capText(text: string, max: number): string {
   return text.length <= max ? text : `${text.substring(0, max - 1)}…`;
 }
 
-/** Applies every rule in order and reports which ones changed the text. */
 export function scrubText(input: string, route = false): ScrubResult {
   if (input.length === 0) return { text: "", rules: new Set() };
   let text = input.length > MAX_SCRUB_INPUT_CHARS
@@ -713,7 +684,6 @@ export function scrubText(input: string, route = false): ScrubResult {
   return { text, rules: fired };
 }
 
-/** Keys whose values are identifiers or timestamps, never free text. */
 const unscrubbedKeys = new Set([
   "event_id",
   "fingerprint",
@@ -727,18 +697,10 @@ const unscrubbedKeys = new Set([
   "feedback_id",
 ]);
 
-/** Keys that hold app routes (`scrubText` route mode). */
 const routeKeys = new Set(["route", "route_stack"]);
 
-/** Deeper values are replaced; no client builds them (the request is refused earlier). */
 export const MAX_TREE_DEPTH = 32;
 
-/**
- * Scrubs every string in a JSON tree, except identifier keys. Same as Dart
- * `scrubTree`, plus the README's breadcrumb rule: the `msg` of a breadcrumb
- * whose `cat` is `nav` is a route (the Dart client applies it when the crumb is
- * recorded, `breadcrumbs.dart`).
- */
 export function scrubTree(
   value: unknown,
   fired: Set<string>,

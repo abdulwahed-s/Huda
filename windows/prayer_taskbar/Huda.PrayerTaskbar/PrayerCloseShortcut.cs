@@ -2,8 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace Huda.PrayerTaskbar;
 
-/// Alt+F4 cannot be registered as a hotkey on every Windows configuration.
-/// Listen only during Focus, on a dedicated message thread; retain no input.
 internal sealed class PrayerCloseShortcut : IDisposable
 {
     private readonly Func<bool> _dismiss;
@@ -27,7 +25,7 @@ internal sealed class PrayerCloseShortcut : IDisposable
     private void Listen()
     {
         _threadId = NativeMethods.GetCurrentThreadId();
-        NativeMethods.PeekMessage(out _, 0, 0, 0, 0); // Establish the message queue.
+        NativeMethods.PeekMessage(out _, 0, 0, 0, 0);
         try {
             _hook = NativeMethods.SetWindowsHookEx(13, _procedure, NativeMethods.GetModuleHandle(null), 0);
             Installed = _hook != 0;
@@ -45,7 +43,6 @@ internal sealed class PrayerCloseShortcut : IDisposable
     {
         if (code >= 0 && Volatile.Read(ref _active) != 0 && (message == 0x100 || message == 0x104)) {
             var input = Marshal.PtrToStructure<NativeMethods.KeyboardInput>(data);
-            // F4 is the current key; modifier state belongs to preceding events.
             if (input.Key == 0x73 && (input.Flags & 0x20) != 0 &&
                 !Down(0x11) && !Down(0x10) && !Down(0x5B) && !Down(0x5C)) {
                 if (_requested || _dismiss()) { _requested = true; return 1; }

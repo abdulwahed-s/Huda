@@ -55,7 +55,6 @@ List<int?> _utcTimes(DailyPrayerTimes times) => [
 
 void main() {
   test('every 2027 instant matches the previous default in four cities', () {
-    // SHA-256 of all six UTC instants for each day, captured before the change.
     const before = {
       'Makkah':
           'f007c01805379946bbb8adf646ed0742cf91801aa3b0839f19fe13455d26bd9d',

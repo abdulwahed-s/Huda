@@ -30,10 +30,6 @@ import 'video_looks.dart';
 import 'video_maker.dart';
 import 'video_texts.dart';
 
-/// The share sheet's two modes: the image studio and, beside it, the video
-/// studio, switched by Image | Video in the title row. Both stay alive
-/// while the sheet is open, so switching keeps every choice. A started
-/// video takes the sheet in place (its progress, then the result).
 class ShareModes extends StatefulWidget {
   const ShareModes({
     super.key,
@@ -46,15 +42,11 @@ class ShareModes extends StatefulWidget {
 
   final String title;
 
-  /// The image studio.
   final Widget image;
 
-  /// The video studio; [started] takes the sheet to the job. Null hides
-  /// Video (Linux, the web, a card with no film).
   final Widget Function(BuildContext context, ValueChanged<VideoJob> started)?
   video;
 
-  /// A card: "Back to cards" while it is made.
   final bool card;
   final VideoRenderJobs? jobs;
 
@@ -88,7 +80,6 @@ class _ShareModesState extends State<ShareModes> {
             film: l.videoModeVideo,
           );
     final job = _job;
-    // A card whose wording has no film (a day's options across cards).
     final showVideo = _video && video != null;
     return Stack(
       fit: StackFit.expand,
@@ -140,7 +131,6 @@ class _ShareModesState extends State<ShareModes> {
             job: job,
             jobs: widget.jobs,
             card: widget.card,
-            // Cancelled: back to the studio as it was.
             onMakeAgain: () => setState(() => _job = null),
           ),
       ],
@@ -148,8 +138,6 @@ class _ShareModesState extends State<ShareModes> {
   }
 }
 
-/// What [VideoStudio] edits besides the maker: the Quran range (shared
-/// with Image) and the names on a card (shared with Image).
 class VideoStudio extends StatefulWidget {
   const VideoStudio({
     super.key,
@@ -167,12 +155,10 @@ class VideoStudio extends StatefulWidget {
   final VideoSubject subject;
   final ValueChanged<VideoJob> onStarted;
 
-  /// The surah's ayat for Verses (Quran).
   final QuranRange? range;
   final void Function(int first, int last)? onRange;
   final String? fontFamily;
 
-  /// The names as typed (cards), shared with Image.
   final ValueNotifier<(String?, String?)>? names;
   final VoidCallback? onShareText;
   final FutureOr<void> Function()? onCopyText;
@@ -188,7 +174,6 @@ class _VideoStudioState extends State<VideoStudio>
   VideoMaker? _maker;
   VideoMaker get maker => _maker!;
 
-  /// Ticks when anything changes, so an open tool sheet follows.
   final _changes = ValueNotifier<int>(0);
   String? _open;
   bool _starting = false;
@@ -197,13 +182,11 @@ class _VideoStudioState extends State<VideoStudio>
   FilmPlayer? _player;
   bool _muted = false;
 
-  /// What the stage shows, for telling a real change from a measured length.
   Object? _shown;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Image is in front, or the video is being made.
     if (!TickerMode.valuesOf(context).enabled) _stop(rebuild: false);
     final language = Localizations.localeOf(context).languageCode;
     if (_maker?.language == language) return;
@@ -257,8 +240,6 @@ class _VideoStudioState extends State<VideoStudio>
 
   void _changed() {
     if (!mounted) return;
-    // A range set by the sheet's own rebuild: an open tool sheet (another
-    // route) follows after this frame.
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _changed());
@@ -273,8 +254,6 @@ class _VideoStudioState extends State<VideoStudio>
     setState(() {});
     _changes.value++;
   }
-
-  // ---------------------------------------------------------- preview
 
   void _play() {
     if (_player case final player?) return player.toggle();
@@ -305,8 +284,6 @@ class _VideoStudioState extends State<VideoStudio>
     );
   }
 
-  /// A film that is playing starts again, so that the choice is seen or
-  /// heard.
   void _choose(VoidCallback change) {
     final player = _player;
     final playing = player != null && (player.film == null || player.playing);
@@ -332,7 +309,6 @@ class _VideoStudioState extends State<VideoStudio>
     player
       ..removeListener(_played)
       ..stop();
-    // The stage may still be painting it in this frame.
     WidgetsBinding.instance.addPostFrameCallback((_) => player.dispose());
     if (rebuild && mounted) setState(() {});
   }
@@ -352,8 +328,6 @@ class _VideoStudioState extends State<VideoStudio>
   }
 
   bool get _card => maker.subject is CardVideoSubject;
-
-  // ------------------------------------------------------------- make
 
   Future<void> _make() async {
     if (_starting) return;
@@ -415,8 +389,6 @@ class _VideoStudioState extends State<VideoStudio>
     }
   }
 
-  // ------------------------------------------------------------ tools
-
   List<VideoTool> _tools(AppLocalizations l) => [
     if (_card)
       VideoTool(
@@ -456,7 +428,6 @@ class _VideoStudioState extends State<VideoStudio>
     ),
   ];
 
-  /// Reciter is a tall picker; the others are small sheets over the studio.
   Future<void> _openTool(VideoTool tool) async {
     if (_open != null) return;
     if (tool.id == 'nature') return _setNature(!maker.options.nature);
@@ -585,7 +556,6 @@ class _VideoStudioState extends State<VideoStudio>
     ]);
   }
 
-  /// The Mushaf whose pages are shown, when there are more than one.
   Widget _editionRow(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final editions = [for (final m in maker.mushafs) m.pack];
@@ -668,7 +638,6 @@ class _VideoStudioState extends State<VideoStudio>
     );
   }
 
-  /// A card with its ayah recited, or its message alone.
   Widget _recitedChoice(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return SizedBox(
@@ -683,8 +652,6 @@ class _VideoStudioState extends State<VideoStudio>
     );
   }
 
-  /// Wide windows: with or without the recitation (a card), the reciter and
-  /// the nature sounds together.
   Widget _soundPanel(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final o = maker.options;
@@ -749,15 +716,12 @@ class _VideoStudioState extends State<VideoStudio>
     _audio.stopSample();
   }
 
-  // ------------------------------------------------------------ stage
-
   Object _stillKey(AppLocalizations l, VideoDigits digits) {
     final o = maker.options;
     return (
       'studio',
       maker.subject,
       (o.look, maker.mushaf?.pack),
-      // Its first part has a reference of its own.
       o.split && maker.splittable ? o.splitSeconds : null,
       o.translated,
       o.recited,
@@ -783,11 +747,9 @@ class _VideoStudioState extends State<VideoStudio>
         child: Center(child: HudaLampSpinner(size: 22, color: tokens.ornament)),
       );
     } else {
-      // As sharp as the film that starts on top of it.
       picture = LayoutBuilder(
         builder: (context, box) => VideoStill(
           key: const ValueKey('video_still'),
-          // Where a page turns depends on when the words are recited.
           stillKey: (_stillKey(l, digits), maker.timed),
           film: () => maker.firstFilm(l, digits),
           width: (box.maxWidth * MediaQuery.devicePixelRatioOf(context))
@@ -932,7 +894,6 @@ class _VideoStudioState extends State<VideoStudio>
       child: _stage(context),
     );
     if (MediaQuery.textScalerOf(context).scale(10) / 10 > 1.3) {
-      // Large text: the sheet scrolls and the film keeps a readable size.
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -961,7 +922,6 @@ class _VideoStudioState extends State<VideoStudio>
     );
   }
 
-  /// Wide windows: the film beside one column with everything else.
   Widget _side(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final digits = VideoDigits.of(context);
@@ -1053,7 +1013,6 @@ class _VideoStudioState extends State<VideoStudio>
   }
 }
 
-/// The pinned bar under a video view (as the image studio's).
 class VideoFooter extends StatelessWidget {
   const VideoFooter({super.key, required this.children});
   final List<Widget> children;
@@ -1092,8 +1051,6 @@ class VideoFooter extends StatelessWidget {
   }
 }
 
-/// A tall picker's body: its head (with the dialog's close), then the
-/// scrolling content.
 class _TallPanel extends StatelessWidget {
   const _TallPanel({required this.title, required this.child});
   final String title;
@@ -1122,11 +1079,6 @@ class _TallPanel extends StatelessWidget {
   }
 }
 
-// ------------------------------------------------------------ reciters
-
-/// The reciters a video can use (Arabic editions with ayah-by-ayah audio),
-/// each recitation once, in the reader's order and names. Until the reader
-/// has loaded its list, the ones Huda knows by itself.
 List<(String, String)> videoReciters(String language, VideoReciter chosen) {
   final out = <(String, String)>[];
   void add(String id) {
@@ -1162,9 +1114,6 @@ List<(String, String)> videoReciters(String language, VideoReciter chosen) {
   return out;
 }
 
-/// Reciter: the reader's own list style (outlined rows, a check on the chosen
-/// one). Each can be heard reciting the video's first ayah before it is
-/// chosen.
 class _ReciterPanel extends StatelessWidget {
   const _ReciterPanel({
     required this.maker,

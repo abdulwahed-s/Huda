@@ -29,7 +29,6 @@ class PrayerSoundStatus {
 
   final PrayerSoundState state;
 
-  /// 0–1 while downloading; null before the first bytes arrive.
   final double? progress;
   final PrayerAudioDownloadFailure? failure;
 
@@ -37,9 +36,6 @@ class PrayerSoundStatus {
       state == PrayerSoundState.builtIn || state == PrayerSoundState.ready;
 }
 
-/// The adhan recordings on this device: which are ready offline, downloads
-/// with progress and cancel, removal, and previews. One instance outlives
-/// the settings sheet, so a download keeps going after it closes.
 class PrayerAudioLibrary extends ChangeNotifier {
   PrayerAudioLibrary({
     required Future<PrayerAudioRepository> Function() repository,
@@ -80,11 +76,9 @@ class PrayerAudioLibrary extends ChangeNotifier {
   bool loading = false;
   bool catalogFailed = false;
 
-  /// The saved list is shown because the latest one couldn't be fetched.
   bool get catalogOutdated => _catalogOutdated;
   bool _catalogOutdated = false;
 
-  /// The reciter being previewed, and whether it is the whole adhan.
   String? previewing;
   bool previewFull = false;
 
@@ -100,14 +94,12 @@ class PrayerAudioLibrary extends ChangeNotifier {
     return null;
   }
 
-  /// The audio version a selection of this reciter saves.
   String versionFor(PrayerAudioReciter reciter) =>
       reciter.isBundled ? 'v1' : catalog!.version;
 
   PrayerSoundStatus status(String id) =>
       _status[id] ?? const PrayerSoundStatus(PrayerSoundState.notDownloaded);
 
-  /// Bytes used by downloaded recordings (the built-in one is not counted).
   int get downloadedBytes => reciters
       .where((reciter) => status(reciter.id).state == PrayerSoundState.ready)
       .fold(
@@ -145,8 +137,6 @@ class PrayerAudioLibrary extends ChangeNotifier {
     }
   }
 
-  /// Downloads and verifies [id]; true once it is ready offline. A second
-  /// call while downloading waits for the same download.
   Future<bool> download(String id) {
     if (status(id).available) return Future.value(true);
     return _downloads[id] ??= _download(
@@ -195,8 +185,6 @@ class PrayerAudioLibrary extends ChangeNotifier {
       return false;
     } catch (error) {
       debugPrint('Adhan download failed: $error');
-      // Only a file-system error means storage; anything else (like a
-      // native install error) must not tell the user to free up space.
       _status[id] = PrayerSoundStatus(
         PrayerSoundState.failed,
         failure: error is FileSystemException
@@ -212,7 +200,6 @@ class PrayerAudioLibrary extends ChangeNotifier {
 
   void cancel(String id) => _tokens[id]?.cancel();
 
-  /// Removes a downloaded recording. The caller makes sure no prayer uses it.
   Future<void> remove(String id) async {
     final reciter = this.reciter(id);
     if (reciter == null || reciter.isBundled) return;
@@ -225,8 +212,6 @@ class PrayerAudioLibrary extends ChangeNotifier {
   AudioPlayer get _audio => _player ?? getIt<AudioPlayer>();
   AudioCoordinator get _owner => _coordinator ?? getIt<AudioCoordinator>();
 
-  /// Plays a sample: the short recording, or the whole adhan when [full].
-  /// Recordings that aren't downloaded stream from the catalog.
   Future<void> preview(String id, {bool full = false, double? volume}) async {
     final reciter = this.reciter(id);
     if (reciter == null) return;

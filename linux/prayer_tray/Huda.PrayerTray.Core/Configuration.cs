@@ -4,7 +4,6 @@ using Huda.PrayerTaskbar.Core;
 
 namespace Huda.PrayerTray.Core;
 
-// Flutter owns this exchange. Windows preferences never enter the Linux wire contract.
 public sealed record TrayConfiguration
 {
     public required int SchemaVersion { get; init; }
@@ -18,7 +17,6 @@ public sealed record TrayConfiguration
     public PrayerNotificationContract? NotificationContract { get; init; }
     public DateTimeOffset? CutoverInstantUtc { get; init; }
     public IReadOnlyList<int> HandledOccurrenceIds { get; init; } = [];
-    /// <summary>Reminders, random Athkar and calendar events this companion delivers.</summary>
     public IReadOnlyList<ReminderRule> ReminderRules { get; init; } = [];
     public static JsonSerializerOptions JsonOptions { get; } = new(JsonSerializerDefaults.Web);
     public static readonly string[] Locales = ["ar", "bn", "de", "en", "es", "fr", "ms", "ru", "tr", "ur"];

@@ -30,17 +30,12 @@ class QuranWidgetService {
     'quranWidgetAyahColor',
     'quranWidgetTranslationColor',
     'quranWidgetAccentColor',
-    // Fitting is always on since the gilt-strapwork redesign.
     'quranWidgetAyahAutoFit',
     'quranWidgetTranslationAutoFit',
   ];
 
-  /// The widget's colours for the effective palette, both appearances
-  /// ([QuranWidgetColors.payload]).
   static const _colorsKey = 'quranWidgetColors';
 
-  /// The app's appearance setting as the widget should follow it: `light`,
-  /// `dark` or `system` (the widget then follows the device).
   static const _appearanceKey = 'quranWidgetAppearance';
   static const _rotationOffsetKey = 'quranWidgetRotationOffset';
   static const _migrationKey = 'quran_widget_standalone_migrated_v1';
@@ -446,7 +441,6 @@ enum QuranWidgetTranslationLanguage {
   }
 }
 
-/// The widget's palette: the app's own (automatic) or one of the app's palettes.
 enum QuranWidgetVisualTheme {
   auto,
   teal,
@@ -467,12 +461,10 @@ enum QuranWidgetVisualTheme {
 
   String get storage => name;
 
-  /// The palette this choice paints with; null follows the app's.
   AppColorTheme? get palette => this == auto
       ? null
       : AppColorTheme.values.firstWhere((theme) => theme.name == name);
 
-  /// The twelve pre-Lantern widget themes move to the nearest palette.
   static const _legacy = {
     'ocean': blue,
     'sunset': orange,

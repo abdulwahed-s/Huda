@@ -165,8 +165,6 @@ class HudaSettingsRow extends StatelessWidget {
   final IconData icon;
   final String title;
 
-  /// What is chosen, at the end of the title's line, or under it when both
-  /// don't fit.
   final String? value;
   final String? subtitle;
   final Widget? trailing;

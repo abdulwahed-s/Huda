@@ -54,8 +54,6 @@ class SahurSchedulerTest {
         assertTrue(runtime.sahur.rows().last().utcMillis > before.last().utcMillis)
     }
     @Test fun beforeFajrUsesOwnedInstantsAndKeepsThePreviousCivilDayWhenNeeded() = offMain {
-        // Two days out: 150 minutes before a 01:00 Fajr tomorrow is 22:30 today,
-        // which is already past when the suite runs late in the evening.
         val day = tomorrow.plusDays(1)
         val fajr = parent(day, 1)
         runtime.sahur.apply(SahurSettings(enabled = true, type = 1, minutesBeforeFajr = 150))

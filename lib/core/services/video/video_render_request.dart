@@ -10,16 +10,11 @@ import 'word_times.dart';
 
 export 'video_audio.dart' show VideoAyah, VideoReciter;
 
-/// What a video is of. The names are saved with the videos people have made;
-/// [loop] was the repeated ayah, which is not made any more.
 enum VideoKind { card, recitation, mushaf, loop }
 
-/// Output size. Both are 9:16 at 30 fps (owner decision 6).
 enum VideoQuality {
-  /// 1080 × 1920, the default.
   full(1080, 1920),
 
-  /// 720 × 1280: about 2× faster to paint.
   fast(720, 1280);
 
   const VideoQuality(this.width, this.height);
@@ -27,23 +22,17 @@ enum VideoQuality {
   static const fps = 30;
 }
 
-/// Whether a long recitation is cut into parts at ayah ends (owner
-/// decision 8), and about how long each part is: the user picks 30, 45,
-/// 60 or 90 s. Only recitation and Mushaf films split.
 @immutable
 class VideoSplit {
   const VideoSplit._(this.seconds);
 
-  /// Parts of about [seconds] each (the film plans them at ayah ends).
   const VideoSplit.every(int this.seconds) : assert(seconds > 0);
 
   static const off = VideoSplit._(null);
   static const about60 = VideoSplit.every(60);
 
-  /// The lengths the Options sheet offers.
   static const choices = [30, 45, 60, 90];
 
-  /// Null when the video is one file.
   final int? seconds;
 
   double? get target => seconds?.toDouble();
@@ -59,7 +48,6 @@ class VideoSplit {
   String toString() => seconds == null ? 'VideoSplit.off' : 'VideoSplit($seconds s)';
 }
 
-/// What the film builder gets once the clips are measured.
 class VideoFilmInputs {
   const VideoFilmInputs({
     required this.reciter,
@@ -67,29 +55,20 @@ class VideoFilmInputs {
     this.times = WordTimes.none,
   });
 
-  /// The reciter actually used (after the Alafasy fallback).
   final VideoReciter reciter;
 
-  /// Measured clip lengths by `surah:ayah`. Empty for silent films.
   final Map<String, double> seconds;
 
-  /// When each word is recited, where that is known.
   final WordTimes times;
 
   double of(int surah, int ayah) => seconds['$surah:$ayah'] ?? 0;
 
-  /// The ayah as this reciter recites it.
   SpokenAyah spoken(VideoAyah ayah) =>
       times.spoken(reciter.id, ayah, of(ayah.surah, ayah.ayah));
 }
 
 typedef VideoFilmBuilder = Film Function(VideoFilmInputs inputs);
 
-/// A video to render: what to recite, how to build the film from the
-/// measured clips, and the output settings.
-///
-/// Use the typed factories ([VideoRenderRequest.card], [.quran]); the plain
-/// constructor is for tests and new types.
 class VideoRenderRequest {
   VideoRenderRequest({
     required this.kind,
@@ -107,8 +86,6 @@ class VideoRenderRequest {
     this.recipe,
   }) : fileName = _fileName(fileName ?? title);
 
-  /// This request with [recipe]: the plain description the UI saves with
-  /// the job so a job interrupted by a closed app can be made again.
   VideoRenderRequest withRecipe(Map<String, Object?> recipe) =>
       VideoRenderRequest(
         kind: kind,
@@ -126,9 +103,6 @@ class VideoRenderRequest {
         recipe: recipe,
       );
 
-  /// An occasion card film. [recited] false makes the film without its ayah
-  /// (no download). [title] is the localised card title; the rest are as in
-  /// [CardFilm.card].
   factory VideoRenderRequest.card({
     required CardWording wording,
     required String title,
@@ -183,10 +157,6 @@ class VideoRenderRequest {
     );
   }
 
-  /// Ayat [first]–[last] of [surah] in [look]. [translations] are the
-  /// reader's, by ayah; without all of them the ayat stand alone. [refer]
-  /// names a range of them and [recitedBy] the reciter. The look of the
-  /// printed page needs [mushaf], from `MushafSource.installed`.
   factory VideoRenderRequest.quran({
     required QuranLook look,
     required int surah,
@@ -237,43 +207,29 @@ class VideoRenderRequest {
 
   final VideoKind kind;
 
-  /// Shown in the progress and done notifications (for example
-  /// `Al-Baqarah 255–257` or the card title).
   final String title;
 
-  /// Ayat to recite, in order. Empty for silent films.
   final List<VideoAyah> ayat;
 
-  /// Builds the film once clips are measured. Called on the main isolate.
   final VideoFilmBuilder build;
 
   final VideoQuality quality;
   final VideoSplit split;
 
-  /// The user's chosen reciter (edition id and display name), resolved
-  /// with [VideoReciter.resolve] (Alafasy when it has no per-ayah audio).
   final String? reciterId, reciterName;
 
-  /// The UI language (Alafasy's name script on fallback).
   final String language;
 
-  /// The sound of the film's place is heard where no one recites.
   final bool nature;
 
-  /// Which painting it is, for telling how long it takes: some take several
-  /// times as long as others.
   final String? painting;
 
-  /// Output file base name, without extension; parts add ` (1 of 3)`.
   final String fileName;
 
-  /// JSON-safe description of what to make (see [withRecipe]); kept with
-  /// the job record. Null for requests made without one (tests).
   final Map<String, Object?>? recipe;
 
   bool get silent => ayat.isEmpty;
 
-  /// Only recitation and Mushaf films split, and only when asked.
   bool get splits =>
       split != VideoSplit.off &&
       (kind == VideoKind.recitation || kind == VideoKind.mushaf);

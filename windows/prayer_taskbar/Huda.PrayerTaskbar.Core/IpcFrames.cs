@@ -24,8 +24,6 @@ public static class IpcFrames
         if (data.Length is <= 0 or > MaximumLength) throw new InvalidDataException("Invalid IPC frame length.");
         var header = new byte[4];
         BinaryPrimitives.WriteInt32LittleEndian(header, data.Length);
-        // Activation callers can synchronously wait on the WinUI thread.
-        // Frame continuations must never require that thread's context.
         await stream.WriteAsync(header, token).ConfigureAwait(false);
         await stream.WriteAsync(data, token).ConfigureAwait(false);
         await stream.FlushAsync(token).ConfigureAwait(false);

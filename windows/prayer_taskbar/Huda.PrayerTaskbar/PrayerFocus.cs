@@ -38,8 +38,6 @@ internal sealed class PrayerFocus : IDisposable
     public int WindowCount => _windows.Count;
     public IReadOnlyList<long> Handles => _windows.Select(window => window.Handle.ToInt64()).ToArray();
     public int RemainingSeconds => Math.Max(0, _duration - (int)_elapsed.Elapsed.TotalSeconds);
-    /// Focus takes the keyboard at prayer time, possibly mid-typing: Return
-    /// and Escape meant for the user's own app are ignored for 1.5 s.
     public bool KeysReady => _elapsed.Elapsed.TotalSeconds >= 1.5;
     public event Action<string>? Ended;
     public event Action<string>? StopAudio;
@@ -52,8 +50,6 @@ internal sealed class PrayerFocus : IDisposable
         _policy = new PrayerFocusPolicy(config.PrayerExperience!.FocusPreventEarlyExit, preview);
         _duration = preview ? Math.Min(15, config.PrayerExperience!.FocusDurationSeconds)
             : config.PrayerExperience!.FocusDurationSeconds;
-        // Windows can deny foreground activation for a background reminder.
-        // Register Escape only while Focus is visible so exit remains immediate.
         EscapeRegistered = _exitWindow != 0 && NativeMethods.RegisterHotKey(_exitWindow, 0x4855, 0x4000, 0x1B);
         var dispatcher = DispatcherQueue.GetForCurrentThread();
         _closeShortcut = new PrayerCloseShortcut(() => !CanDismiss ||
@@ -99,7 +95,6 @@ internal sealed class PrayerFocus : IDisposable
         End(sessionId); return true;
     }
 
-    /// Escape: always a way out, even when Focus can't be dismissed early (as on the Mac).
     public bool EmergencyExit(string? sessionId = null)
     {
         if (!Visible || !KeysReady || (sessionId is not null && sessionId != SessionId)) return false;
@@ -120,7 +115,6 @@ internal sealed class PrayerFocus : IDisposable
     public static bool InteractiveDesktop() => DesktopName().Equals("Default", StringComparison.OrdinalIgnoreCase);
     internal static string DesktopName()
     {
-        // Query the input desktop's name without requesting object access.
         var desktop = NativeMethods.OpenInputDesktop(0, false, 0);
         if (desktop == 0) return "unavailable:" + Marshal.GetLastWin32Error();
         try {
@@ -134,14 +128,8 @@ internal sealed class PrayerFocus : IDisposable
     public void Dispose() => End();
 }
 
-/// Focus, Deep (owner 2026-12-09): the almanac grown to the whole screen,
-/// in the palette's chrome with gilt. "Now · date", the prayer's name as the
-/// headline, An-Nisa 4:103, and the time left as a contents-page leader whose
-/// diamond travels toward a rolling timer (beating while Focus is committed).
-/// Engravings sit at two corners and the lantern glow breathes slowly.
 internal sealed class FocusWindow
 {
-    // The closing passage of An-Nisa 4:103, from Huda's bundled Quran text (older apps send none).
     private const string PrayerVerse = "﴿ إِنَّ ٱلصَّلَوٰةَ كَانَتۡ عَلَى ٱلۡمُؤۡمِنِينَ كِتَٰبٗا مَّوۡقُوتٗا ﴾";
     private readonly Window _window = new();
     private readonly Grid _root = new();
@@ -203,7 +191,7 @@ internal sealed class FocusWindow
         _timer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         _timer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _leader.Root.VerticalAlignment = VerticalAlignment.Bottom;
-        _counter.Panel.FlowDirection = FlowDirection.LeftToRight; // a clock reads mm:ss in every language
+        _counter.Panel.FlowDirection = FlowDirection.LeftToRight;
         _counter.Panel.VerticalAlignment = VerticalAlignment.Bottom;
         Grid.SetColumn(_leader.Root, 1); Grid.SetColumn(_counter.Panel, 2);
         _timer.Children.Add(_remainingLabel); _timer.Children.Add(_leader.Root); _timer.Children.Add(_counter.Panel);
@@ -223,7 +211,6 @@ internal sealed class FocusWindow
         _root.Children.Add(_column);
         _root.SizeChanged += (_, args) =>
         {
-            // Keep the engravings inside the display (and the exported picture).
             _root.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, args.NewSize.Width, args.NewSize.Height) };
             _size = args.NewSize;
             Layout();
@@ -238,7 +225,7 @@ internal sealed class FocusWindow
             args.Handled = true;
             if (!_keysReady()) return;
             if (args.Key == Windows.System.VirtualKey.Escape) exit();
-            else dismiss(); // refused while Focus is committed
+            else dismiss();
         };
         _window.AppWindow.Closing += (_, args) => { if (!_closing) { args.Cancel = true; dismiss(); } };
     }
@@ -247,10 +234,7 @@ internal sealed class FocusWindow
     {
         var handle = WinRT.Interop.WindowNative.GetWindowHandle(_window);
         _window.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(Bounds.Left, Bounds.Top, Bounds.Width, Bounds.Height));
-        // Full screen on the display it was moved to: edge to edge, no frame
-        // (a borderless overlapped window still keeps a thin sizing edge).
         _window.AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
-        // Set before the first frame, so nothing shows ahead of its entrance.
         Open();
         _window.AppWindow.Show();
         NativeMethods.SetWindowPos(handle, -1, Bounds.Left, Bounds.Top, Bounds.Width, Bounds.Height, NativeMethods.SWP_SHOWWINDOW);
@@ -260,8 +244,6 @@ internal sealed class FocusWindow
         (_dismiss.Visibility == Visibility.Visible ? _dismiss : _exit).Focus(FocusState.Programmatic);
     }
 
-    /// The moment is set as it opens: the lines rise in turn, the engravings
-    /// appear and the glow begins to breathe.
     private void Open()
     {
         var delays = new[] { 0.1, 0.25, 0.25, 0.55, 0.8, 1.05, 1.3 };
@@ -294,7 +276,6 @@ internal sealed class FocusWindow
         var tokens = (dark ? p.Palette?.Dark : p.Palette?.Light) ?? (dark ? PaletteTokens.FallbackDark : PaletteTokens.FallbackLight);
         var highContrast = _accessibility.HighContrast;
         var system = new UISettings();
-        // Deep: the chrome field with gilt, whatever the theme; a contrast theme's own colours otherwise.
         var text = highContrast ? system.UIElementColor(UIElementType.WindowText) : AlmanacColors.Argb(tokens.OnChrome);
         var soft = highContrast ? text : AlmanacColors.WithAlpha(text, 0.68);
         var gilt = highContrast ? system.UIElementColor(UIElementType.Highlight) : AlmanacColors.Argb(tokens.Gilt);
@@ -374,7 +355,6 @@ internal sealed class FocusWindow
         var elapsed = _sessionDuration == 0 ? 1 : Math.Clamp(1 - remaining / (double)_sessionDuration, 0, 1);
         _leader.Set(elapsed, true, !canDismiss && remaining > 0, true);
 
-        // What holds the moment: the adhan, or a Focus that can't end early.
         _status.Visibility = audioPlaying || !canDismiss ? Visibility.Visible : Visibility.Collapsed;
         _lamp.Visibility = _stop.Visibility = audioPlaying ? Visibility.Visible : Visibility.Collapsed;
         _lamp.Fill = Brush(gilt);
@@ -406,7 +386,6 @@ internal sealed class FocusWindow
         Layout();
     }
 
-    /// While the adhan plays, its lamp breathes.
     private void Pulse(bool on)
     {
         if (on == (_pulse is not null)) return;
@@ -427,7 +406,6 @@ internal sealed class FocusWindow
         _pulse.Begin();
     }
 
-    /// A large display gets the full scale; a short or narrow one sets the name smaller and the clock below it.
     private void Layout()
     {
         if (_size.Width == 0) return;
@@ -442,7 +420,6 @@ internal sealed class FocusWindow
         _timer.Margin = new Thickness(0, _compact ? 30 : 56, 0, 0);
         _status.Margin = new Thickness(0, 24, 0, 0);
         _actions.Margin = new Thickness(0, 30, 0, 0);
-        // Engravings centred 60 px in from two corners: the start's top and the end's bottom.
         foreach (var corner in new[] { _cornerStart, _cornerEnd })
         {
             corner.Width = corner.Height = 304;
@@ -450,10 +427,6 @@ internal sealed class FocusWindow
         }
     }
 
-    /// Focus takes the keyboard at prayer time, as the Mac panel does: a
-    /// background helper isn't granted the foreground, so join the input of
-    /// the window that has it for the moment of the switch. Without this,
-    /// typing would go on into the hidden app and Return wouldn't dismiss.
     private static void TakeKeyboard(nint handle)
     {
         var foreground = NativeMethods.GetForegroundWindow();
@@ -479,7 +452,6 @@ internal sealed class FocusWindow
     {
         BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 0, 5, 1),
         VerticalAlignment = VerticalAlignment.Center, FlowDirection = FlowDirection.LeftToRight,
-        // Key hints are Windows' own type, whatever the app font.
         Child = new TextBlock { Text = text, FontSize = 11, FontFamily = new FontFamily("Segoe UI Variable Small, Segoe UI") },
     };
 

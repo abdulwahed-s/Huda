@@ -93,7 +93,6 @@ class _SummaryRow extends StatelessWidget {
         String status(bool allowed) => allowed
             ? l10n.setupPermissionAllowed
             : l10n.setupPermissionNotAllowed;
-        // A city chosen by hand is not system location access.
         final locationText =
             location is PrayerTimesLoaded &&
                 context.read<PrayerTimesCubit>().locationMode ==
@@ -117,15 +116,11 @@ class _SummaryRow extends StatelessWidget {
         if (!(scope.access.access?.notificationsEnabled ?? false)) {
           return l10n.setupAlertsOff;
         }
-        // Allowed is not the same as scheduled: until the location is
-        // confirmed there is no schedule yet.
         final prayerState = context.watch<PrayerTimesCubit>().state;
         return prayerState is PrayerTimesLoaded && prayerState.provisional
             ? l10n.setupAlertsWaitingLocation
             : l10n.prayerSetupAlertsOn;
       case OnboardingStep.prayerPanel:
-        // Done means the command ran; GNOME on Wayland loads a new
-        // extension only at the next login.
         return LinuxPrayerTrayBridge.status.value.extensionState == 'enabled'
             ? l10n.linuxPrayerTrayAvailable
             : l10n.linuxPanelAfterLogin;

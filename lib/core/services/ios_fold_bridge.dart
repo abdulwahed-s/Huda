@@ -6,40 +6,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 
-/// Adds the iPhone Duo's fold and inner camera to
-/// [MediaQueryData.displayFeatures], so layout code reads folds the same way
-/// on iOS as on Android.
-///
-/// Flutter fills `displayFeatures` on Android but not on iOS yet
-/// (flutter/flutter#192515). `ios/Runner/IOSFoldBridge.swift` reads the iOS
-/// 27.1 reserved regions and the hinge and sends them here. Place this below
-/// every `MediaQuery` the app root adds, so it extends the final data.
 class IOSFoldDisplayFeatures extends StatefulWidget {
   const IOSFoldDisplayFeatures({super.key, required this.child, this.enabled});
 
   final Widget child;
 
-  /// Whether to listen to the native bridge. Null means "on iOS".
   final bool? enabled;
 
-  /// The bridge's channel; `getState` returns the raw payload.
   static const channel = MethodChannel('com.aw.huda/fold');
 
-  /// The display features in a native payload: `division` regions become
-  /// folds, with a posture from the hinge, and active `occlusion` regions
-  /// become cutouts. Bounds include the region's margins, which iOS reserves
-  /// around the fold and camera for interactive content.
-  ///
-  /// iOS marks the division inactive while the device is flat (measured on
-  /// the iPhone Duo simulator) and active once it bends. Android reports a
-  /// flat fold as `postureFlat`, and the layout rules rely on that (even
-  /// grid columns, panes split at the fold), so an inactive division counts
-  /// as a flat fold when the hinge reports fully open.
-  ///
-  /// A flat fold is one continuous screen, so like Android it is a zero-width
-  /// line at the crease. Flutter's dialog and sheet routes then center on
-  /// the whole window, as on a tablet, and avoid the fold only while it is
-  /// half open (`design/RESPONSIVE.md`, owner's rule of 2026-10-30).
   static List<DisplayFeature> parse(Object? payload) {
     if (payload is! Map) return const [];
     final hinge = payload['hinge'];
@@ -82,7 +57,6 @@ class IOSFoldDisplayFeatures extends StatefulWidget {
     return features;
   }
 
-  /// The center line of a fold band, along its long side.
   static Rect _crease(Rect band) => band.height >= band.width
       ? Rect.fromLTWH(band.center.dx, band.top, 0, band.height)
       : Rect.fromLTWH(band.left, band.center.dy, band.width, 0);
@@ -123,7 +97,6 @@ class _IOSFoldDisplayFeaturesState extends State<IOSFoldDisplayFeatures> {
           .invokeMethod<Object?>('getState')
           .then(_apply)
           .catchError((Object error) {
-            // Older Runner builds or a missing plugin: no fold to report.
             debugPrint('iOS fold bridge unavailable: $error');
           }),
     );
@@ -145,8 +118,6 @@ class _IOSFoldDisplayFeaturesState extends State<IOSFoldDisplayFeatures> {
 
   @override
   Widget build(BuildContext context) {
-    // Always wrap while enabled: inserting the MediaQuery only once a fold
-    // appears would rebuild the subtree and lose its state.
     if (!_enabled) return widget.child;
     final data = MediaQuery.of(context);
     return MediaQuery(

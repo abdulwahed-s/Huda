@@ -1,22 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Provider metadata for the Huda Prayer widget.
-
-  - `targetCellWidth/Height` (Android 12+) set the default placement to
-    5×2 cells for stock launchers. Samsung One UI ignores targetCellWidth
-    and uses ceil(minWidth / virtualCellDp) for initial placement instead.
-    Samsung S20 FE virtual cell = ~92dp, so minWidth=400dp → ceil(400/92)=5
-    cells, forcing full-width (column-0) placement. minResizeWidth=36dp is
-    the true resize floor so the widget can still shrink to CIRCULAR/SMALL.
-    minHeight=100dp keeps the provider request compact; targetCellHeight=2
-    still gives it a practical two-row default on launchers that honor it.
-  - `updatePeriodMillis="1800000"` (30 min) provides an Android-native
-    safety-net heartbeat. Primary updates still come from exact alarms
-    in PrayerWidgetScheduler; this catches cases where the alarm chain
-    is silently killed by Doze or OEM battery managers.
-  - `configure` is intentionally omitted — the widget pulls all settings
-    from the in-app customization screen (PrayerWidgetCustomizationScreen).
--->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="400dp"
     android:minHeight="100dp"

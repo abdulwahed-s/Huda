@@ -29,7 +29,7 @@ int64_t Number(const flutter::EncodableMap& map, const char* key, int64_t fallba
   if (const auto* wide = std::get_if<int64_t>(value)) return *wide;
   return fallback;
 }
-}  // namespace
+}
 
 VideoJobsTaskbar::VideoJobsTaskbar(flutter::BinaryMessenger* messenger, HWND window)
     : window_(window), button_created_(RegisterWindowMessageW(L"TaskbarButtonCreated")) {
@@ -70,7 +70,6 @@ VideoJobsTaskbar::~VideoJobsTaskbar() {
 
 void VideoJobsTaskbar::HandleMessage(UINT message, WPARAM wparam) {
   if (button_created_ != 0 && message == button_created_) {
-    // The old object spoke to the Explorer that is gone.
     Release();
     if (state_ != TBPF_NOPROGRESS) Apply();
     return;
@@ -87,7 +86,6 @@ ITaskbarList3* VideoJobsTaskbar::List() {
   if (FAILED(CoCreateInstance(CLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER,
                               IID_PPV_ARGS(&list))) ||
       list == nullptr) {
-    // No taskbar (Server Core, some kiosks): progress lives in the app only.
     list_failed_ = true;
     return nullptr;
   }
@@ -110,12 +108,10 @@ void VideoJobsTaskbar::Surface(const flutter::EncodableMap& arguments) {
   } else if (stage == "waiting" || stage == "preparing") {
     Show(TBPF_INDETERMINATE, 0);
   } else if (stage == "paused") {
-    // The bar keeps its place, in the paused colour.
     Show(TBPF_PAUSED, value);
   } else if (stage == "failed") {
     Show(TBPF_ERROR, kTotal);
   } else {
-    // done, cancelled
     Clear();
   }
 }
@@ -123,7 +119,6 @@ void VideoJobsTaskbar::Surface(const flutter::EncodableMap& arguments) {
 void VideoJobsTaskbar::Clear() { Show(TBPF_NOPROGRESS, 0); }
 
 void VideoJobsTaskbar::Show(TBPFLAG state, ULONGLONG value) {
-  // Kept even without a taskbar: Explorer may be restarting.
   state_ = state;
   value_ = value;
   if (state == TBPF_NOPROGRESS && list_ == nullptr) return;
@@ -133,8 +128,6 @@ void VideoJobsTaskbar::Show(TBPFLAG state, ULONGLONG value) {
 void VideoJobsTaskbar::Apply() {
   ITaskbarList3* list = List();
   if (list == nullptr || !IsWindow(window_)) return;
-  // SetProgressValue turns an indeterminate bar into a normal one, so the
-  // state goes last.
   if (state_ != TBPF_NOPROGRESS && state_ != TBPF_INDETERMINATE) {
     list->SetProgressValue(window_, value_, kTotal);
   }

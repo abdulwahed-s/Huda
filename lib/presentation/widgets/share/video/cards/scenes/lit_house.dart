@@ -12,8 +12,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// A child far away: the window of a house stays lit through the night, and
-/// its road runs to the small lights of a town at the edge of the sky.
 class LitHousePage extends CardPage {
   LitHousePage(CardWords text)
     : super(
@@ -73,7 +71,7 @@ class LitHousePage extends CardPage {
           (.56, 0x25306a),
           (.76, 0x474a86),
           (.9, 0x7c6496),
-          (1, 0xb08098), //
+          (1, 0xb08098),
         ],
         seed: 44,
         stroke: 0xd3d2ff,
@@ -156,7 +154,6 @@ class LitHousePage extends CardPage {
       lo: 0x272b57,
       strokes: 500,
     );
-    // The far town: roofs no larger than grains.
     final r = Random(3);
     for (int i = 0; i < 24; i++) {
       final x = _town - 52 + i * 4.6, h = 4 + r.nextDouble() * 9;
@@ -196,7 +193,6 @@ class LitHousePage extends CardPage {
         side: -1,
       );
     }
-    // The road: from the door to the town.
     final road = Path()
       ..moveTo(_town + 2, _far(_town) + 2)
       ..cubicTo(120, 726, 40, 736, 60, 756)
@@ -229,7 +225,6 @@ class LitHousePage extends CardPage {
 
   void _house() {
     const wall = [0x7d7299, 0x5b5682, 0x3b3c68];
-    // The house and its roof line, moonlit from the left.
     rect(306, 640, 244, 250, grad(306, 0, 550, 0, wall));
     final r = Random(14);
     mask(Path()..addRect(box(306, 640, 244, 250)), () {
@@ -257,7 +252,6 @@ class LitHousePage extends CardPage {
       rect(x, 619, 12, 12, grad(x, 0, x + 12, 0, [0xa396bc, 0x565280]));
       line(x, 619.4, x + 12, 619.4, 0xe3d6ea, 1, .7);
     }
-    // The window: an arch with a lattice, and a lamp behind it.
     final hole = Path()
       ..moveTo(_window.left, _window.bottom)
       ..lineTo(_window.left, _window.top + 24)
@@ -287,7 +281,6 @@ class LitHousePage extends CardPage {
       ]),
     );
     mask(hole, () {
-      // Curtains, and the sill with a pot of basil.
       for (final s in const [-1.0, 1.0]) {
         path(
           Path()
@@ -365,7 +358,6 @@ class LitHousePage extends CardPage {
       8,
       grad(0, _window.bottom, 0, _window.bottom + 8, [0xffe0a6, 0x9a7f9c]),
     );
-    // The door, a step before it.
     final door = Path()
       ..moveTo(446, 880)
       ..lineTo(446, 736)
@@ -386,7 +378,6 @@ class LitHousePage extends CardPage {
     }
     oval(500, 806, 3.6, 4.6, 0xe9c07a, 1.6);
     rect(430, 878, 96, 14, grad(0, 878, 0, 892, [0xbfb0cc, 0x67618c]));
-    // Jasmine climbs beside the door and over it.
     final at = bough(
       'M 428 892 C 420 840 436 800 428 752 C 422 706 452 676 496 678 C 520 680 536 690 552 684',
       5,
@@ -486,7 +477,6 @@ class LitHousePage extends CardPage {
       layer('night');
       stars('stars', 1 - .35 * dawn);
     });
-    // First light over the town.
     final hy = 700 + down * .9;
     rect(
       -10,
@@ -512,7 +502,6 @@ class LitHousePage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('land');
-      // The lights of the town, one a little warmer than the others.
       final r = Random(8);
       for (int i = 0; i < 17; i++) {
         final x = _town - 48 + r.nextDouble() * 100,
@@ -534,7 +523,6 @@ class LitHousePage extends CardPage {
         ),
       );
       dot(_town + 21, _far(_town) - 7, 1.7, 0xfff0c4);
-      // The window's light on the ground and in the air.
       final lamp = .92 + .05 * sin(t * 2.7) + .03 * sin(t * 6.1);
       layer('house');
       path(

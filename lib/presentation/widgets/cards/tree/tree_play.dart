@@ -9,8 +9,6 @@ import 'tree_painter.dart' show TreeArt;
 import 'tree_shape.dart';
 import 'tree_sky.dart';
 
-/// Where things stand in a scene. Two of these blend as the header opens
-/// into the tree's own page.
 @immutable
 class TreePlace {
   const TreePlace({
@@ -23,20 +21,15 @@ class TreePlace {
     this.seal,
   });
 
-  /// How far a full crown stands above the foot, over [height].
   static const crown = 1.07;
 
-  /// How wide it is, over [height].
   static const span = 1.52;
 
-  /// The tree's foot, its height, and the far edge of the water.
   final Offset base, sun, moon;
   final double height, horizon;
 
-  /// How far the scene's gilt curve lifts above its bottom edge.
   final double foot;
 
-  /// The envelope's seal, where a sent card's light sets out from.
   final Offset? seal;
 
   static TreePlace lerp(TreePlace a, TreePlace b, double k) => TreePlace(
@@ -49,7 +42,6 @@ class TreePlace {
     seal: k < .5 ? a.seal : b.seal,
   );
 
-  /// The ground the tree stands on, across the scene.
   double ground(double x) {
     final d = (x - base.dx) / (height * 1.15);
     return base.dy +
@@ -71,8 +63,6 @@ class TreePlace {
   int get hashCode => Object.hash(base, height, horizon, sun, moon, foot, seal);
 }
 
-/// A petal shaken loose. Places are in tree heights from the tree's foot,
-/// so they stay where they fell as the scene grows.
 class FallenPetal {
   FallenPetal(this.x, this.y, this.vx, this.vy, this.shelf, math.Random r)
     : turn = r.nextDouble() * 6.28,
@@ -84,7 +74,6 @@ class FallenPetal {
   final double spin, phase, size, depth;
   final CardShelf shelf;
 
-  /// 0 falling, 1 on the grass, 2 on the water.
   int lies = 0;
 }
 
@@ -99,29 +88,20 @@ class HungLantern {
   final int limb;
   double turn = 0, swing = 0, lit = 0;
 
-  /// Where it was last drawn, in tree heights.
   double x = 0, y = 0;
 }
 
-/// What a finger landed on.
 enum TreeGrip { sky, crown, trunk, water, grass }
 
-/// The living scene: the tree's springs, the wind, the petals a hand
-/// shakes loose, and the hours it can turn. Painted by `TreePainter`; the
-/// header and the tree's page share one, so nothing starts over between
-/// them.
 class TreePlay extends ChangeNotifier {
   TreePlay({required this._sent, required this._count, required this.home, this.still = false})
     : hour = home;
 
   final pose = TreePose(TreeShape());
 
-  /// What the painter keeps between frames.
   final art = TreeArt();
   final _random = math.Random();
 
-  /// With reduced motion nothing sways or falls; the sky still follows a
-  /// finger, and everything else goes straight to its place.
   bool still;
 
   late TreePlace place;
@@ -130,30 +110,23 @@ class TreePlay extends ChangeNotifier {
   List<CardShelf> _sent;
   double _count;
 
-  /// The occasion of every card sent, oldest first.
   List<CardShelf> get sent => _sent;
 
-  /// How many are in flower. A fraction is a blossom opening.
   double get count => _count;
 
-  /// The hour the sky keeps, and the hour it shows now.
   double home, hour;
 
-  /// 0 to 1 while a hand turns the hours; the sun and moon cross the sky.
   double turning = 0;
   double _held = 0;
 
   double time = 0, gust = 0;
   double get wind => still ? 0 : .35 * (1 - treeEase(treePart(_quiet, restful - 8, restful))) + math.min(1.6, gust.abs());
 
-  /// A minute with nobody near and the breeze dies down, to spare the
-  /// battery. Any touch, or coming back, brings it again.
   static const restful = 60.0;
   double _quiet = 0;
   bool get asleep => _quiet >= restful;
   void wake() => _quiet = 0;
 
-  /// The thread of light on its way to a twig, and the blossom it lights.
   int? thread, lit;
   double threadAt = 0, litAt = 0;
 
@@ -171,7 +144,6 @@ class TreePlay extends ChangeNotifier {
   TreeGrip? grip;
   bool _moving = true;
 
-  /// Whether anything moves faster than a breeze.
   bool get busy =>
       grip != null ||
       _moving ||
@@ -204,7 +176,6 @@ class TreePlay extends ChangeNotifier {
 
   static const _whole = 5.0;
 
-  /// The nearest way round from the hour shown to the hour kept.
   double get _behind {
     final d = ((home - hour + _whole / 2) % _whole + _whole) % _whole;
     return d - _whole / 2;
@@ -290,11 +261,8 @@ class TreePlay extends ChangeNotifier {
     ));
   }
 
-  /// The blossoms still on the tree: past its last twig the oldest go.
   int get oldest => math.max(0, _sent.length - SentCards.twigs);
 
-  /// A hand moving through the crown, [by] a step of [dt] seconds, pushes
-  /// the limbs it touches; a quick one shakes petals loose.
   void _brush(Offset at, Offset by, double dt, double reach, [double hand = 1]) {
     if (still || dt <= 0) return;
     final v = by / dt * hand, speed = v.distance, beats = math.min(2.0, dt * 60);
@@ -320,7 +288,6 @@ class TreePlay extends ChangeNotifier {
     _moving = true;
   }
 
-  /// Someone knocks on the trunk.
   void shake() {
     if (still) return;
     for (var i = 1; i < pose.n; i++) {
@@ -356,8 +323,6 @@ class TreePlay extends ChangeNotifier {
         now.night > .3 && (at - place.moon).distance < 34;
   }
 
-  /// Whether [at] is on the tree as the eye sees it, gaps between its
-  /// branches included.
   bool over(Offset at) {
     final s = pose.size * place.height;
     final d = at - place.base + Offset(0, .62 * s);
@@ -393,8 +358,6 @@ class TreePlay extends ChangeNotifier {
     rings.add(WaterRing(u.dx, u.dy, strength, size));
   }
 
-  /// The finger moved. Turning the sky waits for [turn], so a finger that
-  /// is only scrolling the page never moves the sun.
   void move(Offset at, Offset by, double dt) {
     _run += by.distance;
     final h = place.height;
@@ -412,7 +375,6 @@ class TreePlay extends ChangeNotifier {
     }
   }
 
-  /// A mouse brushes the leaves just by passing.
   void hover(Offset at, Offset by, double dt) {
     wake();
     if (_onTree(at)) _brush(at, by, dt, math.max(46, place.height * .18), .55);
@@ -437,7 +399,6 @@ class TreePlay extends ChangeNotifier {
     }
   }
 
-  /// Whether a tap set a lantern swinging.
   bool nudge(Offset at) {
     if (!ramadan) return false;
     final u = _unit(at), r = 26 / place.height;
@@ -451,7 +412,6 @@ class TreePlay extends ChangeNotifier {
     return false;
   }
 
-  /// The blossom under a tap; [sent]'s length is the bud that waits.
   int? blossomAt(Offset at, [double reach = 36]) {
     final u = _unit(at);
     var near = reach / place.height;
@@ -464,8 +424,6 @@ class TreePlay extends ChangeNotifier {
     return hit;
   }
 
-  /// Lanterns hang from the lowest boughs, clear of the flowers, and keep
-  /// to their boughs while the tree moves.
   int _hungFor = -1;
   void hang() {
     if (!ramadan) {

@@ -154,10 +154,6 @@ class MiqaatLockMethodHandler(private val activity: Activity) : MethodChannel.Me
         result.success(overlayAllowed())
     }
 
-    /**
-     * Drawing over apps, and on Xiaomi also "Display pop-up windows while running in background":
-     * without it MIUI silently refuses to open the lock screen.
-     */
     private fun overlayAllowed(): Boolean {
         val overlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(activity)
         return overlay && MiuiPermissions.backgroundPopups(activity)
@@ -165,7 +161,6 @@ class MiqaatLockMethodHandler(private val activity: Activity) : MethodChannel.Me
 
     private fun requestOverlayPermission(result: MethodChannel.Result) {
         try {
-            // Xiaomi keeps both switches on its own "Other permissions" page.
             val miui = MiuiPermissions.settingsIntent(activity)
             if (miui != null) {
                 activity.startActivity(miui)
@@ -223,7 +218,6 @@ class MiqaatLockMethodHandler(private val activity: Activity) : MethodChannel.Me
 
     private fun prefs() = activity.getSharedPreferences(MiqaatLockAccessibilityService.PREFS_NAME, Context.MODE_PRIVATE)
 
-    /** Minutes in Huda this window, as Huda goes to the background; the lock screen shows them. */
     private fun updateSessionProgress(call: MethodCall, result: MethodChannel.Result) {
         val slot = call.argument<String>("timeSlotId")
         if (slot.isNullOrEmpty()) { result.success(false); return }
@@ -234,12 +228,10 @@ class MiqaatLockMethodHandler(private val activity: Activity) : MethodChannel.Me
         result.success(true)
     }
 
-    /** The native look ([MiqaatLockLook]): the lock screen's palette and words, the notifications' tone. */
     private fun updateLook(call: MethodCall, result: MethodChannel.Result) {
         val json = call.argument<String>("json")
         if (json == null || !MiqaatLockLook.validate(json)) { result.error("INVALID_LOOK", "Unreadable look", null); return }
         prefs().edit().putString(MiqaatLockLook.KEY, json).commit()
-        // The countdown and the Quran player's notification wear the palette's tone.
         val context = activity.applicationContext
         runCatching { com.ryanheise.audioservice.QuranPlayerAccent.set(context, MiqaatLockLook.notice(context)) }
         CoroutineScope(Dispatchers.IO).launch {

@@ -89,7 +89,6 @@ class _AsrStepState extends State<AsrStep> {
 
   bool _saving = false;
 
-  /// The place in use: it is saved only once its alerts are scheduled.
   String get _country =>
       context.read<PrayerTimesCubit>().calculationCountryCode;
 

@@ -6,7 +6,7 @@ namespace Huda.PrayerTaskbar.Tests;
 
 public sealed class MissedToastTests
 {
-    private static readonly Instant Now = Instant.FromUtc(2026, 10, 17, 9, 0); // 13:00 in Muscat
+    private static readonly Instant Now = Instant.FromUtc(2026, 10, 17, 9, 0);
     private static Instant Ago(int minutes) => Now - Duration.FromMinutes(minutes);
     private static Instant? NoEnd(MissedToast _) => null;
 
@@ -24,7 +24,6 @@ public sealed class MissedToastTests
     [Fact]
     public void AMissedPrayerWhoseTimeEndedIsOnlyRemoved()
     {
-        // Fajr missed in the night, woken after sunrise.
         var fajr = new MissedToast("302710171", Ago(300), "fajr");
         Assert.Empty(Shown(_ => Ago(200), fajr));
     }
@@ -39,8 +38,8 @@ public sealed class MissedToastTests
     [Fact]
     public void RemindersAreShownUpToTwoHoursLateOncePerReminder()
     {
-        var checklistOld = new MissedToast("1005", Ago(119));                 // 4.x one-time toast
-        var checklistDated = new MissedToast("432610175", Ago(30));           // the same reminder, dated
+        var checklistOld = new MissedToast("1005", Ago(119));
+        var checklistDated = new MissedToast("432610175", Ago(30));
         var quranTooLate = new MissedToast("432610174", Ago(121));
         var calendar = new MissedToast("421294340", Ago(10));
         var test = new MissedToast("1099", Ago(5));

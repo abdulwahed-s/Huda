@@ -5,7 +5,6 @@ import 'garden_mesh.dart';
 
 enum FlowerColor { main, cream, near, gold, far, blush }
 
-/// Every colour of the garden, from the app's colour and light or dark.
 class GardenPalette {
   GardenPalette({
     required this.hue,
@@ -28,7 +27,6 @@ class GardenPalette {
     for (final MapEntry(key: name, value: q) in hues.entries) {
       final c = name == FlowerColor.cream, g = name == FlowerColor.gold;
       final w = g || c;
-      // The heart is a paler, slightly warmer neighbour, never through grey.
       final warmer = (((48 - q) % 360 + 540) % 360 - 180).clamp(-34, 34);
       final core = q + (w ? 6 : warmer * .7);
       tones[name] = dark
@@ -104,8 +102,6 @@ class _Ring {
   final double open, curl, length, width, cup, ruffle;
 }
 
-/// The kinds of flower. Rings of petals go from the outside in; [spire] is
-/// the tall one, whose bells open from the bottom up.
 enum Flower {
   peony(
     82,
@@ -317,7 +313,6 @@ class _Leaf {
   final int side;
 }
 
-/// One petal of the flower being drawn; the objects are reused every frame.
 class _Petal {
   late GardenCell cell;
   late PetalTone tone;
@@ -329,7 +324,6 @@ class _Petal {
 
 const _deg = math.pi / 180;
 
-/// The mock-up's own dice, so the garden stands where it was approved.
 double Function() gardenDice(int seed) {
   var s = seed & 0xFFFFFFFF;
   int times(int a, int b) =>
@@ -347,7 +341,6 @@ double _hash(double n) {
   return s - s.floorToDouble();
 }
 
-/// A value that follows its target softly at both ends.
 class _Soft {
   _Soft(this.up, this.down);
   final double up, down;
@@ -360,8 +353,6 @@ class _Soft {
   }
 }
 
-/// One living plant: a springy stem whose flower grows, nods, folds, withers
-/// and recovers.
 class GardenPlant {
   GardenPlant({
     required this.id,
@@ -421,10 +412,8 @@ class GardenPlant {
   double grown = 0, delay = 0, extra = 0, breathe = 0, fill = 0, clock = 0;
   double alpha = 1, wantAlpha = 1;
 
-  /// Light climbing the stem; under 0 there is none.
   double sap = -1;
 
-  /// Petals that have fallen.
   int lost = 0;
   double _lost = 0;
 
@@ -444,7 +433,6 @@ class GardenPlant {
   final _xs = Float64List(19), _ys = Float64List(19), _qs = Float64List(19);
   static final _sx = Float64List(7), _sy = Float64List(7);
 
-  /// The end of the stem, and the middle of the flower with its size.
   double headX = 0, headY = 0, _headQ = 0;
   double centerX = 0, centerY = 0, reach = 0;
   bool placed = false;
@@ -533,7 +521,6 @@ class GardenPlant {
     );
   }
 
-  /// [fine] uses more triangles, for when the garden is open.
   void draw(GardenMesh to, GardenPalette p, {required bool fine}) {
     if (grown <= .004 || alpha <= .004) return;
     _path();
@@ -682,7 +669,6 @@ class GardenPlant {
     centerY = y + ax.ay * r * lift;
     reach = r;
 
-    // Gather: the calyx that hugs the bud, then the rings.
     final rings = flower._rings;
     var used = 0;
     final small = math.max(smooth(12, 18, px), 1 - smooth(.3, .7, bl));
@@ -762,9 +748,6 @@ class GardenPlant {
       }
     }
 
-    // Seen from inside: outer to inner. Then the heart. Seen from outside:
-    // inner to outer. A petal changes sides only while it is edge-on, faded
-    // across, so nothing can jump in front of anything.
     for (var i = 0; i < used; i++) {
       final q = _pool[i], t = q.th + q.curl * .5;
       final rz = ax.uz * math.cos(q.ph) + ax.vz * math.sin(q.ph);

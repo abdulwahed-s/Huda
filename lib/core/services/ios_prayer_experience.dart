@@ -1,5 +1,3 @@
-/// `fullAlarm`: the whole built-in adhan as the alarm sound (iOS 26.1+);
-/// earlier it runs as `alarm`.
 enum IOSPrayerMode { off, silent, short, alarm, fullAlarm }
 
 const iosPrayerKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -33,8 +31,6 @@ class IOSPrayerOverride {
   );
 }
 
-/// Native acknowledged settings are authoritative. Sparse prayer overrides
-/// inherit global defaults, so changing a default does not erase an override.
 class IOSPrayerExperience {
   const IOSPrayerExperience({
     this.enabled = true,
@@ -42,7 +38,6 @@ class IOSPrayerExperience {
     this.reciterId = 'huda-default',
     this.audioVersion = 'v1',
     this.fallback = IOSPrayerMode.short,
-    // Matches the native default: prayers break through Focus, as in 4.3.0.
     this.timeSensitive = true,
     this.advanceMinutes = 0,
     this.advanceMode = IOSPrayerMode.silent,

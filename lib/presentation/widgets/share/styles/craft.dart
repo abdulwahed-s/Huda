@@ -3,9 +3,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
-/// Tools for painting materials: shapes as points, so that one outline can
-/// be filled, lit along its edge and given depth; and one mesh for many
-/// small facets, so a wall of them costs a single draw.
 typedef Pts = List<Offset>;
 
 int argb(Color c, [double a = 1]) => c.withValues(alpha: (c.a * a).clamp(0, 1)).toARGB32();
@@ -17,7 +14,6 @@ double smooth(double a, double b, double x) {
   return t * t * (3 - 2 * t);
 }
 
-/// Draws an outline as points.
 class Pen {
   Pen(double x, double y) { pts.add(Offset(x, y)); }
   final Pts pts = [];
@@ -64,7 +60,6 @@ double area(Pts p) {
 
 Offset centre(Pts p) => p.reduce((a, b) => a + b) / p.length.toDouble();
 
-/// [p] pulled in by [w] along its own normals (negative: pushed out).
 Pts inset(Pts p, double w) {
   final n = p.length, s = area(p) > 0 ? 1.0 : -1.0;
   final out = <Offset>[];
@@ -83,7 +78,6 @@ Pts inset(Pts p, double w) {
   return out;
 }
 
-/// Many small lit facets, drawn in one call.
 class Mesh {
   final _p = <double>[];
   final _c = <int>[];
@@ -98,7 +92,6 @@ class Mesh {
     tri(a, c, d, ca, cc ?? ca, cd ?? ca);
   }
 
-  /// A star-shaped or convex outline, [mid] in its middle and [rim] at its edge.
   void fan(Pts p, int mid, int rim, [Offset? at]) {
     final o = at ?? centre(p);
     for (var i = 0; i < p.length; i++) {
@@ -106,7 +99,6 @@ class Mesh {
     }
   }
 
-  /// Fills [p] with a colour at every point of it.
   void shade(Pts p, int Function(Offset) at, [Offset? o]) {
     final m = o ?? centre(p), k = at(m);
     for (var i = 0; i < p.length; i++) {
@@ -115,7 +107,6 @@ class Mesh {
     }
   }
 
-  /// A band between two outlines of equal length.
   void band(Pts a, Pts b, int Function(int) ca, int Function(int) cb, {bool close = true}) {
     final n = a.length;
     for (var i = 0; i < (close ? n : n - 1); i++) {
@@ -124,15 +115,12 @@ class Mesh {
     }
   }
 
-  /// A soft-edged patch: solid inside, fading out over [soft] each way.
   void soft(Pts p, double soft, int color) {
     final inner = inset(p, soft), outer = inset(p, -soft), off = color & 0xffffff;
     fan(inner, color, color);
     band(inner, outer, (_) => color, (_) => off);
   }
 
-  /// Light along the edge of a raised (or, with [sunk], cut) shape. The
-  /// light comes from [from]; the edge rounds off over [w].
   void bevel(Pts p, double w, Color hi, Color lo, {Offset from = const Offset(-.55, -.83), double power = 1, bool sunk = false}) {
     final n = p.length, s = (area(p) > 0 ? 1.0 : -1.0) * (sunk ? -1 : 1);
     final a = inset(p, w), k = List<double>.filled(n, 0);
@@ -170,7 +158,6 @@ Paint ramp(Offset a, Offset b, List<Color> colors, [List<double>? stops]) =>
 Paint pool(Offset o, double r, List<Color> colors, [List<double>? stops]) =>
     Paint()..shader = ui.Gradient.radial(o, r, colors, stops ?? [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)]);
 
-/// Many lines of one colour, in one call.
 void lines(Canvas c, Pts pairs, Paint paint) {
   if (pairs.isEmpty) return;
   final f = Float32List(pairs.length * 2);
@@ -181,8 +168,6 @@ void lines(Canvas c, Pts pairs, Paint paint) {
   c.drawRawPoints(ui.PointMode.lines, f, paint);
 }
 
-/// Fine grain, the same every time: what keeps plaster, paper and glaze
-/// from looking like a flat screen colour.
 void grain(Canvas c, Size s, Color dark, Color light, {int seed = 7, double per = .012, double a = .10, double size = .5}) {
   final r = Random(seed), n = (s.width * s.height * per).round();
   for (final (k, color) in [dark, light].indexed) {

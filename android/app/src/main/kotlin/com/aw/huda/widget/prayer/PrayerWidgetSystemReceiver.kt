@@ -42,11 +42,8 @@ class PrayerWidgetSystemReceiver : BroadcastReceiver() {
                 PrayerWidgetReliabilityManager.enqueueImmediateUpdate(appContext)
                 QuranWidgetUpdater.enqueueImmediateUpdate(appContext)
             }) { appContext ->
-            // Boot, an update or a clock change: bring the countdown back without Huda.
             runCatching { PrayerCountdownController.refresh(appContext) }
                 .onFailure { Log.w(TAG, "Countdown refresh failed", it) }
-            // The app-icon shortcuts' alarm doesn't survive a reboot, and their
-            // times follow the clock.
             runCatching { HudaShortcuts.refresh(appContext) }
                 .onFailure { Log.w(TAG, "Shortcut refresh failed", it) }
             try {

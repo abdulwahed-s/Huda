@@ -10,28 +10,20 @@ import 'package:huda/presentation/widgets/share/video/engine/film.dart';
 import 'video_maker.dart';
 import 'video_texts.dart';
 
-/// A job's pictures: its poster and, when split, each part's, painted
-/// from the film the job makes using its measured ayah boundaries.
-/// New jobs keep a frozen copy of their maker. Restored jobs rebuild one
-/// from their recipe and fall back to the small cover the job painted.
 class VideoJobArt extends ChangeNotifier {
   VideoJobArt._(this.maker, this._cover);
 
   static final _byJob = <String, VideoJobArt>{};
 
-  /// Keeps [maker]'s look for [job] (the studio may change or close).
   static void remember(VideoJob job, VideoMaker maker) {
     _byJob[job.id] = VideoJobArt._(maker.snapshot(), null);
   }
 
-  /// A retry made [to] from [from]: same pictures.
   static void move(String from, String to) {
     final art = _byJob.remove(from);
     if (art != null) _byJob[to] = art;
   }
 
-  /// [job]'s pictures (painted on first use). A video finished before the
-  /// films were painted anew keeps the cover it was made with.
   static VideoJobArt of(VideoJob job) => _byJob[job.id] ??= VideoJobArt._(
     job.value.phase == VideoJobPhase.done &&
             job.recipe?['v'] != VideoRecipes.version
@@ -50,7 +42,6 @@ class VideoJobArt extends ChangeNotifier {
 
   int _generation = 0;
 
-  /// Keep the recipe for reopening, but release image handles off screen.
   void releaseIfUnused() {
     if (hasListeners) return;
     _generation++;
@@ -69,8 +60,6 @@ class VideoJobArt extends ChangeNotifier {
     _partsFor = null;
   }
 
-  /// A frozen copy of the studio that started the job (null when it
-  /// can't be rebuilt).
   final VideoMaker? maker;
   final String? _cover;
 
@@ -80,17 +69,12 @@ class VideoJobArt extends ChangeNotifier {
   bool _posterStarted = false;
   (int, List<FilmPart>?)? _partsFor;
 
-  /// The poster, once painted.
   ui.Image? get poster => _poster;
 
-  /// Each planned part's poster, when the plan matches the job's parts.
   List<ui.Image>? get parts => _parts;
 
-  /// Each planned part's length in seconds (estimated before the job
-  /// measures them), when the plan matches.
   List<double>? get partSeconds => _partSeconds;
 
-  /// Older records without measured boundaries still use a preview plan.
   void ensure(AppLocalizations l, VideoDigits digits, VideoJob job) {
     if (!_posterStarted) {
       _posterStarted = true;
@@ -194,8 +178,6 @@ class VideoJobArt extends ChangeNotifier {
   }
 }
 
-/// An MP4's length in seconds, from its `mvhd` box (read without loading
-/// the file). Null when it can't be read.
 Future<double?> mp4Seconds(String path) async {
   RandomAccessFile? file;
   try {
@@ -237,7 +219,7 @@ double? _mvhd(Uint8List moov) {
     final size = view.getUint32(at);
     if (size < 8) return null;
     if (String.fromCharCodes(moov.sublist(at + 4, at + 8)) == 'mvhd') {
-      final body = at + 12; // size, type, version + flags
+      final body = at + 12;
       if (moov[at + 8] == 1) {
         final scale = view.getUint32(body + 16);
         final duration = view.getUint64(body + 20);

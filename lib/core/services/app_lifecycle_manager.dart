@@ -23,8 +23,6 @@ class AppLifecycleManager extends WidgetsBindingObserver {
     }
   }
 
-  /// Desktop windows resume on every focus change. Repeated resumes during a
-  /// check run one more check afterwards instead of queueing one each.
   void _requestResumeCheck() {
     if (_resumeCheck != null) {
       _resumeCheckRequested = true;

@@ -7,8 +7,6 @@ import 'package:huda/core/services/windows_notification_registration.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// Notification permissions, status and diagnostics for the settings pages.
-/// Reminders are scheduled by [NotificationOrchestrator].
 class NotificationPageHelper {
   Future<void> init() async {
     await prepareReminderNotifications();
@@ -47,7 +45,6 @@ class NotificationPageHelper {
   Future<bool> requestExactAlarmsPermission() =>
       NotificationPermissions.requestExact();
 
-  /// Reminder, Athkar and calendar notifications the system holds.
   Future<List<QueuedNotification>> getPendingNotifications() async {
     final held = await NotificationOrchestrator.shared.heldReminders();
     debugPrint('📊 Found ${held.length} Islamic reminder notifications');

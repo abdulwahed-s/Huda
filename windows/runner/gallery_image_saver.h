@@ -15,4 +15,4 @@ class GalleryImageSaver {
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
 };
 
-#endif  // RUNNER_GALLERY_IMAGE_SAVER_H_
+#endif

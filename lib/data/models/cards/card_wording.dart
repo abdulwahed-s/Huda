@@ -31,8 +31,6 @@ class CardWording {
   final bool quotedPartOf, pendingTranslation;
   final CardWording? supporting;
 
-  /// Who said the words, and of whom or when, where they cannot be
-  /// understood without it. It stands over the source, never in the words.
   final Map<String, String> about;
 
   String get cardId => id.substring(0, 2);

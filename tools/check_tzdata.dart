@@ -1,12 +1,9 @@
-// Outputs the offsets from the same embedded "all" database used by Huda.
-// The independent IANA comparison runs in .github/scripts/check-tzdata.py.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
 import 'package:timezone/data/latest_all.dart';
 import 'package:timezone/timezone.dart' as tz;
-// Huda already uses this index from its pinned timezone_finder dependency.
 // ignore: implementation_imports
 import 'package:timezone_finder/src/index/boundary_store.dart' show sharedIndex;
 
@@ -29,7 +26,7 @@ Future<void> main(List<String> args) async {
     ...tz
         .timeZoneDatabase
         .locations
-        .keys, // Location selection accepts any bundled ID.
+        .keys,
     ...sharedIndex.zoneNames,
     ...PrayerZoneCountries.country.keys,
     ...PrayerZoneCountries.sharedWith.keys,

@@ -11,8 +11,6 @@ import '../../engine/strokes.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// To my father: the wall of an old garden with three gateways. The sun rises
-/// behind the one in the middle, and its light comes down the water to us.
 class ArchesPage extends CardPage {
   ArchesPage(CardWords text)
     : super(
@@ -92,7 +90,7 @@ class ArchesPage extends CardPage {
         (.52, 0xf2ebda),
         (.70, 0xffe6bd),
         (.84, 0xffd19a),
-        (1, 0xffb884), //
+        (1, 0xffb884),
       ], seed: 151),
       cloudBank(
         'soft',
@@ -207,7 +205,6 @@ class ArchesPage extends CardPage {
         );
       }
     }
-    // Behind the middle one: a long way, trees at both sides.
     path(
       'M 262 762 L 278 762 L 372 862 L 168 862 Z',
       grad(0, 762, 0, 860, const [0xfff6da, 0xfbe4b4, 0xe9c68e]),
@@ -263,7 +260,6 @@ class ArchesPage extends CardPage {
         }
       }
     });
-    // Its crown.
     for (double x = -4; x < 552; x += 25) {
       path(
         'M $x ${_wallTop - 4} L $x ${_wallTop - 14} L ${x + 5} ${_wallTop - 14} L ${x + 5} ${_wallTop - 21} L ${x + 13} ${_wallTop - 21} L ${x + 13} ${_wallTop - 14} L ${x + 18} ${_wallTop - 14} L ${x + 18} ${_wallTop - 4} Z',
@@ -313,7 +309,6 @@ class ArchesPage extends CardPage {
         path(_gate(x, half, top, 0), 0x6a4630, 13, .5);
       });
     }
-    // Two small lamps in niches.
     for (final x in const [172.0, 368.0]) {
       path(
         'M ${x - 9} 712 L ${x - 9} 684 Q ${x - 9} 672 $x 666 Q ${x + 9} 672 ${x + 9} 684 L ${x + 9} 712 Z',
@@ -349,7 +344,6 @@ class ArchesPage extends CardPage {
         path(f, 0x8a6446, 1, .4);
       }
     }
-    // The channel.
     path('M 246 $_foot L 294 $_foot L 372 1110 L 168 1110 Z', 0xfdf0d6);
     path('M 251 $_foot L 289 $_foot L 356 1110 L 184 1110 Z', 0x9a7450);
     rect(
@@ -411,7 +405,6 @@ class ArchesPage extends CardPage {
         c.clipPath(memo(#holes, () => holes));
         c.clipRect(box(-10, 540, 560, 320));
         layer('view');
-        // The sides lie in the shade of their trees; the middle is all light.
         rect(-10, 560, 170, 300, 0x3a4a58, .30 * (1 - .45 * sun));
         rect(380, 560, 170, 300, 0x3a4a58, .30 * (1 - .45 * sun));
         dot(
@@ -430,7 +423,6 @@ class ArchesPage extends CardPage {
       });
       layer('wall');
       layer('floor');
-      // Water, with the light in it.
       final bed = d('M 253 $_foot L 287 $_foot L 352 1110 L 188 1110 Z');
       path(bed, grad(0, _foot, 0, 1040, const [0xfff0c4, 0x9cd0cc, 0x4d9fae]));
       mask(bed, () {
@@ -455,7 +447,6 @@ class ArchesPage extends CardPage {
         }
         k.paint(this);
       });
-      // The light over the stones.
       for (int i = 0; i < 4; i++) {
         path(
           Path()

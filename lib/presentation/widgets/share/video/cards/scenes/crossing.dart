@@ -11,9 +11,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// Before a big decision: the road parts at an old tree, and mist lies over
-/// both ways. It lifts, and there is good land on either side; no way is
-/// marked out by a sign.
 class CrossingPage extends CardPage {
   CrossingPage(CardWords text)
     : super(
@@ -136,7 +133,6 @@ class CrossingPage extends CardPage {
       z: 1.2,
     );
     final r = Random(12);
-    // Left: gardens and a small town. Right: a lake between trees.
     for (final (x, y, w) in const [
       (28.0, 700.0, 70.0),
       (110.0, 706.0, 60.0),
@@ -212,7 +208,6 @@ class CrossingPage extends CardPage {
               side: 1,
             );
     }
-    // The road: one, then two.
     final road = d(
       'M 120 1110 C 150 1010 196 930 216 872 C 206 832 150 806 116 780 C 86 756 118 740 112 722 C 108 708 84 704 92 690 C 94 684 98 680 100 676 L 107 676 C 105 682 104 686 105 691 C 104 702 130 708 134 724 C 138 742 122 756 144 772 C 182 800 246 806 270 838 C 296 806 356 800 394 772 C 418 752 396 742 402 726 C 408 712 430 712 428 698 L 440 698 C 444 712 428 720 428 730 C 430 744 452 756 424 782 C 392 810 336 832 326 872 C 344 930 394 1010 424 1110 Z',
     );
@@ -274,7 +269,6 @@ class CrossingPage extends CardPage {
 
   void _tree() {
     shade(280, 850, 230, 26, .34, 9, 0x2a3a2c);
-    // A low stone to sit on, and the trunk.
     path(
       'M 206 852 C 200 832 214 824 236 826 C 256 826 262 838 258 852 C 248 862 214 862 206 852 Z',
       grad(0, 824, 0, 860, const [0xf6f0de, 0xbfbdac, 0x868a80]),
@@ -351,7 +345,6 @@ class CrossingPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('land');
-      // The mist goes up and thins, on both sides alike.
       for (final (i, s) in const [(0, -1.0), (1, 1.0)]) {
         group(() {
           c.translate(
@@ -369,7 +362,6 @@ class CrossingPage extends CardPage {
         radial(400, 640, 520, const [0xfff2c4, 0xffe6a8], [.30 * clear, 0]),
       );
       swayed('tree', 858, .011 * sin(t * .9) + .005 * sin(t * 2.1));
-      // A few leaves let go.
       final r = Random(5);
       for (int i = 0; i < 9; i++) {
         final long = 6.5 + r.nextDouble() * 4,

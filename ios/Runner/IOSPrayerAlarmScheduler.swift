@@ -45,9 +45,6 @@ struct IOSPrayerAlarmScheduler {
     if #available(iOS 26.0, *) {
       let event = occurrence.eventDictionary
       let title = LocalizedStringResource(stringLiteral: event["title"] as? String ?? "Prayer alarm")
-      // The Adhan alarm's voice ("Lantern light"): the palette's gilt fills
-      // the secondary button and colours the Lock Screen title; the deep
-      // palette tone writes on it. Huda's default gilt and teal until sent.
       func color(_ key: String) -> Color? {
         (event[key] as? String).flatMap { UInt32($0, radix: 16) }.map {
           Color(red: Double($0 >> 16 & 0xFF) / 255, green: Double($0 >> 8 & 0xFF) / 255, blue: Double($0 & 0xFF) / 255)

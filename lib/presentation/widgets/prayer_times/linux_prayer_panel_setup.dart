@@ -10,17 +10,12 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 
-/// Installs the panel when Huda has no bundled installer (builds outside
-/// the Snap): the script downloads the panel from Huda's latest release.
 const linuxPrayerPanelGithubCommand =
     'curl -fsSL https://github.com/abdulwahed-s/Huda/releases/latest/download/'
     'install-huda-prayer-panel.sh | bash';
 
 enum LinuxPrayerPanelPhase { loading, install, waiting, ready, incompatible }
 
-/// One-time panel setup: copy one command, run it in Terminal, and Huda
-/// notices by itself when the panel connects (no "Check setup" button).
-/// Shared by the onboarding step and the Prayer Times sheet.
 class LinuxPrayerPanelSetupController extends ChangeNotifier {
   LinuxPrayerPanelSetupController({
     Future<String?> Function()? loadCommand,
@@ -47,16 +42,12 @@ class LinuxPrayerPanelSetupController extends ChangeNotifier {
   bool _refreshing = false, _disposed = false, _loaded = false;
   String _command = linuxPrayerPanelGithubCommand;
 
-  /// The command the person copies: the Snap's bundled installer, or the
-  /// GitHub one-liner.
   String get command => _command;
 
   bool get copied => _copiedAt != null;
 
   bool get ready => _status.value.extensionState == 'enabled';
 
-  /// Copied a while ago and still not connected: on Wayland GNOME loads a
-  /// new extension only at the next login.
   bool get waitedLong =>
       _copiedAt != null &&
       DateTime.now().difference(_copiedAt!) >= patience &&
@@ -115,7 +106,6 @@ class LinuxPrayerPanelSetupController extends ChangeNotifier {
   }
 }
 
-/// The setup body: the steps, the copy button and the live state.
 class LinuxPrayerPanelSetupView extends StatelessWidget {
   const LinuxPrayerPanelSetupView({
     super.key,
@@ -125,7 +115,6 @@ class LinuxPrayerPanelSetupView extends StatelessWidget {
 
   final LinuxPrayerPanelSetupController controller;
 
-  /// Off where the surrounding screen puts "Copy" in its own action bar.
   final bool showCopyButton;
 
   @override

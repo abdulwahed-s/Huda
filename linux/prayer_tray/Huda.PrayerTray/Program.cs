@@ -17,7 +17,6 @@ internal static class Program
         Directory.CreateDirectory(directory);
         var marker = Path.Combine(Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") ?? directory,
             "huda-prayer-tray-session-stopped");
-        // The Snap's login autostart: D-Bus activation starts the service unit, then this exits.
         if (args.SequenceEqual(new[] { "--activate" })) return await Activate();
 #if HUDA_LAB
         var labCrash = args.SequenceEqual(new[] { "--diagnostics-lab-dotnet-crash" });
@@ -33,7 +32,7 @@ internal static class Program
                 typeof(Program).Assembly);
             diagnostics.Install();
         }
-        catch { /* Keep starting when diagnostics storage is unavailable. */ }
+        catch { }
         var store = new ConfigurationStore(Path.Combine(directory, "configuration.json"));
         using var shutdown = new CancellationTokenSource();
         using var term = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
@@ -43,8 +42,6 @@ internal static class Program
         await connection.ConnectAsync();
         if (!await ClaimName(connection)) return 0;
         var disconnected = connection.DisconnectedAsync();
-        // The previous owner's lease can outlast its D-Bus connection. Wait
-        // before registering any handlers so this run is marked before serving.
         if (diagnostics is not null)
             await diagnostics.BeginTrayRunAsync(disconnected, shutdown.Token);
         if (shutdown.IsCancellationRequested)
@@ -89,8 +86,6 @@ internal static class Program
         catch (OperationCanceledException) when (shutdown.IsCancellationRequested) { return 0; }
         host.Refresh();
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(500));
-        // Polling is outside Shell. Schedule calculations are cached by configuration and civil date.
-        // It also covers file replacement, clock jumps and resume without relying on wall-clock timers.
         try
         {
             while (!shutdown.IsCancellationRequested)
@@ -119,7 +114,6 @@ internal static class Program
                 TrayHost.Interface, "GetSnapshot")).WaitAsync(TimeSpan.FromSeconds(30));
             return 0;
         }
-        // A just-started service owns its name a moment before its objects exist: it runs.
         catch (DBusErrorReplyException error) when (error.ErrorName is "org.freedesktop.DBus.Error.UnknownMethod"
             or "org.freedesktop.DBus.Error.UnknownObject") { return 0; }
         catch (Exception error) when (error is DBusExceptionBase or TimeoutException)
@@ -240,13 +234,11 @@ internal sealed class TrayHost(DBusConnection connection, ConfigurationStore sto
                         Changed(_json);
                     }
                 }
-                // A fixed sibling binary, never an executable or shell command from configuration.
                 var app = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "..", "huda"));
                 if (!File.Exists(app)) throw new FileNotFoundException("Huda executable missing.", app);
                 var launch = new ProcessStartInfo(app) { UseShellExecute = false };
                 launch.ArgumentList.Add(argument);
                 using var process = Process.Start(launch) ?? throw new IOException("Huda could not start.");
-                // A primary app stays running. A secondary activation process exits immediately.
                 var exited = process.WaitForExitAsync();
                 if (await Task.WhenAny(exited, Task.Delay(750)) == exited && process.ExitCode != 0)
                     throw new IOException("Huda activation failed.");

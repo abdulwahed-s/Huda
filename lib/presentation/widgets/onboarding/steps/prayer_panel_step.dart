@@ -8,13 +8,9 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
 import 'package:huda/presentation/widgets/prayer_times/linux_prayer_panel_setup.dart';
 
-/// Linux on GNOME: what the top-bar prayer panel is, and its one-command
-/// setup. Huda notices by itself when the panel connects. Skipped, it stays
-/// available from Prayer Times.
 class PrayerPanelStep extends StatefulWidget {
   const PrayerPanelStep({super.key, this.controller});
 
-  /// Tests pass a controller with fake status and clipboard sources.
   final LinuxPrayerPanelSetupController? controller;
 
   @override
@@ -38,7 +34,6 @@ class _PrayerPanelStepState extends State<PrayerPanelStep> {
     if (mounted) setState(() {});
   }
 
-  /// The panel connected: make sure Huda shows it (it's on by default).
   void _turnOnWhenReady() {
     if (_setup.ready && !_turnedOn) {
       _turnedOn = true;

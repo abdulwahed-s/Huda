@@ -26,7 +26,6 @@ internal data class SahurSettings(
     }
 }
 
-/** Uses the existing thirty reserved slots, with stable IDs across a rolling window. */
 internal class SahurScheduler(private val runtime: PrayerNotificationRuntime) {
     @Volatile var settings = SahurSettings()
         private set
@@ -74,8 +73,6 @@ internal class SahurScheduler(private val runtime: PrayerNotificationRuntime) {
             runtime.store.dao.deleteState("sahurLegacySeed")
             parents.map { Triple(it.localDate, it.utcMillis - value.minutesBeforeFajr * 60_000L, it.timeZone) }
         } else if (runtime.store.text("sahurLegacySeed") == "true") {
-            // An upgrade can precede the first native prayer plan. Keep the imported
-            // package dates until owned Fajr rows are available; never invent a Fajr.
             current.values.map { Triple(it.localDate, it.utcMillis, it.timeZone) }
         } else emptyList()
         val desired = candidates.distinctBy { it.first }.filter {
@@ -99,7 +96,6 @@ internal class SahurScheduler(private val runtime: PrayerNotificationRuntime) {
         }
     }
 
-    /** Called after update/boot, and by the old receiver even without Flutter. */
     fun migrate(legacyIntent: Intent? = null): AlarmRow? {
         if (!runtime.context.getSystemService(UserManager::class.java).isUserUnlocked) return null
         val prefs = runtime.context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
@@ -130,8 +126,6 @@ internal class SahurScheduler(private val runtime: PrayerNotificationRuntime) {
                     value.title, value.body, runtime.epoch(), 0, 0, 0, "", UUID.randomUUID().toString(), purpose = "sahur"))
             }
         }
-        // The callback itself is due; claim by civil day to fence another old
-        // callback and any newly armed native row for the same occurrence.
         val due = raw?.takeIf { settings.enabled }?.let {
             val at = legacyTime(it) ?: runtime.nowMillis()
             val parent = if (settings.type == 1) runtime.ownedRows().firstOrNull { row ->
@@ -157,7 +151,6 @@ internal class SahurScheduler(private val runtime: PrayerNotificationRuntime) {
     }
 }
 
-/** Keep the PendingIntent identity and old receiver class until at least October 2027. */
 internal object LegacySahurAlarms {
     fun cancel(context: Context) {
         val manager = context.getSystemService(AlarmManager::class.java)

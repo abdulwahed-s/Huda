@@ -12,9 +12,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// The answer to "I love you for Allah's sake": the same valley, seen from
-/// the other house. Over there the window of the first card is lit, here a
-/// lamp stands on the wall, and the morning comes for both.
 class AnswerPage extends CardPage {
   AnswerPage(CardWords text)
     : super(
@@ -80,7 +77,7 @@ class AnswerPage extends CardPage {
           (.55, 0x5d3a78),
           (.74, 0x99567f),
           (.88, 0xd2797f),
-          (1, 0xf0a184), //
+          (1, 0xf0a184),
         ],
         seed: 91,
         stroke: 0xe8d0ff,
@@ -96,7 +93,7 @@ class AnswerPage extends CardPage {
           (.71, 0xa65c80),
           (.80, 0xe08480),
           (.90, 0xffbd90),
-          (1, 0xffe4b4), //
+          (1, 0xffe4b4),
         ],
         seed: 92,
         stroke: 0xffe6da,
@@ -172,7 +169,6 @@ class AnswerPage extends CardPage {
       716 - 62 * exp(-pow((x - 150) / 130, 2).toDouble()) + 5 * sin(x * .03);
   static const _wx = 152.0, _wy = 622.0;
 
-  /// The other side: the house with the wide arched window on its hill.
   void _hill() {
     meadow(
       _crest,
@@ -216,7 +212,6 @@ class AnswerPage extends CardPage {
         side: 1,
       );
     }
-    // Its walls; the window is the one of the first card.
     rect(
       _wx - 32,
       _wy - 14,
@@ -240,7 +235,6 @@ class AnswerPage extends CardPage {
   }
 
   void _terrace() {
-    // A low wall of pale stone; the lamp stands on it.
     rect(
       -20,
       846,
@@ -378,7 +372,6 @@ class AnswerPage extends CardPage {
       layer('dawn', dawn);
       stars('stars', 1 - .8 * dawn);
     });
-    // The sun is still behind the mountains; its light comes over them.
     final hy = 640 + down * .86;
     dot(
       420,
@@ -412,7 +405,6 @@ class AnswerPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('hill');
-      // Both lamps burn with the same breath.
       final v = .90 + .06 * sin(t * 2.4) + .04 * sin(t * 5.3);
       const w = 'M -13 21 L -13 4 Q -12 -5 0 -8.4 Q 12 -5 13 4 L 13 21 Z';
       dot(
@@ -437,7 +429,6 @@ class AnswerPage extends CardPage {
         layer('mist', .9);
       });
       layer('terrace');
-      // The lamp on the wall and two glasses of tea beside it.
       final light = 1 - .25 * dawn;
       oval(
         214,

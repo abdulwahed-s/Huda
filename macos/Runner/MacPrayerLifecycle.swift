@@ -2,9 +2,6 @@ import Cocoa
 import Carbon
 import ServiceManagement
 
-/// Captures the initial open-application event before AppKit handles it. The
-/// previous handler is called with its original refcon, preserving AppKit and
-/// Flutter/plugin forwarding. The main nib window remains unordered meanwhile.
 final class MacPrayerLaunchClassifier {
   static let shared = MacPrayerLaunchClassifier()
   enum Context { case pending, manual, login }
@@ -48,14 +45,10 @@ final class MacPrayerLaunchClassifier {
     }
   }
   func finishIfNoOpenEvent() {
-    // Direct executable/debug launches need not send an open-application event.
     if context == .pending { context = .manual; onClassified?(context) }
   }
 }
 
-/// app_links handles Get URL Apple events directly instead of invoking the
-/// application's openURLs delegate. Reveal Huda and forward the same event to
-/// that plugin, retaining its refcon and result.
 final class MacPrayerURLHandler {
   private var previousHandler: AEEventHandlerUPP?
   private var previousRefcon: UnsafeMutableRawPointer?

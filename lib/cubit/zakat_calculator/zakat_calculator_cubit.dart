@@ -18,9 +18,6 @@ class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState>
   static const double goldNisabGrams = 87.48;
   static const double silverNisabGrams = 612.36;
 
-  // Saved between visits: the currency, the last market prices, and a
-  // price the person typed (until they choose the market price again or
-  // change currency).
   static const _currencyKey = 'zakat_currency';
   static const _marketKey = 'zakat_market_prices_v1';
   static const _goldManualKey = 'zakat_gold_price_manual';
@@ -38,8 +35,6 @@ class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState>
 
   final MetalPriceSource _priceSource;
 
-  /// The newest prices known: saved from the last update, or the snapshot
-  /// Huda ships with.
   MetalPrices _market = zakatPriceSnapshot;
 
   double _goldPricePerGram = 0;
@@ -50,9 +45,6 @@ class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState>
   NisabType _nisabType = NisabType.gold;
   ZakatPriceStatus _priceStatus = ZakatPriceStatus.current;
 
-  /// [priceSource] defaults to the keyless currency-api feed; [locales]
-  /// (the device's) pick the first currency when none was saved. With
-  /// [fetchPrices] false the prices stay as saved (tests, previews).
   ZakatCalculatorCubit({
     MetalPriceSource? priceSource,
     List<Locale>? locales,
@@ -106,7 +98,6 @@ class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState>
     }
   }
 
-  /// Market prices for the current currency, except a typed one.
   void _applyMarket() {
     if (!_goldManual) {
       _goldPricePerGram = _market.goldPerGram(_selectedCurrency) ?? 0;
@@ -131,8 +122,6 @@ class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState>
     _calculateZakat();
   }
 
-  /// Fetches the market prices again after a failure (the person tapped
-  /// Retry): "retrying" until it ends.
   Future<void> retryPrices() async {
     if (_priceStatus == ZakatPriceStatus.updating ||
         _priceStatus == ZakatPriceStatus.retrying) {
@@ -148,8 +137,6 @@ class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState>
     _calculateZakat();
   }
 
-  /// A price the person typed: it's kept (and saved) instead of the
-  /// market price until [useMarketPrice] or a currency change.
   void updateGoldPrice(double pricePerGram) {
     _goldPricePerGram = pricePerGram;
     _goldManual = true;
@@ -164,7 +151,6 @@ class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState>
     _calculateZakat();
   }
 
-  /// Back to the market price for [metal].
   void useMarketPrice(NisabType metal) {
     if (metal == NisabType.gold) {
       _goldManual = false;
@@ -177,8 +163,6 @@ class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState>
     _calculateZakat();
   }
 
-  /// Amounts are in this currency, and the market prices follow it. A
-  /// typed price was in the old currency, so it goes back to the market.
   void changeCurrency(String currency) {
     if (currency == _selectedCurrency) return;
     _selectedCurrency = currency;

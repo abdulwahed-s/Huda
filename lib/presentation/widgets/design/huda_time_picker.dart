@@ -14,8 +14,6 @@ import 'package:huda/presentation/widgets/design/huda_countdown.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 
-/// Picks a time in a sheet that takes the light of the time being chosen:
-/// a sky drawn behind the whole sheet, gliding as the wheels turn.
 Future<TimeOfDay?> showHudaTimePicker({
   required BuildContext context,
   required TimeOfDay initialTime,
@@ -136,8 +134,6 @@ class HudaTimePicker extends StatefulWidget {
   final TimeOfDay initialTime;
   final ValueChanged<TimeOfDay> onChanged;
 
-  /// The time set from outside (the day path). When it differs from the
-  /// wheels, they turn to it without reporting the hours they pass.
   final TimeOfDay? time;
   final bool autofocus;
 
@@ -190,8 +186,6 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
     });
   }
 
-  /// After following: a finger may have caught a wheel on the way, so
-  /// what the wheels show wins.
   void _settle() {
     if (!_hours.hasClients || !_minutes.hasClients) return;
     final hour = _hours.selectedItem % 24;
@@ -215,9 +209,6 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
     super.dispose();
   }
 
-  /// The app's Time format, not the locale's own pattern (Material's
-  /// German, Turkish or Bengali patterns are 24-hour even when the person
-  /// chose 12-hour).
   bool get _twelveHour => !HudaNumeralsScope.use24HourOf(context);
 
   static TimeOfDayFormat _format(BuildContext context) =>
@@ -391,7 +382,6 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
     final theme = Theme.of(context);
     final localizations = MaterialLocalizations.of(context);
     final l10n = AppLocalizations.of(context)!;
-    // The app's Time format, Numerals and day-period words.
     final huda = context.hudaFormat;
     final format = _format(context);
     final twelve = _twelveHour;
@@ -580,9 +570,6 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
   }
 }
 
-/// One wheel. Touch, trackpad and mouse all drag it (a mouse drag lands on
-/// the nearest item; a flick spins on). With a mouse, hovering shows step
-/// arrows that repeat while held. Only the primary button acts.
 class _Wheel extends StatefulWidget {
   const _Wheel({
     super.key,
@@ -791,8 +778,6 @@ class _WheelState extends State<_Wheel> {
   }
 }
 
-/// A mouse step arrow on a hovered wheel: one step on press, then
-/// repeating, quicker and quicker, while held.
 class _StepArrow extends StatefulWidget {
   const _StepArrow({required this.up, required this.onStep});
 
@@ -946,12 +931,9 @@ class _WheelItemState extends State<_WheelItem> {
   }
 }
 
-// The day: an even one, sunrise at 6:00 and sunset at 18:00.
 const _sunrise = 360.0;
 const _sunset = 1080.0;
 
-/// The sun's height at [minute]: 1 at noon, 0 at sunrise and sunset, -1 at
-/// midnight.
 double _sunHeight(double minute) {
   final m = minute % 1440;
   if (m >= _sunrise && m <= _sunset) {
@@ -961,8 +943,6 @@ double _sunHeight(double minute) {
   return -math.sin(math.pi * night / (1440 - (_sunset - _sunrise)));
 }
 
-/// How much of each light [minute] has, adding up to 1: day, dawn or dusk
-/// (within about an hour and a half of the sun on the horizon), and night.
 ({double day, double dusk, double night}) _phase(double minute) {
   final m = minute % 1440;
   final height = _sunHeight(m);
@@ -977,10 +957,6 @@ double _sunHeight(double minute) {
   return (day: day / sum, dusk: dusk / sum, night: night / sum);
 }
 
-/// The day as the sun walks it, above the horizon from 6:00 to 18:00. With
-/// [onChanged] it is a control: drag the sun for big jumps (5-minute
-/// steps), or tap the path to go there. Under a [showHudaTimePicker] sky it
-/// takes the sky's light and glides with it.
 class HudaDayPath extends StatefulWidget {
   const HudaDayPath({
     super.key,
@@ -1145,7 +1121,6 @@ class _DayPathPainter extends CustomPainter {
   final _DayGeometry day;
   final _PathColors colors;
 
-  /// The time drawn, without a [sky]; under one, the sky's gliding time.
   final double at;
   final _SkyClock? sky;
 
@@ -1163,11 +1138,9 @@ class _DayPathPainter extends CustomPainter {
     );
     var breathe = 1.0, turn = 0.0;
     if (sky != null) {
-      // Over a dark sky the line work turns to the gilt and the light ink.
       final p = sky.palette, ink = sky.ink;
       path = Color.lerp(path, p.gilt, ink)!;
       quiet = Color.lerp(quiet, p.onChrome.withValues(alpha: 0.32), ink)!;
-      // The sheet's outline reads as a white streak across a lit sky.
       horizon = Color.lerp(
         colors.path.withValues(alpha: 0.3),
         p.onChrome.withValues(alpha: 0.26),
@@ -1247,10 +1220,6 @@ class _DayPathPainter extends CustomPainter {
       old.day != day || old.colors != colors || old.at != at || old.sky != sky;
 }
 
-// ---------------------------------------------------------------- the sky
-
-/// The colours the sky is made of, all from the theme: the sunlight by day,
-/// turned warmer at dawn and dusk, the chrome at night.
 @immutable
 class _SkyPalette {
   const _SkyPalette({
@@ -1274,7 +1243,6 @@ class _SkyPalette {
       gilt: tokens.gilt,
       sun: tokens.sunlight,
       dusk: sun
-          // Orange, whatever metal the sun is: copper would turn red.
           .withHue((sun.hue - 22).clamp(18, 40).toDouble())
           .withSaturation((sun.saturation * 1.15).clamp(0.0, 1.0))
           .withLightness(sun.lightness * 0.9)
@@ -1313,15 +1281,12 @@ class _SkyPalette {
       Object.hash(surface, gilt, chrome, chromeEnd, onChrome, light, black);
 }
 
-/// The sky at one time: its colour at the top and at the horizon.
 class _SkyLook {
   factory _SkyLook(double minute, _SkyPalette p) {
     final phase = _phase(minute);
     final light = p.light;
     Color blend(Color day, Color dusk, Color night) =>
         _Oklab.blend(day, phase.day, dusk, phase.dusk, night, phase.night);
-    // At night in light themes the horizon is a pale mist of the chrome,
-    // so the sky fades into the sheet without a dark band across it.
     final nightHorizon = p.black
         ? _Oklab.mix(p.chrome, p.chromeEnd, 0.55)
         : light
@@ -1353,8 +1318,6 @@ class _SkyLook {
   final Color horizon;
 }
 
-/// Colour mixing in OKLab, so a deep teal fading into a pale sheet stays
-/// teal on the way instead of passing through grey.
 abstract final class _Oklab {
   static List<double> _lab(Color c) {
     double linear(double v) => v <= 0.04045
@@ -1423,9 +1386,6 @@ final _stars = List.generate(
   ),
 );
 
-/// The sky while the picker is open: the time it shows, gliding to the
-/// chosen one the short way round; its ambient clock, for the twinkle and
-/// the breathing; and whether its top is dark enough for light ink.
 class _SkyClock extends ChangeNotifier {
   _SkyClock(this._target) : shown = _target.toDouble();
 
@@ -1435,7 +1395,6 @@ class _SkyClock extends ChangeNotifier {
   late _SkyPalette palette;
   bool rtl = false;
 
-  /// Reduce motion: no ambient movement, and changes are instant.
   bool calm = false;
   bool dragging = false;
 
@@ -1443,7 +1402,6 @@ class _SkyClock extends ChangeNotifier {
   double shown;
   double t = 0;
 
-  /// How far the line work has turned to the light ink, 0 to 1.
   double ink = 0;
   bool inked = false;
 
@@ -1474,7 +1432,6 @@ class _SkyClock extends ChangeNotifier {
     notifyListeners();
   }
 
-  // A little hysteresis, so the ink never flickers at the edge.
   void _judge() {
     final top = _SkyLook(shown, palette).top.computeLuminance();
     if (inked ? top > 0.2 : top < 0.18) inked = !inked;
@@ -1494,11 +1451,6 @@ class _SkyScope extends InheritedWidget {
   bool updateShouldNotify(_SkyScope oldWidget) => oldWidget.clock != clock;
 }
 
-/// The sheet takes the light of the time being chosen: pale gold by day,
-/// amber at dawn and dusk, the deep chrome with stars at night. The sky
-/// runs down to the day path's horizon, then fades through the whole sheet.
-/// It is alive while open (the stars twinkle, the sun's glow breathes, the
-/// light drifts), and still with reduce motion.
 class _HudaSky extends StatefulWidget {
   const _HudaSky({required this.initialTime, required this.child});
 
@@ -1585,8 +1537,6 @@ class _SkyPainter extends CustomPainter {
 
   final _SkyClock sky;
 
-  /// The day path's box in this painter's space, so the horizon and the
-  /// sun line up with it.
   Rect? _path() {
     final own = sky.skyKey.currentContext?.findRenderObject();
     final path = sky.pathKey.currentContext?.findRenderObject();
@@ -1609,8 +1559,6 @@ class _SkyPainter extends CustomPainter {
     final horizon = box.bottom.clamp(1.0, size.height - 1);
     final h = size.height;
 
-    // The sky down to the horizon, then easing into the sheet over a long
-    // way; a whisper of its light stays to the bottom.
     final hz = horizon / h;
     final span = p.light ? 0.46 : 0.42;
     final rest = p.light ? 0.04 : 0.07;
@@ -1656,8 +1604,6 @@ class _SkyPainter extends CustomPainter {
       );
     }
 
-    // The light falling across the whole sheet from where the sun is, as a
-    // wide ellipse drifting a little.
     final drift = sky.amp * size.width * 0.025 * math.sin(sky.t * 0.23);
     final rx = size.width * 1.2;
     canvas
@@ -1674,7 +1620,6 @@ class _SkyPainter extends CustomPainter {
     );
     canvas.restore();
 
-    // The sun's halo, breathing; at night a faint one round the moon.
     if (up > -0.1) {
       radial(
         sun,
@@ -1688,7 +1633,6 @@ class _SkyPainter extends CustomPainter {
       radial(sun, 60 * breathe, p.onChrome, 0.14 * sky.ink);
     }
 
-    // Stars, at night, twinkling.
     final stars = ((phase.night - 0.3) * 1.7).clamp(0.0, 1.0);
     if (stars > 0) {
       final paint = Paint();
@@ -1773,7 +1717,6 @@ class _HudaNextTimeState extends State<HudaNextTime> {
         color: theme.colorScheme.onSurfaceVariant,
       ),
     );
-    // "Today at 05:10 · 3h 2m", the countdown rolling as the wheel turns.
     return Semantics(
       label: hudaNextTimeLabel(context, time, now),
       excludeSemantics: true,
@@ -1795,7 +1738,6 @@ class _HudaNextTimeState extends State<HudaNextTime> {
                 unitScale: 0.82,
                 smallUnitScale: 0.76,
                 spring: HudaSpring.focus,
-                // At the moment itself the next one is tomorrow.
                 onArrived: () => setState(() {}),
               ),
             ),

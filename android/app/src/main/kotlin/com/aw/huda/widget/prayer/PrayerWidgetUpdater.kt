@@ -68,13 +68,10 @@ internal data class SingleWidgetUpdateResult(
 internal object PrayerWidgetUpdater {
     private const val TAG = "PrayerWidgetUpdater"
 
-    // RemoteViews accepts at most 16 sizes.
     private const val MAX_EXACT_SIZES = 16
 
-    // A drawing may be up to 4% larger than a size it stands in for.
     internal const val SIZE_GROUP_TOLERANCE = 0.04f
 
-    // Extra room above and below the live countdown, as a share of the widget's height.
     private const val COUNTDOWN_SLACK = 0.06f
     private const val DEEP_LINK = "huda://prayer_times"
 
@@ -99,7 +96,6 @@ internal object PrayerWidgetUpdater {
             instances.expanded.map { SamsungPrayerWidgetUpdater.update(context, manager, it,
                 true, snapshot, target, nativeNow) }
         var nativeResults = renderNative()
-        // A batch straddling a prayer boundary must not leave an expired target behind.
         if (target != null && (target!!.elapsedUntil ?: target!!.time).time <= System.currentTimeMillis()) {
             nativeNow = Date()
             target = SamsungPrayerWidgetUpdater.currentOrNextPrayer(events, nativeNow, snapshot.iqamahMinutes)
@@ -109,7 +105,6 @@ internal object PrayerWidgetUpdater {
         PrayerWidgetReliabilityManager.start(context)
         val alarm = PrayerWidgetScheduler.scheduleNext(context, Date(), snapshot,
             instances.presence, events)
-        // The garland's bloom and the large widget's line change between prayers.
         PrayerWidgetScheduler.scheduleRedraw(
             context,
             if (instances.home.isNotEmpty()) PrayerGarlandMoment.nextRedraw(snapshot, Date()) else null,
@@ -162,11 +157,6 @@ internal object PrayerWidgetUpdater {
                     )
                     return buildBitmapViews(context, rendered)
                 }
-                // Foldables and tablets report several exact sizes, and none is
-                // min width × max height, so one guessed drawing was stretched and
-                // its live countdown fell outside the view. Draw each reported
-                // size (near-equal sizes share one drawing) and let Android show
-                // the one that fits.
                 val plan = exactSizePlan(context, opts)
                 when {
                     plan == null -> canvasViews(wDp.toFloat(), hDp.toFloat()) to "canvas_live"
@@ -247,12 +237,6 @@ internal object PrayerWidgetUpdater {
         )
     }
 
-    /**
-     * Weight sums that put a box at [left]/[top] of the widget, [width]/[height]
-     * wide/tall (all fractions of the widget): the outer layout keeps the
-     * right part from [left] on, the inner one the box's share of that; the
-     * same again top to bottom.
-     */
     internal fun countdownBoxFractions(left: Float, width: Float, top: Float, height: Float): FloatArray {
         fun pair(start: Float, size: Float): Pair<Float, Float> {
             val s = start.coerceIn(0f, 0.98f)
@@ -264,18 +248,10 @@ internal object PrayerWidgetUpdater {
         return floatArrayOf(xOuter, xInner, yOuter, yInner)
     }
 
-    /** Launcher sizes that share one drawing, drawn at [drawn] (the largest). */
     internal class SizeGroup(val drawn: SizeF, val sizes: List<SizeF>)
 
     internal class ExactSizePlan(val groups: List<SizeGroup>, val maxRasterScale: Float)
 
-    /**
-     * The exact sizes the launcher lays this widget out at (Android 12+), or
-     * null when it sends none. Sizes within [SIZE_GROUP_TOLERANCE] of each
-     * other share one drawing; when all drawings together would pass about one
-     * screen of pixels (the system refuses past 1.5), they're drawn a little
-     * less sharp instead of guessing one size.
-     */
     private fun exactSizePlan(context: Context, opts: android.os.Bundle): ExactSizePlan? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
         @Suppress("DEPRECATION")
@@ -299,7 +275,6 @@ internal object PrayerWidgetUpdater {
         )
     }
 
-    /** Groups sizes within [SIZE_GROUP_TOLERANCE] in both directions; each draws at its largest. */
     internal fun groupSizes(reported: List<SizeF>, normalize: (SizeF) -> SizeF = { it }): List<SizeGroup> {
         val groups = mutableListOf<Pair<SizeF, MutableList<SizeF>>>()
         for (size in reported.sortedByDescending { it.width * it.height }) {
@@ -313,7 +288,6 @@ internal object PrayerWidgetUpdater {
         return groups.map { (drawn, sizes) -> SizeGroup(drawn, sizes) }
     }
 
-    /** The highest pixels-per-dp at which all [drawn] sizes fit in [budgetBytes]. */
     internal fun rasterScaleWithin(drawn: List<SizeF>, density: Float, budgetBytes: Double): Float {
         val areaDp = drawn.sumOf { it.width.toDouble() * it.height }
         if (areaDp <= 0.0) return density
@@ -358,8 +332,6 @@ internal object PrayerWidgetUpdater {
             context.packageName,
             R.layout.prayer_widget_bitmap_container,
         ).also { views ->
-            // Both image views are in the layout because a scale type can't be
-            // set through RemoteViews; the unused one stays empty and gone.
             val shown = if (rendered.scaleEvenly) R.id.prayer_widget_bitmap_even else R.id.prayer_widget_bitmap
             val hidden = if (rendered.scaleEvenly) R.id.prayer_widget_bitmap else R.id.prayer_widget_bitmap_even
             views.setImageViewBitmap(shown, rendered.bitmap)
@@ -383,8 +355,6 @@ internal object PrayerWidgetUpdater {
         views: RemoteViews,
         overlay: PrayerWidgetCanvasRenderer.CountdownOverlay?,
     ) {
-        // Gravity is fixed in XML: Chronometer.setGravity is not a RemoteViews
-        // method on Android 10, so selecting a pre-aligned view keeps all actions valid.
         val countdownIds = intArrayOf(
             R.id.prayer_widget_live_countdown,
             R.id.prayer_widget_live_countdown_left,
@@ -409,11 +379,6 @@ internal object PrayerWidgetUpdater {
             context.resources.displayMetrics.density
         }
 
-        // The box is placed by fractions of the widget (nested weight sums),
-        // so it stays on its drawn spot when the launcher stretches the
-        // bitmap to a size it didn't report. The text is centred in the box,
-        // so growing it evenly keeps it in place while a launcher a little
-        // shorter than the drawing can't push it out of view.
         val w = overlay.canvasWidthDp.coerceAtLeast(1f)
         val h = overlay.canvasHeightDp.coerceAtLeast(1f)
         val slackDp = minOf(
@@ -447,17 +412,9 @@ internal object PrayerWidgetUpdater {
         views.setViewVisibility(id, View.VISIBLE)
     }
 
-    /**
-     * A Chronometer format from a template with `{time}` ("{prayer} in
-     * {time}"): the time becomes `%s`, any other `%` is kept literal.
-     */
     internal fun liveCountdownFormat(template: String): String =
         template.replace("%", "%%").replace("{time}", "%s")
 
-    /**
-     * When the garland can't be drawn: the coming prayer and its time (or
-     * "set your location") as plain text on the plate.
-     */
     private fun buildFallback(context: Context, snapshot: PrayerWidgetSnapshot): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.prayer_widget_fallback)
         val text = runCatching {

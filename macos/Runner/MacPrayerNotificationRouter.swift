@@ -40,9 +40,6 @@ final class MacPrayerSystemNotifications: MacPrayerNotificationBackend {
   }
 }
 
-/// The one notification delegate: prayer controls here, and every other
-/// notification with a payload through `ReminderNotificationsChannel`.
-/// Prayer playback belongs to the due scheduler, never to notification delivery.
 final class MacPrayerNotificationRouter: NSObject, UNUserNotificationCenterDelegate {
   static let category = "huda.prayer.controls.v1"
   static let stopAction = "huda.prayer.stop"
@@ -93,7 +90,6 @@ final class MacPrayerNotificationRouter: NSObject, UNUserNotificationCenterDeleg
     } else if info["hudaPreview"] as? Bool == true {
       completionHandler()
     } else if response.actionIdentifier == UNNotificationDefaultActionIdentifier, let payload = info["payload"] as? String {
-      // Prayers, reminders, and anything older releases queued through the plugin.
       ReminderNotificationsChannel.tapped(payload)
       completionHandler()
     } else if let delegate = forwardingDelegate,

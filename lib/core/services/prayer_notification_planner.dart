@@ -95,8 +95,6 @@ class PrayerNotificationPlanner {
     );
     final candidates = <PrayerNotificationEvent>[];
 
-    // A night prayer can fall on an adjacent civil day. Android renewal also
-    // accounts for manual offsets of up to seven days.
     final sourceMargin = configuration.androidEnabledPrayers == null ? 1 : 8;
     final lastInputDate = DateTime(
       zonedRequestedThrough.year,
@@ -165,8 +163,6 @@ class PrayerNotificationPlanner {
           scheduleTimeZoneName,
         );
 
-        // Named from the prayer's own date in the prayer time zone, not
-        // today's: a Friday scheduled on Thursday reads Jumu'ah.
         final prayerName = prayerDisplayName(
           localizations,
           prayer,

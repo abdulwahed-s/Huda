@@ -25,16 +25,13 @@ import 'tree_scene.dart';
 import 'tree_shape.dart';
 import 'tree_verse.dart';
 
-/// The words' ivory over the painted sky, in every palette.
 const treeIvory = Color(0xfffffaf0);
 
-/// A light button on the painted scene.
 ButtonStyle treeButton(HudaTokens t) => FilledButton.styleFrom(
   backgroundColor: treeIvory,
   foregroundColor: Color.lerp(t.chrome, Colors.black, .2),
 );
 
-/// The Hijri date, or null for a day outside the calendar's tables.
 HijriDate? cardHijri(DateTime day) {
   try {
     return hijriDateFromDateTime(day);
@@ -43,9 +40,6 @@ HijriDate? cardHijri(DateTime day) {
   }
 }
 
-/// A new card's way onto the tree, at [v] of 0 to 1: its light runs from
-/// the root to its twig and the blossom opens there. [from] cards were in
-/// flower before it.
 void growCards(TreePlay play, double v, {required int from}) {
   final all = play.sent.length;
   double p(double a, double b) => ((v - a) / (b - a)).clamp(0.0, 1.0);
@@ -62,9 +56,6 @@ void growCards(TreePlay play, double v, {required int from}) {
   if (v > .62 && v < .70) play.breeze(.5);
 }
 
-/// The tree's own page. The scene grows out of the header it stood in; the
-/// strip under it runs from the envelope that waits, for the bud on the
-/// tree, back through every card sent.
 class TreePage extends StatefulWidget {
   const TreePage({
     super.key,
@@ -81,13 +72,10 @@ class TreePage extends StatefulWidget {
   final TreePlay play;
   final TreeLook look;
 
-  /// The header's own measures, how far it had scrolled, and what stood in
-  /// front of it (it fades as the scene opens).
   final TreeMetrics from;
   final double scrolled;
   final WidgetBuilder front;
 
-  /// The card that waits in the envelope.
   final String today;
   final DateTime date;
 
@@ -103,7 +91,6 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
   double _share = 0;
   Timer? _rest;
 
-  /// The card the strip is on its way to.
   int? _going;
   bool _current = true;
 
@@ -149,7 +136,6 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
     if (_current) _growNew();
   }
 
-  /// A card sent from here blooms here, once the page shows again.
   void _growNew() {
     final all = _sent.length;
     if (all <= _grown) return;
@@ -158,7 +144,6 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
     widget.play
       ..show([for (final c in _sent) c.shelf], _grown.toDouble())
       ..light();
-    // Its card joins the strip beside the waiting envelope.
     _at = all - 1;
     _going = null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -214,9 +199,7 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
     final motion = context.tokens.motion;
     final duration = motion.of(context, motion.long * 1.55);
     final from = strip.page ?? to.toDouble();
-    // A long way off, it starts close: the cards between are never drawn.
     if (duration == Duration.zero) return strip.jumpToPage(to);
-    // Set first: the jump is not somebody turning the strip.
     _going = card;
     _rest?.cancel();
     if ((from - to).abs() > 5) strip.jumpToPage(to + (from > to ? 4 : -4).clamp(-to, _sent.length - _first - to));
@@ -266,16 +249,12 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final language = Localizations.localeOf(context).languageCode;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    // A book keeps the words on its near page and the tree on the far one;
-    // half open on a table, the tree stands above the hinge.
     final fold = context.fold;
     final book = fold.avoided && fold.splitsHorizontally;
     final table = fold.avoided && !fold.splitsHorizontally;
     final near = !book ? 0.0 : rtl ? size.width - fold.end : fold.start;
     final far = near + fold.end - fold.start;
     final room = table ? fold.start : size.height;
-    // Words beside the tree where the window is wide, above it where it is
-    // tall.
     final beside = book || size.width >= 640 && size.width > room;
     final low = room < 480, small = size.height < 760;
     final gutter = space.gutter(size.width) + (beside && !low && !book ? space.xl : 0);
@@ -294,15 +273,12 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
     final day = waiting ? null : _sent[_at].day;
     final on = day == null ? null : cardHijri(day);
 
-    // The ayah, its meaning and where it is from.
     final meaning = TreeVerse.meaning(language);
     final align = beside ? TextAlign.start : TextAlign.center;
-    // Under the tree: the strip, the card's name and day, the button.
     final aboutH = (28 + 20) * scale, buttonH = math.max(48.0, 24 * scale + 24);
     final stripH = cardW * 1.25 * 1.16;
     final under = stripH + space.xs + aboutH + space.xs + buttonH + pad.bottom + space.sm;
     final lineWidth = beside ? column : math.min(size.width - 2 * (gutter + 6), 470.0);
-    // Its real height, so the tree never reaches the words in any language.
     List<(String, TextStyle?, {bool arabic})> set(double ayah, TextStyle? plain) => [
       (TreeVerse.arabic, context.type.ayah.copyWith(color: treeIvory, fontSize: ayah, height: 1.85), arabic: true),
       if (meaning != null) (meaning.$1, plain?.copyWith(color: treeIvory.withValues(alpha: .90)), arabic: false),
@@ -333,7 +309,6 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
     var lines = set(low ? 20 : beside || size.width >= 600 ? 30 : small ? 20 : 23, !low && size.width >= 600 ? theme.bodyLarge : theme.bodySmall);
     var verseH = measure(lines);
     if (wide && !low) {
-      // In a short window it is set smaller before any of it has to scroll.
       final place = size.height - pad.vertical - kToolbarHeight - space.xl - space.sm - (under - pad.bottom - space.sm);
       for (final (ayah, plain) in [(26.0, theme.bodyMedium), (22.0, theme.bodySmall)]) {
         if (verseH <= place) break;
@@ -344,13 +319,10 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
 
     final sky = pad.top + (beside ? 0 : kToolbarHeight - 8);
     final start = book ? gutter : math.max(gutter, (rtl ? pad.right : pad.left) + space.xs);
-    // Beside the words it has the rest of the window, and keeps to it.
     final from = book ? far : start + column + space.md;
     final base = beside
         ? Offset((from + size.width) / 2, room * (low ? .84 : .80))
         : Offset(size.width * .5, table ? room - space.xxl : size.height - under - space.lg);
-    // Large text needs more of the window for the ayah; the tree gives way
-    // down to a size it can still be touched at.
     final tall = beside
         ? math.min(room * .70, (size.width - from) / TreePlace.span)
         : math.min(size.width * .74, (base.dy - sky - verseH - space.lg) / TreePlace.crown).clamp(table ? 110.0 : scale > 1.35 ? 130.0 : 170.0, double.infinity);
@@ -362,8 +334,6 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
       moon: Offset(size.width * (book ? .60 : beside ? .465 : .84), beside ? room * .09 + pad.top : pad.top + 26),
     );
 
-    // It fades while a hand turns the hours, so the sun and moon have the
-    // sky to themselves.
     final words = ListenableBuilder(
       listenable: widget.play,
       builder: (context, child) => Opacity(opacity: 1 - .92 * treeEase(widget.play.turning), child: child),
@@ -395,8 +365,6 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
         if (verseH <= box.maxHeight + 1) {
           return Align(alignment: beside ? AlignmentDirectional.centerStart : Alignment.topCenter, child: words);
         }
-        // Longer than its place (large text): it scrolls there, fading at
-        // the foot, and never runs over the tree.
         return ShaderMask(
           blendMode: BlendMode.dstIn,
           shaderCallback: (r) => ui.Gradient.linear(Offset(0, math.max(0, r.height - 40)), Offset(0, r.height), const [Colors.black, Colors.transparent]),
@@ -417,7 +385,6 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
     final strip = SizedBox(
       height: stripH,
       child: ScrollConfiguration(
-        // A mouse can pull the strip too.
         behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet(), scrollbars: false),
         child: PageView.builder(
           controller: _strip,
@@ -432,7 +399,6 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
               builder: (context, child) {
                 final p = _strip!.hasClients && _strip!.position.hasContentDimensions ? _strip!.page! : _strip!.initialPage.toDouble();
                 final off = (p - i).abs(), d = off.clamp(0.0, 1.0);
-                // In a column of its own the strip ends softly, not cut.
                 final end = wide ? ((.65 + .5 / share - off) / .8).clamp(0.0, 1.0) : 1.0;
                 return Center(child: Transform.scale(scale: 1.10 - .24 * d, child: Opacity(opacity: (1 - .30 * d) * end, child: child)));
               },
@@ -482,7 +448,6 @@ class _TreePageState extends State<TreePage> with TickerProviderStateMixin {
       onPressed: () => _make(id, wording: waiting ? null : _sent[_at].wording),
       child: Text(waiting ? l.cardsMakeThis : l.cardsSendAgain, maxLines: 1),
     );
-    // On a phone lying down the name and the button share a line.
     final below = Column(
       mainAxisSize: MainAxisSize.min,
       children: [

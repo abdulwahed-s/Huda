@@ -6,7 +6,6 @@ import 'package:huda/core/services/windows_prayer_experience.dart';
 
 export 'prayer_audio_catalog.dart';
 
-/// Windows keeps its existing paths, bundled MP3 and selection contract.
 class WindowsPrayerAudioRepository extends PrayerAudioRepository {
   WindowsPrayerAudioRepository({
     required super.cacheDirectory,

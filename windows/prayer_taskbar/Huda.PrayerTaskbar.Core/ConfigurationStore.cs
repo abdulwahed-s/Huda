@@ -8,7 +8,6 @@ public sealed class ConfigurationStore(string path)
     public string? Error { get; private set; }
     private string? _acceptedJson;
 
-    // Only Huda's bridge writes this file. Invalid/partial updates keep the last good revision.
     public bool Reload()
     {
         try
@@ -30,13 +29,11 @@ public sealed class ConfigurationStore(string path)
         var error = Error;
         try { Accept(Read(Path.ChangeExtension(path, "backup.json"))); }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException) { }
-        Error = error; // Recover the last valid state and still report the rejected update.
+        Error = error;
     }
 
     private static string Read(string file)
     {
-        // The bridge replaces this path atomically. Readers must not prevent
-        // Windows from renaming or deleting the previous committed file.
         using var stream = new FileStream(file, FileMode.Open, FileAccess.Read,
             FileShare.ReadWrite | FileShare.Delete);
         using var reader = new StreamReader(stream);

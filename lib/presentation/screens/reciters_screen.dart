@@ -126,7 +126,6 @@ class _RecitersScreenState extends State<RecitersScreen> {
     return _files.where((f) => f.startsWith(prefix)).length;
   }
 
-  /// Everything there is to choose from: offline, only what's downloaded.
   List<Reciter> get _available => !_offline
       ? _reciters
       : [
@@ -211,7 +210,6 @@ class _RecitersScreenState extends State<RecitersScreen> {
       onPopWithResult: (_) => _nested.currentState?.maybePop(),
       child: Navigator(
         key: _nested,
-        // One observer per navigator (it can't be shared), so a new one per build.
         observers: [DiagnosticsNavigatorObserver(scope: 'reciters')],
         pages: [
           MaterialPage<void>(
@@ -324,7 +322,6 @@ class _RecitersScreenState extends State<RecitersScreen> {
     final hasList = !_loading && _reciters.isNotEmpty;
     final available = hasList ? _available : const <Reciter>[];
     final riwayat = riwayatOf(available);
-    // Offline can leave the chosen riwaya with nothing: show them all then.
     final riwaya = riwayat.contains(_riwaya) ? _riwaya : null;
     final head = <Widget>[
       if (hasList || _loading)

@@ -10,19 +10,13 @@ import 'package:path/path.dart' as p;
 import 'audio_duration.dart';
 import 'video_render_state.dart';
 
-/// One ayah to recite.
 typedef VideoAyah = ({int surah, int ayah});
 
-/// The reciter a video uses (owner decision 4): the user's chosen reciter
-/// when that edition has per-ayah recordings, otherwise Mishary Alafasy.
 class VideoReciter {
   const VideoReciter._(this.id, this.name, {required this.fallback});
 
   static const alafasyId = 'ar.alafasy';
 
-  /// Every recitation a video can carry, with its Arabic and its English
-  /// name as the reader lists them, for as long as the reader hasn't loaded
-  /// its own list.
   static const known = <String, (String, String)>{
     'ar.abdulbasitmurattal': ('عبد الباسط عبد الصمد المرتل', 'Abdul Basit'),
     'ar.abdullahbasfar': ('عبد الله بصفر', 'Abdullah Basfar'),
@@ -48,12 +42,8 @@ class VideoReciter {
     'ar.aymanswoaid': ('أيمن سويد', 'Ayman Sowaid'),
   };
 
-  /// `ar.husary-2` is `ar.husary` at another bitrate.
   static String recitation(String id) => id.split('-').first;
 
-  /// How slowly this edition recites, for lengths not measured yet: fitted
-  /// to 57 ayat of each edition on the per-ayah CDN, short and long
-  /// (`estimatedAyahSeconds`). Alternate bitrates share the edition's pace.
   double get estimatedPace => switch (recitation(id)) {
     'ar.saoodshuraym' => 1.75,
     'ar.abdurrahmaansudais' => 2.0,
@@ -73,26 +63,17 @@ class VideoReciter {
     _ => 2.7,
   };
 
-  /// The edition id (`ar.husary`), as in `QuranAudioCatalog`.
   final String id;
 
-  /// The display name for the closing frame.
   final String name;
 
-  /// True when [resolve] had to fall back to Alafasy.
   final bool fallback;
 
-  /// Whether [id] has per-ayah recitation on the CDN. Translation audio
-  /// editions (`en.walk`, `ur.khan`…) don't count: the films write Arabic
-  /// paced to a recitation.
   static bool hasPerAyahAudio(String? id) =>
       id != null &&
       id.startsWith('ar.') &&
       QuranAudioCatalog.bitrates.containsKey(id);
 
-  /// [id] and [name] as the reader shows them (`edition.Data.identifier`
-  /// and `englishName`/`name`), or Alafasy. [language] picks Alafasy's
-  /// name in Arabic or Latin script.
   static VideoReciter resolve(
     String? id, {
     String? name,
@@ -117,7 +98,6 @@ class VideoReciter {
     final arabicScript = language == 'ar' || language == 'ur';
     final names = known[recitation(id)];
     if (names != null) return arabicScript ? names.$1 : names.$2;
-    // `ar.newreciter-2` → `Newreciter`: better than nothing.
     final base = id.split('.').last.split('-').first;
     return base.isEmpty ? id : base[0].toUpperCase() + base.substring(1);
   }
@@ -127,7 +107,6 @@ class VideoReciter {
       'VideoReciter($id, $name${fallback ? ', fallback' : ''})';
 }
 
-/// Why the clips couldn't be prepared.
 class VideoAudioException implements Exception {
   const VideoAudioException(this.failure, [this.message]);
   final VideoJobFailure failure;
@@ -136,7 +115,6 @@ class VideoAudioException implements Exception {
   String toString() => 'VideoAudioException(${failure.name}: $message)';
 }
 
-/// A clip ready for the encoder: its file and measured length.
 class VideoAudioClip {
   const VideoAudioClip(this.ayah, this.path, this.seconds);
   final VideoAyah ayah;
@@ -146,17 +124,6 @@ class VideoAudioClip {
   String get id => '${ayah.surah}:${ayah.ayah}';
 }
 
-/// Finds, downloads and measures per-ayah recitation.
-///
-/// - Reuses the reader's own downloads first
-///   (`<documents>/quran_audio/surah_<s>/ayah_<a>_<reciter>.mp3`, written by
-///   `AudioCubit`), so ayat the user saved for offline listening need no
-///   network.
-/// - Otherwise downloads into its own cache
-///   (`<cache>/audio/<reciter>/<global ayah>.mp3`), kept between jobs and
-///   never listed as a reader download.
-/// - Every clip is measured in Dart ([AudioDuration]) before painting; a
-///   cached clip that doesn't parse is deleted and fetched again once.
 class VideoAudioSource {
   VideoAudioSource({
     required this.cache,
@@ -166,10 +133,8 @@ class VideoAudioSource {
     this.timeout = const Duration(seconds: 30),
   }) : _client = client ?? HttpClient.new;
 
-  /// The video audio cache directory.
   final Directory cache;
 
-  /// The app documents directory (the reader's downloads), if available.
   final Directory? documents;
 
   final HttpClient Function() _client;
@@ -178,7 +143,6 @@ class VideoAudioSource {
 
   static List<int>? _starts;
 
-  /// 1–6236, as the CDN numbers ayat.
   static int globalAyah(int surah, int ayah) {
     final starts = _starts ??= () {
       final list = List<int>.filled(115, 0);
@@ -206,9 +170,6 @@ class VideoAudioSource {
     p.join(cache.path, 'audio', reciter, '${globalAyah(a.surah, a.ayah)}.mp3'),
   );
 
-  /// Recordings that run on into the next ayah, and the second by which their
-  /// own is over: a film must not end on the start of another. Found by
-  /// measuring every recording of the cards' ayat (`local/tools/video/timings/`).
   static const _over = {
     'ar.parhizgar 80:39': 3.95,
     'ar.hudhaify 17:24': 9.85,
@@ -220,8 +181,6 @@ class VideoAudioSource {
   static double? _overAt(String reciter, VideoAyah a) =>
       _over['${VideoReciter.recitation(reciter)} ${a.surah}:${a.ayah}'];
 
-  /// Reads local recordings in the same priority order as the render, without
-  /// fetching audio or modifying a file while another job may be using it.
   Future<double?> cachedSeconds(String reciter, VideoAyah ayah) async {
     final own = documents == null ? null : _readerDownload(reciter, ayah);
     final seconds =
@@ -231,8 +190,6 @@ class VideoAudioSource {
     return seconds == null || over == null ? seconds : min(seconds, over);
   }
 
-  /// Clips for [ayat] (in order) by [reciter]. [progress] gets (ready,
-  /// total) after each clip. [cancelled] is polled between steps.
   Future<List<VideoAudioClip>> prepare(
     String reciter,
     List<VideoAyah> ayat, {
@@ -298,7 +255,6 @@ class VideoAudioSource {
     }
   }
 
-  /// The recording as it was published.
   Future<VideoAudioClip> _whole(
     HttpClient client,
     String reciter,
@@ -309,7 +265,6 @@ class VideoAudioSource {
       if (await own.exists()) {
         final seconds = await _measure(own);
         if (seconds != null) return VideoAudioClip(a, own.path, seconds);
-        // A damaged reader download: use our own copy instead.
       }
     }
     final file = cached(reciter, a);
@@ -401,11 +356,9 @@ class VideoAudioSource {
     try {
       if (await f.exists()) await f.delete();
     } on FileSystemException {
-      // Gone already.
     }
   }
 
-  /// Keeps the download cache under [maxBytes], oldest first.
   Future<void> trim({int maxBytes = 150 * 1024 * 1024}) async {
     final root = Directory(p.join(cache.path, 'audio'));
     if (!await root.exists()) return;
@@ -428,6 +381,5 @@ class VideoAudioSource {
     }
   }
 
-  /// For tests: measure bytes the way [prepare] does.
   static double? measureBytes(Uint8List bytes) => AudioDuration.of(bytes);
 }

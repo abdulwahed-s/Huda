@@ -7,7 +7,6 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'day_metrics.dart';
 import 'day_moment.dart';
 
-/// Where the band's curved foot is now.
 @immutable
 class DayFoot {
   factory DayFoot(
@@ -24,7 +23,6 @@ class DayFoot {
         flat ? 21.0 * f : 20.4,
       );
     }
-    // Collapsing under the toolbar, the foot goes flat again.
     final keep = ((shown - floor) / DayMetrics.curve).clamp(0.0, 1.0);
     return DayFoot._(
       math.max(shown - DayMetrics.curve * f * keep, 0.0),
@@ -33,10 +31,8 @@ class DayFoot {
   }
   const DayFoot._(this.y, this.sag);
 
-  /// The foot's height at its two ends, and how much lower its middle is.
   final double y, sag;
 
-  /// All that lies above the foot, from [top].
   Path path(Size size, [double top = -900]) => Path()
     ..moveTo(0, top)
     ..lineTo(0, y)
@@ -51,9 +47,6 @@ class DayFoot {
   int get hashCode => Object.hash(y, sag);
 }
 
-/// The envelope button comes out of the band's gilt rule. Light runs along
-/// the rule and leaves a thicker line; the card, lying edge-on in that line,
-/// stands up out of it. Nothing fades in.
 class DayFromRule extends StatelessWidget {
   const DayFromRule({
     super.key,
@@ -72,18 +65,14 @@ class DayFromRule extends StatelessWidget {
   final bool rtl;
   final double sag, drop;
 
-  /// Where the light starts, from the start edge.
   final double from;
 
-  /// The card, with how far its envelope has opened.
   final Widget Function(double t) child;
 
   @override
   Widget build(BuildContext context) {
     final up = moment.stand(opening), note = moment.note(opening);
     final still = up >= 1 && moment.foot >= 1;
-    // The card keeps its place in the tree, so a press or the keyboard's
-    // focus is not lost when it settles.
     return Transform.translate(
       offset: Offset(0, -metrics.extra * (1 - moment.foot)),
       child: CustomPaint(
@@ -106,8 +95,6 @@ class DayFromRule extends StatelessWidget {
     );
   }
 
-  /// The rule's height at [x] from the band's start, in the card's own box
-  /// of [size].
   double at(double x, Size size) {
     final u = x / metrics.width;
     return metrics.band +
@@ -131,7 +118,6 @@ class _RulePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final g = moment.run(rule.opening), up = moment.stand(rule.opening);
     if (g <= 0 || moment.leaving > 0) return;
-    // Everything from the start side; mirrored for right to left.
     if (rule.rtl) {
       canvas.translate(size.width, 0);
       canvas.scale(-1, 1);
@@ -153,7 +139,6 @@ class _RulePainter extends CustomPainter {
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-    // The line it leaves, where the card will stand.
     final keep = 1 - Curves.easeIn.transform((up / .22).clamp(0.0, 1.0));
     if (head < end && keep > 0 && !moment.again) {
       final laid = ((end - head) / (end - near)).clamp(0.0, 1.0);
@@ -193,7 +178,6 @@ class _RulePainter extends CustomPainter {
       old.moment != moment || old.gilt != gilt || old.rule.rtl != rule.rtl;
 }
 
-/// Turns the card up about the rule it lies in.
 class _Standing extends SingleChildRenderObjectWidget {
   const _Standing({
     required this.up,
@@ -247,13 +231,10 @@ class _RenderStanding extends RenderProxyBox {
       ..multiply(Matrix4.identity()..setEntry(3, 2, .0022))
       ..rotateZ(lean)
       ..rotateX(-(1 - up) * math.pi / 2 * .97)
-      // Edge-on it is a little shorter, so its straight edge stays inside
-      // the curve.
       ..scaleByDouble(1 - .2 * math.pow(1 - up, 3), 1, 1, 1)
       ..translateByDouble(-hinge.dx, -hinge.dy, 0, 1);
     layer = context.pushTransform(true, offset, turn, (context, offset) {
       super.paint(context, offset);
-      // Edge-on it is the gilt line; it takes the light as it stands.
       final dim = math.pow(1 - up, 1.6).toDouble();
       context.canvas.drawRRect(
         RRect.fromRectAndRadius(offset & size, const Radius.circular(15)),
@@ -263,7 +244,6 @@ class _RenderStanding extends RenderProxyBox {
   }
 }
 
-/// What lies under a day's curved foot.
 class UnderDayFoot extends CustomClipper<Path> {
   const UnderDayFoot();
   @override

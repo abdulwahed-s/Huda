@@ -3,9 +3,6 @@ using Tmds.DBus.Protocol;
 
 namespace Huda.PrayerTray;
 
-// The kernel clocks remain available when strict confinement denies logind.
-// CLOCK_BOOTTIME includes sleep; CLOCK_MONOTONIC excludes it. Comparing them
-// detects even a short suspend without depending on wall-clock changes or Shell.
 internal sealed class PrayerSessionObservation : IDisposable
 {
     private DBusConnection? _systemBus;
@@ -44,8 +41,6 @@ internal sealed class PrayerSessionObservation : IDisposable
                 Interlocked.Exchange(ref _boundary, 1);
                 if (Interrupt is not null) _ = Interrupt();
             }, emitOnCapturedContext: false);
-            // Reading this property proves access to the service, rather than
-            // treating a successful match registration as permission to receive.
             MessageBuffer request;
             using (var writer = _systemBus.GetMessageWriter())
             {

@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/home/home_preferences.dart';
 
-/// Only the first visit carries a choice from the illustrated review.
-/// All other entries and subsequent pushes use the app's page transitions.
 class HomeArrival {
   const HomeArrival(this.theme, {required this.reducedMotion});
 
@@ -39,8 +37,6 @@ class _FirstHomeRoute extends MaterialPageRoute<dynamic> {
   Duration get transitionDuration =>
       arrival.reducedMotion ? Duration.zero : const Duration(milliseconds: 560);
 
-  // Keep the outgoing setup in place under the advancing edge. In
-  // particular the system's predictive fade must not whiten the artwork.
   @override
   bool canTransitionFrom(TransitionRoute<dynamic> previousRoute) => false;
 
@@ -131,7 +127,6 @@ class _GiltEdge extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final path = edge.getClip(size);
-    // Put the two vertical sides of the clip outside the visible page.
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(2, 0, size.width - 4, size.height));
     canvas.drawPath(

@@ -117,7 +117,6 @@ class PrayerPushService implements PrayerPushSynchronizer, PrayerPushRetirer {
     if (!_isSupported) {
       return const PrayerPushSyncResult(PrayerPushSyncStatus.unsupported);
     }
-    // Cancel unpublished enrollments before the serialized, durable handoff.
     _pendingSync = null;
     return _lock.synchronized(() async {
       try {

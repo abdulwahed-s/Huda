@@ -1,4 +1,3 @@
-// Flowers pressed in paper: flat, a little see-through, with their veins.
 import 'core.dart';
 
 enum Bloom { daisy, nigella, jasmine, rose, poppy, lavender, mimosa, umbel }
@@ -15,7 +14,6 @@ class Flora {
     ..cubicTo(w * .9, -l * .7, w, -l * .3, 0, 0)
     ..close();
 
-  /// Stems from one point: (lean, length, flower size).
   void spray(Bloom b, Offset root, double k, List<(double, double, double)> stems) {
     final r = Random(b.index + 7);
     final heads = <(Offset, double, double)>[];
@@ -37,7 +35,6 @@ class Flora {
       }
       heads.add((top, s * k, a + rnd(r, -.2, .2)));
       if (i.isEven && l > 60 && b != Bloom.lavender) {
-        // a bud on its own short stalk
         final (o, t) = pts[pts.length ~/ 2];
         final e = o + Offset(sin(t + pi / 2 - .7 * (i % 4 == 0 ? 1 : -1)), -cos(t + pi / 2 - .7 * (i % 4 == 0 ? 1 : -1))) * 22 * k;
         c.drawPath(
@@ -57,7 +54,6 @@ class Flora {
   void green(Bloom b, Offset o, double a, int side, double l, Random r) {
     switch (b) {
       case Bloom.daisy || Bloom.nigella || Bloom.umbel:
-        // Feathery leaves.
         final q = Path();
         for (var i = 0; i < 5; i++) {
           final t = a + side * (.35 + i * .22), n = l * (1.1 - i * .12);
@@ -106,7 +102,6 @@ class Flora {
           c.drawCircle(q, s * .028, fill(i % 3 == 0 ? heart.down(.3) : heart.up(.5)));
         }
       case Bloom.nigella:
-        // A lace of thin leaves behind five petals.
         for (var i = 0; i < 15; i++) {
           final t = i * 2 * pi / 15 + .1, e = polar(Offset.zero, s * 1.22, t);
           c.drawLine(Offset.zero, e, stroke(leaf.at(.75), .5));
@@ -190,7 +185,6 @@ class Flora {
     c.restore();
   }
 
-  /// Linen thread that holds the stems.
   void thread(Offset o, Color k) {
     for (var i = 0; i < 4; i++) {
       c.drawLine(o + Offset(-5, i * 1.3 - 6), o + Offset(5, i * 1.3 - 7), stroke(k.up(.3), .8));

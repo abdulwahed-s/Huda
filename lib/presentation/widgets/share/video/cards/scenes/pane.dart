@@ -10,9 +10,6 @@ import '../../engine/strokes.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// Tears are allowed: rain runs down a window in the evening. Nothing hurries
-/// it. While the ayah is recited it grows less, and the last drops hold the
-/// light that comes back into the garden.
 class PanePage extends CardPage {
   PanePage(CardWords text)
     : super(
@@ -61,7 +58,6 @@ class PanePage extends CardPage {
 
   static const _sill = 806.0;
 
-  /// The rain grows less, and the light comes back.
   double get _after => e(duration * .30, duration * .92);
 
   @override
@@ -76,7 +72,6 @@ class PanePage extends CardPage {
     ]);
   }
 
-  /// The garden outside, as a wet window shows it.
   void _garden(bool clear) {
     Paint soft(int k, double a, double b) =>
         brush(k, 0, a)..maskFilter = MaskFilter.blur(BlurStyle.normal, b);
@@ -84,7 +79,7 @@ class PanePage extends CardPage {
       -30,
       -30,
       600,
-      900, //
+      900,
       grad(
         0,
         -30,
@@ -108,7 +103,6 @@ class PanePage extends CardPage {
       c.drawCircle(p(414, 624), 100, soft(0xffdc9c, .50, 44));
       c.drawCircle(p(414, 624), 34, soft(0xfff3d2, .9, 11));
     }
-    // Hills, trees, a path: only their colours are left.
     c.drawOval(
       box(-120, 610, 420, 240),
       soft(clear ? 0x7f8f70 : 0x47645f, .85, 24),
@@ -150,14 +144,12 @@ class PanePage extends CardPage {
         ),
       );
     }
-    // Two far windows.
     for (final (x, y) in const [(108.0, 668.0), (130.0, 672.0)]) {
       c.drawCircle(p(x, y), 9, soft(0xffcf80, .9, 5));
       c.drawCircle(p(x, y), 26, soft(0xffb862, .35, 14));
     }
   }
 
-  /// One drop on the glass: the garden stands in it upside down, light below.
   void _drop(double x, double y, double z, [double long = 1, double a = 1]) {
     final body = Path()
       ..moveTo(x, y - z * 1.15 * long)
@@ -212,15 +204,12 @@ class PanePage extends CardPage {
     }
   }
 
-  /// Small drops that stay where they are.
   void _beads() {
     final r = Random(71);
     for (int i = 0; i < 720; i++) {
       final x = r.nextDouble() * 540,
           y = r.nextDouble() * _sill,
           z = .8 + pow(r.nextDouble(), 4) * 4.4;
-      // Where the words come the glass is clear: a drop there could be taken
-      // for the dot of a letter.
       final clear =
           smooth(10, 56, y) *
           (1 - smooth(612, 660, y)) *
@@ -233,7 +222,6 @@ class PanePage extends CardPage {
 
   static const _posts = [(-10.0, 25.0), (525.0, 25.0)];
   void _frame() {
-    // Painted wood round the glass; the panes meet under the words.
     const wood = [0x8fa59f, 0x5f7a78, 0x3c5558];
     for (final (x, w) in _posts) {
       rect(
@@ -258,7 +246,6 @@ class PanePage extends CardPage {
     line(-10, 684.6, 550, 684.6, 0xdfe8de, 1.2, .8);
     rect(264, 690, 12, 122, grad(264, 0, 276, 0, wood));
     line(264.6, 697, 264.6, 806, 0xdfe8de, 1, .7);
-    // The sill.
     rect(
       -10,
       _sill,
@@ -355,10 +342,8 @@ class PanePage extends CardPage {
     }
   }
 
-  /// How much of the rain still falls at a time.
   double _raining(double at) => 1 - .94 * e(duration * .28, duration * .86, at);
 
-  /// Rain outside, out of focus.
   void _rain() {
     final r = Random(40), s = Strokes();
     for (int i = 0; i < 130; i++) {
@@ -372,7 +357,6 @@ class PanePage extends CardPage {
     s.paint(this);
   }
 
-  /// Drops that run down: they wait, let go, and wait again.
   void _runners() {
     final r = Random(16);
     for (int i = 0; i < 26; i++) {
@@ -390,17 +374,13 @@ class PanePage extends CardPage {
           .020 * sin(f * tau * 7 + phase * 2);
       double way(double y) =>
           x0 + 7 * sin(y * .013 + phase) + 3 * sin(y * .041 + phase * 2);
-      // Down past the sill, until its wet way is gone too.
       final top = -30.0,
           y = mix(top, _sill + 200, (fall(f) - fall(0)) / (fall(1) - fall(0)));
-      // The wet way behind it.
       final trail = Path();
       final from = max(top, y - 190);
       for (double q = from; q <= y; q += 9) {
         q == from ? trail.moveTo(way(q), q) : trail.lineTo(way(q), q);
       }
-      // Behind the words only its wet way is seen, softly. The message, which
-      // comes first here, reaches down further than the ayah.
       final low = mix(668, 612, u(hold + .4, hold + 2)),
           soft = 1 - .80 * smooth(6, 48, y) * (1 - smooth(low, low + 48, y));
       path(
@@ -423,8 +403,6 @@ class PanePage extends CardPage {
     layer('garden');
     layer('evening', after);
     _rain();
-    // The words lie on the calm upper pane. Without a recitation the message
-    // is still there when the light comes back, so the calm reaches further.
     final calm = recited ? 700.0 : 770.0;
     rect(
       -10,
@@ -443,7 +421,6 @@ class PanePage extends CardPage {
     );
     layer('beads', .9);
     if (after > 0) {
-      // Light from low on the right finds the drops.
       dot(
         414,
         624,

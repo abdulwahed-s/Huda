@@ -11,7 +11,6 @@ import '../card_stage.dart';
 import '../card_world.dart';
 import '../m7/m7.dart';
 
-/// A new baby: two roses at dawn, and the small one between them opening.
 class BabyPage extends CardPage {
   BabyPage(CardWords text)
     : super(
@@ -51,7 +50,6 @@ class BabyPage extends CardPage {
   @override
   FilmNature get nature => around(NatureSound.birds);
 
-  /// The rose and its leaves from the approved card for a new baby.
   late final _garden = borrow(
     M7Stage(const CardFilmSpec.pieces(CardWorld.baby, '19')),
   );
@@ -120,9 +118,7 @@ class BabyPage extends CardPage {
     }
   }
 
-  /// The rose of this card's world, [open] from bud to full flower.
   void _rose(double open) {
-    // It opens with its card's clock, between these two moments.
     _garden.begin(c, mix(4.0, 18.7, open));
     group(() {
       c.translate(-217, -288);
@@ -130,7 +126,6 @@ class BabyPage extends CardPage {
     });
   }
 
-  /// Where the three stand: place, size and lean.
   static const _left = (166.0, 640.0, 1.72, -.13);
   static const _right = (384.0, 604.0, 1.58, .13);
   static const _small = (286.0, 706.0, .92, .03);
@@ -194,7 +189,6 @@ class BabyPage extends CardPage {
     }
   }
 
-  /// A branch of almond in flower, from the near corner.
   void _spray() {
     _garden.begin(c, 0);
     const wood =
@@ -251,7 +245,6 @@ class BabyPage extends CardPage {
       c.translate(0, down);
       final sway = .010 * sin(t * .8);
       layer('stems');
-      // The bud opens while the ayah is recited.
       final open = mix(.05, .93, e(1.2, duration - 4.5));
       place(
         _right.$1,

@@ -5,8 +5,6 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 
-/// Settings › Color theme › Details: what the logo, small titles, icons and
-/// lines are made of. The sheet names the chosen one.
 class DetailsPicker extends StatelessWidget {
   const DetailsPicker({
     super.key,

@@ -12,8 +12,6 @@ import '../../engine/strokes.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// A long illness: cracked, dry land. Between two stones a spring begins to
-/// run, and with the words "So We responded to him" the green spreads from it.
 class SpringPage extends CardPage {
   SpringPage(CardWords text)
     : super(
@@ -87,14 +85,11 @@ class SpringPage extends CardPage {
     return f..close();
   }
 
-  /// The brook at a few places: height, middle, width and how far its water
-  /// reaches there.
   static final _along = [
     for (int i = 0; i <= 26; i++)
       (_y(i / 26), _cx(i / 26), _w(i / 26), 1 / (70 + 210 * i / 26)),
   ];
 
-  /// How far a place is from the water, seen in perspective.
   static double _off(double x, double y) {
     double best = 1e9;
     for (final (cy, cx, w, reach) in _along) {
@@ -106,7 +101,6 @@ class SpringPage extends CardPage {
     return sqrt(best);
   }
 
-  /// The middles of the plates of earth, side by side in rows of [_row].
   static const _row = 64;
   static List<Offset>? _plates;
   static List<Offset> _middles(Noise n) => [
@@ -124,7 +118,6 @@ class SpringPage extends CardPage {
   ];
   static const _steps = 10;
 
-  /// The dry ground that is left at every step while the green comes.
   static void _dry(
     Noise n,
     double x,
@@ -133,7 +126,6 @@ class SpringPage extends CardPage {
   ) {
     if (y < _crest(x) - 1) return;
     final s = 62 / (y - 596), px = (x - 270) * s * .055, pz = s * 2.6;
-    // Cracks: the borders between plates of earth.
     final middles = _plates ??= _middles(n);
     double plates(double a, double b) {
       double one = 81, two = 81;
@@ -186,7 +178,7 @@ class SpringPage extends CardPage {
         (.50, 0xfcebc9),
         (.68, 0xffe7bd),
         (.82, 0xffd39c),
-        (1, 0xf6b680), //
+        (1, 0xf6b680),
       ], seed: 121),
       washSky('fresh', box(-10, -150, 560, 900), const [
         (0, 0x9fcfd8),
@@ -194,7 +186,7 @@ class SpringPage extends CardPage {
         (.52, 0xeaf1da),
         (.70, 0xfff2ce),
         (.84, 0xffddac),
-        (1, 0xffc791), //
+        (1, 0xffc791),
       ], seed: 122),
       mountains(
         'far',
@@ -302,7 +294,6 @@ class SpringPage extends CardPage {
     }
   }
 
-  /// A weathered stone on ([x], [y]), lit from the left.
   void _stone(double x, double y, double w, double h, int seed) {
     final r = Random(seed), at = <Offset>[];
     const n = 9;
@@ -398,7 +389,6 @@ class SpringPage extends CardPage {
         layer('dry$i', 1 - s(at - i));
         if (i + 1 < _steps) layer('dry${i + 1}');
       }
-      // A small tree, nearly bare at first: its leaves begin at the tips.
       final full = smooth(.12, 1, green);
       group(() {
         c.translate(470, 706);
@@ -428,7 +418,6 @@ class SpringPage extends CardPage {
           );
         }
       });
-      // Wet earth first, then the water.
       path(_water(run, 9), 0x7a5232, 0, .55);
       final water = _water(run);
       path(

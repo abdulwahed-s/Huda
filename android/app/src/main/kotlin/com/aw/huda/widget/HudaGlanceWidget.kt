@@ -75,8 +75,6 @@ class HudaGlanceWidget : GlanceAppWidget() {
             snapshot.surahName,
         ).joinToString(". ")
         val launchIntent = Intent(context, HudaActivity::class.java).apply {
-            // home_widget only reports taps carrying its launch action; a plain
-            // VIEW opened the app without reaching the Quran.
             action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION
             data = Uri.parse("huda://quran")
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -89,10 +87,6 @@ class HudaGlanceWidget : GlanceAppWidget() {
                 .fillMaxSize()
                 .cornerRadius(QuranWidgetRenderer.cornerRadiusDp(context).dp)
                 .clickable(actionStartActivity(launchIntent)),
-            // Before Android 12 launchers don't report the widget's real size
-            // (EMUI shows 328×187 dp for a drawing made at 304×184): scale
-            // evenly and trim a few dp of pattern rather than stretch the
-            // Arabic. From Android 12 the drawing matches its size exactly.
             contentScale = ContentScale.Crop,
         )
     }

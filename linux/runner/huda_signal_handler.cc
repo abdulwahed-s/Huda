@@ -22,13 +22,11 @@ constexpr size_t signal_count = sizeof(signals) / sizeof(signals[0]);
 struct sigaction previous[signal_count];
 std::atomic_flag claimed = ATOMIC_FLAG_INIT;
 int record_fd = -1;
-alignas(16) char alternate[128 * 1024];  // sigaltstack(2), main thread only.
+alignas(16) char alternate[128 * 1024];
 void* trace[64];
 char buffer[32 * 1024], maps_chunk[2048], maps_line[1024];
 size_t used;
 
-// Signal-context helpers below only read/write fixed storage or perform
-// integer arithmetic. Reserve space so a truncated maps section still closes.
 void byte(char c) {
   if (used < sizeof(buffer)) buffer[used++] = c;
 }
@@ -52,8 +50,6 @@ void quoted(const char* s, size_t n) {
 }
 
 void executable_maps() {
-  // proc_pid_maps(5): select the x permission, never emit an unterminated
-  // line or join a truncated pathname onto the next mapping.
   const int fd = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);
   if (fd < 0) return;
   size_t length = 0, scanned = 0;
@@ -85,14 +81,6 @@ void executable_maps() {
   close(fd);
 }
 
-// signal-safety(7): open, read, close, write, clock_gettime, getpid,
-// sigemptyset, sigaction and raise are POSIX async-signal-safe. We restore
-// errno before chaining. The prior SIGBUS callback runs in signal context,
-// with the same signal-safety obligations it had when installed.
-// syscall(SYS_gettid) is a single Linux system-call wrapper with no libc
-// state (gettid(2)); atomic_flag::test_and_set is always lock-free.
-// backtrace(3) is the explicit exception: warmed at install to load libgcc,
-// best effort only (unwinding itself has no POSIX safety guarantee).
 void capture(int sig, siginfo_t* info, void* context) {
   const int saved_errno = errno;
   size_t index = 0;
@@ -108,7 +96,6 @@ void capture(int sig, siginfo_t* info, void* context) {
     const int code = info ? info->si_code : 0;
     if (code < 0) byte('-');
     number(code < 0 ? -static_cast<int64_t>(code) : code, 10);
-    // siginfo_t uses a union; si_addr is meaningful only for hardware faults.
     if (info && code > 0 && sig != SIGABRT) {
       literal(",\"si_addr\":"); hex(reinterpret_cast<uintptr_t>(info->si_addr));
     }
@@ -151,9 +138,6 @@ void capture(int sig, siginfo_t* info, void* context) {
       offset += written;
     }
   }
-  // Linux hwpoison early-kill SIGBUS is asynchronous. No instruction will
-  // recreate its si_addr or si_addr_lsb. Give the prior handler this actual
-  // kernel frame. The SIGBUS wrapper inherited its mask and delivery flags.
   const struct sigaction& prior = previous[index];
   const bool early_bus = sig == SIGBUS && info && info->si_code == BUS_MCEERR_AO;
   const bool custom = prior.sa_handler != SIG_IGN && prior.sa_handler != SIG_DFL;
@@ -171,9 +155,6 @@ void capture(int sig, siginfo_t* info, void* context) {
     else prior.sa_handler(sig);
     return;
   }
-  // Other hardware faults retry the interrupted instruction and regenerate
-  // their original siginfo. For an asynchronous default action or raise,
-  // queue on this thread (signal(7)); an ignored early notification is done.
   if (!info || info->si_code <= 0 || sig == SIGABRT ||
       (early_bus && prior.sa_handler == SIG_DFL)) raise(sig);
   errno = saved_errno;
@@ -187,15 +168,12 @@ int module(dl_phdr_info* info, size_t, void* userdata) {
   if (!path || !*path) path = "huda";
   const char* slash = strrchr(path, '/');
   const char* name = slash ? slash + 1 : path;
-  // Retain ASCII basenames. Raw maps can still locate late-loaded modules.
   const size_t len = strnlen(name, 128);
   if (!len || len == 128) return 0;
   for (size_t i = 0; i < len; ++i)
     if (static_cast<unsigned char>(name[i]) < 32 || static_cast<unsigned char>(name[i]) > 126 ||
         name[i] == '"' || name[i] == '\\') return 0;
 
-  // dl_iterate_phdr(3), elf(5): only dereference notes wholly contained in
-  // a readable PT_LOAD. GNU notes use a 4-byte padded name and descriptor.
   const uintptr_t bias = info->dlpi_addr;
   uintptr_t lo = UINTPTR_MAX, hi = 0;
   char id[129] = {};
@@ -239,7 +217,7 @@ int module(dl_phdr_info* info, size_t, void* userdata) {
           result->count++ ? "," : "", name, bias, lo, hi, id);
   return 0;
 }
-}  // namespace
+}
 
 void huda_install_signal_handler() {
   static bool installed;
@@ -272,8 +250,6 @@ void huda_install_signal_handler() {
     action.sa_sigaction = capture;
     action.sa_flags = SA_SIGINFO | SA_ONSTACK;
     sigemptyset(&action.sa_mask);
-    // Save the prior action before exposing the first wrapper to other
-    // threads. The engine has already initialized its signal handlers.
     const bool queried = sigaction(signals[i], nullptr, &previous[i]) == 0;
     const char* mode = !queried ? "unavailable" : previous[i].sa_handler == SIG_DFL ? "default" :
         previous[i].sa_handler == SIG_IGN ? "ignored" : "custom";

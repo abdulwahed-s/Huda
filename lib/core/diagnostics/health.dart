@@ -7,14 +7,12 @@ import 'atomic_file.dart';
 import 'native_bridge.dart' show DesktopNativeCounts;
 import 'pipeline_stats.dart';
 
-/// `YYYY-MM-DD` in UTC.
 String utcDay(DateTime time) {
   final utc = time.toUtc();
   String two(int value) => value.toString().padLeft(2, '0');
   return '${utc.year.toString().padLeft(4, '0')}-${two(utc.month)}-${two(utc.day)}';
 }
 
-/// One (UTC day, build) row of counters (plan section 4.6).
 class HealthRecord {
   HealthRecord({
     required this.day,
@@ -50,26 +48,17 @@ class HealthRecord {
   int uiErrorSessions;
   final Map<String, int> exitCounts;
 
-  /// Pipeline counters already carried by earlier acknowledged sends of this
-  /// row; the next send adds what has accumulated since.
   final Map<String, Object?> pipeline;
 
-  /// Bumped on every change; `sentRev` is the revision the server has.
   int rev;
   int sentRev;
   DateTime? sentAt;
 
-  /// Sends that got no clear answer (retryable rejection, or a response
-  /// without `health`). Capped, so a row can't be resent forever.
   int attempts;
   DateTime? nextTryAt;
 
-  /// The server permanently refused this row (or answered with nothing
-  /// usable [HealthStore.maxAttempts] times): never sent again.
   bool dead;
 
-  /// Sessions already credited to `crashed_sessions` (bounded), so crediting
-  /// the same session twice is a no-op.
   final List<String> crashedIds;
 
   String get key => keyFor(day, build);
@@ -142,7 +131,6 @@ class HealthRecord {
   }
 }
 
-/// The record a request carries, plus what is needed to settle it afterwards.
 class Heartbeat {
   Heartbeat({
     required this.key,
@@ -155,30 +143,20 @@ class Heartbeat {
   final String key;
   final int rev;
 
-  /// The `health` object of the request body (plan section 4.6).
   final Map<String, Object?> payload;
 
-  /// The pipeline counters (all of them, including those already folded into
-  /// the row) that this heartbeat reports; on acknowledgement the part that
-  /// came from the live counters is subtracted from them.
   final Map<String, Object?> pipelineTaken;
   final Map<String, Object?> rowPipeline;
 }
 
 enum HealthOutcome { accepted, permanent, retryable, unknown }
 
-/// What the server said about the heartbeat.
 class HealthAnswer {
   const HealthAnswer(this.outcome, {this.reason});
 
   final HealthOutcome outcome;
   final String? reason;
 
-  /// Parses the response's `health` value. Anything that isn't a clear
-  /// `accepted` or a `rejected` with `permanent` is [HealthOutcome.unknown] or
-  /// retryable: the heartbeat is kept, with its attempts counted.
-  /// `dropped` (the server decided not to store it) is final, like a
-  /// permanent rejection.
   static HealthAnswer parse(Object? value) {
     if (value is! Map) return const HealthAnswer(HealthOutcome.unknown);
     final status = value['status'];
@@ -201,26 +179,6 @@ class HealthAnswer {
   }
 }
 
-/// Health counters (plan Phase 2 item 6): per (UTC day, build), persisted to
-/// `<diagnostics>/health_counters.json`, flushed as one heartbeat per request.
-///
-/// Rules, in short:
-/// * Only the main isolate's UI session counts. Headless background runs are
-///   not sessions here (they would dilute crash-free sessions).
-/// * The server **overwrites** a row per (install, day, build), so a row is
-///   sent as running totals. Today's row is sent once (the first flush of the
-///   day); a finished day is sent again if something changed since (a crash
-///   credited at the next launch, a late session).
-/// * A named retryable refusal (`paused`, `busy`, `install_cap`, ...) backs
-///   off and is retried until the 14-day retention drops the row. At most
-///   [maxAttempts] answers with no usable `health` per row; a permanent
-///   refusal or `dropped` ends the row for good.
-/// * Rows older than [retention] and beyond [maxRecords] are dropped (counted
-///   as `health_dropped`), so a device that never reaches the server can't
-///   grow the file.
-///
-/// Consent: the caller only uses this after consent; `clearPending` wipes the
-/// file with the rest of `diagnostics/`.
 class HealthStore {
   HealthStore(
     this.directory, {
@@ -234,8 +192,6 @@ class HealthStore {
   final PipelineStats? stats;
   final DateTime Function() _now;
 
-  /// Consulted before every write (and again just before the file is
-  /// replaced): a withdrawn consent must never get a counters file back.
   final bool Function()? allowed;
   final StorageMutation? mutation;
 
@@ -250,8 +206,6 @@ class HealthStore {
   Future<void> _chain = Future<void>.value();
 
   File get _file => File(p.join(directory.path, fileName));
-
-  // ---- counting ------------------------------------------------------------
 
   Future<void> sessionStarted({
     DateTime? at,
@@ -279,11 +233,6 @@ class HealthStore {
         return true;
       });
 
-  /// Credits a crashed session to the day and build it **ran** in (principle
-  /// 7), whenever it is found (the next launch).
-  ///
-  /// Idempotent per [sessionId]: crediting the same session again changes
-  /// nothing.
   Future<void> crashedSession({
     required String sessionId,
     required DateTime sessionStart,
@@ -311,8 +260,6 @@ class HealthStore {
     return true;
   });
 
-  /// Sets an `exit_counts` entry that is a flag, not a count (for example
-  /// `lmk_report_supported`: whether the OS can report low-memory kills).
   Future<void> setExitValue(
     String name,
     int value, {
@@ -324,10 +271,6 @@ class HealthStore {
     return true;
   });
 
-  /// A fatal native crash in a visible activity that no session explains
-  /// (the process died before Dart wrote one): one session, one foreground
-  /// session and one crashed session of its build and day. Idempotent per
-  /// [id] (the event id), like [crashedSession].
   Future<void> unmatchedCrashSession({
     required String id,
     required DateTime at,
@@ -346,17 +289,6 @@ class HealthStore {
     return true;
   });
 
-  /// Applies one native batch (plan section 4.6): `exit_counts` into the
-  /// rows, and returns the part of the native pipeline [stats] not applied
-  /// yet (the caller adds it to `PipelineStats`).
-  ///
-  /// Count keys are `<name>` or `<name>@<build>`. Idempotent across a lost
-  /// acknowledgement: what was applied for a batch is remembered in this
-  /// file, and a repeat of the same batch adds only what grew. Any other
-  /// batch id, lower included (the native state was reset), starts from
-  /// nothing. A count with a build goes to that build's newest row that has
-  /// sessions (the server only takes rows with sessions); without one, or
-  /// without such a row, to today's row of [currentBuild].
   Future<Map<String, int>> applyNativeBatch({
     required int batch,
     required Map<String, int> counts,
@@ -386,7 +318,6 @@ class HealthStore {
       _nativeApplied = Map<String, int>.of(counts);
       _nativeAppliedStats = Map<String, int>.of(stats);
     });
-    // Not saved (no consent, or the write failed): nothing was applied.
     return written ? statsDelta : const <String, int>{};
   }
 
@@ -396,8 +327,6 @@ class HealthStore {
     return _desktopApplied.keys.toSet();
   }
 
-  /// Desktop file receipts and their counters are committed in one write.
-  /// A partial or lost native ack can therefore retry without counting twice.
   Future<bool> applyDesktopBatch({
     required int? batch,
     required Map<String, int> stats,
@@ -523,7 +452,6 @@ class HealthStore {
     }
   }
 
-  // The native batch already applied (persisted with the rows).
   int? _nativeBatch;
   Map<String, int> _nativeApplied = const <String, int>{};
   Map<String, int> _nativeAppliedStats = const <String, int>{};
@@ -543,10 +471,6 @@ class HealthStore {
     if (change(record)) record.rev += 1;
   });
 
-  // ---- heartbeat -----------------------------------------------------------
-
-  /// The next row to send (oldest day first), or `null`. [pipeline] is the
-  /// live counter snapshot to add to the row's folded totals.
   Future<Heartbeat?> nextDue({
     String? installId,
     Map<String, Object?> pipeline = const {},
@@ -603,13 +527,10 @@ class HealthStore {
     if (!record.dirty || record.attempts >= maxAttempts) return false;
     final next = record.nextTryAt;
     if (next != null && now.isBefore(next)) return false;
-    // Today's row is still growing: send it once, then wait for the day to
-    // end before sending the final totals.
     if (record.day == today && record.sentRev > 0) return false;
     return true;
   }
 
-  /// Records what the server said about [heartbeat].
   Future<void> resolve(Heartbeat heartbeat, HealthAnswer answer) async {
     var acknowledged = false;
     await _update((records) {
@@ -640,29 +561,21 @@ class HealthStore {
         case HealthOutcome.permanent:
           record.dead = true;
         case HealthOutcome.retryable:
-          // A named, non-permanent refusal (`paused`, `busy`, `ip_cap`, ...)
-          // says "later": back off and keep the row until the retention
-          // window drops it. It never counts toward `dead`.
           final reason = answer.reason;
           record.nextTryAt = reason == 'install_cap' || reason == 'global_cap'
               ? _nextUtcMidnight(now).add(const Duration(minutes: 5))
               : now.add(retryGap);
         case HealthOutcome.unknown:
-          // No usable `health` in a 2xx: only this case is capped.
           record.attempts += 1;
           record.nextTryAt = now.add(retryGap);
           if (record.attempts >= maxAttempts) record.dead = true;
       }
     });
     if (acknowledged) {
-      // The live counters now live in the row (and on the server): take them
-      // out, keeping anything counted since the snapshot.
       await stats?.subtract(heartbeat.pipelineTaken);
     }
   }
 
-  /// The row's folded pipeline totals after an acknowledged send: what the
-  /// payload carried.
   static Map<String, Object?> _carry(Heartbeat heartbeat) {
     final pipeline = heartbeat.payload['pipeline'];
     return pipeline is Map
@@ -675,7 +588,6 @@ class HealthStore {
     return DateTime.utc(utc.year, utc.month, utc.day + 1);
   }
 
-  /// Whether anything is waiting to be sent (cheap: one small file).
   Future<bool> hasDue() async {
     try {
       await _chain;
@@ -692,8 +604,6 @@ class HealthStore {
     await _chain;
     return _read();
   }
-
-  // ---- storage -------------------------------------------------------------
 
   Future<Map<String, HealthRecord>> _read() async {
     final json = await readJsonObject(_file);
@@ -725,7 +635,6 @@ class HealthStore {
     return out;
   }
 
-  /// Completes with whether the file was written.
   Future<bool> _update(
     void Function(Map<String, HealthRecord> records) change,
   ) {
@@ -760,7 +669,6 @@ class HealthStore {
             }) ??
             false;
       } catch (_) {
-        // Counters must never break the app.
         return false;
       }
     });
@@ -768,8 +676,6 @@ class HealthStore {
     return next;
   }
 
-  /// Age and count limits. Returns how many rows that still had unsent
-  /// changes were dropped.
   int _prune(Map<String, HealthRecord> records) {
     var lostUnsent = 0;
     final cutoff = utcDay(_now().subtract(retention));

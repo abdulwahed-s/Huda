@@ -191,7 +191,6 @@ class _LanguageListState extends State<_LanguageList> {
           for (final lang in state.languages)
             if (query.isEmpty ||
                 TextUtils.searchMatches(query, [
-                  // The name the row shows, in the app's language.
                   bookLanguageName(
                     context,
                     lang.langsymbol ?? '',

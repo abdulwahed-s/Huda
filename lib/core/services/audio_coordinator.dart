@@ -8,10 +8,8 @@ class AudioCoordinator {
   static const String audiobook = 'audiobook';
   static const String adhan = 'adhan';
 
-  /// Sound previews in the adhan settings.
   static const String adhanPreview = 'adhanPreview';
 
-  /// A finished video playing in the system's player.
   static const String video = 'video';
 
   String? _currentOwner;

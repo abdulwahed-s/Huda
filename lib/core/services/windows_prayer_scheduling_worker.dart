@@ -54,8 +54,6 @@ class _Request {
   final DateTime? fixedNow;
 }
 
-/// One dispatcher per engine serializes complete jobs, including publication.
-/// The on-disk ownership lock also coordinates app-side location/settings writes.
 class WindowsPrayerSchedulingWorker {
   WindowsPrayerSchedulingWorker({this.gatewayFactory});
   static final shared = WindowsPrayerSchedulingWorker();
@@ -171,7 +169,6 @@ class WindowsPrayerSchedulingWorker {
     }
   });
 
-  /// Only stops an idle worker. Tests can then prove recovery in a fresh isolate.
   Future<void> dispose() => _lock.synchronized(() async {
     ++_generation;
     _isolate?.kill(priority: Isolate.immediate);
@@ -182,8 +179,6 @@ class WindowsPrayerSchedulingWorker {
   });
 }
 
-/// The worker isolate has no reporter of its own. The port delivers every
-/// uncaught worker error as `[error, stack]` (`errorsAreFatal: true`).
 void _reportWorkerError(dynamic error) {
   try {
     final parts = error is List ? error : <dynamic>[error];

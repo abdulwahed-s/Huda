@@ -98,7 +98,6 @@ internal object SamsungPrayerWidgetUpdater {
             .measureText(clock) + 4 * density else 0f
         val iconWidth = (if (expanded) 15 else 13) * density
         val maxNameSize = (if (expanded) 11f else 10f) * scale
-        // The icon is decorative: drop it before the prayer name stops fitting.
         val iconNameSize = LockWidgetTextMetrics.fitLine(context, name, width - iconWidth, maxNameSize, 9f, titleFont)
         val showIcon = iconNameSize != null
         val nameSize = iconNameSize
@@ -117,7 +116,6 @@ internal object SamsungPrayerWidgetUpdater {
         val sample = (if (elapsed) "+" else "") +
             (if (hours > 0) "${"8".repeat(hours.toString().length)}:88:88" else "88:88")
         val arabicSample = sample.map { if (it in '0'..'9') ('٠'.code + it.digitToInt()).toChar() else it }.joinToString("")
-        // The expanded prayer time shares the countdown row.
         val counterWidth = width - clockWidth
         val latinSize = LockWidgetTextMetrics.fitLine(context, sample, counterWidth,
             (if (expanded) 21f else 17f) * scale, 11f, counterFont)
@@ -141,7 +139,6 @@ internal object SamsungPrayerWidgetUpdater {
         if (live) {
             views.setTextViewTextSize(R.id.samsung_prayer_countdown, TypedValue.COMPLEX_UNIT_SP, counterSize!!)
             views.setChronometerCountDown(R.id.samsung_prayer_countdown, !elapsed)
-            // The duration is mapped on each update; this base is never persisted.
             views.setChronometer(R.id.samsung_prayer_countdown,
                 SystemClock.elapsedRealtime() + (target.time.time - System.currentTimeMillis()), if (elapsed) "+%s" else "%s", true)
             views.setViewVisibility(R.id.samsung_prayer_countdown, View.VISIBLE)

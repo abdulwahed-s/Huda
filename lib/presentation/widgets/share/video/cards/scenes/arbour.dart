@@ -11,8 +11,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// To my wife: a seat in the shade under climbing roses, two cups on it. The
-/// buds open one after another while the day goes down behind the garden.
 class ArbourPage extends CardPage {
   ArbourPage(CardWords text)
     : super(
@@ -67,7 +65,7 @@ class ArbourPage extends CardPage {
         (.64, 0xffe0b8),
         (.78, 0xffc79a),
         (.90, 0xfaa584),
-        (1, 0xe98a7c), //
+        (1, 0xe98a7c),
       ], seed: 141),
       cloudBank(
         'wisps',
@@ -175,7 +173,6 @@ class ArbourPage extends CardPage {
   }
 
   void _seat() {
-    // A wooden seat with a carved back, two cushions, a tray with two cups.
     for (final x in const [134.0, 400.0]) {
       rect(
         x,
@@ -223,7 +220,6 @@ class ArbourPage extends CardPage {
         }
       });
     }
-    // The tray.
     oval(
       270,
       834,
@@ -243,7 +239,6 @@ class ArbourPage extends CardPage {
     }
   }
 
-  /// The wood and leaves of the roses: 0 behind, 1 in front.
   void _vine(int depth) {
     if (depth == 0) {
       path(_arch, 0x7a5444, 13);
@@ -296,7 +291,7 @@ class ArbourPage extends CardPage {
     [0xd9637e, 0xffb3bf, 0xffe9ea],
     [0xe9b7a4, 0xfff0e2, 0xffffff],
     [0xc23a56, 0xf58f9d, 0xffd9da],
-    [0xe08a7c, 0xffcfb8, 0xfff2e2], //
+    [0xe08a7c, 0xffcfb8, 0xfff2e2],
   ];
 
   @override
@@ -318,7 +313,6 @@ class ArbourPage extends CardPage {
       layer('garden');
       swayed('vine0', 930, .004 * wind);
       layer('seat');
-      // Warm light wanders over the seat.
       for (int i = 0; i < 16; i++) {
         final x = 150 + i * 17.0 + 6 * sin(t * .7 + i),
             y = 800 + 26 * sin(i * 2.3) + 3 * sin(t * .9 + i * 2);
@@ -351,7 +345,6 @@ class ArbourPage extends CardPage {
         for (final (i, (x, y, z, k, late)) in _roses.indexed) {
           final from = -2 + late * duration * .78,
               open = out(u(from, from + 3.6));
-          // It unfolds from the middle of its bud.
           final r = s(clamp((open - .10) / .90));
           if (r < .9) {
             place(
@@ -372,7 +365,6 @@ class ArbourPage extends CardPage {
         layer('lantern');
         lanternLight(.35 + .45 * life, 1);
       });
-      // Petals come down.
       final r = Random(9);
       for (int i = 0; i < 26; i++) {
         final long = 7.0 + r.nextDouble() * 4,
@@ -398,7 +390,6 @@ class ArbourPage extends CardPage {
     });
   }
 
-  /// A full rose, seen from the front.
   void _rose(
     double x,
     double y,

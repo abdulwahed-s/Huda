@@ -13,7 +13,6 @@ public sealed class ReminderTests : IDisposable
     private static Instant At(int month, int day, int hour, int minute = 0) =>
         Zone.AtStrictly(new LocalDateTime(2026, month, day, hour, minute)).ToInstant();
 
-    // 2026-10-13 is a Tuesday.
     private static readonly Instant Now = At(10, 13, 20);
 
     private static ReminderRule Daily(long id = 1004, int hour = 7, int minute = 0, Instant? first = null) => new()
@@ -58,7 +57,6 @@ public sealed class ReminderTests : IDisposable
         var first = new ReminderDispatcher(path).Due(rules, At(10, 14, 7, 0), Zone, new Random(1));
         Assert.Equal(At(10, 14, 7), Assert.Single(first).Occurrence);
         Assert.Empty(new ReminderDispatcher(path).Due(rules, At(10, 14, 7, 1), Zone, new Random(1)));
-        // A restarted companion with the clock moved back half an hour.
         Assert.Empty(new ReminderDispatcher(path).Due(rules, At(10, 14, 6, 30), Zone, new Random(1)));
         Assert.Single(new ReminderDispatcher(path).Due(rules, At(10, 15, 7, 0), Zone, new Random(1)));
     }
@@ -69,12 +67,10 @@ public sealed class ReminderTests : IDisposable
         var dispatcher = new ReminderDispatcher(Path.Combine(_directory, "state.json"));
         var athkar = Athkar(10, At(10, 14, 7));
 
-        // Random Athkar are not shown late; the next one follows on time.
         Assert.Empty(dispatcher.Due([athkar], At(10, 14, 7, 35), Zone, new Random(1)));
         var onTime = Assert.Single(dispatcher.Due([athkar], At(10, 14, 7, 40), Zone, new Random(1)));
         Assert.Equal(At(10, 14, 7, 40), onTime.Occurrence);
         Assert.Contains(onTime.Body, athkar.Texts);
-        // A daily reminder is shown once up to two hours late; later it is skipped.
         var late = Assert.Single(dispatcher.Due([Daily()], At(10, 14, 8, 59), Zone, new Random(1)));
         Assert.Equal(At(10, 14, 7), late.Occurrence);
         Assert.Empty(new ReminderDispatcher(Path.Combine(_directory, "other.json"))
@@ -127,7 +123,6 @@ public sealed class ReminderTests : IDisposable
         Assert.Equal(1103L, additions[0].Id);
         Assert.Equal(rule.First + Duration.FromHours(2), additions[0].At);
         Assert.All(additions, toast => Assert.Contains(toast.Body, rule.Texts));
-        // The same tag Huda's Dart NotificationIds.windowsReminderOccurrence gives.
         Assert.Equal(432610134L, ReminderSchedule.WindowsOccurrenceId(1004, new LocalDate(2026, 10, 13)));
     }
 

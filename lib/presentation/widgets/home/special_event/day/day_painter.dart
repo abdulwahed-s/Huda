@@ -12,19 +12,14 @@ import 'day_moment.dart';
 import 'day_rule.dart';
 import 'day_scene.dart';
 
-/// The views a band has painted: the one it shows, and the one it is
-/// crossing over from (another hour of the same day, or another window size).
 @immutable
 class DayViews {
   const DayViews({this.view, this.before, required this.shown});
   final DayPanorama? view, before;
 
-  /// How far [view] has come up over [before], or over the band's colour.
   final Animation<double> shown;
 }
 
-/// Paints Home's band with its day: the ground, the view, what opens onto
-/// it, the everyday girih and the gilt rule on the foot.
 class DayBandPainter extends CustomPainter {
   DayBandPainter({
     required this.moment,
@@ -50,7 +45,6 @@ class DayBandPainter extends CustomPainter {
   final DayMoment moment;
   final DayViews views;
 
-  /// The slow time the view moves in.
   final ValueListenable<double> clock;
   final DayMetrics metrics;
   final DayFoot foot;
@@ -60,18 +54,13 @@ class DayBandPainter extends CustomPainter {
   final bool rtl, dark;
   final double textTop, textShown;
 
-  /// The header's height now, and its height once it is only the toolbar.
   final double? shown;
   final double floor, scrolled;
 
-  /// The foot is straight while the day is closed. A themed Home's hero
-  /// already ends on a curve.
   final bool flat;
 
-  /// The hero is beside this band, not above it.
   final bool beside;
 
-  /// Only the turning leaf, above the greeting.
   final bool leafOnly;
 
   static const _module = 44.0;
@@ -162,7 +151,6 @@ class DayBandPainter extends CustomPainter {
     _rule(canvas, size, y, sag, f);
   }
 
-  /// Where [u], in a view's own units, falls on the band.
   Offset _at(DayPanorama view, Offset u, Size size) {
     final k = metrics.width / view.W;
     final x = u.dx * k, y = (u.dy - view.foot) * k + metrics.height;
@@ -178,9 +166,6 @@ class DayBandPainter extends CustomPainter {
         canvas.scale(-1, 1);
       }
       canvas.translate(0, metrics.height - scrolled * .55);
-      // The scale it was painted at, except while a window is being resized
-      // and its new painting is not ready. The sky's top is the band's own
-      // colour, so a shorter view leaves no edge.
       canvas.scale(metrics.width / view.W);
       canvas.translate(0, -view.foot);
       view.show(canvas, clock.value, moment.rise, scrolled * .12);
@@ -195,7 +180,6 @@ class DayBandPainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// Settles the view behind large text and under the chrome above it.
   void _settle(Canvas canvas, Size size, Rect full) {
     final m = metrics;
     void fall(double from, double to, List<double> alpha, List<double> stops) {
@@ -213,8 +197,6 @@ class DayBandPainter extends CustomPainter {
     }
 
     if (m.big) {
-      // Large text crosses the whole view: the day stands back behind it,
-      // evenly from side to side.
       final end = textTop + m.textHeight, tall = end + 96, a = textShown;
       if (end > 0) {
         fall(0, tall, [.84 * a, .8 * a, .3 * a, 0], [
@@ -225,11 +207,9 @@ class DayBandPainter extends CustomPainter {
         ]);
       }
     }
-    // One sky with the chrome above it.
     if (m.strip) fall(full.top, m.low ? 34 : 64, const [1, .62, 0], const [0, .4, 1]);
   }
 
-  /// The gilt rule rides on the foot.
   void _rule(Canvas canvas, Size size, double y, double sag, double f) {
     final a = flat ? f : 1.0;
     if (a <= 0) return;
@@ -255,7 +235,6 @@ class DayBandPainter extends CustomPainter {
 
   static double _grow(double q) => .36 + .14 * _part(q, .2, .6);
 
-  /// Classic: the closed lattice in front of the day, star by star.
   void _screen(
     Canvas canvas,
     Size size,
@@ -280,8 +259,6 @@ class DayBandPainter extends CustomPainter {
       canvas.saveLayer(full, Paint());
       canvas.drawRect(full, ground);
       final cut = Paint()..blendMode = BlendMode.dstOut;
-      // The stars grow until their tips meet, the old star-and-cross; then
-      // the crosses clear and only the gilt tracery is left, and it goes too.
       for (final (p, q, _) in stars) {
         if (q <= .16) continue;
         final cross = _part(q, .56, .96);
@@ -306,7 +283,6 @@ class DayBandPainter extends CustomPainter {
     final light = Color.lerp(tokens.gilt, Colors.white, .3)!;
     final fill = Paint();
     for (final (p, q, d) in stars) {
-      // Light gathers behind each star, then the star lets it through.
       final lit = _part(moment.glow * 2 - d, 0, 1);
       if (lit <= 0 || q > 1.25) continue;
       final held = lit * (1 - _part(q, .22, .62)), first = _part(q, 0, .2);
@@ -341,8 +317,6 @@ class DayBandPainter extends CustomPainter {
     }
   }
 
-  /// Prayer today: a flower of the halo's own five petals. The light falls
-  /// from the halo, then the petals open ring by ring, each one a window.
   void _halo(Canvas canvas, Size size, Rect full, Offset c, Paint ground) {
     final q = moment.bloom;
     final light = Color.lerp(tokens.gilt, Colors.white, .3)!;
@@ -353,7 +327,6 @@ class DayBandPainter extends CustomPainter {
       full.bottomLeft,
       full.bottomRight,
     ].map((p) => (p - c).distance).reduce(math.max);
-    // The last ring's petals reach past the farthest corner.
     final first = math.min(size.height * .92, 270.0);
     final step = math.sqrt(math.max(far / .43, first * 2) / first);
     double at(int ring, int i) =>
@@ -404,7 +377,6 @@ class DayBandPainter extends CustomPainter {
       window(heart, at(0, 0));
       canvas.restore();
     }
-    // Each ring opens from behind the one before it.
     Path inner = heart;
     for (final ring in flower) {
       final lit = ring.any((p) => p.$2 < .84);
@@ -454,7 +426,6 @@ class DayBandPainter extends CustomPainter {
         inner = Path.combine(PathOperation.union, inner, p);
       }
     }
-    // The light on its way down from the halo.
     final fall = _part(moment.seconds, .40, .90, Curves.easeInOutCubic);
     if (fall <= 0 || q >= .3) return;
     final from = beside
@@ -481,8 +452,6 @@ class DayBandPainter extends CustomPainter {
     paintHomeRosette(canvas, p, 7 + 5 * fall, light.withValues(alpha: a));
   }
 
-  /// Quran journey: a leaf with this Home's gilt rule and rosette. Its corner
-  /// lifts and it turns towards the hero, the way the language reads.
   void _leaf(
     Canvas canvas,
     Size size,
@@ -500,7 +469,6 @@ class DayBandPainter extends CustomPainter {
       canvas.scale(-1, 1);
     }
     final a = .44 * (1 - .72 * q), lean = math.tan(a);
-    // The fold: through (f, h), leaning to the free edge at the top.
     final f = w + 6 - (w + 10 + h * lean) * q;
     final u = Offset(math.sin(a), -math.cos(a));
     final n = Offset(math.cos(a), math.sin(a));
@@ -566,15 +534,12 @@ class DayBandPainter extends CustomPainter {
       paintHomeRosette(canvas, c, 9, rule.withValues(alpha: alpha * write));
     }
 
-    // The leaf still lying down.
     canvas.save();
     canvas.clipPath(half(-1));
     canvas.drawRect(full, ground);
     face(tokens.gilt, .8);
     canvas.restore();
     if (q > 0) {
-      // Its shadow on the day. It thins out over the hero, where the leaf
-      // stands higher.
       canvas.save();
       canvas.clipPath(half(1));
       final wide = Rect.fromLTRB(0, -110, w, h);
@@ -610,7 +575,6 @@ class DayBandPainter extends CustomPainter {
       );
       canvas.restore();
       canvas.restore();
-      // The turned part, seen from behind and a little foreshortened.
       final flat = 1 - .42 * math.sin(math.pi * q);
       Offset over(Offset p) {
         final d = p - o;
@@ -655,7 +619,6 @@ class DayBandPainter extends CustomPainter {
         .9,
         back: true,
       );
-      // Paper bending over the fold: dark in the crease, light on the crest.
       canvas.drawRect(
         sheet,
         Paint()
@@ -675,7 +638,6 @@ class DayBandPainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// Home's everyday girih. Once the day is open it stays along the top.
   void _girih(Canvas canvas, Size size, double open) {
     final h = metrics.band;
     final rect = Rect.fromLTWH(0, 0, size.width, h);
@@ -751,7 +713,6 @@ class DayBandPainter extends CustomPainter {
       old.beside != beside;
 }
 
-/// Runs a unit gradient from [o] along the fold's normal, over [reach].
 class _Along extends GradientTransform {
   const _Along(this.o, this.angle, this.reach);
   final Offset o;

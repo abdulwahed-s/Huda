@@ -4,8 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import '../models/checklist_item.dart';
 
-/// Whether [date]'s checks can still change: today, or yesterday until
-/// today ends, for a check forgotten the day before.
 bool checklistDayIsEditable(DateTime date, [DateTime? now]) {
   now ??= DateTime.now();
   final day = DateTime(date.year, date.month, date.day);
@@ -463,9 +461,6 @@ class ChecklistRepository {
     await saveDailyChecklist(updatedChecklist);
   }
 
-  /// Consecutive complete days, ending today once today is complete and
-  /// otherwise yesterday. Yesterday stays editable until today ends, so a
-  /// check forgotten there can still restore the streak.
   Future<int> getStreakCount() async {
     final now = DateTime.now();
     var day = DateTime(now.year, now.month, now.day);

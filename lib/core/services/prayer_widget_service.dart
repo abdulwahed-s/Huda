@@ -66,8 +66,6 @@ class PrayerWidgetService {
   static const String _languageKey = 'prayerWidgetLanguage';
   static const String _numeralsKey = 'prayerWidgetNumerals';
   static const String _bgEnabledKey = 'prayerWidgetBgEnabled';
-  // Custom colours, glass and rounded corners belonged to the pre-garland
-  // widget; they're cleared from the widget's storage on the next push.
   static const List<String> _retiredKeys = [
     'prayerWidgetBgColor',
     'prayerWidgetBgGlassify',
@@ -148,8 +146,6 @@ class PrayerWidgetService {
         (previousLocation == display.location.revision &&
             previousRevision > display.revision)) {
       if (PlatformUtils.isMacOS && prior != null) {
-        // Preserve the newer schedule, but let a theme or widget customization
-        // change update its appearance even when this display is older.
         final refreshed = displayPayload(display, cacheHelper: cacheHelper);
         final appearance = refreshed['appearance'];
         final timeFormat = refreshed['timeFormat'];
@@ -277,9 +273,6 @@ class PrayerWidgetService {
     };
   }
 
-  /// What the widget looks like and says: the design, the garland's colours
-  /// for both appearances ([PrayerWidgetColors]) and every word it writes,
-  /// formatted the app's way ([PrayerWidgetText]).
   @visibleForTesting
   static Map<String, Object?> appearance({
     required CacheHelper cache,
@@ -305,8 +298,6 @@ class PrayerWidgetService {
     return {
       'themeName': themeName,
       'themeMode': themeMode,
-      // The app's own choice: 'system' follows the device's light/dark switch
-      // live, which [themeMode] (resolved when the app last pushed) can't.
       'appearanceMode': switch (cache.getDataString(key: 'theme_mode')) {
         'light' => 'light',
         'dark' => 'dark',
@@ -334,7 +325,6 @@ class PrayerWidgetService {
     };
   }
 
-  /// Today in the prayer location's calendar (the device's when unknown).
   static DateTime _locationToday(String? timeZoneId) {
     final now = DateTime.now();
     if (timeZoneId == null || timeZoneId.isEmpty) return now;
@@ -380,9 +370,6 @@ class PrayerWidgetService {
       await HomeWidget.setAppGroupId(_appGroupId);
     }
 
-    // Commit shared values before asking WidgetKit for a replacement timeline.
-    // This also recovers a redacted/placeholder widget after an extension
-    // watchdog termination instead of waiting for WidgetKit's next refresh.
     await pushSettings();
   }
 
@@ -637,9 +624,6 @@ class PrayerWidgetService {
     await _writeString(prefs, _settingsPayloadKey, payload);
 
     if (PlatformUtils.isMacOS) {
-      // The display snapshot has the computed prayer schedule and is preferred
-      // by WidgetKit while its location is current. Keep its appearance in
-      // sync with newer customization and app theme settings.
       final display = _decodePayload(prefs.getString(displayPayloadKey));
       if (display != null) {
         display['appearance'] = payloadValues['appearance'];
@@ -714,7 +698,6 @@ class PrayerWidgetService {
   static Future<bool> _publishMacCustomization(
     PrayerWidgetSettings settings,
   ) async {
-    // Appearance changes keep the existing prayer schedule and its revisions.
     final cache = getIt<CacheHelper>();
     final repository = PrayerLocationRepository(cacheHelper: cache);
     return repository.synchronized((_) async {
@@ -760,8 +743,6 @@ class PrayerWidgetService {
     final cache = getIt<CacheHelper>();
     await cache.removeData(key: _designKey);
     await cache.removeData(key: _languageKey);
-    // Numerals and Time format are app-wide settings now (Settings ›
-    // Appearance); resetting the widget's look leaves them alone.
     await cache.removeData(key: _bgEnabledKey);
     for (final key in _retiredKeys) {
       await cache.removeData(key: key);
@@ -1022,15 +1003,12 @@ class PrayerWidgetUpdateReport {
 
 @immutable
 class PrayerWidgetSettings {
-  /// "Next prayer" (`hero`) or "The day" (`compact`).
   final PrayerWidgetDesign design;
   final PrayerWidgetLanguage language;
   final PrayerWidgetNumerals numerals;
 
-  /// The plate; off draws the garland straight on the wallpaper.
   final bool backgroundEnabled;
 
-  /// The text and garland scale, 60–140 %.
   final int contentSize;
 
   final PrayerWidgetVisualTheme visualTheme;
@@ -1141,7 +1119,6 @@ enum PrayerWidgetNumerals {
   }
 }
 
-/// Automatic (the app's palette) or one of the app's palettes.
 enum PrayerWidgetVisualTheme {
   auto,
   teal,
@@ -1162,13 +1139,10 @@ enum PrayerWidgetVisualTheme {
 
   String get storage => name;
 
-  /// The palette this choice paints with; null follows the app's.
   AppColorTheme? get palette => this == auto
       ? null
       : AppColorTheme.values.firstWhere((theme) => theme.name == name);
 
-  /// The twelve pre-garland themes move to the nearest palette; Charcoal had
-  /// no colour of its own, so it follows the app.
   static const _legacy = {
     'ocean': blue,
     'arctic': blue,

@@ -113,7 +113,6 @@ void InitializeDesktopToastHandler(const ToastNotifier& notifier,
   try {
     ToastNotificationManager::History().Remove(tag, group, winrt::to_hstring(app_id));
   } catch (const winrt::hresult_error&) {
-    // The toast expires even if Windows cannot remove it from history yet.
   }
 }
 
@@ -210,8 +209,6 @@ std::string EscapeXml(const std::string& value) {
   return escaped;
 }
 
-// A local path as a file URI for a toast image: forward slashes, and
-// everything but unreserved characters percent-encoded (UTF-8 bytes).
 std::string FileUri(const std::string& path) {
   static const char kHex[] = "0123456789ABCDEF";
   std::string uri = "file:///";
@@ -230,7 +227,6 @@ std::string FileUri(const std::string& path) {
   return uri;
 }
 
-// The video toast's picture and buttons (empty for prayer toasts).
 std::string ExtrasVisual(const WindowsToastExtras& extras) {
   if (extras.image.empty()) return "";
   return "<image placement=\"appLogoOverride\" src=\"" + EscapeXml(FileUri(extras.image)) + "\"/>";
@@ -265,7 +261,7 @@ void CheckDeadline(const ScheduledToastNotification& toast, bool protect) {
     throw std::runtime_error("prayer-deadline-near: existing toast retained");
   }
 }
-}  // namespace
+}
 
 struct WindowsNotificationWorker::State {
   struct Snapshot {
@@ -276,8 +272,6 @@ struct WindowsNotificationWorker::State {
   };
   std::unordered_map<std::string, ToastNotifier> notifiers;
   std::unordered_map<std::string, bool> registered_apps;
-  // Snapshots retain handles, but capacity is shared by every gateway using
-  // this queue (including reminders arriving during a prayer reconciliation).
   std::unordered_map<std::string, size_t> queue_counts;
   std::unordered_map<int64_t, Snapshot> snapshots;
   int64_t next_token = 0;
@@ -289,8 +283,6 @@ struct WindowsNotificationWorker::State {
     }
     auto found = notifiers.find(app_id);
     if (found != notifiers.end()) return found->second;
-    // Follow the original plugin's identity strategy. Registration and
-    // activation still belong to that plugin on the root isolate.
     auto notifier = HasPackageIdentity()
                         ? ToastNotificationManager::CreateToastNotifier()
                         : ToastNotificationManager::CreateToastNotifier(
@@ -325,7 +317,6 @@ bool WindowsNotificationWorker::Initialize(const std::string& app_id) {
 
 void WindowsNotificationWorker::RegisterApp(const std::string& app_id,
     const std::string& app_name, const std::string& activator_guid) {
-  // MSIX supplies the identity, shortcut and COM server through its manifest.
   if (HasPackageIdentity()) return;
   RegisterDesktopApp(app_id, app_name, activator_guid);
   state_->registered_apps[app_id] = true;
@@ -343,9 +334,6 @@ int WindowsNotificationWorker::NotificationSetting(const std::string& app_id) {
     if (initial_setting != ToastSetting::Enabled) {
       return static_cast<int>(initial_setting);
     }
-    // Windows can accept scheduled toasts for an unpackaged app before its
-    // handler exists, then drop them when due. Show a silent, suppressed toast
-    // once to create the handler, including for already queued notifications.
     InitializeDesktopToastHandler(notifier, app_id);
     return static_cast<int>(notifier.Setting());
   }
@@ -393,7 +381,6 @@ WindowsToastMutation WindowsNotificationWorker::Schedule(
   auto notifier = state_->Notifier(app_id);
   const auto tag = std::to_wstring(id);
   auto& existing = snapshot.by_tag[tag];
-  // Copy handles: snapshot changes only after operations are acknowledged.
   auto previous = existing;
   ScheduledToastNotification matching{nullptr};
   for (auto toast : previous) {
@@ -419,9 +406,6 @@ WindowsToastMutation WindowsNotificationWorker::Schedule(
       throw std::runtime_error("insufficient-safe-capacity: existing toast retained");
     }
     XmlDocument document;
-    // Equivalent to Huda's existing WindowsNotificationDetails: long duration
-    // for prayers, Windows' default for reminders, ToastGeneric title/body,
-    // launch payload, default audio and empty actions.
     document.LoadXml(winrt::to_hstring(
         std::string(short_duration ? "<toast" : "<toast duration=\"long\"") +
         " launch=\"" + EscapeXml(payload) +
@@ -432,8 +416,6 @@ WindowsToastMutation WindowsNotificationWorker::Schedule(
     matching = ScheduledToastNotification(
         document, winrt::clock::from_time_t(static_cast<time_t>(delivery_seconds)));
     matching.Tag(tag);
-    // Accept the replacement before removing the old event. A failed addition
-    // or a full queue therefore never creates an empty replacement window.
     notifier.AddToSchedule(matching);
     existing.push_back(matching);
     ++snapshot.count;

@@ -108,7 +108,6 @@ class AudioDetailPreparedBy {
   }
 }
 
-/// One audio attachment = one chapter/track of an audiobook.
 class AudioTrack {
   final int order;
   final String size;

@@ -7,7 +7,6 @@ import 'package:huda/l10n/app_localizations.dart';
 import '../../cards/envelope.dart';
 import '../home_event_scene.dart';
 
-// The height and the hit area stay constant while the paper unfolds.
 class OccasionCardButton extends StatefulWidget {
   const OccasionCardButton({super.key, required this.t, required this.onTap});
   final double t;

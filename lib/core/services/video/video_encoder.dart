@@ -5,46 +5,14 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Turns painted RGBA frames plus recitation clips into an H.264 + AAC MP4
-/// with the platform's own encoders (0 MB added to the app):
-///
-/// - Android: MediaCodec + MediaMuxer (`android/.../video/`).
-/// - iOS and macOS: AVAssetWriter (`HudaVideoEncoder.swift`, one file kept
-///   byte-identical in `ios/Runner/` and `macos/Runner/`).
-/// - Windows: Media Foundation (`windows/runner/`), same channel protocol.
-/// - Linux and web: unsupported ([isSupported] is false and [open] throws a
-///   [VideoEncoderException] with [VideoEncoderError.unsupported]).
-///
-/// Channel protocol (`com.aw.huda/video`, standard method codec):
-/// - `isSupported` → `bool`.
-/// - `open {outputPath, width, height, fps, duration, clips: [{path, at}],
-///   resumable}` → `{id: int, frames: String, resumable: bool}`; `frames`
-///   names the session's binary frame channel. `resumable` is asked for on
-///   iOS ([ResumableVideoSession]).
-/// - `finish {id}` → the output path, after the MP4 is complete.
-/// - `resume {id}` → `int`, the frames a resumable session kept.
-/// - `cancel {id}` → `null`; the partial file is deleted.
-///
-/// Frames go on the session's own channel with the binary codec: each
-/// message is exactly one tightly packed RGBA frame, no header, so no
-/// copy is made on the Dart side. The reply is one byte `0` once the native
-/// side has taken the frame, or `1` followed by UTF-8 `code\nmessage` on
-/// failure. A `null` reply means the session no longer exists.
 abstract interface class VideoEncoder {
-  /// The native encoder on Android, iOS and macOS; an always-unsupported
-  /// encoder elsewhere.
   static VideoEncoder get platform => _platform ??= _isNativePlatform
       ? _ChannelVideoEncoder()
       : const _UnsupportedVideoEncoder();
   static VideoEncoder? _platform;
 
-  /// Whether this device can write H.264 + AAC MP4 files.
   Future<bool> isSupported();
 
-  /// Opens an MP4 writer. Audio clips are MP3/M4A files placed at
-  /// [VideoClip.at] seconds (back to back for recitations); gaps and the
-  /// tail are silence. When [clips] is empty the file gets a silent AAC
-  /// track (WhatsApp rejects audio-less MP4s in some flows).
   Future<VideoSession> open({
     required String outputPath,
     required int width,
@@ -55,7 +23,6 @@ abstract interface class VideoEncoder {
   });
 }
 
-/// One audio file placed on the film's timeline at [at] seconds.
 final class VideoClip {
   const VideoClip(this.path, this.at);
 
@@ -66,57 +33,33 @@ final class VideoClip {
   String toString() => 'VideoClip($path @ ${at}s)';
 }
 
-/// An open MP4 writer. Frames are added in order; frame `i` is shown at
-/// `i / fps` seconds. Frames at or after `duration` are ignored.
 abstract interface class VideoSession {
-  /// One frame, tightly packed RGBA8888 (straight alpha, opaque),
-  /// width*height*4 bytes. Returns when the native side has accepted the
-  /// frame (backpressure).
   Future<void> addFrame(Uint8List rgba);
 
-  /// Returns the output path once the MP4 is complete.
   Future<String> finish();
 
-  /// Deletes the partial file.
   Future<void> cancel();
 }
 
-/// A session that keeps the frames already written when the platform takes
-/// its writer away (iOS, with Huda in the background).
 abstract interface class ResumableVideoSession implements VideoSession {
-  /// After [addFrame] or [finish] failed: how many frames were kept. The
-  /// next [addFrame] must be that frame; once all are in, [finish] again.
   Future<int> resume();
 }
 
-/// Why encoding failed. Native error codes map one to one.
 enum VideoEncoderError {
-  /// No video encoding on this platform or device (Linux, web, or no H.264
-  /// encoder at this size).
   unsupported,
 
-  /// A bad argument: odd or zero size, wrong frame length, negative offset.
   invalidArgument,
 
-  /// The platform has an H.264/AAC encoder but it couldn't be started
-  /// (busy, out of hardware instances, rejected the configuration).
   encoderUnavailable,
 
-  /// An audio clip couldn't be read or decoded.
   audioUnreadable,
 
-  /// The output file couldn't be created or written (no space, bad path).
   io,
 
-  /// The encoder or muxer failed mid-way.
   codec,
 
-  /// iOS took the writer away (Huda left the front). A
-  /// [ResumableVideoSession] goes on from [ResumableVideoSession.resume].
   interrupted,
 
-  /// The session was cancelled, finished or failed earlier and can't take
-  /// more calls.
   closed,
 }
 
@@ -193,8 +136,6 @@ final class _ChannelVideoEncoder implements VideoEncoder {
       return _supported =
           await _channel.invokeMethod<bool>('isSupported') ?? false;
     } on MissingPluginException {
-      // An engine without the channel (for example a background isolate
-      // whose host didn't register it). Not cached: a later engine may.
       return false;
     } on PlatformException {
       return false;
@@ -272,8 +213,6 @@ final class _ChannelVideoEncoder implements VideoEncoder {
       id: id,
       frames: BasicMessageChannel<ByteData>(frames, const BinaryCodec()),
       frameBytes: width * height * 4,
-      // Frame i is shown at i / fps; frames at or after [duration] are
-      // ignored. The epsilon keeps 10.0 s at 30 fps at exactly 300 frames.
       frameLimit: (duration * fps - 1e-6).ceil(),
     );
   }
@@ -296,7 +235,6 @@ final class _ResumableChannelVideoSession extends _ChannelVideoSession
         'The session was already finished or cancelled.',
       );
     }
-    // Every frame sent has been answered before the count is taken.
     await _drain();
     final int? kept;
     try {
@@ -325,9 +263,6 @@ base class _ChannelVideoSession implements VideoSession {
     required this.frameLimit,
   });
 
-  /// Frames sent but not yet taken by the native side. Two lets Dart paint
-  /// frame n+1 while the native side converts frame n, and bounds memory at
-  /// two frames in the engine's queue.
   static const _maxInFlight = 2;
 
   final int id;
@@ -339,7 +274,6 @@ base class _ChannelVideoSession implements VideoSession {
   int _sent = 0;
   bool _closed = false;
 
-  /// Finished successfully or cancelled: nothing left to clean up.
   bool _done = false;
   VideoEncoderException? _failure;
 
@@ -354,8 +288,6 @@ base class _ChannelVideoSession implements VideoSession {
     }
     if (_sent >= frameLimit) return;
     _sent++;
-    // A view, not a copy: the engine copies the bytes once into the
-    // platform message.
     final data = rgba.buffer.asByteData(rgba.offsetInBytes, rgba.lengthInBytes);
     _inFlight.add(_send(data));
     while (_inFlight.length >= _maxInFlight) {
@@ -420,9 +352,6 @@ base class _ChannelVideoSession implements VideoSession {
     await _drain();
     final failure = _failure;
     if (failure != null) {
-      // The native side already deleted the partial file and closed the
-      // session; cancel is a harmless no-op that makes sure of it. A
-      // resumable one still holds its frames.
       if (this is! ResumableVideoSession) unawaited(_cancelNative());
       throw failure;
     }
@@ -446,8 +375,6 @@ base class _ChannelVideoSession implements VideoSession {
     if (_done) return;
     _done = true;
     _closed = true;
-    // The native side stops at the next frame boundary; in-flight frames
-    // are answered quickly once it's cancelled.
     final cancelled = _cancelNative();
     await _drain();
     await cancelled;
@@ -457,9 +384,7 @@ base class _ChannelVideoSession implements VideoSession {
     try {
       await _channel.invokeMethod<void>('cancel', {'id': id});
     } on PlatformException {
-      // Unknown session: nothing left to delete.
     } on MissingPluginException {
-      // Engine torn down.
     }
   }
 }

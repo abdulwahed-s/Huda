@@ -31,7 +31,6 @@ class KhatmaSnapshot {
   final int? startSurah;
   final int? startAyah;
 
-  /// Where today's portion ends (null when there is no active plan).
   final int? endSurah;
   final int? endAyah;
 }

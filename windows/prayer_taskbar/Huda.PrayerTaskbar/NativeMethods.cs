@@ -99,8 +99,6 @@ internal static class NativeMethods
     [DllImport("user32.dll")] internal static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo info);
 }
 
-// Hidden top-level window receives time/resume/Explorer broadcasts even when the
-// countdown is parented to Explorer. UI changes are deferred out of its WndProc.
 internal sealed class NativeWindow : IDisposable
 {
     private static readonly Dictionary<nint, NativeWindow> Windows = [];

@@ -252,8 +252,6 @@ class HomeThemeDefaults {
         ],
         viewMoreFeatures: [],
       ),
-      // Path of Prayer's dial is Prayer Times, and its Quran Kit always
-      // comes first: both are placed by the page, not the person.
       HomeThemeId.prayerToday => _withPrimary(
         sections: const [],
         primary: const [
@@ -268,8 +266,6 @@ class HomeThemeDefaults {
         },
       ),
       HomeThemeId.quranJourney => _withPrimary(
-        // Today's ayah and the Khatma are placed by the hero, not the
-        // person, so this theme has no sections to arrange.
         sections: const [],
         primary: const [
           HomeFeatureId.athkar,

@@ -9,8 +9,6 @@ import '../../engine/sky.dart';
 import '../../engine/water.dart';
 import '../card_page.dart';
 
-/// After a mistake: the sand is all dents and furrows. Wave after wave runs
-/// over it, and after the last one it is smooth, as on its first day.
 class ShorePage extends CardPage {
   ShorePage(CardWords text)
     : super(
@@ -73,7 +71,6 @@ class ShorePage extends CardPage {
     return ((h ^ (h >> 16)) & 0xffff) / 0xffff;
   }
 
-  /// One dent: its middle, and how it is turned and stretched.
   static (double, double, double, double, double, double) _dent(int a, int b) {
     final turn = _hash(a, b, 3) * 3.2;
     final long = .32 + .24 * _hash(a, b, 4), wide = .25 + .17 * _hash(a, b, 5);
@@ -93,7 +90,6 @@ class ShorePage extends CardPage {
       for (int a = 0; a < _row; a++) _dent(a, b),
   ];
 
-  /// Sand that many have walked over: dents with soft rims.
   static double _dents(double u, double v) {
     final i = u.floor(), j = v.floor();
     double h = 0;
@@ -130,7 +126,6 @@ class ShorePage extends CardPage {
     );
   }
 
-  /// The net of foam that lies on water after a wave.
   static (Rgb, double) _net(Noise n, double x, double y) {
     final f = .5 + (y - 640) / 240,
         u = x / (30 * f) + .8 * (n.fbm(x * .02, y * .04, 3) - .5) + 30,
@@ -198,7 +193,6 @@ class ShorePage extends CardPage {
     ]);
   }
 
-  /// How far the water comes up the beach: every wave a little further.
   static const _every = 6.2;
   double _reach(double at) {
     final i = ((at + 2.6) / _every).floor(),
@@ -214,7 +208,6 @@ class ShorePage extends CardPage {
       6 * sin(x * .041 + 2 + k * 2) +
       3 * sin(x * .11 + t * .6);
 
-  /// The highest the water has come so far, at time [at].
   late final List<double> _highest = () {
     final out = <double>[];
     double most = 0;
@@ -263,7 +256,6 @@ class ShorePage extends CardPage {
         wide: 110,
         count: 90,
       );
-      // Breakers far out: they swell, whiten and run in.
       for (int i = 0; i < 4; i++) {
         final f = (t * .075 + i / 4) % 1,
             y = _sea + 16 + 118 * pow(f, 1.6),
@@ -282,13 +274,11 @@ class ShorePage extends CardPage {
         path(line0, 0xffffff, .8 + 3.6 * f, .85 * a);
       }
       layer('sand');
-      // The dents go where the water has been.
       final reach = _reach(t),
           now = max(
             _highest[(t * 10).floor().clamp(0, _highest.length - 1)],
             reach,
           );
-      // Wet sand holds the sky, up to the highest line.
       Path upTo(double r0, [double k = 0]) {
         final f = Path()..moveTo(-20, 630);
         for (double x = -20; x <= 560; x += 10) {
@@ -330,7 +320,6 @@ class ShorePage extends CardPage {
           radial(sx, 700, 210, const [0xffffff, 0xffeec8], const [.62, 0]),
         );
       });
-      // The water itself: thin at its edge, with lace on it.
       final sheet = upTo(reach);
       path(sheet.shift(const Offset(0, 5)), 0x6a5a48, 0, .16);
       path(

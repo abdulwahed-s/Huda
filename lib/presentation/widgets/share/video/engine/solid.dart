@@ -4,11 +4,6 @@ import 'dart:typed_data';
 import 'noise.dart';
 import 'sketch.dart';
 
-/// Things with a shape in space: petals and leaves as curved surfaces, lit
-/// from one side, with their shadows on each other. Everything here is plain
-/// numbers, so that it can be worked out on another isolate.
-
-/// A point or a direction in space.
 class V3 {
   const V3(this.x, this.y, this.z);
   final double x, y, z;
@@ -25,7 +20,6 @@ class V3 {
   }
 }
 
-/// Where we look from: above by [tilt] radians, turned by [lean].
 class Eye {
   Eye(double tilt, double lean)
     : up = V3(sin(lean) * cos(tilt), cos(lean) * cos(tilt), -sin(tilt)),
@@ -35,14 +29,12 @@ class Eye {
   final V3 up, to;
   late final V3 right;
 
-  /// Where [v] is seen, in leaf units round the middle, and how near it is.
   (double, double, double) project(V3 v, double scale) {
     final near = v.dot(to), z = scale * (1 + near * .05);
     return (v.dot(right) * z, -v.dot(up) * z, near);
   }
 }
 
-/// A piece of surface, [nu] by [nv] points, with the colour of each.
 class Patch {
   Patch(this.nu, this.nv)
     : pos = Float64List(nu * nv * 3),
@@ -51,7 +43,6 @@ class Patch {
   final int nu, nv;
   final Float64List pos, nor, rgb;
 
-  /// Puts the whole patch in front of others, however near they are.
   double lift = 0;
 
   V3 at(int i, int j) {
@@ -92,7 +83,6 @@ class Patch {
   }
 }
 
-/// What the light sees, for the soft shadows of patches on each other.
 class LightMap {
   LightMap(this.sun, this.reach) {
     _a = sun.cross(const V3(0, 1, .13)).unit;
@@ -113,7 +103,6 @@ class LightMap {
       for (int i = 0; i < s.nu - 1; i++) {
         final p0 = s.at(i, j), p1 = s.at(i + 1, j);
         final p2 = s.at(i, j + 1), p3 = s.at(i + 1, j + 1);
-        // Close enough together to leave no holes.
         final w = max((p1 - p0).length, (p3 - p2).length);
         final h = max((p2 - p0).length, (p3 - p1).length);
         final across = (w / step * 1.3).ceil().clamp(1, 9);
@@ -134,7 +123,6 @@ class LightMap {
     }
   }
 
-  /// 1 in the light, 0 in full shadow; a larger [soft] blurs its edge.
   double lit(V3 q, double bias, int soft) {
     final cx = _cell(q.dot(_a)), cy = _cell(q.dot(_b)), d = q.dot(sun) + bias;
     double on = 0;
@@ -153,13 +141,6 @@ class LightMap {
   }
 }
 
-/// Paints [patches] with a depth for every point, so that they may roll over
-/// each other. It works at twice the size and averages, which keeps every rim
-/// clean.
-///
-/// The picture covers [area], in leaf units round their middle at ([x], [y]),
-/// with [scale] units for a length of 1 and [res] pixels for a unit. Returns
-/// premultiplied pixels, their width and their height.
 (Uint8List, int, int) paintSolids(
   List<Patch> patches,
   Eye eye,
@@ -224,8 +205,6 @@ class LightMap {
       }
     }
   }
-  // Four points to a pixel. An empty one is 0 throughout, so the sums are
-  // premultiplied already.
   final out = Uint8List(w * h * 4);
   for (int yy = 0, o = 0; yy < h; yy++) {
     for (int xx = 0; xx < w; xx++, o += 4) {
@@ -253,7 +232,6 @@ int _byte(double v) => v <= 0
     ? 255
     : (v * 255).toInt();
 
-/// A leaf with teeth, folded along its rib and bending under its own weight.
 Patch leafPatch({
   required V3 from,
   required V3 along,
@@ -288,7 +266,6 @@ Patch leafPatch({
     }
   }
   s.normals();
-  // The teeth are cut after the light is worked out, so they stay fine.
   for (int j = 0; j < nv; j++) {
     for (final i in const [0, nu - 1]) {
       final a = s.at(i, j), b = s.at(i == 0 ? 2 : nu - 3, j);
@@ -306,8 +283,6 @@ final _green = Ramp(const [
   (1, 0xd6dfa2),
 ]);
 
-/// Colours a leaf in the light of [sun]: ribs that catch it, a little sheen,
-/// and [warm] or [fresh] tones.
 void lightLeaf(
   Patch s,
   Eye eye,

@@ -20,29 +20,20 @@ class ThemeState {
   final double textScaleFactor;
   final AppColorTheme colorTheme;
 
-  /// "Details" (Settings, Appearance): null until someone chooses, when each
-  /// palette keeps the details it starts on.
   final HudaDetails? savedDetails;
 
   HudaDetails get details => savedDetails ?? HudaDetails.startOf(colorTheme);
 
   final String fontFamily;
 
-  /// The app's "Haptic feedback" switch (Settings).
   final bool hapticsEnabled;
 
-  /// "Pure black" (Settings, Appearance): a black page in dark mode, for
-  /// OLED screens. Light mode ignores it.
   final bool pureBlack;
 
-  /// "Numerals" (Settings, Appearance): the digits used across the app.
   final HudaNumerals numerals;
 
-  /// "Time format" (Settings, Appearance): 12- or 24-hour times app-wide.
   final HudaTimeFormat timeFormat;
 
-  /// "App icon" (Settings, Appearance): true for "My color", the palette's
-  /// icon; false for Huda's own.
   final bool iconFollowsColor;
 
   ThemeState({
@@ -94,8 +85,6 @@ class ThemeCubit extends Cubit<ThemeState>
   static const _pureBlackKey = 'pure_black';
   static const _iconFollowsColorKey = 'app_icon_follows_color';
 
-  /// Set once the saved text size has been migrated from "replaces the
-  /// device's text size" to "relative to it" (see `CombinedTextScaler`).
   static const _scaleRelativeKey = 'text_scale_relative_v1';
 
   bool isDark = false;
@@ -124,8 +113,6 @@ class ThemeCubit extends Cubit<ThemeState>
     final savedMode = prefs.getDataString(key: _themeKey);
     var savedScale = _sanitizeScale(prefs.getData(key: _scaleKey));
     if (prefs.getData(key: _scaleRelativeKey) != true) {
-      // One time: keep the effective size the person chose. Fresh installs
-      // have nothing saved and start at 1.0 (the device's size).
       if (prefs.getData(key: _scaleKey) != null) {
         savedScale = migrateTextScaleToRelative(
           savedScale,
@@ -224,8 +211,6 @@ class ThemeCubit extends Cubit<ThemeState>
     await _updateWidgetTheme();
   }
 
-  /// The "Details" choice: what the logo, small titles, icons and lines are
-  /// made of, on every palette.
   Future<void> setDetails(HudaDetails details) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(HudaDetails.storageKey, details.name);
@@ -236,7 +221,6 @@ class ThemeCubit extends Cubit<ThemeState>
 
   AppColorTheme? get _icon => state.iconFollowsColor ? state.colorTheme : null;
 
-  /// The "App icon" choice: Huda's own, or the palette's.
   Future<void> setIconFollowsColor(bool follows) async {
     emit(state.copyWith(iconFollowsColor: follows));
     AppIconService.apply(_icon);
@@ -262,8 +246,6 @@ class ThemeCubit extends Cubit<ThemeState>
     await QuranWidgetService.onThemeChanged();
   }
 
-  /// The "Numerals" choice. The native widgets and companions still read
-  /// the old widget key, so it carries their closest equivalent.
   Future<void> setNumerals(HudaNumerals numerals) async {
     emit(state.copyWith(numerals: numerals));
     final prefs = getIt<CacheHelper>();
@@ -275,8 +257,6 @@ class ThemeCubit extends Cubit<ThemeState>
     await _updateWidgetTheme();
   }
 
-  /// The "Time format" choice. The native widgets and companions still read
-  /// the old widget key, so it carries the same value.
   Future<void> setTimeFormat(HudaTimeFormat timeFormat) async {
     emit(state.copyWith(timeFormat: timeFormat));
     final prefs = getIt<CacheHelper>();
@@ -291,8 +271,6 @@ class ThemeCubit extends Cubit<ThemeState>
     await _updateWidgetTheme();
   }
 
-  /// The "Pure black" switch. Home-screen widgets don't follow it; the
-  /// Adhan alarm screen does.
   Future<void> setPureBlack(bool enabled) async {
     emit(state.copyWith(pureBlack: enabled));
     final prefs = await SharedPreferences.getInstance();
@@ -300,7 +278,6 @@ class ThemeCubit extends Cubit<ThemeState>
     await NativeAlarmLook.publish();
   }
 
-  /// The app's "Haptic feedback" switch: `HudaHaptics` follows it at once.
   Future<void> setHapticsEnabled(bool enabled) async {
     HudaHapticsSetting.enabled = enabled;
     emit(state.copyWith(hapticsEnabled: enabled));

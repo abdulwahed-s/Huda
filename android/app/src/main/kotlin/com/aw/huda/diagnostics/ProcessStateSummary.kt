@@ -2,16 +2,6 @@ package com.aw.huda.diagnostics
 
 import java.util.concurrent.atomic.AtomicReference
 
-/**
- * `ActivityManager.setProcessStateSummary` payload (plan Phase 4 item 6):
- * `v1|<versionCode>|<session id, base64url, 22 chars>|<fg 0/1>|<route>`, at
- * most [MAX_BYTES] bytes. Empty fields are unknown (`null`). The drain
- * thread's build-only baseline is `v1|<versionCode>|||`, or with the route
- * [STARTED_LOCKED] when its process started before the first unlock (no
- * Flutter UI can run then; routes always start with `/`). It survives the process's death inside its
- * `ApplicationExitInfo`, which is what attributes a crash read after an update
- * to the build that crashed (principle 7) and matches it to its session.
- */
 internal object ProcessStateSummary {
     const val MAX_BYTES = 128
     const val MAX_ROUTE_CHARS = 84
@@ -32,10 +22,6 @@ internal object ProcessStateSummary {
         ).also { if (startedLocked) it["started_locked"] = true }
     }
 
-    /**
-     * An unknown [versionCode] or [foreground] is an empty field, which
-     * decodes to `null` (never `0` or `false`).
-     */
     fun encode(versionCode: Long?, sessionId: String?, foreground: Boolean?, route: String?): ByteArray {
         val session = sessionId?.let { uuidToBase64Url(it) } ?: ""
         val fg = when (foreground) {
@@ -72,7 +58,6 @@ internal object ProcessStateSummary {
         return Decoded(build, session, foreground, route)
     }
 
-    /** `|` and control characters would break the format; routes are names. */
     private fun sanitizeRoute(route: String?): String {
         if (route.isNullOrEmpty()) return ""
         val out = StringBuilder(minOf(route.length, MAX_ROUTE_CHARS))
@@ -80,12 +65,10 @@ internal object ProcessStateSummary {
             if (out.length >= MAX_ROUTE_CHARS) break
             out.append(if (c == '|' || c < ' ' || c == '\u007f') '_' else c)
         }
-        // Don't leave half a surrogate pair at the cut.
         if (out.isNotEmpty() && Character.isHighSurrogate(out[out.length - 1])) out.setLength(out.length - 1)
         return out.toString()
     }
 
-    /** The longest prefix of [text] whose UTF-8 encoding fits in [budget]. */
     private fun fitUtf8(text: String, budget: Int): ByteArray {
         var bytes = text.toByteArray(Charsets.UTF_8)
         if (bytes.size <= budget) return bytes
@@ -102,7 +85,6 @@ internal object ProcessStateSummary {
     private const val ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
     private val HEX_UUID = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
-    /** 16 UUID bytes as unpadded base64url (22 chars), or `null` for a non-UUID. */
     fun uuidToBase64Url(uuid: String): String? {
         if (!HEX_UUID.matches(uuid)) return null
         val hex = uuid.replace("-", "")
@@ -125,7 +107,6 @@ internal object ProcessStateSummary {
         return out.toString()
     }
 
-    /** The inverse of [uuidToBase64Url]; `null` for anything malformed. */
     fun base64UrlToUuid(text: String): String? {
         if (text.length != 22) return null
         val bytes = ByteArray(16)
@@ -155,23 +136,12 @@ internal object ProcessStateSummary {
     }
 }
 
-/**
- * The summary this process set last, kept in memory too: JVM and handled
- * records carry it on every API level (the OS keeps it only from API 30).
- *
- * Two writers: Dart (session, foreground, route; after the first frame) and
- * the drain thread's baseline (build only, for background-only and
- * pre-first-frame processes). The baseline is a compare-and-set against
- * "nothing set yet", and both writers apply their bytes to the OS under one
- * lock, so a Dart value set later always wins, in memory and in the OS.
- */
 internal object ProcessState {
     private val ref = AtomicReference<ProcessStateSummary.Decoded?>(null)
     private val apply = Any()
 
     val current: ProcessStateSummary.Decoded? get() = ref.get()
 
-    /** Dart's value: always replaces what is there. */
     fun set(bytes: ByteArray, toOs: (ByteArray) -> Unit) {
         synchronized(apply) {
             ref.set(ProcessStateSummary.decode(bytes))
@@ -179,7 +149,6 @@ internal object ProcessState {
         }
     }
 
-    /** The build-only baseline: only while nothing is set. Returns whether it was applied. */
     fun setBaseline(bytes: ByteArray, toOs: (ByteArray) -> Unit): Boolean {
         synchronized(apply) {
             if (!ref.compareAndSet(null, ProcessStateSummary.decode(bytes))) return false

@@ -696,9 +696,6 @@ class _CitySkeleton extends StatelessWidget {
 
 typedef PrayerCityPick = ({bool picked, PrayerLocationProblem? problem});
 
-/// Calls [onShown] once, when [current] reports the city at [latitude],
-/// [longitude] on screen in manual mode, checking now and after each
-/// [changes] event. Cancel the result when the pick ends.
 StreamSubscription<Object?> watchPrayerCityShown({
   required Stream<Object?> changes,
   required PrayerLocationGeneration? Function() current,
@@ -725,12 +722,6 @@ StreamSubscription<Object?> watchPrayerCityShown({
   return subscription;
 }
 
-/// Lets the user choose a city and makes it the prayer location.
-///
-/// [onPicked] runs when a city is chosen. [onShown] runs as soon as its
-/// times are on screen. Saving goes on after that: on Windows, scheduling
-/// the alerts took about 20 seconds in testing. The returned future
-/// completes only when saving ends, with any problem that stopped it.
 Future<PrayerCityPick> pickPrayerCity(
   BuildContext context,
   PrayerTimesCubit cubit, {

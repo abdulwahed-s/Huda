@@ -4,11 +4,6 @@ import 'craft.dart';
 import 'fit.dart';
 import 'palette.dart';
 
-/// Looking up into a dome: a ring of lit windows at its foot, and over them
-/// tier upon tier of small hollow cells closing on the open eye, where the
-/// day comes in.
-///
-/// mat: cell in light, half light, shade, rib, glow, sky.
 class Vault {
   Vault(this.c, this.s, this.m, this.fit);
   final Canvas c;
@@ -44,10 +39,8 @@ class Vault {
       c.drawCircle(Offset.zero, k, pool(Offset.zero, k, [v.withValues(alpha: a), v.withValues(alpha: a * .82), v.withValues(alpha: b), v.withValues(alpha: b * .28), v.withValues(alpha: 0)], const [0, .22, .52, .78, 1]));
       c.restore();
     }
-    // Day falling from the dome onto the wall below it.
     shed(Offset(w / 2, fit.art * .80), max(170.0, h * .56), .92, 1.15, ray, m.dark ? .20 : .85, m.dark ? .10 : .34);
     if (!wide) return;
-    // The windows' light runs together lower down into one wide soft pool.
     final field = h - fit.art, from = lerp(ray, sky, m.dark ? .0 : .2);
     shed(Offset(w / 2, fit.art + field * .50), field * .62, max(.8, min(1.15, w * .62 / (field * .62))), .80, m.dark ? from : lerp(from, Colors.white, .75), m.dark ? .17 : .95, m.dark ? .085 : .55);
   }
@@ -55,12 +48,10 @@ class Vault {
   bool _seen(double a, double ring) => at(ring, a).dy > -r * .16;
 
   void _drum() {
-    // The cornice hangs clear of the wall and throws its shadow down.
     c.drawCircle(o + const Offset(0, 6), r, soft(night, m.dark ? .60 : .36, 9));
     c.drawCircle(o, r, pool(o, r, [rib, rib, lerp(rib, Colors.white, .55), rib, lerp(rib, dim, .55)], const [0, .955, .972, .985, 1]));
     c.drawCircle(o, r * .955, fillOf(night));
     c.drawCircle(o, r * .945, pool(o, r * .945, [half, lerp(half, lit, .35), half, lerp(half, dim, .5)], const [0, .87, .93, 1]));
-    // Windows, each with a bright sky in it and a light on its sill.
     final frames = <Pts>[], panes = <Pts>[], sills = Mesh();
     const count = _n + 8;
     for (var i = 0; i < count; i++) {
@@ -74,7 +65,6 @@ class Vault {
       ];
       frames.add(arch(.72, .930, .868, .826));
       panes.add(arch(.52, .924, .872, .840));
-      // Light coming through onto the cornice.
       final p = at(.934, a), u = pol(Offset.zero, 1, a), v = Offset(-u.dy, u.dx) * (r * half_ * .55);
       sills.quad(p - v, p + v, at(.966, a) + v * 1.5, at(.966, a) - v * 1.5, argb(glow, .85), argb(glow, .85), argb(glow, 0), argb(glow, 0));
     }
@@ -92,12 +82,10 @@ class Vault {
     c.drawCircle(o, r * _foot, fillOf(night));
     final rings = [for (var i = 0; i <= _tiers; i++) (_eye * pow(_foot / _eye, i / _tiers) + lerpD(_eye, _foot, i / _tiers)) / 2];
     final mesh = Mesh(), ribs = <Offset>[], drops = <Pts>[];
-    // The lowest tier is nearest the eye of whoever looks up, so it is drawn
-    // last and its arches stand in front of the tier above.
     for (var i = 0; i < _tiers; i++) {
       final a0 = rings[i], a1 = rings[i + 1], tall = a1 - a0, turn = (i.isOdd ? .5 : 0) * 2 * pi / _n - pi / 2;
       const step = pi / _n;
-      final up = 1 - i / _tiers; // 1 near the eye
+      final up = 1 - i / _tiers;
       for (var j = 0; j < _n; j++) {
         final a = turn + j * 2 * pi / _n;
         if (!_seen(a, a1)) continue;
@@ -105,8 +93,6 @@ class Vault {
         final left = p(.10, -1), right = p(.10, 1), fl = p(1.02, -1), fr = p(1.02, 1), foot = p(1.10, 0), head = p(-.62, 0), groove = p(.30, 0);
         Pts arch(double u) => [for (var q = 0; q <= 6; q++) Offset.lerp(Offset.lerp(p(.10, u), p(-.30, u * .98), q / 6)!, Offset.lerp(p(-.30, u * .98), head, q / 6)!, q / 6)!];
         final l = arch(-1), t = arch(1);
-        // Each hollow has two walls. Day from the eye reaches both; the
-        // wall turned to the page's own light is the brighter.
         final toLight = -sin(a) * .5 + .5, v = ((j * 7 + i * 3) % 5 - 2) * .022;
         Color wall(double k) => k > .5 ? lerp(half, lit, (k - .5) * 2) : lerp(dim, half, k * 2);
         final lk = .50 + .30 * up + .22 * (1 - toLight) + v, rk = .26 + .30 * up + .30 * toLight + v;
@@ -124,7 +110,6 @@ class Vault {
         for (var q = 0; q < 6; q++) {
           ribs..add(l[q])..add(l[q + 1])..add(t[q])..add(t[q + 1]);
         }
-        // The little hanging foot between two hollows.
         drops.add([at(a0 - tall * .02, a - step), at(a0 + tall * .16, a - step * 1.17), at(a0 + tall * .52, a - step), at(a0 + tall * .16, a - step * .83)]);
       }
       mesh.draw(c);
@@ -150,7 +135,6 @@ class Vault {
   void _light() {
     final k = r * .80;
     c.drawCircle(o, k, pool(o, k, [glow.withValues(alpha: .92), glow.withValues(alpha: m.dark ? .52 : .55), glow.withValues(alpha: .14), glow.withValues(alpha: 0)], const [0, .24, .56, 1]));
-    // Two broad shafts leave the eye towards the words.
     c.save();
     c.clipRect(Rect.fromLTRB(0, 0, w, h));
     for (final (a, wide, p) in const [(1.15, .13, .13), (1.62, .20, .16), (2.10, .11, .11)]) {

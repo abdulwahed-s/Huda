@@ -1,7 +1,5 @@
 namespace Huda.PrayerTray.Core.Diagnostics;
 
-// The D-Bus owner alone starts a run. The separate file lease also protects
-// the marker if a replacement claims the bus while the old process unwinds.
 internal sealed class TrayRun(CompanionCrashWriter writer, FileStream lease, string path, Guid markerId)
 {
     private int _finished;
@@ -34,8 +32,6 @@ internal sealed class TrayRun(CompanionCrashWriter writer, FileStream lease, str
                 restartCount = Math.Clamp(previous.RestartCount ?? 0, 0, int.MaxValue - 1) + 1;
                 if (previous.RecordType == "tray_running")
                 {
-                    // Stage the summary outside the inbox before publishing. If a
-                    // restart interrupts publication, its timestamp and id survive.
                     previous = previous with
                     {
                         RecordType = "abnormal_exit", Source = "tray_restart", TimestampMs = now,
@@ -65,8 +61,6 @@ internal sealed class TrayRun(CompanionCrashWriter writer, FileStream lease, str
         }
     }
 
-    // .NET exposes the Unix EWOULDBLOCK errno directly for a FileShare.None conflict.
-    // Windows tests use its HRESULT_FROM_WIN32(ERROR_SHARING_VIOLATION) equivalent.
     private static bool IsLeaseBusy(IOException error) =>
         (OperatingSystem.IsLinux() && error.HResult == 11) ||
         (OperatingSystem.IsMacOS() && error.HResult == 35) ||
@@ -81,8 +75,6 @@ internal sealed class TrayRun(CompanionCrashWriter writer, FileStream lease, str
         {
             crash = crash with { MarkerId = MarkerId };
             writer.WriteAtomic(path, crash, replace: true);
-            // This is an atomic move of the marker itself. Once the inbox file is
-            // visible the marker is gone, even if Dart acknowledges it immediately.
             PublishMarker(writer, path, crash);
             return true;
         }

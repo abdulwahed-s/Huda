@@ -11,8 +11,6 @@ import 'package:huda/presentation/widgets/share/share_image_frame.dart';
 import 'package:huda/presentation/widgets/share/share_pagination.dart';
 import 'package:huda/presentation/widgets/share/share_style.dart';
 
-/// A Huda AI answer as share content: the question, then the answer's
-/// markdown as paragraphs, headings and list items.
 HudaAiShareContent hudaAiAnswerContent(
   AppLocalizations l10n, {
   required String answer,
@@ -35,8 +33,6 @@ HudaAiShareContent hudaAiAnswerContent(
   );
 }
 
-/// A counselling response as share content: what the person shared, then
-/// guidance, Quranic wisdom and a du'a as titled sections.
 HudaAiShareContent hudaAiCounselContent(
   AppLocalizations l10n,
   CounselingResponse r, {
@@ -120,9 +116,6 @@ ShareText _withLead(ShareText t, ShareLead lead) => ShareText(
   keepWithNext: t.keepWithNext,
 );
 
-/// Markdown (as Huda AI writes it) to share texts: paragraphs, headings and
-/// list items, with bold and italic runs. Links keep their text; code
-/// keeps its characters.
 List<ShareText> hudaAiMarkdownTexts(
   String data, {
   ShareLead lead = ShareLead.paragraph,
@@ -197,7 +190,6 @@ List<ShareText> hudaAiMarkdownTexts(
       continue;
     }
     if (list && raw.startsWith(RegExp(r'\s{2,}')) && out.isNotEmpty) {
-      // A list item's continuation line.
       final last = out.removeLast();
       out.add(
         ShareText(
@@ -239,9 +231,6 @@ List<ShareTextRun> _inline(String text) {
   return runs.isEmpty ? [ShareTextRun(text)] : runs;
 }
 
-/// The Huda AI share look (its house style, kept): a calm page lit by noor
-/// motes in the top corner, the gilt eyebrow, the question, the answer, and
-/// the AI disclaimer with the Huda mark at the foot.
 class HudaAiShareStyle extends ShareStyle {
   const HudaAiShareStyle();
 
@@ -253,7 +242,6 @@ class HudaAiShareStyle extends ShareStyle {
 
   static const _margin = 28.0;
 
-  /// The question column leaves the top corner to the noor.
   static const _questionEnd = 76.0;
   static const _listIndent = 22.0;
   static const _sacredMax = 26.0;
@@ -428,17 +416,12 @@ class HudaAiShareStyle extends ShareStyle {
         ? scheme.surfaceContainerLow
         : scheme.surfaceContainerLowest;
     final square = format == ShareFormat.square;
-    // The full noor only where the question column leaves its corner free
-    // (the first page of an answer with a question); later pages start
-    // with full-width text, so the light draws back into the corner.
     final texts = spec.content.texts;
     final corner =
         spec.index == 0 &&
         texts.length > 1 &&
         texts[1].kind == ShareTextKind.question;
     final noor = corner ? 250.0 : 150.0;
-    // Story: the eyebrow starts below the 250 px line, and the foot (with
-    // the AI disclaimer, which must stay readable) ends on the 400 px line.
     final top = math.max(square ? 24.0 : 32.0, format.safeTop);
     final bottom = math.max(square ? 18.0 : 24.0, format.safeBottom);
     return DecoratedBox(

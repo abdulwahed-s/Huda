@@ -12,7 +12,6 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY" />
 
-    <!-- The same drawing scaled evenly (Next prayer); see Rendered.scaleEvenly. -->
     <ImageView
         android:id="@+id/prayer_widget_bitmap_even"
         android:layout_width="match_parent"
@@ -20,18 +19,6 @@
         android:scaleType="centerCrop"
         android:visibility="gone" />
 
-    <!--
-      The garland is drawn as one bitmap, but the countdown stays native so
-      Android advances its seconds without redrawing the widget. Launchers
-      stretch the bitmap to whatever size they really give the widget, which
-      can differ from the size it was drawn for, so the countdown's box is
-      placed by fractions of the widget (the weight sums, set from code)
-      rather than by dp, and stays on its drawn spot. The left and right
-      copies are pre-aligned because gravity can't be set through RemoteViews
-      on every supported Android version. The family is the system serif:
-      launchers such as One UI don't load an app's font resources into
-      RemoteViews, so @font/amiri fell back to sans.
-    -->
     <LinearLayout
         android:id="@+id/prayer_widget_countdown_x"
         android:layout_width="match_parent"

@@ -209,8 +209,6 @@ class _SettingsTabletopState extends State<SettingsTabletop> {
   }
 }
 
-/// The name of a choice inside a settings sheet, with what is chosen at its
-/// end.
 class SettingsLabel extends StatelessWidget {
   const SettingsLabel(
     this.title, {
@@ -224,7 +222,6 @@ class SettingsLabel extends StatelessWidget {
   final String? value;
   final Key? valueKey;
 
-  /// A small button before the [value].
   final Widget? action;
 
   @override

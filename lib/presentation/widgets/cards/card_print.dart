@@ -19,8 +19,6 @@ import 'envelope.dart';
 
 typedef OpenCard = void Function(String id, {String? wording});
 
-/// Pictures of the cards, each rendered once per card, style and language
-/// and shared by every place that shows it.
 abstract final class CardPrints {
   static final _done = <String, Uint8List>{};
   static final _running = <String, Future<Uint8List?>>{};
@@ -35,14 +33,11 @@ abstract final class CardPrints {
     return ('${card.cacheKey}/${style.id}/${style.loaded}', card, style);
   }
 
-  /// The picture's key, and the picture when it is already there.
   static (String, Uint8List?) look(BuildContext context, String id, String? wording) {
     final (key, _, _) = _what(context, id, wording);
     return (key, _done[key]);
   }
 
-  /// Renders it, one card at a time. Null when it could not be, or when
-  /// the page that asked first has gone.
   static Future<Uint8List?> of(BuildContext context, String id, String? wording) {
     final (key, card, style) = _what(context, id, wording);
     if (_done[key] case final ready?) return Future.value(ready);
@@ -59,7 +54,6 @@ abstract final class CardPrints {
           return null;
         }
       }).whenComplete(() {
-        // A block: returning the removed future would wait for itself.
         _running.remove(key);
       });
       _queue = request.then((_) {});
@@ -68,8 +62,6 @@ abstract final class CardPrints {
   }
 }
 
-/// One card's picture at [width]. Until it is ready its place is a sheet
-/// of the card's own paper, nothing written on it yet.
 class CardPrint extends StatefulWidget {
   const CardPrint(this.id, {super.key, required this.width, this.wording, this.radius, this.line = true});
   final String id;
@@ -77,7 +69,6 @@ class CardPrint extends StatefulWidget {
   final double width;
   final double? radius;
 
-  /// A hairline around it, for a card lying on the page itself.
   final bool line;
 
   static double corner(HudaTokens t, double width) => width < 90 ? 4 : t.radius.sm;
@@ -107,7 +98,6 @@ class _CardPrintState extends State<CardPrint> {
     final (key, ready) = CardPrints.look(context, widget.id, widget.wording);
     if (key != _key) {
       _tries = 0;
-      // Keep the old picture while a new one of the same card comes.
       if (ready != null) _bytes = ready;
     } else if (_bytes != null || _tries > 0) {
       return;
@@ -124,7 +114,6 @@ class _CardPrintState extends State<CardPrint> {
       if (bytes != null) {
         setState(() => _bytes = bytes);
       } else if (_tries < 3) {
-        // The page that asked first may have closed before its turn.
         _render(key);
       }
     });
@@ -182,7 +171,6 @@ class _Blank extends CustomPainter {
   bool shouldRepaint(_Blank old) => old.color != color;
 }
 
-/// A card on its open envelope: how a card shows wherever it is offered.
 class CardOnEnvelope extends StatelessWidget {
   const CardOnEnvelope(this.id, {super.key, required this.width, this.wording});
   final String id;
@@ -191,7 +179,6 @@ class CardOnEnvelope extends StatelessWidget {
 
   static const _spread = 1.36, _drop = .10, _tilt = -.07;
 
-  /// The space it takes, so nothing of it is cut.
   static Size room(double width) {
     final w = width * _spread, h = w * .60, a = _tilt.abs();
     final box = Size(w * math.cos(a) + h * math.sin(a), h * math.cos(a) + w * math.sin(a));
@@ -214,10 +201,8 @@ class CardOnEnvelope extends StatelessWidget {
   }
 }
 
-/// A card's name is never cut; this is only a guard.
 const cardNameLines = 5;
 
-/// The room the names of [ids] need under cards [width] wide.
 double cardNamesHeight(BuildContext context, Iterable<String> ids, double width) {
   final l = AppLocalizations.of(context)!;
   final p = TextPainter(
@@ -237,12 +222,10 @@ double cardNamesHeight(BuildContext context, Iterable<String> ids, double width)
   return height;
 }
 
-/// One card to pick: its picture, then its name.
 class CardTile extends StatefulWidget {
   const CardTile({super.key, required this.id, required this.width, required this.onOpen, this.style, this.named = 1});
   final String id;
 
-  /// How far its name shows; a card on the move has none yet.
   final double named;
   final double width;
   final OpenCard onOpen;
@@ -277,7 +260,6 @@ class _CardTileState extends State<CardTile> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Under a mouse a card lifts a little off the page.
                   AnimatedSlide(
                     duration: short,
                     curve: t.motion.standard,

@@ -78,14 +78,11 @@ class ArabesqueVinePainter extends CustomPainter {
       canvas.restore();
       return;
     }
-    // The open vine runs off both ends: it fades out softly inside its box
-    // instead of being sliced at the box (or screen) edge.
     final bounds = Offset.zero & size;
     canvas
       ..save()
       ..clipRect(reveal)
       ..saveLayer(bounds, Paint());
-    // Keep the coils off the band's bottom edge (the art box overhangs it).
     _paintVine(
       canvas,
       Rect.fromLTRB(box.left, box.top, box.right, box.bottom - box.height * 0.08),
@@ -130,7 +127,6 @@ class ArabesqueVinePainter extends CustomPainter {
       final x0 = left + i * half;
       final x1 = x0 + half;
       final xm = (x0 + x1) / 2;
-      // Segments wholly outside the box are masked away (see [paint]).
       if (open && (x1 <= box.left || x0 >= box.right)) continue;
       final color = style.color;
       final line = Paint()

@@ -1,4 +1,3 @@
-/// The two M6 folios: Friday (Salawat) and Condolences.
 library;
 
 import 'dart:math' hide e;

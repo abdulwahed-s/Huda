@@ -216,7 +216,6 @@ class OfflineAudiobooksService {
       await CacheHelper.sharedPreferences
           .setString(_downloadProgressKey, jsonEncode(map));
     } catch (e) {
-      //
     }
   }
 
@@ -234,7 +233,6 @@ class OfflineAudiobooksService {
         }
       }
     } catch (e) {
-      //
     }
   }
 

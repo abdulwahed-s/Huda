@@ -11,8 +11,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// Your du'a still reaches them: an old olive tree in the evening light. At
-/// its root a young shoot grows, and the old crown fills with leaves again.
 class OlivePage extends CardPage {
   OlivePage(CardWords text)
     : super(
@@ -132,7 +130,6 @@ class OlivePage extends CardPage {
         side: -1,
       );
     }
-    // A dry wall of field stones.
     for (int j = 0; j < 3; j++) {
       double x = -16.0 + j * 9;
       while (x < 556) {
@@ -205,11 +202,10 @@ class OlivePage extends CardPage {
     ('M 326 650 C 340 620 352 600 354 568', 6.0, 1.6),
     ('M 316 764 C 342 720 388 712 418 672', 16.0, 4.0),
     ('M 418 672 C 434 652 438 632 452 612', 4.5, 1.6),
-    ('M 384 706 C 394 674 390 644 400 612', 7.0, 1.8), //
+    ('M 384 706 C 394 674 390 644 400 612', 7.0, 1.8),
   ];
 
   void _wood() {
-    // One broad old trunk, and the strands that wind round it.
     path(
       'M 214 892 C 250 878 258 852 256 818 C 254 786 268 770 282 748 L 320 748 C 330 772 348 788 344 820 C 342 852 356 880 388 892 C 344 900 258 900 214 892 Z',
       grad(214, 0, 388, 0, const [0xd9c898, 0x8f8468, 0x4a4434]),
@@ -219,7 +215,7 @@ class OlivePage extends CardPage {
       ('M 230 890 C 266 862 252 806 286 756', 11.0, 8.0),
       ('M 330 892 C 316 850 334 810 306 752', 13.0, 8.0),
       ('M 262 893 C 286 856 266 806 296 754', 13.0, 8.0),
-      ('M 298 893 C 292 852 312 812 300 756', 14.0, 9.0), //
+      ('M 298 893 C 292 852 312 812 300 756', 14.0, 9.0),
     ]) {
       bough(f, a, b, dark: 0x4a4434, mid: 0x8f8468, hi: 0xf0e0b4);
     }
@@ -234,7 +230,6 @@ class OlivePage extends CardPage {
     }
   }
 
-  /// Every leaf of the crown: where, how long, which way, when it comes.
   late final List<(double, double, double, double, double, int)> _leaves = () {
     final r = Random(19),
         out = <(double, double, double, double, double, int)>[];
@@ -257,7 +252,6 @@ class OlivePage extends CardPage {
         }
       }
     }
-    // The outer crown.
     for (int i = 0; i < 330; i++) {
       final a = i * 2.39996,
           l = sqrt((i + .5) / 330),
@@ -319,7 +313,6 @@ class OlivePage extends CardPage {
         c.scale(.90);
         c.translate(-300, -740);
         layer('wood');
-        // The crown, leaf by leaf; the late ones unfold while we listen.
         final tone = [for (int i = 0; i < 4; i++) Path()], vein = Path();
         for (final (x, y, l, a, when0, k) in _leaves) {
           final from = when0 < .42
@@ -361,7 +354,6 @@ class OlivePage extends CardPage {
           path(tone[i], inks[i]);
         }
         path(vein, 0xfff6d0, .7, .5);
-        // Small white blossom at the very end.
         final r = Random(3);
         for (int i = 0; i < 44; i++) {
           final (x, y, _, _, _, _) = _leaves[(i * 37 + 11) % _leaves.length];
@@ -400,7 +392,6 @@ class OlivePage extends CardPage {
     });
   }
 
-  /// The young one, straight out of the old root.
   void _shoot(double grow) {
     final h = 132 * grow, sway = 4 * sin(t * 1.05 + 1) * grow;
     final from = p(206, 892),

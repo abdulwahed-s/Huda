@@ -190,9 +190,6 @@ class _PreviewPainter extends CustomPainter {
     }
   }
 
-  /// Prayer today, "the lit hour": the time left in a halo of five petals,
-  /// the moment's line, the day's timetable, a soft curve, then the reading
-  /// left off and a row of medallions.
   void _litHour(Canvas canvas) {
     final hero = Path()
       ..lineTo(120, 0)
@@ -223,7 +220,6 @@ class _PreviewPainter extends CustomPainter {
       const Rect.fromLTWH(50, 14, 20, 1.6),
       onChrome.withValues(alpha: 0.5),
     );
-    // The halo: Fajr and Dhuhr passed, Asr next and brightening.
     const c = Offset(60, 42);
     canvas.drawCircle(
       c,
@@ -263,14 +259,12 @@ class _PreviewPainter extends CustomPainter {
       const Rect.fromLTWH(52, 48.5, 16, 2),
       onChrome.withValues(alpha: 0.7),
     );
-    // The moment's line and its source.
     _bar(
       canvas,
       const Rect.fromLTWH(18, 66, 84, 2.2),
       onChrome.withValues(alpha: 0.75),
     );
     _bar(canvas, const Rect.fromLTWH(48, 71, 24, 1.6), gilt);
-    // The timetable: Fajr, sunrise (small), Dhuhr, Asr (lit), Maghrib, Isha.
     const xs = [12.0, 29.0, 46.0, 64.0, 82.0, 100.0];
     for (var i = 0; i < 6; i++) {
       final x = xs[i];
@@ -307,7 +301,6 @@ class _PreviewPainter extends CustomPainter {
         onChrome.withValues(alpha: 0.5),
       );
     }
-    // The reading left off.
     final card = RRect.fromLTRBR(8, 110, 112, 124, const Radius.circular(3));
     canvas.drawRRect(card, Paint()..color = surface);
     canvas.drawRRect(
@@ -329,7 +322,6 @@ class _PreviewPainter extends CustomPainter {
     _bar(canvas, const Rect.fromLTWH(24, 113.5, 18, 1.6), line);
     _bar(canvas, const Rect.fromLTWH(24, 117.5, 34, 2.8), onSurface);
     _bar(canvas, const Rect.fromLTWH(100, 116.4, 6, 1.4), onSurface);
-    // A row of medallions.
     for (var i = 0; i < 5; i++) {
       final m = Offset(16 + i * 22.0, 137);
       canvas.drawCircle(
@@ -360,8 +352,6 @@ class _PreviewPainter extends CustomPainter {
     }
   }
 
-  /// Quran journey: today's ayah on the chrome, the reading and listening
-  /// bar, the Khatma band between gilt rules, then the Quran's tools.
   void _todaysAyah(Canvas canvas) {
     final hero = Path()
       ..lineTo(120, 0)
@@ -411,7 +401,6 @@ class _PreviewPainter extends CustomPainter {
     _bar(canvas, const Rect.fromLTWH(22, 35.5, 76, 1.6), muted);
     _bar(canvas, const Rect.fromLTWH(34, 39.5, 52, 1.6), muted);
 
-    // The way back in: reading over listening.
     final bar = RRect.fromLTRBR(10, 46, 110, 76, const Radius.circular(4));
     canvas.drawRRect(bar, Paint()..color = onChrome.withValues(alpha: 0.06));
     canvas.drawRRect(
@@ -451,7 +440,6 @@ class _PreviewPainter extends CustomPainter {
     }
     _bar(canvas, const Rect.fromLTWH(48, 79.5, 26, 1.5), muted);
 
-    // The Khatma band: rules, the juz' medallion, the day and the portion.
     for (final y in [85.0, 111.0]) {
       _bar(
         canvas,
@@ -494,7 +482,6 @@ class _PreviewPainter extends CustomPainter {
     _bar(canvas, const Rect.fromLTWH(38, 103.5, 16, 1.4), muted);
     _bar(canvas, const Rect.fromLTWH(80, 103.5, 26, 1.4), gilt);
 
-    // The page: the Quran's tools.
     _bar(canvas, const Rect.fromLTWH(8, 130, 14, 1.4), ornament);
     for (var i = 0; i < 4; i++) {
       final c = Offset(20 + i * 27.0, 142);

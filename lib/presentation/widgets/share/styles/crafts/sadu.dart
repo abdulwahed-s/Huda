@@ -1,6 +1,3 @@
-// Sadu: the weaving of the Bedouin of Arabia. Every yarn is drawn. Warp bands
-// run down one side of the cloth, the words sit on the plain field, and the
-// warp ends hang as a twisted fringe.
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'core.dart';
@@ -44,8 +41,6 @@ class Sadu extends Art {
   static ui.Image? _yarn;
   static ui.Image get yarn => _yarn ??= () {
     final rec = ui.PictureRecorder(), c = Canvas(rec);
-    // Two leaning stitches, as spun wool shows them.
-    // The second pair is the same yarn, finer and paler, for a light field.
     for (var k = 0; k < 4; k++) {
       c.save();
       c.translate(k * 16.0, 0);
@@ -72,10 +67,8 @@ class Sadu extends Art {
     return i;
   }();
 
-  /// The colour at one yarn of the wide band: [u] across, [v] down.
   int _motif(int u, int v, int wide) {
     if (wide == 16) {
-      // Long text: teeth, a plain warp, one row of small triangles.
       if (u < 3) return u == 1 ? (v ~/ 2).isEven ? 4 : 3 : 3;
       if (u < 5) return 5;
       if (u < 12) return _tri(u - 5, v, 7, 4, 3);
@@ -83,12 +76,11 @@ class Sadu extends Art {
       return 3;
     }
     if (u < 2) return 3;
-    if (u < 5) return (v ~/ 3).isEven == (u != 3) ? 4 : 3; // horse teeth
+    if (u < 5) return (v ~/ 3).isEven == (u != 3) ? 4 : 3;
     if (u < 7) return 5;
     if (u >= 30) return 3;
     if (u >= 27) return (v ~/ 3).isEven == (u != 28) ? 4 : 3;
     if (u >= 25) return 5;
-    // The tree: stepped lozenges, one in another.
     final x = (u - 15.5).abs(), y = ((v % 36) - 17.5).abs();
     final d = x + (y / 2).floorToDouble() * 1.0;
     if (d < 1.6) return 4;
@@ -96,7 +88,6 @@ class Sadu extends Art {
     if (d < 5.6) return 5;
     if (d < 6.6) return 4;
     if (d < 9.0) return 2;
-    // Between them, stepped triangles face in from both edges.
     final z = (((v + 18) % 36) - 17.5).abs(), e = 9.4 - x;
     if (e >= 0 && z / 2 + e < 5.4) return z / 2 + e < 2.2 ? 5 : z / 2 + e < 3.8 ? 4 : 6;
     return 3;
@@ -116,7 +107,6 @@ class Sadu extends Art {
       c.translate(w, 0);
       c.scale(-1, 1);
     }
-    // Sand behind the hanging cloth.
     final back = Rect.fromLTRB(0, end - 10, w, h);
     c.drawRect(back, line(back, [m[7].down(.4), m[7].down(.08), m[7]], stops: const [0, .4, 1]));
     Tex.grain(c, back, .3);
@@ -129,7 +119,6 @@ class Sadu extends Art {
     final lead = f.load == 2 ? 2 : 4;
     for (var j = 0; j < ny; j++) {
       for (var i = 0; i < nx; i++, k++) {
-        // Warps never lie quite straight.
         final x = i * cw + (wool(i * .4, j * .05) - .5) * .8, y = j * ch - (i.isOdd ? ch / 2 : 0);
         xf[k * 4] = s * 1.12;
         xf[k * 4 + 1] = 0;
@@ -160,13 +149,11 @@ class Sadu extends Art {
     c.clipRect(Rect.fromLTRB(0, 0, w, end));
     c.drawRect(Rect.fromLTRB(0, 0, w, end), fill(m[1].down(m.dark ? .35 : .12)));
     c.drawRawAtlas(yarn, xf, src, col, BlendMode.modulate, null, Paint()..filterQuality = FilterQuality.low);
-    // Folds, as it hangs.
     for (final (x, wd, deep) in const [(96.0, 60.0, .16), (206.0, 84.0, .1), (320.0, 70.0, .15)]) {
       final a = m.dark ? deep : deep * .6;
       final q = Rect.fromLTWH(x - wd / 2, 0, wd, end);
       c.drawRect(q, line(q, [Colors.black.at(0), Colors.black.at(a), Colors.white.at(a * .5), Colors.white.at(0)], from: Alignment.centerLeft, to: Alignment.centerRight, stops: const [0, .42, .62, 1]));
     }
-    // The plain field is spun paler and calmer than the bands, all of it alike.
     c.drawRect(Rect.fromLTRB((lead + wide + 2) * cw, 0, (nx - 2 - (f.load < 2 ? 8 : -2)) * cw, end), fill(field(m).at(calm(m))));
     c.restore();
     _tassels(c, m, f, end, rng, wide, lead);

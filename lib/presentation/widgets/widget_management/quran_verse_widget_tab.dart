@@ -232,7 +232,6 @@ class _QuranVerseWidgetTabState extends State<QuranVerseWidgetTab> {
                 swatches: [
                   for (final theme in QuranWidgetVisualTheme.values)
                     () {
-                      // The swatch is the widget's own plate and gilt.
                       final p = QuranWidgetPreview.colorsFor(
                         theme.palette ?? appColorTheme,
                         Brightness.dark,
@@ -287,8 +286,6 @@ class _TypeGroup extends StatelessWidget {
   final ValueChanged<int> onSize;
   final ValueChanged<int> onSizeEnd;
 
-  // The size is the preferred size: the widget still shrinks the
-  // translation, then the ayah, so the ayah is never cut.
   @override
   Widget build(BuildContext context) {
     return Column(

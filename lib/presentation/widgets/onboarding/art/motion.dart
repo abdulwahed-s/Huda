@@ -1,6 +1,5 @@
 part of 'illustration.dart';
 
-/// The foreground shares the artwork's coordinate system and entrance.
 extension _Motion on _Studio {
   void details(OnboardingStep step, {Color? ribbonColor}) {
     switch (step) {
@@ -81,8 +80,6 @@ extension _Motion on _Studio {
     }
   }
 
-  // The birds coast between wing beats. Staggering each bird slightly
-  // keeps the flock together without a synchronized flap.
   void _flock(double night) {
     const flock = [
       (50.0, 42.0, .45),

@@ -13,8 +13,6 @@ import '../card_page.dart';
 import 'scene_kit.dart';
 import 'small_plants.dart';
 
-/// Increase and blessing: rain fills a channel, the water comes down between
-/// the beds of a garden, and every bed it reaches begins to grow.
 class BedsPage extends CardPage {
   BedsPage(CardWords text)
     : super(
@@ -56,7 +54,6 @@ class BedsPage extends CardPage {
   Offset _g(double x, double z, [double h = 0]) =>
       p(286 + _f * x / z, _horizon + (_k - _f * h) / z);
 
-  /// How far the water has come: 13 far away, 2 in front of us.
   double get _head => mix(12.6, 2.2, u(.2, duration * .74));
   double get _sun => e(duration * .30, duration * .86);
 
@@ -73,7 +70,7 @@ class BedsPage extends CardPage {
     [4, 7, 11, 6],
     [10, 5, 4, 7],
     [6, 11, 7, 5],
-    [7, 4, 6, 11], //
+    [7, 4, 6, 11],
   ];
 
   @override
@@ -85,7 +82,7 @@ class BedsPage extends CardPage {
         (.52, 0xd9ebdc),
         (.70, 0xf7f0cf),
         (.84, 0xffe2ab),
-        (1, 0xffcb95), //
+        (1, 0xffcb95),
       ], seed: 111),
       cloudBank(
         'rain',
@@ -193,12 +190,10 @@ class BedsPage extends CardPage {
         side: 1,
       );
     }
-    // A white house with a flat roof at the end of the garden.
     rect(214, 548, 62, 42, grad(214, 0, 276, 0, const [0xd9cdb4, 0xfff6e0]));
     rect(210, 543, 70, 6, 0xfffaf0);
     path('M 236 590 L 236 570 Q 245 558 254 570 L 254 590 Z', 0x2f7f86);
     rect(262, 560, 7, 10, 0x2f7f86);
-    // Earth paths, then the beds.
     path(
       Path()
         ..moveTo(-10, 592)
@@ -241,7 +236,6 @@ class BedsPage extends CardPage {
         }
       }
     }
-    // The empty channels, edged with stone.
     void ditch(double x0, double x1, double z0, double z1) {
       _quad(x0 - .07, x1 + .07, z0 + .07, z1 - .07, 0xf2e4c2);
       _quad(x0, x1, z0, z1, 0x9a7a54);
@@ -257,7 +251,6 @@ class BedsPage extends CardPage {
 
   static const _across = [11.6, 8.6, 6.36, 4.72, 3.49];
 
-  /// Everything that grows, the farthest first.
   late final _green = memo(#green, () {
     final r = Random(4),
         out = <(double, double, int, double, double, double)>[];
@@ -290,7 +283,6 @@ class BedsPage extends CardPage {
     return out..sort((a, b) => b.$2.compareTo(a.$2));
   });
 
-  /// The time when the water passes the channel above a bed at [z].
   double _when(double z) {
     final at = _across.lastWhere((a) => a > z, orElse: () => _across.first);
     return .2 + (duration * .74 - .2) * (12.6 - at) / 10.4;
@@ -303,7 +295,6 @@ class BedsPage extends CardPage {
       c.translate(0, down * .5);
       layer('sky');
     });
-    // It rises from behind the hill as the rain goes.
     final sunY = mix(556, 474, sun) + down * .8;
     dot(
       404,
@@ -330,7 +321,6 @@ class BedsPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('land');
-      // The water: down the middle, and out to the sides as it passes.
       const water = [0xe3f4ee, 0x8ccbd0, 0x3f97ab];
       _quad(-.27, .27, 12.6, head, grad(0, _g(0, 12.6).dy, 0, 960, water));
       final tip = _g(0, head);
@@ -359,7 +349,6 @@ class BedsPage extends CardPage {
               0x5fb0bd,
             ]),
           );
-          // Glints on it, none of them ahead of it.
           for (int i = 0; i < 12; i++) {
             final x = (r.nextDouble() + t * .12) % 1 * far,
                 q = _g(side * (.25 + x), z + (r.nextDouble() - .5) * .16);
@@ -391,8 +380,6 @@ class BedsPage extends CardPage {
         );
       }
       s.paint(this);
-      // A sprout stands everywhere from the start. Once it has water, the
-      // plant comes up in it, from nothing.
       final all = <(double, double, double, int, double)>[];
       for (final (x, z, kind, size, late, phase) in _green) {
         final from = _when(z) + late,
@@ -419,7 +406,6 @@ class BedsPage extends CardPage {
       }
       plantsAt(all);
     });
-    // Rain, less and less of it.
     final r = Random(40), s = Strokes();
     for (int i = 0; i < 150; i++) {
       final v = 1.0 + r.nextDouble() * .5,

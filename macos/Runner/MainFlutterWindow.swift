@@ -24,8 +24,6 @@ class MainFlutterWindow: NSWindow {
     super.close()
     guard let delegate = NSApp.delegate as? AppDelegate else { return }
     if delegate.prayerService.backgroundEnabled {
-      // Closed some other way than performClose (e.g. accessibility's close
-      // action): leave the Dock the same way, menu bar only.
       NSApp.setActivationPolicy(.accessory)
     } else {
       NSApp.terminate(nil)
@@ -43,11 +41,8 @@ class MainFlutterWindow: NSWindow {
   private var prayerSystemObservers: [NSObjectProtocol] = []
 
   override func awakeFromNib() {
-    // The main nib loads before applicationWillFinishLaunching, so crash
-    // capture starts here first (start() runs once).
     HudaDiagnostics.shared.start()
     isRestorable = false
-    // Load the last valid native configuration before Flutter/plugin readiness.
     (NSApp.delegate as? AppDelegate)?.prayerService.start()
     let flutterViewController = FlutterViewController()
     let windowFrame = self.frame
@@ -268,9 +263,6 @@ class MainFlutterWindow: NSWindow {
   override func performClose(_ sender: Any?) {
     if (NSApp.delegate as? AppDelegate)?.prayerService.backgroundEnabled == true {
       orderOut(sender)
-      // Huda stays in the menu bar only. The Dock presence follows the
-      // window, never the menu popover, so opening the popover can't move
-      // the user to another app or Space.
       NSApp.setActivationPolicy(.accessory)
     } else {
       super.performClose(sender)
@@ -373,15 +365,8 @@ final class PrayerAppleLocationResolver {
   }
 }
 
-/// Reminders, random Athkar and calendar events for `AppleReminderBackend`.
-/// Requests keep the identifier and userInfo keys flutter_local_notifications
-/// used (the decimal ID, `NotificationId`, `payload`), so requests from older
-/// releases are listed, replaced and cancelled the same way, and taps route by
-/// payload. The iOS runner has the same channel in `AppDelegate.swift`.
 enum ReminderNotificationsChannel {
   private static weak var channel: FlutterMethodChannel?
-  /// The latest tap, until Flutter takes it; it also covers the tap that
-  /// launched Huda.
   private static var pendingTap: String?
 
   static func register(messenger: FlutterBinaryMessenger) -> FlutterMethodChannel {
@@ -402,9 +387,6 @@ enum ReminderNotificationsChannel {
           result(FlutterError(code: "invalid_reminder", message: "Invalid or past reminder.", details: nil))
           return
         }
-        // macOS keeps 64 pending requests. Huda's prayer queue refills itself,
-        // so a reminder takes the room of its farthest prayer request, and the
-        // prayer queue is then re-planned around the reminders.
         center.getPendingNotificationRequests { pending in
           if pending.count >= notificationCapacity, !pending.contains(where: { $0.identifier == request.identifier }) {
             let farthest = pending.filter(MacPrayerService.isPrayerRequest).max {
@@ -448,7 +430,6 @@ enum ReminderNotificationsChannel {
       case "requestAuthorization":
         center.requestAuthorization(options: [.alert, .badge, .sound]) { granted, _ in reply(granted) }
       case "openSettings":
-        // The app's own page in Notifications settings, else the Notifications pane.
         let pane = "x-apple.systempreferences:com.apple.Notifications-Settings.extension"
         let app = Bundle.main.bundleIdentifier.flatMap { URL(string: "\(pane)?id=\($0)") }
         let opened = app.map { NSWorkspace.shared.open($0) } ?? false
@@ -466,13 +447,10 @@ enum ReminderNotificationsChannel {
 
   private static let notificationCapacity = 64
 
-  /// The prayer queue sizes itself around other requests; re-plan it.
   private static func replanPrayers() {
     DispatchQueue.main.async { (NSApp.delegate as? AppDelegate)?.prayerService.reconcile() }
   }
 
-  /// A tapped notification with a payload: Huda's window comes forward (it
-  /// may be running in the menu bar only) and Flutter opens its page.
   static func tapped(_ payload: String) {
     DispatchQueue.main.async {
       (NSApp.delegate as? AppDelegate)?.revealMainWindow()
@@ -481,8 +459,6 @@ enum ReminderNotificationsChannel {
     }
   }
 
-  /// How a notification with a payload shows while Huda is in front, from the
-  /// `present*` flags flutter_local_notifications stored (absent means shown).
   static func presentation(_ userInfo: [AnyHashable: Any]) -> UNNotificationPresentationOptions? {
     guard userInfo["payload"] is String else { return nil }
     let flag = { (key: String) in userInfo[key] as? Bool ?? true }
@@ -494,8 +470,6 @@ enum ReminderNotificationsChannel {
     return options
   }
 
-  /// Repeating: fixed minute, optional hour and Apple weekday (Sunday = 1),
-  /// with no time zone so it follows the device. Once: a fixed instant.
   static func request(_ arguments: [String: Any], repeating: Bool) -> UNNotificationRequest? {
     guard
       let id = arguments["id"] as? Int,
@@ -545,9 +519,6 @@ enum ReminderNotificationsChannel {
     return UNNotificationRequest(identifier: String(id), content: content, trigger: trigger)
   }
 
-  /// The plugin's shape. The ID comes from the identifier (prayers queued by
-  /// `MacPrayerService` use decimal identifiers too) or `NotificationId`.
-  /// `yearly` marks the yearly calendar triggers Huda 4.3.0 queued.
   static func describe(_ request: UNNotificationRequest) -> [String: Any]? {
     guard let id = Int(request.identifier) ?? request.content.userInfo["NotificationId"] as? Int else {
       return nil
@@ -563,11 +534,6 @@ enum ReminderNotificationsChannel {
   }
 }
 
-/// The "Save image" action of the share sheets (`ShareImageSaver` in Dart):
-/// `saveImage` with `{bytes: PNG, name: String}` writes `name.png` to
-/// Downloads (`name 2.png` and so on beside an existing one, as Finder names
-/// copies) and returns `true`. The sandbox needs
-/// `com.apple.security.files.downloads.read-write`.
 enum GalleryImageChannel {
   static func register(messenger: FlutterBinaryMessenger) -> FlutterMethodChannel {
     let channel = FlutterMethodChannel(name: "com.aw.huda/gallery", binaryMessenger: messenger)
@@ -628,8 +594,6 @@ enum GalleryImageChannel {
         do {
           let downloads = try FileManager.default.url(
             for: .downloadsDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-          // .withoutOverwriting: a file that appears meanwhile fails the
-          // write instead of being replaced.
           try bytes.data.write(to: uniqueURL(in: downloads, name: name), options: .withoutOverwriting)
           reply(true)
         } catch {
@@ -640,8 +604,6 @@ enum GalleryImageChannel {
     return channel
   }
 
-  /// `saveVideo {path, name}`: copies a finished MP4 to Downloads, like
-  /// images (`name 2.mp4` beside an existing one); `true` once copied.
   static func saveVideo(_ arguments: Any?, _ result: @escaping FlutterResult) {
     guard
       let arguments = arguments as? [String: Any],
@@ -664,7 +626,6 @@ enum GalleryImageChannel {
           target = downloads.appendingPathComponent("\(name) \(index).mp4")
           index += 1
         }
-        // copyItem fails rather than replacing a file that appears meanwhile.
         try FileManager.default.copyItem(at: URL(fileURLWithPath: path), to: target)
         reply(true)
       } catch {
@@ -673,12 +634,8 @@ enum GalleryImageChannel {
     }
   }
 
-  /// The open share panel's delegate, which the picker holds weakly.
   private static var sharing: HudaVideoSharePicker?
 
-  /// `shareVideos {paths, subject, cover, origin}`: the system share panel
-  /// with the film's title and poster. Answers `success` once a service was
-  /// chosen, `dismissed` otherwise.
   static func shareVideos(_ arguments: Any?, _ result: @escaping FlutterResult) {
     guard
       let arguments = arguments as? [String: Any],
@@ -695,7 +652,6 @@ enum GalleryImageChannel {
     let cover = (arguments["cover"] as? String).flatMap(NSImage.init(contentsOfFile:))
     var items: [Any] = paths.map(URL.init(fileURLWithPath:))
     if #available(macOS 13.0, *) {
-      // Only the first: with several titled items the panel says "4 Images".
       items[0] = NSPreviewRepresentingActivityItem(item: items[0], title: subject, image: cover, icon: cover)
     }
     sharing?.finish("dismissed")
@@ -706,7 +662,6 @@ enum GalleryImageChannel {
     sharing = delegate
     let picker = NSSharingServicePicker(items: items)
     picker.delegate = delegate
-    // Dart measures from the top; an unflipped view, from the bottom.
     let top = view.isFlipped ? origin[1] : view.bounds.height - origin[1] - origin[3]
     picker.show(
       relativeTo: NSRect(x: origin[0], y: top, width: origin[2], height: origin[3]),
@@ -730,7 +685,6 @@ enum GalleryImageChannel {
   }
 }
 
-/// Hears what the share panel did with a finished video, once.
 private final class HudaVideoSharePicker: NSObject, NSSharingServicePickerDelegate {
   init(subject: String?, done: @escaping (String) -> Void) {
     self.subject = subject

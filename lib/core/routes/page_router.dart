@@ -95,7 +95,6 @@ class PageRouter {
                     IslamicEventCubit(service: getIt<IslamicEventService>()),
               ),
             ],
-            // Redesigned: the Huda theme, and the theme's page transition.
             child: const Home(),
           ),
         );
@@ -120,7 +119,6 @@ class PageRouter {
           },
         );
       case AppRoute.settings:
-        // Redesigned: the Huda theme, and the theme's page transition.
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<SettingsCubit>(
@@ -129,8 +127,6 @@ class PageRouter {
           ),
         );
       case AppRoute.homeCustomization:
-        // Home's editor, opened from Settings. Home reads the saved layout
-        // again when it's back on top.
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<HomeCustomizationCubit>(
@@ -149,13 +145,11 @@ class PageRouter {
           ),
         );
       case AppRoute.widgetManagement:
-        // Redesigned: the Huda theme, and the theme's page transition.
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => const WidgetManagementScreen(),
         );
       case AppRoute.prayerTimes:
-        // Redesigned: the Huda theme, and the theme's page transition.
         return MaterialPageRoute(
           settings: settings,
           builder: (_) =>
@@ -163,7 +157,6 @@ class PageRouter {
         );
 
       case AppRoute.notification:
-        // Redesigned: the Huda theme, and the theme's page transition.
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<NotificationsCubit>(
@@ -172,8 +165,6 @@ class PageRouter {
           ),
         );
       case AppRoute.athkar:
-        // Redesigned: the Huda theme, and the theme's page transition
-        // (mirrors in RTL).
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<AthkarCubit>(
@@ -182,8 +173,6 @@ class PageRouter {
           ),
         );
       case AppRoute.athkarDetail:
-        // Redesigned. The list opens chapters growing out of their tile;
-        // this route is the same page for other callers.
         final args = settings.arguments as Map<String, String>;
         return MaterialPageRoute(
           settings: settings,
@@ -195,7 +184,6 @@ class PageRouter {
         );
       case AppRoute.morningAthkar:
       case AppRoute.eveningAthkar:
-        // Reminder taps open their chapter directly.
         final chapter = AthkarRepository.splitChapter(
           settings.name == AppRoute.morningAthkar
               ? AthkarRepository.morningChapterId
@@ -215,8 +203,6 @@ class PageRouter {
           },
         );
       case AppRoute.hadith:
-        // Redesigned: the Huda theme, and the theme's page transition
-        // (mirrors in RTL). Collections grow out of their tiles.
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<HadithCubit>(
@@ -225,8 +211,6 @@ class PageRouter {
           ),
         );
       case AppRoute.hadithChapters:
-        // Redesigned. A collection opens its books inside itself; this
-        // route is the same screen for other callers.
         final args = settings.arguments as Map<String, String>;
         return MaterialPageRoute(
           settings: settings,
@@ -238,7 +222,6 @@ class PageRouter {
           ),
         );
       case AppRoute.hadithDetails:
-        // Redesigned. `collectionTitle` is optional.
         final args = settings.arguments as Map<String, String>;
         return MaterialPageRoute(
           settings: settings,
@@ -250,8 +233,6 @@ class PageRouter {
           ),
         );
       case AppRoute.qiblah:
-        // Redesigned: the Huda theme, and the theme's page transition
-        // (mirrors in RTL).
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<QiblahCubit>(
@@ -261,8 +242,6 @@ class PageRouter {
         );
 
       case AppRoute.tasbih:
-        // Redesigned: the Huda theme, and the theme's page transition
-        // (mirrors in RTL).
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<TasbihCubit>(
@@ -271,7 +250,6 @@ class PageRouter {
           ),
         );
       case AppRoute.hijriCalendar:
-        // Redesigned: the Huda theme, and the theme's page transition.
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<HijriCalendarCubit>(
@@ -280,7 +258,6 @@ class PageRouter {
           ),
         );
       case AppRoute.books:
-        // Redesigned (`books`): Lantern theme, the theme's page transitions.
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => MultiBlocProvider(
@@ -352,7 +329,6 @@ class PageRouter {
           ),
         );
       case AppRoute.feedback:
-        // Redesigned: the Huda theme, and the theme's page transition.
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<RatingCubit>(
@@ -361,8 +337,6 @@ class PageRouter {
           ),
         );
       case AppRoute.zakatCalculator:
-        // Redesigned: the Huda theme, and the theme's page transition
-        // (mirrors in RTL).
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<ZakatCalculatorCubit>(
@@ -371,13 +345,11 @@ class PageRouter {
           ),
         );
       case AppRoute.miqaatLock:
-        // Redesigned: the Huda theme, and the theme's page transition.
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => const MiqaatLockScreen(),
         );
       case AppRoute.ramadan:
-        // Redesigned: the Huda theme, and the theme's page transition.
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => BlocProvider<RamadanCubit>(

@@ -22,9 +22,6 @@ class AndroidPrayerNotificationGateway
   RuntimeSnapshot? snapshot;
   String _timeZoneName = 'UTC';
 
-  /// Prayers that Huda 4.3.0 and earlier scheduled through
-  /// flutter_local_notifications and the native package still holds. They move
-  /// to native plans and are then cancelled there.
   Future<List<EventData>> _legacyPrayers() async => [
     for (final event in await api.getLegacyNotifications())
       if (PrayerNotificationEvent.isPrayerId(event.id) &&
@@ -66,8 +63,6 @@ class AndroidPrayerNotificationGateway
         snapshot = await api.getSnapshot();
       }
     }
-    // The alarm screen's words follow the language and its dates move on
-    // each day, so the look is refreshed with every reconcile.
     await NativeAlarmLook.publish(api: api);
   }
 
@@ -169,8 +164,6 @@ class AndroidPrayerNotificationGateway
         old.compatiblePayload,
       );
       if (payload == null || !payload.scheduledUtc.isAfter(now)) {
-        // Ambiguous old registrations cannot coexist with a strict native cutover.
-        // Never cancel a potentially due old callback blindly.
         if (payload == null) {
           if (old.utcMillis <= 0) {
             throw PlatformException(code: 'legacyMappingRequired');
@@ -274,7 +267,6 @@ class AndroidPrayerNotificationGateway
         );
       }
       _verifyReceipt(receipt, request);
-      // Cleanup stale legacy prayers after claims/ownership guard is active.
       final nativeIds = events.map((event) => event.id).toSet();
       await _cancelLegacy([
         for (final event in legacy)

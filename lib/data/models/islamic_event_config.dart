@@ -15,7 +15,6 @@ class IslamicEventConfig {
   final String iconName;
   final int priority;
   final IslamicEventSource source;
-  // Local reminder shown the night before the fast and again before Fajr.
   final int? fastingWeekday;
 
   const IslamicEventConfig({

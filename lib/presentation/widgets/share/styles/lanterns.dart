@@ -4,9 +4,6 @@ import 'craft.dart';
 import 'fit.dart';
 import 'palette.dart';
 
-/// Real lanterns on a cord over still water, lit: glass, brass and light.
-///
-/// mat: brass shade, brass, brass shine, three glasses, water, far light.
 class Lanterns {
   Lanterns(this.c, this.s, this.m, this.fit);
   final Canvas c;
@@ -27,15 +24,12 @@ class Lanterns {
     _air();
     final line = h - (story ? 122 : tight ? 11 : fit.bottom - 14);
     _pond(line);
-    // The cord goes from one side to the other; each lantern hangs from it.
     double cord(double x) => (tight ? (story ? 5 : 3) : 10) + (story ? 14 : 0) + (tight ? (story ? 9 : 5) : 20) * (1 - pow((x - w / 2) / (w / 2), 2).toDouble());
-    // x, where its foot is (part of the depth), size, kind.
     final hung = tight && story
         ? const [(180.0, .69, .34, 1), (92.0, .67, .35, 1), (268.0, .67, .35, 0), (38.0, 1.0, .66, 0), (322.0, 1.0, .66, 2)]
         : tight
         ? const [(27.0, 1.0, .52, 0), (63.0, .60, .34, 1), (333.0, 1.0, .52, 2), (297.0, .60, .34, 0)]
         : const [(180.0, .475, .40, 1), (109.0, .64, .50, 2), (252.0, .69, .54, 0), (40.0, 1.0, .82, 0), (321.0, .93, .82, 1)];
-    // Light on the air behind, then the reflections, then the things.
     for (final (x, y, z, k) in hung) {
       final at = Offset(x, d * y - 48 * z);
       c.drawCircle(at, 118 * z, pool(at, 118 * z, [flame.withValues(alpha: m.dark ? .42 : .50), glass[k].withValues(alpha: m.dark ? .16 : .15), glass[k].withValues(alpha: 0)], const [0, .42, 1]));
@@ -79,8 +73,6 @@ class Lanterns {
   }
 
   void _pond(double y) {
-    // Far hills in the evening air, one behind the other, then the shore
-    // with a few lit windows.
     if (h - y > 20) {
       final r = Random(21);
       for (final (i, tall) in const [15.0, 9.0].indexed) {
@@ -103,7 +95,6 @@ class Lanterns {
     }
   }
 
-  /// A light's own path on the water, broken by the ripples.
   void _streak(double x, double y, double power, Color tint) {
     final r = Random(x.round()), depth = h - y, n = max(4, (depth / 3.1).round());
     for (var i = 0; i < n; i++) {
@@ -124,7 +115,6 @@ class Lanterns {
     }
   }
 
-  /// A little glass cup of oil on three wires.
   void _cup(Offset at, double z, Color g) {
     c.save();
     c.translate(at.dx, at.dy);
@@ -154,7 +144,6 @@ class Lanterns {
   Path _dome(double y0, double y1, double r, double neck) =>
       outline((Pen(-neck, y0)..c(-neck - 2, y0 + (y1 - y0) * .1, -r, y0 + (y1 - y0) * .28, -r, y1)..l(r, y1)..c(r, y0 + (y1 - y0) * .28, neck + 2, y0 + (y1 - y0) * .1, neck, y0)).pts);
 
-  /// Six sides of coloured glass in brass, a ribbed cap: the fanous.
   void _fanous() {
     _ring();
     _solid(outline([const Offset(-3.5, 9), const Offset(3.5, 9), const Offset(5.5, 16), const Offset(-5.5, 16)]));
@@ -162,7 +151,6 @@ class Lanterns {
     for (var i = -3; i <= 3; i++) {
       c.drawPath((Path()..moveTo(i * 1.4, 15.5)..cubicTo(i * 2.6, 18, i * 7.0, 23, i * 7.1, 37)), lineOf(i.isEven ? shade : shine, .8, .75));
     }
-    // Pierced lights round the cap.
     for (var i = -2; i <= 2; i++) {
       final p = Offset(i * 8.4, 31.5 - (i.abs() == 2 ? 0 : .6));
       c.drawPath(outline(move(const [Offset(0, -3), Offset(2, 0), Offset(0, 2.2), Offset(-2, 0)], p, sx: i.abs() == 2 ? .6 : 1, sy: 1)), fillOf(core));
@@ -179,7 +167,6 @@ class Lanterns {
       c.save();
       c.clipPath(path);
       final mid = (l + r) / 2, hw = (r - l) / 2;
-      // Tracery: a pointed arch and a small eight-fold star over it.
       final arch = (Pen(mid * .86 - hw * .62, 96)..l(mid * .95 - hw * .72, 66)..q(mid * .97 - hw * .7, 58, mid, 53)..q(mid * .97 + hw * .7, 58, mid * .95 + hw * .72, 66)..l(mid * .86 + hw * .62, 96)).pts;
       c.drawPath(outline(arch, false), lineOf(shade, 1.7));
       c.drawPath(outline(arch, false), lineOf(shine, .8));
@@ -212,7 +199,6 @@ class Lanterns {
     c.drawPath(outline((Pen(o.dx, o.dy + 7)..c(o.dx - 4, o.dy + 4, o.dx - 1.2, o.dy - 4, o.dx, o.dy - 9)..c(o.dx + 1.6, o.dy - 4, o.dx + 4, o.dy + 4, o.dx, o.dy + 7)).pts), fillOf(const Color(0xfffffdf0)));
   }
 
-  /// A brass drop cut with stars; the light comes out through them.
   void _pierced() {
     _ring();
     _solid(outline((Pen(-2.6, 9)..l(2.6, 9)..q(3, 14, 6.5, 16)..q(7, 19, 4, 21)..l(-4, 21)..q(-7, 19, -6.5, 16)..q(-3, 14, -2.6, 9)).pts));
@@ -224,7 +210,6 @@ class Lanterns {
     for (var row = 0; row < 6; row++) {
       final y = 52.0 + row * 8.2, hw = const [25.0, 26.2, 25.0, 20.5, 14.5, 8.5][row], n = const [7, 8, 7, 6, 5, 3][row];
       for (var i = 0; i < n; i++) {
-        // Turned round the drop: narrow and closer near its sides.
         final a = (i + .5) / n * pi - pi / 2, x = hw * sin(a), k = cos(a) * .88 + .12, z = (row > 3 ? .72 : 1.0);
         final o = Offset(x, y);
         c.drawOval(Rect.fromCenter(center: o, width: 11 * k * z, height: 11 * z), pool(o, 6 * z, [flame.withValues(alpha: .75), flame.withValues(alpha: 0)]));
@@ -251,7 +236,6 @@ class Lanterns {
     c.drawCircle(const Offset(0, 119), 1.7, fillOf(shine));
   }
 
-  /// A Mamluk glass lamp on three chains, gilt and enamelled.
   void _lamp() {
     _ring();
     _solid(outline(const [Offset(-4, 9), Offset(4, 9), Offset(5, 14), Offset(-5, 14)]));
@@ -260,21 +244,18 @@ class Lanterns {
       c.drawLine(Offset(x * .2, 13), Offset(x, 63), lineOf(shine, .55));
     }
     final g = glass[0], e = glass[2];
-    // Flared mouth, waist, round belly, foot.
     final body = (Pen(-20, 40)..c(-17, 50, -11, 55, -11.5, 60)..c(-25, 63, -29, 74, -25, 85)..c(-22, 94, -12, 99, -8, 101)..l(8, 101)..c(12, 99, 22, 94, 25, 85)..c(29, 74, 25, 63, 11.5, 60)..c(11, 55, 17, 50, 20, 40)).pts, path = outline(body);
     c.drawPath(path, ramp(const Offset(-27, 0), const Offset(27, 0), [lerp(g, shade, .45), lerp(g, core, .35), lerp(g, core, .62), lerp(g, flame, .42), lerp(g, shade, .4)], const [0, .25, .5, .76, 1]));
     c.save();
     c.clipPath(path);
     c.drawCircle(const Offset(0, 80), 30, pool(const Offset(0, 80), 30, [core.withValues(alpha: .95), flame.withValues(alpha: .55), flame.withValues(alpha: 0)], const [0, .4, 1]));
     c.drawCircle(const Offset(0, 48), 16, pool(const Offset(0, 48), 16, [core.withValues(alpha: .6), flame.withValues(alpha: 0)]));
-    // Gilt lines follow the round of the glass.
     for (final (y, hw, k) in const [(44.0, 19.0, 3.2), (52.0, 14.0, 2.4), (59.5, 12.0, 2.2), (68.0, 24.0, 4.2), (88.0, 23.0, 4.0), (96.0, 14.0, 2.4)]) {
       final r = Rect.fromCenter(center: Offset(0, y), width: hw * 2.1, height: k * 2);
       c.drawArc(r, 0, pi, false, lineOf(e, 2.1, .95));
       c.drawArc(r.shift(const Offset(0, -1.5)), 0, pi, false, lineOf(shine, .7));
       c.drawArc(r.shift(const Offset(0, 1.5)), 0, pi, false, lineOf(shine, .7));
     }
-    // Enamel roundels between them.
     for (var i = -2; i <= 2; i++) {
       final a = i * .62, o = Offset(26 * sin(a), 79.5 + 1.6 * cos(a)), k = cos(a) * .9 + .1;
       c.drawOval(Rect.fromCenter(center: o, width: 11 * k, height: 11), fillOf(e));

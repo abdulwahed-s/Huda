@@ -14,8 +14,6 @@ import '../card_stage.dart';
 import '../card_world.dart';
 import '../m7/m7.dart';
 
-/// The wedding garden: a pavilion among roses at the end of the day, lamps
-/// lit in pairs, and a bower of climbing roses to stand under.
 class WeddingPage extends CardPage {
   WeddingPage(CardWords text)
     : super(
@@ -57,8 +55,6 @@ class WeddingPage extends CardPage {
   @override
   FilmNature get nature => around(NatureSound.fountain);
 
-  /// The roses, the fountain and the lamps of the approved wedding card, in
-  /// that card's own units.
   late final _roses = borrow(
     M7Stage(const CardFilmSpec.pieces(CardWorld.wedding, '18')),
   );
@@ -125,16 +121,12 @@ class WeddingPage extends CardPage {
     ]);
   }
 
-  // ---- the pavilion -----------------------------------------------------------
-
   static const _floor = 796.0, _top = 612.0;
   static const _posts = [146.0, 224.0, 316.0, 394.0];
 
-  /// A pointed arch with a scalloped edge, standing on [y].
   Path _arch(double x, double y, double w, double h, {int foils = 5}) {
     final spring = y - h * .56;
     Offset on(double f) {
-      // The left side, from the spring to the point.
       final a = p(x - w / 2, spring),
           b = p(x - w / 2, spring - h * .30),
           q = p(x - w * .20, spring - h * .36),
@@ -167,7 +159,6 @@ class WeddingPage extends CardPage {
 
   void _trees() {
     final r = Random(20);
-    // Lawn, warm where the light falls on it.
     rect(
       -60,
       742,
@@ -189,7 +180,6 @@ class WeddingPage extends CardPage {
         .34,
       );
     }
-    // Petals the wind has left on the grass.
     for (int i = 0; i < 90; i++) {
       final f = r.nextDouble();
       place(
@@ -238,7 +228,6 @@ class WeddingPage extends CardPage {
         );
       }
     }
-    // Rose hedges to either side of the steps.
     _roses.begin(c, 0);
     for (final sx in const [-1.0, 1.0]) {
       for (int i = 0; i < 7; i++) {
@@ -256,7 +245,6 @@ class WeddingPage extends CardPage {
   void _pavilion() {
     final marble = grad(0, _top, 0, _floor, [0xfffcf4, 0xffeedb, 0xf6cdb6]);
     const rose = 0xb4546a, gold0 = 0xc58a3e, bright = 0xffe9b0;
-    // Steps.
     for (int i = 0; i < 4; i++) {
       final w = 336 - i * 20.0, y = _floor + 27 - i * 9.0;
       rect(
@@ -268,7 +256,6 @@ class WeddingPage extends CardPage {
       );
       line(270 - w / 2, y + .6, 270 + w / 2, y + .6, 0xffffff, 1.3);
     }
-    // The room: evening rose at the top, lamplight at the floor.
     rect(
       140,
       _top - 6,
@@ -299,7 +286,6 @@ class WeddingPage extends CardPage {
       }
     });
     dot(270, 706, 120, radial(270, 706, 120, [0xfff0c4, 0xffd59a], [.75, 0]));
-    // A vase of roses in the middle, a small tree on either side.
     _roses.begin(c, 0);
     path(
       'M 256 $_floor L 284 $_floor L 280 ${_floor - 5} L 274 ${_floor - 9} C 288 ${_floor - 16} 289 ${_floor - 30} 280 ${_floor - 38} L 260 ${_floor - 38} C 251 ${_floor - 30} 252 ${_floor - 16} 266 ${_floor - 9} L 260 ${_floor - 5} Z',
@@ -336,7 +322,6 @@ class WeddingPage extends CardPage {
       line(x, _floor - 17, x, _floor - 40, 0x5a3a2c, 2);
       _roses.bush(x, _floor - 47, 21, 0x3a7a56, flowers: true);
     }
-    // Curtains, gathered to every post.
     for (final (l, r0) in const [
       (146.0, 224.0),
       (224.0, 316.0),
@@ -392,7 +377,6 @@ class WeddingPage extends CardPage {
         oval(fx(.88), _top + 111.4, 7, 2.2, bright);
       }
     }
-    // The hanging lamp.
     line(270, _top, 270, _top + 50, gold0, 1.2);
     path(
       'M 262 ${_top + 58} Q 263 ${_top + 48} 270 ${_top + 46} Q 277 ${_top + 48} 278 ${_top + 58} Z',
@@ -401,7 +385,6 @@ class WeddingPage extends CardPage {
     for (int i = -2; i <= 2; i++) {
       dot(270 + i * 5.0, _top + 62 - i.abs() * 1.2, 2, 0xfffbe0);
     }
-    // The wall above the arches.
     final wall = Path.combine(
       PathOperation.difference,
       Path()..addRect(box(138, _top, 264, 86)),
@@ -413,7 +396,6 @@ class WeddingPage extends CardPage {
     path(wall, marble);
     mask(wall, () {
       for (final x in const [146.0, 224.0, 316.0, 394.0]) {
-        // A spray of small flowers in every corner.
         place(x, 648, 1, 0, () {
           for (final sx in const [-1.0, 1.0]) {
             path(
@@ -456,7 +438,6 @@ class WeddingPage extends CardPage {
         path(a, bright, 1.7);
       });
     }
-    // Posts.
     for (final x in _posts) {
       const w = 12.0, head = 700.0;
       rect(
@@ -510,7 +491,6 @@ class WeddingPage extends CardPage {
         );
       }
     }
-    // Eaves: marble, a band of tile, marble, and a crest.
     rect(
       130,
       _top - 8,
@@ -556,7 +536,6 @@ class WeddingPage extends CardPage {
         dot(0, -2.8, 1.2, rose);
       });
     }
-    // Two small kiosks and the great dome.
     void dome(double x, double y, double r, int ribs) =>
         place(x, y, r / 52, 0, () {
           const f = 'M -50 0 C -66 -30 -38 -58 0 -88 C 38 -58 66 -30 50 0 Z';
@@ -640,7 +619,6 @@ class WeddingPage extends CardPage {
       grad(213, 0, 327, 0, [0x9c6430, bright, 0xffffff, 0xd09a4e, 0x8a5428]),
     );
     dome(270, _top - 68, 52, 8);
-    // Roses along the eaves, gathered over the posts.
     _roses.begin(c, 0);
     for (int j = 0; j < 3; j++) {
       swag(_posts[j], _top + 4, _posts[j + 1], _top + 4, 9, 9, (i, x, y, a) {
@@ -679,7 +657,6 @@ class WeddingPage extends CardPage {
     }
   }
 
-  /// Roses climbing in from both corners.
   void _bower() {
     mirror(() {
       _roses.begin(c, 0);
@@ -760,7 +737,6 @@ class WeddingPage extends CardPage {
       c.translate(0, down);
       layer('trees');
       layer('pavilion');
-      // The hall inside is lit.
       dot(
         270,
         700,
@@ -776,7 +752,6 @@ class WeddingPage extends CardPage {
       dot(270, 674, 22, radial(270, 674, 22, [0xfffbe0, 0xffdf9a], [.85, 0]));
     });
     within(_roses, _zoom, _foot, down, _roses.fountain);
-    // Small lights strung from the roses to the roof.
     for (final side in [-1.0, 1.0]) {
       swag(
         270 + side * 290,

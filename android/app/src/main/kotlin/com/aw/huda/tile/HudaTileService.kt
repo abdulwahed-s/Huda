@@ -17,12 +17,6 @@ import com.aw.huda.widget.prayer.PrayerWidgetRepository
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import java.util.Date
 
-/**
- * The Quick Settings tile: the next prayer and its time, and how long until
- * it, worked out each time the shade opens (so never stale), lit in the
- * system's accent. Tapping opens Prayer Times. Without a saved place it just
- * says "Prayer times".
- */
 @RequiresApi(Build.VERSION_CODES.N)
 class HudaTileService : TileService() {
 
@@ -34,7 +28,6 @@ class HudaTileService : TileService() {
     override fun onClick() {
         super.onClick()
 
-        // The prayer widget's launch, so Huda opens Prayer Times the same way.
         val intent = Intent(this, HudaActivity::class.java).apply {
             action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION
             data = Uri.parse(DEEP_LINK)
@@ -75,13 +68,11 @@ class HudaTileService : TileService() {
             } else {
                 tile.label = "${face.title}, ${face.left}"
             }
-            // The tile's switch state means nothing here; say what it shows.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) tile.stateDescription = face.left
         }
         tile.updateTile()
     }
 
-    /** "Asr · 3:06 PM" and "in 1:12", in the app's words; null without a saved place. */
     private fun face(now: Date): Face? {
         val snapshot = PrayerWidgetRepository.readSnapshot(this)
         val next = PrayerWidgetCalculator.nextAfter(snapshot, now) ?: return null

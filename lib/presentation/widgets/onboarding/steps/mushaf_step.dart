@@ -270,7 +270,6 @@ class _MushafPreview extends StatelessWidget {
               borderRadius: BorderRadius.circular(tokens.radius.sm),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                // The three IndoPak lines occupy less of the source page.
                 child: mode == QuranReadingMode.indopak
                     ? FractionallySizedBox(heightFactor: .83, child: page)
                     : page,

@@ -12,8 +12,6 @@ import '../../engine/solid.dart';
 import '../quran_page.dart';
 import 'rose_flower.dart';
 
-/// One rose in a morning garden. Every petal is a curved surface, lit and
-/// shaded, and the flower opens slowly while the ayat are recited.
 class RosePage extends QuranPage {
   RosePage(QuranWords text)
     : super(
@@ -43,21 +41,14 @@ class RosePage extends QuranPage {
 
   static const _x = 286.0, _y = 772.0, _size = 196.0;
 
-  // -------------------------------------------------------------- the flower
-
-  /// The flower is worked out at this many moments of its opening. Between two
-  /// of them one picture turns into the next, both drawn as large as the flower
-  /// is then, so that its petals never double.
   late final int _moments = bakeQuality > .9 ? 48 : 24;
 
-  /// How far the rose has opened, in moments.
   double _opened(double time) =>
       (_moments - 1) * out(u(0, duration - .5, time) * .9);
   double _open(int moment) => mix(.52, .97, moment / (_moments - 1));
 
   final _pictures = <int, _Bloom>{};
 
-  /// The pictures around [time] are needed; the next ones are begun early.
   @override
   Future<void> ensure(double time) async {
     await super.ensure(time);
@@ -104,7 +95,6 @@ class RosePage extends QuranPage {
     if (f < .004) {
       draw(a, 1);
     } else {
-      // The two add up to exactly one flower, at its rims too.
       group(() {
         c.saveLayer(box(_x - 260, _y - 250, 520, 460), Paint());
         draw(a, 1 - f);
@@ -119,12 +109,9 @@ class RosePage extends QuranPage {
     }
   }
 
-  // --------------------------------------------------------------- the garden
-
   @override
   Future<void> prepareWorld() => Future.wait([
     bakePixels(this, 'garden', box(0, 0, 540, 960), .5, 23, _garden()),
-    // Far leaves are small pictures, so they fall out of focus.
     _bakeLeaves('far', .42),
     _bakeLeaves('leaves', 2 * bakeQuality),
     ensure(0),
@@ -163,7 +150,6 @@ class RosePage extends QuranPage {
     return (n, x, y) {
       final warp = n.fbm(x * .004, y * .004, 3) - .5;
       Rgb v = base.read(clamp(y / 960 + warp * .22 * smooth(300, 620, y)));
-      // Soft masses of shrub far out of focus.
       final m = n.fbm(x * .0075 + 8, y * .0075, 3);
       v = v
           .mix(shrub, smooth(.50, .72, m) * smooth(520, 800, y) * .55)
@@ -180,7 +166,6 @@ class RosePage extends QuranPage {
         final on = (1 - smooth(.90, 1.10, d)) * (.72 + .28 * smooth(.55, 1, d));
         v = v.screen(lights[k % 5], on * a);
       }
-      // Morning light from the upper left.
       final ray =
           exp(-pow(((x - 60) + y * .10) / 330, 2)) * (1 - smooth(300, 900, y));
       v = v.screen(const Rgb(1, .95, .82), ray * .28);
@@ -189,7 +174,6 @@ class RosePage extends QuranPage {
     };
   }
 
-  /// x, y, angle, length, tilt, shade, warm, fresh, width, seed.
   static const _far = [
     (-.45, -.62, 196.0, 1.30, .1, .60, .0, .0, .33, 11),
     (.55, -.55, -14.0, 1.35, .1, .62, .0, .0, .33, 12),
@@ -258,7 +242,6 @@ class RosePage extends QuranPage {
     );
   }
 
-  /// One drop of dew: it bends the light, so its far side is the bright one.
   void _drop(double x, double y, double r, double lean, {bool leaf = false}) {
     final dark = leaf ? 0x173a22 : 0xa83559,
         bright = leaf ? 0xdff0b4 : 0xffe9e6;
@@ -320,7 +303,6 @@ class RosePage extends QuranPage {
         .8,
       );
       layer('leaves');
-      // The flower rests on its leaves.
       const under = 0x12291a;
       place(
         _x,
@@ -348,7 +330,6 @@ class RosePage extends QuranPage {
   }
 }
 
-/// One picture of the flower, from the moment it is asked for.
 class _Bloom {
   _Bloom(Future<RosePicture> made) {
     ready = () async {

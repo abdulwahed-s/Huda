@@ -11,16 +11,6 @@ import java.nio.ByteOrder
 import kotlin.math.min
 import kotlin.math.roundToLong
 
-/**
- * The film's sound: every clip decoded (MP3/M4A via MediaExtractor +
- * MediaCodec), resampled to 44.1 kHz stereo, placed at its offset and mixed
- * over silence, then encoded to AAC-LC for the full film duration. With no
- * clips the track is pure silence, which some share targets require.
- *
- * Streaming: [pump] encodes just ahead of the video so memory stays flat
- * for a whole-surah film. Encoded samples go to [sink]. Not thread-safe;
- * the session serialises calls.
- */
 internal class AudioTimeline(
     clips: List<Clip>,
     durationSeconds: Double,
@@ -40,7 +30,6 @@ internal class AudioTimeline(
         private const val CHUNK_FRAMES = AudioSamples.AAC_PACKET
         private const val TIMEOUT_US = 10_000L
 
-        /** Throws `audio_unreadable` when a clip can't be opened as audio. */
         fun probe(path: String) {
             if (!File(path).canRead()) {
                 throw VideoEncodeException("audio_unreadable", "Can't read $path")
@@ -70,7 +59,7 @@ internal class AudioTimeline(
     private val priming: AacPriming.Delay
     private val leadingSilence: Int
     private var packet = 0L
-    private var position = 0L // frames queued into the encoder
+    private var position = 0L
     private var inputDone = false
     private var outputDone = false
     private val info = MediaCodec.BufferInfo()
@@ -100,7 +89,6 @@ internal class AudioTimeline(
 
     private fun usOf(frames: Long) = AudioSamples.frameTimeUs(frames)
 
-    /** Encodes until the queued audio reaches [untilUs] (or the end). */
     fun pump(untilUs: Long, isCancelled: () -> Boolean) {
         var idle = 0
         while (!inputDone && usOf(position - leadingSilence) < untilUs) {
@@ -133,7 +121,6 @@ internal class AudioTimeline(
         }
     }
 
-    /** Encodes the rest and waits for the encoder's end of stream. */
     fun finish(isCancelled: () -> Boolean) {
         while (!inputDone) {
             pump(Long.MAX_VALUE, isCancelled)
@@ -153,7 +140,6 @@ internal class AudioTimeline(
                 }
                 index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                     val format = encoder.outputFormat
-                    // The stream reaching the muxer already has priming removed.
                     format.setInteger(MediaFormat.KEY_ENCODER_DELAY, 0)
                     format.setInteger(MediaFormat.KEY_ENCODER_PADDING, 0)
                     sink.onAudioFormat(format)
@@ -178,7 +164,6 @@ internal class AudioTimeline(
         }
     }
 
-    /** Mixes every clip overlapping [from, from + frames) into [mix]. */
     private fun render(from: Long, frames: Int) {
         val samples = frames * CHANNELS
         java.util.Arrays.fill(accumulator, 0, samples, 0)
@@ -204,11 +189,6 @@ internal class AudioTimeline(
     }
 }
 
-/**
- * One clip, decoded lazily in order and resampled to [AudioTimeline.RATE]
- * stereo by linear interpolation (recitations are 22.05–48 kHz speech;
- * most need none or an exact 2× step).
- */
 private class ClipSource(private val path: String, val start: Long) {
 
     companion object {
@@ -236,12 +216,11 @@ private class ClipSource(private val path: String, val start: Long) {
     private var floatPcm = false
     private var padding = 0
 
-    // Decoded stereo frames at the source rate, as floats in [-32768, 32767].
     private var left = FloatArray(8192)
     private var right = FloatArray(8192)
-    private var count = 0 // frames held
-    private var base = 0L // source index of left[0]
-    private var cursor = 0.0 // next output frame's position in source frames
+    private var count = 0
+    private var base = 0L
+    private var cursor = 0.0
 
     private fun open() {
         val ex = MediaExtractor()
@@ -254,8 +233,6 @@ private class ClipSource(private val path: String, val start: Long) {
             val mime = format.getString(MediaFormat.KEY_MIME)!!
             sourceRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             sourceChannels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-            // Own gapless trimming here. Zero the keys before configure so
-            // a decoder that implements them cannot skip the samples twice.
             fun takeTrim(key: String): Int {
                 if (!format.containsKey(key)) return 0
                 val frames = AudioSamples.trim(format.getInteger(key), sourceRate)
@@ -283,7 +260,6 @@ private class ClipSource(private val path: String, val start: Long) {
         }
     }
 
-    /** Adds up to [frames] output frames into [acc] from output frame [skip]. */
     fun mixInto(acc: IntArray, skip: Int, frames: Int) {
         if (finished) return
         if (decoder == null && extractor == null) open()
@@ -292,14 +268,14 @@ private class ClipSource(private val path: String, val start: Long) {
             val step = sourceRate.toDouble() / AudioTimeline.RATE
             val pos = cursor
             val index = pos.toLong()
-            val needed = index + 1 - base // the frame after index, for interpolation
+            val needed = index + 1 - base
             val available = AudioSamples.available(count, padding)
             if (needed >= available && !decoderEnded) {
                 decodeMore()
                 continue
             }
             val local = (index - base).toInt()
-            if (local >= available) { // decoder ended and no data left
+            if (local >= available) {
                 finish()
                 return
             }
@@ -312,7 +288,6 @@ private class ClipSource(private val path: String, val start: Long) {
             acc[at + 1] += r.toInt()
             cursor = pos + step
             i++
-            // Drop consumed frames now and then to keep the buffer small.
             val consumed = (cursor.toLong() - base).toInt()
             if (consumed > 4096) compact(min(consumed, count))
         }
@@ -418,7 +393,6 @@ private class ClipSource(private val path: String, val start: Long) {
         extractor?.release()
         decoder = null
         extractor = null
-        // A released source never reopens.
         if (!finished) finished = true
     }
 }

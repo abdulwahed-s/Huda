@@ -8,7 +8,6 @@ class SpeechService {
   bool get isInitialized => _isInitialized;
   bool get isListening => _speech.isListening;
 
-  // Broadcast streams for status and errors
   final _statusController = StreamController<String>.broadcast();
   Stream<String> get statusStream => _statusController.stream;
 
@@ -88,7 +87,6 @@ class SpeechService {
     }
   }
 
-  /// Forcefully resets the speech service if it gets stuck
   Future<void> reset() async {
     debugPrint('🔄 [SpeechService] Resetting...');
     await cancel();

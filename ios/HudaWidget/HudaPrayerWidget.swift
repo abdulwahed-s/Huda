@@ -19,12 +19,8 @@ struct PrayerWidgetEntry: TimelineEntry {
     let countdownMode: PrayerWidgetCountdownMode
     let countdownStateEnd: Date?
     let isEmptyState: Bool
-    /// The line from the Qur'an or Sunnah for this moment (large widget).
     var lineKey: String? = nil
 
-    /// How far the wait has come, 0 to 1: from the prayer that began to the
-    /// coming one, or to the end of the iqamah while it counts to it. The
-    /// garland's roses open with it.
     var progress: Double {
         guard let start = currentPrayerDate, let end = countdownTargetDate else { return 0 }
         let span = end.timeIntervalSince(start)
@@ -339,10 +335,6 @@ struct PrayerWidgetProvider: TimelineProvider {
             iqamah: settings.iqamah
         )
 
-        // The engine's points stay as they were (transitions, the hour
-        // before each prayer, iqamah ends, up to the cap). On top, for the
-        // next hours only: the garland's bloom steps, the moments the large
-        // widget's line changes, and midnight (the day's date).
         var points = Array(uniquePoints.prefix(max(1, maximumEntries)))
         if maximumEntries > 1 {
             points = Self.withDetail(
@@ -365,9 +357,7 @@ struct PrayerWidgetProvider: TimelineProvider {
 }
 
 extension PrayerWidgetProvider {
-    /// How far ahead the extra points go: past the next reload on iOS.
     static let detailWindow: TimeInterval = 13 * 60 * 60
-    /// Steps between two prayers at which the garland opens a little more.
     static let bloomSteps = 6
 
     static func withDetail(
@@ -380,7 +370,6 @@ extension PrayerWidgetProvider {
     ) -> [Date] {
         let end = now.addingTimeInterval(detailWindow)
         var extra: [Date] = []
-        // Bloom: between each prayer (or iqamah end) and the next prayer.
         let starts = transitions.filter { $0.prayer != .sunrise }
         for (index, start) in starts.enumerated() where index + 1 < starts.count {
             let next = starts[index + 1].date
@@ -394,7 +383,6 @@ extension PrayerWidgetProvider {
                 extra.append(from.addingTimeInterval(next.timeIntervalSince(from) * Double(step) / Double(bloomSteps)))
             }
         }
-        // The line and the date.
         var day = calendar.startOfDay(for: now)
         while day < end {
             func map(_ date: Date) -> [Prayer: Date] {
@@ -448,10 +436,6 @@ struct HudaPrayerWidget: Widget {
     }
 }
 
-/// The plate (`PrayerPlate`): the palette's chrome deepened in dark, the
-/// page tinted in light, lit from above and by the next prayer's rose, with
-/// a hairline rim. Off ("transparent background") the garland sits on the
-/// wallpaper.
 struct PrayerWidgetBackground: View {
     let entry: PrayerWidgetEntry
 
@@ -489,9 +473,6 @@ private struct PrayerWidgetFamilyBackground: View {
                     .clipShape(Circle())
                     .padding(1)
             } else {
-                // Lock Screen accessories are rendered as a vibrant mask. Keep
-                // the themed artwork out of that mask so it cannot become a
-                // bright, opaque shape after system processing.
                 Color.clear
             }
         case .accessoryInline:
@@ -617,9 +598,6 @@ private extension View {
     }
 }
 
-/// Keeps decorative artwork in WidgetKit's removable background layer. Lock
-/// Screen accessories use `.vibrant`, while tinted/clear widgets use
-/// `.accented`; neither mode should receive a full-size foreground color mask.
 #if os(iOS)
 private struct PrayerAccessoryContainerBackground: View {
     let entry: PrayerWidgetEntry
@@ -686,9 +664,6 @@ private struct PrayerAccessoryPanel<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        // WidgetKit supplies context-appropriate content margins. There must be
-        // no full-size foreground fill here: in `.vibrant` it would be converted
-        // into the nearly opaque white material seen in the Lock Screen failure.
         content
             .padding(.horizontal, 2)
     }

@@ -11,8 +11,6 @@ import '../../engine/sky.dart';
 import '../../engine/water.dart';
 import '../card_page.dart';
 
-/// The new moon: a thread of light in the afterglow. Beside it, from an old
-/// palm, hangs a dry date stalk with the same curve, as the ayah says.
 class HilalPage extends CardPage {
   HilalPage(CardWords text)
     : super(
@@ -76,7 +74,7 @@ class HilalPage extends CardPage {
           (.72, 0xf0ae8a),
           (.79, 0xffb46e),
           (.90, 0xf98f50),
-          (1, 0xf98f50), //
+          (1, 0xf98f50),
         ],
         seed: 171,
         stroke: 0xdce6ff,
@@ -159,7 +157,6 @@ class HilalPage extends CardPage {
     }
   }
 
-  /// The old palm close to us, at the right.
   void _palm() {
     path(
       'M 440 1120 C 452 960 440 800 462 640 L 492 640 C 480 800 498 960 500 1120 Z',
@@ -183,7 +180,6 @@ class HilalPage extends CardPage {
         .6,
       );
     }
-    // Old leaf bases under the crown.
     for (int i = 0; i < 13; i++) {
       final a = -.9 + i * .15;
       blade(
@@ -225,7 +221,6 @@ class HilalPage extends CardPage {
     );
   }
 
-  /// One long feathered leaf from the crown: its line and its leaflets.
   void _frond(double a, double l, double droop, double sway, int seed) {
     final from = p(477, 642), dir = Offset(cos(a), sin(a));
     final mid = from + dir * l * .55 + Offset(0, -l * .10),
@@ -293,7 +288,6 @@ class HilalPage extends CardPage {
         [.42 - .16 * late, 0],
       ),
     );
-    // The young moon goes down slowly, its lit edge towards the sun.
     final mx = 196 + 8 * late, my = 500 + 26 * late + down * .82;
     dot(
       mx,
@@ -327,7 +321,6 @@ class HilalPage extends CardPage {
         count: 90,
       );
       layer('bank');
-      // Leaves behind, the stalk, the trunk, leaves in front.
       const back = [
         (-2.75, 170.0, .18),
         (-2.30, 178.0, .05),
@@ -353,7 +346,6 @@ class HilalPage extends CardPage {
     });
   }
 
-  /// The old stalk of a bunch of dates: dry, yellow and bent like the moon.
   void _stalk(double a) => group(() {
     c.translate(462, 650);
     c.rotate(a);

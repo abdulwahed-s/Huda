@@ -31,8 +31,6 @@ abstract final class CrashReportingConsent {
       return await store.locked(() async {
         final current = await store.read();
         if (current != null) return current.enabled;
-        // The first build with the device-protected decision honors an old
-        // choice once. A migrated opt-in must still discard native history.
         final preferences = await SharedPreferences.getInstance();
         await preferences.reload();
         final old = preferences.getBool(_preferenceKey);
@@ -50,8 +48,6 @@ abstract final class CrashReportingConsent {
   static Future<bool> discard(ConsentDecision? expected) async =>
       await _channel.invokeMethod<bool>('discard', expected?.encoded) == true;
 
-  /// Called with the Dart consent lock, so all engines observe a single
-  /// transaction order for the decision and their diagnostics files.
   static Future<ConsentDecision> persist(ConsentGate gate, bool enabled) async {
     final decision = ConsentDecision(
       enabled ? ConsentMode.pending : ConsentMode.off,

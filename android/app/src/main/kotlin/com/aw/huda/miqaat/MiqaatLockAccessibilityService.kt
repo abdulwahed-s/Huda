@@ -62,7 +62,6 @@ class MiqaatLockAccessibilityService : AccessibilityService() {
         val packageName = event.packageName?.toString() ?: return
 
 
-        // Huda itself (any build: store, side-by-side) is never limited.
         if (packageName == this.packageName ||
             packageName == "com.android.systemui" ||
             packageName.startsWith("com.android.launcher")
@@ -80,7 +79,6 @@ class MiqaatLockAccessibilityService : AccessibilityService() {
 
         if (isTimeSlotCompleted(activeSlot.id)) return
 
-        // The goal was met in Huda (reported as it went to the background): the apps are open.
         val progress = MiqaatProgress.parse(prefs.getString(MiqaatProgress.KEY, null))
         if (progress != null && progress.slotId == activeSlot.id && progress.date == today() &&
             (progress.completed || progress.seconds >= goalDurationMinutes * 60)) {
@@ -228,7 +226,6 @@ class MiqaatLockAccessibilityService : AccessibilityService() {
 
     private fun today() = android.icu.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
 
-    /** Today's windows (at most five, as the door's lintel shows them) and how many are done. */
     private fun todaysWindows(): Pair<Int, Int> {
         val dayOfWeek = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
         val iso = if (dayOfWeek == 1) 7 else dayOfWeek - 1

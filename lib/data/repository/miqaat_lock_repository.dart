@@ -39,7 +39,6 @@ class MiqaatLockRepository {
     await _prefs.setString(_settingsKey, jsonEncode(settings.toJson()));
 
     await _syncSettingsToNative(settings);
-    // The lock screen speaks the app's language in its palette.
     await NativeMiqaatLook.publish();
   }
 
@@ -253,7 +252,6 @@ class MiqaatLockRepository {
     }
   }
 
-  /// How many apps and categories are chosen in Screen Time (iOS).
   Future<({int apps, int categories})> getIOSSelectionCount() async {
     try {
       final data = await _channel.invokeMethod('getSelectedAppsCount');
@@ -269,8 +267,6 @@ class MiqaatLockRepository {
     return (apps: 0, categories: 0);
   }
 
-  /// Opens Screen Time's app picker (iOS). True when apps were chosen;
-  /// throws a [PlatformException] when the picker fails.
   Future<bool> showFamilyActivityPicker() async =>
       await _channel.invokeMethod('showFamilyActivityPicker') == true;
 }

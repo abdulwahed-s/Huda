@@ -7,23 +7,12 @@ import 'ground.dart';
 import 'noise.dart';
 import 'sketch.dart';
 
-/// One rise in a line of mountains: where it stands, how high and how wide
-/// it is. A lower [power] makes it more pointed.
 class Peak {
   const Peak(this.x, this.height, this.width, [this.power = 2]);
   final double x, height, width, power;
 }
 
-/// The ground a film stands on: mountains, an old city, grass.
 extension LandBrush on Sketch {
-  /// A range of mountains, computed as real ground: ridges that branch on
-  /// their way down, the shadows they throw on each other, and snow where it
-  /// can lie.
-  ///
-  /// [top] is the height of the land between its [peaks]. [sun] is the side
-  /// of the light, -1 left and 1 right. The foot fades into [haze] between
-  /// [hazeFrom] and [hazeTo] under the crest, [hazeMost] of it. A [rough]ness
-  /// below 12 makes soft hills. [snow] reaches that far down from the crest.
   Future<void> mountains(
     String id,
     Rect area, {
@@ -72,9 +61,6 @@ extension LandBrush on Sketch {
     keep(id, area, await imageOf(bytes, range.width, range.height));
   }
 
-  /// Flat roofs, [domes] and [minarets] (each at x, so high) standing on
-  /// [base]. [rim] is the light from behind that catches the edges; of the
-  /// windows, the part [lit] is warm, and their places are added to [lamps].
   void oldCity(
     int seed,
     double base, {
@@ -105,7 +91,6 @@ extension LandBrush on Sketch {
         ]),
       );
       rect(x, y, w * .16, h + deep, dark, .35);
-      // The parapet and its light.
       final teeth = r.nextInt(3) == 0;
       rect(x - z, y - 2.6 * z, w + 2 * z, 3 * z, blend(wall, rim, .35));
       line(x - z, y - 2.8 * z, x + w + z, y - 2.8 * z, rim, .9 * z, .8);
@@ -247,14 +232,12 @@ extension LandBrush on Sketch {
     }
   }
 
-  /// The small open crescent on top of a dome.
   void crescent(double x, double y, double r, int k, double w) => path(
     Path()..addArc(Rect.fromCircle(center: p(x, y), radius: r), -.6, 4.3),
     k,
     w,
   );
 
-  /// [n] blades of grass from [x0] to [x1], standing on [y], in the inks [k].
   void grass(
     double x0,
     double x1,
@@ -288,9 +271,6 @@ extension LandBrush on Sketch {
   }
 }
 
-/// A range of mountains to compute; see [LandBrush.mountains]. It is looked
-/// at from the front and a little from above, row after row from the crest
-/// to the foot, and nearer rows hide what is behind them.
 class _Range {
   _Range({
     required this.left,
@@ -326,8 +306,6 @@ class _Range {
 
   static Future<Uint8List> run(_Range range) => Isolate.run(range._picture);
 
-  /// Rows of ground, how far apart the first and the last are, and how much
-  /// of that is seen from above.
   static const _rows = 190, _deep = 150.0, _tilt = .22;
 
   bool get _soft => rough < 12;
@@ -340,15 +318,12 @@ class _Range {
     return y;
   }
 
-  /// Worn ridges, 0 to about 1. Where the ground is already steep the finer
-  /// forms are weaker, as if water had washed them out.
   double _worn(double x, double z) {
     double v = 0, a = 1, sum = 0, dx = 0, dz = 0;
     double qx = x * size * .78 + 31.7, qz = z * size * .78 * .8 + 12.3;
     for (int o = 0; o < (_soft ? 4 : 7); o++) {
       var (k, kx, kz) = _n.slope(qx, qz);
       if (o < 3 && !_soft) {
-        // The large forms are sharp along their tops.
         final up = 2 * k - 1, side = up < 0 ? 1.0 : -1.0;
         k = 1 - up.abs();
         k = k * k * (1.6 - .6 * k);
@@ -369,7 +344,6 @@ class _Range {
 
   int get _stride => width + 2;
 
-  /// The height of the ground at every point of every row.
   Float64List _ground() {
     final g = Float64List(_stride * (_rows + 1));
     final amp = rough * (_soft ? 2.2 : 3.3);
@@ -388,7 +362,6 @@ class _Range {
     return g;
   }
 
-  /// The shadows that ridges throw sideways across the valleys.
   Float64List _shadows(Float64List g) {
     final dark = Float64List(g.length);
     final fall = (_soft ? .34 : .62) / scale;
@@ -427,7 +400,6 @@ class _Range {
               sunny * 1.05 +
               (_m.fbm(x * .07, k * .09, 3) - .5) * (_soft ? .08 : .20),
         );
-        // Six flat tones, a little soft where they meet.
         final q = v * 6, step = q.floorToDouble();
         v = (step + smooth(.25, .75, q - step)) / 6;
         Rgb ink = ramp.read(v);

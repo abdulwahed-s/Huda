@@ -8,7 +8,6 @@ import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
 
-/** The shared MP4 URI also serves its cover when a caller asks for an image. */
 class ClipboardImageProvider : FileProvider() {
     override fun getStreamTypes(uri: Uri, mimeTypeFilter: String): Array<String>? =
         if ((wantsPoster(mimeTypeFilter) || mimeTypeFilter == "*/*") && poster(uri) != null) arrayOf("image/png")
@@ -34,8 +33,6 @@ class ClipboardImageProvider : FileProvider() {
             val job = File(root, parts[1])
             val video = File(job, parts[2])
             val cover = File(job, "cover.png")
-            // The grant for this exact MP4 is checked by ContentProvider before
-            // opening the typed stream. Verify both paths stay inside its job.
             if (job.canonicalFile != job || video.canonicalFile != video ||
                 cover.canonicalFile != cover || !video.isFile || !cover.isFile ||
                 FileProvider.getUriForFile(app, authority, video).encodedPath != uri.encodedPath) null

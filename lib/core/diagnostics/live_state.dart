@@ -1,6 +1,5 @@
 import 'breadcrumbs.dart';
 
-/// Where a launch came from (plan section 4.1 `runtime.launch_source`).
 abstract final class LaunchSource {
   static const String launcher = 'launcher';
   static const String notificationTap = 'notification_tap';
@@ -23,18 +22,11 @@ abstract final class LaunchSource {
   };
 }
 
-/// Process-wide, in-memory facts the session file and the envelope's
-/// `runtime` / `app_state` blocks are built from. Nothing here touches disk or
-/// a platform channel, and everything is an enum, bool or int (or a route
-/// name): that is what keeps `app_state` free of text a person typed.
 abstract final class LiveState {
   static final Stopwatch _uptime = Stopwatch()..start();
 
-  /// A launch source set later than this after process start is a breadcrumb
-  /// only: it is a warm start (the app was already running).
   static const Duration launchWindow = Duration(seconds: 15);
 
-  /// A session younger than this counts as the cold-start phase.
   static const Duration coldStartWindow = Duration(seconds: 15);
 
   static int get uptimeMs => _uptime.elapsedMilliseconds;
@@ -46,18 +38,13 @@ abstract final class LiveState {
   static String launchSource = LaunchSource.unknown;
   static bool _launchSourceSet = false;
 
-  /// Names of the bootstrap `_guard` steps that are running now, in start
-  /// order. Empty after boot.
   static final List<String> _bootPhases = <String>[];
   static final Map<String, Stopwatch> _bootClocks = <String, Stopwatch>{};
 
-  /// Mushaf pack id -> last status name (`idle`, `downloading`, ...).
   static final Map<String, String> mushafPackStatus = <String, String>{};
 
-  /// The root navigator's route stack (names only, never arguments).
   static final List<String> routeStack = <String>[];
 
-  /// The topmost *page* name (dialogs and sheets don't replace it).
   static String? route;
 
   static void Function()? onRouteOrLifecycleChanged;
@@ -71,15 +58,11 @@ abstract final class LiveState {
     if (_bootPhases.length > 8) _bootPhases.removeAt(0);
   }
 
-  /// Ends [name]'s phase; returns how long it ran in milliseconds.
   static int bootPhaseEnded(String name) {
     _bootPhases.remove(name);
     return _bootClocks.remove(name)?.elapsedMilliseconds ?? 0;
   }
 
-  /// First writer wins, and only during the first seconds after process
-  /// start. Later calls leave a breadcrumb at the call site and change
-  /// nothing here.
   static bool noteLaunchSource(String source, {Duration? uptime}) {
     if (_launchSourceSet) return false;
     if (!LaunchSource.all.contains(source)) return false;
@@ -144,8 +127,6 @@ abstract final class LiveState {
   }
 }
 
-/// `scheme://host/path` of [uri]: query, fragment, user info and port are
-/// dropped, so a token or an id in them never reaches a breadcrumb.
 String linkLabel(Uri? uri) {
   if (uri == null) return '(none)';
   final scheme = uri.scheme.isEmpty ? '(no scheme)' : uri.scheme.toLowerCase();
@@ -155,8 +136,6 @@ String linkLabel(Uri? uri) {
   return '$scheme://$host$path';
 }
 
-/// `boot_<name>` in snake_case: `JustAudioBackground` -> `boot_just_audio_background`,
-/// `Mushaf pack` -> `boot_mushaf_pack`.
 String bootReason(String stepName) {
   final spaced = stepName.replaceAllMapped(
     RegExp(r'([a-z0-9])([A-Z])'),

@@ -3,8 +3,6 @@ import 'package:flutter/widgets.dart' show Locale;
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Localized reminder text. [load] works in any isolate, so startup restore
-/// and background renewal schedule the same text as the settings page.
 class ReminderNotificationContent {
   const ReminderNotificationContent({
     required this.kahfTitle,
@@ -41,7 +39,6 @@ class ReminderNotificationContent {
         randomAthkarTexts: _athkarTexts(l10n),
       );
 
-  /// Uses the app language saved by the localization cubit.
   static Future<ReminderNotificationContent> load() async =>
       ReminderNotificationContent.of(await loadLocalizations());
 
@@ -100,8 +97,6 @@ class ReminderNotificationContent {
     'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
   ];
 
-  /// Isolate each line's direction so Arabic and the translated meaning keep
-  /// their own punctuation order in native notification renderers.
   static List<String> _athkarTexts(AppLocalizations l10n) {
     if (l10n.localeName.split(RegExp('[-_]')).first == 'ar') {
       return arabicAthkarTexts;

@@ -10,9 +10,6 @@ import '../../engine/strokes.dart';
 import '../../engine/water.dart';
 import '../card_page.dart';
 
-/// The du'a of Yunus: a dark, restless sea under closed clouds. With the words
-/// "So We responded to him" they open; the moon comes out from behind them,
-/// its light runs over the water, and the waves grow calm.
 class NightSeaPage extends CardPage {
   NightSeaPage(CardWords text)
     : super(
@@ -61,13 +58,10 @@ class NightSeaPage extends CardPage {
   static const _line = 648.0;
   double get _down => mix(mix(0, 176, rise), 140, back);
 
-  /// The first word of the answer. Without a recitation the film is short,
-  /// and the clouds leave with the first words.
   late final double _answer = recited && text.ayat.length > 1
       ? voiceAt + text.ayat.first.seconds
       : duration * .25;
 
-  /// All clouds are away.
   late final double _clear = min(_answer + 8.5, duration - 1);
   double get _open => e(_answer - .4, _clear);
   double get _calm => e(_answer - 1, duration - 2);
@@ -94,7 +88,7 @@ class NightSeaPage extends CardPage {
           (.55, 0x142a47),
           (.74, 0x24425f),
           (.86, 0x45657c),
-          (1, 0x5f7f92), //
+          (1, 0x5f7f92),
         ],
         seed: 61,
         stroke: 0xc9dcf2,
@@ -141,7 +135,6 @@ class NightSeaPage extends CardPage {
 
   static const _rows = 15;
 
-  /// The height of one row of waves; their tops are narrower than their beds.
   double _wave(int i, double x, double amp) {
     final f = i / _rows, long = mix(46, 400, f), a = x / long * tau;
     double top(double a) => pow((sin(a) + 1) / 2, 1.9) * 2 - .75;
@@ -209,7 +202,6 @@ class NightSeaPage extends CardPage {
           .5 + (1.2 + 1.2 * wild * high) * f,
           v,
         );
-        // The wind tears a little foam off the highest tops.
         if (wild > .5 && high > .75 && r.nextInt(3) == 0) {
           marks.line(
             b.dx - 5 * f,
@@ -239,7 +231,6 @@ class NightSeaPage extends CardPage {
       }
     }
     marks.paint(this);
-    // Its light lies on the water, strongest under it.
     for (int k = 0; k < 6; k++) {
       final w = 26.0 + k * 17;
       path(
@@ -282,7 +273,6 @@ class NightSeaPage extends CardPage {
       stars('stars', .2 + .8 * open);
     });
     if (dawn > 0) {
-      // The first light at the edge of the sea.
       rect(
         -10,
         y - 300,
@@ -299,7 +289,6 @@ class NightSeaPage extends CardPage {
         ),
       );
     }
-    // The moon stands low; the clouds leave it.
     const moonX = 292.0;
     final moonY =
         y - 14 - 64 * e(_answer - .4, _clear + .5) - 12 * e(_answer, duration);
@@ -327,7 +316,6 @@ class NightSeaPage extends CardPage {
         layer('right');
       });
     });
-    // The bank over the horizon slides aside.
     group(() {
       c.translate(-t * 1.2 - 560 * open, down + 3 + 14 * open);
       layer('bank');

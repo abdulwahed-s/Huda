@@ -9,11 +9,6 @@ import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 
-/// The Quran verse widget as the home screen shows it (medium), redrawn in
-/// Flutter for Settings › Widgets. It mirrors `HudaWidget.swift` and
-/// `QuranWidgetRenderer.kt`: the surah's pattern as gilt strapwork, the ayah
-/// in the 12-lobed medallion ending in its rosette, the surah's name in the
-/// cartouche on the crown. Keep the three in step.
 class QuranWidgetPreview extends StatelessWidget {
   const QuranWidgetPreview({
     super.key,
@@ -25,22 +20,17 @@ class QuranWidgetPreview extends StatelessWidget {
 
   final QuranWidgetSettings settings;
 
-  /// The palette the widget paints with (its own choice, or the app's).
   final AppColorTheme palette;
 
-  /// The app's "Details" choice.
   final HudaDetails? details;
 
-  /// The translation language, or null when the ayah stands alone.
   final String? language;
 
-  /// The verse the preview shows (Ash-Sharh 94:5, eligible at every size).
   static const _verseId = '94:5';
   static const _size = Size(364, 170);
 
   static final _catalog = QuranWidgetCatalog.load();
 
-  /// The verse catalog the preview reads (loaded once).
   static Future<QuranWidgetCatalog> get catalog => _catalog;
   static final _colors =
       <(AppColorTheme, Brightness, HudaDetails?), QuranWidgetColors>{};
@@ -55,7 +45,6 @@ class QuranWidgetPreview extends StatelessWidget {
     details,
   ), () => QuranWidgetColors.of(palette, b, details));
 
-  /// The pattern the medium widget gives this ayah in its rotation.
   static QuranWidgetPattern _patternFor(
     QuranWidgetCatalog? catalog,
     QuranWidgetVerse? verse,
@@ -282,7 +271,6 @@ class _FacePainter extends CustomPainter {
       QuranWidgetGeometry.medallion(frame, QuranWidgetGeometry.outerScale),
     );
 
-    // The strapwork: a gilt edge, then the band over it.
     final segments = pattern.segments(
       frame.unit,
       size,
@@ -323,7 +311,6 @@ class _FacePainter extends CustomPainter {
         ..strokeWidth = 1
         ..color = colors.strapEdge,
     );
-    // An elliptical glow on the medallion's box: centre (.5, .55), r .6.
     canvas.drawPath(
       medallion,
       Paint()
@@ -348,7 +335,6 @@ class _FacePainter extends CustomPainter {
         ..color = colors.rim,
     );
 
-    // The name, once, in the cartouche on the crown.
     final name = this.name;
     if (name != null) {
       final text = TextPainter(
@@ -395,8 +381,6 @@ class _FacePainter extends CustomPainter {
       old.name?.style != name?.style;
 }
 
-/// Quran's 12-lobed ayah rosette carrying the ayah number, always in
-/// Arabic-Indic digits (it is part of the Quran text).
 class QuranAyahRosette extends StatelessWidget {
   const QuranAyahRosette({
     super.key,

@@ -28,13 +28,10 @@ class RamadanFast extends StatefulWidget {
 }
 
 class _RamadanFastState extends State<RamadanFast> {
-  /// How long "Now" stays after iftar or imsak arrives before the card
-  /// turns to the next one.
   static const _arrivalHold = Duration(minutes: 5);
 
   Timer? _minute;
 
-  /// While set, the card keeps showing the moment that just arrived.
   ({DateTime until, DateTime from, DateTime to, bool fasting})? _held;
 
   DateTime _now() => widget.clock?.call() ?? DateTime.now();
@@ -45,8 +42,6 @@ class _RamadanFastState extends State<RamadanFast> {
     _schedule();
   }
 
-  /// The countdown ticks itself; the card (progress bar, labels) only needs
-  /// a minute-aligned refresh, and none while it's off screen.
   void _schedule() {
     _minute?.cancel();
     final now = DateTime.now();
@@ -83,7 +78,6 @@ class _RamadanFastState extends State<RamadanFast> {
     final theme = Theme.of(context);
     final tokens = context.tokens;
     final space = tokens.space;
-    // Times and numbers follow the Numerals and Time format settings.
     final format = context.hudaFormat;
     final now = _now();
     final fajr = widget.fajrTime;

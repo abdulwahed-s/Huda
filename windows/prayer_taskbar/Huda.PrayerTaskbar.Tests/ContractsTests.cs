@@ -196,7 +196,7 @@ public sealed class ContractsTests
         Assert.False(store.Accept(JsonSerializer.Serialize(config with { Preferences = config.Preferences with { Enabled = false } }, TaskbarConfiguration.JsonOptions)));
         Assert.Equal(config.Revision, store.Current!.Revision);
         Assert.True(store.Current.Preferences.Enabled);
-        Assert.False(store.Accept(json)); // Idempotent retries are accepted without recalculation.
+        Assert.False(store.Accept(json));
         Assert.Null(store.Error);
     }
 
@@ -262,7 +262,7 @@ public sealed class ContractsTests
         Assert.False(LifecyclePolicy.ShouldStart(p, true));
         Assert.True(LifecyclePolicy.ShouldStart(p, false));
         Assert.True(LifecyclePolicy.ShowTaskbar(p));
-        Assert.True(LifecyclePolicy.ShowTray(p)); // Legacy tray-off preferences are ignored.
+        Assert.True(LifecyclePolicy.ShowTray(p));
         Assert.False(LifecyclePolicy.ShouldStart(p with { Enabled = false, StartWithWindows = true }, true));
         Assert.True(LifecyclePolicy.ShouldStart(p with { StartWithWindows = true }, true));
         Assert.True(LifecyclePolicy.ShouldStart(p with { ShowTaskbarCountdown = false }, false));
@@ -281,7 +281,6 @@ public sealed class ContractsTests
         var leftAligned = new[] { new HorizontalSpan(0, 400), new HorizontalSpan(840, 1000) };
         Assert.Equal(712, TaskbarSpace.FindGap(0, 1000, leftAligned, 120, 8));
         Assert.Null(TaskbarSpace.FindGap(0, 1000, [new HorizontalSpan(0, 1000)], 120, 8));
-        // Overlapping and off-monitor UIA spans are merged and clipped.
         Assert.Equal(632, TaskbarSpace.FindGap(0, 1000,
             [new HorizontalSpan(-100, 500), new HorizontalSpan(400, 600), new HorizontalSpan(760, 1100)], 120, 8));
     }

@@ -12,14 +12,6 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
-/**
- * Process-wide pieces shared by the recorders, the collector and the channel.
- *
- * Storage is **only** the device-protected context's `no_backup/diagnostics/`
- * (plan section 3): it is readable before the first unlock, where the
- * direct-boot adhan receivers and service run, and `no_backup` is never
- * backed up. Nothing here touches credential-encrypted storage.
- */
 internal object NativeDiagnostics {
     @Volatile private var deviceContext: Context? = null
     @Volatile private var storeRef: InboxStore? = null
@@ -27,7 +19,6 @@ internal object NativeDiagnostics {
     @Volatile private var versionNameRef: String? = null
     @Volatile private var lastUpdateTimeRef: Long? = null
 
-    /** The device-protected context (no I/O to create it). */
     fun deviceContext(context: Context): Context {
         deviceContext?.let { return it }
         val app = context.applicationContext ?: context
@@ -36,7 +27,6 @@ internal object NativeDiagnostics {
         return created
     }
 
-    /** `<device-protected no_backup>/diagnostics`; the first call creates `no_backup`. */
     fun store(context: Context): InboxStore? {
         storeRef?.let { return it }
         return try {
@@ -46,7 +36,6 @@ internal object NativeDiagnostics {
         }
     }
 
-    /** Reads this build's version once (off the main thread, from the drain). */
     fun warmUp(context: Context) {
         if (versionCodeRef != null) return
         try {
@@ -72,7 +61,6 @@ internal object NativeDiagnostics {
         return versionNameRef
     }
 
-    /** When this build was installed or last updated (the first-run cursor). */
     fun lastUpdateTime(context: Context): Long? {
         if (versionCodeRef == null) warmUp(context)
         return lastUpdateTimeRef
@@ -86,19 +74,11 @@ internal object NativeDiagnostics {
         }
     }
 
-    /**
-     * A build-only process-state summary for processes Dart never sets one
-     * in: background-only ones (alarms, widgets, WorkManager) and those that
-     * die before the first frame. One IPC, from the drain thread; a later
-     * Dart value replaces it (see [ProcessState]).
-     */
     fun applyBaselineSummary(context: Context) {
         if (Build.VERSION.SDK_INT < 30) return
         try {
             val generation = NativeConsent.generation(context) ?: return
             val code = versionCode(context) ?: return
-            // Foreground unknown (not "background"): a cold start in the
-            // visible activity dies before Dart says otherwise.
             val locked = userUnlocked(context) == false
             val bytes = ProcessStateSummary.encode(
                 code,
@@ -133,7 +113,6 @@ internal object NativeDiagnostics {
         null
     }
 
-    /** For tests: forget the cached context, store and version. */
     internal fun resetForTest() {
         deviceContext = null
         storeRef = null
@@ -143,7 +122,6 @@ internal object NativeDiagnostics {
         NativeConsent.resetForTest()
     }
 
-    /** Everything a JVM or handled record carries about this process. */
     fun crashFacts(context: Context): JvmCrashRecorder.CrashFacts = JvmCrashRecorder.CrashFacts(
         pid = Process.myPid(),
         processName = processName(context),
@@ -156,12 +134,6 @@ internal object NativeDiagnostics {
     )
 }
 
-/**
- * The app's `PrayerDiagnostics.sink` (plan Phase 4 item 10): one
- * `native_handled` inbox record per call, at most [MAX_PER_PROCESS] per
- * process lifetime. The caller only pays for a counter and a queue hand-off;
- * the record is built and written on a background thread.
- */
 internal object NativeHandledRecorder {
     const val MAX_PER_PROCESS = 20
     private val TAG = Regex("^[a-z0-9_]{1,64}$")
@@ -218,7 +190,6 @@ internal object NativeHandledRecorder {
         }
     }
 
-    /** Short scalars only: the plugin passes enums and ids, never text. */
     fun sanitize(extra: Map<String, Any?>): Map<String, Any?> {
         if (extra.isEmpty()) return emptyMap()
         val out = linkedMapOf<String, Any?>()
@@ -248,7 +219,6 @@ internal object NativeHandledRecorder {
     }
 }
 
-/** Pipeline counters kept natively until Dart takes them (in the state file). */
 internal object NativeStats {
     val lock = Any()
 

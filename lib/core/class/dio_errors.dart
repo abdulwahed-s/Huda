@@ -16,7 +16,6 @@ String getDioErrorMessage(DioException error) {
     case DioExceptionType.cancel:
       return "Request was cancelled.";
     case DioExceptionType.connectionError:
-      // This is typically when there's no internet connection
       return "No internet connection. Please check your network settings and try again.";
     case DioExceptionType.unknown:
       if (error.error is String) {
@@ -33,7 +32,6 @@ String _handleBadResponse(DioException error) {
   final statusCode = error.response?.statusCode;
   final responseData = error.response?.data;
 
-  // Try to extract server-provided error message if available
   String? serverMessage;
   try {
     if (responseData is Map<String, dynamic>) {

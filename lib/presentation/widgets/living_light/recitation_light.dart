@@ -16,8 +16,6 @@ import 'package:just_audio_background/just_audio_background.dart'
 import 'light_item.dart';
 import 'light_source.dart';
 
-/// What is being listened to: a recitation, the radio or an audiobook, and
-/// an ayah still sounding after its page was left.
 class RecitationLight extends LightSource {
   RecitationLight({
     required this.player,
@@ -49,7 +47,6 @@ class RecitationLight extends LightSource {
   Timer? _patience;
   bool _stuck = false, _orphan = false;
 
-  /// Loading this long, with nothing heard, is waiting for the internet.
   static const patience = Duration(seconds: 5);
 
   bool get _loading =>
@@ -120,7 +117,6 @@ class RecitationLight extends LightSource {
           stop: () => unawaited(radio.stopStation()),
         );
       case null:
-        // Left behind by its page: nothing else can pause it.
         final tag = player.sequenceState.currentSource?.tag;
         if (player.processingState == ProcessingState.idle ||
             tag is! MediaItem) {

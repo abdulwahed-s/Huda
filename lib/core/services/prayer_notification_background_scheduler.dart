@@ -32,7 +32,5 @@ class PrayerNotificationBackgroundScheduler {
       return;
     }
 
-    // iOS registers/refills natively before launch finishes. Workmanager must
-    // not register the same BGTaskScheduler identifier a second time.
   }
 }

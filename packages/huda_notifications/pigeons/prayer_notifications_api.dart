@@ -10,7 +10,6 @@ class PolicyData {
   PolicyData({required this.schemaVersion, required this.revision, required this.values});
   int schemaVersion;
   int revision;
-  // Versioned global values plus sparse perPrayer overrides; see CONTRACT.md.
   Map<String, Object?> values;
 }
 
@@ -43,7 +42,6 @@ class EventData {
   String localDate;
   String title;
   String body;
-  // CE companion only. Never persist in the execution DB or PendingIntents.
   String? compatiblePayload;
 }
 
@@ -93,7 +91,6 @@ class PlanRequest {
   int quota;
   List<EventData> events;
   List<DeliveryData> suppressedHistory;
-  // Exact original plugin IDs and verified aliases are carried in EventData.
   List<EventData> legacyEvents;
 }
 
@@ -199,34 +196,26 @@ class QuotaData {
   int migrationReservation;
 }
 
-/// A reminder the app owns: a one-time notification, a daily or weekly
-/// repeat, or random Athkar at a fixed interval. Repeats re-arm themselves.
 class ReminderData {
   ReminderData({required this.id, required this.kind, required this.style, required this.title,
     required this.body, required this.payload, required this.utcMillis, required this.hour,
     required this.minute, required this.weekday, required this.intervalMinutes, required this.texts,
     required this.color});
   int id;
-  /// `once`, `daily`, `weekly` or `interval`.
   String kind;
-  /// `dailyReminder`, `weeklyReminder`, `athkar` or `calendar`.
   String style;
   String title;
-  /// Unused for `interval`, which picks one of [texts] at each delivery.
   String body;
   String payload;
-  /// The next delivery.
   int utcMillis;
   int? hour;
   int? minute;
-  /// ISO weekday, Monday = 1.
   int? weekday;
   int? intervalMinutes;
   List<String> texts;
   int? color;
 }
 
-/// Cancellations run before additions.
 class ReminderBatch {
   ReminderBatch({required this.cancel, required this.schedule});
   List<int> cancel;
@@ -267,10 +256,8 @@ abstract class PrayerHostApi {
   List<EventData> getLegacyInventory(List<int> ids);
   @asyncCallback
   void suppressUnmappedLegacy(List<int> ids);
-  /// Lists stored plugin alarms. `prayer` is empty for a prayer, `standard` otherwise.
   @asyncCallback
   List<EventData> getLegacyNotifications();
-  /// Cancels these old alarms and forgets them.
   @asyncCallback
   void cancelLegacyNotifications(List<int> ids);
   @asyncCallback
@@ -286,12 +273,8 @@ abstract class PrayerHostApi {
   @asyncCallback
   List<String> removeUnreferencedAudio();
 
-  /// Deletes one downloaded recording unless a prayer or a session uses it.
   @asyncCallback
   List<String> removeAudio(String reciterId, String version);
-  /// Watches for a flip without playing anything (the settings' "Try it");
-  /// false when the phone has no sensor. Progress arrives as `flipProbe`
-  /// events with `state` waiting, armed, detected or stopped.
   @asyncCallback
   bool startFlipProbe();
   @asyncCallback
@@ -314,18 +297,13 @@ abstract class PrayerHostApi {
   CapabilityData openSettings(String target);
   @asyncCallback
   void requestNotificationPermission();
-  /// Applies a batch; returns the IDs the system did not accept.
   @asyncCallback
   List<int> applyReminders(ReminderBatch batch);
   @asyncCallback
   List<ReminderData> getReminders();
-  /// The payload of a reminder tapped since the last call, once.
   @asyncCallback
   String? takeReminderTap();
 
-  /// How the Adhan alarm screen looks and speaks (palette colours, digits,
-  /// clock words and dated text), as JSON from Huda's settings. Kept in
-  /// device-protected storage so the screen has it before the first unlock.
   @asyncCallback
   void setAlarmLook(String json);
 }

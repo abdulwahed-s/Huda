@@ -4,7 +4,6 @@ import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/settings/settings_choice_cells.dart';
 
-/// Settings › Color theme › App icon: Huda's own, or the chosen palette's.
 class AppIconPicker extends StatelessWidget {
   const AppIconPicker({
     super.key,
@@ -37,19 +36,14 @@ class AppIconPicker extends StatelessWidget {
   }
 }
 
-/// The app icon as the phone draws it: the gold wordmark on Huda's ink, or
-/// on the palette's chrome.
 class HudaAppIconImage extends StatelessWidget {
   const HudaAppIconImage(this.palette, {super.key, required this.size});
 
-  /// Null for Huda's own.
   final AppColorTheme? palette;
   final double size;
 
   static const _ink = (Color(0xFF2C261E), Color(0xFF0E0C0A));
 
-  /// The ground's light and deep ends: the iPhone has a picture for its light
-  /// and its dark icons, Android one for both.
   static (Color, Color) groundOf(
     AppColorTheme palette, {
     required TargetPlatform platform,

@@ -62,7 +62,6 @@ class PrayerDayStyle extends ShareStyle {
     };
   }
 
-  // The day is one table. It has no paragraphs to paginate.
   @override
   ShareBlock block(
     BuildContext context,
@@ -432,8 +431,6 @@ class _DayCard extends StatelessWidget {
       key: const ValueKey('day-rows'),
       child: night ? list() : grid(),
     );
-    // On Post, cap the register at the study's dimensions so the bottom
-    // corners stay clear. Story uses all the space between date and credit.
     final postHeight = leafCard
         ? 190.0
         : night

@@ -703,7 +703,6 @@ void main() {
     await cubit.close();
     final lastState = cubit.state;
     chapters.result.complete(BookChaptersModel(data: []));
-    // The public method is async void. Drain the continuation from the result.
     await Future<void>.value();
     expect(cubit.state, same(lastState));
   });
@@ -854,7 +853,6 @@ void main() {
       initialIndex: 0,
       jsonData: [],
     );
-    // The unregistered documents-directory channel completes with an error.
     await _closeBeforeCompletion(cubit, loading, () {});
   });
 }

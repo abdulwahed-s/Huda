@@ -69,7 +69,6 @@ object LegacyPrayerDeliveryBridge {
                 (runtime.store.dao.owner(row.id)?.backend ?: "legacy") == "legacy"
         } catch (_: Exception) { false }
     }
-    /** An early callback must retain the original future cache entry for repair. */
     @JvmStatic @JvmOverloads fun shouldDeferDelivery(context: Context, id: Int, payload: String?, channelId: String? = null): Boolean {
         if (!isPrayer(id.toLong(), payload, channelId)) return false
         return try {
@@ -85,7 +84,7 @@ object LegacyPrayerDeliveryBridge {
         runtime.initialize(); runtime.reservePluginAlarm(id.toLong(), isPrayer(id.toLong(), payload, channelId))
     }
     @JvmStatic fun releaseAlarm(context: Context, id: Int) {
-        try { PrayerNotificationRuntime.get(context).releasePluginAlarm(id.toLong()) } catch (_: Exception) { /* Retain a conservative reservation. */ }
+        try { PrayerNotificationRuntime.get(context).releasePluginAlarm(id.toLong()) } catch (_: Exception) { }
     }
     internal fun inventory(context: Context, ids: List<Long>): List<EventData> =
         LegacyPluginAlarms.list(context).filter { it.id in ids && PrayerRules.legacyPrayerId(it.id) }

@@ -1,19 +1,10 @@
 import Flutter
 import UIKit
 
-/// Huda's app-icon shortcuts (Home Screen quick actions).
-///
-/// The app sends finished items: iOS only rewrites them while Huda runs, so
-/// they carry nothing that follows the clock; what a tap opens is decided in
-/// the app at tap time. Taps queue here until Dart takes them, so one that
-/// launches Huda isn't lost before the engine listens.
 final class HudaShortcuts: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
-  /// The ids the app knows, plus the old quick_actions types still on screen
-  /// until the app first replaces them.
   private static let ids: Set<String> = [
     "quran", "prayer", "athkar", "recitation", "radio", "audiobook", "tasbih", "ramadan",
   ]
-  /// The build whose icons iOS last drew (see "update").
   private static let iconsBuildKey = "huda.shortcuts.iconsBuild"
   private static let legacy = [
     "action_quran": "quran", "action_prayer_time": "prayer", "action_athkar": "athkar",
@@ -49,8 +40,6 @@ final class HudaShortcuts: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegat
         result(FlutterError(code: "BAD_ARGS", message: "Expected shortcut items", details: nil))
         return
       }
-      // iOS keeps the icon it drew while the items stay equal, even across
-      // app updates and restarts. Clear once per build so new icons show.
       let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
       let defaults = UserDefaults.standard
       if defaults.string(forKey: Self.iconsBuildKey) != build {
@@ -89,9 +78,6 @@ final class HudaShortcuts: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegat
     return true
   }
 
-  // MARK: - Scene life cycle
-
-  /// A tap that launches Huda arrives with the scene.
   func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,
@@ -101,7 +87,6 @@ final class HudaShortcuts: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegat
     return receive(item)
   }
 
-  /// A tap while Huda is already running.
   func windowScene(
     _ windowScene: UIWindowScene,
     performActionFor shortcutItem: UIApplicationShortcutItem,

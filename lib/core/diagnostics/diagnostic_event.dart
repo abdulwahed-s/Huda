@@ -6,8 +6,6 @@ import 'dart_stack.dart';
 
 export 'dart_stack.dart';
 
-/// What the synchronous part of `report()` captured: nothing parsed, nothing
-/// scrubbed, no I/O.
 class RawReport {
   RawReport({
     required this.eventId,
@@ -33,12 +31,10 @@ class RawReport {
   final String? route;
   final String? lifecycle;
 
-  /// `recordHandled` only.
   final String? reason;
   final Map<String, Object?>? extra;
 }
 
-/// Everything the reporter collects asynchronously, outside the frame.
 class DiagnosticContext {
   const DiagnosticContext({
     this.app = const {},
@@ -69,14 +65,10 @@ const int kMaxTitleChars = 200;
 const int kMaxDartStackChars = 32 * 1024;
 const int kMaxCrashingFrames = 64;
 
-/// Message and stack text are cut to these lengths before they are scrubbed
-/// and parsed: both end up far shorter ([kMaxMessageChars],
-/// [kMaxDartStackChars]), and a huge `toString()` must not stall the isolate.
 const int kMaxRawMessageChars = 16 * 1024;
 const int kMaxRawStackChars = 64 * 1024;
 const int kMaxExtraKeys = 20;
 
-/// A schema 2 envelope for a Dart-side event.
 class DiagnosticEvent {
   DiagnosticEvent({
     required this.eventId,
@@ -134,12 +126,8 @@ class DiagnosticEvent {
   final String? buildSource;
   final bool truncated;
 
-  /// `exact`, or `window` when the time is the last moment the app was seen
-  /// alive (the unclean-exit heuristic).
   final String occurredAtPrecision;
 
-  /// Trimmed native extras (ANR trace text, tombstone metadata); empty for
-  /// Dart events. The first thing [shrinkEnvelope] drops.
   final Map<String, Object?> attachments;
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -174,8 +162,6 @@ class DiagnosticEvent {
   };
 }
 
-/// Builds the envelope for one raw report. Pure: no I/O, no clock, no plugins,
-/// so it runs the same in tests and in a background isolate.
 DiagnosticEvent buildDartEvent({
   required RawReport raw,
   required DiagnosticContext context,
@@ -197,8 +183,6 @@ DiagnosticEvent buildDartEvent({
     flutterLibrary: raw.flutterLibrary,
   );
 
-  // Everything that leaves the device is built from scrubbed frames: a
-  // `file:///C:/Users/John/...` module must not reach `culprit` or `threads`.
   final safeFrames = [for (final frame in frames) _scrubFrame(frame, fired)];
 
   final message = scrubText(capText(description.message, kMaxRawMessageChars));
@@ -337,7 +321,6 @@ String? _stackText(StackTrace? stack) {
   }
 }
 
-/// Keeps only JSON-safe, small values from `recordHandled(extra:)`.
 Map<String, Object?> _jsonSafeMap(Map<String, Object?> input) {
   Object? safe(Object? value, int depth) {
     if (value == null || value is bool || value is num) return value;
@@ -366,10 +349,6 @@ Map<String, Object?> _jsonSafeMap(Map<String, Object?> input) {
 int envelopeBytes(Map<String, Object?> json) =>
     utf8.encode(jsonEncode(json)).length;
 
-/// Trims [json] in place until it fits in [limit] bytes (plan section 4.5):
-/// attachments first, then non-crashing threads, then breadcrumbs older than
-/// 60 s, then the rest of the breadcrumbs, then long text. Returns whether
-/// anything was trimmed; sets `truncated: true` when it was.
 bool shrinkEnvelope(
   Map<String, Object?> json, {
   int limit = kMaxEnvelopeBytes,
@@ -433,12 +412,6 @@ bool _mark(Map<String, Object?> json) {
   return true;
 }
 
-// ---------------------------------------------------------------------------
-// Validation (the client-side mirror of the server rules, plan section 4.7)
-// ---------------------------------------------------------------------------
-
-/// Why an envelope would be rejected, and whether the rejection is permanent
-/// (malformed: retrying can never help).
 class EnvelopeProblem {
   const EnvelopeProblem(this.reason, {this.permanent = true});
   final String reason;
@@ -462,9 +435,6 @@ const Set<String> kPlatforms = {
   'web',
 };
 
-/// Reasons are stable strings: the fixtures pin them
-/// (`tools/crash/fixtures/envelopes/invalid`). Unknown extra fields and newer
-/// schema versions are accepted, never rejected (plan section 5, Phase 3).
 EnvelopeProblem? validateEnvelope(Object? json) {
   if (json is! Map) return const EnvelopeProblem('not_an_object');
 

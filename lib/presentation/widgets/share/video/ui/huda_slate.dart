@@ -2,12 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Huda's film slate (owner's pick, 2026-12-24), with the app's five-petal
-/// rosette on its board: raised and outlined for making a video, closed and
-/// filled for a finished one. Android's notifications use the same pair
-/// (`ic_notification_video`, `ic_notification_video_ready`).
-///
-/// Sized and coloured by the [IconTheme], like an [Icon].
 class HudaSlate extends StatelessWidget {
   const HudaSlate({super.key, this.size, this.color, this.closed = false});
 
@@ -55,7 +49,6 @@ class _SlatePainter extends CustomPainter {
     )
     ..addPath(_flower(const Offset(12, 15.3), 1.05, 1), Offset.zero);
 
-  /// The clapper: a bar with three slanted stripes cut out.
   static Path _makeStick() {
     final path = Path()
       ..fillType = PathFillType.evenOdd
@@ -80,7 +73,6 @@ class _SlatePainter extends CustomPainter {
     return path;
   }
 
-  /// The outside edge of the five-petal rosette, with its [heart] cut out.
   static Path _flower(Offset centre, double scale, double heart) {
     final reach = 2.6 * scale, petal = 2.05 * scale;
     final half = reach * math.sin(math.pi / 5);

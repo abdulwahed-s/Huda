@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-/// What the films carry that others made, for the app's licences page.
 Stream<LicenseEntry> videoCredits() async* {
   yield const LicenseEntryWithLineBreaks(
     ['Word times of the recitations'],

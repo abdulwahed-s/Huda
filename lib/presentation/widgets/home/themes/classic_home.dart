@@ -26,7 +26,6 @@ class ClassicHome extends StatelessWidget {
       skip: skip,
       take: take,
     );
-    // Above the fold: two rows of tools, or one under a special day.
     Widget split(Widget Function(int count) gallery) {
       Widget sized(int rows) => LayoutBuilder(
         builder: (context, box) => gallery(

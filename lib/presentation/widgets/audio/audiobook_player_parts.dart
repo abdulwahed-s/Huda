@@ -182,8 +182,6 @@ class _AudiobookSeekState extends State<AudiobookSeek> {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    // Elapsed rolls up a second at a time; a drag swaps
-                    // digits instantly so the label tracks the thumb.
                     ExcludeSemantics(
                       child: HudaRollingText(
                         pieces: CountdownFormat.media(

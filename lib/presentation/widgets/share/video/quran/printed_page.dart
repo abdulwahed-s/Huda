@@ -8,12 +8,9 @@ import '../engine/recited.dart';
 import '../engine/sketch.dart';
 import 'mushaf_source.dart';
 
-/// One page of the print as it lies in the picture, in leaf units from the top
-/// left corner of its image.
 class PrintedPage {
   PrintedPage(this.source, this.number)
     : scale = source.madani ? 540 / source.layout.imageWidth : _cut(source) {
-    // Both pages of an opening are as tall as the fuller one.
     final open = [
       for (final n in [number.isOdd ? number : number - 1])
         for (final page in [source.layout.pages[n], source.layout.pages[n + 1]])
@@ -32,14 +29,11 @@ class PrintedPage {
   final int number;
   final double scale;
 
-  /// Where the lines of the page begin and end.
   late final double top, bottom;
 
-  /// The IndoPak images are cut at the text: they get a margin.
   static double _cut(MushafSource source) => 508 / source.layout.imageWidth;
   double get left => (540 - source.layout.imageWidth * scale) / 2;
 
-  /// Odd pages lie on the right, with the spine on their left.
   bool get right => number.isOdd;
 
   Rect _onLeaf(Rect r) => Rect.fromLTRB(
@@ -54,12 +48,10 @@ class PrintedPage {
       (b.surah, _onLeaf(b.rect)),
   ];
 
-  /// The parts of its lines that an ayah has here, in reading order.
   List<Rect> linesOf(int surah, int ayah) => [
     for (final r in _exact(surah, ayah)) _onLeaf(r),
   ];
 
-  /// The same in pixels of the image.
   List<Rect> _exact(int surah, int ayah) => [
     for (final r in source.layout.pages[number]!.ayahs)
       if (r.surah == surah && r.ayah == ayah)
@@ -68,8 +60,6 @@ class PrintedPage {
             : r.rect,
   ];
 
-  /// Gutters checked by eye, where a medallion reaches into the next ayah's
-  /// box in the layout.
   Rect _checked(int ayah, int line, Rect r) {
     double l = r.left, right = r.right;
     switch ((number, line, ayah)) {
@@ -92,7 +82,6 @@ class PrintedPage {
     return Rect.fromLTRB(l, r.top, right, r.bottom);
   }
 
-  /// The number of an ayah, and those of all the others on the page.
   Rect? medalOf(int surah, int ayah) {
     for (final m in source.layout.pages[number]!.markers) {
       if (m.surah == surah && m.ayah == ayah) return _onLeaf(m.rect);
@@ -100,8 +89,6 @@ class PrintedPage {
     return null;
   }
 
-  /// Exactly the ink of an ayah: its lines and its number, without a
-  /// neighbour's number that reaches into them.
   Path inkOf(int surah, int ayah) {
     final lines = linesOf(surah, ayah), medal = medalOf(surah, ayah);
     Path ink = Path();
@@ -122,10 +109,6 @@ class PrintedPage {
     return ink;
   }
 
-  /// Gives every word of [ayah] its place on its printed lines: first by the
-  /// width it has in the same script, then moved to the nearest gap in the
-  /// ink. [pixels] are those of the image, and [said] says when each word is
-  /// recited. Only for the Madani print, whose spelling is our own.
   List<VoiceLight> lightOf(
     Sketch k,
     int surah,
@@ -154,7 +137,6 @@ class PrintedPage {
         () {
           final b = boxes[l], first = cuts[l], count = cuts[l + 1] - first;
           final sum = wide.sublist(first, first + count).fold<double>(0, _add);
-          // The ink in each column of the line, away from its marks.
           final y0 = (b.top + b.height * .30).round();
           final y1 = min(h - 1, (b.top + b.height * .74).round());
           int column(int x) {
@@ -196,7 +178,6 @@ class PrintedPage {
 
   static double _add(double a, double b) => a + b;
 
-  /// Which words stand on which line: the split whose lines are evenly full.
   static List<int> _cuts(List<double> room, List<double> wide) {
     final n = wide.length, m = room.length;
     final k = room.fold<double>(0, _add) / wide.fold<double>(0, _add);

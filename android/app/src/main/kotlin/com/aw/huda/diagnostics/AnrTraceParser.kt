@@ -1,18 +1,5 @@
 package com.aw.huda.diagnostics
 
-/**
- * Trims an ANR trace (`ApplicationExitInfo.getTraceInputStream()` for
- * `REASON_ANR`, plain text) for the envelope (plan Phase 4 item 5).
- *
- * Keeps the `----- pid … at … -----` header, the `"main"` thread block in full,
- * and up to 10 other threads that hold or wait on a lock or run `com.aw.huda`
- * code. Drops everything else, including `Cmd line:` and every line that looks
- * like an environment or build property, and caps the text at [MAX_CHARS].
- * The main thread's frames are also returned as structured data (for the
- * fingerprint: `anr` + the top 3 main-thread frames).
- *
- * [parse] never throws.
- */
 internal object AnrTraceParser {
     const val MAX_CHARS = 64 * 1024
     const val MAX_INPUT_CHARS = 4 * 1024 * 1024
@@ -28,7 +15,6 @@ internal object AnrTraceParser {
     private val LOCK_LINE = Regex("^\\s+- (locked|waiting to lock|waiting on|sleeping on|parking to wait for) ")
     private val APP_FRAME = Regex("^\\s+at com\\.aw\\.huda[.$]")
 
-    /** An installed APK's folder: `/data/app/~~<random>==/com.aw.huda-<random>==/…`. */
     private val INSTALL_PATH = Regex("/data/app/[^\\s)]+")
 
     private val DROPPED_PREFIXES = listOf(
@@ -108,25 +94,14 @@ internal object AnrTraceParser {
         )
     }
 
-    /**
-     * Holds or waits on a lock, or runs Huda's own Java code. A native frame
-     * in Huda's APK (`…/com.aw.huda-…/base.apk`) doesn't count: every Flutter
-     * thread has those.
-     */
     private fun isInteresting(block: Block): Boolean = block.lines.any { line ->
         LOCK_LINE.containsMatchIn(line) || APP_FRAME.containsMatchIn(line) || line.contains(" held by thread ")
     }
 
-    /**
-     * The install folder names are random per install: only the module name
-     * stays (`/data/app/~~x==/com.aw.huda-y==/base.apk!libflutter.so` →
-     * `libflutter.so`).
-     */
     fun withoutInstallPaths(line: String): String =
         if (!line.contains("/data/app/")) line
         else INSTALL_PATH.replace(line) { match -> TombstoneParser.moduleName(match.value) ?: "<app>" }
 
-    /** `Sleeping`, `Blocked`, `Native`, ... (the word after `tid=N`). */
     private fun stateOf(threadLine: String): String? =
         Regex("tid=\\d+ (\\w+)").find(threadLine)?.groupValues?.get(1)
 
@@ -152,7 +127,6 @@ internal object AnrTraceParser {
             }
             val native = NATIVE_FRAME.matchEntire(line)
             if (native != null) {
-                // `(offset 0x…)` (mapping offset), `(function+12)`, `(BuildId: …)`, in that order, each optional.
                 val rest = native.groupValues[3]
                 val symbol = rest.replace(BUILD_ID, "").replace(MAP_OFFSET, "").trim()
                 val function = if (symbol.startsWith("(") && symbol.endsWith(")")) {

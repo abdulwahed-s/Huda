@@ -9,8 +9,6 @@ import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_setup_checklist.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart' show Prayer;
 
-/// Today's prayers for Home: each prayer and sunrise with its wall time and
-/// whether it has passed, is the current or next moment, or lies ahead.
 (IconData, String) homePrayerUnavailable(
   AppLocalizations l10n,
   PrayerTimesState state,
@@ -118,6 +116,5 @@ class HomePrayerDay {
   final List<HomeDayMoment> moments;
   final DateTime now;
 
-  /// The prayer whose time has begun and whose iqamah window is still open.
   final HomeDayMoment? started;
 }

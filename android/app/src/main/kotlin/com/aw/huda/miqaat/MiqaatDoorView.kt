@@ -11,18 +11,9 @@ import kotlin.math.sin
 internal fun withAlpha(color: Int, alpha: Float) =
     (color and 0x00FFFFFF) or ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24)
 
-/**
- * Light behind the door (owner's pick "M2", 2026-12-11): Miqaat Lock's carved
- * double door (`MiqaatDoorPainter` in Flutter) standing ajar by the share of
- * the goal already spent in Huda, with Huda's light pouring through the gap
- * and across the floor. The lintel's lozenges are today's windows, the done
- * ones filled.
- */
 internal class MiqaatDoorView(context: Context, private val colors: MiqaatLockLook.Colors) : View(context) {
-    /** 1 shut … 0 wide open. */
     var closed = 1f
         set(value) { field = value.coerceIn(0f, 1f); invalidate() }
-    /** Share of the goal done (0–1): how much light comes through. */
     var progress = 0f
     var windows = 1
     var done = 0
@@ -46,7 +37,6 @@ internal class MiqaatDoorView(context: Context, private val colors: MiqaatLockLo
         val h = w / .78f
         val s = 1.5f * resources.displayMetrics.density
         val open = 1f - closed
-        // The lamp-lit room behind, and the light that falls on the floor.
         paint.style = Paint.Style.FILL
         val poolR = w * 1.2f
         paint.shader = RadialGradient(x0 + w / 2, y0 + h * .55f, poolR,
@@ -78,7 +68,6 @@ internal class MiqaatDoorView(context: Context, private val colors: MiqaatLockLo
         canvas.drawLine(l, t, l, y0 + h, paint)
         canvas.drawLine(r, t, r, y0 + h, paint)
 
-        // Today's windows as lozenges in the lintel; the done ones filled, from the start edge.
         val n = windows.coerceIn(1, 5)
         val cell = (w - jamb * 2) / n
         val ry = lintel * .28f
@@ -92,7 +81,6 @@ internal class MiqaatDoorView(context: Context, private val colors: MiqaatLockLo
             stroke(pen, s); canvas.drawPath(path, paint)
         }
 
-        // The two leaves, swung open by the share done.
         val half = (r - l) / 2
         val leafW = half * (.16f + .84f * closed)
         val skew = open * (b - t) * .06f
@@ -129,7 +117,6 @@ internal class MiqaatDoorView(context: Context, private val colors: MiqaatLockLo
     private fun fill(color: Int) { paint.shader = null; paint.style = Paint.Style.FILL; paint.color = color }
 }
 
-/** The design system's engraving on a lit control, cut by its trailing-bottom corner. */
 internal class MiqaatEngravingDrawable(private val color: Int, private val strokeWidth: Float, private val rtl: Boolean) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     override fun draw(canvas: Canvas) {

@@ -4,12 +4,10 @@ using Xunit;
 
 namespace Huda.PrayerTaskbar.Tests;
 
-/// The almanac's moments, matching `PrayerMenuSnapshot.lineKey(at:)` on the Mac.
 public sealed class PrayerAlmanacTests
 {
     private const string Zone = "Asia/Muscat";
     private static readonly DateTimeZone Muscat = DateTimeZoneProviders.Tzdb[Zone];
-    // Wednesday 9 December 2026 in Sohar; Thursday the 10th and Friday the 11th share the times.
     private static readonly (string Key, int Hour, int Minute)[] Times =
         [("fajr", 5, 24), ("sunrise", 6, 45), ("dhuhr", 12, 10), ("asr", 15, 11), ("maghrib", 17, 26), ("isha", 18, 43)];
 
@@ -31,21 +29,17 @@ public sealed class PrayerAlmanacTests
         PrayerAlmanac.LineKey(Snapshot(day), At(day, hour, minute, second), Zone);
 
     [Theory]
-    // Ten minutes before a prayer: wudu, up to the moment it comes in.
     [InlineData(15, 0, 59, "beforeAsr")]
     [InlineData(15, 1, 0, "wudu")]
     [InlineData(15, 10, 59, "wudu")]
-    // The adhan's first four minutes, then the iqamah window (Asr: 20 minutes).
     [InlineData(15, 11, 0, "adhan")]
     [InlineData(15, 14, 59, "adhan")]
     [InlineData(15, 15, 0, "iqamah")]
     [InlineData(15, 30, 59, "iqamah")]
     [InlineData(15, 31, 0, "evening")]
-    // Fajr's window is for its sunnah; then the morning, until sunrise.
     [InlineData(5, 28, 0, "fajrSunnah")]
     [InlineData(5, 49, 0, "morning")]
     [InlineData(6, 44, 59, "morning")]
-    // Sunrise and twenty minutes after: nothing is suggested.
     [InlineData(6, 45, 0, null)]
     [InlineData(7, 4, 59, null)]
     [InlineData(7, 5, 0, "duha")]
@@ -55,7 +49,6 @@ public sealed class PrayerAlmanacTests
     [InlineData(14, 25, 59, "middle")]
     [InlineData(14, 26, 0, "beforeAsr")]
     [InlineData(17, 31, 0, "afterMaghrib")]
-    // Two hours after Isha's iqamah: witr; then the night, its last third for duʿa.
     [InlineData(19, 3, 0, "witr")]
     [InlineData(21, 2, 59, "witr")]
     [InlineData(21, 3, 0, "kursi")]
@@ -76,7 +69,6 @@ public sealed class PrayerAlmanacTests
     [Fact]
     public void TheLastThirdStartsTwoThirdsIntoTheNight()
     {
-        // Maghrib 17:26 to Fajr 05:24 is 11h 58m; its last third begins at 01:24:40.
         Assert.Equal("kursi", Line(10, 1, 24, 39));
         Assert.Equal("lastThird", Line(10, 1, 24, 40));
     }
@@ -101,7 +93,6 @@ public sealed class PrayerAlmanacTests
         var snapshot = Snapshot(9);
         var now = At(9, 13, 40, 30);
         var moment = snapshot.Moment(now)!;
-        // Dhuhr 12:10 to Asr 15:11 is 181 minutes; 13:40:30 is half way.
         Assert.Equal(0.5, PrayerAlmanac.Progress(snapshot, moment, now), 3);
         var current = snapshot.Moment(At(9, 15, 20))!;
         Assert.Equal(1, PrayerAlmanac.Progress(snapshot, current, At(9, 15, 20)));
@@ -133,7 +124,6 @@ public sealed class PrayerAlmanacTests
         Assert.Equal("Asr", stacked[0].Text);
         Assert.Equal(1, split);
         Assert.Equal("1h 51m", string.Concat(stacked.Skip(split + 1).Select(piece => piece.Text)));
-        // Arriving, there is only the name.
         var arriving = PrayerAlmanac.Caption(Config(), Snapshot(9), At(9, 15, 11, 30))!;
         Assert.DoesNotContain(arriving.Stacked, piece => piece.Break);
     }
@@ -167,7 +157,6 @@ public sealed class PrayerAlmanacTests
         string Text(Instant now) => string.Concat(PrayerAlmanac.Headline(snapshot.Moment(now)!, now, format)!.Select(p => p.Text));
         Assert.Equal("1h51m", Text(At(9, 13, 20)));
         Assert.Equal("8m05s", Text(At(9, 15, 2, 55)));
-        // Until iqamah while Asr is current (after the two-minute arrival).
         Assert.Equal("8m", Text(At(9, 15, 23)));
         Assert.Null(PrayerAlmanac.Headline(snapshot.Moment(At(9, 15, 11, 30))!, At(9, 15, 11, 30), format));
     }

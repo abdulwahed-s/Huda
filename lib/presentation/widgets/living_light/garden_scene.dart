@@ -7,14 +7,12 @@ import 'garden_flowers.dart';
 import 'garden_mesh.dart';
 import 'light_item.dart';
 
-/// Where the words stand while the garden is open, so no flower covers them.
 @immutable
 class GardenBlock {
   const GardenBlock(this.height, this.start, this.end);
   final double height, start, end;
 }
 
-/// How a kind of work looks: its flower, and its size alone in the garden.
 class _Role {
   const _Role(
     this.flower,
@@ -43,8 +41,6 @@ const _roles = {
   ),
 };
 
-/// One of the small flowers round the work. They have fixed places, so
-/// nothing ever changes its order.
 class _Wild {
   _Wild(
     this.plant,
@@ -75,7 +71,6 @@ class _Blade {
   final bool fore;
 }
 
-/// The big flower of one [LightItem].
 class GardenJob {
   GardenJob(this.item, this.plant, this.born);
   LightItem item;
@@ -85,7 +80,6 @@ class GardenJob {
   bool leaving = false, placed = false;
   double? spot;
 
-  // The light's own slow values: red, gold, cold, low and how far along.
   double flush = 0;
   double red = 0, gold = 0, cold = 0, low = 0, far = 0, seen = double.nan;
 
@@ -142,26 +136,18 @@ class _Finger {
   final bool down;
 }
 
-/// The living garden: what is going on, how it moves and how it is drawn.
-///
-/// Closed, it is flowers and a curtain of light along the foot of the page.
-/// [open] slides the garden up over the page. Everything in front is one call to
-/// `drawVertices` with normal blending; nothing here is a picture layer.
 class GardenScene {
   GardenScene();
 
   static const double _base = 62;
 
-  /// The slim band on a reading page.
   static const double strip = 42;
 
   final GardenMesh _mesh = GardenMesh();
   final math.Random _dice = math.Random();
 
-  /// Each frame that changed the picture.
   final frame = _Signal();
 
-  /// Only when the page moves (opening, closing, dragging).
   final lifted = ValueNotifier<double>(0);
 
   double _w = 0, _h = 0, _round = 0;
@@ -190,7 +176,6 @@ class GardenScene {
   final _gone = <GardenJob>[];
   final _sown = <_Wild>[];
 
-  /// Gold blooms beside the main flower: finished ones not yet seen.
   late final _blooms = [
     for (var i = 0; i < 3; i++)
       GardenPlant(
@@ -222,10 +207,8 @@ class GardenScene {
   int get points => _mesh.points;
   double get _kr => wide ? .34 : .31;
 
-  /// How far open, from 0 to 1.
   double get openness => smooth(0, 300, _lift);
 
-  /// Nothing left to draw and nothing on its way.
   bool get asleep =>
       jobs.isEmpty && _gone.isEmpty && _lift <= 0 && _foot < .5 && _any < .01;
 
@@ -236,8 +219,6 @@ class GardenScene {
     lifted.dispose();
     frame.dispose();
   }
-
-  // ------------------------------------------------------------- the place
 
   void place({
     required Size size,
@@ -287,7 +268,6 @@ class GardenScene {
     stir();
   }
 
-  /// The words were laid out: how high to open, and what to keep clear.
   void setWords(double openTo, GardenBlock? block) {
     if (_openTo == openTo &&
         _block?.height == block?.height &&
@@ -439,9 +419,6 @@ class GardenScene {
     _blades.sort((a, b) => a.y.compareTo(b.y));
   }
 
-  // ------------------------------------------------------------- the work
-
-  /// Draw at full speed for a while: something changed.
   void stir([double seconds = 2.5]) {
     _busy = math.max(_busy, _t + seconds);
     _dirty = true;
@@ -489,7 +466,6 @@ class GardenScene {
     }
     final ready = items.fold(0, (n, i) => n + i.ready);
     if (ready != _readyWas) {
-      // One more is finished: the light turns gold for a moment.
       if (ready > _readyWas) {
         for (final j in jobs) {
           if (j.item.ready > 0 && !_calm) j.flush = 1.8;
@@ -530,7 +506,6 @@ class GardenScene {
     );
   }
 
-  /// Its flower and its light wait until what falls has [land]ed.
   void holdBack(LightKind kind) {
     for (final j in jobs) {
       if (j.item.kind == kind) {
@@ -556,7 +531,6 @@ class GardenScene {
   bool awaits(LightKind kind) =>
       jobs.any((j) => j.item.kind == kind && j.wait > 1e6);
 
-  /// Where the flower of [kind] stands on the ground of the closed light.
   double? groundOf(LightKind kind) {
     for (final j in jobs) {
       if (j.item.kind == kind && j.placed) {
@@ -600,9 +574,6 @@ class GardenScene {
     if (_calm) settle();
   }
 
-  // ------------------------------------------------------------ the finger
-
-  /// The page follows the hand; [rise] is how high it is held.
   void drag(double rise, double x) {
     if (_calm) return;
     final op = _openTo;
@@ -616,7 +587,6 @@ class GardenScene {
     stir();
   }
 
-  /// Let go: whether the page should come to rest open.
   bool release() {
     _pullTo = 0;
     if (_drag == null) return isOpen;
@@ -624,7 +594,6 @@ class GardenScene {
     return _lift + _speed * .18 > _openTo / 2 && jobs.isNotEmpty;
   }
 
-  /// A hand or mouse moves among the open flowers, and they lean away.
   void feel(Offset at, Offset velocity, {required bool down}) {
     final f = _finger;
     _finger = _Finger(
@@ -640,7 +609,6 @@ class GardenScene {
 
   void letGo() => _finger = null;
 
-  /// The flower under [at], if any.
   GardenPlant? _near(Offset at) {
     GardenPlant? best;
     var bd = double.infinity;
@@ -658,8 +626,6 @@ class GardenScene {
     return best;
   }
 
-  /// A tap in the open garden. Returns the work whose flower was touched;
-  /// on bare ground a new flower is planted.
   GardenJob? tap(Offset at) {
     final p = _near(at);
     if (p == null) {
@@ -749,9 +715,6 @@ class GardenScene {
     }
   }
 
-  // ---------------------------------------------------------------- time
-
-  /// Less motion: the old picture fades over the new, already settled one.
   void _keepGhost() {
     if (!_calm || _mesh.points == 0 || GardenSheet.ready == null) return;
     final recorder = ui.PictureRecorder();
@@ -772,9 +735,7 @@ class GardenScene {
     _dirty = true;
   }
 
-  /// Moves everything on by [dt] seconds and repaints.
   void tick(double dt) {
-    // Slow frames take several steps: springs need short ones.
     for (var left = math.min(dt, .15); left > .0005; left -= .05) {
       _step(math.min(left, .05), false);
     }
@@ -784,10 +745,8 @@ class GardenScene {
     if (!still) frame.notify();
   }
 
-  /// At rest nothing moves fast, and half the redraws will do.
   bool get resting => _t >= _busy && _lift <= .5 && _goal <= 0;
 
-  /// Nothing moves at all: no redraws are needed until something changes.
   bool get still =>
       asleep || _calm && !_dirty && _ghostA <= 0 && _lift == _goal;
 
@@ -868,7 +827,6 @@ class GardenScene {
     }
 
     final any = jobs.isNotEmpty, kk = _foreK;
-    // Where it stands on the screen is eased; its garden place follows.
     for (final q in _wilds) {
       final p = q.plant, x = rtl ? w - q.home : q.home;
       final tx = mix((x - w / 2) * 1.02, x - w / 2, o);
@@ -919,7 +877,6 @@ class GardenScene {
       }
       final up = host != null && i < host.item.ready;
       p
-        // Closed, they stand out above the small flowers.
         ..height =
             const [128.0, 86.0, 84.0][i] * mix(const [2.0, 2.5, 2.2][i], 1, o)
         ..scale = (1.25 - i * .08) * mix(1.25, 1, o)
@@ -984,7 +941,6 @@ class GardenScene {
     if (j.again > 0) j.again -= dt;
     if (j.flush > 0) j.flush -= dt;
     final state = j.item.state;
-    // Trying again: it stands up once the water has reached it.
     final bad = state == LightState.failed && !(j.item.trying && j.again < .85);
     final on = state == LightState.working || (j.item.trying && !bad);
     p
@@ -1023,7 +979,6 @@ class GardenScene {
     } else {
       p.lost = 0;
     }
-    // What is being fetched really comes down from above.
     if (kind == LightKind.download &&
         on &&
         !quiet &&
@@ -1110,8 +1065,6 @@ class GardenScene {
     _fallen.removeWhere((p) => p.t >= p.life);
   }
 
-  // ------------------------------- where flowers stand, and how tall
-
   double _slot(int i) {
     final n = jobs.length, w = _w, span = math.min(w, 780.0);
     final col = math.min(w / n, 300.0);
@@ -1135,7 +1088,6 @@ class GardenScene {
     }
     final air = _openTo - (_block?.height ?? 240) - _base - 6;
     if (jobs.length == 1) {
-      // A short window (a phone on its side) keeps the flower under its top.
       final top =
           _openTo -
           _base -
@@ -1177,13 +1129,8 @@ class GardenScene {
         mix(math.min(q.height, all), math.min(q.height, free), under);
   }
 
-  // ------------------------------------------------------------- drawing
-
-  /// How round the garden's upper corners are.
   double get _turn => math.min(28 * smooth(0, 60, _lift), _lift);
 
-  /// The garden's upper edge: that of a sheet, and straight on a reading
-  /// page.
   double edge(double x) {
     final y = _h - _foot - _lift;
     if (quiet) return y;
@@ -1201,7 +1148,6 @@ class GardenScene {
     m.oy = mix(_h + (quiet ? 1 : 4), _h - _base - over * .05, o);
   }
 
-  /// The garden's top edge, side to side, fine where the corners turn.
   void _along(void Function(double x, double y) to) {
     final r = quiet ? 0.0 : _turn;
     for (var i = 0; i <= 12; i++) {
@@ -1218,8 +1164,6 @@ class GardenScene {
     }
   }
 
-  /// What the garden leaves uncovered of the page. The page itself never
-  /// moves or changes size.
   Path get pageShape {
     final path = Path()..moveTo(0, 0);
     _along(path.lineTo);
@@ -1228,8 +1172,6 @@ class GardenScene {
       ..close();
   }
 
-  /// Draws a little of what only the open garden uses, out of sight, so the
-  /// first opening doesn't wait for the graphics chip to learn it.
   static Future<void> warmUp() async {
     final recorder = ui.PictureRecorder(), canvas = Canvas(recorder);
     const area = Rect.fromLTWH(0, 0, 32, 32);
@@ -1272,13 +1214,11 @@ class GardenScene {
     try {
       (await picture.toImage(32, 32)).dispose();
     } catch (_) {
-      // Only a head start.
     } finally {
       picture.dispose();
     }
   }
 
-  /// The soft air behind the open garden.
   void paintAir(Canvas canvas) {
     final p = _colors;
     if (p == null || (_lift <= .5 && _foot <= .5)) return;
@@ -1369,7 +1309,6 @@ class GardenScene {
     canvas.restore();
   }
 
-  /// The page's last lines give way to the light, and its gold edge.
   void paintEdge(Canvas canvas, Color gold) {
     final p = _colors;
     if (p == null) return;
@@ -1423,7 +1362,6 @@ class GardenScene {
 
   static final _bx = List<double>.filled(5, 0), _by = List<double>.filled(5, 0);
 
-  /// The living garden in front of everything.
   void paintFront(Canvas canvas, GardenSheet sheet) {
     final p = _colors;
     if (p == null) return;
@@ -1539,7 +1477,6 @@ class GardenScene {
     );
   }
 
-  /// No internet: a low mist lies round the plant.
   void _mist(GardenPalette p, double o) {
     if (quiet) return;
     for (final j in jobs) {
@@ -1636,10 +1573,8 @@ class GardenScene {
     }
   }
 
-  /// How clearly words and buttons stand there.
   double get wordsIn => smooth(_openTo * .52, _openTo * .86, _lift);
 
-  /// The heart of the recitation's flower, on the screen.
   Offset? get heart {
     for (final j in jobs) {
       if (j.item.onToggle != null && j.plant.placed) {
@@ -1680,7 +1615,6 @@ class GardenScene {
     }
   }
 
-  /// The trail at even steps, with its corners rounded.
   List<(double, double, double)> _smoothTrail() {
     const n = 28;
     final along = <double>[0];
@@ -1719,7 +1653,6 @@ class GardenScene {
     return path;
   }
 
-  /// The finger's trail, and a soft light round the screen when it is ready.
   void _finish(GardenPalette p, double o) {
     final f = _finger, main = p.tones[FlowerColor.main]!, m = _mesh;
     if (f != null && o > .2 && !_calm) {
@@ -1734,7 +1667,6 @@ class GardenScene {
     }
     if (_trail.length > 3) {
       final path = _smoothTrail(), n = path.length;
-      // Far apart, the lights must be stronger to read as one.
       final (ax, ay, _) = path.first;
       final (bx, by, _) = path[n ~/ 2];
       final step = math.sqrt(math.pow(bx - ax, 2) + math.pow(by - ay, 2)) / n;
@@ -1794,7 +1726,6 @@ class GardenScene {
     });
   }
 
-  // Three soft pulses and a rest, never faster than one and a half a second.
   double _call(GardenJob j) {
     if (_calm) return .86;
     final e = _t - j.since - .8;
@@ -1816,7 +1747,6 @@ class GardenScene {
     return (q.$1 / m, q.$2 / m, q.$3 / m);
   }
 
-  /// Red means trouble, so a red or orange app glows gold or pink instead.
   static Rgb _notRed(Rgb c) {
     final (a, g, b) = c;
     final m = math.max(a, math.max(g, b)), d = m - math.min(a, math.min(g, b));
@@ -1853,8 +1783,6 @@ class GardenScene {
     1.0,
   ];
 
-  /// One smooth curtain of light over the whole foot: a small grid of
-  /// coloured points, never added on top of itself, so it cannot burn out.
   void _curtain(GardenPalette p, double o) {
     final rest = 1 - smooth(.05, .7, o);
     final from = [...jobs, ..._gone];
@@ -1897,7 +1825,6 @@ class GardenScene {
           final here = mix3(g.colors[i], g.colors[(i + 1) % 3], s);
           var kk = g.k, hh = g.h * mix(.80, 1.10, _bell((x - g.x) / (w * .30)));
           if (g.run >= 0) {
-            // The light runs along the ground into the flower.
             for (var r = 0; r < 2; r++) {
               final v = (g.run + r / 2) % 1, e = v * v * (3 - 2 * v);
               final sn = math.sin(v * math.pi);

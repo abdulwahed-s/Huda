@@ -2,12 +2,6 @@ import ManagedSettings
 import ManagedSettingsUI
 import UIKit
 
-/// The Screen Time shield over an app limited by Miqaat Lock, as the owner
-/// picked it (2026-12-11): the palette's background (light or dark with the
-/// phone), Miqaat Lock's door as the icon, the minutes spent in Huda this
-/// window with how to continue, and one honest button, Close (a shield has
-/// no way to open Huda). The words come from Huda in the app's language
-/// (`MiqaatShieldText`); before it sends them, the bundled strings.
 class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     override func configuration(shielding application: Application) -> ShieldConfiguration {
         makeShieldConfig()
@@ -66,9 +60,6 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
                 blue: CGFloat(argb & 0xFF) / 255, alpha: CGFloat((argb >> 24) & 0xFF) / 255)
     }
 
-    /// Miqaat Lock's carved door, shut, in a little lamplight; the light
-    /// under it grows with the share of the goal done. Light and dark
-    /// variants, so the icon follows the phone like the rest of the shield.
     private func doorIcon(_ text: MiqaatShieldText, share: Double) -> UIImage? {
         let asset = UIImageAsset()
         for (style, palette) in [(UIUserInterfaceStyle.light, text.light), (.dark, text.dark)] {
@@ -83,7 +74,6 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         return UIGraphicsImageRenderer(size: size).image { context in
             let cg = context.cgContext
             let gilt = Self.uiColor(p.gilt), glow = Self.uiColor(p.glow)
-            // The lamplight pool behind the door.
             let colors = [glow.withAlphaComponent(dark ? 0.3 : 0.12).cgColor, glow.withAlphaComponent(0).cgColor] as CFArray
             if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
                 cg.drawRadialGradient(gradient, startCenter: CGPoint(x: 44, y: 50), startRadius: 0,
@@ -92,7 +82,6 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             let w: CGFloat = 54, h = w / 0.78, x0 = (size.width - w) / 2, y0: CGFloat = 8
             let lintel = h * 0.17, jamb = w * 0.07
             let leaves = CGRect(x: x0 + jamb, y: y0 + lintel, width: w - jamb * 2, height: h - lintel)
-            // A thread of light under and between the leaves, brighter as the goal fills.
             glow.withAlphaComponent(CGFloat(0.25 + 0.6 * share)).setFill()
             UIBezierPath(rect: CGRect(x: leaves.midX - 0.75, y: leaves.minY, width: 1.5, height: leaves.height)).fill()
             Self.uiColor(p.wood).setFill()
@@ -102,13 +91,11 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             frame.lineWidth = 1.5; frame.stroke()
             let head = UIBezierPath(rect: CGRect(x: x0, y: y0, width: w, height: lintel))
             head.lineWidth = 1.5; head.stroke()
-            // Three lozenges in the lintel.
             for i in 0..<3 {
                 let cx = x0 + jamb + (w - jamb * 2) / 3 * (CGFloat(i) + 0.5), cy = y0 + lintel / 2
                 let lozenge = Self.lozenge(cx, cy, 3.6, lintel * 0.28)
                 lozenge.lineWidth = 1; lozenge.stroke()
             }
-            // The two leaves, each with three carved panels.
             let half = leaves.width / 2
             for leaf in 0..<2 {
                 let lx = leaves.minX + CGFloat(leaf) * half
@@ -124,7 +111,6 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
                 }
                 gilt.setStroke()
             }
-            // Light spilling over the sill.
             let sill = CGRect(x: leaves.minX, y: y0 + h, width: leaves.width, height: 2)
             glow.withAlphaComponent(CGFloat(0.2 + 0.6 * share)).setFill()
             UIBezierPath(rect: sill).fill()

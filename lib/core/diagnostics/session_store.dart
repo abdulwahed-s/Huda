@@ -7,9 +7,6 @@ import 'package:path/path.dart' as p;
 import 'atomic_file.dart';
 import 'breadcrumbs.dart';
 
-/// One run of the app, as written to `<diagnostics>/sessions/<id>.json`
-/// (plan Phase 2 item 1). Everything in it is an enum, bool, int, a route name
-/// or an already-scrubbed breadcrumb.
 class SessionRecord {
   SessionRecord({
     required this.sessionId,
@@ -51,11 +48,8 @@ class SessionRecord {
   final String? platform;
   final String? channel;
 
-  /// `device.os_build`: an OS update changes it (not an OOM).
   final String? osBuild;
 
-  /// Seconds-resolution boot time. `null` = unknown (native supplies it in
-  /// steps 4 to 5b); the heuristic never flags on `null`.
   final DateTime? bootTime;
 
   String launchSource;
@@ -66,27 +60,17 @@ class SessionRecord {
   Map<String, Object?> appState;
   Map<String, Object?> runtime;
 
-  /// A debug build wrote this session (never an OOM candidate).
   final bool debug;
 
-  /// `null` = unknown (native supplies it later).
   final bool? debuggerAttached;
   bool cleanExit;
 
-  /// The collector has looked at this session (flagged it or not). Examined
-  /// sessions may be deleted by the rotation.
   bool examined;
 
-  /// Why the heuristic decided what it decided (`suspected`, or the first
-  /// rule that failed). For evidence and tests only.
   String? verdict;
 
-  /// Written by a headless background engine (`sessions/bg/`).
   final bool background;
 
-  /// iOS/macOS: the session (launch) that first found this one a suspected
-  /// `oom` and held it for one more launch, in case MetricKit's crash record
-  /// arrives late. `null` until then.
   String? deferredBy;
 
   bool get foreground => lifecycle == 'resumed';
@@ -130,7 +114,6 @@ class SessionRecord {
     if (deferredBy != null) 'deferred_by': deferredBy,
   };
 
-  /// `null` for anything that isn't a usable session file.
   static SessionRecord? tryParse(Object? json) {
     if (json is! Map) return null;
     final id = json['session_id'];
@@ -188,11 +171,6 @@ class SessionRecord {
   }
 }
 
-/// The `sessions/` directory: atomic writes, listing, rotation.
-///
-/// Only the main isolate's UI session writes `sessions/`. Headless background
-/// engines write `sessions/bg/` with their own rotation, so frequent
-/// background runs can never evict the foreground session that crashed.
 class SessionStore {
   SessionStore(Directory root, {DateTime Function()? now, this.mutation})
     : foregroundDir = Directory(p.join(root.path, 'sessions')),
@@ -204,18 +182,12 @@ class SessionStore {
   final Directory backgroundDir;
   final DateTime Function() _now;
 
-  /// Newest foreground sessions kept whatever their state.
   static const int keepRecent = 5;
 
-  /// Hard cap on foreground files: unexamined unclean sessions are kept past
-  /// [keepRecent], but never more than this many files in total, so a
-  /// collector that never runs can't grow the folder without bound.
   static const int hardCap = 20;
 
-  /// Background sessions kept.
   static const int keepBackground = 10;
 
-  /// Nothing is kept longer than this, examined or not.
   static const Duration maxAge = Duration(days: 30);
 
   static const Duration staleTempAge = Duration(hours: 1);
@@ -237,8 +209,6 @@ class SessionStore {
     });
   }
 
-  /// Parsed sessions, oldest first. Files that can't be parsed are deleted and
-  /// counted in [corrupt] (when given).
   Future<List<SessionRecord>> list({
     bool background = false,
     void Function()? onCorrupt,
@@ -251,8 +221,6 @@ class SessionStore {
         if (entity is! File) continue;
         final name = p.basename(entity.path);
         if (isAtomicTemp(name) || !name.endsWith('.json')) continue;
-        // Only a file that was read and is not a valid session is deleted. A
-        // read that failed (a transient IO error) leaves the file alone.
         String text;
         try {
           text = await entity.readAsString();
@@ -280,9 +248,6 @@ class SessionStore {
     return out;
   }
 
-  /// Applies the rotation. [currentId] is never deleted. Returns how many
-  /// **unexamined unclean** sessions were evicted by a cap (the pipeline
-  /// counts those: it is the only way evidence is ever lost here).
   Future<int> prune({String? currentId, bool background = false}) async {
     var evicted = 0;
     try {
@@ -303,13 +268,10 @@ class SessionStore {
         return 0;
       }
 
-      // The newest ones always stay.
       for (final record in newestFirst) {
         if (keep.length >= keepRecent) break;
         keep.add(record.sessionId);
       }
-      // Older ones stay only while they hold evidence nobody has looked at
-      // (ended uncleanly, not examined), newest first, up to the hard cap.
       for (final record in newestFirst) {
         if (keep.contains(record.sessionId)) continue;
         if (record.cleanExit || record.examined) continue;
@@ -353,12 +315,6 @@ class SessionStore {
   }
 }
 
-/// Keeps the current session's file up to date while the app runs.
-///
-/// Write frequency (plan Phase 2 item 1): a route or lifecycle change is
-/// written at most 1 s later, anything else (a new breadcrumb) at most 5 s
-/// later, and `paused`/`detached` immediately. At most one write is in flight;
-/// changes that arrive meanwhile are folded into one follow-up write.
 class SessionRecorder {
   SessionRecorder({
     required this.store,
@@ -376,20 +332,14 @@ class SessionRecorder {
   final SessionStore store;
   final SessionRecord record;
 
-  /// Refreshes the record's mutable fields (crumbs, route, state) just before
-  /// each write.
   final void Function(SessionRecord record) collect;
 
-  /// Consent and epoch: checked before every write, so a withdrawn consent
-  /// can never recreate a file after the wipe.
   final bool Function() allowed;
   final DateTime Function() _now;
   final Duration urgentDelay;
   final Duration relaxedDelay;
   final void Function()? onWriteFailure;
 
-  /// The clock behind `_due` and the timer must be the same one; tests
-  /// inject both.
   final Timer Function(Duration delay, void Function() callback) _timerFactory;
 
   Timer? _timer;
@@ -399,7 +349,6 @@ class SessionRecorder {
   bool _stopped = false;
   int writes = 0;
 
-  /// Schedules a write. [urgent] for route/lifecycle changes.
   void markDirty({bool urgent = false}) {
     if (_stopped) return;
     final delay = urgent ? urgentDelay : relaxedDelay;
@@ -415,7 +364,6 @@ class SessionRecorder {
     });
   }
 
-  /// Completes when no write is running or queued (for tests and shutdown).
   Future<void> settle() async {
     while (_writing != null) {
       try {
@@ -425,7 +373,6 @@ class SessionRecorder {
     }
   }
 
-  /// Writes now (cancels any scheduled write). Safe to call concurrently.
   Future<void> writeNow() {
     if (_stopped) return Future<void>.value();
     _timer?.cancel();
@@ -459,9 +406,6 @@ class SessionRecorder {
     }
   }
 
-  /// Stops all writing (consent withdrawn, or the reporter is being reset).
-  /// Completes once a write that was already in flight has ended, so the
-  /// caller can wipe the folder afterwards.
   Future<void> stop() async {
     _stopped = true;
     _timer?.cancel();

@@ -168,7 +168,6 @@ class _WindowsPrayerTaskbarCardState extends State<WindowsPrayerTaskbarCard>
                     onPressed: WindowsPrayerTaskbarBridge.openStartupSettings,
                     child: Text(l10n.windowsPrayerOpenStartupSettings),
                   ),
-                // Exit stops the companion; the dialog says what would stop.
                 _switch(
                   'windowsExitConfirm',
                   l10n.windowsExitAsk,
@@ -338,15 +337,11 @@ class _WindowsPrayerTaskbarCardState extends State<WindowsPrayerTaskbarCard>
         dark ? const Color(0xFFF5F5F5) : const Color(0xFF202020),
       WindowsPrayerTaskbarTextColor.light => const Color(0xFFF5F5F5),
       WindowsPrayerTaskbarTextColor.dark => const Color(0xFF202020),
-      // As the companion writes it: the palette's light tone on a dark
-      // taskbar, its deep one on a light taskbar.
       WindowsPrayerTaskbarTextColor.appColor => HudaTheme.colorScheme(
         AppColors.getColorScheme(context.read<ThemeCubit>().state.colorTheme),
         dark ? Brightness.dark : Brightness.light,
       ).primary,
     };
-    // Composed the way the companion composes it ("Asr in 42m 18s",
-    // "Asr 3:42 PM"), in the app's digits and time format.
     final format = HudaFormat.of(context);
     final minutes = '${format.number(42)}${l10n.macPrayerMenuMinuteShort}';
     final caption = switch (preferences.style) {
@@ -383,8 +378,6 @@ class _WindowsPrayerTaskbarCardState extends State<WindowsPrayerTaskbarCard>
               : const Color(0xFFF0F0F0),
           borderRadius: BorderRadius.circular(6),
         ),
-        // The logo sits to the right of the text in every language, as on
-        // the taskbar; only the text itself follows the language.
         child: Row(
           textDirection: TextDirection.ltr,
           mainAxisAlignment: MainAxisAlignment.center,

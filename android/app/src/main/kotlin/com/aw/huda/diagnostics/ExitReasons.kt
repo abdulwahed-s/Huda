@@ -1,10 +1,5 @@
 package com.aw.huda.diagnostics
 
-/**
- * `ApplicationExitInfo` reason → what the pipeline does with it (plan section
- * 4.2). The numbers are the SDK constants (checked against android-37
- * `android.jar`), so this stays testable on the plain JVM.
- */
 internal object ExitReasons {
     const val UNKNOWN = 0
     const val EXIT_SELF = 1
@@ -24,17 +19,13 @@ internal object ExitReasons {
     const val PACKAGE_STATE_CHANGE = 15
     const val PACKAGE_UPDATED = 16
 
-    /** `ActivityManager.RunningAppProcessInfo.IMPORTANCE_PERCEPTIBLE`. */
     const val IMPORTANCE_PERCEPTIBLE = 230
 
     sealed class Disposition {
-        /** Becomes one event of [kind]. */
         data class Event(val kind: String) : Disposition()
 
-        /** Only counted in the heartbeat's `exit_counts` under [name]. */
         data class Count(val name: String) : Disposition()
 
-        /** No event, no count. */
         object Ignore : Disposition()
     }
 
@@ -59,11 +50,6 @@ internal object ExitReasons {
         else -> "REASON_$reason"
     }
 
-    /**
-     * FOREGROUND (100), FOREGROUND_SERVICE (125), VISIBLE (200), PERCEPTIBLE
-     * (230): the person saw or heard the process (adhan and Quran audio run as
-     * a foreground service).
-     */
     fun userPerceptible(importance: Int): Boolean = importance in PERCEPTIBLE_SET
 
     private val PERCEPTIBLE_SET = setOf(100, 125, 200, 230)
@@ -72,8 +58,6 @@ internal object ExitReasons {
         CRASH -> Disposition.Event("jvm_crash")
         CRASH_NATIVE -> Disposition.Event("native_crash")
         ANR -> Disposition.Event("anr")
-        // A foreground OOM is a crash to the person; background LMK kills are
-        // routine and only counted.
         LOW_MEMORY ->
             if (importance in 1..IMPORTANCE_PERCEPTIBLE) Disposition.Event("oom")
             else Disposition.Count("LOW_MEMORY_bg")
@@ -81,12 +65,9 @@ internal object ExitReasons {
         INITIALIZATION_FAILURE, EXCESSIVE_RESOURCE_USAGE, DEPENDENCY_DIED -> Disposition.Event("abnormal_exit")
         UNKNOWN, EXIT_SELF, PERMISSION_CHANGE, USER_REQUESTED, USER_STOPPED, OTHER, FREEZER,
         PACKAGE_STATE_CHANGE, PACKAGE_UPDATED -> Disposition.Ignore
-        // A reason newer than this code: counted, so it shows up without
-        // flooding the issue list.
         else -> Disposition.Count(name(reason))
     }
 
-    /** Fatal for the crash-loop rule (plan Phase 4 item 9). */
     fun isFatalEvent(reason: Int, importance: Int): Boolean {
         val kind = (classify(reason, importance) as? Disposition.Event)?.kind ?: return false
         return kind != "abnormal_exit"

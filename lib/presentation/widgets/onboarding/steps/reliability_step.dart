@@ -24,9 +24,6 @@ List<PrayerReadinessItem> onboardingReliabilityItems(BuildContext context) {
       .toList();
 }
 
-/// True while something alerts depend on is still open, whether the user
-/// skipped it or just continued past it (Start with Windows still off), so
-/// nothing promises delivery it cannot guarantee.
 bool onboardingReliabilitySkipped(BuildContext context) {
   final scope = OnboardingScope.of(context);
   return buildPrayerReadinessItems(

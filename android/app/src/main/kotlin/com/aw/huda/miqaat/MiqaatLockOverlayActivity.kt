@@ -38,14 +38,6 @@ import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 
-/**
- * The screen over an app the user limited during a Miqaat window: "Light
- * behind the door" (owner's pick, 2026-12-11). Always night, in the palette
- * and language Huda sent ([MiqaatLockLook]). It names the app that's
- * resting, shows today's windows on the door's lintel and how much of the
- * goal is done (the door stands that far ajar), says when the window ends,
- * and offers Open Huda (this build of it) or the Home Screen.
- */
 class MiqaatLockOverlayActivity : Activity() {
     private lateinit var look: MiqaatLockLook
     private val tone get() = look.colors
@@ -78,7 +70,6 @@ class MiqaatLockOverlayActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
-        // The doors swing to where the goal has them, once; still when animations are off.
         if (Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled()) return
         swing?.cancel()
         swing = ValueAnimator.ofFloat(min(1f, target + .35f), target).apply {
@@ -89,7 +80,6 @@ class MiqaatLockOverlayActivity : Activity() {
     }
     override fun onStop() { swing?.cancel(); door.closed = target; super.onStop() }
 
-    /** What the screen says, from the service's extras and the progress Huda last reported. */
     private class State(val app: String, val windowEnd: Int?, val goal: Int, val spentSeconds: Int,
         val windows: Int, val done: Int, val endsFirst: Boolean)
 
@@ -151,7 +141,6 @@ class MiqaatLockOverlayActivity : Activity() {
         words = column(Gravity.CENTER_VERTICAL)
         if (end != null) words.add(label(if (rtl) 14f else 11.5f, tone.gilt, bold = true).apply {
             if (!rtl) {
-                // Capitals by the app language's rules: the Turkish "i" becomes "İ".
                 if (look.digits != "urdu") look.language?.let { textLocale = Locale.forLanguageTag(it) }
                 letterSpacing = 0.19f; isAllCaps = true
             }
@@ -170,7 +159,6 @@ class MiqaatLockOverlayActivity : Activity() {
                 .replace("{done}", digits("$spent")).replace("{goal}", digits("${s.goal}")).replace("{left}", digits("$left"))
         }, top = if (compact) 6 else 10)
 
-        // In landscape the two buttons sit side by side, so both stay above the fold.
         actions = column(Gravity.BOTTOM).apply {
             if (landscape) { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         }
@@ -245,7 +233,6 @@ class MiqaatLockOverlayActivity : Activity() {
         return root
     }
 
-    /** Places the door from the whole window; the words and buttons are measured so they always fit. */
     private fun place(width: Int, height: Int) {
         if (width == 0 || height == 0) return
         if (landscape) {
@@ -265,7 +252,6 @@ class MiqaatLockOverlayActivity : Activity() {
         val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         words.measure(spec, free); actions.measure(spec, free)
         val need = words.measuredHeight + actions.measuredHeight + dp(8) + dp(16)
-        // Room above the words, under the status bar: the door, its light on the floor, a little air.
         val room = height - insets.bottom - need - insets.top - dp(24)
         val floor = dp(40)
         val dw = max(dp(90).toFloat(), min(min(dp(230).toFloat(), width * .62f), (room - floor) * .78f))
@@ -275,7 +261,6 @@ class MiqaatLockOverlayActivity : Activity() {
         door.place((width - dw) / 2f, top, dw)
     }
 
-    /** Opens this build of Huda (store or side-by-side), never a hard-coded package. */
     private fun openHuda() {
         packageManager.getLaunchIntentForPackage(applicationContext.packageName)?.let {
             it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

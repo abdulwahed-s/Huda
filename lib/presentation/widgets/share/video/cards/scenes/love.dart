@@ -9,8 +9,6 @@ import '../../engine/sketch.dart';
 import '../../engine/sky.dart';
 import '../card_page.dart';
 
-/// Love, and for parents: a window at night with a lamp and two glasses of
-/// tea. Across the valley one other window is lit, and the sky turns to dawn.
 class LovePage extends CardPage {
   LovePage(CardWords text)
     : super(
@@ -58,7 +56,6 @@ class LovePage extends CardPage {
   @override
   FilmNature get nature => around(NatureSound.pour);
 
-  /// We come closer to the window until its frame is out of sight.
   double get _near => mix(mix(0, 1, rise), .86, back);
   double get _dawn => e(2.5, duration * .96);
   static const _board = 742.0;
@@ -66,7 +63,6 @@ class LovePage extends CardPage {
   static double _low(double x, double y) =>
       smooth(390, 510, y) * (1 - smooth(610, 672, y));
 
-  /// The soft shadow under something on the sill.
   void _shadow(double x, double y, double w, double h, double a, double blur) =>
       c.drawOval(
         Rect.fromCenter(center: p(x, y), width: w, height: h),
@@ -150,7 +146,6 @@ class LovePage extends CardPage {
 
     ridge(640, 20, .013, .6, [0x7a4a7c, 0xb8708a]);
     ridge(668, 18, .010, 2.4, [0x4f3568, 0x85507c]);
-    // The other house, small and lit.
     final r = Random(5);
     for (final (i, x) in const [352.0, 366.0, 380.0, 432.0, 446.0].indexed) {
       cypress(
@@ -199,13 +194,11 @@ class LovePage extends CardPage {
   void _frame() {
     final wall = Path()..addRect(box(-90, -90, 720, 940));
     final hole = _arch(0);
-    // Plaster, darker than the night outside.
     path(
       Path.combine(PathOperation.difference, wall, hole),
       grad(0, -90, 0, 850, [0x2a1836, 0x3a1f40, 0x4c2a42]),
     );
     final r = Random(33);
-    // Carved ground of the spandrels.
     mask(Path.combine(PathOperation.difference, wall, _arch(17)), () {
       for (int j = -2; j < 24; j++) {
         for (int i = -3; i < 18; i++) {
@@ -230,7 +223,6 @@ class LovePage extends CardPage {
         );
       }
     });
-    // Three mouldings round the opening.
     final band = Path.combine(PathOperation.difference, _arch(17), hole);
     path(band, grad(0, 0, 540, 0, [0x5d3140, 0x8f5348, 0x5d3140]));
     path(_arch(17), 0xe0a070, 2.2);
@@ -249,7 +241,6 @@ class LovePage extends CardPage {
   void _sill() {
     rect(-90, 0, 720, 320, grad(0, 0, 0, 300, [0xb0694a, 0x6a3a40, 0x331c34]));
     line(-90, 1.4, 630, 1.4, 0xffcf96, 2.8);
-    // Boards.
     final r = Random(8);
     for (int j = 0; j < 4; j++) {
       final y = 22.0 + j * j * 10 + j * 22;
@@ -332,7 +323,6 @@ class LovePage extends CardPage {
     rect(-13, -66, 26, 12, metal);
     line(-13, -66, 13, -66, 0xffeaae, 1.2);
     oval(26, -61, 5, 5, metal);
-    // The glass.
     const glass =
         'M -12 -66 C -28 -84 -26 -104 -13 -118 L -11 -150 L 11 -150 L 13 -118 C 26 -104 28 -84 12 -66 Z';
     path(glass, 0xfff0d0, 0, .16);
@@ -392,7 +382,6 @@ class LovePage extends CardPage {
         oval(0, -64, 17, 3.8, 0xffffff, 1.2, .9);
       });
     }
-    // Sugar, and a leaf of mint.
     for (final (x, y) in const [(0.0, 4.0), (8.0, 7.0)]) {
       rect(x - 4, y - 7, 8, 7, 0xffffff);
       rect(x + 4, y - 7, 2.4, 7, 0xd8c4c4);
@@ -401,8 +390,6 @@ class LovePage extends CardPage {
     blade(-9, 8, 15, -2.0, dark: 0x2f6a40, hi: 0x9ccc6a, wide: 1.4);
   }
 
-  /// Strokes in one another, each as wide and as faint as a soft edge needs:
-  /// a blur that moves costs far more.
   static const _soft = [
     (15.2, .031),
     (12.8, .045),
@@ -442,7 +429,6 @@ class LovePage extends CardPage {
   @override
   void paintWorld() {
     final q = _near, w = _dawn;
-    // Outside moves less than the window as we come closer.
     group(() {
       c.translate(270, 430);
       c.scale(1 + .03 * q);
@@ -489,7 +475,6 @@ class LovePage extends CardPage {
         layer('sill');
       });
       layer('frame');
-      // Lamp light on the frame and the boards.
       final f = .92 + .05 * sin(t * 3.0) + .03 * sin(t * 7.1);
       dot(
         116,
@@ -535,7 +520,6 @@ class LovePage extends CardPage {
       place(268, 846, 1.14, 0, () => layer('tray'));
       _steam(268 - 43, 846 - 74, 0);
       _steam(268 + 46, 846 - 74, 2.2);
-      // Jasmine up the side of the window.
       place(452, 822, 1, 0, () {
         _vines(e(.6, duration * .8));
         layer('pot');
@@ -543,10 +527,7 @@ class LovePage extends CardPage {
     });
   }
 
-  /// One jasmine flower, 0 a bud and 1 wide open. The five petals lie folded
-  /// round each other and turn outwards one after another.
   void _petals(double open) {
-    // Out of the bud's foot, which is where the open flower has its heart.
     c.translate(0, mix(5, 0, s(open)));
     if (open < 1) line(0, 1, 0, 5, 0x6a8a58, 2.2, 1 - open);
     for (final (k, i) in const [-2, 2, -1, 1, 0].indexed) {
@@ -578,7 +559,6 @@ class LovePage extends CardPage {
     },
   );
 
-  /// Where the leaves and the flowers of the jasmine sit.
   (List<(Offset, double, double, bool)>, List<(Offset, double, double, double)>)
   get _twigs => memo(#jasmine, () {
     final r = Random(44);

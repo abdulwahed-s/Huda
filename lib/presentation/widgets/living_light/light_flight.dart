@@ -6,10 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'garden_mesh.dart';
 import 'light_item.dart';
 
-/// Something the reader leaves going drops into the flowers: a video as its
-/// own small picture, a sound or a download as a coin. It falls once, light
-/// spreads over the ground where it lands, and its flower grows there. So
-/// it is seen where it went.
 class LightFlight extends StatefulWidget {
   const LightFlight({
     super.key,
@@ -27,19 +23,15 @@ class LightFlight extends StatefulWidget {
 
   final LightKind kind;
 
-  /// The middle of where it starts.
   final Offset from;
 
-  /// Where on the ground it lands; asked every frame, as flowers make room.
   final Offset Function() to;
   final double width;
   final Color gold, tone, ink;
 
-  /// Disposed of here.
   final ui.Image? picture;
   final VoidCallback onLand, onDone;
 
-  /// How far along it lands; the rest is the light spreading.
   static const landing = .62;
 
   @override
@@ -111,7 +103,6 @@ class _FlightPainter extends CustomPainter {
   }
 
   void _fall(Canvas canvas, Offset to, double t) {
-    // A small breath upwards, then it falls faster and faster.
     final lift =
         (_card ? 22.0 : 46.0) * math.sin(math.min(1, t / .55) * math.pi);
     final x = mix(f.from.dx, to.dx, smooth(.10, 1, t));
@@ -124,7 +115,6 @@ class _FlightPainter extends CustomPainter {
     final warm = smooth(.25, .9, t);
     final r = f.width * (_card ? .5 : .5);
 
-    // The light it turns into on the way.
     final glow = (_card ? mix(90, 46, t) : 40.0);
     canvas.drawCircle(
       Offset(x, y),
@@ -160,7 +150,6 @@ class _FlightPainter extends CustomPainter {
     final shape = RRect.fromRectAndRadius(box, Radius.circular(w * .07));
     final p = f.picture;
     if (p != null) {
-      // Cut to the shape by its own shader: no layer.
       final k = math.max(w / p.width, h / p.height);
       final m = Matrix4.diagonal3Values(k, k, 1)
         ..setTranslationRaw(-p.width * k / 2, -p.height * k / 2, 0);
@@ -187,7 +176,6 @@ class _FlightPainter extends CustomPainter {
       );
       _play(canvas, w * .16, f.gold.withValues(alpha: alpha));
     }
-    // It turns to gold light as it goes.
     canvas
       ..drawRRect(
         shape,
@@ -253,7 +241,6 @@ class _FlightPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round,
   );
 
-  /// Light runs out over the ground to both sides.
   void _spread(Canvas canvas, Offset to, double u, Size size) {
     final a = math.pow(1 - u, 1.6).toDouble() * smooth(0, .10, u);
     final w = mix(

@@ -320,9 +320,6 @@ class _SliverHudaStateSwitcherState extends State<SliverHudaStateSwitcher>
 }
 
 
-/// A counter whose changed digits roll (motion B, shared with countdowns):
-/// up when it grows, down when it shrinks. Digits follow the Numerals
-/// setting; [format] may add text around the number (`42%`).
 class HudaNumberRoll extends StatefulWidget {
   const HudaNumberRoll({
     super.key,

@@ -67,8 +67,6 @@ class _PrayerAlertTestTileState extends State<PrayerAlertTestTile> {
   Future<void> _send() async {
     final controller = _controller!;
     final l10n = AppLocalizations.of(context)!;
-    // The test reads like the real alert: on a Friday (prayer time zone)
-    // Dhuhr's is Jumu'ah.
     final zone = PrayerTimesCalculator.timeZoneNameFromCache(
       getIt<CacheHelper>(),
     );
@@ -216,8 +214,6 @@ class _PrayerAlertTestTileState extends State<PrayerAlertTestTile> {
   }
 }
 
-/// "Arrives in 7 s" with the seconds rolling; the translated sentence is
-/// split around its number so word order stays the translator's.
 class _Waiting extends StatelessWidget {
   const _Waiting({super.key, required this.seconds, required this.style});
 

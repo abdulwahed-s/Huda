@@ -12,9 +12,6 @@ import '../../engine/strokes.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// A debt like a mountain: it stands cold and blue before us. The first light
-/// touches its summit and comes down, all the way; the mist at its foot opens,
-/// and there are a stream and a way through.
 class SummitPage extends CardPage {
   SummitPage(CardWords text)
     : super(
@@ -155,7 +152,6 @@ class SummitPage extends CardPage {
       12 * exp(-pow((x - 480) / 120, 2).toDouble());
 
   void _foot() {
-    // The green foot of the mountain, a stream out of its middle and a path.
     meadow(
       _ground,
       const [0xc6cf94, 0x97b472, 0x6d985c, 0x4a7a50],
@@ -275,7 +271,6 @@ class SummitPage extends CardPage {
     group(() {
       c.translate(0, down * .95);
       layer('blue');
-      // The light comes down the mountain.
       final area = box(-10, 400, 560, 390);
       c.saveLayer(area, Paint());
       layer('gold');
@@ -298,7 +293,6 @@ class SummitPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('foot');
-      // It is still in the shade there, until the light arrives.
       final reach = smooth(690, 800, edge);
       rect(
         -10,
@@ -339,7 +333,6 @@ class SummitPage extends CardPage {
         420,
         radial(300, 700, 420, const [0xfff0c0, 0xffe09a], [.26 * reach, 0]),
       );
-      // The mist opens to both sides.
       rect(
         -10,
         640,

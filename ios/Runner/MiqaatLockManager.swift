@@ -34,13 +34,11 @@ class MiqaatLockManager: NSObject {
         #if canImport(FamilyControls)
         loadSavedSelection()
         #endif
-        // Windows saved before the shield read them: hand them over once.
         if let timeSlots = loadSettings()?["timeSlots"] as? [[String: Any]] {
             mirrorWindowsForShield(timeSlots)
         }
     }
 
-    /// The shield reads the windows to say when the current one ends.
     private func mirrorWindowsForShield(_ timeSlots: [[String: Any]]) {
         guard let data = try? JSONSerialization.data(withJSONObject: timeSlots),
               let json = String(data: data, encoding: .utf8) else { return }
@@ -274,14 +272,11 @@ class MiqaatLockManager: NSObject {
         return Set(ids)
     }
     
-    /// The shield's palette and words, from Huda (`NativeMiqaatLook`). Only a
-    /// readable version-1 look is kept.
     func updateLook(_ json: String) -> Bool {
         guard let data = json.data(using: .utf8), data.count <= 256_000,
               let look = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               look["version"] as? Int == 1 else { return false }
         sharedDefaults?.set(json, forKey: "miqaat_shield_look")
-        // The video's Live Activity reads the palette from the widgets' group.
         HudaNightPalette.store(look["night"] as? [String: String] ?? [:])
         return true
     }

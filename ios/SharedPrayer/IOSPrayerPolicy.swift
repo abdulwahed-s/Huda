@@ -1,9 +1,6 @@
 import Foundation
 import CryptoKit
 
-/// `fullAlarm` plays the reciter's whole adhan as the AlarmKit sound. Apple
-/// documents sounds under 30 seconds; longer ones from Library/Sounds play to
-/// the end from iOS 26.1 (tested on 26.6.2), so it falls back to `alarm` before.
 enum IOSPrayerMode: String, Codable, CaseIterable { case off, silent, short, alarm, fullAlarm }
 
 struct IOSPrayerOverride: Codable, Equatable {
@@ -20,7 +17,6 @@ struct IOSPrayerExperience: Codable, Equatable {
   var reciterId = "huda-default"
   var audioVersion = "v1"
   var fallback = IOSPrayerMode.short
-  // 4.3.0's prayers were Time Sensitive; keep them breaking through Focus.
   var timeSensitive = true
   var advanceMinutes = 0
   var advanceMode = IOSPrayerMode.silent
@@ -64,12 +60,8 @@ struct IOSPrayerCapabilities {
   var supportsAlarms = false
   var customAlarmSound = false
   var installedShort: [String: String] = ["huda-default": "adhan.caf"]
-  /// Alarm files of the whole adhan per reciter, when custom alarm sounds are
-  /// supported (26.1+).
   var installedFull: [String: String] = [:]
-  /// Opening-only alarm files (the clip, then silence) per reciter.
   var installedOpening: [String: String] = [:]
-  /// The reciter's full alarm file, else the default's.
   func fullSound(_ reciter: String) -> (sound: String, fallback: Bool)? {
     if let file = installedFull[reciter] { return (file, false) }
     return installedFull["huda-default"].map { ($0, true) }
@@ -90,7 +82,6 @@ struct IOSPrayerEffectivePolicy: Codable, Equatable {
     if mode == .alarm || mode == .fullAlarm {
       if !c.supportsAlarms { reason = "alarmUnsupported"; mode = fallback }
       else if !c.alarms { reason = "alarmPermission"; mode = fallback }
-      // Still an alarm, with the short adhan, where the full one can't play.
       else if mode == .fullAlarm && c.fullSound(reciter) == nil { reason = "fullAudioUnavailable"; mode = .alarm }
     }
     var sound: String?
@@ -99,7 +90,6 @@ struct IOSPrayerEffectivePolicy: Codable, Equatable {
       else { mode = .silent; reason = reason ?? "audioMissing" }
       if !c.notificationSound { reason = reason ?? "notificationSoundDisabled"; mode = .silent; sound = nil }
     } else if mode == .alarm {
-      // The padded clip plays once; the plain clip would repeat until Stop.
       if c.customAlarmSound { sound = c.installedOpening[reciter] ?? c.installedShort[reciter] }
       if sound == nil { reason = reason ?? "systemAlarmSound" }
     } else if mode == .fullAlarm, let full = c.fullSound(reciter) {
@@ -168,8 +158,6 @@ struct IOSSahurSettings: Codable, Equatable {
         return (String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!), at)
       }
     }
-    // Alarm permission is shared with prayers. On 26+ a denied permission
-    // doesn't silently turn a wake-up alarm into a short notification.
     let mode: IOSPrayerMode = capabilities.supportsAlarms ? (capabilities.alarms ? .alarm : .off)
       : (capabilities.notifications && capabilities.notificationSound ? .short : .off)
     let policy = IOSPrayerEffectivePolicy(desired: .alarm, effective: mode, reciterId: "system-alarm",
@@ -225,9 +213,6 @@ enum IOSPrayerPlanner {
     }
     return result.sorted { $0.instant == $1.instant ? $0.key < $1.key : $0.instant < $1.instant }
   }
-  /// The alarm's gilt tint, the deep ink for text on it, and "Open Huda".
-  /// Part of the
-  /// event, so a theme or language change reschedules the alarms.
   static func alarmPresentation(_ strings: [String: String]) -> [String: Any] {
     var result: [String: Any] = [:]
     if let tint = strings["alarmTint"], tint.range(of: "^[0-9a-f]{6}$", options: .regularExpression) != nil { result["tint"] = tint }
@@ -240,17 +225,11 @@ enum IOSPrayerPlanner {
     var notificationSlots = max(0, min(50, 60 - max(0, otherNotifications) - max(0, reservedNotifications)))
     var alarmSlots = max(0, alarmLimit)
     var result: [IOSPrayerOccurrence] = []
-    // Main alerts consume capacity first; optional reminders use the remainder.
-    // Keep roughly eight days of primary local alerts before spending slots
-    // on optional reminders. Without this, fifty main notifications silently
-    // starve every advance reminder in a fourteen-day calculation horizon.
     let optional = all.contains { $0.kind == "advance" && $0.policy.effective != .off }
     let primaryEnd = (all.first { $0.kind == "main" }?.instant ?? .distantPast).addingTimeInterval(8 * 86400)
     let prayers = optional ? all.filter { $0.kind == "main" && ($0.policy.backend == "alarm" || $0.instant < primaryEnd) } +
       all.filter { $0.kind == "advance" } + all.filter { $0.kind == "main" && $0.policy.backend != "alarm" && $0.instant >= primaryEnd }
       : all.filter { $0.kind == "main" }
-    // Share the same OS budgets. Reserve ten daily wake-ups before allocating
-    // prayers, rather than spending every alarm/notification slot on prayers.
     let ordered = Array(all.filter { $0.kind == "sahur" }.prefix(10)) + prayers
     for event in ordered where event.policy.effective != .off {
         if event.policy.backend == "alarm" {

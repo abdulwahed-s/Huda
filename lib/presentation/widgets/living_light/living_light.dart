@@ -24,13 +24,6 @@ import 'light_item.dart';
 import 'light_routes.dart';
 import 'light_source.dart';
 
-/// The living light: flowers and a glow along the foot of every page while
-/// something is still going on (a video being made, a download, something
-/// playing). A tap slides the garden up over the page like a sheet: it says
-/// how far it is and holds the real controls.
-///
-/// It never opens by itself, never covers a sheet, a dialog or the
-/// keyboard, and on a reading page it is only a slim band.
 class LivingLight extends StatefulWidget {
   const LivingLight({
     super.key,
@@ -41,15 +34,11 @@ class LivingLight extends StatefulWidget {
 
   final GlobalKey<NavigatorState> navigatorKey;
 
-  /// Made once; the light disposes of them.
   final List<LightSource> Function(BuildContext context) sources;
   final Widget child;
 
-  /// How much of the foot of the page takes the tap; more when red.
   static const double hold = 58, holdRed = 104;
 
-  /// Room a page keeps at its end, above [hold], so nothing stays under the
-  /// flowers.
   static const double air = 24;
 
   @override
@@ -65,7 +54,6 @@ class LivingLightState extends State<LivingLight> {
 
   List<LightItem> _items = const [];
 
-  /// What the light shows now.
   List<LightItem> get items => _items;
 
   Map<Object, LightKind> _covers = const {};
@@ -76,7 +64,6 @@ class LivingLightState extends State<LivingLight> {
   bool _alive = true;
   Timer? _later;
 
-  /// A sheet, a dialog, the keyboard or the welcome is in the way.
   bool _covering = false;
   int? _told;
 
@@ -117,7 +104,6 @@ class LivingLightState extends State<LivingLight> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Everything the garden is drawn from.
     MediaQuery.of(context);
     Theme.of(context);
     final words = _words();
@@ -161,30 +147,21 @@ class LivingLightState extends State<LivingLight> {
     );
   }
 
-  // -------------------------------------------------------- what goes on
-
   void _pageChanged() {
     final reading = _routes.reading;
-    // Room for the band is made only as the reader opens. Later the text
-    // stays where it is, whatever begins or ends.
     _roomKept = reading && _items.isNotEmpty;
     _reading = reading;
     _covered();
   }
 
-  /// The navigator tells this in the middle of its own work, when nothing
-  /// may be pushed or removed yet.
   void _covered() => scheduleMicrotask(_soon);
 
-  /// Sources speak at any time, also while the tree is being built.
   void _soon() {
     if (_later != null || !_alive) return;
     if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle) {
       _refresh();
       return;
     }
-    // Not with a new frame: the video being made waits for every frame the
-    // app asks for, and its own progress would then keep asking.
     _later = Timer(Duration.zero, () {
       _later = null;
       if (_alive) _refresh();
@@ -195,7 +172,6 @@ class LivingLightState extends State<LivingLight> {
     if (!mounted) return;
     final words = _words();
     if (words == null) return;
-    // The garden is a route too: the bar on the page below still counts.
     if (_route == null) _covers = LightCover.shown.value;
     final items = [for (final s in _sources) ?s.describe(words)]
       ..sort((a, b) => a.kind.index - b.kind.index);
@@ -212,8 +188,6 @@ class LivingLightState extends State<LivingLight> {
         ..release();
       close();
     }
-    // Under a sheet the garden still sinks to the end: the page is cut off
-    // along its edge until then.
     final hidden =
         items.isEmpty && scene.asleep || _covering && scene.lift <= .5;
     if (!items.any((i) => i.kind == _asking && i.asksBeforeStop)) {
@@ -232,8 +206,6 @@ class LivingLightState extends State<LivingLight> {
       round: _corner(media),
       colors: colors,
     );
-    // A video tells its progress on every frame it makes; most of those
-    // change nothing that is shown.
     final told = Object.hashAll([
       size,
       media.padding,
@@ -269,8 +241,6 @@ class LivingLightState extends State<LivingLight> {
     scene.sync(items);
     _arrive(items, size, calm);
     if (items.isEmpty && _route != null) close();
-    // While closed, only a screen reader is told each percent: a rebuild
-    // is a frame, and frames hold up the video being made.
     final telling = scene.isOpen || SemanticsBinding.instance.semanticsEnabled;
     List<Object?> shape(List<LightItem> of) => [
       for (final i in of) ...[
@@ -291,16 +261,12 @@ class LivingLightState extends State<LivingLight> {
     if (!hidden) _startClock();
   }
 
-  // ------------------------------------------------------------ arriving
-
   final _flights = <_Flight>[];
 
-  /// What has been seen to go into the flowers, until it is over.
   final _landed = <(LightKind, String)>{};
   Offset? _tapped;
   final _sinceTap = Stopwatch();
 
-  /// What just began to live down here is seen to drop into the flowers.
   void _arrive(List<LightItem> items, Size size, bool calm) {
     List<LightCargo> cargo(LightItem i) =>
         i.cargo ?? [(id: i.id, picture: null)];
@@ -317,8 +283,6 @@ class LivingLightState extends State<LivingLight> {
           i.state == LightState.working ||
           i.state == LightState.waiting ||
           i.state == LightState.paused;
-      // A coin over the ayat would be in the way; a video's sheet lies over
-      // them already.
       final still =
           !goes ||
           calm ||
@@ -404,7 +368,6 @@ class LivingLightState extends State<LivingLight> {
       math.min(380.0, size.height * .92),
       size.height * (size.height < 560 ? .92 : .80),
     );
-    // Half open on a table: the garden is the lower half.
     if (fold.isTabletop) {
       tallest = math.min(tallest, size.height - fold.bounds.bottom);
     }
@@ -438,16 +401,9 @@ class LivingLightState extends State<LivingLight> {
     scene.setWords(laid.openTo, laid.block);
   }
 
-  // --------------------------------------------------------------- clock
-
-  /// Every frame while something moves, 30 a second at rest, none when all
-  /// is still. A ticker would redraw the whole page at the screen's rate.
   void _startClock() {
     if (_callback != null || _pause != null || !_alive) return;
     if (!TickerMode.valuesOf(context).enabled) return;
-    // The video being made comes first: it stands still from the moment a
-    // frame is asked for until it is drawn. So the closed light asks for
-    // few, each just before the screen is ready to take it.
     final yields =
         !scene.isOpen &&
         scene.lift <= .5 &&
@@ -469,7 +425,6 @@ class LivingLightState extends State<LivingLight> {
     }
   }
 
-  /// At once, also when the light was taking its time.
   void _wake() {
     _pause?.cancel();
     _pause = null;
@@ -521,8 +476,6 @@ class LivingLightState extends State<LivingLight> {
     _startClock();
   }
 
-  // ------------------------------------------------------ open and close
-
   void open() {
     if (_items.isEmpty || scene.isOpen) return;
     HudaHaptics.selection(context);
@@ -569,7 +522,6 @@ class LivingLightState extends State<LivingLight> {
   }
 
   void _press(GardenButtonSpot b) {
-    // The words may be older than what goes on now.
     final item = _items.firstWhere(
       (i) => i.kind == b.item.kind,
       orElse: () => b.item,
@@ -603,8 +555,6 @@ class LivingLightState extends State<LivingLight> {
     }
   }
 
-  /// Tab goes round inside the page and would never reach the light: it
-  /// comes after the page's last stop, and before its first.
   bool _step(bool forward) {
     final now = FocusManager.instance.primaryFocus, at = now?.context;
     if (now == null || at == null) return false;
@@ -636,8 +586,6 @@ class LivingLightState extends State<LivingLight> {
   }
 
   FocusScopeNode? _left;
-
-  // ---------------------------------------------------------- the finger
 
   int? _pointer;
   bool _garden = false, _moved = false, _sinking = false;
@@ -698,7 +646,6 @@ class LivingLightState extends State<LivingLight> {
     if (_moved && !scene.calm) {
       final opened = scene.release();
       if (opened) {
-        // Already up: settle there, and hold the page.
         scene.isOpen ? null : open();
       } else {
         close();
@@ -718,8 +665,6 @@ class LivingLightState extends State<LivingLight> {
     _startClock();
   }
 
-  // --------------------------------------------------------------- build
-
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context), size = media.size;
@@ -732,8 +677,6 @@ class LivingLightState extends State<LivingLight> {
         : math.max(LivingLight.hold, below + 24);
     var inner = media;
     if (room > 0) {
-      // A reading page ends above the band. Any other goes on under the
-      // flowers, down to the very edge, and only its end keeps clear.
       final end = _reading ? 0.0 : room + LivingLight.air;
       inner = media.copyWith(
         size: _reading ? Size(size.width, size.height - room) : size,
@@ -847,7 +790,6 @@ class LivingLightState extends State<LivingLight> {
       ),
     );
     return [
-      // What is under the sinking garden can't be seen, so not tapped.
       AnimatedBuilder(
         animation: scene.lifted,
         builder: (context, _) => Positioned(
@@ -861,7 +803,6 @@ class LivingLightState extends State<LivingLight> {
       AnimatedBuilder(
         animation: scene.lifted,
         builder: (context, child) {
-          // Sinking, it takes no more of the page than when closed.
           final all = scene.isOpen;
           return Positioned(
             left: 0,
@@ -871,7 +812,6 @@ class LivingLightState extends State<LivingLight> {
             child: child!,
           );
         },
-        // Its own node, so screen readers never read the page as the light.
         child: Semantics(
           container: true,
           button: true,
@@ -912,7 +852,6 @@ class LivingLightState extends State<LivingLight> {
     ];
   }
 
-  /// The words for screen readers, and the real buttons.
   Widget _open(BuildContext context, AppLocalizations l, Size size) {
     final words = _layers.last.words, colors = scene.colors!;
     final up = scene.isOpen;
@@ -1012,7 +951,6 @@ class LivingLightState extends State<LivingLight> {
   }
 }
 
-/// One thing falling into the flowers.
 class _Flight {
   _Flight({
     required this.kind,
@@ -1035,8 +973,6 @@ class _Layer {
   double alpha = 0, goal = 1;
 }
 
-/// The page under the garden: it stays as it is, and is only not painted
-/// where the garden covers it.
 class _Under extends SingleChildRenderObjectWidget {
   const _Under({required this.scene, required super.child});
   final GardenScene scene;
@@ -1093,7 +1029,6 @@ class _RenderUnder extends RenderProxyBox {
   }
 }
 
-/// The open garden's air, and its words over it.
 class _BehindPainter extends CustomPainter {
   _BehindPainter(this.scene, this.layers) : super(repaint: scene.frame);
   final GardenScene scene;
@@ -1138,7 +1073,6 @@ class _FrontPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final sheet = GardenSheet.ready;
     if (sheet == null) return;
-    // A reading page has no garden behind it: the band is its own ground.
     if (scene.quiet && scene.lift <= .5) scene.paintAir(canvas);
     scene
       ..paintEdge(canvas, gold)
@@ -1190,8 +1124,6 @@ class _GardenButton extends StatelessWidget {
   }
 }
 
-/// Play and pause live in the heart of the recitation's flower, and sway
-/// with it.
 class _Heart extends StatelessWidget {
   const _Heart({
     super.key,

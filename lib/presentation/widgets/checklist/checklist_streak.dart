@@ -8,9 +8,6 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/checklist/checklist_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 
-/// How a streak reads on the day card: this week's stars, then a sebka
-/// lattice where every full week is one cell and every four weeks one
-/// month cell, crowned in the details (gold by default).
 @immutable
 class ChecklistRun {
   const ChecklistRun(this.days);
@@ -25,15 +22,11 @@ class ChecklistRun {
 
 enum ChecklistMerge { none, week, month }
 
-/// What finishing today did to the run: seven stars became a week, and
-/// perhaps four weeks a month.
 ChecklistMerge checklistMergeFor(int days) {
   if (days <= 0 || days % 7 != 0) return ChecklistMerge.none;
   return (days ~/ 7) % 4 == 0 ? ChecklistMerge.month : ChecklistMerge.week;
 }
 
-/// The streak record: the week's star row over the lattice, and the merge
-/// that plays when today completes a week (and a month).
 class ChecklistStreakRecord extends StatefulWidget {
   const ChecklistStreakRecord({
     super.key,
@@ -45,18 +38,14 @@ class ChecklistStreakRecord extends StatefulWidget {
     this.onCaption,
   });
 
-  /// Days in the run, today included once it's complete.
   final int streak;
   final bool complete;
 
-  /// Today's share done, for today's star in the row.
   final double progress;
 
-  /// Only today's card plays merges.
   final bool active;
   final bool centered;
 
-  /// The merge's caption (week or month sealed) while it shows, else none.
   final ValueChanged<ChecklistMerge>? onCaption;
 
   static const double height = 60;
@@ -150,7 +139,6 @@ class _ChecklistStreakRecordState extends State<ChecklistStreakRecord>
       });
   }
 
-  // Called while the card rebuilds: the parent's caption resets after it.
   void _stop() {
     if (_kind == ChecklistMerge.none) return;
     _run++;
@@ -165,7 +153,6 @@ class _ChecklistStreakRecordState extends State<ChecklistStreakRecord>
     if (_elapsed >= at && _fired.add(id)) cue();
   }
 
-  // Haptics and captions on the timeline's beats.
   void _cues() {
     if (_kind == ChecklistMerge.none || !mounted) return;
     const lead = _Timeline.lead;
@@ -245,7 +232,6 @@ class _ChecklistStreakRecordState extends State<ChecklistStreakRecord>
   }
 }
 
-/// The line that rises when a merge lands.
 String? checklistMergeCaption(AppLocalizations l10n, ChecklistMerge merge) =>
     switch (merge) {
       ChecklistMerge.none => null,
@@ -253,7 +239,6 @@ String? checklistMergeCaption(AppLocalizations l10n, ChecklistMerge merge) =>
       ChecklistMerge.month => l10n.checklistMonthSealed,
     };
 
-/// How the run reads in words: "23 days in a row · 3 weeks".
 String checklistRunLabel(HudaFormat format, int days) {
   final l10n = format.l10n;
   if (days <= 0) return l10n.checklistStreakStart;
@@ -271,12 +256,9 @@ String checklistRunLabel(HudaFormat format, int days) {
   return record == null ? count : '$count${format.separator}$record';
 }
 
-/// Beats of the merge, in milliseconds from the moment today completes.
 abstract final class _Timeline {
-  /// The big star fills, breathes and bursts first.
   static const double lead = 900;
 
-  // Week, from the end of the lead.
   static const double chargeStagger = 60;
   static const double flyStart = 650;
   static const double flyStagger = 45;
@@ -286,7 +268,6 @@ abstract final class _Timeline {
   static const double weekSettle = 2250;
   static const double weekEnd = 3700;
 
-  // Month, from its own start.
   static const double monthStart = 2700;
   static const double monthOrbit = 500;
   static const double monthImplode = 1500;
@@ -394,7 +375,6 @@ class _Particle {
   final double sway;
   final double phase;
 
-  /// 0 deep lozenge, 1 gilt lozenge, 2 mote, 3 petal.
   final int kind;
   final bool month;
 
@@ -466,7 +446,6 @@ class _RecordPainter extends CustomPainter {
   final TextDirection textDirection;
   final TextStyle? counterStyle;
 
-  /// The Numerals setting, for the "×9" months counter.
   final DigitSystem digits;
 
   bool get _rtl => textDirection == TextDirection.rtl;
@@ -501,7 +480,6 @@ class _RecordPainter extends CustomPainter {
       old.inlay.fillet != inlay.fillet;
 }
 
-/// One paint of the record.
 class _Frame {
   _Frame(this.p, this.canvas, this.width);
 
@@ -514,14 +492,11 @@ class _Frame {
   double _ox(double latWidth) =>
       p.centered ? (width - math.max(_Geo.rowWidth, latWidth)) / 2 : 0;
 
-  /// Logical x (from the start edge) to canvas x.
   double _x(double x) => p._rtl ? width - x : x;
 
   Offset _at(double ox, double x, double y) => Offset(_x(ox + x), y);
 
   double _starX(double ox, int k) => ox + _Geo.pitch * (k + 0.5);
-
-  // ---- static -------------------------------------------------------------
 
   void still() {
     final run = ChecklistRun(p.days);
@@ -549,8 +524,6 @@ class _Frame {
       }
     }
   }
-
-  // ---- merge --------------------------------------------------------------
 
   void merging() {
     final e = p.elapsed - _Timeline.lead;
@@ -581,7 +554,6 @@ class _Frame {
     final target = _at(preOx, pre.xOf(_K.waiting, 0), _Geo.latY);
 
     if (e < 0) {
-      // Lead: the seventh star fills with the big one.
       _row(preOx, filled: 6, open: true);
       _latticeLine(pre, preOx);
       _cells(pre, preOx);
@@ -620,7 +592,6 @@ class _Frame {
         implode * (reveal < 0 ? 1 : 0) +
         (reveal >= 0 ? 1 - _pop.transform(_seg(reveal, 0, 600)) : 0);
 
-    // Lattice under everything; brightens toward the implosion.
     final glow =
         math.max(
           _seg(e, _Timeline.flyStart, _Timeline.weekImplode) * 0.4 +
@@ -666,7 +637,6 @@ class _Frame {
       _Geo.latY,
     );
 
-    // The empty row returns after the stars have left.
     for (var k = 0; k < 7; k++) {
       final a = _seg(e, 2300 + 40.0 * k, 2600 + 40.0 * k) * 0.5;
       if (a > 0) {
@@ -679,7 +649,6 @@ class _Frame {
         );
       }
     }
-    // New waiting cell, only when nothing else follows.
     if (landing != null) {
       final a = _seg(e, 2500, 2900);
       if (a > 0) {
@@ -691,7 +660,6 @@ class _Frame {
       }
     }
 
-    // Before the reveal: the waiting cell charges as stars arrive.
     if (reveal < 0) {
       var arrived = 0;
       for (var k = 0; k < 7; k++) {
@@ -701,7 +669,6 @@ class _Frame {
       }
       _cell(target, _K.waiting, alpha: 0.45 + 0.55 * arrived / 7);
       _charge(target, arrived / 7, implode, rays: 7, reach: 24);
-      // Arrival sparks.
       for (var k = 0; k < 7; k++) {
         final end =
             _Timeline.flyStart + _Timeline.flyStagger * k + _Timeline.flyLength;
@@ -710,7 +677,6 @@ class _Frame {
       }
     }
 
-    // The seven stars: charge, rise, fly in.
     final ox0 = preOx;
     final first = Offset(_x(_starX(ox0, 0)), _Geo.rowY);
     final thread = _seg(e, 0, 520);
@@ -782,7 +748,6 @@ class _Frame {
 
     if (reveal < 0) return;
     _reveal(target, reveal, big: false);
-    // The new week cell pops, then glides home if the layout shifted.
     final pop = _pop.transform(_seg(reveal, 0, 600));
     _cell(land, _K.week, scale: pop);
     final glint = _seg(e, _Timeline.weekSettle, _Timeline.weekSettle + 450);
@@ -813,7 +778,6 @@ class _Frame {
     );
     final hush = (orbit * 0.35 + implode * 0.25) * (1 - _seg(reveal, 0, 500));
 
-    // Row stays empty and dims with the hush.
     for (var k = 0; k < 7; k++) {
       final ox = _lerp(midOx, endOx, settle);
       _star(
@@ -824,7 +788,6 @@ class _Frame {
       );
     }
 
-    // Months already earned stay put (crossfading if the layout collapses).
     final crossfade = mid.collapsed != end.collapsed;
     final monthsBefore = mid.months;
     if (crossfade) {
@@ -861,12 +824,10 @@ class _Frame {
     }
 
     if (reveal < 0) {
-      // Awaken, then orbit and spiral into one.
       final ring = Curves.easeInOutCubic.transform(_seg(orbit, 0, 0.3));
       final spiral = Curves.easeInCubic.transform(_seg(orbit, 0.3, 1));
       final dir = p._rtl ? -1.0 : 1.0;
       if (orbit > 0) {
-        // The month's frame appears and turns around the gathering.
         final frame = _seg(orbit, 0, 0.5) * (1 - implode);
         canvas.save();
         canvas.translate(center.dx, center.dy);
@@ -920,7 +881,6 @@ class _Frame {
           rotation: dir * spiral * math.pi * 3,
         );
       }
-      // The gathered light trembles just before it opens.
       final tremble =
           Offset(math.sin(m * 0.09) * 1.3, math.cos(m * 0.113) * 1.1) *
           Curves.easeInCubic.transform(implode);
@@ -928,7 +888,6 @@ class _Frame {
       return;
     }
 
-    // Reveal: the month cell blooms at the centre, then takes its place.
     _reveal(center, reveal, big: true);
     final home = _at(endOx, end.xOf(_K.month, end.months - 1), _Geo.latY);
     final pos = Offset.lerp(center, home, settle)!;
@@ -963,9 +922,6 @@ class _Frame {
     }
   }
 
-  // ---- effects ------------------------------------------------------------
-
-  /// Gathering light at a point: core, glow and turning rays.
   void _charge(
     Offset c,
     double fill,
@@ -996,7 +952,6 @@ class _Frame {
     }
   }
 
-  /// Flash, shockwaves and fading rays at the moment of reveal.
   void _reveal(Offset c, double r, {required bool big}) {
     final reach = big ? 72.0 : 56.0;
     _beam(c, r, big: big);
@@ -1048,7 +1003,6 @@ class _Frame {
     }
   }
 
-  /// A column of light rising from the reveal, as a pull lands.
   void _beam(Offset c, double r, {required bool big}) {
     final life = big ? 1100.0 : 800.0;
     final t = _seg(r, 0, life);
@@ -1170,8 +1124,6 @@ class _Frame {
     );
     canvas.restore();
   }
-
-  // ---- marks --------------------------------------------------------------
 
   void _latticeLine(
     _Lattice lat,
@@ -1339,7 +1291,6 @@ class _Frame {
               ..strokeWidth = 1
               ..color = inlay.fillet.withValues(alpha: alpha),
           );
-        // Seven stars became this: a small heptagram cut into its heart.
         _heptagram(c, h * 0.17, inlay.seal.withValues(alpha: alpha));
       case _K.month:
         canvas
@@ -1356,7 +1307,6 @@ class _Frame {
                 alpha: inlay.crownEdge.a * alpha,
               ),
           );
-        // Four weeks, four petals.
         for (var i = 0; i < 4; i++) {
           final grow = petals == null ? 1.0 : petals[i];
           if (grow <= 0) continue;

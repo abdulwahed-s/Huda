@@ -72,7 +72,6 @@ Future<T?> showHudaSheet<T>({
               height: double.infinity,
               child: Material(
                 color: Theme.of(context).colorScheme.surfaceContainerLow,
-                // Engraved like the dialog it stands in for.
                 shape: switch (Theme.of(context).dialogTheme.shape) {
                   final HudaSurfaceBorder dialog => dialog.copyWith(
                     borderRadius: BorderRadiusDirectional.horizontal(
@@ -128,7 +127,6 @@ Future<T?> showHudaSheet<T>({
 
   if (context.windowClass.isCompact) {
     final column = SideChrome.sideOf(context);
-    // From the window: a caller under an app bar has the top inset removed.
     final statusBar = MediaQueryData.fromView(View.of(context)).viewPadding.top;
     final top = column == null
         ? statusBar
@@ -138,8 +136,6 @@ Future<T?> showHudaSheet<T>({
       barrierColor: scrim,
       sheetAnimationStyle: style,
       isScrollControlled: true,
-      // The frame draws its own: a backdrop paints behind it, and a tap on
-      // it closes the sheet (Flutter's only answers screen readers).
       showDragHandle: false,
       constraints: BoxConstraints(
         maxWidth: 640,
@@ -149,8 +145,6 @@ Future<T?> showHudaSheet<T>({
       builder: (context) => onSide(
         context,
         _AboveKeyboard(
-          // Pickers built to be tall (expand, tall) may rise higher than
-          // content sheets, but none covers the whole screen.
           heightFactor: expand || tall ? 0.9 : 0.75,
           top: top,
           child: Builder(
@@ -215,19 +209,12 @@ class HudaSheetFrame extends StatelessWidget {
 
   final String title;
 
-  /// Paints behind the whole sheet, handle and title included: it wraps
-  /// the frame and is clipped to the sheet's shape. Where it is dark, put a
-  /// [HudaSheetInk] above the frame so the handle, title and close button
-  /// stay readable. In an [expand] sheet the child lays out everything
-  /// under the handle, so it can keep a head over the painted part.
   final Widget Function(BuildContext context, Widget frame)? backdrop;
 
   final Widget? footer;
 
   final bool expand;
 
-  /// An [expand] dialog no taller than its child, for a page that can be
-  /// short. The child must size itself.
   final bool hug;
   final Widget child;
   final bool dialog;
@@ -236,8 +223,6 @@ class HudaSheetFrame extends StatelessWidget {
 
   final bool? reachesBottom;
 
-  // The sheet's corner carries the engraving, so its lit buttons show the
-  // pattern alone.
   @override
   Widget build(BuildContext context) =>
       HudaSurfaceScope(child: Builder(builder: _frame));
@@ -343,7 +328,6 @@ class HudaSheetFrame extends StatelessWidget {
                         MaterialLocalizations.of(context).closeButtonTooltip,
                     onPressed: () => Navigator.maybePop(context),
                     color: color,
-                    // macOS VoiceOver ignores tooltips; name the icon.
                     icon: Icon(
                       Icons.close_rounded,
                       semanticLabel:
@@ -405,7 +389,6 @@ class HudaSheetFrame extends StatelessWidget {
     );
   }
 
-  /// The shape [showHudaSheet] gives this frame's sheet, for the backdrop.
   ShapeBorder _shape(BuildContext context) {
     final theme = Theme.of(context);
     final radius = Radius.circular(context.tokens.radius.xl);
@@ -425,8 +408,6 @@ class HudaSheetFrame extends StatelessWidget {
   }
 }
 
-/// The sheet's drag handle. Dragging it moves the sheet; a tap, or a screen
-/// reader's activate, closes it.
 class _SheetHandle extends StatelessWidget {
   const _SheetHandle();
 
@@ -472,15 +453,6 @@ class _SheetHandle extends StatelessWidget {
   }
 }
 
-/// Lifts a sheet's content above the on-screen keyboard. The modal bottom
-/// sheet (scroll-controlled) and the side sheet don't do this themselves, so
-/// a search field or form inside them would sit under the keyboard. The
-/// inset is consumed here, so content that reads `viewInsets` doesn't pad
-/// for it twice.
-///
-/// With [heightFactor], the sheet also never rises past that share of the
-/// space above the keyboard, so a strip of the page always shows above it
-/// and it reads as a sheet, not a new screen. Content scrolls inside.
 class _AboveKeyboard extends StatelessWidget {
   const _AboveKeyboard({
     required this.child,
@@ -491,7 +463,6 @@ class _AboveKeyboard extends StatelessWidget {
   final Widget child;
   final double? heightFactor;
 
-  /// The status bar or side column above the sheet, outside the share.
   final double top;
 
   @override
@@ -519,9 +490,6 @@ class _AboveKeyboard extends StatelessWidget {
   }
 }
 
-/// The colour a sheet's handle, title and close button take over a dark
-/// [HudaSheetFrame.backdrop] (a night sky), where the theme's own would not
-/// read. Null keeps the theme's colours.
 class HudaSheetInk extends InheritedWidget {
   const HudaSheetInk({super.key, required this.color, required super.child});
 
@@ -534,8 +502,6 @@ class HudaSheetInk extends InheritedWidget {
   bool updateShouldNotify(HudaSheetInk oldWidget) => oldWidget.color != color;
 }
 
-/// [color], or the [HudaSheetInk] above (at [alpha]), crossfading as the
-/// ink comes and goes.
 class _Inked extends StatelessWidget {
   const _Inked({required this.color, required this.builder, this.alpha = 1});
 

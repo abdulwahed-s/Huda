@@ -19,11 +19,6 @@ using Windows.UI.ViewManagement;
 
 namespace Huda.PrayerTaskbar;
 
-/// The almanac (direction A, owner 2026-12-09): the Mac page as a Windows 11
-/// flyout. The headline counts down to the next prayer, one line from the
-/// Qur'an or Sunnah fits the moment, and a contents page lists the day's
-/// prayers with a gilt diamond travelling toward the next. It opens from the
-/// taskbar's edge, on acrylic tinted with the user's palette.
 internal sealed class PrayerPopup
 {
     public Window Window { get; } = new();
@@ -103,7 +98,6 @@ internal sealed class PrayerPopup
         foreach (var child in new UIElement[] { _eyebrow, _headline, _subline, _voice, _contents, _place })
             _main.Children.Add(child);
         content.Children.Add(_main);
-        // The way to fix it is the footer's Prayer Settings.
         _setup.Children.Add(_setupTitle); _setup.Children.Add(_setupMessage);
         content.Children.Add(_setup);
         AutomationProperties.SetAccessibilityView(_engraving, AccessibilityView.Raw);
@@ -127,11 +121,8 @@ internal sealed class PrayerPopup
                 HorizontalContentAlignment = HorizontalAlignment.Stretch, CornerRadius = new CornerRadius(4),
                 Padding = new Thickness(0), Height = 30 };
             var row = new Row(key, host, grid, mark, name, leader, time, period);
-            // The whole row answers the pointer, not just its words; moving
-            // between rows changes the peek without falling back in between.
             host.PointerEntered += (_, _) => Peek(key, true);
             host.GotFocus += (_, _) => Peek(key, true);
-            // Focus moving to the next row arrives after this; settle once it has.
             host.LostFocus += (_, _) => _dispatcher.TryEnqueue(Settle);
             _contents.Children.Add(host);
             _rows.Add(row);
@@ -167,10 +158,8 @@ internal sealed class PrayerPopup
         Window.AppWindow.SetPresenter(presenter);
         _host.KeyDown += (_, args) => {
             if (args.Key == Windows.System.VirtualKey.Escape) { args.Handled = true; Hide(); }
-            // Windows' flyouts move through their items with the arrow keys.
             if (args.Key is Windows.System.VirtualKey.Down or Windows.System.VirtualKey.Up)
             {
-                // The rows in order, then the footer; from the page itself, the first row.
                 Control[] stops = [.. _main.Visibility == Visibility.Visible ? _rows.Select(row => (Control)row.Host) : [],
                     _settings, _open];
                 var focused = FocusManager.GetFocusedElement(_root.XamlRoot) as Control;
@@ -181,19 +170,15 @@ internal sealed class PrayerPopup
             }
         };
         Window.Activated += (_, args) => {
-            // Explorer takes focus before Button.Click / tray mouse-up. Keep the
-            // visible state until that trigger's toggle can close the popup.
             if (args.WindowActivationState == WindowActivationState.Deactivated && !pointerOverTrigger()) Hide();
         };
         Window.AppWindow.Closing += (_, args) => { if (!_closing) { args.Cancel = true; Hide(); } };
     }
 
-    /// The pointer has left the rows or focus has moved: peek the focused row, if any.
     private void Settle()
     {
         if (_root.XamlRoot is null) return;
         var focused = FocusManager.GetFocusedElement(_root.XamlRoot);
-        // Only keyboard focus holds a peek; a clicked row lets go with the pointer.
         var row = _rows.FirstOrDefault(row => ReferenceEquals(row.Host, focused) && row.Host.FocusState == FocusState.Keyboard);
         if (row is not null) Peek(row.Key, true);
         else if (_peek is { } key) Peek(key, false);
@@ -227,7 +212,6 @@ internal sealed class PrayerPopup
         UpdateStatus(config, format, moment, c);
         var opening = (DateTime.UtcNow - _openedAt).TotalSeconds < 0.62;
 
-        // No prayer to show: a short page that says why, with the way to fix it.
         if (moment is null || zone is null || schedule is null)
         {
             _main.Visibility = Visibility.Collapsed; _setup.Visibility = Visibility.Visible;
@@ -247,14 +231,12 @@ internal sealed class PrayerPopup
         if (peekTime is null) _peek = null;
         string Name(string key, Instant at) => format.PrayerName(key, at, zone);
 
-        // The eyebrow: what the headline counts, and the day.
         var label = _peek is { } peekKey && peekTime is { } peekAt ? Name(peekKey, peekAt)
             : p.Label(moment.IsElapsed ? "now" : "nextPrayer");
         var day = now.InZone(DateTimeZoneProviders.Tzdb[zone]).Date;
         Style(_eyebrow, p, p.Rtl ? 13 : 10.5, c.Ornament, bold: true, eyebrow: true);
         Set(_eyebrow, Eyebrow(p, label + format.Separator + format.Date(day, "dddd d MMMM")));
 
-        // The headline: the countdown rolls; the name shines as it comes in.
         var pieces = PrayerAlmanac.Headline(moment, now, format, peekTime);
         var font = PresentationAssets.AlmanacFont(p);
         var amiri = p.FontFamily == "Amiri";
@@ -279,7 +261,6 @@ internal sealed class PrayerPopup
         else
         {
             _odometer.Panel.Visibility = Visibility.Visible; _arrival.Visibility = Visibility.Collapsed;
-            // Opening: set to zero at once, then roll up to the time.
             var zero = opening && Motion.Enabled && (DateTime.UtcNow - _openedAt).TotalSeconds < 0.14;
             _odometer.Set(zero
                 ? pieces.Select(piece => piece.Digit ? piece with { Text = format.Number(0, 1, false) } : piece).ToArray()
@@ -287,7 +268,6 @@ internal sealed class PrayerPopup
             AutomationProperties.SetName(_headline, string.Concat(pieces.Select(piece => piece.Text)));
         }
 
-        // The subline: what the headline means, the prayer set bold.
         string template, time;
         string prayerName;
         if (_peek is { } k && peekTime is { } at)
@@ -323,9 +303,7 @@ internal sealed class PrayerPopup
                     : new Run { Text = text });
         }
 
-        // The line for this moment of the day, with its reference.
         var lineKey = PrayerAlmanac.LineKey(schedule, now, zone, config.Preferences.IqamahMinutes);
-        // An app from before the almanac sends no lines: the page goes without one.
         if (lineKey is not null && !(p.Strings.ContainsKey("line." + lineKey) && p.Strings.ContainsKey("source." + lineKey)))
             lineKey = null;
         Style(_line, p, p.Rtl ? 15.5 : 14.5, c.Ornament, line: p.Rtl ? 1.6 : 1.35, italic: true);
@@ -354,7 +332,6 @@ internal sealed class PrayerPopup
             }
         }
 
-        // The contents page.
         var progress = PrayerAlmanac.Progress(schedule, moment, now);
         var approaching = PrayerAlmanac.IsApproaching(moment, now);
         var periodFirst = p.Label("timeWithPeriod").IndexOf("{period}", StringComparison.Ordinal) <
@@ -362,7 +339,6 @@ internal sealed class PrayerPopup
         foreach (var row in _rows)
         {
             var instant = today.GetValueOrDefault(row.Key);
-            // Tomorrow's Fajr must not make today's completed Fajr look upcoming.
             var isNext = instant is { } value && row.Key == moment.Prayer.Key && value == moment.Prayer.Time;
             var past = !isNext && instant is { } then && then <= now;
             var sunrise = row.Key == "sunrise";
@@ -383,8 +359,6 @@ internal sealed class PrayerPopup
             row.Period.Visibility = period is null ? Visibility.Collapsed : Visibility.Visible;
             Grid.SetColumn(row.Time, periodFirst ? 4 : 3); Grid.SetColumn(row.Period, periodFirst ? 3 : 4);
             row.Period.Margin = periodFirst ? new Thickness(0, 2, 4, 0) : new Thickness(4, 2, 0, 0);
-            // On the grid: the host's template draws no background, and a clear
-            // one is what lets the whole row, not just its words, take the pointer.
             row.Grid.Background = Brush(highlighted ? c.Highlight : Color.FromArgb(0, 0, 0, 0));
             row.Leader.Colors(Brush(hovered ? c.Strong : AlmanacColors.WithAlpha(c.Soft, c.HighContrast ? 1 : 0.45)),
                 Brush(highlighted ? c.HighlightText : c.Ornament));
@@ -393,7 +367,6 @@ internal sealed class PrayerPopup
             AutomationProperties.SetName(row.Host, row.Name.Text + " " + (instant is { } a2 ? format.Clock(a2, zone) : "—"));
         }
 
-        // The place; the method is left out (it often names the same country).
         var place = config.Location is { } location
             ? string.Join(p.Rtl ? "، " : ", ", new[] { location.Locality, location.CountryName }.Where(v => !string.IsNullOrEmpty(v)))
             : "";
@@ -445,7 +418,6 @@ internal sealed class PrayerPopup
             AutomationProperties.SetAccessibilityView(dot, AccessibilityView.Raw);
             if (line.Pulse && Motion.Enabled)
             {
-                // The adhan is playing: the lamp breathes.
                 var board = new Microsoft.UI.Xaml.Media.Animation.Storyboard
                     { RepeatBehavior = Microsoft.UI.Xaml.Media.Animation.RepeatBehavior.Forever, AutoReverse = true };
                 foreach (var axis in new[] { "ScaleX", "ScaleY" })
@@ -482,7 +454,6 @@ internal sealed class PrayerPopup
         Style(_openLabel, p, 13.5, c.Soft, line: 1.3);
         Set(_settingsLabel, p.Label("prayerSettings"));
         Set(_openLabel, p.Label("openHuda"));
-        // Key hints are Windows' own type, whatever the app font.
         _settingsKey.FontFamily = new FontFamily("Segoe UI Variable Small, Segoe UI");
         _settingsKey.FontSize = 10;
         _settingsKey.Foreground = Brush(c.Soft);
@@ -535,9 +506,6 @@ internal sealed class PrayerPopup
             return;
         }
         var (dx, dy) = FlyoutPlacement.Entrance(edge, (int)Math.Round(16 * scale));
-        // Windows keeps a hidden window's last picture and shows it again on
-        // the next open. Open cloaked with the page blank, let it draw, then
-        // uncloak, so nothing appears before the entrance starts.
         var handle = WinRT.Interop.WindowNative.GetWindowHandle(Window);
         Motion.Stop(_host, "Opacity");
         _host.Opacity = 0;
@@ -561,10 +529,9 @@ internal sealed class PrayerPopup
     private static void Cloak(nint handle, bool on)
     {
         var value = on ? 1 : 0;
-        NativeMethods.DwmSetWindowAttribute(handle, 13, ref value, sizeof(int)); // DWMWA_CLOAK
+        NativeMethods.DwmSetWindowAttribute(handle, 13, ref value, sizeof(int));
     }
 
-    /// Windows' flyout entrance: in from the taskbar's edge, decelerating, as the page is set.
     private void Enter(RectInt32 destination, int dx, int dy)
     {
         var started = DateTime.UtcNow;
@@ -583,8 +550,6 @@ internal sealed class PrayerPopup
         Open();
     }
 
-    /// The page is set as it opens: the lines rise in turn, the leaders are
-    /// laid, the headline rolls up from zero and the engraving appears.
     private void Open()
     {
         Motion.Rise(_eyebrow, 0.1); Motion.Rise(_subline, 0.3); Motion.Rise(_voice, 0.46);
@@ -615,7 +580,6 @@ internal sealed class PrayerPopup
 
     private void Relayout() { if (Visible && (DateTime.UtcNow - _openedAt).TotalSeconds > 0.3) Place(_anchor, true); }
 
-    /// Beside the anchor on the taskbar's edge, inside the work area of its display.
     private (RectInt32 Bounds, TaskbarEdge Edge, double Scale) Place(NativeMethods.Rect? anchor, bool move)
     {
         NativeMethods.GetCursorPos(out var cursor);
@@ -625,8 +589,6 @@ internal sealed class PrayerPopup
         var monitor = NativeMethods.MonitorFromPoint(point, 2);
         var info = new NativeMethods.MonitorInfo { Size = Marshal.SizeOf<NativeMethods.MonitorInfo>() };
         NativeMethods.GetMonitorInfo(monitor, ref info);
-        // A hidden popup can retain the DPI of the monitor where it last
-        // opened. Measure against its destination before moving it there.
         var dpi = NativeMethods.GetDpiForMonitor(monitor, 0, out var monitorDpi, out _) == 0
             ? monitorDpi : NativeMethods.GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(Window));
         if (dpi == 0) dpi = 96;
@@ -642,7 +604,6 @@ internal sealed class PrayerPopup
         var height = (int)Math.Ceiling(_root.DesiredSize.Height * dpi / 96 + frameHeight);
         var work = new PixelRect(info.Work.Left, info.Work.Top, info.Work.Right, info.Work.Bottom);
         var screen = new PixelRect(info.Monitor.Left, info.Monitor.Top, info.Monitor.Right, info.Monitor.Bottom);
-        // The taskbar's edge decides the side; without one, the work area's.
         var edge = TaskbarEdgeOn(screen) ?? (work.Top > screen.Top ? TaskbarEdge.Top : work.Left > screen.Left
             ? TaskbarEdge.Left : work.Right < screen.Right ? TaskbarEdge.Right : TaskbarEdge.Bottom);
         var target = anchor is { } a ? new PixelRect(a.Left, a.Top, a.Right, a.Bottom)
@@ -700,7 +661,6 @@ internal sealed class PrayerPopup
     {
         PresentationAssets.Almanac(block, p, size, line, bold, italic);
         block.Foreground = Brush(color);
-        // The Latin eyebrow is set in tracked capitals; Arabic never is.
         block.CharacterSpacing = eyebrow && !p.Rtl ? 180 : 0;
     }
 
@@ -727,7 +687,6 @@ internal sealed class PrayerPopup
         AutomationProperties.SetName(button, text);
     }
 
-    /// Quiet text buttons: no fill until hovered, as Windows' own footers.
     private void Tone(Button button, AlmanacColors c)
     {
         var hover = c.HighContrast ? c.Highlight : AlmanacColors.WithAlpha(c.OnSurface, 0.06);

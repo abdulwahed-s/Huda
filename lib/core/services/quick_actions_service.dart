@@ -18,7 +18,6 @@ import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
-/// What an app-icon shortcut opens. The id is the native shortcut's type.
 enum AppShortcut {
   quran,
   kahf,
@@ -31,7 +30,6 @@ enum AppShortcut {
   ramadan;
 
   static AppShortcut? fromId(String id) => switch (id) {
-    // The old quick_actions types, still on screen until first replaced.
     'action_quran' => quran,
     'action_prayer_time' => prayer,
     'action_athkar' => athkar,
@@ -39,22 +37,11 @@ enum AppShortcut {
   };
 }
 
-/// Runs a shortcut tap; Home registers one (it owns the resume flows).
 typedef AppShortcutOpener = void Function(AppShortcut shortcut);
 
-/// Huda's app-icon shortcuts (long-press menu), owned natively on each
-/// platform (`HudaShortcuts` in Swift and Kotlin).
-///
-/// Four items: continue the Quran, prayer times, athkar, and one slot that
-/// resumes recent listening (or Ramadan, or Tasbih). Labels only say what
-/// can't go stale: iOS rewrites them only while Huda runs, so nothing there
-/// follows the clock; Android fills in the next prayer, which athkar, Friday's
-/// Al-Kahf and Ramadan's iftar/sahur at each prayer, natively. What a tap
-/// opens is decided at the tap ([athkarRoute], the latest reading place…).
 class QuickActionsService {
   static const _channel = MethodChannel('com.aw.huda/shortcuts');
 
-  /// Listening older than this no longer takes the slot.
   static const recentListening = Duration(days: 7);
 
   static bool _initialized = false;
@@ -73,13 +60,10 @@ class QuickActionsService {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'pending') await _takePending();
     });
-    // The menu is only reachable from outside Huda: refresh as Huda leaves,
-    // when reading and listening places are final.
     _lifecycle = AppLifecycleListener(onHide: () => unawaited(sync()));
     unawaited(_takePending());
   }
 
-  /// Called from the app's builder: picks up the app's words and language.
   static void updateLocalizedLabels(BuildContext context) {
     if (_pending.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _flush());
@@ -95,7 +79,6 @@ class QuickActionsService {
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(sync()));
   }
 
-  /// Home runs the taps; any that arrived before it are run now.
   static void attach(AppShortcutOpener opener) {
     _opener = opener;
     WidgetsBinding.instance.addPostFrameCallback((_) => _flush());
@@ -105,7 +88,6 @@ class QuickActionsService {
     if (identical(_opener, opener)) _opener = null;
   }
 
-  /// Opens one launcher selection after validating its external identifier.
   static void open(String id) {
     final shortcut = AppShortcut.fromId(id);
     if (shortcut == null) return;
@@ -134,13 +116,11 @@ class QuickActionsService {
         open(id);
       }
     } on MissingPluginException {
-      // A background engine without an activity or scene.
     } on PlatformException catch (e) {
       debugPrint('Shortcuts takePending failed: $e');
     }
   }
 
-  /// Sends the current words to the platform.
   static Future<void> sync({DateTime? now}) async {
     final l10n = _l10n;
     if (l10n == null || !_supported) return;
@@ -150,8 +130,6 @@ class QuickActionsService {
           ? words.iosItems()
           : words.androidSpec();
       final key = jsonEncode(payload);
-      // Android recomposes its timed labels on every send (the prayer place
-      // may have changed); iOS items only change with their words.
       if (Platform.isIOS && key == _lastSent) return;
       await _channel.invokeMethod<Object?>(
         'update',
@@ -159,14 +137,11 @@ class QuickActionsService {
       );
       _lastSent = key;
     } on MissingPluginException {
-      // No native side in this engine.
     } catch (e) {
       debugPrint('Shortcuts update failed: $e');
     }
   }
 
-  /// Morning athkar from Fajr to Dhuhr, evening from Asr to Isha, else the
-  /// athkar list. The same windows name the Android shortcut.
   static String athkarRoute(DailyPrayerTimes? times, DateTime now) {
     if (times == null) return AppRoute.athkar;
     bool within(DateTime? from, DateTime? to) =>
@@ -199,7 +174,6 @@ class QuickActionsService {
   }
 }
 
-/// The recent listening that takes the slot.
 enum ListeningKind { recitation, radio, audiobook }
 
 class RecentListening {
@@ -210,7 +184,6 @@ class RecentListening {
   final String subtitle;
 }
 
-/// The shortcuts' words at one moment, in the app's language and format.
 class ShortcutWords {
   ShortcutWords({
     required this.l10n,
@@ -245,11 +218,9 @@ class ShortcutWords {
   final HudaFormat format;
   final String language;
 
-  /// "Al-Mulk · Page 562", or null with nothing read yet.
   final String? reading;
   final RecentListening? listening;
 
-  /// This Ramadan's fasting days (or the coming one's), if known.
   final DateTimeRange? ramadan;
   final bool inRamadan;
 
@@ -319,8 +290,6 @@ class ShortcutWords {
     return recent.firstOrNull?.$2;
   }
 
-  /// The fasting days of the Ramadan in progress or starting within two
-  /// months, by the app's Hijri calendar (with the user's adjustment).
   static DateTimeRange? ramadanWindow(
     DateTime now,
     HijriCalendarService hijri,
@@ -349,7 +318,6 @@ class ShortcutWords {
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 
-  /// The slot when it isn't Ramadan's: recent listening, else Tasbih.
   ({String id, String title, String? subtitle, String icon}) get _slot {
     final listening = this.listening;
     if (listening == null) {
@@ -364,7 +332,6 @@ class ShortcutWords {
     );
   }
 
-  /// iOS: finished items, nothing that follows the clock.
   List<Map<String, String>> iosItems() {
     Map<String, String> item(
       String type,
@@ -390,7 +357,6 @@ class ShortcutWords {
     ];
   }
 
-  /// Android: the words and templates; the native side fills in the times.
   Map<String, Object?> androidSpec() {
     Map<String, String> entry(
       String id,
@@ -403,8 +369,6 @@ class ShortcutWords {
     final ramadan = this.ramadan;
     return {
       'language': language,
-      // Launchers show either label (Samsung's menu: the short one), so the
-      // live words go in both.
       'quran': entry('quran', reading ?? l10n.quran, reading ?? l10n.quran),
       'kahf': entry('kahf', l10n.suratAlKahf, l10n.suratAlKahf, 'quran'),
       'prayer': entry('prayer', l10n.prayerTimes, l10n.prayerTimes),
@@ -413,8 +377,6 @@ class ShortcutWords {
       'athkar': entry('athkar', l10n.athkar, l10n.athkar),
       'morningAthkar': l10n.morningAthkar,
       'eveningAthkar': l10n.eveningAthkar,
-      // Android has one line, so the subtitle (reciter, station, book) is
-      // left to the glyph and the label.
       'slot': entry(slot.id, slot.title, slot.title, slot.icon),
       if (ramadan != null)
         'ramadan': {

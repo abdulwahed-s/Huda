@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Background with gradient -->
     <item>
         <shape android:shape="rectangle">
             <gradient
@@ -11,7 +10,6 @@
         </shape>
     </item>
     
-    <!-- Content overlay -->
     <item android:top="16dp" android:bottom="16dp" android:left="16dp" android:right="16dp">
         <shape android:shape="rectangle">
             <solid android:color="#00000000" />

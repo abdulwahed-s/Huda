@@ -5,13 +5,6 @@ import 'package:path/path.dart' as p;
 
 import 'atomic_file.dart';
 
-/// Counters for the pipeline's own health (plan section 4.6). Every drop,
-/// eviction, cap hit, parse failure and send failure lands here, so a quiet
-/// dashboard can be told apart from a broken reporter.
-///
-/// Persisted to `<diagnostics>/pipeline_stats.json`. Writes within one isolate
-/// are serialised. Two isolates updating at once can lose an increment, which
-/// is acceptable for statistics (the outbox itself never depends on this).
 class PipelineStats {
   PipelineStats(this.directory, {DateTime Function()? now, this.mutation})
     : _now = now ?? DateTime.now;
@@ -22,7 +15,6 @@ class PipelineStats {
 
   static const String fileName = 'pipeline_stats.json';
 
-  // Names used by Phase 1. Later phases add their own.
   static const String queued = 'queued';
   static const String sent = 'sent';
   static const String droppedCap = 'dropped_cap';
@@ -38,12 +30,8 @@ class PipelineStats {
   static const String shadowFailed = 'shadow_failed';
   static const String nativeParseFailures = 'native_parse_failures';
 
-  /// Reminder deliveries that failed before the first unlock (expected;
-  /// the repair re-arms them), counted instead of reported.
   static const String nativeHandledLocked = 'native_handled_locked';
 
-  /// iOS/macOS: MetricKit payload files with no diagnostic the mapping
-  /// knows (acknowledged, no event).
   static const String mxUnrecognized = 'mx_unrecognized';
   static const String lastSuccessAt = 'last_success_at';
   static const String sessionsEvicted = 'sessions_evicted';
@@ -51,7 +39,6 @@ class PipelineStats {
   static const String directoryMigrated = 'diagnostics_dir_migrated';
   static const String _migrationRecorded = '_diagnostics_dir_migrated';
 
-  /// Atomically counts the move at most once, including interrupted retries.
   Future<bool> recordDirectoryMigration() => _update((values) {
     if (values[_migrationRecorded] == true) return;
     values[_migrationRecorded] = true;
@@ -62,7 +49,6 @@ class PipelineStats {
 
   File get _file => File(p.join(directory.path, fileName));
 
-  /// Adds [by] to [name]. Never throws.
   Future<void> increment(String name, [int by = 1]) {
     if (by == 0) return Future<void>.value();
     return _update((values) {
@@ -75,8 +61,6 @@ class PipelineStats {
     (values) => values[lastSuccessAt] = _now().toUtc().toIso8601String(),
   );
 
-  /// Takes [taken] (an earlier [snapshot] that the heartbeat has now carried to
-  /// the server) out of the counters, so increments made since then are kept.
   Future<void> subtract(Map<String, Object?> taken) => _update((values) {
     taken.forEach((name, amount) {
       if (name == lastSuccessAt || amount is! int) return;
@@ -97,7 +81,6 @@ class PipelineStats {
       ..remove(_migrationRecorded);
   }
 
-  /// Clears the counters after the heartbeat has taken them (Phase 2).
   Future<void> reset() => _update((values) {
     final last = values[lastSuccessAt];
     final migrationRecorded = values[_migrationRecorded];
@@ -120,7 +103,6 @@ class PipelineStats {
             }) ??
             false;
       } catch (_) {
-        // Statistics must never break the pipeline.
         return false;
       }
     });

@@ -11,8 +11,6 @@ import '../../engine/strokes.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// Rain in a courtyard: rings run over a stone basin, a clay spout fills it,
-/// and everything in the pots drinks and comes into flower.
 class YardPage extends CardPage {
   YardPage(CardWords text)
     : super(
@@ -142,7 +140,6 @@ class YardPage extends CardPage {
   }
 
   void _yard() {
-    // The wall's crown of old tiles.
     for (double x = -8; x < 552; x += 17) {
       path(
         'M $x ${_wallTop + 6} Q ${x + 8.5} ${_wallTop - 13} ${x + 17} ${_wallTop + 6} Z',
@@ -150,7 +147,6 @@ class YardPage extends CardPage {
       );
     }
     rect(-10, _wallTop + 5, 560, 6, 0x48685f, .55);
-    // A tiled arch in the wall with a clay spout.
     path(
       'M 214 $_foot L 214 648 Q 214 612 270 596 Q 326 612 326 648 L 326 $_foot Z',
       0xf7f2de,
@@ -181,7 +177,6 @@ class YardPage extends CardPage {
     );
     oval(270, 690, 17, 4.6, 0x5a2c1e);
     oval(270, 690, 17, 4.6, 0xeab088, 1.4);
-    // Wet stone floor.
     rect(
       -10,
       _foot,
@@ -221,7 +216,6 @@ class YardPage extends CardPage {
         const [.45, 0],
       ),
     );
-    // Gleams of wet.
     for (int i = 0; i < 26; i++) {
       final y = _foot + 14 + r.nextDouble() * 230, xx = r.nextDouble() * 540;
       oval(
@@ -234,7 +228,6 @@ class YardPage extends CardPage {
         .16,
       );
     }
-    // The basin.
     shade(_bx, _by + 40, _rx * 2 + 60, 56, .40, 10, 0x1c3430);
     path(
       Path()..addOval(
@@ -331,7 +324,6 @@ class YardPage extends CardPage {
     pot(516, 902, 28, 0x3f7f86);
   }
 
-  /// A leaf that nods when a drop meets it.
   void _leaves(double x, double y, double size, int n, int seed) {
     final r = Random(seed);
     for (int i = 0; i < n; i++) {
@@ -373,7 +365,6 @@ class YardPage extends CardPage {
         0x3f7f4e,
         1.6,
       );
-      // The flower grows out of its bud.
       final bud = .5 * (1 - smooth(.06, .34, open));
       if (bud > .01) {
         place(
@@ -429,7 +420,6 @@ class YardPage extends CardPage {
       c.translate(0, down);
       layer('wall');
       layer('yard');
-      // The sun reaches the wall after the rain.
       rect(
         -10,
         _wallTop,
@@ -468,7 +458,6 @@ class YardPage extends CardPage {
             [.55 * after, 0],
           ),
         );
-        // Rings, each from one drop.
         for (int i = 0; i < 26; i++) {
           final long = 1.5 + r.nextDouble() * .7,
               n = t / long + r.nextDouble(),
@@ -493,7 +482,6 @@ class YardPage extends CardPage {
             );
           }
         }
-        // Where the spout's water falls in.
         for (int k = 0; k < 4; k++) {
           final f = (t * .8 + k / 4) % 1;
           oval(
@@ -507,7 +495,6 @@ class YardPage extends CardPage {
           );
         }
       });
-      // The spout.
       final s = Strokes();
       for (int i = 0; i < 46; i++) {
         final f = (r.nextDouble() + t * 1.7) % 1,
@@ -524,7 +511,6 @@ class YardPage extends CardPage {
         );
       }
       s.paint(this);
-      // What grows in the pots.
       _leaves(66, 792, 92, 9, 3);
       _flowers(66, 790, 46, 92, 8, 5, const [0xc9344c, 0xf5808c, 0xffd2d2]);
       _leaves(478, 784, 98, 9, 4);
@@ -534,7 +520,6 @@ class YardPage extends CardPage {
       _flowers(28, 868, 34, 60, 6, 9, const [0xdfe4f2, 0xffffff, 0xffffff]);
       _leaves(516, 862, 70, 7, 9);
       _flowers(516, 860, 34, 62, 6, 10, const [0xd87aa0, 0xffbfd2, 0xffffff]);
-      // Drops that jump on the stones.
       final k = Strokes();
       for (int i = 0; i < 60; i++) {
         final long = .55 + r.nextDouble() * .3,
@@ -554,7 +539,6 @@ class YardPage extends CardPage {
       }
       k.paint(this);
     });
-    // The rain itself; it is soft behind the words.
     final s = Strokes(), q = Random(40);
     for (int i = 0; i < 190; i++) {
       final v = 1.15 + q.nextDouble() * .5,

@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-// Unmodified OFL notices from the v1 downloads, available even offline.
 Stream<LicenseEntry> shareFontLicenses() async* {
   yield const LicenseEntryWithLineBreaks(
     ["Aref Ruqaa"],

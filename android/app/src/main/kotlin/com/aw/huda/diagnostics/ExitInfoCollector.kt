@@ -8,34 +8,12 @@ import androidx.annotation.RequiresApi
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
-/**
- * Reads `ApplicationExitInfo` records (API 30+, plan Phase 4 item 3) into the
- * native inbox.
- *
- * The OS keeps only 16 records per package (spike S2), and widget ticks,
- * alarms and WorkManager runs use slots too, so a crash could be evicted
- * before the person reopens the app. [drain] therefore also runs from
- * `HudaApplication.onCreate` on a background thread ([scheduleDrain],
- * throttled to once an hour), and the trace is parsed at drain time because
- * it goes away with its record.
- *
- * Two-phase handoff (principle 3): a record is written to the inbox (`fsync`)
- * **before** the cursor moves past it, and the inbox file is deleted only when
- * Dart acknowledges it after writing its outbox file.
- *
- * Cursor: first run sets it to "now" (older records predate this feature and
- * their build is unknown). After that a record is new when its timestamp is
- * past the cursor, or equal with an unseen `(pid, timestamp)`.
- *
- * Nothing here throws.
- */
 internal object ExitInfoCollector {
     const val DRAIN_INTERVAL_MS = 60 * 60 * 1000L
     private const val DRAIN_DELAY_MS = 2_000L
     private const val MAX_TOMBSTONE_BYTES = TombstoneParser.MAX_INPUT_BYTES
     private const val MAX_ANR_BYTES = 4 * 1024 * 1024
 
-    /** From `HudaApplication.onCreate`: a low-priority thread, after a short delay. */
     fun scheduleDrain(context: Context) {
         val app = context.applicationContext ?: context
         try {
@@ -43,8 +21,6 @@ internal object ExitInfoCollector {
                 try {
                     NativeDiagnostics.warmUp(app)
                     NativeDiagnostics.applyBaselineSummary(app)
-                    // Every process start (the hourly throttle below doesn't
-                    // apply): a crash loop must not grow the inbox between drains.
                     capInbox(app)
                     Thread.sleep(DRAIN_DELAY_MS)
                     drainIfDue(app)
@@ -63,8 +39,6 @@ internal object ExitInfoCollector {
         val store = NativeDiagnostics.store(context) ?: return
         synchronized(NativeStats.lock) {
             if (NativeConsent.generation(context) == null) {
-                // The last collection may predate withdrawal. A native-only
-                // process still retries an interrupted discard after restart.
                 discardPending(context, now)
                 return
             }
@@ -74,11 +48,6 @@ internal object ExitInfoCollector {
         }
     }
 
-    /**
-     * Persists every new record. Returns how many inbox files were written.
-     * Skipped entirely before the first unlock: the trace streams need it, and
-     * the records stay in the OS history until then.
-     */
     fun drain(context: Context, now: Long = System.currentTimeMillis()): Int {
         if (Build.VERSION.SDK_INT < 30) return 0
         return try {
@@ -88,11 +57,6 @@ internal object ExitInfoCollector {
         }
     }
 
-    /**
-     * Inbox caps, counted as `native_evicted`. Device-protected only, so it
-     * also runs before the first unlock: a direct-boot component
-     * crash-looping for days must not grow the inbox without bound.
-     */
     fun capInbox(context: Context, now: Long = System.currentTimeMillis()) {
         try {
             val store = NativeDiagnostics.store(context) ?: return
@@ -112,7 +76,6 @@ internal object ExitInfoCollector {
     @RequiresApi(30)
     private fun drain30(context: Context, now: Long): Int {
         val store = NativeDiagnostics.store(context) ?: return 0
-        // Caps first, and before the unlock check (see [capInbox]).
         capInbox(context, now)
         if (NativeDiagnostics.userUnlocked(context) != true) return 0
         val manager = context.getSystemService(ActivityManager::class.java) ?: return 0
@@ -123,10 +86,6 @@ internal object ExitInfoCollector {
             val keys = infos.map { ExitCursor.Key(it.pid, it.timestamp) }
             var selection = ExitCursor.select(state.cursor, state.seen, keys)
             if (selection.firstRun || state.cursor == null) {
-                // First run: start at this build's install/update time, so a
-                // crash before the first drain (a startup crash loop on a
-                // fresh install) is still read, and nothing older is (its
-                // build is unknown).
                 state.cursor = ExitCursor.firstRunCursor(NativeDiagnostics.lastUpdateTime(context), now)
                 state.seen.clear()
                 selection = ExitCursor.select(state.cursor, state.seen, keys)
@@ -147,7 +106,6 @@ internal object ExitInfoCollector {
                     is ExitReasons.Disposition.Event -> {
                         val (name, text) = record(info, disposition.kind, state)
                         if (!store.write(name, text)) {
-                            // Keep it in the OS history; the cursor stops here.
                             state.add(state.stats, "native_write_failures")
                             break
                         }
@@ -167,11 +125,6 @@ internal object ExitInfoCollector {
         }
     }
 
-    /**
-     * Advance past the retired interval, including OS records which only
-     * become visible after this call. Verify both the state and inbox cleanup
-     * before acknowledging a discard or opening a new native generation.
-     */
     fun discardPending(
         context: Context,
         now: Long = System.currentTimeMillis(),
@@ -252,7 +205,6 @@ internal object ExitInfoCollector {
                     }
                 }
             } else {
-                // Android 11 has the record but no tombstone (plan section 6).
                 map["trace"] = "no_trace"
             }
             "anr" -> {
@@ -282,7 +234,6 @@ internal object ExitInfoCollector {
         null
     }
 
-    /** At most [cap] bytes; a longer stream is cut (the parsers cope). */
     fun readCapped(stream: InputStream, cap: Int): ByteArray {
         val out = ByteArrayOutputStream(64 * 1024)
         val buffer = ByteArray(16 * 1024)

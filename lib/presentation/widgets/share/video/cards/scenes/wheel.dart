@@ -13,8 +13,6 @@ import '../../engine/water.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// A reward that did not stop: nobody is there, and the old water wheel turns
-/// on. It lifts the river, jar by jar, and the water runs to the gardens.
 class WheelPage extends CardPage {
   WheelPage(CardWords text)
     : super(
@@ -74,7 +72,7 @@ class WheelPage extends CardPage {
         (.52, 0xe0eed9),
         (.7, 0xfbf0cf),
         (.86, 0xffdfae),
-        (1, 0xfbcb95), //
+        (1, 0xfbcb95),
       ], seed: 27),
       cloudBank(
         'cloud',
@@ -178,7 +176,6 @@ class WheelPage extends CardPage {
     }
   }
 
-  /// The aqueduct that takes the water away to the right.
   void _arches() {
     final wall = Path()..addRect(box(196, _channel - 2, 360, 262));
     Path holes = Path();
@@ -226,14 +223,12 @@ class WheelPage extends CardPage {
         grad(0, 760, 0, 860, [0x4a6a52, 0x4a6a52], null, [0, .55]),
       );
     });
-    // Light on the right side of every pillar, dark under the arches.
     path(holes, 0x8a623c, 2.2, .7);
     group(() {
       c.clipPath(holes);
       c.translate(-5, -3);
       path(holes, 0x6a4a34, 10, .45);
     });
-    // The channel on top.
     rect(
       190,
       _channel - 8,
@@ -248,7 +243,6 @@ class WheelPage extends CardPage {
       (418.0, 602.0, 40.0),
       (512.0, 600.0, 30.0),
     ]) {
-      // Ferns that hang from the wet stone.
       for (int i = 0; i < 6; i++) {
         final bend = (i - 2.5) * 5.0,
             long = l * (.55 + .45 * sin(i * 1.7 + x).abs());
@@ -276,7 +270,6 @@ class WheelPage extends CardPage {
     }
   }
 
-  /// The masonry that carries the axle.
   void _stand() {
     for (final (k, f) in [
       (
@@ -309,7 +302,6 @@ class WheelPage extends CardPage {
     rect(150, 736, 52, 9, grad(150, 0, 202, 0, [0xcda271, 0xfff0cc]));
   }
 
-  /// Rims, spokes and paddles in old, wet wood.
   void _wheel() {
     final wood = radial(30, -40, 210, const [0xc99763, 0x9a6b42, 0x6a452c]);
     for (int i = 0; i < 40; i++) {
@@ -329,7 +321,6 @@ class WheelPage extends CardPage {
       oval(0, 0, r, r, wood, w);
       oval(0, 0, r + w * .24, r + w * .24, 0xf0cf98, .9, .6);
     }
-    // Sixteen spokes, crossed as the old carpenters set them.
     for (int i = 0; i < 16; i++) {
       final a = tau * i / 16;
       for (final off in const [.17, -.17]) {
@@ -437,7 +428,6 @@ class WheelPage extends CardPage {
 
   void _pour() {
     final s = Strokes(), r = Random(8);
-    // Each jar tips at the top; its water falls into the channel.
     for (int i = 0; i < _jars; i++) {
       final a = (tau * i / _jars + _turn) % tau, up = a > pi ? a - tau : a;
       if (up < -.10 || up > .74) continue;
@@ -459,7 +449,6 @@ class WheelPage extends CardPage {
         );
       }
     }
-    // It runs along the channel, and thin threads fall over its edge.
     path(
       Path()
         ..moveTo(200, _channel - 5)
@@ -497,7 +486,6 @@ class WheelPage extends CardPage {
         s.line(xx, y, xx, min(_river, y + 8 + 12 * f), 0xf6ffff, .9, .5);
       }
     }
-    // The wheel lifts drops out of the river.
     for (int i = 0; i < 70; i++) {
       final f = (r.nextDouble() + t * .9) % 1,
           a = pi + .25 + r.nextDouble() * 1.1,
@@ -572,12 +560,10 @@ class WheelPage extends CardPage {
         9,
         grad(0, _river - 3, 0, _river + 6, [0xf6fff8, 0xf6fff8], null, [.5, 0]),
       );
-      // The back of the jars, the wheel, then those in front.
       mask(Path()..addRect(box(-20, 520, 580, _river - 520 + 3)), () {
         place(_x, _y, 1, _turn, () => layer('wheel'));
         for (int i = 0; i < _jars; i++) {
           final a = tau * i / _jars + _turn, up = (a + pi) % tau - pi;
-          // A jar hangs upright until the top tips it.
           final tip = 1.9 * smooth(-.10, .34, up) * (1 - smooth(1.2, 2.9, up));
           place(
             _x + sin(a) * (_r + 2),

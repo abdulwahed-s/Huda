@@ -121,8 +121,6 @@ Future<void> _initializeNotificationServices() async {
     }
   }
   if (PlatformUtils.isMacOS) {
-    // macOS discards reminders while its pending queue is full. The prayer
-    // reconcile above releases capacity, so restore anything it dropped.
     await syncReminders('app-startup-after-prayers');
   }
 }
@@ -130,8 +128,6 @@ Future<void> _initializeNotificationServices() async {
 Future<void> _initializePrayerServices() async {
   final tracker = ServiceInitializationTracker();
   if (PlatformUtils.isAndroid) {
-    // Native code keeps the countdown alive by itself; this only repairs it,
-    // for example after Huda was force-stopped and its alarms were dropped.
     try {
       await AndroidPrayerCountdown.refresh();
     } catch (error) {

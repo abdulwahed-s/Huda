@@ -35,9 +35,6 @@ class ChecklistInlay {
     final scheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    // Details in the primary's own hue ("My color", gold on Gold) can't tell
-    // a month from a week, nor a mark from its ground: there each turns the
-    // other way round in lightness.
     final kin = _sameHue(tokens.ornament, scheme.primary);
     final cut = dark
         ? scheme.onPrimary
@@ -78,11 +75,9 @@ class ChecklistInlay {
   final Color open;
   final Color heart;
 
-  /// The marks cut into a week ([deep]) and into the star's [heart].
   final Color seal;
   final Color heartSeal;
 
-  /// A full month, its edge, its four petals and their heart.
   final Color crown;
   final Color crownEdge;
   final Color crownMark;

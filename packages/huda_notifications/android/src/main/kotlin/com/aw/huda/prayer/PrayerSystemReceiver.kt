@@ -7,7 +7,6 @@ class PrayerSystemReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in ACTIONS) return
         val runtime = PrayerNotificationRuntime.get(context)
-        // Bounded handoff only. A system broadcast never starts media playback.
         val pending = goAsync()
         runtime.maintenance.execute {
             try {
@@ -15,7 +14,6 @@ class PrayerSystemReceiver : BroadcastReceiver() {
                 runtime.sahur.migrate()
                 runtime.plans.repair(android.os.SystemClock.elapsedRealtime() + 7500)
                 runtime.reminders.repair()
-                // Re-arm stored plugin alarms after system changes.
                 if (intent.action in RESTART_ACTIONS) LegacyPluginAlarms.repair(runtime.context)
                 if (context.getSystemService(UserManager::class.java).isUserUnlocked) runtime.enqueueRenewal()
             } finally { pending.finish() }

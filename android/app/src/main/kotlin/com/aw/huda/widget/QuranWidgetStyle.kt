@@ -1,10 +1,5 @@
 package com.aw.huda.widget
 
-/**
- * One appearance of the Quran widget's colours. The app computes these from
- * its palette (`quran_widget_style.dart`) and syncs them as
- * `quranWidgetColors`; the widget never invents a colour of its own.
- */
 data class QuranWidgetColorSet(
     val field: Int,
     val fieldEnd: Int,
@@ -21,10 +16,6 @@ data class QuranWidgetColorSet(
 )
 
 object QuranWidgetColors {
-    /**
-     * Teal before the app's first sync, copied from
-     * `QuranWidgetColors.payload(AppColorTheme.teal)`.
-     */
     internal const val FALLBACK =
         """{"version":1,"palette":"teal",""" +
             """"light":{"field":"#FFD1DCDB","fieldEnd":"#FFBFD0CE","strapEdge":"#8C806C1E",""" +
@@ -41,7 +32,6 @@ object QuranWidgetColors {
     fun resolve(payload: String?, dark: Boolean): QuranWidgetColorSet =
         payload?.let { parse(it, dark) } ?: parse(FALLBACK, dark)!!
 
-    /** The `light` or `dark` set from a payload, or null when it is unusable. */
     internal fun parse(payload: String, dark: Boolean): QuranWidgetColorSet? {
         val key = if (dark) "dark" else "light"
         val body = Regex("\"$key\"\\s*:\\s*\\{([^}]*)\\}").find(payload)?.groupValues?.get(1)
@@ -67,12 +57,7 @@ object QuranWidgetColors {
     }
 }
 
-/** Mirrors `QuranWidgetGeometry.cycle` / `patternAt` in quran_widget_style.dart. */
 object QuranPatternCycle {
-    /**
-     * All thirteen patterns, the owner's four favourites twice, never the
-     * same one twice running.
-     */
     val cycle = intArrayOf(4, 5, 0, 6, 2, 7, 3, 8, 1, 9, 4, 10, 0, 11, 2, 12, 3)
 
     fun index(position: Int, count: Int): Int {

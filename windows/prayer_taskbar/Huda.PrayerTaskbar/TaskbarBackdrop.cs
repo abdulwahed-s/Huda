@@ -5,8 +5,6 @@ using System.Runtime.InteropServices;
 
 namespace Huda.PrayerTaskbar;
 
-// A transparent XAML brush alone leaves the island's opaque composition fill.
-// Give this island its own transparent backdrop without changing Explorer.
 internal sealed class TaskbarBackdrop : SystemBackdrop
 {
     private static Windows.System.DispatcherQueueController? _dispatcherController;
@@ -16,8 +14,6 @@ internal sealed class TaskbarBackdrop : SystemBackdrop
     protected override void OnTargetConnected(ICompositionSupportsSystemBackdrop target, XamlRoot root)
     {
         base.OnTargetConnected(target, root);
-        // The system compositor uses Windows.System's queue, independently of
-        // WinUI's Microsoft.UI dispatcher. Retain it for this UI thread's life.
         if (Windows.System.DispatcherQueue.GetForCurrentThread() is null)
         {
             var options = new DispatcherQueueOptions { Size = Marshal.SizeOf<DispatcherQueueOptions>(),

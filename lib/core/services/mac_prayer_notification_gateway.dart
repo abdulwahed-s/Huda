@@ -2,8 +2,6 @@ import 'package:huda/core/services/mac_prayer_bridge.dart';
 import 'package:huda/core/services/prayer_notification_models.dart';
 import 'package:huda/core/services/prayer_schedule_configuration.dart';
 
-/// Publications hand calculation and OS request ownership to the resident Mac
-/// service. Events returned here come from native pending-request readback.
 class MacPrayerNotificationGateway {
   Future<MacPrayerStatus> apply(PrayerScheduleConfiguration configuration) =>
       MacPrayerBridge.publishSchedule(configuration);

@@ -1,28 +1,12 @@
 import SwiftUI
 import WidgetKit
 
-// The prayer widget's home-screen faces: "the garland" (owner pick,
-// 2026-12-10). A wreath of soft five-petal roses and leaves around the
-// countdown opens from buds into bloom as the prayer comes nearer; "The day"
-// threads the five prayers on a vine, a rose at each.
-//
-// The geometry mirrors `prayer_widget_preview.dart` (Settings › Widgets) and
-// `PrayerGarlandRenderer.kt`; keep the three in step. Sizes below are in the
-// mockup's points (small 170, medium 364×170, large 364×382) and scale with
-// the widget.
-
-// MARK: - Colours
-
-/// The garland's colours, computed by the app from the palette's Lantern
-/// tokens (`PrayerWidgetColors` in Dart) for both appearances.
 struct PrayerGarlandColors {
     var plate: Color
     var plateEnd: Color
-    /// The painted plate's layers (see `PrayerPlate`).
     var plateTop: Color
     var plateBottom: Color
     var lantern: Color
-    /// Opaque; its alpha is `roseLightAlpha`, raised as the prayer nears.
     var roseLight: Color
     var roseLightAlpha: Double
     var vignette: Color
@@ -47,7 +31,6 @@ struct PrayerGarlandColors {
               let petalIn = color("petalIn"), let petalOut = color("petalOut"), let leaf = color("leaf")
         else { return nil }
         self.plate = plate; self.plateEnd = plateEnd; self.rim = rim
-        // Stored colours from before the painted plate keep the plain one.
         plateTop = color("plateTop") ?? plate
         plateBottom = color("plateBottom") ?? plateEnd
         lantern = color("lantern") ?? .clear
@@ -75,11 +58,8 @@ struct PrayerGarlandColors {
         petalIn = .white; petalOut = .white.opacity(0.7); leaf = .white.opacity(0.8)
     }
 
-    /// Tinted and clear home screens (and the Mac desktop behind windows):
-    /// the system recolours everything, so the garland is drawn in white.
     static let tinted = PrayerGarlandColors(white: ())
 
-    /// Teal, for before the app's first sync (the values the app computes).
     private static let fallbackLight = PrayerGarlandColors([
         "plate": "#FFECEDEC", "plateEnd": "#FFDAE3E1", "rim": "#2E806C1E", "ink": "#FF0E3936",
         "body": "#FF1A1C1B", "muted": "#E6464746", "faint": "#80464746", "accent": "#FF165A56",
@@ -97,8 +77,6 @@ struct PrayerGarlandColors {
         "roseLight": "#29ADB376", "vignette": "#42000000",
     ])!
 
-    /// Follows the app's appearance: its own light/dark choice, or the
-    /// device's when the app follows the system.
     static func resolve(_ appearance: PrayerWidgetAppearance, scheme: ColorScheme) -> PrayerGarlandColors {
         let dark = switch appearance.mode {
         case "dark": true
@@ -111,9 +89,6 @@ struct PrayerGarlandColors {
     }
 }
 
-// MARK: - Drawing
-
-/// The garland's drawing (numbers shared with Dart's `PrayerGarlandPaint`).
 enum PrayerGarlandDraw {
     static let rosesSmall = 18
     static let rosesLarge = 28
@@ -121,13 +96,10 @@ enum PrayerGarlandDraw {
     static let smallRose: CGFloat = 0.075
     static let headRose: CGFloat = 0.16
 
-    /// Radians of [fraction] round the wreath: from the top, clockwise, or
-    /// anticlockwise in a right-to-left language.
     static func angle(_ fraction: Double, rtl: Bool) -> CGFloat {
         CGFloat((-90 + (rtl ? -1 : 1) * fraction * 360) * .pi / 180)
     }
 
-    /// A soft pool of light.
     static func glow(_ ctx: GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ color: Color, _ alpha: Double) {
         guard r > 0 else { return }
         let gradient = Gradient(stops: [
@@ -141,8 +113,6 @@ enum PrayerGarlandDraw {
         )
     }
 
-    /// A rose of light: five soft petals, brighter at the heart; [bloom]
-    /// opens it from a bud (0) to a full flower (1).
     static func rose(
         _ ctx: GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ colors: PrayerGarlandColors,
         alpha: Double = 0.85, bloom: CGFloat = 1, rotation: CGFloat = 0, glowAlpha: Double = 0
@@ -169,7 +139,6 @@ enum PrayerGarlandDraw {
         )
     }
 
-    /// A leaf [length] long, turned [degrees] from upright.
     static func leaf(_ ctx: GraphicsContext, _ at: CGPoint, _ length: CGFloat, _ degrees: CGFloat, _ color: Color, _ alpha: Double) {
         let h = length / 2, b = length * 0.3
         var path = Path()
@@ -183,8 +152,6 @@ enum PrayerGarlandDraw {
         c.fill(path, with: .color(color.opacity(alpha)))
     }
 
-    /// The wreath: roses and pairs of leaves round a hairline, open up to
-    /// [progress], the newest glowing at the head.
     static func garland(
         _ ctx: GraphicsContext, center c: CGPoint, radius R: CGFloat, roses N: Int, progress n: Double,
         colors: PrayerGarlandColors, rtl: Bool, roseScale: CGFloat = 1
@@ -221,7 +188,6 @@ enum PrayerGarlandDraw {
 
     enum RoseState { case passed, next, future }
 
-    /// A prayer's rose on the vine.
     static func mark(_ ctx: GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ state: RoseState, _ colors: PrayerGarlandColors) {
         let rotation = (c.x * 7 + c.y * 3).truncatingRemainder(dividingBy: 72)
         switch state {
@@ -231,8 +197,6 @@ enum PrayerGarlandDraw {
         }
     }
 
-    /// "The day": a soft stem through the roses, a pair of leaves between
-    /// each, running across ([vertical] false) or down.
     static func vine(_ ctx: GraphicsContext, _ slots: [(CGPoint, RoseState)], radius r: CGFloat, vertical: Bool, colors: PrayerGarlandColors) {
         guard let first = slots.first?.0, let last = slots.last?.0, slots.count > 1 else { return }
         let forward: CGFloat = vertical ? 1 : (last.x > first.x ? 1 : -1)
@@ -258,11 +222,6 @@ enum PrayerGarlandDraw {
     }
 }
 
-// MARK: - The plate
-
-/// The plate (owner pick "A + B", 2026-12-10), as Dart's `PrayerPlate`: a
-/// deeper 170° fall, a lantern light from above, the next prayer's rose
-/// throwing its light across the plate, and a faint vignette.
 enum PrayerPlate {
     static func draw(_ ctx: GraphicsContext, size: CGSize, colors c: PrayerGarlandColors, light: CGPoint?, near: Double) {
         let w = size.width, h = size.height
@@ -290,7 +249,6 @@ enum PrayerPlate {
                 Gradient(stops: [.init(color: c.vignette.opacity(0), location: 0.58), .init(color: c.vignette, location: 1)]))
     }
 
-    /// A radial gradient stretched to an ellipse of radii [rx] × [ry], filling [rect].
     private static func ellipse(_ ctx: GraphicsContext, _ rect: CGRect, _ centre: CGPoint, _ rx: CGFloat, _ ry: CGFloat, _ gradient: Gradient) {
         guard rx > 0, ry > 0 else { return }
         let squash = ry / rx
@@ -302,8 +260,6 @@ enum PrayerPlate {
         c.fill(Path(local), with: .radialGradient(gradient, center: .zero, startRadius: 0, endRadius: rx))
     }
 
-    /// Where the plate's light comes from: the wreath's head, the next
-    /// prayer's rose on the vine, or the lone rose with no location.
     static func light(_ f: PrayerFaceContext, family: WidgetFamily, size: CGSize) -> CGPoint? {
         let k = f.k
         if f.entry.isEmptyState { return PrayerEmptyRose(family: family, size: size, k: k, rtl: f.rtl).center }
@@ -332,22 +288,16 @@ enum PrayerPlate {
     }
 }
 
-// MARK: - Shared pieces
-
-/// What a face needs: the entry, its colours and words, and the scale.
 struct PrayerFaceContext {
     let entry: PrayerWidgetEntry
     let colors: PrayerGarlandColors
     let format: PrayerWidgetFormat
-    /// Design points to the widget's points.
     let k: CGFloat
-    /// The Content size setting, for text.
     let text: CGFloat
     let tinted: Bool
 
     var rtl: Bool { format.isRTL }
 
-    /// The mockup's box for each size, in points.
     static func design(_ family: WidgetFamily) -> CGSize {
         switch family {
         case .systemSmall: CGSize(width: 170, height: 170)
@@ -368,10 +318,8 @@ struct PrayerFaceContext {
         )
     }
 
-    /// The saved location needs checking in the app.
     var verify: Bool { entry.settings.needsVerification }
 
-    /// "Location to verify", with its hollow rose, in place of a line.
     func note(_ key: String = "verifyShort", size: CGFloat) -> some View {
         HStack(spacing: 4 * k) {
             PrayerHollowRose()
@@ -398,7 +346,6 @@ struct PrayerFaceContext {
         return name(target, targetDate)
     }
 
-    /// "at 3:05 PM", or "until iqamah" while it counts to the iqamah.
     var sub: String {
         if entry.countdownMode == .elapsed { return format.string("untilIqamah") }
         guard let targetDate else { return "" }
@@ -407,10 +354,8 @@ struct PrayerFaceContext {
 
     var dayWords: [String: String] { format.day(entry.date) }
 
-    /// The timetable's own day: after Isha it's tomorrow's prayers.
     var timetableWords: [String: String] { format.day(five.first?.1 ?? entry.date) }
 
-    /// Where this prayer stands at this entry.
     func state(_ prayer: Prayer, _ date: Date) -> PrayerGarlandDraw.RoseState {
         if let targetDate, abs(date.timeIntervalSince(targetDate)) < 1, prayer == target { return .next }
         return date <= entry.date ? .passed : .future
@@ -424,10 +369,8 @@ struct PrayerFaceContext {
         }
     }
 
-    /// The five prayers of the entry's day.
     var five: [(Prayer, Date)] { entry.dayPrayers.filter { $0.0 != .sunrise } }
 
-    /// A date's eyebrow: small capitals in Latin scripts.
     func eyebrow(_ text: String) -> Text {
         Text(latin ? text.uppercased(with: Locale(identifier: format.language)) : text)
             .font(font(latin ? 10 : 12, bold: true))
@@ -435,7 +378,6 @@ struct PrayerFaceContext {
             .foregroundColor(colors.gilt)
     }
 
-    /// A time with its day period a little smaller and quieter.
     func time(_ date: Date, size: CGFloat, color: Color, bold: Bool = false) -> Text {
         let parts = format.clockParts(date)
         let clock = Text(parts.time).font(font(size, bold: bold)).foregroundColor(color)
@@ -444,13 +386,9 @@ struct PrayerFaceContext {
         return format.periodFirst ? small + Text("\u{00A0}") + clock : clock + Text("\u{00A0}") + small
     }
 
-    /// A time without its period: "3:05".
     func bare(_ date: Date) -> String { format.clockParts(date).time }
 }
 
-/// The live countdown: the system's timer ("1:11:20", "44:20"). A live
-/// minute-only count doesn't exist: at minute precision the system writes
-/// the units out ("1 hour, 11 minutes"), too long for the wreath.
 struct PrayerCountdownText: View {
     let entry: PrayerWidgetEntry
     let format: PrayerWidgetFormat
@@ -465,14 +403,12 @@ struct PrayerCountdownText: View {
         }
     }
 
-    /// For text runs: the same timer as a `Text`.
     static func text(_ entry: PrayerWidgetEntry) -> Text? {
         guard let target = entry.countdownTargetDate, target > entry.date else { return nil }
         return Text(timerInterval: entry.date...target, countsDown: true, showsHours: true)
     }
 }
 
-/// Name · dotted leaders · time.
 struct PrayerLeaderRow<Trailing: View>: View {
     let name: Text
     let trailing: Trailing
@@ -498,8 +434,6 @@ struct PrayerLeaderRow<Trailing: View>: View {
         }
     }
 }
-
-// MARK: - The widget
 
 struct PrayerCelestialWidgetView: View {
     let entry: PrayerWidgetEntry
@@ -536,14 +470,11 @@ struct PrayerCelestialWidgetView: View {
     }
 }
 
-/// The name and countdown in the wreath's heart.
 private struct PrayerHeart: View {
     let f: PrayerFaceContext
     let name: CGFloat
     let count: CGFloat
     let sub: CGFloat
-    /// The line under the countdown becomes "Location to verify" when the
-    /// location needs checking (not on large, which has the voice line).
     var noteInSub = true
 
     var body: some View {
@@ -586,7 +517,6 @@ private struct PrayerGarlandLayer: View {
             PrayerGarlandDraw.garland(ctx, center: center, radius: radius, roses: roses,
                                       progress: f.entry.progress, colors: f.colors, rtl: f.rtl)
         }
-        // Canvas doesn't mirror itself; the centre is already placed.
         .environment(\.layoutDirection, .leftToRight)
         .widgetAccentable()
     }
@@ -611,8 +541,6 @@ struct PrayerNextMedium: View {
     let f: PrayerFaceContext
     let size: CGSize
 
-    /// The coming prayer and the two after it; earlier ones fill in when
-    /// it's late in the day, so there are always three rows.
     private var rows: [(Prayer, Date)] {
         let five = f.five
         guard let index = five.firstIndex(where: { f.state($0.0, $0.1) == .next }) else {
@@ -631,7 +559,6 @@ struct PrayerNextMedium: View {
         ZStack(alignment: .topLeading) {
             PrayerGarlandLayer(f: f, center: CGPoint(x: cx, y: size.height / 2),
                                radius: 60 * k, roses: PrayerGarlandDraw.rosesSmall)
-            // The heart: centred in the wreath, on the leading side.
             HStack(spacing: 0) {
                 PrayerHeart(f: f, name: 13, count: 32, sub: 0)
                     .frame(width: 104 * k)
@@ -727,7 +654,6 @@ struct PrayerDayLarge: View {
     var body: some View { PrayerDayColumn(f: f, size: size, large: true) }
 }
 
-/// "The day", small and large: the five prayers down a vine.
 private struct PrayerDayColumn: View {
     let f: PrayerFaceContext
     let size: CGSize
@@ -823,8 +749,6 @@ private struct PrayerDayColumn: View {
     }
 }
 
-/// "The day", medium: five roses across on a vine, the names and times
-/// beneath.
 struct PrayerDayMedium: View {
     let f: PrayerFaceContext
     let size: CGSize
@@ -875,11 +799,9 @@ struct PrayerDayMedium: View {
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
-        // Positions are already mirrored for right-to-left.
         .environment(\.layoutDirection, .leftToRight)
     }
 
-    /// "Asr in 1:11" with the live timer in place of {time}.
     private var inText: Text {
         let template = f.format.string("prayerInTime", prayer: f.targetName)
         guard let timer = PrayerCountdownText.text(f.entry),
@@ -888,7 +810,6 @@ struct PrayerDayMedium: View {
     }
 }
 
-/// A hollow five-petal rose: the mark for "something to check".
 struct PrayerHollowRose: Shape {
     func path(in rect: CGRect) -> Path {
         let r = min(rect.width, rect.height) / 2 * 0.92
@@ -903,10 +824,6 @@ struct PrayerHollowRose: Shape {
     }
 }
 
-// MARK: - No location yet
-
-/// With no location: one rose, a soft light, and the words (owner pick
-/// "N2", 2026-12-10); the same for both designs.
 struct PrayerEmptyRose {
     let center: CGPoint
     let radius: CGFloat

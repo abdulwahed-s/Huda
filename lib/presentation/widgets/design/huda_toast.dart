@@ -34,10 +34,6 @@ class HudaToast extends StatelessWidget {
   static TextStyle? _actionStyle(BuildContext context) =>
       Theme.of(context).textTheme.labelLarge;
 
-  /// The pill's width with its message on one line, up to [_maxWidth].
-  ///
-  /// A [SnackBar] takes every touch across its whole width, so it must be as
-  /// wide as the pill and no wider, or it blocks the buttons beside it.
   static double widthOf(
     BuildContext context, {
     required String message,
@@ -67,8 +63,6 @@ class HudaToast extends StatelessWidget {
         _gap +
         measure(message, _messageStyle(context));
     if (actionLabel != null) {
-      // The button's padding grows with the text; a little room to spare
-      // only leaves the pill centered in it.
       width +=
           _actionGap +
           math.max(64, measure(actionLabel, _actionStyle(context)) + 32);
@@ -167,7 +161,6 @@ void showHudaToast(
   );
   EdgeInsets? margin;
   if (fold.avoided && fold.splitsHorizontally) {
-    // Centered on one side of the fold, still no wider than the pill.
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final left = rtl ? 0.0 : fold.end;
     final right = rtl ? fold.start : screen;
@@ -185,8 +178,6 @@ void showHudaToast(
         elevation: 0,
         padding: EdgeInsets.zero,
         margin: margin,
-        // The height off the bottom comes from the theme, so a page with
-        // buttons there can lift the toast above them.
         width: margin == null ? math.min(toastWidth, screen - 32) : null,
         hitTestBehavior: HitTestBehavior.deferToChild,
         duration: duration,

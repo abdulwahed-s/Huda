@@ -12,7 +12,6 @@ import '../card_stage.dart';
 import '../card_world.dart';
 import '../m9/m9.dart';
 
-/// Thanks: a table under the vine, with fruit from the garden.
 class ThanksPage extends CardPage {
   ThanksPage(CardWords text)
     : super(
@@ -50,7 +49,6 @@ class ThanksPage extends CardPage {
   @override
   FilmNature get nature => around(NatureSound.birds);
 
-  /// The figs and pomegranates of the approved card.
   late final _garden = borrow(
     M9Stage(const CardFilmSpec.pieces(CardWorld.gratitude, '36')),
   );
@@ -150,7 +148,6 @@ class ThanksPage extends CardPage {
   }
 
   void _ledge() {
-    // Whitewashed ledge with a row of tiles.
     rect(-10, 0, 560, 260, grad(0, 0, 0, 220, [0xfff3d6, 0xf3d3a2, 0xd99f6c]));
     line(-10, 1, 550, 1, 0xffffff, 3, .9);
     rect(-10, 66, 560, 7, 0xc98f58, .55);
@@ -191,7 +188,6 @@ class ThanksPage extends CardPage {
       brush(0x4a2414, 0, .45)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
-    // A footed dish in turned copper.
     final metal = grad(-150, 0, 150, 0, [
       0x7a3f1f,
       0xd98f4a,
@@ -244,7 +240,6 @@ class ThanksPage extends CardPage {
         dot(0, 0, 1.4, 0x7a3f1f);
       });
     }
-    // Seeds fallen on the ledge.
     final r = Random(3);
     for (int i = 0; i < 12; i++) {
       final x = (i.isEven ? -1 : 1) * (70 + r.nextDouble() * 78),
@@ -261,7 +256,6 @@ class ThanksPage extends CardPage {
     }
   }
 
-  /// A vine leaf with five lobes, seen with light through it.
   void _vineLeaf(
     double x,
     double y,
@@ -293,7 +287,6 @@ class ThanksPage extends CardPage {
     path(f, blend(dark, 0x14301c, .35), .9, .8);
   });
 
-  /// A bunch of grapes hanging from (0, 0).
   void _grapes(int seed, List<int> k) {
     const r = 9.2;
     final g = Random(seed);
@@ -323,7 +316,6 @@ class ThanksPage extends CardPage {
           k[0],
         ]),
       );
-      // Bloom on the skin, a window of light, and light through the edge.
       path(
         Path()
           ..addArc(Rect.fromCircle(center: p(x, y), radius: r * .80), .5, 1.7),
@@ -423,14 +415,12 @@ class ThanksPage extends CardPage {
       c.translate(0, 790 + down);
       layer('ledge');
       place(270, 4, 1, 0, () => layer('dish'));
-      // Leaf shade moving over the wall.
       for (int i = 0; i < 8; i++) {
         final x = 20 + i * 72.0 + 9 * sin(t * .6 + i),
             y = 16 + (i % 3) * 14 + 4 * sin(t * .5 + i * 2);
         oval(x, y, 34, 10, radial(x, y, 34, [0x8a5a34, 0x8a5a34], [.16, 0]));
       }
     });
-    // Warm dust in the light.
     final r = Random(70);
     for (int i = 0; i < 20; i++) {
       final x = r.nextDouble() * 540 + 12 * sin(t * .3 + i),

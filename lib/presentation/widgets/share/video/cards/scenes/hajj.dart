@@ -12,8 +12,6 @@ import '../card_stage.dart';
 import '../card_world.dart';
 import '../m9/m9.dart';
 
-/// Hajj: the plain of Arafah at sunrise, white tents row behind row, and the
-/// hill of mercy with its pillar.
 class HajjPage extends CardPage {
   HajjPage(CardWords text)
     : super(
@@ -28,8 +26,6 @@ class HajjPage extends CardPage {
         ),
       );
 
-  /// The day of Arafah is about its last hour, and the days after it end the
-  /// same way: the plain before sunset.
   late final bool _late = const {'10', '26'}.contains(text.entry.id);
 
   @override
@@ -55,7 +51,6 @@ class HajjPage extends CardPage {
   @override
   FilmNature get nature => around(NatureSound.plain);
 
-  /// The stones and the hill of the approved Hajj card.
   late final _stones = borrow(
     M9Stage(const CardFilmSpec.pieces(CardWorld.hajj, '27')),
   );
@@ -151,7 +146,6 @@ class HajjPage extends CardPage {
 
   void _hill() {
     final s = _stones..begin(c, 0);
-    // The hill without its plain.
     final cut = Path()
       ..moveTo(60, 190)
       ..lineTo(500, 190)
@@ -196,12 +190,9 @@ class HajjPage extends CardPage {
 
   static const _hillSize = 1.28;
 
-  /// A white tent, 100 wide and about 86 tall, standing on (0, 0), its light
-  /// from behind on the left.
   void _tent(bool open) {
     const light = 0xfffaf0, mid = 0xf2dccb, shade = 0xb99aa6, warm = 0xffcf96;
     oval(6, 1, 62, 7, 0x6b3b3f, 0, .28);
-    // Walls: the front turned to us, the side in shade.
     path(
       'M -48 -34 L 14 -30 L 14 0 L -46 0 Z',
       grad(-48, 0, 14, 0, [light, mid]),
@@ -218,7 +209,6 @@ class HajjPage extends CardPage {
       path('M -24 0 L -24 -25 Q -29 -13 -30 0 Z', light);
       path('M -10 0 L -10 -25 Q -5 -13 -4 0 Z', mid);
     }
-    // Roof, its cloth sagging between the poles.
     path(
       'M -52 -33 Q -22 -44 -4 -84 Q 2 -46 16 -29 Q -18 -28 -52 -33 Z',
       grad(-52, -40, 10, -50, [warm, light, mid]),
@@ -246,7 +236,6 @@ class HajjPage extends CardPage {
     ]) {
       path(v, 0x7d5d74, .7, .5);
     }
-    // A scalloped edge.
     for (int i = 0; i < 11; i++) {
       final x = -51 + i * 6.1, y = -33 + i * .42;
       path(
@@ -285,7 +274,6 @@ class HajjPage extends CardPage {
         .10 + r.nextDouble() * .18,
       );
     }
-    // The way through the middle.
     final road = Path()
       ..moveTo(292, 724)
       ..cubicTo(300, 780, 236, 800, 250, 860)
@@ -313,7 +301,6 @@ class HajjPage extends CardPage {
     });
   }
 
-  /// Rows of tents, far to near. Each: y, size, gap, how far the way opens.
   static const _rows = [
     (728.0, .20, 21.0, 10.0),
     (738.0, .27, 28.0, 14.0),
@@ -358,7 +345,6 @@ class HajjPage extends CardPage {
     });
     group(() {
       c.translate(0, down * .96);
-      // Morning air, then the hill.
       rect(
         0,
         640,
@@ -392,7 +378,6 @@ class HajjPage extends CardPage {
             });
           }
         }
-        // Warm air between the rows.
         if (j < 5) {
           rect(
             0,
@@ -411,7 +396,6 @@ class HajjPage extends CardPage {
           );
         }
       }
-      // Low sun over the canvas.
       dot(
         sunX,
         720,

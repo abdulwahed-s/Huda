@@ -22,15 +22,6 @@ import 'package:huda/presentation/widgets/home/home_reading.dart';
 import 'package:huda/presentation/widgets/home/special_event/day/day_home.dart';
 import 'package:huda/presentation/widgets/home/special_event/day/day_moment.dart';
 
-/// Quran journey, "today's ayah" (owner's pick F with Khatma C2,
-/// 2026-12-12): the Qur'an greets you with today's ayah, large, with its
-/// translation; right under it one bar holds the way back in (reading and
-/// listening, the radio under them), and the Khatma closes the hero as an
-/// illuminated band. A special day opens between the hero and
-/// the page. The page holds the tools: the Quran's four first, then the rest. A column on phones (the hero ending
-/// on a soft curve), two panes split at the fold or beside the page on wide
-/// windows, and the ayah beside the way back in above the fold on a
-/// tabletop.
 class QuranJourneyHome extends StatefulWidget {
   const QuranJourneyHome({
     super.key,
@@ -159,7 +150,6 @@ class _QuranJourneyHomeState extends State<QuranJourneyHome> {
           CustomScrollView(
             controller: _scroll,
             slivers: [
-              // One sliver, so a turning leaf passes over the hero.
               SliverToBoxAdapter(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -195,8 +185,6 @@ class _QuranJourneyHomeState extends State<QuranJourneyHome> {
     );
   }
 
-  /// The page under (or beside) the hero: the Quran's four tools, then the
-  /// rest (with "View More" inline on wide windows).
   Widget _page(
     BuildContext context, {
     required bool spansFold,
@@ -245,8 +233,6 @@ class _QuranJourneyHomeState extends State<QuranJourneyHome> {
   }
 }
 
-/// The hero on the night chrome: the logo, today's ayah, the way back in
-/// and the Khatma.
 class _Hero extends StatelessWidget {
   const _Hero({required this.actions, required this.mode});
 
@@ -268,8 +254,6 @@ class _Hero extends StatelessWidget {
           : tokens.space.lg +
                 (mode == _HeroMode.pane ? media.padding.bottom : 0),
     );
-    // A reload (a Khatma day marked done, say) keeps the last data on
-    // screen rather than flashing back to loading.
     final content = BlocBuilder<HomeCubit, HomeState>(
       buildWhen: (a, b) => !(a is HomeLoaded && b is HomeLoading),
       builder: (context, state) => _content(context, state),

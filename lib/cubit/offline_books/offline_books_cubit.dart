@@ -14,7 +14,6 @@ class OfflineBooksCubit extends Cubit<OfflineBooksState>
   final OfflineBooksService _offlineBooksService = OfflineBooksService();
 
   Future<void> fetchOfflineBooks() async {
-    // Offline books not supported on web
     if (kIsWeb) {
       emit(OfflineBooksEmpty());
       return;

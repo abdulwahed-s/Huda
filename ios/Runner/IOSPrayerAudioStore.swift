@@ -3,15 +3,9 @@ import AVFoundation
 import CryptoKit
 
 struct IOSPrayerAudioStore {
-  /// Huda ships one recording, `full.mp3`; the notification clip and alarm
-  /// files are made from it in Library/Sounds. The default keeps the names the
-  /// bundled files had, so alerts scheduled before an update still find them.
   static let defaultShortName = "adhan.caf"
   static let defaultFullName = "adhan_full.caf"
   static let defaultOpeningName = "adhan_opening.caf"
-  /// AlarmKit repeats a custom sound until Stop; silence after the adhan
-  /// (whole or opening) makes it play once. 30 min so an unanswered
-  /// alarm doesn't start again (~0.45 MB of AAC silence per file).
   static let alarmPadding: Double = 30 * 60
   static let paddingTag = "p\(Int(alarmPadding / 60))"
   static let bundledFull = Bundle.main.url(forResource: "full", withExtension: "mp3", subdirectory: "Adhan/v1/huda-default")
@@ -20,8 +14,6 @@ struct IOSPrayerAudioStore {
   init() {
     sounds = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("Sounds", isDirectory: true)
   }
-  /// A 29-second alarm chime for pre-AlarmKit notifications. The OS plays it
-  /// once, including when Huda is terminated; no silent background audio.
   func prepareSahurSound() throws {
     let target = sounds.appendingPathComponent("huda-sahur.caf")
     guard !FileManager.default.fileExists(atPath: target.path) else { return }
@@ -47,9 +39,6 @@ struct IOSPrayerAudioStore {
     }
     try FileManager.default.moveItem(at: temporary, to: target)
   }
-  /// Makes the default's clip, and its alarm files (whole and opening) when
-  /// [full], once per bundled recording. False when the clip can't be made; prayers then use
-  /// the system sound.
   @discardableResult
   func prepareDefault(full withFull: Bool) -> Bool {
     guard let source = Self.bundledFull,
@@ -71,17 +60,12 @@ struct IOSPrayerAudioStore {
       return true
     } catch { return false }
   }
-  /// Writes the first [limit] seconds (all when nil) of [source], faded out
-  /// when cut, then [padding] seconds of silence, as a CAF.
   func derive(_ source: URL, to target: URL, limit: Double?, padding: Double, format: AudioFormatID) throws {
     let input = try AVAudioFile(forReading: source)
     let pcm = input.processingFormat
     guard pcm.channelCount == 1 || pcm.channelCount == 2 else { throw IOSPrayerError.invalid("audioInvalid") }
     let rate = pcm.sampleRate
     var settings: [String: Any] = [AVFormatIDKey: format, AVSampleRateKey: rate, AVNumberOfChannelsKey: 1]
-    // Mono AAC caps its bit rate by sample rate: 64 kbps fails for the 16 kHz
-    // reciter clips (AudioCodecInitialize, iPhone 11 / iOS 26), so those
-    // use the encoder's default rate instead.
     if format == kAudioFormatMPEG4AAC, rate >= 32_000 { settings[AVEncoderBitRateKey] = 64_000 }
     try FileManager.default.createDirectory(at: sounds, withIntermediateDirectories: true)
     let temporary = sounds.appendingPathComponent(".\(target.lastPathComponent).\(UUID().uuidString).caf")
@@ -122,7 +106,6 @@ struct IOSPrayerAudioStore {
         }
       }
     }
-    // Closing the writer finishes the file; check it decodes before using it.
     let check = try AVAudioFile(forReading: temporary)
     guard check.length > 0 else { throw IOSPrayerError.invalid("audioDecode") }
     if FileManager.default.fileExists(atPath: target.path) {
@@ -131,7 +114,6 @@ struct IOSPrayerAudioStore {
       try FileManager.default.moveItem(at: temporary, to: target)
     }
   }
-  /// Makes a downloaded reciter's alarm file from its verified `full.mp3`.
   func installFull(path: String, reciter: String, version: String, bytes: Int, hash: String) throws -> String {
     guard hash.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil, bytes > 0, bytes <= 8_388_608
     else { throw IOSPrayerError.invalid("audioInvalid") }
@@ -149,7 +131,6 @@ struct IOSPrayerAudioStore {
     }
     return name
   }
-  /// Makes the opening-only alarm file from an installed reciter's clip.
   func installOpening(_ audio: IOSPrayerInstalledAudio) throws -> String {
     guard ready(audio) else { throw IOSPrayerError.invalid("audioMissing") }
     let name = "huda-\(audio.version)-\(audio.reciterId)-opening-\(Self.paddingTag)-\(audio.shortHash.prefix(16)).caf"
@@ -160,7 +141,6 @@ struct IOSPrayerAudioStore {
     }
     return name
   }
-  /// Files made with another padding are outdated, so they're made again.
   func fullReady(_ audio: IOSPrayerInstalledAudio) -> Bool { exists(audio.fullName) }
   func openingReady(_ audio: IOSPrayerInstalledAudio) -> Bool { exists(audio.openingName) }
   private func exists(_ name: String?) -> Bool {
@@ -191,8 +171,6 @@ struct IOSPrayerAudioStore {
     guard decoder.prepareToPlay() else { throw IOSPrayerError.invalid("audioDecode") }
     let name = "huda-\(version)-\(reciter)-\(hash).\(source.pathExtension.lowercased())"
     try FileManager.default.createDirectory(at: sounds, withIntermediateDirectories: true)
-    // Immutable names keep old scheduled alerts valid. Cleanup deliberately
-    // retains prior versions until their notification/alarm references expire.
     try data.write(to: sounds.appendingPathComponent(name), options: .atomic)
     return IOSPrayerInstalledAudio(reciterId: reciter, version: version, shortName: name, shortHash: hash, duration: duration)
   }

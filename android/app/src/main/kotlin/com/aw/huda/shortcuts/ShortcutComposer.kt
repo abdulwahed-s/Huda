@@ -7,7 +7,6 @@ import java.util.Locale
 import java.util.TimeZone
 import org.json.JSONObject
 
-/** One app-icon shortcut: its id (what Huda opens), labels and icon. */
 internal data class ShortcutLine(
     val id: String,
     val label: String,
@@ -15,7 +14,6 @@ internal data class ShortcutLine(
     val icon: String,
 )
 
-/** A plain shortcut the app named: its long and short label (launchers show either). */
 internal data class ShortcutEntry(
     val id: String,
     val label: String,
@@ -23,35 +21,23 @@ internal data class ShortcutEntry(
     val icon: String,
 )
 
-/**
- * The app's words for the shortcuts (`AppShortcuts` in Dart). Everything
- * that depends on the clock (next prayer, which athkar, Friday, Ramadan) is
- * left as a template and filled in here, at each prayer, so a label is never
- * older than the last prayer time.
- */
 internal data class ShortcutSpec(
     val language: String,
     val quran: ShortcutEntry,
     val kahf: ShortcutEntry,
     val prayer: ShortcutEntry,
-    /** "Next: {prayer} at {time}". */
     val nextPrayer: String,
-    /** The short label, "{prayer} {time}": Samsung's menu shows only this one. */
     val nextPrayerShort: String,
     val athkar: ShortcutEntry,
     val morningAthkar: String,
     val eveningAthkar: String,
-    /** Recent listening or the fallback (Tasbih). */
     val slot: ShortcutEntry,
     val ramadan: Ramadan?,
-    /** Prayer names before the prayer widget's words reach this phone. */
     val names: Map<String, String>,
 ) {
     data class Ramadan(
-        /** First and last fasting day, "yyyy-MM-dd" in the prayer place's zone. */
         val start: String,
         val end: String,
-        /** "Iftar · {time}" and "Suhoor · {time}". */
         val iftar: String,
         val suhoor: String,
     )
@@ -106,14 +92,9 @@ internal object ShortcutComposer {
 
     data class Result(
         val lines: List<ShortcutLine>,
-        /** When a label next changes (the next prayer), or null without prayer times. */
         val nextChange: Date?,
     )
 
-    /**
-     * The four shortcuts at [now]. [events] is the prayer timeline around
-     * now; [name] and [clock] word a prayer and a time the way the app does.
-     */
     fun compose(
         spec: ShortcutSpec,
         now: Date,
@@ -134,15 +115,12 @@ internal object ShortcutComposer {
             )
         }
 
-        // Friday from Fajr to Maghrib: Al-Kahf takes the Quran's place.
         val kahfDay = previous != null &&
             previous.kind in setOf(PrayerKind.FAJR, PrayerKind.DHUHR, PrayerKind.ASR) &&
             day(previous.time).get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY &&
             key(previous.time) == key(now)
         val quran = if (kahfDay) spec.kahf else spec.quran
 
-        // Launchers show either label (Samsung's menu: the short one), so both
-        // carry the live words.
         val prayer = if (next != null) {
             fun fill(template: String) = template
                 .replace("{prayer}", name(next.kind, next.time))
@@ -152,7 +130,6 @@ internal object ShortcutComposer {
             spec.prayer
         }
 
-        // Morning athkar from Fajr to Dhuhr, evening from Asr to Isha.
         val athkar = when (previous?.kind) {
             PrayerKind.FAJR -> spec.athkar.copy(label = spec.morningAthkar, short = spec.morningAthkar)
             PrayerKind.ASR, PrayerKind.MAGHRIB ->
@@ -160,7 +137,6 @@ internal object ShortcutComposer {
             else -> spec.athkar
         }
 
-        // In Ramadan: iftar until Maghrib, then the coming suhoor (until Fajr).
         val ramadan = spec.ramadan?.let { r ->
             val upcoming = prayers.firstOrNull {
                 it.time.after(now) && (it.kind == PrayerKind.MAGHRIB || it.kind == PrayerKind.FAJR)

@@ -8,12 +8,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../services/prayer_time_zone_service.dart';
 
-/// The `app` and `device` blocks of the envelope (plan section 4.1), built for
-/// every platform from `device_info_plus` and `package_info_plus`.
-///
-/// Native-only fields (Vulkan level, GPU, thermal state, ...) come from the
-/// Phase 4/5/5b `deviceSnapshot` and stay `null` until then. Nothing here
-/// reads the computer name, user name or any identifier.
 class DeviceSnapshot {
   const DeviceSnapshot({required this.app, required this.device});
 
@@ -24,15 +18,10 @@ class DeviceSnapshot {
 abstract final class DeviceInfoCollector {
   static Future<DeviceSnapshot>? _cached;
 
-  /// The native `deviceSnapshot` (main isolate): Android GPU API levels and
-  /// the low-RAM flag, the iOS OS build, Rosetta on macOS: values the plugins
-  /// don't expose.
   static Future<Map<String, Object?>?> Function()? nativeSnapshot;
 
   static Future<DeviceSnapshot> collect() => _cached ??= _collect();
 
-  /// What an event carries when the plugins couldn't answer: the real
-  /// platform and channel, nothing else.
   static DeviceSnapshot minimal() => DeviceSnapshot(
     app: <String, Object?>{
       'channel': _channel(),
@@ -78,7 +67,6 @@ abstract final class DeviceInfoCollector {
     return <String, Object?>{
       'version': version,
       'build': build,
-      // Dart events always run in the build that is reporting them.
       'build_source': 'current',
       'previous_build': null,
       'first_launch_after_update': null,
@@ -218,8 +206,6 @@ abstract final class DeviceInfoCollector {
           };
       }
     } catch (_) {
-      // A plugin that is unavailable here (background isolate, headless
-      // engine) leaves the fields null; the event is still worth sending.
     }
     if (Platform.isIOS || Platform.isWindows || Platform.isLinux) {
       await _addNative(device);
@@ -227,8 +213,6 @@ abstract final class DeviceInfoCollector {
     return device;
   }
 
-  /// `vulkan_level` is the hardware Vulkan version (e.g. `0x00403000` = 1.3),
-  /// `vulkan_hw_level` the feature level, `gles_version` e.g. `3.2`.
   static Future<void> _addNative(Map<String, Object?> device) async {
     try {
       final native = await nativeSnapshot?.call().timeout(
@@ -247,8 +231,6 @@ abstract final class DeviceInfoCollector {
       if (native['low_ram_device'] is bool) {
         device['low_ram_device'] = native['low_ram_device'];
       }
-      // iOS/macOS: `kern.osversion` (e.g. `23A344`, which an OS update
-      // changes), `hw.machine`/`hw.model`, Rosetta.
       if (device['os_build'] == null && native['os_build'] is String) {
         device['os_build'] = native['os_build'];
       }
@@ -280,8 +262,6 @@ abstract final class DeviceInfoCollector {
     final details = native[platform];
     if (details is Map) {
       if (platform == 'linux') {
-        // In a strict snap the plugin may see the base image. The native
-        // block omits distro fields when the host release file is unreadable.
         device[platform] = Map<String, Object?>.from(details);
         device['os_version'] = details['distro_version'];
         device['os_build'] = null;
@@ -324,8 +304,6 @@ abstract final class DeviceInfoCollector {
     }
   }
 
-  /// Device time zone, never the prayer location (plan D7). The IANA name is
-  /// only known when the prayer code already resolved it.
   static Map<String, Object?> _timezone() {
     try {
       final now = DateTime.now();

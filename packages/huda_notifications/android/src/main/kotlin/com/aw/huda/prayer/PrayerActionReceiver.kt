@@ -6,9 +6,6 @@ class PrayerActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in listOf("com.aw.huda.prayer.STOP", "com.aw.huda.prayer.DISMISS", "com.aw.huda.prayer.FOLLOWUP")) return
         val runtime = PrayerNotificationRuntime.get(context)
-        // The sounding session lives in this process: stop it now, on this main
-        // thread callback, rather than behind delivery or storage work. Its
-        // random ID only exists in the current epoch, since a reset stops it.
         val live = runtime.liveSession
         val id = intent.getStringExtra("session")
         if (live != null && live.id == id && live.occurrenceId == intent.getLongExtra("id", -1)) {

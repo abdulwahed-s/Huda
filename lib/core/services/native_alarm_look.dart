@@ -14,18 +14,9 @@ import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda_notifications/huda_notifications.dart';
 
-/// How the Adhan alarm screen looks and speaks ("Lantern light", owner's
-/// pick 2026-12-11): always night, from the chosen palette's Lantern tokens,
-/// with Huda's Numerals, Time format, day-period words and dated text.
-///
-/// Android keeps it in device-protected storage (`AdhanAlarmLook.kt`), so
-/// the screen has it before the first unlock; until Huda sends one, the
-/// screen uses the default palette and its own words.
 abstract final class NativeAlarmLook {
   static const version = 1;
 
-  /// The night field and the lantern's light, from the dark Lantern tokens.
-  /// Pure black drops the field to black and keeps the light.
   static Map<String, String> colors(
     AppColorTheme palette, {
     HudaDetails? details,
@@ -51,9 +42,6 @@ abstract final class NativeAlarmLook {
     };
   }
 
-  /// Everything the screen shows, in [l10n]'s language. `days` carries the
-  /// weekday, date and Hijri date (with the user's adjustment) from yesterday
-  /// for [PrayerWidgetText.dayCount] days, as the prayer widget does.
   static Map<String, Object?> payload({
     required AppColorTheme palette,
     HudaDetails? details,
@@ -103,8 +91,6 @@ abstract final class NativeAlarmLook {
     };
   }
 
-  /// The payload from the saved settings: palette, Pure black, language,
-  /// Numerals, Time format and Hijri adjustment.
   static Map<String, Object?> fromSettings(CacheHelper cache, {DateTime? now}) {
     final stored =
         cache.getDataString(key: 'app_locale') ??
@@ -139,10 +125,7 @@ abstract final class NativeAlarmLook {
 
   static String? _lastSent;
 
-  /// Sends the look to the Android alarm screen when it changed. Never
-  /// throws: the alarm keeps its last look (or the default) if this fails.
   static Future<void> publish({PrayerHostApi? api, CacheHelper? cache}) async {
-    // The Miqaat lock screen (Android) and shield (iOS) follow the same settings.
     await NativeMiqaatLook.publish(cache: cache);
     if (!PlatformUtils.isAndroid) return;
     try {

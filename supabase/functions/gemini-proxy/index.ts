@@ -35,7 +35,6 @@ Deno.serve(async (req) => {
       }),
     });
 
-    // Pipe Gemini's body straight back — same format the Dart parser expects.
     return new Response(upstream.body, {
       status: upstream.status,
       headers: {

@@ -16,8 +16,6 @@ import '../card_world.dart';
 import '../m7/m7.dart';
 import 'eid_garland.dart';
 
-/// The morning of Eid al-Adha on the prayer ground: rows of rugs laid out on
-/// the grass, pennants between the palms, the sun coming through the trees.
 class EidAdhaPage extends CardPage with EidGarland {
   EidAdhaPage(CardWords text)
     : super(
@@ -57,7 +55,6 @@ class EidAdhaPage extends CardPage with EidGarland {
   @override
   FilmNature get nature => around(NatureSound.birds);
 
-  /// The palms, bushes and flowers of the approved Eid card.
   @override
   late final street = borrow(
     M7Stage(const CardFilmSpec.pieces(CardWorld.eid, '11')),
@@ -65,8 +62,6 @@ class EidAdhaPage extends CardPage with EidGarland {
 
   double get _down => mix(mix(0, 200, rise), 172, back);
 
-  /// The ground as someone standing on it sees it: where the horizon is, how
-  /// long the lens, and how high the eye.
   static const _horizon = 640.0, _lens = 620.0, _eye = 1.9;
 
   static double _aroundWords(double x, double y) =>
@@ -139,7 +134,6 @@ class EidAdhaPage extends CardPage with EidGarland {
     ]);
   }
 
-  /// Where the two palms stand.
   static const _left = Offset(64, 744), _right = Offset(480, 748);
 
   void _palm(Offset foot, double z, double tilt) => street
@@ -164,7 +158,6 @@ class EidAdhaPage extends CardPage with EidGarland {
         side: 1,
       );
     }
-    // The imam's place: a tiled niche.
     place(270, 706, 1, 0, () {
       oval(2, 1, 58, 6, 0x2d5a3c, 0, .4);
       Path niche(double w, double h, double y) => Path()
@@ -223,10 +216,8 @@ class EidAdhaPage extends CardPage with EidGarland {
     (0xc8553a, 0x7a2a2a, 0xffe6b4),
   ];
 
-  /// One rug, 100 by 172, its niche towards the front.
   void _rug(int k, bool fine) {
     final (field, deep, thread) = _wool[k % _wool.length];
-    // Tassels at both ends.
     for (double x = 3; x < 100; x += fine ? 5 : 9) {
       line(x, -5, x, 0, 0xfff0cc, 1.6);
       line(x, 172, x, 177, 0xfff0cc, 1.6);
@@ -260,7 +251,6 @@ class EidAdhaPage extends CardPage with EidGarland {
     }
     rect(15.6, 15.6, 68.8, 140.8, thread);
     rect(17, 17, 66, 138, deep);
-    // The niche.
     const niche =
         'M 23 152 L 23 74 C 23 50 40 44 50 26 C 60 44 77 50 77 74 L 77 152 Z';
     path(niche, field);
@@ -304,7 +294,6 @@ class EidAdhaPage extends CardPage with EidGarland {
   }
 
   void _ground() {
-    // Grass, lighter and warmer towards the sun.
     rect(
       -20,
       690,
@@ -332,7 +321,6 @@ class EidAdhaPage extends CardPage with EidGarland {
         .35,
       );
     }
-    // Everything on the ground is drawn flat, then laid down by the lens.
     group(() {
       final m = Float64List(16)
         ..[0] = _lens
@@ -353,7 +341,6 @@ class EidAdhaPage extends CardPage with EidGarland {
           group(() {
             c.translate(x - wide / 2 + v, z);
             c.scale(wide / 100, -long / 172);
-            // Its own thin shadow, then the rug.
             rect(-3, 3, 107, 176, 0x1f5238, .55);
             _rug((i * 3 + n * 5) % _wool.length, z < 12);
           });
@@ -361,7 +348,6 @@ class EidAdhaPage extends CardPage with EidGarland {
         n++;
       }
     });
-    // Sun and haze over the far rows; dew light nearer.
     rect(
       -20,
       690,
@@ -445,7 +431,6 @@ class EidAdhaPage extends CardPage with EidGarland {
     });
     group(() {
       c.translate(0, down * 1.04);
-      // Pennants between the palms, stirring.
       void flags(
         double x0,
         double y0,

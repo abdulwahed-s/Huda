@@ -51,8 +51,6 @@ class RamadanCubit extends Cubit<RamadanState> with SafeEmit<RamadanState> {
       final isRamadan = todayHijri.month == _ramadanHijriMonth;
       final currentDay = isRamadan ? todayHijri.day : 0;
 
-      // The Ramadan whose fasts are tracked: this one, or the last one
-      // until the next begins (missed fasts are made up before it).
       final ramadanHijriYear = isRamadan || todayHijri.month > _ramadanHijriMonth
           ? todayHijri.year
           : todayHijri.year - 1;
@@ -144,7 +142,6 @@ class RamadanCubit extends Cubit<RamadanState> with SafeEmit<RamadanState> {
 
   DateTime? _findRamadanStart(int hijriYear, DateTime now) {
 
-    // Up to a year back: the last Ramadan began at most ~354 days ago.
     for (int i = -400; i <= 200; i++) {
       final date = now.add(Duration(days: i));
       final hijri = _toHijri(date);
@@ -208,8 +205,6 @@ class RamadanCubit extends Cubit<RamadanState> with SafeEmit<RamadanState> {
     return open is bool ? open : null;
   }
 
-  /// Remembers the person opening or closing the tracked Ramadan's nights
-  /// outside Ramadan (kept per Ramadan, so the next one starts fresh).
   void setNightsOpen(bool open) {
     if (state is! RamadanLoaded) return;
     final loaded = state as RamadanLoaded;

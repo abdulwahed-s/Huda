@@ -15,10 +15,6 @@ import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:path/path.dart' as p;
 
-/// The artwork of Huda's media notifications and lock-screen players, drawn
-/// on the phone: the palette's night, a gilt frame with four small rosettes,
-/// and the surah's name (or the station's or book's title). Saved once per
-/// surah, palette and numerals; no network.
 class MediaArtwork {
   MediaArtwork._(this._dir, this._look);
 
@@ -32,7 +28,6 @@ class MediaArtwork {
   static Future<MediaArtwork>? _current;
   static String? _currentKey;
 
-  /// The artwork painter for the saved palette and numerals.
   static Future<MediaArtwork> instance() {
     final look = _ArtLook.fromSettings();
     if (_current != null && _currentKey == look.key) return _current!;
@@ -46,10 +41,8 @@ class MediaArtwork {
     );
     final dir = Directory('${root.path}/v${_version}_${look.key}');
     await dir.create(recursive: true);
-    // Keep only the current look's cards.
     try {
       await for (final entry in root.list()) {
-        // Windows lists with its own separators: compare names, not paths.
         if (p.basename(entry.path) != p.basename(dir.path)) {
           await entry.delete(recursive: true);
         }
@@ -58,12 +51,9 @@ class MediaArtwork {
     return MediaArtwork._(dir, look);
   }
 
-  /// Where [surah]'s card is (or will be) saved. Use [ensureSurah] before
-  /// the item plays, and [prepareSurahs] for the rest of a playlist.
   Uri surahUri(int surah, String reciter) =>
       Uri.file('${_dir.path}/s${surah}_${_hash(reciter)}.png');
 
-  /// Draws [surah]'s card if it isn't saved yet.
   Future<void> ensureSurah(int surah, String reciter) {
     final file = File.fromUri(surahUri(surah, reciter));
     return _once(file, () {
@@ -78,8 +68,6 @@ class MediaArtwork {
     });
   }
 
-  /// Draws a playlist's cards one at a time, starting from [first], so the
-  /// next surah's card is ready before it plays. Never throws.
   Future<void> prepareSurahs(
     List<int> surahs,
     String reciter, {
@@ -93,8 +81,6 @@ class MediaArtwork {
     }
   }
 
-  /// A card for anything that isn't a surah (a radio station, a book
-  /// without a cover): its title, and an optional second line.
   Future<Uri?> titleCard(String title, {String? subtitle}) async {
     final file = File(
       '${_dir.path}/t_${_hash('$title\n${subtitle ?? ''}')}.png',
@@ -183,7 +169,6 @@ class MediaArtwork {
       _rosette(canvas, corner, r * .035, look.gilt, .8);
     }
 
-    // The title, fitted by measuring: at most two lines inside the frame.
     const maxWidth = r * .74;
     var size = r * titleSize;
     late TextPainter titlePainter;
@@ -222,7 +207,6 @@ class MediaArtwork {
           fontFamily: 'Amiri',
           fontFamilyFallback: const ['HudaBengaliDigits'],
           fontSize: fontSize,
-          // Tracking suits Latin capitals; it would break Arabic joins.
           letterSpacing: _isRtl(text) ? 0 : fontSize * .12,
           color: look.ink.withValues(alpha: alpha),
         ),
@@ -259,12 +243,9 @@ class MediaArtwork {
     )..layout(maxWidth: maxWidth);
   }
 
-  /// Right-to-left when the text has Hebrew or Arabic letters; Arabic-Indic
-  /// digits alone ("AL-KAHF · ١٨") don't make a line right-to-left.
   static bool _isRtl(String text) =>
       RegExp(r'[\u0590-\u065F\u066A-\u06EF\u06FA-\u08FF]').hasMatch(text);
 
-  /// The soft five-petal rosette of Huda's widgets and countdown.
   static void _rosette(
     Canvas canvas,
     Offset c,
@@ -288,7 +269,6 @@ class MediaArtwork {
     );
   }
 
-  /// A short stable name for [text] (FNV-1a), for file names.
   static String _hash(String text) {
     var h = 0x811c9dc5;
     for (final unit in text.codeUnits) {
@@ -297,7 +277,6 @@ class MediaArtwork {
     return h.toRadixString(16);
   }
 
-  /// [surah]'s Arabic name and its transliteration.
   @visibleForTesting
   static ({String arabic, String latin}) surahData(int number) {
     final row = number >= 1 && number <= surah.length
@@ -310,7 +289,6 @@ class MediaArtwork {
   }
 }
 
-/// The saved palette's night and the Numerals setting.
 class _ArtLook {
   _ArtLook({
     required this.top,

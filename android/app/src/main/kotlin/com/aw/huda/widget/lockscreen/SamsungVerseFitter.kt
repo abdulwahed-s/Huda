@@ -34,7 +34,6 @@ internal object SamsungVerseFitter {
         if (fitting.isEmpty()) return null
         val count = fitting.size.toLong()
         val hour = Math.floorDiv(timeMillis, 3_600_000L)
-        // Reduce before adding so malformed extreme offsets cannot overflow the hour.
         val index = floorMod(floorMod(hour, count) + floorMod(offset, count), count).toInt()
         return fitting[index]
     }
@@ -59,7 +58,6 @@ internal object SamsungVerseFitter {
             REFERENCE_SP, Typeface.DEFAULT).height
         var size = (14f * configuration.ayahTextSize / 100f).coerceAtLeast(MIN_AYAH_SP)
         while (true) {
-            // No maxLines or ellipsis while measuring: every character must fit.
             val layout = LockWidgetTextMetrics.layout(context, snapshot.verse.arabic, widthPx, size, font)
             val complete = layout.lineCount in 1..2 &&
                 layout.getLineEnd(layout.lineCount - 1) == snapshot.verse.arabic.length &&

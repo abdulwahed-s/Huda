@@ -7,15 +7,7 @@ import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/**
- * How the Adhan alarm screen looks and speaks. Huda sends it (`NativeAlarmLook`
- * in Flutter) from the chosen palette, Pure black, Numerals, Time format and
- * language; it's kept in device-protected storage, so it's there before the
- * first unlock. Until Huda has sent one (a fresh install), the screen uses
- * Huda's default palette, the language's own digits and its own words.
- */
 internal class AdhanAlarmLook private constructor(private val json: JSONObject?, val language: String) {
-    /** The night field, top to bottom; the lantern's light; Stop's lit tone; text and the palette's details. */
     data class Colors(val top: Int, val mid: Int, val bottom: Int, val glow: Int, val glowHi: Int,
         val lit: Int, val litEnd: Int, val ink: Int, val gilt: Int)
 
@@ -25,34 +17,25 @@ internal class AdhanAlarmLook private constructor(private val json: JSONObject?,
 
     val colors: Colors = json?.optJSONObject("colors")?.let { parseColors(it) } ?: fallbackColors
 
-    /**
-     * The one tone of Huda's notifications: the palette's light shade on a
-     * dark phone, its lit tone on a light one. A look sent by an older Huda
-     * has none; its light tone serves until the app is next opened.
-     */
     fun notice(night: Boolean): Int = json?.optJSONObject("notice")?.let { color(it.optString(if (night) "dark" else "light")) }
         ?: if (json == null) (if (night) FALLBACK_NOTICE_NIGHT else FALLBACK_NOTICE_DAY) else if (night) colors.gilt else colors.lit
 
-    /** western, arabicIndic, urdu or bengali. */
     val digits: String = json?.optString("digits")?.takeIf { it in zeros } ?: when (language) {
         "ar" -> "arabicIndic"; "ur" -> "urdu"; "bn" -> "bengali"; else -> "western"
     }
 
-    /** The app's Time format; null follows the phone. */
     val use24h: Boolean? = json?.takeIf { it.has("use24h") && !it.isNull("use24h") }?.optBoolean("use24h")
 
     val rtl get() = language in setOf("ar", "ur", "fa", "he")
 
     private fun string(key: String, fallback: String) = strings?.optString(key)?.takeIf { it.isNotEmpty() } ?: fallback
 
-    /** ASCII digits to the chosen digits. */
     fun digits(text: String): String {
         val zero = zeros[digits] ?: return text
         if (zero == '0') return text
         return buildString(text.length) { text.forEach { append(if (it in '0'..'9') zero + (it - '0') else it) } }
     }
 
-    /** Between a number and its neighbours; a middle dot beside Arabic-script digits reads as zero. */
     val separator get() = if (digits == "arabicIndic" || digits == "urdu") "، " else " · "
 
     fun prayerName(prayer: String, localDate: String?): String {
@@ -60,7 +43,6 @@ internal class AdhanAlarmLook private constructor(private val json: JSONObject?,
         return string(key, NativePrayerStrings.prayerName(language, prayer, localDate))
     }
 
-    /** The clock and its day period (null on the 24-hour clock), and whether the period comes first. */
     data class Clock(val time: String, val period: String?, val periodFirst: Boolean)
     fun clock(at: ZonedDateTime, device24h: Boolean): Clock {
         val h24 = use24h ?: device24h
@@ -72,7 +54,6 @@ internal class AdhanAlarmLook private constructor(private val json: JSONObject?,
             pattern.indexOf("{period}") in 0 until pattern.indexOf("{time}"))
     }
 
-    /** Weekday, date and Hijri date, e.g. "Friday · 11 December · 21 Jumada al-Thani 1448". */
     fun eyebrow(date: LocalDate): String {
         val sent = days?.optJSONObject(date.toString())
         val locale = Locale.forLanguageTag(language)
@@ -86,10 +67,8 @@ internal class AdhanAlarmLook private constructor(private val json: JSONObject?,
         return listOfNotNull(weekday, day, hijri).joinToString(separator)
     }
 
-    /** The adhan's own words: Fajr's "prayer is better than sleep", otherwise "come to prayer". */
     fun call(prayer: String) = if (prayer == "fajr") "الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ" else "حَيَّ عَلَى الصَّلَاةِ"
 
-    /** The call's meaning in the app's language; none in Arabic, where the call already reads. */
     fun callMeaning(prayer: String): String? = if (language == "ar") null else
         if (prayer == "fajr") string("callFajrMeaning", words.callFajrMeaning) else string("callMeaning", words.callMeaning)
 
@@ -103,7 +82,6 @@ internal class AdhanAlarmLook private constructor(private val json: JSONObject?,
         const val KEY = "alarmLook"
         private val zeros = mapOf("western" to '0', "arabicIndic" to '٠', "urdu" to '۰', "bengali" to '০')
 
-        /** Huda's default palette (teal), dark, as `NativeAlarmLook` derives it. */
         val fallbackColors = Colors(0xFF051413.toInt(), 0xFF071D1C.toInt(), 0xFF092724.toInt(), 0xFFADB376.toInt(),
             0xFFC7C99F.toInt(), 0xFF1A6B65.toInt(), 0xFF165954.toInt(), 0xFFF7F3EA.toInt(), 0xFFDECB7C.toInt())
 
@@ -129,7 +107,6 @@ internal class AdhanAlarmLook private constructor(private val json: JSONObject?,
             }
         }
 
-        /** Validates what Huda sends; the screen never trusts a payload it can't read. */
         fun validate(raw: String): String {
             require(raw.length <= 256_000) { "invalidLook" }
             val json = runCatching { JSONObject(raw) }.getOrNull() ?: error("invalidLook")
@@ -138,11 +115,6 @@ internal class AdhanAlarmLook private constructor(private val json: JSONObject?,
             return raw
         }
 
-        /**
-         * The look for [locale] (the session's language). A look sent for another
-         * language (the app's language changed since) keeps its colours and
-         * numerals, but the words come from the screen's own tables.
-         */
         fun parse(raw: String?, locale: String): AdhanAlarmLook {
             val language = locale.substringBefore('-').substringBefore('_')
             val json = raw?.takeIf { it.isNotBlank() }?.let { runCatching { JSONObject(it) }.getOrNull() }
@@ -155,7 +127,6 @@ internal class AdhanAlarmLook private constructor(private val json: JSONObject?,
     }
 }
 
-/** The alarm screen's words before Huda has sent its own (and before the first unlock). */
 internal data class NativeAlarmWords(val am: String, val pm: String, val timeWithPeriod: String, val huda: String,
     val callFajrMeaning: String, val callMeaning: String, val line: String, val source: String,
     val recordingMissing: String, val timeLeft: String) {

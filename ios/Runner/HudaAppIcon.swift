@@ -1,9 +1,6 @@
 import Flutter
 import UIKit
 
-/// The app icon: Huda's own (nil), or a palette's picture in the asset
-/// catalog ("My color"). iOS tells the person each time it changes, so Flutter asks
-/// only when they chose it.
 enum HudaAppIcon {
   private static let palettes: Set = [
     "teal", "green", "blue", "indigo", "purple", "pink", "red", "orange", "gold", "brown",

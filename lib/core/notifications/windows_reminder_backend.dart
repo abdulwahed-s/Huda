@@ -17,18 +17,6 @@ import 'package:huda/core/services/windows_prayer_taskbar_bridge.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// Windows reminders on the native notification worker that prayers use:
-/// commands run off the UI thread, pending reads return each toast's text,
-/// payload and delivery time, scheduling replaces every toast with the same
-/// tag, and cancellation removes duplicates.
-///
-/// Toasts cannot repeat, so this backend expands each rule: a daily or weekly
-/// reminder becomes [datedHorizon] of dated toasts, and random Athkar become
-/// a series of up to [athkarLimit] toasts, each with its own random text. For
-/// the planner it collapses them back into one entry per rule, marked
-/// legacy when coverage runs low so the next sync tops them up. The rules are
-/// also published to the prayer companion, which tops up the same toasts
-/// while Huda is closed (`ReminderToastPlan` in the companion core).
 class WindowsReminderBackend implements ReminderBackend {
   WindowsReminderBackend({
     WindowsPrayerNotificationGateway? gateway,
@@ -47,13 +35,9 @@ class WindowsReminderBackend implements ReminderBackend {
   static const athkarHorizon = Duration(days: 30);
   static const athkarLimit = 450;
 
-  /// A sync tops toasts up once their coverage falls below these.
   static const datedRenewal = Duration(days: 45);
   static const athkarRenewal = Duration(days: 15);
 
-  /// When reminders run out unless the companion or Huda renews them: the
-  /// earliest last toast among repeating reminders, or null when none are
-  /// queued. Updated by every inventory and apply.
   static final coverage = ValueNotifier<DateTime?>(null);
 
   final WindowsPrayerNotificationGateway _gateway;
@@ -81,9 +65,6 @@ class WindowsReminderBackend implements ReminderBackend {
   @override
   Future<void> prepare() => _prepare();
 
-  /// Holds one queue snapshot, and the queue lock shared with the prayer
-  /// companion, for every command in [action]. The outermost session
-  /// releases it.
   @override
   Future<T> session<T>(Future<T> Function() action) =>
       _lock.synchronized(() async {
@@ -98,7 +79,6 @@ class WindowsReminderBackend implements ReminderBackend {
         }
       });
 
-  /// Payloads stay as earlier releases wrote them, so their toasts still match.
   @override
   Future<String> scheduleMode() async => 'exactAllowWhileIdle';
 
@@ -124,8 +104,6 @@ class WindowsReminderBackend implements ReminderBackend {
   static bool _isFixed(int id) =>
       id >= NotificationIds.kahfFriday && id <= NotificationIds.khatmaReminder;
 
-  /// The rule a toast belongs to: a reminder ID for dated and earlier
-  /// one-time toasts, 1101 for every Athkar toast, else its own ID.
   static int _ruleOf(int id) {
     if (NotificationIds.windowsReminderOf(id) case final reminder?) {
       return reminder;
@@ -164,9 +142,6 @@ class WindowsReminderBackend implements ReminderBackend {
     }
   }
 
-  /// One entry per rule. Toasts that disagree, run low or were never
-  /// published to the companion make the entry legacy, so the planner
-  /// schedules the rule again and [apply] tops up or repairs its toasts.
   @override
   Future<List<QueuedNotification>> inventory() => session(() async {
     final toasts = await _cancelOldCalendarEvents(await _load());
@@ -221,11 +196,6 @@ class WindowsReminderBackend implements ReminderBackend {
 
   bool _cleaned = false;
 
-  /// Huda 4.3.0 queued calendar events through flutter_local_notifications
-  /// as one toast with no payload under a hashed ID. Their replacements are
-  /// planned from the saved events, so the old ones would fire twice. Every
-  /// toast Huda or its companion queues has a payload. Once per launch, on
-  /// the first inventory's queue read.
   Future<List<QueuedNotification>> _cancelOldCalendarEvents(
     List<QueuedNotification> toasts,
   ) async {
@@ -417,14 +387,9 @@ class WindowsReminderBackend implements ReminderBackend {
     _updateCoverage(queued);
     await ReminderRuleStore.write(_store, rules.values);
     await _publish();
-    // A rule fails only when none of its toasts were accepted; a full queue
-    // can still leave a shorter series.
     return ApplyReport(failed: attempted.difference(accepted));
   });
 
-  /// Continues the Athkar series: gaps before the last queued Athkar are
-  /// filled, then times follow every interval up to [athkarHorizon]. The
-  /// same as the companion's `ReminderToastPlan.AthkarTimes`.
   @visibleForTesting
   static List<DateTime> athkarTimes({
     required DateTime first,

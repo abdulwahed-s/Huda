@@ -24,8 +24,6 @@ import 'package:huda/presentation/widgets/prayer_times/prayer_calendar_method_la
 import 'package:huda/presentation/widgets/prayer_times/prayer_palette.dart';
 import 'package:synchronized/synchronized.dart';
 
-/// Whether this session runs GNOME Shell, the only desktop with the panel.
-/// Other desktops still get prayer notifications from the companion.
 bool linuxPrayerPanelSupported([Map<String, String>? environment]) {
   final env = environment ?? Platform.environment;
   final desktop = '${env['XDG_CURRENT_DESKTOP']}:${env['XDG_SESSION_DESKTOP']}'
@@ -114,8 +112,6 @@ class LinuxPrayerTrayStatus {
 
 abstract final class LinuxPrayerTrayBridge {
   static const channel = MethodChannel('com.aw.huda/linux_prayer_tray');
-  /// Set once reminders or the prayer handover have turned on "Start at
-  /// login", so it is never turned on again against the user's choice.
   static const reminderStartupKey = 'linux_reminder_startup_enabled_v1';
   static const preferencesKey = 'linux_prayer_tray_preferences_v1';
   static final preferences = ValueNotifier(const LinuxPrayerTrayPreferences());
@@ -227,7 +223,6 @@ abstract final class LinuxPrayerTrayBridge {
     } catch (error) {
       _recordError(error);
     } finally {
-      // Navigation readiness does not depend on configuration or service availability.
       try {
         await channel.invokeMethod<void>('ready');
       } catch (error) {
@@ -239,8 +234,6 @@ abstract final class LinuxPrayerTrayBridge {
   static void Function(String payload)? _tapHandler;
   static String? _pendingTap;
 
-  /// Opens the page of a clicked companion notification. A tap that arrives
-  /// before [onNotificationTap] is set (the one that launched Huda) waits.
   static void onNotificationTap(void Function(String payload) handler) {
     _tapHandler = handler;
     final pending = _pendingTap;
@@ -257,7 +250,6 @@ abstract final class LinuxPrayerTrayBridge {
     }
   }
 
-  /// Starts the companion if it isn't running (the Snap: D-Bus activation).
   static Future<void> ensureService() async {
     if (!PlatformUtils.isLinux) return;
     await _installation;
@@ -266,10 +258,6 @@ abstract final class LinuxPrayerTrayBridge {
     if (raw?['error'] != null) throw StateError(raw!['error'] as String);
   }
 
-  /// The first time reminders or prayers need the companion, "Start at login"
-  /// is turned on so they keep arriving after a restart, as on Windows
-  /// (README decision 3). This happens once: a user who turns it off keeps
-  /// that choice. Returns whether the preference changed.
   static Future<bool> enableStartupOnce() async {
     final cache = _cache;
     if (cache == null || cache.getData(key: reminderStartupKey) == true) {
@@ -299,7 +287,6 @@ abstract final class LinuxPrayerTrayBridge {
     }
   }
 
-  /// The host runs this bundled installer; the Snap never writes Shell files.
   static Future<String?> installationCommand() async {
     if (!PlatformUtils.isLinux) return null;
     try {
@@ -309,7 +296,7 @@ abstract final class LinuxPrayerTrayBridge {
       final command = info?['installCommand'];
       return command is String && command.isNotEmpty ? command : null;
     } catch (_) {
-      return null; // Older/incomplete bundles can use the release ZIP instructions.
+      return null;
     }
   }
 
@@ -341,7 +328,6 @@ abstract final class LinuxPrayerTrayBridge {
         try {
           await _publish(force: true, updateStartup: true);
         } catch (_) {
-          // A repeated native failure is still reported; the old choice is republished durably.
         }
         _recordError(error);
         rethrow;
@@ -349,13 +335,9 @@ abstract final class LinuxPrayerTrayBridge {
     });
   }
 
-  /// Reminders, random Athkar and calendar events the companion delivers.
   static List<Map<String, Object?>> _reminderRules() =>
       _cache == null ? const [] : ReminderRuleStore.read(_cache!);
 
-  /// Publishes the reminder rules saved in [ReminderRuleStore]. Rules are
-  /// published with every later configuration too, so false only means the
-  /// companion has not accepted them yet.
   static Future<bool> publishReminderRules() async {
     if (!PlatformUtils.isLinux || _installation == null) return false;
     await _installation;
@@ -488,7 +470,6 @@ abstract final class LinuxPrayerTrayBridge {
         'asr': l10n.asr,
         'maghrib': l10n.maghrib,
         'isha': l10n.isha,
-        // Friday's Dhuhr; the native side picks it by date.
         'jumuah': l10n.jumuah,
         'prayerTimes': l10n.prayerTimes,
         'prayerSettings': l10n.macPrayerMenuSettings,
@@ -523,7 +504,6 @@ abstract final class LinuxPrayerTrayBridge {
           'asr': l10n.asr,
           'maghrib': l10n.maghrib,
           'isha': l10n.isha,
-          // Friday's Dhuhr; the native side picks it by date.
           'jumuah': l10n.jumuah,
         }.entries) ...{
           '${entry.key}Title': l10n.notificationPrayerTimeTitle(entry.value),
@@ -642,7 +622,6 @@ abstract final class LinuxPrayerTrayBridge {
     final raw = await channel
         .invokeMapMethod<String, dynamic>('publishConfiguration', {
           'json': jsonEncode(content),
-          // Reminders need the companion even with the panel hidden.
           'enabled':
               preferences.value.enabled ||
               (content['reminderRules']! as List).isNotEmpty,
@@ -652,7 +631,6 @@ abstract final class LinuxPrayerTrayBridge {
     if (raw == null) throw StateError('Tray did not acknowledge configuration');
     status.value = LinuxPrayerTrayStatus.fromMap(raw);
     if (raw['error'] != null) throw StateError(raw['error'] as String);
-    // A companion that was just started reads the file a moment later.
     for (var attempt = 0;
         attempt < 10 &&
             preferences.value.enabled &&
@@ -673,8 +651,6 @@ abstract final class LinuxPrayerTrayBridge {
     _published = fingerprint;
   }
 
-  /// Prepare/activate happens in the native bridge. Only a matching native receipt
-  /// may change these applied settings; ordinary display publication retains them.
   static Future<Map<String, dynamic>> applyExperience(
     LinuxPrayerExperience next, {
     required bool startAtLogin,

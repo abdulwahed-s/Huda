@@ -11,13 +11,8 @@ import 'cards_identity.dart' show jasmine;
 part 'envelope_crafts.dart';
 part 'envelope_dress.dart';
 
-// The one envelope every card surface shares, and the card rising out of
-// it. Its [EnvelopeDress] says which moment it is for. The house paper
-// takes tokens only; the others keep their own printed colours.
-
 Color _mix(Color a, Color b, double k) => Color.lerp(a, b, k)!;
 
-/// The envelope's papers and gilt, from the theme.
 @immutable
 class EnvelopeInk {
   const EnvelopeInk({
@@ -34,13 +29,9 @@ class EnvelopeInk {
     this.dress = EnvelopeDress.jumuah,
   });
 
-  /// [onChrome] lifts the house paper off a chrome ground; [night] lowers
-  /// the pale papers a little on dark pages.
   factory EnvelopeInk.of(HudaTokens t, {bool onChrome = false, bool night = false, EnvelopeDress dress = EnvelopeDress.jumuah}) {
     if (dress != EnvelopeDress.jumuah) return _dressed(dress, night: night);
     final body = onChrome ? _mix(t.chromeEnd, Colors.white, .10) : t.chromeEnd;
-    // Gold's own saturation is 0.6; a quieter metal (silver) stays quieter,
-    // or it would turn blue.
     final gilt = HSLColor.fromColor(t.gilt);
     Color metal(double saturation, double lightness) => gilt
         .withSaturation((saturation * gilt.saturation / .6).clamp(0.0, .7))
@@ -60,7 +51,6 @@ class EnvelopeInk {
     );
   }
 
-  /// The envelope [cardId] goes in, for the page it is on.
   factory EnvelopeInk.card(BuildContext context, String cardId, {bool onChrome = false}) => EnvelopeInk.of(
     context.tokens,
     onChrome: onChrome,
@@ -78,9 +68,6 @@ class EnvelopeInk {
   int get hashCode => Object.hash(dress, body, gold);
 }
 
-/// Draws the envelope in [rect]. [flap] is 0 sealed, 1 fully open. The back
-/// (its inside and the open flap) goes behind the card, the front (the
-/// pocket, and the flap while it is still closing over it) before it.
 class EnvelopeArt {
   EnvelopeArt(this.ink, this.rect, this.flap);
   final EnvelopeInk ink;
@@ -115,12 +102,9 @@ class EnvelopeArt {
     ..color = c
     ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma);
 
-  /// The flap from the hinge to its tip, in the dress's own cut, [inset]
-  /// all round.
   Path _flap(double length, [double inset = 0]) =>
       _cut(rect.left + inset * 1.9, rect.right - inset * 1.9, rect.top + inset * .55, rect.top + length - inset * 1.35);
 
-  /// Jasmines in a half-drop repeat, clipped to [area].
   void _lattice(Canvas c, Path area, Color color, double step) {
     c.save();
     c.clipPath(area);
@@ -165,7 +149,6 @@ class EnvelopeArt {
     final inside = Path()
       ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(corner)));
     _lining(c, inside);
-    // The mouth sits in its own shade.
     c.save();
     c.clipPath(inside);
     c.drawRect(
@@ -182,7 +165,6 @@ class EnvelopeArt {
     if (flap > .5) _open(c);
   }
 
-  /// The flap's inside: its paper edge, then the lining.
   void _open(Canvas c) {
     _onFlapPlane(c, () {
       final f = _flap(reach);
@@ -200,7 +182,6 @@ class EnvelopeArt {
     });
   }
 
-  /// The front: its two sides fall to a soft notch in the middle.
   Path _pocket() {
     final neck = reach * .78, s = w * .05;
     return Path()
@@ -223,7 +204,6 @@ class EnvelopeArt {
     _paper(c, pocket);
     c.drawPath(pocket, _line(ink.gold));
 
-    // The bottom fold lies over the two sides.
     final rise = (rect.bottom - fold - rect.top) / (w / 2 - s);
     final lower = Path()
       ..moveTo(rect.left + corner * .5, rect.bottom - corner * .3)
@@ -238,7 +218,6 @@ class EnvelopeArt {
     _paper(c, lower);
     c.drawPath(lower, _line(ink.gold, edge * .9));
     if (fine) {
-      // A second, finer rule inside the fold.
       c.save();
       c.clipPath(lower);
       c.drawPath(lower.shift(Offset(0, w * .021)), _line(ink.gold.withValues(alpha: .5), edge * .5));
@@ -262,7 +241,6 @@ class EnvelopeArt {
 
   static const _unstudded = {EnvelopeDress.eid, EnvelopeDress.dear, EnvelopeDress.heavy, EnvelopeDress.sky};
 
-  /// The small gilt stud the flap closes on.
   void _stud(Canvas c, Offset at) {
     final r = tiny ? w * .072 : w * .02;
     c.drawCircle(at, r, Paint()..color = ink.gold);
@@ -275,9 +253,6 @@ class EnvelopeArt {
     if (r > .5) _button(c, at, r);
   }
 
-  /// Where the pocket's button sits, and its size. With a name written
-  /// below [floor] it stays above that, and gets smaller when the space up
-  /// to the pocket's edge is.
   (Offset, double) held(double? floor) {
     final r = (w * .042).clamp(3.2, 20.0);
     final y = rect.top + reach + r * 1.7;
@@ -286,15 +261,12 @@ class EnvelopeArt {
     return (Offset(cx, floor - small * 1.15), small);
   }
 
-  /// Where the tassel hangs from, and its size: shorter over a name whose
-  /// top is at [floor].
   (Offset, double) hung(double? floor) {
     final at = Offset(cx, rect.top + reach - w * .012), s = (w * .15).clamp(9.0, 58.0);
     return (at, floor == null ? s : ((floor - at.dy) / 1.16).clamp(0.0, s));
   }
 
   void _closed(Canvas c, {double? floor, bool rtl = false}) {
-    // The flap's shade on the pocket reaches further as it lifts.
     final lift = math.sin(math.pi * flap);
     final f = _flap(reach);
     if (!tiny) {
@@ -324,27 +296,19 @@ class EnvelopeArt {
   }
 }
 
-/// A moment as an envelope as big as its place, its lower part kept plain
-/// for the name. [open] lowers its mouth and lifts the flap into the room
-/// that leaves, so it opens without growing. [part] paints only what is
-/// behind the cards coming out of it, or only what is before them.
 class MomentEnvelope extends CustomPainter {
   const MomentEnvelope(this.ink, {this.rtl = false, this.open = 0, this.part, this.name = 0});
   final EnvelopeInk ink;
   final double open;
   final MomentPart? part;
 
-  /// The name starts at the right; ornament keeps to the other side.
   final bool rtl;
 
-  /// How far up from its foot the name reaches; no closure lies on it.
   final double name;
 
-  /// Its body in [size]: the whole of it shut, lower once open.
   static Rect body(Size size, double open) {
     final k = Curves.easeInOutCubic.transform(((open - .12) / .6).clamp(0.0, 1.0));
     var low = size.height;
-    // The flap stands .62 of the body, or .42 of its width, above it.
     if (low + math.min(low * .62, size.width * .42) > size.height) {
       low = math.max(size.height / 1.62, size.height - size.width * .42);
     }
@@ -396,9 +360,6 @@ class MomentEnvelope extends CustomPainter {
 
 enum MomentPart { back, front }
 
-/// A card resting on its open envelope: the maker's last frame, for
-/// pictures of a card anywhere else. [spread] is the envelope's width over
-/// the card's.
 class EnvelopeUnder extends CustomPainter {
   const EnvelopeUnder(this.ink, {this.spread = 1.36, this.drop = .10, this.tilt = -.07, this.radius = 6, this.open = 1});
   final EnvelopeInk ink;
@@ -427,7 +388,6 @@ class EnvelopeUnder extends CustomPainter {
       old.ink != ink || old.spread != spread || old.drop != drop || old.tilt != tilt || old.open != open;
 }
 
-/// The folded card's outside: its own paper, a gilt rule and a jasmine.
 @immutable
 class CardPaper {
   const CardPaper({required this.ground, required this.edge, required this.gold});
@@ -460,19 +420,11 @@ void paintCardBack(Canvas c, Rect r, CardPaper p, double radius) {
   }
 }
 
-/// Where everything is at [t], for a card at [card].
-///
-/// Inside, the card is folded in half, so whatever its shape it is smaller
-/// than its envelope. It rises to where its upper half belongs, then its
-/// lower half opens down in front of the pocket. That is why nothing ever
-/// has to be drawn over the words.
 class ArrivalPose {
   const ArrivalPose(this.t, this.card, {this.spread = side});
 
-  /// The envelope's width over the card's: as wide as its place allows.
   final double spread;
 
-  /// It settles at a slight angle where there is room for one.
   double get tilt => -.06 * ((spread - side) / .3).clamp(0.0, 1.0) * rest;
   final double t;
   final Rect card;
@@ -482,7 +434,6 @@ class ArrivalPose {
 
   double get flap => _p(t, .03, .34, Curves.easeInOutCubic);
   double get part => _p(t, .22, .60, Curves.easeInOutCubic);
-  /// 1 folded shut, 0 open flat.
   double get fold => 1 - _p(t, .50, .93, Curves.easeInOutCubic);
   double get rest => _p(t, .74, 1, Curves.easeInOutCubic);
 
@@ -490,20 +441,15 @@ class ArrivalPose {
   double get _w => card.width * spread;
   double get _h => math.max(card.height / 2 * 1.05 + card.width * .012, _w * .60);
 
-  /// How far the resting envelope shows under the card.
   static double peek(Size card) => card.height * .10;
 
-  /// Waiting, it sits low enough for its flap to open within the card's
-  /// own place, never over what is above it.
   double get _low {
     final reach = math.min(_h * .62, _w * .42);
     return math.max(0, reach + _h / 2 - card.height / 2);
   }
 
-  /// How far the open flap stands above its hinge.
   double get _up => flap <= .5 ? 0 : math.min(_h * .62, _w * .42) * -math.cos(math.pi * flap);
 
-  /// How far the envelope reaches above and below a [card] on its way.
   static (double above, double below) _reach(Size card, double spread) {
     var above = 0.0, below = 0.0;
     for (var i = 0; i <= 25; i++) {
@@ -514,16 +460,12 @@ class ArrivalPose {
     return (above, below);
   }
 
-  /// The card and envelope that fit [box] through the whole arrival, for a
-  /// card of [size]: the envelope as wide as looks right, the card smaller
-  /// only when even a close one would run over. [top] is the card's own.
   static ({Size size, double spread, double top}) fit(Size size, Size box) {
     const air = 4.0;
     var spread = (box.width / size.width / 1.03).clamp(side, 1.34), card = size;
     while (true) {
       final (above, below) = _reach(card, spread);
       final fits = above + card.height + below + air * 2 <= box.height;
-      // At rest the flap stays behind the card where it can.
       final rest = ArrivalPose(1, Offset.zero & card, spread: spread);
       if (spread > side && (!fits || rest._up > rest.envelope.top)) {
         spread = math.max(side, spread - .03);
@@ -552,8 +494,6 @@ class ArrivalPose {
   }
 }
 
-/// Paints the arrival around [card]. Used live by a [SnapshotWidget]: the
-/// real card is rasterised once and moved as paper.
 class ArrivalPainter extends SnapshotPainter {
   ArrivalPainter({
     required this.arrival,
@@ -572,7 +512,6 @@ class ArrivalPainter extends SnapshotPainter {
   final bool ready;
   final double spread;
 
-  /// The envelope, turned a little about its middle.
   void _turned(Canvas c, ArrivalPose p, void Function(EnvelopeArt e) draw) {
     final r = p.envelope;
     c.save();
@@ -606,7 +545,6 @@ class ArrivalPainter extends SnapshotPainter {
     );
   }
 
-  /// Not moving: sealed while the card is prepared, or at rest under it.
   @override
   void paint(PaintingContext context, Offset offset, Size size, PaintingContextCallback painter) {
     final card = offset & size;
@@ -633,7 +571,6 @@ class ArrivalPainter extends SnapshotPainter {
     final clip = RRect.fromRectAndCorners(folded, topLeft: Radius.circular(radius), topRight: Radius.circular(radius));
     final angle = math.pi * p.fold;
     final turn = math.sin(angle);
-    // The upper half: hidden under the fold until it opens.
     void upper() {
       c.save();
       c.clipRRect(clip);
@@ -657,7 +594,6 @@ class ArrivalPainter extends SnapshotPainter {
       c.save();
       c.transform(m.storage);
       if (angle > math.pi / 2) {
-        // Its outside, upright while folded up.
         c.save();
         c.translate(0, r.top + r.bottom);
         c.scale(1, -1);
@@ -678,10 +614,8 @@ class ArrivalPainter extends SnapshotPainter {
       leaf();
       _turned(c, p, (e) => e.front(c));
     } else {
-      // From here the card is out: it opens over the pocket.
       _turned(c, p, (e) => e.front(c));
       if (angle < math.pi / 2) {
-        // What the opening half throws on the envelope under it.
         final drop = Rect.fromLTRB(card.left, folded.bottom - 4, card.right, folded.bottom + card.height / 2 * math.cos(angle) + card.width * .06 * turn);
         c.drawRRect(
           RRect.fromRectAndRadius(drop.shift(Offset(0, card.width * .02 * turn)), Radius.circular(radius)),
@@ -691,7 +625,6 @@ class ArrivalPainter extends SnapshotPainter {
         );
       }
       if (angle <= .0005) {
-        // Open flat: one sheet, no crease.
         _cardShadow(c, card);
         c.save();
         c.clipRRect(RRect.fromRectAndRadius(card, Radius.circular(radius)));
@@ -710,7 +643,6 @@ class ArrivalPainter extends SnapshotPainter {
       old.ready != ready || old.spread != spread || old.ink != ink || old.arrival != arrival;
 }
 
-/// The card and its envelope. [size] is the card's own size.
 class CardArrivalStage extends StatefulWidget {
   const CardArrivalStage({
     super.key,
@@ -793,8 +725,6 @@ class _CardArrivalStageState extends State<CardArrivalStage> {
   }
 }
 
-/// The mark: the same envelope, with a written card standing in it. For
-/// Home's button, headers and empty states. [open] runs 0 sealed to 1.
 class EnvelopeMark extends CustomPainter {
   const EnvelopeMark(this.ink, {this.card = true, this.open = 1, this.press = 0, this.tilt = 0, this.rtl = false});
   final EnvelopeInk ink;

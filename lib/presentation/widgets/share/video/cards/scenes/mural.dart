@@ -10,9 +10,6 @@ import '../../engine/sky.dart';
 import '../card_page.dart';
 import 'scene_kit.dart';
 
-/// Home from Hajj: as in the villages of Egypt, the wall round the pilgrim's
-/// door is painted for the return: the Kaaba, the ship, the plane, palms and
-/// flowers, stroke after stroke. On the roof the two white cloths are drying.
 class MuralPage extends CardPage {
   MuralPage(CardWords text)
     : super(
@@ -109,7 +106,6 @@ class MuralPage extends CardPage {
   }
 
   void _behind() {
-    // The neighbours' roofs, a minaret, palms.
     for (final (x, w, h, k) in const [
       (-10.0, 92.0, 46.0, 0xe8cfa6),
       (78.0, 70.0, 34.0, 0xf0dcb8),
@@ -155,7 +151,6 @@ class MuralPage extends CardPage {
   }
 
   void _house() {
-    // The roof's edge, with little steps.
     for (double x = -4; x < 552; x += 34) {
       path(
         'M $x ${_roof + 2} L $x ${_roof - 9} L ${x + 8} ${_roof - 9} L ${x + 8} ${_roof - 18} L ${x + 20} ${_roof - 18} L ${x + 20} ${_roof - 9} L ${x + 28} ${_roof - 9} L ${x + 28} ${_roof + 2} Z',
@@ -184,7 +179,6 @@ class MuralPage extends CardPage {
         const [.28, 0],
       ),
     );
-    // The door: two leaves of old blue wood under an arch.
     path(
       'M 204 $_foot L 204 704 C 204 662 236 640 270 632 C 304 640 336 662 336 704 L 336 $_foot Z',
       0xe6cfa4,
@@ -231,7 +225,6 @@ class MuralPage extends CardPage {
       dot(x, 800, 5.4, radial(x - 1, 798, 7, const [0xfff0c0, 0xb07a34]));
       oval(x, 808, 5, 7, 0xb07a34, 1.8);
     }
-    // The step and the street.
     rect(
       -10,
       _foot,
@@ -312,9 +305,6 @@ class MuralPage extends CardPage {
     }
   }
 
-  // -------------------------------------------------------------- the mural
-
-  /// What the brush paints, in its order: shape, colour, width (0 fills it).
   static final List<(Path, int, double)> _strokes = () {
     final out = <(Path, int, double)>[];
     void s(String f, int k, [double w = 0]) => out.add((d(f), k, w));
@@ -328,7 +318,6 @@ class MuralPage extends CardPage {
         green = 0x3f8f58,
         gold = 0xe2a02c,
         black = 0x2a2c34;
-    // Palms and flowers underneath.
     for (final x in const [52.0, 136.0, 404.0, 492.0]) {
       s('M $x 884 C ${x + 4} 866 ${x - 2} 846 $x 830', 0x9a6a3c, 5);
       for (int i = 0; i < 7; i++) {
@@ -355,9 +344,7 @@ class MuralPage extends CardPage {
         green,
       );
     }
-    // A band along the foot of the wall.
     s('M 8 890 L 176 890 M 364 890 L 532 890', blue, 5);
-    // The frame round the door, in two colours.
     s(
       'M 194 $_foot L 194 702 C 194 654 230 632 270 622 C 310 632 346 654 346 702 L 346 $_foot',
       red,
@@ -374,13 +361,11 @@ class MuralPage extends CardPage {
           y = 700 + sin(a) * 102;
       ring(x, y, 5.4, i.isEven ? gold : green);
     }
-    // The Kaaba, on the left.
     s('M 50 700 L 118 700 L 118 772 L 50 772 Z', black);
     s('M 118 700 L 142 690 L 142 758 L 118 772 Z', 0x4a4c56);
     s('M 50 718 L 118 718 L 142 707', gold, 5);
     s('M 74 772 L 74 742 L 90 742 L 90 772 Z', gold);
     s('M 30 782 L 160 782', green, 4);
-    // Two minarets beside it.
     s('M 24 782 L 24 676 L 34 676 L 34 782 Z', 0xf0d9a8);
     s('M 24 782 L 24 676 L 34 676 L 34 782 Z', blue, 2.4);
     s('M 21 700 L 37 700 M 21 728 L 37 728', blue, 2.6);
@@ -389,7 +374,6 @@ class MuralPage extends CardPage {
     s('M 154 782 L 154 676 L 164 676 L 164 782 Z', blue, 2.4);
     s('M 151 700 L 167 700 M 151 728 L 167 728', blue, 2.6);
     s('M 152 676 C 152 664 159 658 159 650 C 159 658 166 664 166 676 Z', green);
-    // The plane, over it.
     s(
       'M 34 606 C 60 596 116 592 146 594 C 158 595 160 603 148 606 C 118 612 62 614 34 606 Z',
       0xf4f8fa,
@@ -406,7 +390,6 @@ class MuralPage extends CardPage {
       blue,
       4,
     );
-    // The ship, on the right.
     s(
       'M 382 744 L 516 744 C 512 764 500 776 486 778 L 412 778 C 396 776 386 764 382 744 Z',
       red,
@@ -431,7 +414,6 @@ class MuralPage extends CardPage {
       0x5fa3c4,
       3.4,
     );
-    // A green dome over it.
     s('M 420 664 C 418 636 434 624 449 612 C 464 624 480 636 478 664 Z', green);
     s('M 410 664 L 488 664 L 488 676 L 410 676 Z', 0xf0d9a8);
     s('M 410 664 L 488 664 L 488 676 L 410 676 Z', blue, 2.4);
@@ -442,7 +424,6 @@ class MuralPage extends CardPage {
       'M 500 612 C 500 602 506 597 506.500 590 C 507 597 513 602 513 612 Z',
       green,
     );
-    // The bands along the top.
     for (int i = 0; i < 7; i++) {
       for (final x0 in const [18.0, 374.0]) {
         final x = x0 + i * 24;
@@ -458,8 +439,6 @@ class MuralPage extends CardPage {
 
   static int _rows(Rect b) => max(2, (b.height / 9).ceil());
 
-  /// The same line by line: how long the brush needs for it and for the way
-  /// there, where it begins and where it ends.
   static final List<
     ({
       Path shape,
@@ -522,15 +501,12 @@ class MuralPage extends CardPage {
     return out;
   }();
 
-  /// The way out of the picture when the wall is done.
   static const _out = Offset(640, 470);
   static final double _all = _work.fold(
     150.0,
     (a, one) => a + one.way + one.long,
   );
 
-  /// The wall as the film opens: the brush is on the last line of the frame
-  /// round the door.
   static final double _begun = () {
     double at = 0;
     for (final one in _work) {
@@ -566,7 +542,6 @@ class MuralPage extends CardPage {
         path(m.extractPath(0, m.length * g), k, w, .92);
         brushAt = (m.getTangentForOffset(m.length * g)!.position, k, 0);
       } else {
-        // The brush fills it from side to side.
         final b = shape.getBounds(), rows = _rows(b), row = g * rows;
         group(() {
           c.clipPath(shape);
@@ -589,7 +564,6 @@ class MuralPage extends CardPage {
       brushAt = (Offset.lerp(last.to, _out, g)!, last.k, sin(pi / 2 * g));
     }
     if (brushAt case (final q, final k, final up)?) {
-      // Only the brush itself; between two lines it is a little off the wall.
       group(() {
         c.translate(q.dx, q.dy - 5 * up);
         c.rotate(-.78 + .10 * sin(t * 3));
@@ -608,7 +582,6 @@ class MuralPage extends CardPage {
     }
   }
 
-  /// A white cloth on the line between [x0] and [x1].
   void _cloth(double x0, double x1, double y, double h, double seed) {
     const n = 15;
     double sag(double x) => 5 * sin(pi * (x - 118) / 304);
@@ -659,7 +632,6 @@ class MuralPage extends CardPage {
     group(() {
       c.translate(0, down);
       layer('behind');
-      // Two poles, a line, two cloths.
       for (final x in const [118.0, 422.0]) {
         line(x, _roof, x, 414, 0x8a6a48, 4.4);
         line(x - 1, _roof, x - 1, 414, 0xe6c79c, 1.4);

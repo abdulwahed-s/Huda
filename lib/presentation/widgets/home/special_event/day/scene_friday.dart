@@ -8,8 +8,6 @@ import 'package:huda/presentation/widgets/share/video/engine/sketch.dart';
 import 'day_life.dart';
 import 'day_scene.dart';
 
-/// Jumu'ah: the harbour mosque in the morning, in the last hour after Asr
-/// and, on Friday's eve, under the moon.
 class FridayDay extends M6Stage with DayPanorama {
   FridayDay(this.kind)
     : super(daySpec(kind == DayKind.fridayEve ? CardWorld.condolence : CardWorld.jumuah, '01'));
@@ -17,7 +15,6 @@ class FridayDay extends M6Stage with DayPanorama {
   bool get asr => kind == DayKind.fridayAsr;
 
   static const line0 = 328.0;
-  // The mosque is drawn around x = 180 in its own world.
   double get shift => wide ? W * .70 - 180 : W - 322;
   double get sunX => wide ? shift + 372 : shift + (night ? 78 : 122);
   double get sunY => (night ? 118 : asr ? 268 : wide ? 246 : 214) + (night ? 26 : 64) * (1 - s(rise));
@@ -82,7 +79,6 @@ class FridayDay extends M6Stage with DayPanorama {
       mosque();
     }, day.px);
     await sheetLayer('near', () {
-      // A planted quay in the end corner, leaves and blossoms.
       final n = wide ? 58 : 30;
       place(W + 10, 0, -1, 0, () {
         final reach = wide ? 330.0 : 190.0;
@@ -103,7 +99,6 @@ class FridayDay extends M6Stage with DayPanorama {
     });
   }
 
-  /// A boat under sail crosses the harbour and rocks on the swell.
   void _boat(double x0, double y, double z, double speed) {
     final span = W + 150, x = (x0 + 75 + t * speed) % span - 75;
     group(() {

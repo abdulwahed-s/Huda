@@ -2,11 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// How the Android countdown notification looks.
 enum PrayerCountdownStyle { progress, timetable, minimal }
 
-/// The user's countdown choices. Native code reads them from the same
-/// preferences, so the countdown keeps working while Huda is closed.
 @immutable
 class PrayerCountdownSettings {
   const PrayerCountdownSettings({
@@ -21,12 +18,8 @@ class PrayerCountdownSettings {
   final PrayerCountdownStyle style;
   final bool lockScreen;
 
-  /// Timetable only: include sunrise in the day's times.
   final bool showSunrise;
 
-  /// Minimal and Progress on Android 16: use Android's own template, so the
-  /// timer shows in the status bar (a Live Update) and the notification's
-  /// header instead of Huda's worded timer in the body.
   final bool liveUpdate;
 
   PrayerCountdownSettings copyWith({
@@ -44,7 +37,6 @@ class PrayerCountdownSettings {
   );
 }
 
-/// What Android reports about the countdown right now.
 @immutable
 class PrayerCountdownStatus {
   const PrayerCountdownStatus({
@@ -74,15 +66,11 @@ class PrayerCountdownStatus {
   final bool liveUpdateAllowed;
 }
 
-/// The system page [AndroidPrayerCountdown.openSettings] opens.
 enum PrayerCountdownSettingsTarget { app, channel, liveUpdate }
 
-/// The Android countdown lives in native code (`com.aw.huda.countdown`); this
-/// only saves the user's choices and reads its status.
 abstract final class AndroidPrayerCountdown {
   static const _channel = MethodChannel('com.aw.huda/prayer_countdown');
 
-  // The enabled key is the one the old Dart foreground service used.
   static const enabledKey = 'persistent_prayer_countdown_enabled';
   static const styleKey = 'prayer_countdown_style';
   static const lockScreenKey = 'prayer_countdown_lock_screen';
@@ -105,7 +93,6 @@ abstract final class AndroidPrayerCountdown {
     );
   }
 
-  /// Saves [settings] and has Android show, restyle or remove the countdown.
   static Future<PrayerCountdownStatus> save(
     PrayerCountdownSettings settings,
   ) async {
@@ -118,7 +105,6 @@ abstract final class AndroidPrayerCountdown {
     return refresh();
   }
 
-  /// Reposts the countdown from the saved settings, for example at startup.
   static Future<PrayerCountdownStatus> refresh() => _status('apply');
 
   static Future<PrayerCountdownStatus> status() => _status('status');

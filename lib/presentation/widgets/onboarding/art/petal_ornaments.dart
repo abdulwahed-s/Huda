@@ -1,7 +1,5 @@
 part of 'illustration.dart';
 
-// Use the exact flowers from the welcome illustration at their resting pose.
-// The ornaments have their own repaint boundaries, independent of the sky.
 _Studio _borderStudio(Canvas canvas) => _Studio(
   canvas,
   _indigo,
@@ -14,7 +12,6 @@ _Studio _borderStudio(Canvas canvas) => _Studio(
   false,
 );
 
-/// The flower straddles the join. The side rules follow the sheet corners.
 class PetalBorderPainter extends CustomPainter {
   const PetalBorderPainter({this.corners = true});
 
@@ -79,8 +76,6 @@ class PetalBorderPainter extends CustomPainter {
       oldDelegate.corners != corners;
 }
 
-/// A fine gold keyline with a bouquet tucked into the leading corner.
-/// [reach] is reserved in the button padding, including for wrapped labels.
 class PetalButtonPainter extends CustomPainter {
   const PetalButtonPainter({required this.reach, required this.rtl});
 

@@ -17,8 +17,6 @@ import 'day_rule.dart';
 import 'day_scene.dart';
 import 'day_stage.dart';
 
-/// Home's band with its day: the view, the greeting on it and the envelope
-/// on its foot. The band owns the painted views and lets them go with it.
 class HomeDayBand extends StatefulWidget {
   const HomeDayBand({
     super.key,
@@ -39,20 +37,16 @@ class HomeDayBand extends StatefulWidget {
   final DayMoment moment;
   final DayMetrics metrics;
 
-  /// Home's own band, which the sky continues.
   final LinearGradient gradient;
   final ValueListenable<double> clock;
 
-  /// From the top of the band to the greeting.
   final double textTop;
 
-  /// Told when the view is painted and in sight. The sheet has none.
   final HomeDayController? stage;
 
   final DayOpening opening;
   final bool beside, flat;
 
-  /// The header's height now, and its height once it is only the toolbar.
   final double? shown;
   final double floor, scrolled;
 
@@ -103,17 +97,14 @@ class _HomeDayBandState extends State<HomeDayBand>
     super.dispose();
   }
 
-  /// The older view is covered now.
   void _part() {
     final before = _before;
     if (before == null) return;
     setState(() => _before = null);
-    // Its pictures may still be on their way to the screen this frame.
     WidgetsBinding.instance.addPostFrameCallback((_) => before.release());
   }
 
   DaySetting _setting(BuildContext context) {
-    // The view is composed in units, about 465 of them tall.
     final scale = (m.height / 465).clamp(
       m.low
           ? (m.strip ? .5 : .56)
@@ -127,7 +118,6 @@ class _HomeDayBandState extends State<HomeDayBand>
     return DaySetting(
       width: m.width / scale,
       height: m.height / scale,
-      // A window across a large monitor does not need every pixel.
       px:
           scale *
           math.min(
@@ -155,7 +145,6 @@ class _HomeDayBandState extends State<HomeDayBand>
     if (_have == null || had?.$1 != want.$1) {
       _paint();
     } else {
-      // A window being resized asks many times: paint once it has settled.
       _settle = Timer(const Duration(milliseconds: 220), _paint);
     }
   }
@@ -204,7 +193,6 @@ class _HomeDayBandState extends State<HomeDayBand>
       WidgetsBinding.instance.addPostFrameCallback((_) => older.release());
     }
     if (waiting || MediaQuery.disableAnimationsOf(context)) {
-      // It is still behind the closed band.
       _shown.value = 1;
       _part();
     } else {
@@ -220,7 +208,6 @@ class _HomeDayBandState extends State<HomeDayBand>
     widget.stage?.painted();
   }
 
-  /// Where the band stands in its page, after layout and as it scrolls.
   void _look() {
     if (_looking || widget.stage == null) return;
     _looking = true;
@@ -267,8 +254,6 @@ class _HomeDayBandState extends State<HomeDayBand>
       shown: widget.shown,
       floor: widget.floor,
     );
-    // The greeting goes as it nears the toolbar, the envelope as the foot
-    // comes up to it.
     final near = widget.scrolled == 0
         ? 1.0
         : ((at - widget.floor + 14) / 34).clamp(0.0, 1.0);
@@ -385,7 +370,6 @@ class _HomeDayBandState extends State<HomeDayBand>
   }
 }
 
-/// The whole day is one button that opens its reading.
 class _Touch extends StatefulWidget {
   const _Touch({
     required this.day,
@@ -398,7 +382,6 @@ class _Touch extends StatefulWidget {
   final DayFoot foot;
   final double top;
 
-  /// Around the greeting, from the start edge.
   final Rect text;
   final String label;
   @override
@@ -479,7 +462,6 @@ class _TouchClip extends CustomClipper<Path> {
   bool shouldReclip(_TouchClip old) => old.foot != foot || old.top != top;
 }
 
-/// Text written in the reading direction behind a soft edge.
 class _Written extends StatelessWidget {
   const _Written({required this.q, required this.rtl, required this.child});
   final double q;
@@ -503,8 +485,6 @@ class _Written extends StatelessWidget {
   }
 }
 
-/// The head of the day's own sheet, behind its handle and close button. The
-/// view carries on from the moment Home's was at: [at].
 class HomeDayHead extends StatefulWidget {
   const HomeDayHead({
     super.key,

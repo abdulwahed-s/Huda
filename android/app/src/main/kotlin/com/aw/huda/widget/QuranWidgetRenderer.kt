@@ -33,14 +33,6 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/**
- * The Quran verse widget, gilt strapwork (owner pick, 2026-12-10): the
- * surah's pattern carved as gilt-edged straps fills the widget; the ayah sits
- * in a scalloped 12-lobed medallion opened in it and ends in its rosette; the
- * surah's name sits once, in a cartouche on the crown. Mirrors
- * `HudaWidget.swift` and `quran_widget_preview.dart`, with geometry from
- * `quran_widget_style.dart`. Everything is drawn in dp on a scaled canvas.
- */
 internal object QuranWidgetRenderer {
     fun render(
         context: Context,
@@ -84,12 +76,6 @@ internal object QuranWidgetRenderer {
         return bitmap
     }
 
-    /**
-     * Pixels per dp at which a drawing for every size the launcher may show
-     * fits in about one screen of pixels: Glance's exact mode draws one bitmap
-     * per size (eight on a foldable), and Android refuses the widget past 1.5
-     * screens ("Can't show content").
-     */
     fun rasterScaleFor(context: Context, options: android.os.Bundle): Float {
         val metrics = context.resources.displayMetrics
         val sizes: List<Pair<Float, Float>> = run {
@@ -120,7 +106,6 @@ internal object QuranWidgetRenderer {
         return min(density, kotlin.math.sqrt(budgetBytes / (area * 4.0)).toFloat())
     }
 
-    /** The launcher's widget corner (Android 12+), or the classic 26 dp. */
     fun cornerRadiusDp(context: Context): Float {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val res = context.resources
@@ -172,7 +157,6 @@ internal object QuranWidgetRenderer {
 
     private fun drawMedallion(canvas: Canvas, frame: QuranStrapFrame, colors: QuranWidgetColorSet) {
         val medallion = QuranStrapGeometry.medallion(frame, 1f)
-        // An elliptical glow on the medallion's box: centre (.5, .55), r .6.
         val glow = RadialGradient(
             0f, 0f, 1.2f * frame.radiusX,
             colors.medallion, colors.medallionEnd, Shader.TileMode.CLAMP,
@@ -234,8 +218,6 @@ internal object QuranWidgetRenderer {
         canvas.drawText(text, frame.cx, frame.crownY - (fm.ascent + fm.descent) / 2f, paint)
     }
 
-    // region Text
-
     private fun drawText(
         context: Context,
         canvas: Canvas,
@@ -293,9 +275,6 @@ internal object QuranWidgetRenderer {
             layout(it, paint, width, translationSize * 0.2f, rtl = snapshot.translationLanguage == "ur")
         }
 
-        // The ayah is never cut: the translation shrinks first, then the
-        // ayah, then the translation drops; past that the ayah keeps
-        // shrinking rather than lose a word.
         var ayah = ayahLayout()
         var under = translationLayout()
         fun total() = ayah.height + (under?.let { gap + it.height } ?: 0f)
@@ -313,9 +292,6 @@ internal object QuranWidgetRenderer {
             under = translationLayout()
         }
 
-        // A verse with room to spare grows toward the cartouche (up to
-        // AYAH_GROWTH) instead of sitting small in an empty frame; the
-        // translation grows less, so the ayah stays the larger voice.
         if (total() < frame.text.height() && ayahSize >= baseAyah && translation == snapshot.translation?.takeIf(String::isNotBlank)) {
             val ayahCap = baseAyah * AYAH_GROWTH
             val translationCap = baseTranslation * TRANSLATION_GROWTH
@@ -336,8 +312,6 @@ internal object QuranWidgetRenderer {
             }
         }
 
-        // The text box leaves room under the ayah for a translation; alone,
-        // the ayah sits on the cartouche's own centre (kept inside the box).
         val centre = if (under == null && total() < frame.text.height()) {
             frame.cy.coerceIn(frame.text.top + total() / 2f, frame.text.bottom - total() / 2f)
         } else {
@@ -353,7 +327,6 @@ internal object QuranWidgetRenderer {
 
     private const val AYAH_GROWTH = 1.4f
     private const val TRANSLATION_GROWTH = 1.15f
-    // Grown text leaves this much of the text box as breathing room.
     private const val FILL = 0.86f
 
     private fun layout(
@@ -376,7 +349,6 @@ internal object QuranWidgetRenderer {
         canvas.restore()
     }
 
-    /** Quran's 12-lobed ayah rosette with the number in Arabic-Indic digits. */
     private class RosetteSpan(
         number: Int,
         private val size: Float,
@@ -418,7 +390,6 @@ internal object QuranWidgetRenderer {
                 val p0 = PointF(c.x + inner * cos(a0).toFloat(), c.y + inner * sin(a0).toFloat())
                 val p1 = PointF(c.x + inner * cos(a1).toFloat(), c.y + inner * sin(a1).toFloat())
                 if (k == 0) path.moveTo(p0.x, p0.y) else path.lineTo(p0.x, p0.y)
-                // The lobe: an arc of radius `lobe` from p0 to p1, bulging out.
                 val chord = hypot(p1.x - p0.x, p1.y - p0.y) / 2f
                 val mid = PointF((p0.x + p1.x) / 2f, (p0.y + p1.y) / 2f)
                 val back = sqrt(max(0f, lobe * lobe - chord * chord))
@@ -453,7 +424,6 @@ internal object QuranWidgetRenderer {
         }
     }
 
-    // endregion
 }
 
 internal data class QuranStrapFrame(
@@ -468,7 +438,6 @@ internal data class QuranStrapFrame(
     val crownY: Float get() = cy - radiusY
 }
 
-/** Geometry shared with `quran_widget_style.dart` and `HudaWidget.swift`. */
 internal object QuranStrapGeometry {
     private const val LOBES = 12f
     private const val LOBE_DEPTH = 0.05f
@@ -507,10 +476,6 @@ internal object QuranStrapGeometry {
         return path
     }
 
-    /**
-     * Thirteen patterns by Hankin's polygons-in-contact on Archimedean tilings,
-     * in `QuranWidgetPattern`'s order; [QuranPatternCycle] picks one per ayah.
-     */
     private data class Pattern(val tiling: String, val contact: Double, val scale: Double)
 
     private val patterns = listOf(
@@ -585,11 +550,6 @@ internal object QuranStrapGeometry {
         }
     }
 
-    /**
-     * The squares, then the equilateral triangles between them: on each
-     * square edge, the outward triangle whose apex is another square's
-     * corner. All wound the same way, so every ray turns inward.
-     */
     private fun withTriangles(squares: List<List<P>>, s: Double, f: (List<P>) -> Unit) {
         fun key(p: P) = "${Math.round(p.x * 20)},${Math.round(p.y * 20)}"
         val corners = squares.flatMap { q -> q.map(::key) }.toHashSet()
@@ -615,7 +575,6 @@ internal object QuranStrapGeometry {
             return
         }
         if (tiling == "3.3.4.3.4") {
-            // Snub square: squares turned ±15° alternately, triangles between.
             val s = l / ((sqrt(6.0) + sqrt(2.0)) / 2)
             val squares = ArrayList<List<P>>()
             square(l, halfW, halfH) { p ->
@@ -656,7 +615,7 @@ internal object QuranStrapGeometry {
                         }
                         for (t in triangles) f(regular(centroid(t), s, 6, 0.0))
                     }
-                    else -> { // 3.4.6.4
+                    else -> {
                         val s = l / (1 + S3)
                         f(regular(p, s, 6, 30 * DEG))
                         for (q in listOf(a1, a2, a2 - a1)) {

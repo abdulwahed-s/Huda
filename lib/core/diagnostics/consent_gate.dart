@@ -5,9 +5,6 @@ import 'package:path/path.dart' as p;
 
 import 'consent_lock_stub.dart' if (dart.library.ffi) 'consent_lock.dart';
 
-/// The Android FOSS decision shared by vanilla Dart, WorkManager and the
-/// device-protected native recorder. Only the native recorder promotes a
-/// pending grant after it retires the previous inbox and exit history.
 enum ConsentMode { off, pending, granted }
 
 class ConsentDecision {
@@ -20,10 +17,6 @@ class ConsentDecision {
   String get encoded => '${mode.name}:$generation';
 }
 
-/// Serializes Dart disk operations and request dispatch with consent changes.
-/// The lock has a permanent path outside the directories withdrawal wipes.
-/// BSD flock belongs to an open file description, so independent Flutter
-/// engines contend even when they share a process.
 class ConsentGate {
   ConsentGate(this.directory);
 

@@ -9,8 +9,6 @@ import '../../engine/strokes.dart';
 import '../../engine/water.dart';
 import '../quran_page.dart';
 
-/// A clear night: the river of stars over a lake among mountains, turning
-/// slowly, and by the end the first light of day low in the east.
 class StarsPage extends QuranPage {
   StarsPage(QuranWords text)
     : super(
@@ -123,7 +121,6 @@ class StarsPage extends QuranPage {
     bake('front', box(-60, 820, 660, 160), _front, 2),
   ]);
 
-  /// Firs along the water and a handful of houses among them.
   void _village() {
     final r = Random(6);
     for (int i = 0; i < 90; i++) {
@@ -202,7 +199,6 @@ class StarsPage extends QuranPage {
     }
   }
 
-  /// The whole sky turns round one point, as it does.
   void _wheel(double a) => group(() {
     c.translate(300, 190);
     c.rotate(-.05 + glide(.0030, .16));
@@ -231,7 +227,6 @@ class StarsPage extends QuranPage {
     layer('far');
     layer('near');
     layer('shore');
-    // The lake holds the sky.
     water('lake', _shore);
     group(() {
       c.clipRect(box(0, _shore, 540, 200));

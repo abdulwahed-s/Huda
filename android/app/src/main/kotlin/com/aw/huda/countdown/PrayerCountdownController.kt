@@ -13,12 +13,6 @@ import com.aw.huda.widget.prayer.PrayerWidgetRepository
 import com.aw.huda.widget.prayer.PrayerWidgetScheduler
 import java.util.Date
 
-/**
- * Keeps the ongoing countdown in step with the user's settings without a
- * running service: Android's Chronometer ticks it, and an exact alarm reposts
- * it only when its state changes (a prayer starts, the Iqamah window after the
- * adhan end, or the day changes).
- */
 internal object PrayerCountdownController {
     private const val TAG = "PrayerCountdown"
     private const val TRANSITION_REQUEST = 0xC01
@@ -27,7 +21,6 @@ internal object PrayerCountdownController {
     private const val RETRY_MILLIS = 15L * 60L * 1_000L
     private val lock = Any()
 
-    /** Posts, updates or removes the countdown. Returns whether it is showing. */
     fun refresh(context: Context, now: Date = Date()): Boolean = synchronized(lock) {
         val settings = PrayerCountdownSettings.read(context)
         if (!settings.enabled) {
@@ -46,8 +39,6 @@ internal object PrayerCountdownController {
         alarms.cancel(transition)
         PrayerWidgetScheduler.scheduleAt(alarms, content.nextRefresh.time, transition)
 
-        // The string of lights (Progress, Timetable) moves only when reposted. A non-wakeup alarm moves it
-        // while the phone is in use and never wakes it from sleep.
         val tick = pending(context, PrayerCountdownReceiver.ACTION_TICK, TICK_REQUEST)
         alarms.cancel(tick)
         val tickAt = now.time + TICK_MILLIS
@@ -72,7 +63,6 @@ internal object PrayerCountdownController {
             .cancel(PrayerCountdownNotification.NOTIFICATION_ID)
     }
 
-    /** A refresh that failed tries again later instead of leaving a stale countdown. */
     fun scheduleRetry(context: Context) {
         runCatching {
             val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -113,7 +103,6 @@ internal object PrayerCountdownController {
         )
 }
 
-/** The system pages that only the user can change for the countdown. */
 internal object PrayerCountdownSettingsIntents {
     fun forTarget(context: Context, target: String?): Intent {
         val intent = when {

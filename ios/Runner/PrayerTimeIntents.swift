@@ -166,7 +166,6 @@ struct StopHudaPrayerAlarmIntent: LiveActivityIntent {
   }
 }
 
-/// The alarm's "Open Huda" button: stops the adhan and opens prayer times.
 @available(iOS 26.0, *)
 struct OpenHudaPrayerAlarmIntent: LiveActivityIntent {
   static var title: LocalizedStringResource = "Open Huda"
@@ -184,18 +183,11 @@ struct OpenHudaPrayerAlarmIntent: LiveActivityIntent {
   }
 }
 
-// MARK: - Siri's answers (Foundation only; tested in local/ios/Runner/HudaPrayerSpeechTest.swift)
-
-/// Siri's and Shortcuts' answers as sentences in the app's words, from the
-/// strings Huda sends with its presentation: the app's language, Numerals,
-/// 12/24 h with Huda's AM/PM words, and Jumuʿah for a Friday Dhuhr in the
-/// prayer location's zone. English when Huda hasn't sent them yet.
 struct HudaPrayerSpeech {
   let strings: [String: String]
   let zone: TimeZone
   let locale: String
   var now = Date()
-  /// The phone's 12/24 h, when the app's setting follows it.
   var device24Hour = !(DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? "h a").contains("a")
 
   private static let english: [String: String] = [
@@ -220,7 +212,6 @@ struct HudaPrayerSpeech {
   }
   private var language: String { String(locale.split(whereSeparator: { $0 == "-" || $0 == "_" }).first ?? "en") }
 
-  /// ASCII digits in the app's Numerals.
   func digits(_ text: String) -> String {
     guard let zero = strings["digits"].flatMap({ Self.zeros[$0] }) else { return text }
     return String(String.UnicodeScalarView(text.unicodeScalars.map { scalar in
@@ -228,13 +219,11 @@ struct HudaPrayerSpeech {
     }))
   }
 
-  /// The prayer's name that day: Jumuʿah for a Friday Dhuhr.
   func name(_ prayer: String, at time: Date) -> String {
     if prayer == "dhuhr", calendar.component(.weekday, from: time) == 6 { return word("jumuah") }
     return strings[prayer].flatMap { $0.isEmpty ? nil : $0 } ?? prayer.capitalized
   }
 
-  /// "3:06 PM" in Huda's words, or "15:06".
   func clock(_ time: Date) -> String {
     let parts = calendar.dateComponents([.hour, .minute], from: time)
     let hour = parts.hour ?? 0, minute = parts.minute ?? 0
@@ -246,7 +235,6 @@ struct HudaPrayerSpeech {
       .replacingOccurrences(of: "{period}", with: word(hour < 12 ? "am" : "pm"))
   }
 
-  /// "in 1 h 12 min", rounded up to the minute.
   func left(until time: Date) -> String {
     let minutes = max(0, Int((time.timeIntervalSince(now) / 60).rounded(.up)))
     let hours = minutes / 60, rest = minutes % 60
@@ -259,12 +247,10 @@ struct HudaPrayerSpeech {
     values.reduce(word(key)) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
   }
 
-  /// "Jumuʿah is at 12:05 PM in Muscat, in 1 h 12 min."
   func next(_ prayer: String, at time: Date, place: String) -> String {
     fill("siriNext", ["prayer": prayer, "time": clock(time), "place": place, "left": left(until: time)])
   }
 
-  /// "Fajr tomorrow is at 5:19 AM in Muscat.", or today, or on a date.
   func on(_ prayer: String, at time: Date, place: String) -> String {
     let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
       to: calendar.startOfDay(for: time)).day ?? 0
@@ -281,7 +267,6 @@ struct HudaPrayerSpeech {
     }
   }
 
-  /// "Today in Muscat: Fajr 5:18 AM, Sunrise 6:38 AM, …"
   func today(_ times: [(String, Date)], place: String) -> String {
     let separator = ["ar", "ur", "fa"].contains(language) ? "، " : ", "
     let list = times.map { "\($0.0) \(clock($0.1))" }.joined(separator: separator)

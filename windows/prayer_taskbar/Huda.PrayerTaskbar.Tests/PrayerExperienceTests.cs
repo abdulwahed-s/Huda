@@ -143,7 +143,6 @@ public sealed class PrayerExperienceTests
             experience.For("dhuhr").AudioVersion));
         Assert.False(experience.For("isha").Enabled);
         Assert.Equal(5, experience.For("asr").AdvanceMinutes);
-        // Must match WindowsPrayerExperience.deliverySignature in Huda.
         Assert.Equal("windows-reminders-v2:1:silent:off=fajr,isha", experience.DeliverySignature);
         Assert.Equal("windows-reminders-v2:1:silent", (experience with { Overrides = null }).DeliverySignature);
         Assert.Throws<InvalidDataException>(() => (experience with { AdvanceMinutes = 3 }).Validate());

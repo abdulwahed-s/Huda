@@ -1,5 +1,3 @@
-/// The six M7 windows: Eid al-Fitr, Ramadan begins, the last ten nights,
-/// Wedding, New baby and Get well soon.
 library;
 
 import 'dart:math' hide e;
@@ -42,6 +40,5 @@ FilmPalette _palette(int id) => FilmPalette(
 class M7Stage extends CardStage {
   M7Stage(CardFilmSpec spec) : super(spec, _palette(spec.world.slot));
 
-  /// Window lights on the Ramadan roofs, collected while baking.
   final lights = <Offset>[];
 }

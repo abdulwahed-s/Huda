@@ -74,7 +74,6 @@ Widget signature(
 
 const _fallback = ['Amiri', 'HudaBengaliDigits', 'Kohinoor Bangla', 'Noto Sans Bengali'];
 
-/// [slim]: the spaces between the parts give a little to the picture.
 ShareBlock cardBlock(CardShareContent card, int index, Palette m, bool signed, {bool slim = false}) {
   final t = card.texts[index];
   final pair = card.paired;
@@ -94,8 +93,6 @@ ShareBlock cardBlock(CardShareContent card, int index, Palette m, bool signed, {
       : n > 55
       ? 26.0
       : 30.0;
-  // Give short closing phrases room on their own line. Symmetric insets
-  // leave the original spaces, marks and word boundaries intact.
   final inset = switch ((t.kind, card.wordingId)) {
     (ShareTextKind.hadith, '06') => 43.0,
     (ShareTextKind.hadith, '01' || '10' || '17') => 26.0,

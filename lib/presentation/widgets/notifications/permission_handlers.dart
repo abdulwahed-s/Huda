@@ -26,7 +26,6 @@ class PermissionHandlers {
       kind: kind,
       actionLabel: actionLabel,
       onAction: actionLabel == null ? null : (onAction ?? () {}),
-      // Time to read the way to Settings and reach it.
       duration: Duration(seconds: actionLabel == null ? 4 : 6),
     );
   }

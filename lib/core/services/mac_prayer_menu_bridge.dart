@@ -36,8 +36,6 @@ class MacPrayerMenuPreferences {
   final bool enabled;
   final MacPrayerMenuStyle style;
 
-  /// Ask before quitting, naming what would stop. Turned off here or by the
-  /// dialog's "Don't ask again".
   final bool confirmQuit;
 
   MacPrayerMenuPreferences copyWith({
@@ -108,16 +106,9 @@ class MacPrayerMenuBridge {
     );
   }
 
-  /// The popover and the Focus panel engrave the day's pattern in their
-  /// corners, as the app's surfaces do. The lattices live in Dart, so each
-  /// is rendered once per size as a white mask (2x), keyed `pattern@reach`,
-  /// that macOS tints with the palette's ornament: 58 for the menu, 90 for
-  /// the Focus card, 150 for full-screen Focus.
   static const _engravingVersion = 2;
   static const _engravingReaches = [58, 90, 150];
 
-  /// What quitting would cut off, beyond prayers: the audio that's playing
-  /// (by kind) and downloads in progress. macOS asks before it quits.
   @visibleForTesting
   static Map<String, Object?> quitState() => DesktopQuitState.read().toMap();
 
@@ -155,7 +146,6 @@ class MacPrayerMenuBridge {
     });
   }
 
-  /// The Lantern tokens the popover is drawn with, for one brightness.
   static Map<String, Object> _paletteTokens(
     AppColorTheme colorTheme,
     Brightness brightness, {
@@ -232,7 +222,6 @@ class MacPrayerMenuBridge {
       'asr': l10n.asr,
       'maghrib': l10n.maghrib,
       'isha': l10n.isha,
-      // Friday's Dhuhr; the native side picks it by date.
       'jumuah': l10n.jumuah,
       'stopAdhan': l10n.windowsPrayerStopAdhan,
       'dismissFocus': l10n.windowsPrayerDismissFocus,
@@ -247,8 +236,6 @@ class MacPrayerMenuBridge {
       'openSettings': l10n.macPrayerMenuOpenSettings,
       'attention': l10n.macPrayerMenuAttention,
       'secondUnit': l10n.macPrayerMenuSecondShort,
-      // One line from the Qur'an or an authentic hadith for each moment of
-      // the day, always shown with its reference.
       'line.wudu': l10n.macPrayerMenuLineWudu,
       'source.wudu': l10n.macPrayerMenuSourceWudu,
       'line.adhan': l10n.macPrayerMenuLineAdhan,

@@ -69,7 +69,6 @@ class IOSPrayerStatus {
   final Map<String, Map<Object?, Object?>> policies;
   final List<Map<Object?, Object?>> events;
 
-  /// Reciters whose whole adhan is ready as an alarm sound.
   final Set<String> fullAlarmReciters;
   final bool sahurScheduled;
   bool get ownsSchedule => migration == 'native' || migration == 'retired';
@@ -268,7 +267,6 @@ class IOSPrayerBridge {
   });
   static Future<IOSPrayerStatus> cancelTests() => _call('cancelTests');
 
-  /// Installs a downloaded reciter's clip and makes its alarm file.
   static Future<IOSPrayerStatus> installAudio(Map<String, Object?> audio) =>
       _call('installAudio', audio);
   static Future<void> preview(String path) async {
@@ -291,12 +289,6 @@ class IOSPrayerBridge {
 
   static String? _presentationKey;
 
-  /// The AlarmKit alert in the Adhan alarm's voice ("Lantern light"):
-  /// [alarmTint] is the palette's gilt (RGB), which iOS uses for the alert's
-  /// title on the Lock Screen and the "Open Huda" button's fill;
-  /// [alarmInk] is the deep palette tone for that button's text.
-  /// [use24Hour] and [digits] are the app's Time format and Numerals, for
-  /// Siri's answers.
   static Future<void> syncPresentation(
     AppLocalizations l10n, {
     required int alarmTint,
@@ -318,7 +310,6 @@ class IOSPrayerBridge {
       'asr': l10n.asr,
       'maghrib': l10n.maghrib,
       'isha': l10n.isha,
-      // Friday's Dhuhr; the native side picks it by date.
       'jumuah': l10n.jumuah,
     };
     await _call('setPresentation', {
@@ -334,7 +325,6 @@ class IOSPrayerBridge {
         'renewalBody': l10n.iosPrayerRenewalBody,
         'advanceTitle': l10n.iosPrayerAdvanceTitle,
         'advanceBody': l10n.iosPrayerAdvanceBody('{prayer}', '{minutes}'),
-        // Siri and Shortcuts answer in sentences, in the app's words.
         'digits': digits.name,
         'use24h': '$use24Hour',
         'am': l10n.timeAm,

@@ -10,8 +10,6 @@ import '../../engine/sketch.dart';
 import '../../engine/sky.dart';
 import '../card_page.dart';
 
-/// New starts: a seedling at sunrise that opens its first leaves while the
-/// ayah is recited.
 class BeginningPage extends CardPage {
   BeginningPage(CardWords text)
     : super(
@@ -51,7 +49,6 @@ class BeginningPage extends CardPage {
 
   double get _down => mix(mix(0, 150, rise), 112, back);
 
-  /// How far the seedling has come.
   double get _grown => mix(.30, 1, e(.4, duration - 3));
 
   static double _aroundWords(double x, double y) =>
@@ -179,7 +176,6 @@ class BeginningPage extends CardPage {
       }
     });
     path(f, 0xffe2a4, 1.6, .7);
-    // Moss and the first grass.
     grass(
       -40,
       210,
@@ -204,7 +200,6 @@ class BeginningPage extends CardPage {
     );
   }
 
-  /// Tall grass and daisies on both sides.
   void _meadow(int seed, {bool near = false}) {
     final z = near ? 1.5 : 1.0;
     final r = Random(seed);
@@ -237,7 +232,6 @@ class BeginningPage extends CardPage {
           0x5f9a44,
           2.2 * z,
         );
-        // Small daisies.
         place(x + b, yy - h, z * (.8 + r.nextDouble() * .4), b * .02, () {
           c.scale(1, .72);
           for (int k = 0; k < 14; k++) {
@@ -258,7 +252,6 @@ class BeginningPage extends CardPage {
     }
   }
 
-  /// A leaf with light through it: broad, veined, bright at the edge.
   void _leaf(
     double x,
     double y,
@@ -312,7 +305,6 @@ class BeginningPage extends CardPage {
     });
   }
 
-  /// A drop of dew.
   void _drop(double x, double y, double r) {
     oval(x + r * .3, y + r * .5, r, r * .8, 0x2f6a2c, 0, .35);
     dot(
@@ -362,7 +354,6 @@ class BeginningPage extends CardPage {
       330,
       radial(sunX, sunY + 60, 330, [0xfff6c8, 0xffeaa0], [.50, 0]),
     );
-    // Soft lights, far out of focus.
     final r = Random(12);
     for (int i = 0; i < 15; i++) {
       final x = r.nextDouble() * 540,
@@ -384,7 +375,6 @@ class BeginningPage extends CardPage {
       c.translate(-270, -100);
       layer('front', .97);
     });
-    // Seeds of light rising.
     for (int i = 0; i < 16; i++) {
       final f = ((t * .045 * (.7 + r.nextDouble() * .6)) + r.nextDouble()) % 1;
       final x = 60 + r.nextDouble() * 420 + 16 * sin(t * .5 + i * 1.8),
@@ -405,7 +395,6 @@ class BeginningPage extends CardPage {
       path(stem, 0x3f7a34, 10);
       path(stem, grad(-5, 0, 5, 0, [0xd9ec7c, 0x7fb544]), 7.4);
       path(stem.shift(p(-1.8, 0)), 0xfaffcc, 1.6, .8);
-      // Seed leaves, then the first true pair above them.
       final o = e(0, .75, g), y = -h * .56;
       _leaf(
         -1,

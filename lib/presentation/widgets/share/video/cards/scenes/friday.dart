@@ -12,9 +12,6 @@ import '../card_stage.dart';
 import '../card_world.dart';
 import '../m6/m6.dart';
 
-/// Friday morning from the water: the mosque on the quay, its towers in the
-/// ripples, and flowers on the near bank. The camera rises to give the ayah
-/// the sky.
 class FridayPage extends CardPage {
   FridayPage(CardWords text)
     : super(
@@ -56,18 +53,12 @@ class FridayPage extends CardPage {
   @override
   FilmNature get nature => around(NatureSound.harbour);
 
-  /// The mosque, hills, bank and boats of the approved Friday card, in that
-  /// card's own units.
   late final _harbour = borrow(
     M6Stage(const CardFilmSpec.pieces(CardWorld.jumuah, '01')),
   );
 
-  /// How much larger the harbour is here, what sits at the left edge, and
-  /// where its shore and the foot of the quay are.
   static const _zoom = 1.5, _left = 112.0, _shore = 321.0, _quay = 344.0;
 
-  /// Height of the water's far edge: low enough, under the ayah, that no
-  /// line of text ever touches the minaret.
   double get _water => mix(mix(676, 926, rise), 900, back);
 
   @override
@@ -108,7 +99,6 @@ class FridayPage extends CardPage {
     return (Rgb.hex(0xfff7e2), .62 * on);
   }
 
-  /// Brush strokes on the water, in two sheets that slide past each other.
   void _ripples(int sheet) {
     final r = Random(35 + sheet);
     for (int i = 0; i < 620; i++) {
@@ -172,8 +162,6 @@ class FridayPage extends CardPage {
     f();
   });
 
-  /// A clear morning, pale enough for dark letters all the way up, and the
-  /// sun that lifts off the hills.
   void _sky(double water) {
     int warm(int early, int late) => blend(early, late, life);
     rect(
@@ -219,7 +207,6 @@ class FridayPage extends CardPage {
   }
 
   void _clouds(double water) {
-    // They step back while words lie over the sky.
     final clear = mix(1, .5, e(1.8, 3.4));
     const clouds = [
       (70.0, 330.0, 1.15),
@@ -245,7 +232,6 @@ class FridayPage extends CardPage {
     }
   }
 
-  /// The mosque in the water, broken by the ripples.
   void _mirror(double water) {
     final image = _harbour.layers['buildings']!;
     final area = _harbour.bounds['buildings']!;
@@ -274,7 +260,6 @@ class FridayPage extends CardPage {
     }
   }
 
-  /// Tiny and far away, over the hills.
   void _birds(double water) {
     for (int j = 0; j < 3; j++) {
       final x = 470 - t * 7 + j * 19.0;
@@ -294,7 +279,6 @@ class FridayPage extends CardPage {
     }
   }
 
-  /// Flowers on the near bank, closer to us than anything else.
   void _bank(double drop) {
     if (drop > 240) return;
     group(() {

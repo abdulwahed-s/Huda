@@ -60,10 +60,6 @@ class NextPrayerInfo {
   });
 }
 
-/// The page's open problems. A failed location update is never one of them:
-/// the times for the saved place stay correct, and the user changes the
-/// place from the Location sheet, which reports its own failures. Older
-/// saved data may still list it, so it's dropped on the way in.
 class _WorkflowIssues extends SetBase<PrayerWorkflowIssue> {
   final _items = <PrayerWorkflowIssue>{};
 
@@ -142,7 +138,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
   PrayerDisplaySnapshot? _display;
   final Set<PrayerWorkflowIssue> _issues = _WorkflowIssues();
 
-  /// What stopped the last location change the user asked for, if anything.
   PrayerLocationProblem? _lastProblem;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   bool? _online;
@@ -202,8 +197,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
   PrayerLocationMode get locationMode => _locationMode;
   String? get prayerTimeZoneId => _prayerTimeZoneId;
 
-  /// The place whose times are on screen now. It changes as soon as a new
-  /// place is rendered, before its alerts finish scheduling.
   PrayerLocationGeneration? get displayLocation => _display?.location;
 
   PrayerDisplaySnapshot? get verifiedExportSnapshot {
@@ -284,7 +277,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
            notificationScheduler ??
            PrayerNotificationScheduler(cacheHelper: cacheHelper),
        _currentLocationProvider = currentLocationProvider ?? getCurrentLocation,
-       // An injected provider (tests) answers without a prompt.
        _canLocateSilently =
            silentLocationCheck ??
            (currentLocationProvider == null
@@ -621,8 +613,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
     }
   }
 
-  /// Looks up the name of a place, once per place. The name shows as soon as
-  /// it's found; saving it waits for the alerts to finish scheduling.
   Future<List<Placemark>> _lookUpPlace(double latitude, double longitude) {
     final last = _placeLookup;
     if (last != null &&
@@ -641,7 +631,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
       result.then((placemarks) {
         final name = PrayerLocationMetadata.fromPlacemarks(placemarks).locality;
         if (name == null || name.trim().isEmpty) {
-          // Nothing found, or offline: ask again next time.
           if (_placeLookup == lookup) _placeLookup = null;
           return;
         }
@@ -667,7 +656,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
         : null;
   }
 
-  /// False while the shown place has only its coordinates for a name.
   bool get placeNameKnown {
     final location = _display?.location;
     return location == null ||
@@ -840,8 +828,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
     );
   }
 
-  /// The countdown's name for that day's prayer: Jumu'ah on Friday, judged
-  /// in the prayer time zone.
   String _getLocalizedPrayerNameForCountdown(Prayer prayer, DateTime instant) {
     final localizations = _localizations;
     if (localizations == null) {
@@ -962,7 +948,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
       var coordinates = PrayerTimesCalculator.coordinatesFromCache(cacheHelper);
 
       if (coordinates == null && !await _canLocateSilently()) {
-        // The system prompt only follows the user's own "Use my location".
         emit(PrayerTimesNeedsPlace());
         return;
       }
@@ -1044,9 +1029,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
 
     final coordinates = PrayerTimesCalculator.coordinatesFromCache(cacheHelper);
     if (coordinates == null) {
-      // Keep actionable failure states intact when the app resumes after a
-      // permission or settings dialog. Only the untouched initial state means
-      // that location setup has not been attempted yet.
       if (state is PrayerTimesInitial) emit(PrayerTimesNeedsPlace());
       return;
     }
@@ -1077,8 +1059,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
     }
   }
 
-  /// Uses a city the user chose (manual mode). Returns what stopped it, or
-  /// null once the times follow the new place.
   Future<PrayerLocationProblem?> setManualLocation(
     double lat,
     double lon, {
@@ -1104,8 +1084,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
       _lastProblem ??= prayerLocationProblemOf(error);
       debugPrint('Prayer location change failed: $error');
     } finally {
-      // A superseded change leaves the page to the newer one. If none is
-      // left running, nothing else would end the loading state.
       if (--_placeChanges == 0 && !isClosed && state is PrayerTimesLoading) {
         _renderDisplay();
         if (state is PrayerTimesLoading) {
@@ -1210,13 +1188,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
     }
   }
 
-  /// Uses this device's location (automatic mode); this is the only call
-  /// that may show the system's location prompt. Returns what stopped it,
-  /// or null once the times follow the device's place and its alerts are
-  /// scheduled. The times show (a loaded state) before the scheduling ends.
-  ///
-  /// Asking again while a refresh runs joins it: two at once would each
-  /// cancel the other as outdated. A newer place change starts afresh.
   Future<PrayerLocationProblem?> refreshLocationAndPrayerTimes() {
     final running = _deviceRefresh;
     if (running != null && _deviceRefreshEpoch == _displayEpoch) {
@@ -1228,7 +1199,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
         if (identical(_deviceRefresh, refresh)) _deviceRefresh = null;
       },
     );
-    // The call above has already taken its epoch.
     _deviceRefreshEpoch = _displayEpoch;
     return _deviceRefresh = refresh;
   }
@@ -1288,8 +1258,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
       await _syncLoadedPrayerTimes('device-location-changed');
     } catch (e) {
       if (previousPrayerTimes != null) {
-        // A refresh failure must not discard an already usable manual or
-        // cached schedule. The Location sheet says why it didn't update.
         _lastProblem = prayerLocationProblemOf(e);
         emit(previousPrayerTimes);
         _renderDisplay();
@@ -1404,7 +1372,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
       await _syncLoadedPrayerTimes('automatic-travel-location-changed');
       await _recordSuccessfulLocationValidation(checkTime);
     } catch (error) {
-      // Quiet: the times for the saved place stay; nothing to fix here.
       debugPrint('Could not refresh automatic prayer location: $error');
     } finally {
       _automaticLocationRefreshInProgress = false;
@@ -1733,10 +1700,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
     emit(PrayerTimesNeedsPlace(problem: problem, detail: '$error'));
   }
 
-  /// Sleeps until the next wall-clock minute, or [until] (the next prayer's
-  /// instant) if that comes first. Listeners show minute precision and tick
-  /// seconds themselves (`HudaCountdown`), so polling every second only
-  /// burned work.
   Future<void> _waitForCountdownTick(int revision, {DateTime? until}) {
     if (revision != _iqamahRevision || isClosed) return Future<void>.value();
     final changed = Completer<void>();
@@ -2357,8 +2320,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
       if (automatic &&
           (_issues.contains(PrayerWorkflowIssue.verification) ||
               _issues.contains(PrayerWorkflowIssue.nativeCandidate))) {
-        // A newer fix can settle verification; without one the saved place
-        // is kept as it is.
         try {
           fresh = await _travelLocationProvider().timeout(
             const Duration(seconds: 20),

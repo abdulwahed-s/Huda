@@ -11,7 +11,6 @@ bool iPhoneLabNetworkEnabledForPlatform({required bool isIOS}) =>
 bool get iPhoneLabNetworkEnabled =>
     !kIsWeb && iPhoneLabNetworkEnabledForPlatform(isIOS: Platform.isIOS);
 
-/// Installs the lab transport for this Dart isolate before clients are created.
 void installIPhoneLabNetworkGuard() {
   if (iPhoneLabNetworkEnabled) HttpOverrides.global = IPhoneLabHttpOverrides();
 }
@@ -26,7 +25,6 @@ final class IPhoneLabHttpOverrides extends HttpOverrides {
       'DIRECT';
 }
 
-// No request reaches a transport or invokes a proxy or socket callback.
 final class _DeniedHttpClient implements HttpClient {
   static Future<HttpClientRequest> _deny() => Future.error(
     const SocketException('Network disabled in the local-only iPhone lab'),

@@ -58,15 +58,9 @@ struct IOSPrayerInstalledAudio: Codable {
   let shortHash: String
   let duration: Double
   var fullName: String?
-  /// The opening-only alarm file (the clip followed by silence).
   var openingName: String?
 }
 
-/// The host service is the sole writer; widgets and query intents are readers.
-/// flock additionally fences overlapping native work across host processes.
-/// The writer keeps the lock file outside the App Group (`lockDirectory`): iOS
-/// kills an app (0xdead10cc) that is suspended while holding a file lock in a
-/// shared container.
 final class IOSPrayerStore {
   let directory: URL
   let lockDirectory: URL

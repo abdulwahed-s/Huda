@@ -1,4 +1,3 @@
-/// Routes native desktop settings requests to an existing prayer page first.
 abstract final class DesktopPrayerSettingsNavigation {
   static final List<bool Function()> _actions = [];
 

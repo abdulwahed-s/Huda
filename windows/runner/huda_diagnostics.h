@@ -36,7 +36,7 @@ bool EnsureInbox();
 bool WriteAtomically(const std::wstring& path, const std::string& value);
 struct LogAnchor {
   uint64_t id = 0;
-  uint64_t time = 0;  // System/TimeCreated/@SystemTime as an exact FILETIME.
+  uint64_t time = 0;
 };
 struct LogPage {
   LogAnchor end;
@@ -49,6 +49,6 @@ LogPage CollectApplicationLog(LogAnchor cursor, LogAnchor newest);
 LogAnchor NewestEvent();
 std::string RecoverEvent(const std::string& file);
 Map DeviceSnapshot();
-}  // namespace huda_diag
+}
 
 #endif

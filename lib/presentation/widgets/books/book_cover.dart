@@ -8,9 +8,6 @@ import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:locale_names/locale_names.dart';
 
-/// The language's name in the app's language. IslamHouse sends English names
-/// for most interface languages, so its [fallback] is only used for codes the
-/// local table doesn't know.
 String bookLanguageName(
   BuildContext context,
   String code, {

@@ -4,10 +4,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import java.io.File
 
-/**
- * Android FOSS must make the same decision in both Flutter engines and before
- * the first unlock. This marker is separate from the inbox and is never backed up.
- */
 internal object NativeConsent {
     private const val DEFAULT_ON = "default-on"
     private val decisionPattern = Regex("^(off|pending|granted):[0-9a-f-]{36}$")
@@ -38,10 +34,6 @@ internal object NativeConsent {
     fun generation(context: Context): String? =
         if (requiresOptIn(context)) decision(context)?.takeIf { it.startsWith("granted:") } else DEFAULT_ON
 
-    /**
-     * The generation comes from the start of the capture. Check it again at
-     * publication, in case withdrawal and a new grant overlapped that capture.
-     */
     fun <T> capture(context: Context, generation: String, write: () -> T): T? {
         if (generation == DEFAULT_ON) return write()
         synchronized(lock) {
@@ -63,7 +55,6 @@ internal object NativeConsent {
         }
     }
 
-    /** Retire native data before allowing captures. Caller holds the stats lock. */
     fun finishDiscard(context: Context): Boolean = synchronized(lock) {
         if (!requiresOptIn(context)) return@synchronized true
         val pending = decision(context)?.takeIf { it.startsWith("pending:") }

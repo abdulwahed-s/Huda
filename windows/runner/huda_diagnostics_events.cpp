@@ -25,8 +25,6 @@ struct EventHandle {
 };
 void Check(BOOL result) { if (!result) throw std::runtime_error("event log unavailable"); }
 LogAnchor RecordAnchor(EVT_HANDLE event) {
-  // These system properties render as UInt64 and FILETIME, respectively.
-  // https://learn.microsoft.com/windows/win32/api/winevt/ne-winevt-evt_system_property_id
   LPCWSTR fields[] = {L"Event/System/EventRecordID", L"Event/System/TimeCreated/@SystemTime"};
   EventHandle ctx{EvtCreateRenderContext(2, fields, EvtRenderContextValues)};
   Check(ctx.h != nullptr);
@@ -42,10 +40,6 @@ wstring ChildText(const XmlDocument& doc, const wchar_t* tag, const wchar_t* att
   const auto e = nodes.Item(0).as<XmlElement>();
   return wstring(attr ? e.GetAttribute(attr) : e.InnerText());
 }
-// EvtRender XML is transient in worker memory. Rebuild a small projection
-// from selected values. No formatted description, command line, security SID,
-// computer name, binary payload, account, executable path or user strings.
-// https://learn.microsoft.com/windows/win32/wes/rendering-events
 wstring Project(EVT_HANDLE event) {
   DWORD bytes = 0, count = 0;
   EvtRender(nullptr, event, EvtRenderEventXml, 0, nullptr, &bytes, &count);
@@ -77,7 +71,7 @@ LogAnchor FindEvent(const wchar_t* xpath) {
   Check(GetLastError() == ERROR_NO_MORE_ITEMS);
   return {};
 }
-}  // namespace
+}
 
 LogAnchor NewestEvent() { return FindEvent(L"*"); }
 namespace {
@@ -101,8 +95,6 @@ bool AnchorMatches(LogAnchor expected) {
 }
 
 LogPage ReadApplicationLog(LogAnchor cursor, LogAnchor newest) {
-  // A structured query keeps each Select below the XPath expression limit.
-  // https://learn.microsoft.com/windows/win32/wes/consuming-events
   wstring query = L"<QueryList><Query Id='0' Path='Application'>";
   for (const auto& predicate : {L"Provider[@Name='Application Error'] and EventID=1000",
           L"Provider[@Name='Application Hang'] and EventID=1002", L"Provider[@Name='.NET Runtime'] and EventID=1026",
@@ -121,7 +113,7 @@ LogPage ReadApplicationLog(LogAnchor cursor, LogAnchor newest) {
     DWORD count = 0;
     if (!EvtNext(q.h, 1, &event.h, 200, 0, &count)) {
       if (GetLastError() == ERROR_NO_MORE_ITEMS) {
-        page.end = newest;  // All matching events through this snapshot are covered.
+        page.end = newest;
         break;
       }
       throw std::runtime_error("event enumeration unavailable");
@@ -139,10 +131,8 @@ LogPage ReadApplicationLog(LogAnchor cursor, LogAnchor newest) {
   }
   return page;
 }
-}  // namespace
+}
 
-// Old stages stored a filename only. Re-read exactly that OS event and check
-// the full timestamp in its name before returning a projection.
 std::string RecoverEvent(const std::string& file) {
   const auto dash = file.find('-', 7);
   uint64_t id = 0;
@@ -163,17 +153,12 @@ std::string RecoverEvent(const std::string& file) {
 }
 
 LogPage CollectApplicationLog(LogAnchor cursor, LogAnchor newest) {
-  // A cleared channel can already be larger than the old one. A rolled-out
-  // anchor or legacy numeric-only cursor also requires scanning retained rows.
   const bool reset = cursor.id && (cursor.id > newest.id || !cursor.time || !AnchorMatches(cursor));
   if (reset) cursor = {};
   auto page = ReadApplicationLog(cursor, newest);
-  // Event Log queries are live. Reject a generation change during enumeration
-  // before the caller can commit the page. Its published files are replayable.
-  // https://learn.microsoft.com/windows/win32/wes/consuming-events
   if ((cursor.id && !AnchorMatches(cursor)) || (newest.id && !AnchorMatches(newest)))
     throw std::runtime_error("Application log changed during collection");
   page.reset = reset;
   return page;
 }
-}  // namespace huda_diag
+}

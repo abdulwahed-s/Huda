@@ -1,4 +1,3 @@
-/// The system did not accept a reminder the user switched on.
 class NotificationNotScheduledException implements Exception {
   const NotificationNotScheduledException(this.id);
 

@@ -5,10 +5,6 @@ import '../layout/fold.dart';
 import 'app_state.dart';
 import 'live_state.dart';
 
-/// The `runtime` block of the envelope (plan section 4.1 and Phase 2 item 5):
-/// everything that can be read synchronously, with no platform channel.
-/// Values native code owns (thermal state, disk space, PSS, `direct_boot`) stay
-/// absent until steps 4 to 5b add them.
 abstract final class RuntimeSnapshot {
   static Map<String, Object?> collect({
     String? lifecycle,
@@ -64,8 +60,6 @@ abstract final class RuntimeSnapshot {
     return runtime;
   }
 
-  /// `none | flat | book | tabletop`, from the first view's display features
-  /// (physical pixels on both sides, so the unit cancels out).
   static String? _fold(ui.PlatformDispatcher dispatcher) {
     final view = dispatcher.views.firstOrNull;
     if (view == null) return null;

@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// A colour as three numbers from 0 to 1: the garden mixes thousands a frame.
 typedef Rgb = (double, double, double);
 
 double mix(double a, double b, double t) => a + (b - a) * t;
@@ -20,11 +19,9 @@ double smooth(double a, double b, double x) {
   return t * t * (3 - 2 * t);
 }
 
-/// Moves [a] towards [b], the same at any frame rate.
 double ease(double a, double b, double k, double dt) =>
     a + (b - a) * (1 - math.exp(-dt * k));
 
-/// Hue in degrees, any range.
 Rgb hsl(double h, double s, double l) {
   final hue = ((h % 360) + 360) % 360, a = s * math.min(l, 1 - l);
   double f(int n) {
@@ -42,7 +39,6 @@ Color rgbColor(Rgb c, [double a = 1]) => Color.from(
   blue: clamp01(c.$3),
 );
 
-/// The pictures on the sheet, in its order.
 enum GardenCell {
   glow,
   drop,
@@ -66,15 +62,12 @@ enum GardenCell {
   heartInk,
   heartDome;
 
-  /// Where it is on the sheet, a little inside its box.
   double get left => (index % 6) * 256.0 + 5;
   double get top => (index ~/ 6) * 256.0 + 5;
   double get right => left + 246;
   double get bottom => top + 246;
 }
 
-/// Every petal, leaf and heart in greys, on one picture, so any theme can
-/// colour them.
 class GardenSheet {
   GardenSheet._(this.image)
     : shader = ui.ImageShader(
@@ -111,7 +104,6 @@ class GardenSheet {
   }
 }
 
-/// A flower's own directions: [a] is where it faces, [u] and [v] lie across.
 class Axes {
   double ax = 0, ay = 0, az = 0, ux = 0, uy = 0, uz = 0, vx = 0, vy = 0, vz = 0;
 
@@ -129,7 +121,6 @@ class Axes {
   }
 }
 
-/// What a petal is painted with, from its foot to its tip and side to side.
 class PetalTone {
   const PetalTone({
     required this.foot,
@@ -163,11 +154,9 @@ class PetalTone {
     melt: melt,
   );
 
-  /// No internet: the colour drains towards [to].
   PetalTone paler(Rgb to, double k) =>
       k < .004 ? this : _with((c, _) => mix3(c, to, k));
 
-  /// Inner petals take the light of the heart.
   PetalTone nearHeart(double t) {
     if (t < .01) return this;
     final c = core ?? tip;
@@ -176,7 +165,6 @@ class PetalTone {
   }
 }
 
-/// How the light falls on petals.
 class PetalLight {
   const PetalLight(
     this.ambient,
@@ -189,9 +177,7 @@ class PetalLight {
   static const x = -.42, y = -.66, z = .62;
 }
 
-/// A growing list of coloured triangles, sent to the screen in one call.
 class GardenMesh {
-  /// Indices are 16 bits, so one call can never hold more points than this.
   static const int limit = 60000;
 
   Float32List _xy = Float32List(16000 * 2), _uv = Float32List(16000 * 2);
@@ -199,7 +185,6 @@ class GardenMesh {
   Uint16List _index = Uint16List(56000);
   int _nv = 0, _ni = 0;
 
-  /// From the garden's own space to the screen.
   double k = 1, ox = 0, oy = 0;
 
   int get points => _nv;
@@ -253,7 +238,6 @@ class GardenMesh {
     _tri(n + 1, n + 3, n + 2);
   }
 
-  /// A grid of plain colour, [cols] by [rows] points, filled in by [point].
   void grid(
     int cols,
     int rows,
@@ -307,7 +291,6 @@ class GardenMesh {
     _square(n);
   }
 
-  /// A flat picture lying across two directions.
   void disc(
     GardenCell cell,
     double x,
@@ -341,7 +324,6 @@ class GardenMesh {
     _square(n);
   }
 
-  /// A soft line; [tone] gives its colour and strength along the way.
   void ribbon(
     GardenCell cell,
     List<double> xs,
@@ -390,9 +372,6 @@ class GardenMesh {
     }
   }
 
-  /// One petal. It leaves ([x], [y]) at angle [ph] round the flower and [th]
-  /// away from where it faces, curls on the way, is cupped across and may be
-  /// wavy ([ruffle]) at the hem.
   void petal(
     GardenCell cell,
     double x,
@@ -501,8 +480,6 @@ class GardenMesh {
     }
   }
 
-  /// One leaf in the plane of the picture: it arches and folds along its rib,
-  /// so both halves catch different light.
   void leaf(
     GardenCell cell,
     double x,

@@ -13,7 +13,6 @@ import '../share/shared_text.dart';
 import '../share/styles/mushaf_crop.dart';
 import 'ayah_picker.dart';
 
-/// A snapshot of the reader, including only the active local edition.
 class QuranRange {
   QuranRange(
     this.surah,
@@ -41,7 +40,6 @@ class QuranRange {
     if (current != null) {
       return current.isReady ? MushafCrops.installed(current) : null;
     }
-    // Scroll mode has no active printed edition. Use a ready pack only.
     for (final service in registered) {
       if (service.isReady) return MushafCrops.installed(service);
     }
@@ -81,7 +79,6 @@ class QuranRange {
     MushafCrops? crops,
   }) {
     final count = quran.getVerseCount(surah);
-    // The whole surah: any From–To inside it can be shared.
     final arabic = List.generate(count, (i) {
       if (i + 1 == anchor && text.isNotEmpty) return text;
       if (verses != null && i < verses.length && verses[i].isNotEmpty) {
@@ -98,7 +95,6 @@ class QuranRange {
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
         .firstOrNull;
-    // A standalone, local single-verse caller may have no edition model.
     if (edition == null && selectedEdition == null && !loading &&
         translation != null && translation.trim().isNotEmpty) {
       meanings[anchor] = translation.trim();
@@ -176,22 +172,15 @@ class QuranRange {
     ].join('\n\n');
   }
 
-  /// The ayat in this surah.
   int get count => arabic.length;
 
-  /// The reader's ayah: where the range starts and where Reset returns.
   AyahRange get initial => AyahRange(surah, anchor, anchor, count);
 
-  /// Whether [a]–[b] is a range of this surah (From ≤ To, both inside).
   bool allows(int a, int b) => a >= 1 && a <= b && b <= count;
 }
 
-/// A From–To range of ayat inside one surah, up to the whole surah. Shared
-/// by the image share and the video maker, so both keep the same rules:
-/// both ends inside the surah and From never after To.
 @immutable
 class AyahRange {
-  /// [first] and [last] are clamped into `1..count` and ordered.
   factory AyahRange(int surah, int first, int last, int count) {
     assert(count >= 1);
     final a = first.clamp(1, count), b = last.clamp(1, count);
@@ -199,27 +188,22 @@ class AyahRange {
   }
   const AyahRange._(this.surah, this.first, this.last, this.count);
 
-  /// The whole surah.
   factory AyahRange.whole(int surah, int count) =>
       AyahRange(surah, 1, count, count);
 
   final int surah, first, last;
 
-  /// The ayat in the surah.
   final int count;
 
-  /// The ayat in the range.
   int get length => last - first + 1;
   bool get single => first == last;
   bool get whole => first == 1 && last == count;
 
-  /// From moved by [delta]: never below 1 nor past To.
   bool canStepFirst(int delta) {
     final a = first + delta;
     return a >= 1 && a <= last;
   }
 
-  /// To moved by [delta]: never before From nor past the surah's end.
   bool canStepLast(int delta) {
     final b = last + delta;
     return b >= first && b <= count;
@@ -228,13 +212,11 @@ class AyahRange {
   AyahRange stepFirst(int delta) => withFirst(first + delta);
   AyahRange stepLast(int delta) => withLast(last + delta);
 
-  /// From set to [ayah]; a From after To takes To along with it.
   AyahRange withFirst(int ayah) {
     final a = ayah.clamp(1, count);
     return AyahRange._(surah, a, last < a ? a : last, count);
   }
 
-  /// To set to [ayah], never before From.
   AyahRange withLast(int ayah) =>
       AyahRange._(surah, first, ayah.clamp(first, count), count);
 
@@ -253,9 +235,6 @@ class AyahRange {
   String toString() => 'AyahRange($surah:$first-$last of $count)';
 }
 
-/// From and To, each with − and +; a tap on the number opens Choose ayah.
-/// Any range inside the surah, up to the whole surah. Reset returns to
-/// the reader's ayah.
 class AyahSteppers extends StatelessWidget {
   const AyahSteppers({
     super.key,
@@ -270,7 +249,6 @@ class AyahSteppers extends StatelessWidget {
   final int first, last;
   final String? notice;
 
-  /// The Quran font of the picker's rows (the reader's).
   final String? fontFamily;
   final void Function(int, int)? onChange;
 
@@ -326,7 +304,6 @@ class AyahSteppers extends StatelessWidget {
               : null,
           tooltip: name,
           color: t.ornament,
-          // Desktop screen readers don't read tooltips; label the icon too.
           icon: Icon(
             delta < 0 ? Icons.remove_rounded : Icons.add_rounded,
             size: 20,

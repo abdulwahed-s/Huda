@@ -3,20 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 import 'package:huda/core/theme/huda_engraving.dart';
 
-/// The Lantern control shape: a rounded rectangle that can carry an
-/// engraving in the trailing-bottom corner, cut by the edge: the day's
-/// pattern ([HudaPattern]) with faint rings around it like contour lines
-/// (owner round 4; a pattern per weekday, 2026-12-07). Lit buttons wear
-/// it; quiet controls don't. An [OutlinedBorder], so buttons
-/// can use it as their shape. [innerColor] draws an optional inner line.
-///
-/// The engraving is painted over the button, so it stays faint and small
-/// (within 60% of the height of the corner, at most a third of the width)
-/// and the label always wins.
-///
-/// Inside an engraved dialog or sheet the surface already shows the rings,
-/// so its lit button drops them ([rings] false) and shows the pattern
-/// alone, through a wider window (see `HudaTheme.insideSurface`).
 class HudaLanternBorder extends OutlinedBorder {
   const HudaLanternBorder({
     super.side,
@@ -30,17 +16,13 @@ class HudaLanternBorder extends OutlinedBorder {
 
   final double radius;
 
-  /// The inner line's color; null draws none.
   final Color? innerColor;
   final double innerInset;
 
-  /// The engraving's color (keep it faint); null draws none.
   final Color? engraving;
 
-  /// Draws the contour rings; false shows the pattern alone, wider.
   final bool rings;
 
-  /// The pattern; null follows the day ([HudaPattern.today]).
   final HudaPattern? pattern;
 
   RRect _outer(Rect rect) =>
@@ -86,14 +68,9 @@ class HudaLanternBorder extends OutlinedBorder {
   void _engrave(Canvas canvas, Rect rect, Color color, TextDirection dir) {
     if (rect.height < 32 || rect.width < 48) return;
     final h = rect.height;
-    // Just outside the trailing-bottom corner, so about a third of the
-    // engraving shows.
     final center = dir == TextDirection.rtl
         ? Offset(rect.left + h * 0.04, rect.bottom + h * 0.02)
         : Offset(rect.right - h * 0.04, rect.bottom + h * 0.02);
-    // With rings it stays in the corner, clear of the label: never past
-    // 60% of the height or a third of the width. Alone, the pattern opens
-    // wider so it still reads.
     final reach = rings
         ? math.min(rect.width / 3, h * 0.6)
         : math.min(rect.width / 2, h * 1.15);

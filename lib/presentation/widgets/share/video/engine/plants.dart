@@ -3,10 +3,7 @@ import 'dart:ui' hide Gradient, Image, TextStyle, window;
 
 import 'sketch.dart';
 
-/// Plants close enough to touch, and trees a little further away.
 extension PlantBrush on Sketch {
-  /// Five notched petals, [r] wide; [turn] below 1 shows them half from the
-  /// side. [k] runs from the heart to the rim.
   void blossom(
     double x,
     double y,
@@ -42,9 +39,6 @@ extension PlantBrush on Sketch {
     });
   }
 
-  /// Wood that thins from [from] to [to] along [shape], with light on one
-  /// side. Returns places along it, with their direction, for whatever grows
-  /// there.
   List<(Offset, double)> bough(
     String shape,
     double from,
@@ -81,7 +75,6 @@ extension PlantBrush on Sketch {
     return places;
   }
 
-  /// A long leaf with a rib, [l] long, light on one edge.
   void blade(
     double x,
     double y,
@@ -104,7 +97,6 @@ extension PlantBrush on Sketch {
     );
   });
 
-  /// A cypress, [h] tall, standing on ([x], [y]), its light on [side].
   void cypress(
     double x,
     double y,
@@ -136,8 +128,6 @@ extension PlantBrush on Sketch {
     });
   });
 
-  /// A round garden tree in clumps of leaves, [h] tall, its light on [side];
-  /// with a colour for [fruit] it bears some.
   void roundTree(
     double x,
     double y,
@@ -162,7 +152,6 @@ extension PlantBrush on Sketch {
         final cx = cos(a) * l * 34 * wide + side * pass * 3.2;
         final cy = -66 + sin(a) * l * 27 - pass * 4.6;
         final z = (12 - pass * 2.6) * (.8 + r.nextDouble() * .5);
-        // The lightest leaves only where the light falls.
         if (pass == 2 && (cx * side < -8 || cy > -58)) continue;
         for (int j = 0; j < 7; j++) {
           final b = r.nextDouble() * tau, q = r.nextDouble() * z;

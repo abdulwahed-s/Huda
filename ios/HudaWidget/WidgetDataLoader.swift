@@ -20,9 +20,6 @@ struct QuranWidgetSurah: Codable {
     let displayNames: [String: String]
 }
 
-/// The widget's colours for one appearance ("gilt strapwork"). Computed in
-/// Dart from the app's Lantern tokens (`QuranWidgetColors` in
-/// quran_widget_style.dart) and sent as `quranWidgetColors`.
 struct QuranWidgetColorSet {
     let field: Color
     let fieldEnd: Color
@@ -65,12 +62,10 @@ struct QuranWidgetColorSet {
     }
 }
 
-/// Both appearances, so the widget follows the device's light/dark switch.
 struct QuranWidgetColors {
     let light: QuranWidgetColorSet
     let dark: QuranWidgetColorSet
 
-    /// Teal, for before the app's first sync (same values the app computes).
     static let fallback: QuranWidgetColors = {
         let json = ##"{"light":{"field":"#FFD1DCDB","fieldEnd":"#FFBFD0CE","strapEdge":"#8C806C1E","strapFill":"#FFDFE6E5","medallion":"#FFF1F3F2","medallionEnd":"#FFF1F3F2","rim":"#FF806C1E","cartouche":"#FFF1F3F2","name":"#FF806C1E","ayah":"#FF0E3936","translation":"#B31A1C1B","rosette":"#FF806C1E"},"dark":{"field":"#FF0B2D2B","fieldEnd":"#FF114642","strapEdge":"#9EDECB7C","strapFill":"#FF0B2D2B","medallion":"#FF265348","medallionEnd":"#FF0B2D2B","rim":"#FFDECB7C","cartouche":"#FF0B2D2B","name":"#FFDECB7C","ayah":"#FFF7F3EA","translation":"#B8F7F3EA","rosette":"#FFDECB7C"}}"##
         return QuranWidgetColors(payload: json)!
@@ -90,7 +85,6 @@ struct QuranWidgetColors {
 }
 
 extension Color {
-    /// `#AARRGGBB` (or `#RRGGBB`).
     init?(argbHex raw: String) {
         let hex = raw.hasPrefix("#") ? String(raw.dropFirst()) : raw
         guard let value = UInt64(hex, radix: 16), hex.count == 8 || hex.count == 6 else { return nil }
@@ -109,14 +103,10 @@ struct QuranWidgetSnapshot {
     let verse: QuranWidgetVerse
     let translation: String?
     let translationLanguage: String?
-    /// The surah's name in the app's language: shown once, in the cartouche.
     let surahName: String?
-    /// The ayah's pattern (`QuranStrapGeometry.patterns`), from its place
-    /// in the rotation: fixed per ayah, never the same twice running.
     let pattern: Int
     let appLanguage: String
     let colors: QuranWidgetColors
-    /// `light`, `dark`, or `system` (follow the device).
     let appearance: String
     let ayahTextScale: CGFloat
     let translationTextScale: CGFloat
@@ -124,7 +114,6 @@ struct QuranWidgetSnapshot {
     let translationBold: Bool
 }
 
-/// Mirrors `QuranWidgetGeometry.cycle` / `patternAt` in quran_widget_style.dart.
 enum QuranPatternCycle {
     static let cycle = [4, 5, 0, 6, 2, 7, 3, 8, 1, 9, 4, 10, 0, 11, 2, 12, 3]
 

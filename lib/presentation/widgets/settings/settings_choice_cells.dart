@@ -17,7 +17,6 @@ class SettingsChoiceCell {
     this.description,
   });
 
-  /// The square a [picture] is drawn in.
   static const pictureSize = 46.0;
 
   final Key? key;
@@ -25,21 +24,16 @@ class SettingsChoiceCell {
   final bool selected;
   final VoidCallback onTap;
 
-  /// What the choice looks like, over its [label].
   final String? sample;
   final TextStyle? sampleStyle;
 
-  /// A picture of the choice, before its [label].
   final Widget? picture;
 
   final TextStyle? labelStyle;
 
-  /// Read aloud after the [label].
   final String? description;
 }
 
-/// A few short choices side by side, all the same size. Long words and large
-/// text take more rows, never smaller letters.
 class SettingsChoiceCells extends StatelessWidget {
   const SettingsChoiceCells(this.cells, {super.key});
 

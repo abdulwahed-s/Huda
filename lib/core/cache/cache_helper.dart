@@ -16,7 +16,6 @@ class CacheHelper {
 
   Future<void> reload() => sharedPreferences.reload();
 
-  // Basic data storage
   Future<bool> saveData({required String key, required dynamic value}) async {
     if (value is bool) {
       return await sharedPreferences.setBool(key, value);

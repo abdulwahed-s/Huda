@@ -1,6 +1,5 @@
 import 'package:huda/core/keys/files_host.dart';
 
-/// Shared manifest rules. Bundled descriptors remain platform-specific.
 abstract final class PrayerAudioCatalogRules {
   static const bundledReciterId = 'huda-default';
   static final idPattern = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');

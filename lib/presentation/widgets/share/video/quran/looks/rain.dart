@@ -10,8 +10,6 @@ import '../../engine/strokes.dart';
 import '../../engine/water.dart';
 import '../quran_page.dart';
 
-/// Rain on a garden pond by day. It thins as the ayat go on, and the light
-/// comes through.
 class RainPage extends QuranPage {
   RainPage(QuranWords text)
     : super(
@@ -41,10 +39,8 @@ class RainPage extends QuranPage {
 
   double get _sun => e(2, duration * .92);
 
-  /// How much of the rain still starts to fall at [at].
   double _raining(double at) => mix(1, .22, e(2, duration * .85, at));
 
-  /// Leaves on the water: place, size, turn.
   static const _pads = [
     (94.0, 842.0, 86.0, .3),
     (212.0, 906.0, 74.0, 2.2),
@@ -109,7 +105,6 @@ class RainPage extends QuranPage {
     bake('reeds', box(-80, 560, 700, 440), _reeds, 2),
   ]);
 
-  /// Trees that the rain has turned to colour.
   static PixelField _mist(List<(double, int)> tones, double strength) {
     final ramp = Ramp(tones), r = Random(9), m = Noise(71);
     final far = Rgb.hex(0x7fa58e);
@@ -200,7 +195,6 @@ class RainPage extends QuranPage {
     );
   }
 
-  /// A lotus leaf, seen low over the water: round, veined, with its notch.
   void _pad(int k) {
     final hi = const [0xb7d67e, 0xa3cd84, 0xcfdc82][k];
     final mid = const [0x5f9f58, 0x4f9668, 0x7faa50][k];
@@ -266,7 +260,6 @@ class RainPage extends QuranPage {
       path(wavy, blend(hi, 0xffffff, .5), 1.8, .85);
       dot(0, 0, 5, blend(hi, 0xffffff, .3));
     });
-    // Beads of water, each with its own window of sky.
     final r = Random(k + 30);
     for (int i = 0; i < 11; i++) {
       final a = r.nextDouble() * tau, l = 18 + r.nextDouble() * 62;
@@ -323,7 +316,6 @@ class RainPage extends QuranPage {
     petal(1.6, 44, 1.1, pale);
   }
 
-  /// Branches over us, dark against the light, with drops at their tips.
   static const _tips = [
     (34.0, 104.0),
     (92.0, 88.0),
@@ -402,7 +394,6 @@ class RainPage extends QuranPage {
     }
   }
 
-  /// Whether a drop that lands here hits a leaf, not the water.
   static bool _onLeaf(double x, double y) => _pads.any((pad) {
     final (px, py, size, turn) = pad;
     final dx = (turn > pi ? -1 : 1) * (x - px) / size;
@@ -414,7 +405,6 @@ class RainPage extends QuranPage {
 
   static double _near(double y) => .45 + .9 * (y - _shore) / 260;
 
-  /// On a leaf a drop bursts into three small beads that hop once.
   void _hop(double x, double y, double age) {
     if (age >= .40) return;
     final q = age / .40, near = _near(y);
@@ -438,7 +428,6 @@ class RainPage extends QuranPage {
     }
   }
 
-  /// On the water: a splash, then rings that widen and fade.
   void _ring(double x, double y, double age) {
     final f = age / 2.2;
     if (f <= 0 || f >= 1) return;
@@ -479,8 +468,6 @@ class RainPage extends QuranPage {
       330,
       radial(300, _shore + 40, 330, [0xfffbe0, 0xf6f2b8], [.22 + .40 * q, 0]),
     );
-    // Each spot on the pond is hit again and again, at its own pace. Rings
-    // spread under the leaves.
     final r = Random(77), hops = <(double, double, double)>[];
     for (int i = 0; i < 62; i++) {
       final beat = 2.3 + r.nextDouble() * 3.2, off = r.nextDouble() * beat;
@@ -519,7 +506,6 @@ class RainPage extends QuranPage {
       c.translate(-270, 30);
       layer('leaves');
     });
-    // Drops gather on the leaves above and let go.
     for (final (i, (x, y)) in _tips.indexed) {
       final beat = 3.1 + i * .43, f = ((t + i * 1.3) % beat) / beat;
       if (f < .7) {
@@ -540,7 +526,6 @@ class RainPage extends QuranPage {
         }
       }
     }
-    // The rain itself: near drops long and few, far ones fine.
     final g = Random(29), rain = Strokes();
     for (int j = 0; j < 130; j++) {
       final x = -10 + g.nextDouble() * 560, v = .7 + g.nextDouble() * .6;

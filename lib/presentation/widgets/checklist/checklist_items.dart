@@ -55,7 +55,6 @@ class ChecklistGroups extends StatelessWidget {
   final List<ChecklistItem> items;
   final Map<String, bool> completed;
 
-  /// The day shown: on a Friday the default Dhuhr item reads Jumu'ah.
   final DateTime date;
 
   final bool editable;
@@ -167,7 +166,6 @@ class ChecklistRow extends StatelessWidget {
 
   final ChecklistItem item;
 
-  /// The day shown, for Friday's Jumu'ah.
   final DateTime? date;
   final bool done;
   final bool editable;

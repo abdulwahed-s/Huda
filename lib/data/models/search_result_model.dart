@@ -31,7 +31,7 @@ class AyahSearchResult {
   final String surahEnglishName;
   final int ayahNumber;
   final String ayahText;
-  final String highlightedText; // Text with highlighting (todo add this soon)
+  final String highlightedText;
 
   AyahSearchResult({
     required this.surahNumber,

@@ -1,6 +1,3 @@
-/// How long each step of the critical startup took, and which one still runs.
-/// It only measures: a start that times out can then name the slow step in
-/// its log and crash report.
 class BootTimings {
   BootTimings({Duration Function()? elapsed}) {
     final clock = Stopwatch()..start();
@@ -30,7 +27,6 @@ class BootTimings {
     }
   }
 
-  /// `cache 84ms, prayer_location 7913ms running`, in the order they began.
   String get summary => [
     for (final MapEntry(key: name, value: step) in _steps.entries)
       '$name ${((step.end ?? _now()) - step.start).inMilliseconds}ms'

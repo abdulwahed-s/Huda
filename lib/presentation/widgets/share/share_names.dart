@@ -8,8 +8,6 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
-/// Only the sender is persistent. Serialize edits so a slow write cannot
-/// overwrite a later correction or clear.
 abstract final class ShareSender {
   static const key = 'share_local_sender';
   static const _storage = FlutterSecureStorage(
@@ -33,7 +31,6 @@ abstract final class ShareSender {
   static bool? debugSessionOnly;
   static bool get _sessionOnly => debugSessionOnly ?? PlatformUtils.isWindows;
 
-  // Only a deletion flag goes into ordinary preferences, never the name.
   static Future<void> _mark(bool value) async {
     clearPending = value;
     try {
@@ -44,7 +41,6 @@ abstract final class ShareSender {
         await prefs.remove(_flag);
       }
     } catch (_) {
-      // Still suppress the previous value for the lifetime of this process.
     }
   }
 
@@ -54,7 +50,6 @@ abstract final class ShareSender {
     try {
       clearPending |= CacheHelper.sharedPreferences.getBool(_flag) == true;
     } catch (_) {
-      // Preferences may not be initialized in a standalone sheet.
     }
     if (clearPending) return null;
     try {
@@ -79,7 +74,6 @@ abstract final class ShareSender {
         }
         if (clearPending) await _mark(false);
       } catch (_) {
-        /* Storage unavailable: keep the name in this sheet only. */
       }
     });
     _pending = next;
@@ -100,13 +94,8 @@ class ShareNames extends StatefulWidget {
   });
   final bool allowRecipient, enabled;
 
-  /// The names already on the card (sender, recipient), for a fresh field
-  /// set over a card that kept them, such as a names sheet opened again.
-  /// When set, the stored name is not read again.
   final (String, String)? initial;
 
-  /// The card maker: no switches; a name is on the card when it's filled
-  /// in, recipient first, with a note on where the names stay.
   final bool studio;
   final void Function(String?, String?) onChanged;
   @override
@@ -289,7 +278,6 @@ class _ShareNamesState extends State<ShareNames> {
         if (!widget.allowRecipient)
           field(true)
         else
-          // To and from share a line where both labels fit.
           LayoutBuilder(
             builder: (context, box) {
               final beside =

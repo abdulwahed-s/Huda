@@ -1,10 +1,6 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-// Huda's prayer service starts by itself (D-Bus activation, and snapd's login
-// autostart for "Start at login"), so the panel never manages services. While
-// Huda runs, the panel holds one long-poll call on Huda's control object: that
-// is how Huda sees that the panel is installed and enabled.
 const APP = 'com.aw.huda';
 const PATH = '/com/aw/huda/PrayerTrayControl';
 const IFACE = 'com.aw.huda.PrayerTrayControl1';
@@ -47,14 +43,10 @@ export class ServiceControl {
         });
     }
     async _listen(owner, cancellable) {
-        // A strict Snap's dbus slot allows host clients to call it and receive
-        // replies, but not unsolicited sends to Shell, so the call is held open.
         let startupRetries = 0;
         while (this._alive && this._owner === owner && !cancellable.is_cancelled()) {
             try {
                 const [token] = await call(owner, 'WaitForControlRequest', null, '(tbbbb)', 25000, cancellable);
-                // Development builds from before 2026-10-17 asked the panel to manage
-                // the service; this panel version declines.
                 if (token !== 0) {
                     await call(owner, 'AcknowledgeControl',
                         new GLib.Variant('(tbs)', [token, false, 'The prayer panel no longer manages services.']),
@@ -65,8 +57,6 @@ export class ServiceControl {
                 const remote = Gio.DBusError.get_remote_error(error);
                 if (['org.freedesktop.DBus.Error.UnknownMethod', 'org.freedesktop.DBus.Error.UnknownObject'].includes(remote)
                     && startupRetries++ < 120) {
-                    // GApplication acquires its name before GTK/Flutter exports
-                    // the bridge. Wait for that object during cold startup.
                     await this._delay(500);
                     continue;
                 }

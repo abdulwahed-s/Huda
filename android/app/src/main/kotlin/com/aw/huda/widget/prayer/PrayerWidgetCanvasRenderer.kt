@@ -30,21 +30,9 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/**
- * The prayer widget's home-screen faces: "the garland" (owner pick,
- * 2026-12-10). "Next prayer" holds the countdown in a wreath of roses that
- * open as the prayer nears; "The day" threads the five prayers on a vine.
- *
- * Everything is drawn into one bitmap except the countdown, which stays a
- * native Chronometer laid over it ([CountdownOverlay]) so it ticks without
- * redraws. Layouts follow the iOS faces (`PrayerWidgetCelestialViews.swift`)
- * in the mockup's points: small 170, medium 364×170, large 364×382, and
- * Android's own 1×1 (100) and 4×1 strip (330×96).
- */
 internal object PrayerWidgetCanvasRenderer {
     enum class CountdownAlignment { START, CENTER, END }
 
-    /** Where the live countdown sits, in dp of the widget. */
     data class CountdownOverlay(
         val leftDp: Float,
         val topDp: Float,
@@ -54,11 +42,8 @@ internal object PrayerWidgetCanvasRenderer {
         val canvasHeightDp: Float,
         val textSizeDp: Float,
         val color: Int,
-        /** Physical alignment inside the rectangle (START is left). */
         val alignment: CountdownAlignment,
-        /** The Chronometer's format, `%s` standing for the time. */
         val format: String,
-        /** The moment it counts down to: the prayer, or the iqamah's end. */
         val targetEpochMillis: Long,
     )
 
@@ -66,14 +51,7 @@ internal object PrayerWidgetCanvasRenderer {
         val bitmap: Bitmap,
         val accessibilityLabel: String,
         val countdownOverlay: CountdownOverlay?,
-        /** The plate colour, for the container's own background. */
         val plateColor: Int?,
-        /**
-         * Scale evenly (trimming a few dp at the edges) rather than stretch
-         * when a launcher's real size differs from the one drawn (before
-         * Android 12): keeps the Next prayer wreath round. The day keeps the
-         * stretch, so its countdown stays level with the date on the top row.
-         */
         val scaleEvenly: Boolean = false,
     )
 
@@ -144,13 +122,11 @@ internal object PrayerWidgetCanvasRenderer {
             WidgetFamily.MEDIUM -> 364f to 170f
         }
 
-        /** One design point in pixels; the design box is centred in the widget. */
         private val u = min(width / design.first, height / design.second)
         private val ox = (width - design.first * u) / 2f
         private val oy = (height - design.second * u) / 2f
         private val dw = design.first
 
-        /** The Content size setting, for text. */
         private val ts = snapshot.contentSize.coerceIn(60, 140) / 100f
         private val rtl = f.rtl
         private val draw = PrayerGarlandDraw(canvas, c)
@@ -162,7 +138,6 @@ internal object PrayerWidgetCanvasRenderer {
         var overlay: CountdownOverlay? = null
             private set
 
-        /** Design x to pixels, mirrored in right-to-left languages. */
         private fun x(value: Float) = ox + (if (rtl) dw - value else value) * u
         private fun y(value: Float) = oy + value * u
 
@@ -170,7 +145,6 @@ internal object PrayerWidgetCanvasRenderer {
                 context.resources.displayMetrics.density * density
 
         fun draw() {
-            // Everything stays inside the widget's rounded corners.
             canvas.save()
             canvas.clipPath(android.graphics.Path().apply {
                 addRoundRect(RectF(0f, 0f, width, height), cornerRadius, cornerRadius, android.graphics.Path.Direction.CW)
@@ -201,8 +175,6 @@ internal object PrayerWidgetCanvasRenderer {
             }
         }
 
-        // MARK: plate
-
         private fun plate() {
             if (!snapshot.backgroundEnabled) return
             val light = lightPoint()
@@ -217,11 +189,6 @@ internal object PrayerWidgetCanvasRenderer {
             canvas.drawRoundRect(rect, cornerRadius, cornerRadius, rim)
         }
 
-        /**
-         * Where the plate's light comes from, in pixels: the wreath's head,
-         * the next prayer's rose on the vine, or the lone rose with no
-         * location. Mirrors the faces' geometry below.
-         */
         private fun lightPoint(): Pair<Float, Float>? {
             val moment = m ?: return emptyRose().let { (cx, cy, _) -> x(cx) to y(cy) }
             fun head(cx: Float, cy: Float, r: Float): Pair<Float, Float> {
@@ -246,17 +213,8 @@ internal object PrayerWidgetCanvasRenderer {
             }
         }
 
-        // MARK: Next prayer
-
-        /** The name, countdown and line under it, centred on ([cx], [cy]) in design points. */
-        /** The saved location needs checking in the app. */
         private val verify = snapshot.needsVerification
 
-        /**
-         * "Location to verify" with its hollow rose, in gilt, in place of a
-         * line the face already has (owner pick "V1", 2026-12-10). Returns
-         * the width it took.
-         */
         private fun note(key: String, left: Float, baseline: Float, w: Float, size: Float, align: Align = Align.START): Float {
             val glyph = size * 0.85f * ts
             val gap = 4f
@@ -360,8 +318,6 @@ internal object PrayerWidgetCanvasRenderer {
             }
         }
 
-        // MARK: The day
-
         private fun dayColumn(moment: PrayerGarlandMoment, large: Boolean) {
             val top = if (large) 92f else 32f
             val rowH = if (large) 40f else 26f
@@ -416,7 +372,6 @@ internal object PrayerWidgetCanvasRenderer {
             }
         }
 
-        /** Five roses across on a vine, names and times beneath; medium and the 4×1 strip. */
         private fun dayRow(moment: PrayerGarlandMoment, strip: Boolean) {
             val pad = if (strip) 12f else 22f
             val cy = if (strip) 30f else 78f
@@ -452,7 +407,6 @@ internal object PrayerWidgetCanvasRenderer {
             val used = eyebrow(day["weekday"].orEmpty(), 22f, baseline, 140f, Align.START)
             val dateUsed = text(day["date"].orEmpty(), 22f + used + 8f, baseline, 150f, 13f, c.ink)
             val start = 22f + used + 8f + dateUsed + 10f
-            // After the adhan the count runs to the iqamah, not to the prayer.
             val template = if (moment.elapsed) f.string("iqamahInTime")
             else f.string("prayerInTime", prayer = moment.targetName)
             countdown(moment, start, baseline, dw - 22f - start, 12.5f, c.muted, Align.END, template)
@@ -464,9 +418,6 @@ internal object PrayerWidgetCanvasRenderer {
             text(f.time(moment.targetDate), 4f, 100f - 9f - 12f * ts * 0.2f, 92f, 12f, c.ink, align = Align.CENTER)
         }
 
-        // MARK: No location yet
-
-        /** The lone rose with no location (owner pick "N2"): centre and radius, in design points. */
         private fun emptyRose(): Triple<Float, Float, Float> = when (family) {
             WidgetFamily.SMALL -> Triple(85f, 60f, 24f)
             WidgetFamily.MEDIUM -> Triple(86f, 85f, 34f)
@@ -475,7 +426,6 @@ internal object PrayerWidgetCanvasRenderer {
             WidgetFamily.RECTANGULAR -> Triple(50f, 48f, 22f)
         }
 
-        /** One rose, a soft light, and the words; the same for both designs. */
         private fun empty() {
             val (cx, cy, r) = emptyRose()
             draw.rose(x(cx), y(cy), r * u, alpha = 0.85f, bloom = 0.3f, rotation = 8f, glowAlpha = 0.45f)
@@ -508,15 +458,12 @@ internal object PrayerWidgetCanvasRenderer {
             }
         }
 
-        // MARK: pieces
-
         private fun color(state: PrayerRoseState) = when (state) {
             PrayerRoseState.NEXT -> c.accent
             PrayerRoseState.PASSED -> c.faint
             PrayerRoseState.FUTURE -> c.body
         }
 
-        /** A date's eyebrow: small capitals in Latin scripts. Returns its width in design points. */
         private fun eyebrow(value: String, left: Float, baseline: Float, w: Float, align: Align): Float =
             text(
                 if (f.latin) value.uppercase(java.util.Locale.forLanguageTag(f.language)) else value,
@@ -524,7 +471,6 @@ internal object PrayerWidgetCanvasRenderer {
                 tracking = if (f.latin) 0.17f else 0f,
             )
 
-        /** Name · dotted leaders · time (and, on the large day, the countdown before it). */
         private fun leaderRow(
             name: String, date: Date, left: Float, right: Float, baseline: Float, size: Float,
             color: Int, strong: Boolean, italic: Boolean = false,
@@ -535,8 +481,6 @@ internal object PrayerWidgetCanvasRenderer {
             text(time, right - timeWidth, baseline, timeWidth + 1f, size, color, bold = strong)
             var end = right - timeWidth - 6f
             if (countdownFor != null) {
-                // The dot is drawn here, not in the Chronometer, so it stays
-                // between the countdown and the time in either direction.
                 val dotWidth = text("·", end - 8f, baseline, 8f, size, PrayerGarlandDraw.alphaOf(color, 0.4f), align = Align.CENTER)
                 end -= max(dotWidth, 8f) + 4f
                 val w = countdownWidth(countdownFor, size, "{time}")
@@ -557,7 +501,6 @@ internal object PrayerWidgetCanvasRenderer {
             }
         }
 
-        /** A time with its day period a little smaller and quieter. */
         private fun timeRun(date: Date, color: Int): CharSequence {
             val (clock, period) = f.clockParts(date)
             period ?: return clock
@@ -579,12 +522,6 @@ internal object PrayerWidgetCanvasRenderer {
             return out
         }
 
-        /**
-         * The live countdown in a box starting at [left] (design points,
-         * logical), [w] wide, on [baseline]. The bitmap only carries it when
-         * the launcher can't run a countdown Chronometer. Returns the width
-         * it takes now.
-         */
         private fun countdown(
             moment: PrayerGarlandMoment, left: Float, baseline: Float, w: Float, size: Float,
             color: Int, align: Align, template: String = "{time}",
@@ -593,7 +530,6 @@ internal object PrayerWidgetCanvasRenderer {
             val shown = template.replace("{time}", elapsedText(remaining))
             val paint = paint(size, bold = false)
             val natural = chronometerWidth(shown, size)
-            // Launchers' text views want a little room past the measured width.
             val room = w * 0.88f
             val fit = if (natural > room && natural > 0f) room / natural else 1f
             val px = size * ts * u * fit
@@ -613,8 +549,6 @@ internal object PrayerWidgetCanvasRenderer {
                     Align.START -> if (rtl) CountdownAlignment.END else CountdownAlignment.START
                     Align.END -> if (rtl) CountdownAlignment.START else CountdownAlignment.END
                 }
-                // Chronometer lays its line out left to right; words in a
-                // right-to-left language are embedded so they read in order.
                 val words = rtl && template.any { it.isLetter() }
                 val chronometerFormat = (if (words) "\u202B" else "") +
                         PrayerWidgetUpdater.liveCountdownFormat(template) +
@@ -641,11 +575,6 @@ internal object PrayerWidgetCanvasRenderer {
             return chronometerWidth(shown, size) + 2f
         }
 
-        /**
-         * The countdown's width in design points in the widest face it may
-         * get: launchers like One UI draw the Chronometer in their own font,
-         * not the layout's Amiri, so it's sized to fit any of them.
-         */
         private fun chronometerWidth(value: String, size: Float): Float {
             val paint = paint(size, bold = false)
             return listOf(regular, Typeface.SERIF, Typeface.DEFAULT).maxOf {
@@ -654,7 +583,6 @@ internal object PrayerWidgetCanvasRenderer {
             } / u
         }
 
-        /** What the Chronometer shows: "9:22:00", "44:20". */
         private fun elapsedText(millis: Long): String =
             DateUtils.formatElapsedTime(max(0L, ceil(millis / 1000.0).toLong()))
 
@@ -671,11 +599,6 @@ internal object PrayerWidgetCanvasRenderer {
             return StaticLayout.getDesiredWidth(value, paint) / u
         }
 
-        /**
-         * One line of text from [left] (logical, design points) on
-         * [baseline], [w] wide: shrunk to 70% before it's cut short. Returns
-         * the width it took, in design points.
-         */
         private fun text(
             value: CharSequence, left: Float, baseline: Float, w: Float, size: Float, color: Int,
             bold: Boolean = false, italic: Boolean = false, align: Align = Align.START,
@@ -709,11 +632,6 @@ internal object PrayerWidgetCanvasRenderer {
             return lineWidth / u
         }
 
-        /**
-         * Wrapped text, centred, up to [maxLines], its last line on
-         * [baseline] (or, with [anchorBottom], starting at the start edge
-         * and ending there). Returns its height in design points.
-         */
         private fun paragraph(
             value: String, left: Float, baseline: Float, w: Float, size: Float, color: Int,
             italic: Boolean = false, maxLines: Int, anchorBottom: Boolean = false,
@@ -738,28 +656,22 @@ internal object PrayerWidgetCanvasRenderer {
     }
 }
 
-/** What the faces show at one moment. */
 internal class PrayerGarlandMoment(
     val now: Date,
     val target: PrayerKind,
     val targetDate: Date,
     val targetName: String,
-    /** The prayer, or the iqamah's end while it counts to it. */
     val countdownTarget: Date,
     val elapsed: Boolean,
-    /** How far the wait has come, 0 to 1. */
     val progress: Float,
-    /** The five prayers of the target's day. */
     val five: List<Pair<PrayerKind, Date>>,
     val sunrise: Date?,
     val middleOfNight: Date?,
     val lastThird: Date?,
     val following: List<Pair<PrayerKind, Date>>,
     val lineKey: String?,
-    /** "at 3:05 PM", or "until iqamah". */
     val sub: String,
 ) {
-    /** The day the timetable shows: after Isha, tomorrow's. */
     val timetableDay: Date get() = five.firstOrNull()?.second ?: now
 
     fun state(kind: PrayerKind, date: Date): PrayerRoseState = when {
@@ -768,7 +680,6 @@ internal class PrayerGarlandMoment(
         else -> PrayerRoseState.FUTURE
     }
 
-    /** The coming prayer and the two after it; earlier ones fill in late in the day. */
     fun nextRows(): List<Pair<PrayerKind, Date>> {
         val index = five.indexOfFirst { state(it.first, it.second) == PrayerRoseState.NEXT }
         if (index < 0) return following.take(3)
@@ -834,11 +745,6 @@ internal class PrayerGarlandMoment(
             )
         }
 
-        /**
-         * When the face next changes without a prayer passing: the next
-         * step of the garland's bloom (six per wait) or of the large
-         * widget's line. Null when nothing is due in the next half day.
-         */
         fun nextRedraw(snapshot: PrayerWidgetSnapshot, now: Date): Long? {
             if (!snapshot.hasCoordinates) return null
             val events = PrayerWidgetCalculator.eventTimeline(snapshot, now)
