@@ -42,7 +42,7 @@ class Letter extends Art {
   static final _n = Noise(12);
 
   @override
-  void paint(Canvas c, Frame f, Palette m) {
+  Iterable<void> paint(Canvas c, Frame f, Palette m) sync* {
     final r = Offset.zero & f.s, w = f.w, h = f.h;
     c.drawRect(r, line(r, [m[0].up(.12), m[0], m[0].down(.2)], from: Alignment.topLeft, to: Alignment.bottomRight));
     Tex.cloth(c, r, .16, scale: .5);
@@ -55,6 +55,7 @@ class Letter extends Art {
       for (var x = box.right; x > box.left; x -= 2) Offset(x, box.bottom + wob(x + 900)),
       for (var y = box.bottom; y > box.top; y -= 2) Offset(box.left + wob(y + 1400), y),
     ];
+    yield null;
     final paper = Path()..addPolygon(edge, true);
     for (var k = 6; k > 0; k--) {
       c.drawPath(paper.shift(Offset(k * .6, k * 1.2)), stroke(Colors.black.at(.042), k * 2.6));
@@ -63,7 +64,7 @@ class Letter extends Art {
     c.drawPath(paper, line(box, [m[1].up(m.dark ? .05 : .28), m[1], mix(m[1], m[2], .34)], from: Alignment.topLeft, to: Alignment.bottomRight));
     c.save();
     c.clipPath(paper);
-    sheet(c, box, 60, (h / 6).round(), (x, y) {
+    yield* sheet(c, box, 60, (h / 6).round(), (x, y) {
       final v = _n.fbm(x * .03, y * .03, 4) - .5;
       return argb(v > 0 ? (m.dark ? m[2] : Colors.white) : m[2], v.abs() * (m.dark ? .8 : .9));
     });
@@ -74,7 +75,9 @@ class Letter extends Art {
     final words = room(f), clear = [words.title.inflate(4), words.text.inflate(6), words.foot.inflate(8)];
     bool free(Offset o) => clear.every((q) => !q.contains(o));
     final rng = Random(21);
+    yield null;
     for (var i = 0; i < 64; i++) {
+      if (i % 16 == 15) yield null;
       final o = Offset(rnd(rng, 14, w - 14), rnd(rng, 14, h - 14)), a = rnd(rng, 0, pi), l = rnd(rng, 5, 16);
       final d = Offset(cos(a), sin(a)) * l, e = Offset(-d.dy, d.dx) * rnd(rng, -.5, .5);
       if (!free(o) || !free(o + d)) continue;
@@ -97,7 +100,7 @@ class Letter extends Art {
     }
     c.restore();
 
-    hush(c, this, f, m);
+    yield* hush(c, this, f, m);
     final kind = kinds[pressed.indexOf(m)];
     final flora = Flora(c, petal: m[3], deep: m[4], heart: m[5], leaf: m[6], dark: m.dark);
     c.save();
@@ -107,10 +110,10 @@ class Letter extends Art {
     }
     final thin = kind == Bloom.lavender || kind == Bloom.mimosa;
     if (_sprig(f)) {
-      flora.spray(kind, Offset(w - 26, h - 22), .5, const [(-1.42, 72, 22), (-1.0, 32, 15), (-1.2, 54, 17)]);
+      yield* flora.spray(kind, Offset(w - 26, h - 22), .5, const [(-1.42, 72, 22), (-1.0, 32, 15), (-1.2, 54, 17)]);
     } else {
       final k = _grown(f), z = _wide(f) * (thin ? .8 : 1), root = Offset(w - 84, _root(f));
-      flora.spray(kind, root, z, [
+      yield* flora.spray(kind, root, z, [
         for (final (a, l, r) in _stems) (max(a, -acos(min(.95, (r * z + 1) / (l * k + 5)))), (l * k + 5) * (thin ? .86 : 1), r),
         if (thin) (-.02, 156 * k, 22),
       ]);

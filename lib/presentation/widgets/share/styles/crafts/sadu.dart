@@ -100,7 +100,7 @@ class Sadu extends Art {
   }
 
   @override
-  void paint(Canvas c, Frame f, Palette m) {
+  Iterable<void> paint(Canvas c, Frame f, Palette m) sync* {
     final w = f.w, h = f.h, wide = _band(f), end = h - _fringe(f);
     c.save();
     if (!f.rtl) {
@@ -110,6 +110,7 @@ class Sadu extends Art {
     final back = Rect.fromLTRB(0, end - 10, w, h);
     c.drawRect(back, line(back, [m[7].down(.4), m[7].down(.08), m[7]], stops: const [0, .4, 1]));
     Tex.grain(c, back, .3);
+    yield null;
     final nx = (w / cw).ceil() + 1, ny = (end / ch).ceil() + 1;
     final n = nx * ny, xf = Float32List(n * 4), src = Float32List(n * 4), col = Int32List(n);
     final rng = Random(12), wool = Noise(5);
@@ -144,6 +145,7 @@ class Sadu extends Art {
         final v = rng.nextDouble();
         col[k] = (v > .5 ? t.up((v - .5) * .14) : t.down((.5 - v) * .22)).toARGB32();
       }
+      yield null;
     }
     c.save();
     c.clipRect(Rect.fromLTRB(0, 0, w, end));
@@ -156,12 +158,13 @@ class Sadu extends Art {
     }
     c.drawRect(Rect.fromLTRB((lead + wide + 2) * cw, 0, (nx - 2 - (f.load < 2 ? 8 : -2)) * cw, end), fill(field(m).at(calm(m))));
     c.restore();
-    _tassels(c, m, f, end, rng, wide, lead);
+    yield null;
+    yield* _tassels(c, m, f, end, rng, wide, lead);
     c.restore();
     shade(c, f.s, Colors.black, m.dark ? .34 : .13, light: Offset(w * .45, h * .36), reach: .85);
   }
 
-  void _tassels(Canvas c, Palette m, Frame f, double end, Random rng, int wide, int lead) {
+  Iterable<void> _tassels(Canvas c, Palette m, Frame f, double end, Random rng, int wide, int lead) sync* {
     final len = f.story ? 74.0 : min(_fringe(f) - 6, 26.0);
     const step = 12.0;
     final n = (f.w / step).ceil();
@@ -186,6 +189,7 @@ class Sadu extends Art {
       for (var j = 0; j < 7; j++) {
         c.drawLine(at(.98) + Offset(j * .6 - 1.8, 0), at(1) + Offset(j * 1.1 - 3.3, rnd(rng, 3, 7)), stroke(k.up(j.isEven ? .1 : -.0), .5));
       }
+      yield null;
     }
     final rib = Rect.fromLTWH(0, end - 3.4, f.w, 3.8);
     c.drawRect(rib, line(rib, [m[3].up(.1), m[3], m[3].down(.3)]));

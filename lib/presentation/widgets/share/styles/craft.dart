@@ -79,13 +79,28 @@ Pts inset(Pts p, double w) {
 }
 
 class Mesh {
-  final _p = <double>[];
-  final _c = <int>[];
-  bool get isEmpty => _c.isEmpty;
-  int get triangles => _c.length ~/ 3;
+  var _p = Float32List(1536);
+  var _c = Int32List(768);
+  int _n = 0;
+  bool get isEmpty => _n == 0;
+  int get triangles => _n ~/ 3;
   void tri(Offset a, Offset b, Offset c, int ca, [int? cb, int? cc]) {
-    _p..add(a.dx)..add(a.dy)..add(b.dx)..add(b.dy)..add(c.dx)..add(c.dy);
-    _c..add(ca)..add(cb ?? ca)..add(cc ?? cb ?? ca);
+    final n = _n, i = n * 2;
+    if (n + 3 > _c.length) {
+      _p = Float32List(_p.length * 2)..setAll(0, _p);
+      _c = Int32List(_c.length * 2)..setAll(0, _c);
+    }
+    final p = _p, k = _c;
+    p[i] = a.dx;
+    p[i + 1] = a.dy;
+    p[i + 2] = b.dx;
+    p[i + 3] = b.dy;
+    p[i + 4] = c.dx;
+    p[i + 5] = c.dy;
+    k[n] = ca;
+    k[n + 1] = cb ?? ca;
+    k[n + 2] = cc ?? cb ?? ca;
+    _n = n + 3;
   }
   void quad(Offset a, Offset b, Offset c, Offset d, int ca, [int? cb, int? cc, int? cd]) {
     tri(a, b, c, ca, cb ?? ca, cc ?? ca);
@@ -134,14 +149,13 @@ class Mesh {
   }
 
   void draw(Canvas c, [Paint? paint]) {
-    if (_c.isEmpty) return;
+    if (_n == 0) return;
     c.drawVertices(
-      ui.Vertices.raw(VertexMode.triangles, Float32List.fromList(_p), colors: Int32List.fromList(_c)),
+      ui.Vertices.raw(VertexMode.triangles, Float32List.sublistView(_p, 0, _n * 2), colors: Int32List.sublistView(_c, 0, _n)),
       BlendMode.dst,
       paint ?? Paint(),
     );
-    _p.clear();
-    _c.clear();
+    _n = 0;
   }
 }
 
@@ -160,12 +174,13 @@ Paint pool(Offset o, double r, List<Color> colors, [List<double>? stops]) =>
 
 void lines(Canvas c, Pts pairs, Paint paint) {
   if (pairs.isEmpty) return;
-  final f = Float32List(pairs.length * 2);
-  for (var i = 0; i < pairs.length; i++) {
-    f[2 * i] = pairs[i].dx;
-    f[2 * i + 1] = pairs[i].dy;
+  final path = Path();
+  for (var i = 0; i + 1 < pairs.length; i += 2) {
+    path
+      ..moveTo(pairs[i].dx, pairs[i].dy)
+      ..lineTo(pairs[i + 1].dx, pairs[i + 1].dy);
   }
-  c.drawRawPoints(ui.PointMode.lines, f, paint);
+  c.drawPath(path, paint);
 }
 
 void grain(Canvas c, Size s, Color dark, Color light, {int seed = 7, double per = .012, double a = .10, double size = .5}) {

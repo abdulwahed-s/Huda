@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../share_pagination.dart';
 import '../craft.dart' show argb;
+import '../kept_art.dart';
 import '../palette.dart';
 
 export 'dart:math';
@@ -47,7 +48,8 @@ class Room {
 abstract class Art {
   const Art();
   Room room(Frame f);
-  void paint(Canvas c, Frame f, Palette m);
+
+  Iterable<void> paint(Canvas c, Frame f, Palette m);
 
   void mark(Canvas c, Size s, Palette m);
   void divider(Canvas c, Size s, Palette m);
@@ -65,33 +67,35 @@ abstract class Art {
   Color footQuiet(Palette m) => m.quiet;
 }
 
-class CraftGround extends CustomPainter {
+class CraftGround extends KeptPainter {
   const CraftGround(this.art, this.f, this.m);
   final Art art;
   final Frame f;
   final Palette m;
   @override
-  void paint(Canvas c, Size s) => paintArt(c, art, f, m);
+  Object key(Size s) => (art, m, f.s, f.f, f.rtl, f.load, f.cards, f.index);
+
+  @override
+  Iterable<void> draw(Canvas c, Size s) sync* {
+    c.save();
+    c.clipRect(Offset.zero & f.s);
+    yield* art.paint(c, f, m);
+    if (!art.hushesItself) yield* hush(c, art, f, m);
+    c.restore();
+  }
+
   @override
   bool shouldRepaint(CraftGround o) => o.art != art || o.m != m || o.f.s != f.s || o.f.load != f.load || o.f.rtl != f.rtl;
 }
 
-void paintArt(Canvas c, Art art, Frame f, Palette m) {
-  c.save();
-  c.clipRect(Offset.zero & f.s);
-  art.paint(c, f, m);
-  if (!art.hushesItself) hush(c, art, f, m);
-  c.restore();
-}
-
-void hush(Canvas c, Art art, Frame f, Palette m) {
+Iterable<void> hush(Canvas c, Art art, Frame f, Palette m) sync* {
   final a = art.calm(m);
   if (a == 0) return;
   final r = art.room(f), k = art.field(m);
   for (final q in [Rect.fromLTRB(r.text.left, r.title.top, r.text.right, r.text.bottom), if (art.footOnField) r.foot]) {
     const soft = 28.0;
     final o = q.inflate(soft);
-    sheet(c, o, (o.width / 6).round(), (o.height / 6).round(), (x, y) {
+    yield* sheet(c, o, (o.width / 6).round(), (o.height / 6).round(), (x, y) {
       final dx = max(0.0, max(q.left - x, x - q.right)), dy = max(0.0, max(q.top - y, y - q.bottom));
       final t = (1 - sqrt(dx * dx + dy * dy) / soft).clamp(0.0, 1.0);
       return argb(k, a * t * t * (3 - 2 * t));
@@ -191,7 +195,7 @@ class Noise {
   }
 }
 
-void sheet(Canvas c, Rect r, int nx, int ny, int Function(double x, double y) argb, {BlendMode? blend, Offset Function(double x, double y)? bend}) {
+Iterable<void> sheet(Canvas c, Rect r, int nx, int ny, int Function(double x, double y) argb, {BlendMode? blend, Offset Function(double x, double y)? bend}) sync* {
   final n = (nx + 1) * (ny + 1);
   assert(n < 65536);
   final pos = Float32List(n * 2), col = Int32List(n), idx = Uint16List(nx * ny * 6);
@@ -204,6 +208,7 @@ void sheet(Canvas c, Rect r, int nx, int ny, int Function(double x, double y) ar
       pos[k * 2 + 1] = o?.dy ?? y;
       col[k] = argb(x, y);
     }
+    if (j % 8 == 7) yield null;
   }
   k = 0;
   for (var j = 0; j < ny; j++) {
@@ -293,16 +298,19 @@ class Tex {
     clip,
     r,
     _tile('grain', 160, 160, (c) {
-      final rng = Random(5), at = List.generate(6, (_) => <double>[]);
+      final rng = Random(5), at = List.generate(6, (_) => Float32List(160 * 160 * 2)), n = Int32List(6);
       for (var y = 0; y < 160; y++) {
         for (var x = 0; x < 160; x++) {
-          at[rng.nextInt(6)].addAll([x + .5, y + .5]);
+          final k = rng.nextInt(6), i = n[k], to = at[k];
+          to[i] = x + .5;
+          to[i + 1] = y + .5;
+          n[k] = i + 2;
         }
       }
       for (final (i, k) in const [.16, .09, .03, .03, .09, .16].indexed) {
         c.drawRawPoints(
           ui.PointMode.points,
-          Float32List.fromList(at[i]),
+          Float32List.sublistView(at[i], 0, n[i]),
           Paint()
             ..strokeWidth = 1
             ..isAntiAlias = false

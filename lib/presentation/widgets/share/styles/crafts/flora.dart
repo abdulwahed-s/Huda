@@ -14,7 +14,7 @@ class Flora {
     ..cubicTo(w * .9, -l * .7, w, -l * .3, 0, 0)
     ..close();
 
-  void spray(Bloom b, Offset root, double k, List<(double, double, double)> stems) {
+  Iterable<void> spray(Bloom b, Offset root, double k, List<(double, double, double)> stems) sync* {
     final r = Random(b.index + 7);
     final heads = <(Offset, double, double)>[];
     for (final (i, (a, l, s)) in stems.indexed) {
@@ -32,6 +32,7 @@ class Flora {
       for (var j = 0; j < pts.length - 1; j++) {
         final (o, t) = pts[j];
         green(b, o, t + pi / 2, j.isEven ? 1 : -1, (17 - j * .6).clamp(7, 17) * k, r);
+        if (j % 4 == 3) yield null;
       }
       heads.add((top, s * k, a + rnd(r, -.2, .2)));
       if (i.isEven && l > 60 && b != Bloom.lavender) {
@@ -48,6 +49,7 @@ class Flora {
     }
     for (final (o, s, a) in heads) {
       bloom(b, o, s, a, r);
+      yield null;
     }
   }
 

@@ -48,10 +48,10 @@ class Asiri extends Art {
   void _rule(Canvas c, double y, double w, double wide, Color k) => _blot(c, [Offset(-4, y - wide / 2), Offset(w + 4, y - wide / 2), Offset(w + 4, y + wide / 2), Offset(-4, y + wide / 2)], k);
 
   @override
-  void paint(Canvas c, Frame f, Palette m) {
+  Iterable<void> paint(Canvas c, Frame f, Palette m) sync* {
     final r = Offset.zero & f.s, w = f.w, h = f.h, line0 = h - _low(f);
     c.drawRect(r, line(r, [m[0].up(m.dark ? .06 : .3), m[0], m[0].down(.05)], from: Alignment.topLeft, to: Alignment.bottomRight));
-    sheet(c, r, 72, (h / 5).round(), (x, y) {
+    yield* sheet(c, r, 72, (h / 5).round(), (x, y) {
       final a = _n.fbm(x * .02 + y * .006, y * .035 - x * .008, 4) - .5;
       return argb(a > 0 ? (m.dark ? m[0].up(.4) : Colors.white) : m[1], a.abs() * (m.dark ? .42 : a > 0 ? .8 : .2));
     });
@@ -79,9 +79,9 @@ class Asiri extends Art {
 
     var y = line0;
     _rule(c, y, w, 3.4, m[1]);
-    if (f.load < 2) _trees(c, m, y, w, f);
+    if (f.load < 2) yield* _trees(c, m, y, w, f);
     for (final (kind, tall) in _bands(f)) {
-      _band(c, m, kind, y, tall, w);
+      yield* _band(c, m, kind, y, tall, w);
       y += tall;
       _rule(c, y, w, 2.6, m[1]);
     }
@@ -91,7 +91,7 @@ class Asiri extends Art {
       y += 34;
       _rule(c, y, w, 3.4, m[7]);
       for (final (kind, tall) in const [(3, 13.0), (1, 40.0), (2, 12.0)]) {
-        _band(c, m, kind, y, tall, w);
+        yield* _band(c, m, kind, y, tall, w);
         y += tall;
         _rule(c, y, w, 2.6, m[1]);
       }
@@ -100,16 +100,18 @@ class Asiri extends Art {
     }
     final rng = Random(3), q = Quads(700);
     for (var i = 0; i < 700; i++) {
+      if (i % 80 == 79) yield null;
       final a = Offset(rng.nextDouble() * w, line0 + rng.nextDouble() * (y - line0));
       if (room(f).foot.inflate(3).contains(a)) continue;
       q.bar(a, a + Offset(rnd(rng, 5, 22), rnd(rng, -.6, .6)), .45, .1, argb(i.isEven ? Colors.white : m[1], rnd(rng, .05, .16)));
     }
     q.draw(c);
+    yield null;
     Tex.grain(c, r, .4);
     shade(c, f.s, m[1], m.dark ? .42 : .20, light: Offset(w * (f.rtl ? .34 : .66), h * .3), reach: .86);
   }
 
-  void _trees(Canvas c, Palette m, double y, double w, Frame f) {
+  Iterable<void> _trees(Canvas c, Palette m, double y, double w, Frame f) sync* {
     const n = 9;
     final k = [m[2], m[4], m[5], m[6]], tall = f.square || f.load > 0 ? 15.0 : 24.0;
     for (var i = 0; i < n; i++) {
@@ -125,10 +127,11 @@ class Asiri extends Art {
         c.drawPath(p, stroke(j.isEven ? m.dark ? m[7] : m[1] : k[(i + 1) % 4], 1.7));
       }
       c.drawCircle(Offset(x, y - up * 1.34), 1.9, fill(m[2]));
+      yield null;
     }
   }
 
-  void _band(Canvas c, Palette m, int kind, double y, double t, double w) {
+  Iterable<void> _band(Canvas c, Palette m, int kind, double y, double t, double w) sync* {
     final k = [m[2], m[3], m[4], m[5], m[6]];
     void field(Color a) => c.drawRect(Rect.fromLTWH(0, y, w, t), fill(a));
     switch (kind) {
@@ -142,6 +145,7 @@ class Asiri extends Art {
           _blot(c, [Offset(x + s * .38, y + t - 1.5), Offset(x + s / 2, y + t * .68), Offset(x + s * .62, y + t - 1.5)], b);
           _blot(c, [Offset(x + s / 2 + 1.6, y + 1.5), Offset(x + s * 1.5 - 1.6, y + 1.5), Offset(x + s, y + t * .62)], m[1]);
           _blot(c, [Offset(x + s * .76, y + 1.5), Offset(x + s * 1.24, y + 1.5), Offset(x + s, y + t * .34)], b);
+          yield null;
         }
       case 1:
         field(m[2]);
@@ -151,6 +155,7 @@ class Asiri extends Art {
           for (final v in [-1.0, 1.0]) {
             _blot(c, [Offset(i * s - s * .36, cy + v * t / 2), Offset(i * s + s * .36, cy + v * t / 2), Offset(i * s, cy + v * t * .17)], i.isEven ? m[3] : m[7]);
           }
+          yield null;
         }
         for (var i = 0; i < n; i++) {
           final x = (i + .5) * s, a = [m[4], m[5], m[6]][i % 3];
@@ -163,12 +168,14 @@ class Asiri extends Art {
             final o = polar(Offset(x, cy), min(s, t) * .272, j * pi / 2 + pi / 4);
             c.drawCircle(_hand(o.dx, o.dy), t * .034, fill(m[7]));
           }
+          yield null;
         }
       case 2:
         field(m[3]);
         for (var x = 1.0, i = 0; x < w; x += 4.6, i++) {
           final g = (i ~/ 6) % 5;
           _blot(c, [Offset(x, y + 1.6), Offset(x + 2.5, y + 1.6), Offset(x + 2.5, y + t - 1.6), Offset(x, y + t - 1.6)], g == 1 || g == 4 ? m[1] : k[g]);
+          if (i % 6 == 5) yield null;
         }
       case 3:
         field(m[5]);
@@ -176,6 +183,7 @@ class Asiri extends Art {
           final o = _hand(x, y + t / 2);
           c.drawCircle(o, t * .27, fill(i.isEven ? m[7] : m[3]));
           c.drawCircle(o + const Offset(.2, .3), t * .1, fill(m[1]));
+          if (i % 6 == 5) yield null;
         }
       default:
         field(m[4]);
@@ -187,6 +195,7 @@ class Asiri extends Art {
             _blot(c, [Offset(x - half, y + t - 1), Offset(x - half * .5, y + t * .5 + (top - y) * .4), Offset(x, top), Offset(x + half * .5, y + t * .5 + (top - y) * .4), Offset(x + half, y + t - 1)], [m[1], m[3], a, m[7]][j]);
           }
           _blot(c, [Offset(x + s / 2 - 4, y + 2), Offset(x + s / 2 + 4, y + 2), Offset(x + s / 2, y + t * .34)], m[7]);
+          yield null;
         }
     }
   }

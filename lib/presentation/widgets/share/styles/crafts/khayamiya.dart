@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-import 'dart:typed_data';
 import 'core.dart';
 
 class Khayamiya extends Art {
@@ -32,7 +30,7 @@ class Khayamiya extends Art {
   Color footQuiet(Palette m) => const Color(0xfff8ecd4);
 
   @override
-  void paint(Canvas c, Frame f, Palette m) {
+  Iterable<void> paint(Canvas c, Frame f, Palette m) sync* {
     final r = Offset.zero & f.s, w = f.w, h = f.h;
     c.drawRect(r, line(r, [m[0].down(.1), m[0], m[0], m[0].down(.12)], stops: const [0, .2, .75, 1]));
     for (final (x, wide, a) in const [(38.0, 50.0, .10), (118.0, 66.0, .06), (214.0, 58.0, .08), (306.0, 62.0, .11)]) {
@@ -43,14 +41,14 @@ class Khayamiya extends Art {
     c.drawRect(r, fill(field(m).at(calm(m))));
     final cut = _Cut(c, m);
     final foot = h - _hem(f);
-    _grow(c, cut, m, foot, _plant(f), f);
-    _base(c, cut, m, Rect.fromLTRB(0, foot, w, h), f);
-    _valance(c, cut, m, _val(f), w);
+    yield* _grow(c, cut, m, foot, _plant(f), f);
+    yield* _base(c, cut, m, Rect.fromLTRB(0, foot, w, h), f);
+    yield* _valance(c, cut, m, _val(f), w);
     Tex.cloth(c, r, m.dark ? .13 : .1);
     shade(c, f.s, Colors.black, m.dark ? .26 : .09, light: Offset(w * .42, h * .3), reach: .8);
   }
 
-  void _valance(Canvas c, _Cut cut, Palette m, double v, double w) {
+  Iterable<void> _valance(Canvas c, _Cut cut, Palette m, double v, double w) sync* {
     const n = 7;
     final step = w / n;
     Path drop(double x, double len, double half) => Path()
@@ -68,6 +66,7 @@ class Khayamiya extends Art {
         c.drawPath(p.shift(Offset(0, k * 1.5)), stroke(Colors.black.at(.05), k * 1.8));
       }
       c.drawPath(p.shift(const Offset(0, 5)), fill(Colors.black.at(.22)));
+      yield null;
     }
     for (var i = 0; i < n; i++) {
       final x = step * (i + .5), odd = i.isOdd;
@@ -78,10 +77,11 @@ class Khayamiya extends Art {
           put(c, const Offset(0, 9), a, 1, () => cut(petal(5, 21), odd ? m[6] : m[1], lift: .5));
         }
       });
+      yield null;
     }
   }
 
-  void _base(Canvas c, _Cut cut, Palette m, Rect r, Frame f) {
+  Iterable<void> _base(Canvas c, _Cut cut, Palette m, Rect r, Frame f) sync* {
     cut(Path()..addRect(r.inflate(3).translate(0, 3)), m[1]);
     const n = 15;
     for (var i = 0; i < n; i++) {
@@ -95,17 +95,18 @@ class Khayamiya extends Art {
         i.isEven ? m[7] : m[3],
         lift: .6,
       );
+      yield null;
     }
     cut(Path()..addRect(Rect.fromLTWH(-4, r.top - 1, 368, 5)), m[6], lift: .5);
     if (f.story) {
       cut(Path()..addRect(Rect.fromLTWH(-4, r.top + 34, 368, 4)), m[3], lift: .5);
       for (var i = 0; i < 9; i++) {
         final o = Offset(20 + i * 40, r.top + 67);
-        rosette(c, cut, o, 17, [i.isEven ? m[2] : m[7], i.isEven ? m[7] : m[3], m[1]]);
+        yield* rosette(c, cut, o, 17, [i.isEven ? m[2] : m[7], i.isEven ? m[7] : m[3], m[1]]);
       }
       cut(Path()..addRect(Rect.fromLTWH(-4, r.top + 96, 368, 4)), m[3], lift: .5);
       for (var i = 0; i < 9; i++) {
-        lotus(c, cut, Offset(i * 45, r.bottom - 6), 30, 0, [i.isEven ? m[2] : m[7], i.isEven ? m[4] : m[3], m[7]], m[5]);
+        yield* lotus(c, cut, Offset(i * 45, r.bottom - 6), 30, 0, [i.isEven ? m[2] : m[7], i.isEven ? m[4] : m[3], m[7]], m[5]);
       }
     }
   }
@@ -116,35 +117,44 @@ class Khayamiya extends Art {
     ..cubicTo(w * 1.05, -l * .62, w * .9, -l * .28, 0, 0)
     ..close();
 
-  static void rosette(Canvas c, _Cut cut, Offset o, double r, List<Color> k) {
+  static Iterable<void> rosette(Canvas c, _Cut cut, Offset o, double r, List<Color> k) sync* {
     for (var i = 0; i < 8; i++) {
       put(c, o, i * pi / 4, 1, () => cut(petal(r * .36, r), k[0], lift: .4));
+      if (i.isOdd) yield null;
     }
     for (var i = 0; i < 8; i++) {
       put(c, o, i * pi / 4 + pi / 8, 1, () => cut(petal(r * .2, r * .66), k[1], lift: .3));
+      if (i.isOdd) yield null;
     }
     cut(Path()..addOval(Rect.fromCircle(center: o, radius: r * .24)), k[2], lift: .4);
   }
 
-  static void lotus(Canvas c, _Cut cut, Offset o, double r, double turn, List<Color> k, Color leaf) {
-    put(c, o, turn, 1, () {
-      for (final a in [-1.38, 1.38, -1.0, 1.0]) {
-        put(c, Offset.zero, a, 1, () => cut(petal(r * .2, r * .96), k[0]));
-      }
-      for (final a in [-.64, .64, -.3, .3]) {
-        put(c, Offset.zero, a, 1, () => cut(petal(r * .22, r * 1.06), k[0]));
-      }
-      for (final a in [-.86, .86, -.45, .45, 0.0]) {
-        put(c, Offset.zero, a, 1, () => cut(petal(r * .17, r * .8), k[1], lift: .7));
-      }
-      for (final a in [-.3, .3, 0.0]) {
-        put(c, Offset.zero, a, 1, () => cut(petal(r * .13, r * .54), k[2], lift: .6));
-      }
-      for (final a in [-1.15, 1.15, -.55, .55, 0.0]) {
-        put(c, Offset(0, r * .06), a, 1, () => cut(petal(r * .11, r * .36), leaf, lift: .5));
-      }
-      cut(Path()..addOval(Rect.fromCenter(center: Offset(0, r * .07), width: r * .3, height: r * .2)), k[2], lift: .5);
-    });
+  static Iterable<void> lotus(Canvas c, _Cut cut, Offset o, double r, double turn, List<Color> k, Color leaf) sync* {
+    c.save();
+    c.translate(o.dx, o.dy);
+    if (turn != 0) c.rotate(turn);
+    for (final a in [-1.38, 1.38, -1.0, 1.0]) {
+      put(c, Offset.zero, a, 1, () => cut(petal(r * .2, r * .96), k[0]));
+      yield null;
+    }
+    for (final a in [-.64, .64, -.3, .3]) {
+      put(c, Offset.zero, a, 1, () => cut(petal(r * .22, r * 1.06), k[0]));
+      yield null;
+    }
+    for (final a in [-.86, .86, -.45, .45, 0.0]) {
+      put(c, Offset.zero, a, 1, () => cut(petal(r * .17, r * .8), k[1], lift: .7));
+      yield null;
+    }
+    for (final a in [-.3, .3, 0.0]) {
+      put(c, Offset.zero, a, 1, () => cut(petal(r * .13, r * .54), k[2], lift: .6));
+      yield null;
+    }
+    for (final a in [-1.15, 1.15, -.55, .55, 0.0]) {
+      put(c, Offset(0, r * .06), a, 1, () => cut(petal(r * .11, r * .36), leaf, lift: .5));
+      yield null;
+    }
+    cut(Path()..addOval(Rect.fromCenter(center: Offset(0, r * .07), width: r * .3, height: r * .2)), k[2], lift: .5);
+    c.restore();
   }
 
   static Path split(double l, double w) => Path()
@@ -156,7 +166,7 @@ class Khayamiya extends Art {
     ..cubicTo(w * .95, -l * .6, w * .72, -l * .1, 0, 0)
     ..close();
 
-  void _grow(Canvas c, _Cut cut, Palette m, double foot, double p, Frame f) {
+  Iterable<void> _grow(Canvas c, _Cut cut, Palette m, double foot, double p, Frame f) sync* {
     final y = foot - 12, tall = p / 142;
     for (final s in [1.0, -1.0]) {
       c.save();
@@ -185,28 +195,31 @@ class Khayamiya extends Art {
       ]);
       for (final q in [long, small]) {
         cut.stem(q, m[5], 4.6);
+        yield null;
       }
       final pts = along(long, 24, from: 20);
       for (var i = 0; i < pts.length - 2; i++) {
         final (o, a) = pts[i];
         final side = i.isEven ? 1 : -1;
         put(c, o, a + pi / 2 + side * .85, 1, () => cut(split(19 - i * .7, 8.5), i % 3 == 1 ? m[3] : m[5].up(.12), lift: .7), sx: side.toDouble());
+        yield null;
       }
       for (final (o, a) in along(small, 21, from: 14).take(4)) {
         put(c, o, a + pi / 2 + .9, 1, () => cut(petal(4.6, 15), m[5].up(.12), lift: .6));
+        yield null;
       }
       if (tall > .5) {
-        rosette(c, cut, Offset(128, y - 146 * tall), 17, [m[2], m[7], m[1]]);
-        rosette(c, cut, Offset(66, y - 68 * tall), 15, [m[7], m[2], m[1]]);
-        lotus(c, cut, Offset(116, y - 34 * tall), 27, .62, [m[4], m[6], m[7]], m[5]);
+        yield* rosette(c, cut, Offset(128, y - 146 * tall), 17, [m[2], m[7], m[1]]);
+        yield* rosette(c, cut, Offset(66, y - 68 * tall), 15, [m[7], m[2], m[1]]);
+        yield* lotus(c, cut, Offset(116, y - 34 * tall), 27, .62, [m[4], m[6], m[7]], m[5]);
       } else {
-        rosette(c, cut, Offset(142, y - 23), 13, [m[2], m[7], m[1]]);
-        lotus(c, cut, Offset(82, y - 12), 24, .5, [m[4], m[6], m[7]], m[5]);
+        yield* rosette(c, cut, Offset(142, y - 23), 13, [m[2], m[7], m[1]]);
+        yield* lotus(c, cut, Offset(82, y - 12), 24, .5, [m[4], m[6], m[7]], m[5]);
       }
       c.restore();
     }
     final r = (46 * tall).clamp(f.load == 2 ? 26.0 : 33.0, 60.0);
-    lotus(c, cut, Offset(180, y - 2), r * 1.38, 0, [m[2], m[4], m[7]], m[5]);
+    yield* lotus(c, cut, Offset(180, y - 2), r * 1.38, 0, [m[2], m[4], m[7]], m[5]);
   }
 
   @override
@@ -254,17 +267,15 @@ class _Cut {
   void _sew(Path p, Color k) {
     final area = _turn(p);
     final pts = along(p, 3.1, from: 1);
-    final a = Float32List(pts.length * 4);
-    var n = 0;
+    final a = Path();
     for (final (o, t) in pts) {
       final d = Offset(cos(t), sin(t)), q = o + Offset(-d.dy, d.dx) * (area > 0 ? 1.25 : -1.25);
-      a[n++] = q.dx - d.dx * .75;
-      a[n++] = q.dy - d.dy * .75;
-      a[n++] = q.dx + d.dx * .75;
-      a[n++] = q.dy + d.dy * .75;
+      a
+        ..moveTo(q.dx - d.dx * .75, q.dy - d.dy * .75)
+        ..lineTo(q.dx + d.dx * .75, q.dy + d.dy * .75);
     }
     final light = k.computeLuminance() > .4;
-    c.drawRawPoints(ui.PointMode.lines, a, stroke(light ? k.down(.34).at(.75) : k.up(.5).at(.75), .5));
+    c.drawPath(a, stroke(light ? k.down(.34).at(.75) : k.up(.5).at(.75), .5));
   }
 
   double _turn(Path p) {
@@ -284,17 +295,15 @@ class _Cut {
     c.drawPath(p, stroke(k.down(.2), w));
     c.drawPath(p, stroke(k, w - .9));
     final pts = along(p, 3.2);
-    final a = Float32List(pts.length * 8);
-    var n = 0;
+    final a = Path();
     for (final (o, t) in pts) {
       final d = Offset(cos(t), sin(t)), q = Offset(-d.dy, d.dx) * (w / 2 - 1.2);
       for (final s in [1.0, -1.0]) {
-        a[n++] = o.dx + q.dx * s - d.dx * .7;
-        a[n++] = o.dy + q.dy * s - d.dy * .7;
-        a[n++] = o.dx + q.dx * s + d.dx * .7;
-        a[n++] = o.dy + q.dy * s + d.dy * .7;
+        a
+          ..moveTo(o.dx + q.dx * s - d.dx * .7, o.dy + q.dy * s - d.dy * .7)
+          ..lineTo(o.dx + q.dx * s + d.dx * .7, o.dy + q.dy * s + d.dy * .7);
       }
     }
-    c.drawRawPoints(ui.PointMode.lines, a, stroke(k.up(.5).at(.7), .45));
+    c.drawPath(a, stroke(k.up(.5).at(.7), .45));
   }
 }

@@ -116,7 +116,7 @@ class Paper extends Art {
   }();
 
   @override
-  void paint(Canvas c, Frame f, Palette m) {
+  Iterable<void> paint(Canvas c, Frame f, Palette m) sync* {
     final r = Offset.zero & f.s, w = f.w, h = f.h, low = _low(f), g = low / 150;
     c.save();
     if (f.rtl) {
@@ -162,7 +162,7 @@ class Paper extends Art {
     }
     c.drawPath(slits, fill(m[0].up(m.dark ? .1 : .1).at(.9)));
 
-    void bed(double y, int seed, double amp, Color k, Color back, double lift, List<(double, double, int)> plants, double size, int leaves) {
+    Iterable<void> bed(double y, int seed, double amp, Color k, Color back, double lift, List<(double, double, int)> plants, double size, int leaves) sync* {
       final p = ground(y, seed, amp), blooms = <(Path, Path, Offset, double, double, Color)>[];
       final rng = Random(seed);
       for (var i = 0; i < leaves; i++) {
@@ -171,6 +171,7 @@ class Paper extends Art {
         if (plants.any((q) => (q.$1 - x).abs() < 13 * size + 3)) continue;
         _add(p, blade, Offset(x, groundY(y, seed, amp, x) + 4), rnd(rng, -.35, .35), size);
       }
+      yield null;
       for (final (x, tall, kind) in plants) {
         final o = Offset(x, groundY(y, seed, amp, x) + 4), lean = rnd(rng, -.13, .13), t = tall * size;
         final top = o + Offset(sin(lean) * t, -cos(lean) * t);
@@ -189,19 +190,23 @@ class Paper extends Art {
         final flower = kind == 0 ? (_tulip, _tulipCut) : kind == 1 ? (_pink, _pinkCut) : (_five, Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 2.2)));
         blooms.add((flower.$1, flower.$2, top, lean, size * (kind == 2 ? 1.05 : .95), kind == 1 ? m[6] : m[5]));
       }
+      yield null;
       _sheet(c, f, p, k, m, lift);
+      yield null;
       for (final (a, b, o, turn, s, tone) in blooms) {
         final q = Path(), z = Path();
         _add(q, a, o, turn, s);
         _add(z, b, o, turn, s);
         _sheet(c, f, q, mix(tone, k, .06), m, .62, holes: [z], behind: tone.down(.32));
+        yield null;
       }
     }
 
-    bed(e0 - low * .5, 4, 26 * g, m[2], m[1], 1.5, f.load == 2
+    yield null;
+    yield* bed(e0 - low * .5, 4, 26 * g, m[2], m[1], 1.5, f.load == 2
         ? const [(22, 34, 0), (330, 40, 1), (296, 26, 2), (66, 24, 2)]
         : const [(18, 62, 1), (52, 44, 2), (92, 34, 0), (238, 40, 2), (276, 58, 0), (316, 76, 1), (346, 50, 0)], f.load == 2 ? .62 : (.72 + .12 * g) * (f.square ? .84 : 1), 34);
-    bed(e0 - low * .30, 7, 22 * g, m[3], m[2], 1.8, f.load == 2
+    yield* bed(e0 - low * .30, 7, 22 * g, m[3], m[2], 1.8, f.load == 2
         ? const [(44, 30, 0), (120, 22, 2), (268, 30, 0), (344, 34, 2)]
         : const [(30, 64, 0), (72, 52, 1), (128, 36, 2), (176, 30, 0), (222, 36, 1), (258, 48, 0), (304, 66, 2), (338, 74, 0)], f.load == 2 ? .7 : .86 + .14 * g, 40);
     final near = ground(e0 - 34, 11, 12), rng = Random(2);
@@ -209,9 +214,11 @@ class Paper extends Art {
       final x = i * 12.6 - 4, e = (x / w - .5).abs() * 2;
       _add(near, _leaf(rnd(rng, 5, 8), rnd(rng, 16, 26) + e * e * 34 * min(1, g), rnd(rng, -10, 10)), Offset(x, groundY(e0 - 34, 11, 12, x) + 6), rnd(rng, -.3, .3) + (x / w - .5) * -.5, f.load == 2 ? .7 : 1);
     }
+    yield null;
     _sheet(c, f, near, m[4], m, 2.1);
+    yield null;
     if (f.story) {
-      bed(h - 58, 13, 16, m[3], m[4], 2, const [(24, 44, 2), (66, 32, 0), (104, 42, 1), (150, 28, 2), (196, 38, 0), (240, 29, 1), (284, 41, 0), (328, 35, 2)], 1.05, 44);
+      yield* bed(h - 58, 13, 16, m[3], m[4], 2, const [(24, 44, 2), (66, 32, 0), (104, 42, 1), (150, 28, 2), (196, 38, 0), (240, 29, 1), (284, 41, 0), (328, 35, 2)], 1.05, 44);
       final last = ground(h - 20, 17, 14);
       for (var i = 0; i < 30; i++) {
         final x = i * 12.6 - 4;
@@ -221,7 +228,7 @@ class Paper extends Art {
     }
 
     final z = f.story ? 1.75 : f.load == 2 || f.square ? .62 : f.load == 1 ? .8 : 1.0;
-    void canopy(double mid, double side, int n, int seed, Color k, double lift, List<(double, double, int)> hung) {
+    Iterable<void> canopy(double mid, double side, int n, int seed, Color k, double lift, List<(double, double, int)> hung) sync* {
       final rng = Random(seed);
       double low(double x) => mid * z + (side - mid) * z * pow((x / w - .5).abs() * 2, 3);
       final p = Path()..moveTo(-20, -20);
@@ -241,17 +248,20 @@ class Paper extends Art {
         p.addRect(Rect.fromLTRB(x - .7, low(x) - 6, x + .7, o.dy));
         blooms.add(o);
       }
+      yield null;
       _sheet(c, f, p, k, m, lift);
+      yield null;
       for (final (i, o) in blooms.indexed) {
         final q = Path(), h = Path(), t = min(1.15, z) * (hung[i].$3 == 0 ? .82 : .64);
         _add(q, _five, o, i * 1.3, t);
         _add(h, Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 2.2)), o, 0, t);
         _sheet(c, f, q, i.isEven ? m[5] : m[6], m, .7, holes: [h], behind: i.isEven ? m[6] : m[5]);
+        yield null;
       }
     }
 
-    canopy(3, 58, 34, 5, m[2], 1.5, const [(9, 34, 0), (352, 26, 0)]);
-    canopy(-4, 34, 30, 8, m[3], 2, const [(24, 10, 0), (336, 8, 1)]);
+    yield* canopy(3, 58, 34, 5, m[2], 1.5, const [(9, 34, 0), (352, 26, 0)]);
+    yield* canopy(-4, 34, 30, 8, m[3], 2, const [(24, 10, 0), (336, 8, 1)]);
     c.restore();
     Tex.grain(c, r, m.dark ? .12 : .13, scale: .34);
   }
