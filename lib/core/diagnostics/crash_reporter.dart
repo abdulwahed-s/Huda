@@ -252,10 +252,12 @@ class CrashReporter {
           onError: (Object _) {},
         ),
       );
-      _connectivity = connectivity.onConnectivityChanged.listen(
-        (results) => LiveState.noteNetwork(_networkName(results)),
-        onError: (Object _) {},
-      );
+      runZonedGuarded(() {
+        _connectivity = connectivity.onConnectivityChanged.listen(
+          (results) => LiveState.noteNetwork(_networkName(results)),
+          onError: (Object _) {},
+        );
+      }, (_, _) {});
     } catch (_) {}
   }
 
