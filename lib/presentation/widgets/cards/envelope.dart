@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 import 'package:huda/data/models/cards/card_shelves.dart';
 
 import 'cards_identity.dart' show jasmine;
@@ -68,11 +70,132 @@ class EnvelopeInk {
   int get hashCode => Object.hash(dress, body, gold);
 }
 
+class EnvelopePlates {
+  EnvelopePlates(this.ink, this.size, this.ratio);
+  final EnvelopeInk ink;
+  final Size size;
+  final double ratio;
+  final _images = <String, ui.Image>{};
+
+  bool fits(EnvelopeInk ink, Size size, double ratio) =>
+      this.ink == ink && this.size == size && this.ratio == ratio;
+
+  @visibleForTesting
+  int get length => _images.length;
+
+  @visibleForTesting
+  static bool whole = false;
+
+  static final _impeller = ui.ImageFilter.isShaderFilterSupported;
+
+  static void tinted(Canvas c, ui.Image image, Rect from, Rect to, Color over, Paint paint) {
+    if (over.a < .002) return c.drawImageRect(image, from, to, paint);
+    if (whole || !_impeller) {
+      c.drawImageRect(image, from, to, paint..colorFilter = ColorFilter.mode(over, BlendMode.srcATop));
+      paint.colorFilter = null;
+      return;
+    }
+    c.save();
+    c.translate(to.left, to.top);
+    c.scale(to.width / from.width, to.height / from.height);
+    c.drawAtlas(image, [RSTransform(1, 0, 0, 0)], [from], [over], BlendMode.dstATop, null, paint);
+    c.restore();
+  }
+
+  void lay(Canvas c, String part, Rect area, void Function(Canvas c) draw, {Rect? under, Color over = const Color(0x00000000)}) {
+    final image = _images[part] ??= _make(area, draw);
+    final all = area.topLeft & Size(image.width / ratio, image.height / ratio);
+    final paint = Paint()..filterQuality = FilterQuality.low;
+    void piece(Rect to) {
+      if (to.width <= 0 || to.height <= 0) return;
+      final at = to.shift(-area.topLeft);
+      tinted(c, image, Rect.fromLTRB(at.left * ratio, at.top * ratio, at.right * ratio, at.bottom * ratio), to, over, paint);
+    }
+
+    double inwards(double at, double from, bool up) {
+      final pixel = (at - from) * ratio;
+      return from + (up ? pixel.ceil() : pixel.floor()) / ratio;
+    }
+
+    final hole = under == null
+        ? null
+        : Rect.fromLTRB(
+            inwards(math.max(under.left, all.left), all.left, true),
+            inwards(math.max(under.top, all.top), all.top, true),
+            inwards(math.min(under.right, all.right), all.left, false),
+            inwards(math.min(under.bottom, all.bottom), all.top, false),
+          );
+    if (whole || hole == null || hole.width < 8 || hole.height < 8) return piece(all);
+    paint.isAntiAlias = false;
+    final x = [all.left, hole.left, hole.right, all.right], y = [all.top, hole.top, hole.bottom, all.bottom];
+    for (var i = 0; i < 3; i++) {
+      for (var j = 0; j < 3; j++) {
+        if (i != 1 || j != 1) piece(Rect.fromLTRB(x[i], y[j], x[i + 1], y[j + 1]));
+      }
+    }
+  }
+
+  void shadow(Canvas c, Rect card, double rim, double strength, void Function(Canvas c, Rect card) draw, {required double radius, Rect? under}) {
+    if (strength < .002) return;
+    rim = rim.ceilToDouble();
+    final inner = whole ? rim : math.min(rim, radius.ceilToDouble() + 2);
+    final small = Offset.zero & Size.square(rim * 2 + 8), area = small.inflate(rim);
+    final image = _images['cast $rim'] ??= _make(area, (c) => draw(c, small));
+    final end = area.width * ratio, cut = (rim + inner) * ratio;
+    final from = [0.0, cut, end - cut, end], down = [0.0, cut, end - rim * 2 * ratio, end];
+    final x = [card.left - rim, card.left + inner, card.right - inner, card.right + rim];
+    final y = [card.top - rim, math.min(card.top + inner, card.center.dy), math.max(card.bottom - rim, card.center.dy), card.bottom + rim];
+    final paint = Paint()
+      ..filterQuality = FilterQuality.low
+      ..color = Colors.black.withValues(alpha: strength);
+    for (var i = 0; i < 3; i++) {
+      for (var j = 0; j < 3; j++) {
+        final to = Rect.fromLTRB(x[i], y[j], x[i + 1], y[j + 1]);
+        if (i == 1 && j == 1 || !whole && under != null && under.expandToInclude(to) == under) continue;
+        c.drawImageRect(image, Rect.fromLTRB(from[i], down[j], from[i + 1], down[j + 1]), to, paint);
+      }
+    }
+  }
+
+  ui.Image _make(Rect area, void Function(Canvas c) draw) {
+    final r = ui.PictureRecorder();
+    draw(
+      Canvas(r)
+        ..scale(ratio)
+        ..translate(-area.left, -area.top),
+    );
+    final picture = r.endRecording();
+    try {
+      return picture.toImageSync((area.width * ratio).ceil(), (area.height * ratio).ceil());
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  void dispose() {
+    for (final image in _images.values) {
+      image.dispose();
+    }
+    _images.clear();
+  }
+}
+
 class EnvelopeArt {
-  EnvelopeArt(this.ink, this.rect, this.flap);
+  EnvelopeArt(this.ink, this.rect, this.flap, {this.plates, this.card, this.fold = double.infinity});
   final EnvelopeInk ink;
   final Rect rect;
   final double flap;
+
+  final EnvelopePlates? plates;
+
+  final Rect? card;
+  final double fold;
+
+  @visibleForTesting
+  static bool whole = false;
+
+  void _part(Canvas c, String name, Rect area, void Function(Canvas c) draw, {Rect? under}) =>
+      plates == null ? draw(c) : plates!.lay(c, name, area, draw, under: under);
 
   double get w => rect.width;
   double get h => rect.height;
@@ -128,9 +251,11 @@ class EnvelopeArt {
 
   void shadow(Canvas c) {
     final s = (w * .03).clamp(1.5, 12.0);
-    final r = RRect.fromRectAndRadius(rect, Radius.circular(corner));
-    c.drawRRect(r.shift(Offset(0, s * .85)), _soft(ink.shadow.withValues(alpha: .20), s));
-    c.drawRRect(r.shift(Offset(0, s * .22)), _soft(ink.shadow.withValues(alpha: .22), s * .3));
+    _part(c, 'shadow', rect.inflate(s * 4), (c) {
+      final r = RRect.fromRectAndRadius(rect, Radius.circular(corner));
+      c.drawRRect(r.shift(Offset(0, s * .85)), _soft(ink.shadow.withValues(alpha: .20), s));
+      c.drawRRect(r.shift(Offset(0, s * .22)), _soft(ink.shadow.withValues(alpha: .22), s * .3));
+    }, under: rect.deflate(corner + 1));
   }
 
   void _onFlapPlane(Canvas c, VoidCallback draw) {
@@ -146,8 +271,23 @@ class EnvelopeArt {
   }
 
   void back(Canvas c) {
+    _behind(c);
+    if (flap > .5) _open(c);
+  }
+
+  void _behind(Canvas c) {
+    final card = this.card?.intersect(rect), pocket = _filled;
+    _part(c, 'back', rect.inflate(edge * 2), _inside, under: card != null && card.width * card.height > pocket.width * pocket.height ? card : pocket);
+  }
+
+  void _inside(Canvas c) {
     final inside = Path()
       ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(corner)));
+    if (flap <= 0 && plates == null && !whole) {
+      c.drawPath(inside, Paint()..color = ink.deep);
+      c.drawPath(inside, _line(ink.gold));
+      return;
+    }
     _lining(c, inside);
     c.save();
     c.clipPath(inside);
@@ -162,25 +302,30 @@ class EnvelopeArt {
     );
     c.restore();
     c.drawPath(inside, _line(ink.gold));
-    if (flap > .5) _open(c);
   }
 
   void _open(Canvas c) {
+    final card = flap < 1 ? null : this.card;
+    final behind = card == null ? null : Rect.fromLTRB(card.left, rect.top * 2 - math.min(card.bottom, fold - 2), card.right, rect.top * 2 - card.top);
     _onFlapPlane(c, () {
       final f = _flap(reach);
-      c.drawPath(f, _wash(f.getBounds(), [ink.body, ink.lift]));
-      if (!tiny) {
-        final lining = _flap(reach, w * .022);
-        _lining(c, lining, up: reach);
-        c.drawPath(lining, _line(ink.gold.withValues(alpha: .7), edge * .6));
-      } else {
-        c.drawPath(f, _wash(f.getBounds(), [ink.body, ink.deep]));
-      }
-      c.drawPath(f, _line(ink.gold));
+      _part(c, 'open', f.getBounds().inflate(edge * 2), (c) {
+        c.drawPath(f, _wash(f.getBounds(), [ink.body, ink.lift]));
+        if (!tiny) {
+          final lining = _flap(reach, w * .022);
+          _lining(c, lining, up: reach);
+          c.drawPath(lining, _line(ink.gold.withValues(alpha: .7), edge * .6));
+        } else {
+          c.drawPath(f, _wash(f.getBounds(), [ink.body, ink.deep]));
+        }
+        c.drawPath(f, _line(ink.gold));
+      }, under: behind);
       final shade = math.sin(math.pi * flap);
-      c.drawPath(f, Paint()..color = ink.shadow.withValues(alpha: .4 * shade));
+      if (shade > .001) c.drawPath(f, Paint()..color = ink.shadow.withValues(alpha: .4 * shade));
     });
   }
+
+  Rect get _filled => Rect.fromLTRB(rect.left + edge * 2, rect.top + reach * .78 + edge * 2, rect.right - edge * 2, rect.bottom - corner - edge);
 
   Path _pocket() {
     final neck = reach * .78, s = w * .05;
@@ -197,6 +342,30 @@ class EnvelopeArt {
   }
 
   void front(Canvas c) {
+    _before(c);
+    if (flap <= .5) _closed(c);
+  }
+
+  void _before(Canvas c) {
+    _part(c, flap > .5 ? 'front, open' : 'front', rect.inflate(edge * 2), _pocketFront, under: card);
+    if (dress == EnvelopeDress.kind && !tiny && flap > .5) _string(c);
+  }
+
+  static const layers = 3;
+  void layer(Canvas c, int i) {
+    final open = flap > .5;
+    switch (i) {
+      case 0:
+        shadow(c);
+        _behind(c);
+      case 1:
+        open ? _open(c) : _before(c);
+      default:
+        open ? _before(c) : _closed(c);
+    }
+  }
+
+  void _pocketFront(Canvas c) {
     final neck = reach * .78, fold = math.max(h * .455, h - neck - w * .035);
     final s = w * .05;
     final pocket = _pocket();
@@ -232,11 +401,9 @@ class EnvelopeArt {
     c.drawPath(pocket, _line(ink.gold));
     if (dress == EnvelopeDress.kind && !tiny) {
       _pocketButton(c);
-      if (flap > .5) _string(c);
     } else if (!_unstudded.contains(dress) && (flap > .5 || tiny)) {
       _stud(c, Offset(cx, rect.top + fold + h * .055));
     }
-    if (flap <= .5) _closed(c);
   }
 
   static const _unstudded = {EnvelopeDress.eid, EnvelopeDress.dear, EnvelopeDress.heavy, EnvelopeDress.sky};
@@ -271,7 +438,9 @@ class EnvelopeArt {
     final f = _flap(reach);
     if (!tiny) {
       c.save();
-      c.clipRRect(RRect.fromRectAndRadius(rect, Radius.circular(corner)));
+      plates == null || EnvelopePlates.whole
+          ? c.clipRRect(RRect.fromRectAndRadius(rect, Radius.circular(corner)))
+          : c.clipRect(Rect.fromLTRB(rect.left, rect.top + corner * .5, rect.right, rect.bottom));
       c.drawPath(
         f.shift(Offset(0, w * (.010 + .05 * lift))),
         _soft(ink.shadow.withValues(alpha: .55 - .25 * lift), w * (.012 + .03 * lift)),
@@ -279,15 +448,18 @@ class EnvelopeArt {
       c.restore();
     }
     _onFlapPlane(c, () {
-      c.drawPath(f, _wash(f.getBounds(), [_mix(ink.lift, ink.body, .2), ink.body, _mix(ink.body, ink.deep, .35)]));
-      if (fine) {
-        _paper(c, f, flapSide: true);
-        c.drawPath(_flap(reach, w * (dress == EnvelopeDress.life ? .024 : .016)), _line(ink.gold.withValues(alpha: .5), edge * .5));
-        _lace(c);
-        _trim(c);
-      }
-      c.drawPath(f, _line(ink.gold));
-      _closure(c, lift, floor: floor);
+      final b = f.getBounds();
+      _part(c, 'closed', Rect.fromLTRB(b.left - w * .04, b.top - w * .04, b.right + w * .04, b.bottom + w * .34), (c) {
+        c.drawPath(f, _wash(b, [_mix(ink.lift, ink.body, .2), ink.body, _mix(ink.body, ink.deep, .35)]));
+        if (fine) {
+          _paper(c, f, flapSide: true);
+          c.drawPath(_flap(reach, w * (dress == EnvelopeDress.life ? .024 : .016)), _line(ink.gold.withValues(alpha: .5), edge * .5));
+          _lace(c);
+          _trim(c);
+        }
+        c.drawPath(f, _line(ink.gold));
+        _closure(c, lift, floor: floor);
+      });
       if (lift > .001) {
         c.drawPath(f, Paint()..color = Colors.white.withValues(alpha: .10 * lift));
       }
@@ -502,9 +674,15 @@ class ArrivalPainter extends SnapshotPainter {
     required this.radius,
     this.ready = true,
     this.spread = ArrivalPose.side,
+    this.plates,
+    this.apart = false,
   }) {
     arrival.addListener(notifyListeners);
   }
+
+  final bool apart;
+
+  final EnvelopePlates Function(Size envelope)? plates;
   final Animation<double> arrival;
   final EnvelopeInk ink;
   final CardPaper paper;
@@ -512,13 +690,13 @@ class ArrivalPainter extends SnapshotPainter {
   final bool ready;
   final double spread;
 
-  void _turned(Canvas c, ArrivalPose p, void Function(EnvelopeArt e) draw) {
+  void _turned(Canvas c, ArrivalPose p, void Function(EnvelopeArt e) draw, [EnvelopePlates? plates, Rect? card]) {
     final r = p.envelope;
     c.save();
     c.translate(r.center.dx, r.center.dy);
     c.rotate(p.tilt);
     c.translate(-r.center.dx, -r.center.dy);
-    draw(EnvelopeArt(ink, r, p.flap));
+    draw(EnvelopeArt(ink, r, p.flap, plates: plates, card: card, fold: p.folded.bottom - math.sin(p.tilt.abs()) * p.card.longestSide));
     c.restore();
   }
 
@@ -528,8 +706,27 @@ class ArrivalPainter extends SnapshotPainter {
     super.dispose();
   }
 
-  void _cardShadow(Canvas c, Rect r, [double k = 1]) {
-    final s = (r.width * .018).clamp(1.0, 9.0);
+  void cardBack(Canvas c, Rect r, EnvelopePlates? plates, {Rect? under, Color over = const Color(0x00000000)}) {
+    void draw(Canvas c) => paintCardBack(c, r, paper, radius);
+    if (plates != null) return plates.lay(c, 'card', r.inflate(1), draw, under: under, over: over);
+    draw(c);
+    if (over.a > 0) c.drawRRect(RRect.fromRectAndCorners(r, bottomLeft: Radius.circular(radius), bottomRight: Radius.circular(radius)), Paint()..color = over);
+  }
+
+  void ahead(Canvas c, Rect card, EnvelopePlates plates) {
+    _cardShadow(c, card, 1, plates);
+    cardBack(c, Rect.fromLTWH(card.left, card.top, card.width, card.height / 2), plates);
+  }
+
+  void _cardShadow(Canvas c, Rect r, [double k = 1, EnvelopePlates? plates, Rect? under]) {
+    final s = (r.width * .018).clamp(1.0, 9.0), rim = s * 3.8 + radius;
+    if (plates != null && r.width > rim * 2 + 2) {
+      return plates.shadow(c, r, rim, k, (c, small) => _shadow(c, small, s), radius: radius, under: under);
+    }
+    _shadow(c, r, s, k);
+  }
+
+  void _shadow(Canvas c, Rect r, double s, [double k = 1]) {
     final rr = RRect.fromRectAndRadius(r, Radius.circular(radius));
     c.drawRRect(
       rr.shift(Offset(0, s * .8)),
@@ -549,13 +746,25 @@ class ArrivalPainter extends SnapshotPainter {
   void paint(PaintingContext context, Offset offset, Size size, PaintingContextCallback painter) {
     final card = offset & size;
     final c = context.canvas;
-    if (!ready || arrival.value <= 0) {
-      _turned(c, ArrivalPose(0, card, spread: spread), (e) => e..shadow(c)..back(c)..front(c));
-      return;
+    if (!apart) resting(c, card);
+    if (ready && arrival.value > 0) painter(context, offset);
+  }
+
+  void resting(Canvas c, Rect card, {bool parts = false, int? layer}) {
+    final open = ready && arrival.value > 0, p = ArrivalPose(open ? 1 : 0, card, spread: spread);
+    final from = parts ? plates?.call(p.envelope.size) : null;
+    for (var i = layer ?? 0; i <= (layer ?? EnvelopeArt.layers - 1); i++) {
+      _turned(c, p, (e) => e.layer(c, i), from);
     }
-    _turned(c, ArrivalPose(1, card, spread: spread), (e) => e..shadow(c)..back(c)..front(c));
-    _cardShadow(c, card);
-    painter(context, offset);
+    if (open && (layer ?? EnvelopeArt.layers - 1) == EnvelopeArt.layers - 1) _cardShadow(c, card, 1, from);
+  }
+
+  Rect? _hides(ArrivalPose p, double angle) {
+    final card = p.card, unfolded = angle < math.pi / 2, turn = unfolded ? math.sin(angle) : 0.0;
+    final aside = radius + 1 + card.width * .1 * turn + math.sin(p.tilt.abs()) * (card.height + card.width);
+    final low = p.folded.bottom + (unfolded ? card.height / 2 * math.cos(angle) * (1 - .12 * turn) : 0);
+    final hides = Rect.fromLTRB(card.left + aside, p.folded.top + aside, card.right - aside, low - aside);
+    return hides.width > 0 && hides.height > 0 ? hides : null;
   }
 
   @override
@@ -564,24 +773,16 @@ class ArrivalPainter extends SnapshotPainter {
     final card = offset & size;
     final p = ArrivalPose(arrival.value, card, spread: spread);
     final folded = p.folded;
-    _turned(c, p, (e) => e..shadow(c)..back(c));
+    final parts = plates?.call(p.envelope.size);
+    final angle = math.pi * p.fold, turn = math.sin(angle), hides = _hides(p, angle);
+    _turned(c, p, (e) => e..shadow(c)..back(c), parts, hides);
     final half = image.height / 2;
     final src = Rect.fromLTWH(0, 0, image.width.toDouble(), half);
     final paint = Paint()..filterQuality = FilterQuality.medium;
-    final clip = RRect.fromRectAndCorners(folded, topLeft: Radius.circular(radius), topRight: Radius.circular(radius));
-    final angle = math.pi * p.fold;
-    final turn = math.sin(angle);
-    void upper() {
-      c.save();
-      c.clipRRect(clip);
-      c.drawImageRect(image, src, folded, paint);
-      if (angle > math.pi / 2) {
-        c.drawRect(folded, Paint()..color = const Color(0xff1a1410).withValues(alpha: .26 * (1 - turn * .55)));
-      } else {
-        c.drawRect(folded, Paint()..color = const Color(0xff1a1410).withValues(alpha: .07 * turn));
-      }
-      c.restore();
-    }
+    const dark = Color(0xff1a1410);
+    void upper() => EnvelopePlates.tinted(c, image, src, folded, dark.withValues(alpha: angle > math.pi / 2 ? .26 * (1 - turn * .55) : .07 * turn), paint);
+
+    final open = p.fold < 1, pocket = open ? null : EnvelopeArt(ink, p.envelope, p.flap)._filled;
 
     void leaf() {
       final hinge = folded.bottom;
@@ -597,24 +798,20 @@ class ArrivalPainter extends SnapshotPainter {
         c.save();
         c.translate(0, r.top + r.bottom);
         c.scale(1, -1);
-        paintCardBack(c, r, paper, radius);
+        cardBack(c, r, parts, under: pocket?.shift(Offset(0, card.height / 2)), over: Colors.white.withValues(alpha: .14 * turn));
         c.restore();
-        c.drawRRect(RRect.fromRectAndCorners(r, bottomLeft: Radius.circular(radius), bottomRight: Radius.circular(radius)), Paint()..color = Colors.white.withValues(alpha: .14 * turn));
       } else {
-        c.clipRRect(RRect.fromRectAndCorners(r, bottomLeft: Radius.circular(radius), bottomRight: Radius.circular(radius)));
-        c.drawImageRect(image, src.shift(Offset(0, half)), r, paint);
-        c.drawRect(r, Paint()..color = const Color(0xff1a1410).withValues(alpha: .20 * turn));
+        EnvelopePlates.tinted(c, image, src.shift(Offset(0, half)), r, dark.withValues(alpha: .20 * turn), paint);
       }
       c.restore();
     }
 
-    final open = p.fold < 1;
     if (!open) {
-      _cardShadow(c, folded, p.part);
+      _cardShadow(c, folded, p.part, parts, pocket);
       leaf();
-      _turned(c, p, (e) => e.front(c));
+      _turned(c, p, (e) => e.front(c), parts);
     } else {
-      _turned(c, p, (e) => e.front(c));
+      _turned(c, p, (e) => e.front(c), parts, hides);
       if (angle < math.pi / 2) {
         final drop = Rect.fromLTRB(card.left, folded.bottom - 4, card.right, folded.bottom + card.height / 2 * math.cos(angle) + card.width * .06 * turn);
         c.drawRRect(
@@ -625,22 +822,45 @@ class ArrivalPainter extends SnapshotPainter {
         );
       }
       if (angle <= .0005) {
-        _cardShadow(c, card);
-        c.save();
-        c.clipRRect(RRect.fromRectAndRadius(card, Radius.circular(radius)));
+        _cardShadow(c, card, 1, parts);
         c.drawImageRect(image, Offset.zero & Size(image.width.toDouble(), image.height.toDouble()), card, paint);
-        c.restore();
         return;
       }
-      _cardShadow(c, folded, angle > math.pi / 2 ? 1 : .6);
+      _cardShadow(c, folded, angle > math.pi / 2 ? 1 : .6, parts);
       upper();
       leaf();
     }
   }
 
+  Rect around(Size size) {
+    final card = Offset.zero & size, open = ready && arrival.value > 0;
+    final p = ArrivalPose(open ? 1 : 0, card, spread: spread), r = p.envelope;
+    final turned = r.inflate(math.sin(p.tilt.abs()) * r.longestSide / 2 + (r.width * .03).clamp(1.5, 12.0) * 5);
+    final all = open ? turned.expandToInclude(card.inflate((card.width * .018).clamp(1.0, 9.0) * 5)) : turned;
+    return Rect.fromLTRB(all.left.floorToDouble(), all.top.floorToDouble(), all.right.ceilToDouble(), all.bottom.ceilToDouble());
+  }
+
   @override
   bool shouldRepaint(ArrivalPainter old) =>
-      old.ready != ready || old.spread != spread || old.ink != ink || old.arrival != arrival;
+      old.ready != ready || old.spread != spread || old.ink != ink || old.arrival != arrival || old.apart != apart;
+}
+
+class _Resting extends CustomPainter {
+  _Resting(this.art, this.layer, {this.parts = false, this.card}) : open = art.ready && art.arrival.value > 0;
+  final ArrivalPainter art;
+  final int layer;
+
+  final Rect? card;
+
+  final bool parts;
+  final bool open;
+
+  @override
+  void paint(Canvas canvas, Size size) => art.resting(canvas, card ?? Offset.zero & size, parts: parts, layer: layer);
+
+  @override
+  bool shouldRepaint(_Resting old) =>
+      old.open != open || old.parts != parts || old.card != card || old.art.spread != art.spread || old.art.ink != art.ink || old.art.radius != art.radius;
 }
 
 class CardArrivalStage extends StatefulWidget {
@@ -664,12 +884,71 @@ class CardArrivalStage extends StatefulWidget {
   final bool ready;
   final double radius;
   @override
-  State<CardArrivalStage> createState() => _CardArrivalStageState();
+  State<CardArrivalStage> createState() => CardArrivalStageState();
 }
 
-class _CardArrivalStageState extends State<CardArrivalStage> {
+class CardArrivalStageState extends State<CardArrivalStage> {
+  final _card = GlobalKey();
+  final _parts = <void Function()>[];
   final _snap = SnapshotController();
   ArrivalPainter? _painter;
+  EnvelopePlates? _plates;
+  Timer? _ahead, _still;
+
+  int _drawn = EnvelopeArt.layers;
+
+  EnvelopePlates _platesOf(EnvelopeInk ink, Size envelope, double ratio) {
+    final size = Size(envelope.width.roundToDouble(), envelope.height.roundToDouble());
+    if (_plates?.fits(ink, size, ratio) ?? false) return _plates!;
+    _plates?.dispose();
+    return _plates = EnvelopePlates(ink, size, ratio);
+  }
+
+  Future<void> ahead() async {
+    _ahead?.cancel();
+    while (_parts.isNotEmpty) {
+      _parts.removeAt(0)();
+      await RenderHudaAhead.drawn();
+      if (!mounted) return;
+    }
+    final card = _card.currentContext?.findRenderObject();
+    if (card is RenderHudaAhead) await card.take();
+  }
+
+  void _prepare(EnvelopeInk ink, double ratio, ArrivalPainter painter) {
+    _ahead?.cancel();
+    final card = Offset.zero & widget.size, waiting = widget.arrival.value <= 0;
+    if (card.isEmpty) return;
+    void draw(void Function(Canvas c) draw) {
+      if (_snap.allowSnapshotting) return;
+      final r = ui.PictureRecorder();
+      draw(Canvas(r));
+      r.endRecording().dispose();
+    }
+
+    _parts
+      ..clear()
+      ..addAll([
+        for (final t in const [0.0, .3])
+          for (final part in <void Function(EnvelopeArt e, Canvas c)>[
+            (e, c) => e.shadow(c),
+            (e, c) => e.back(c),
+            (e, c) => e.front(c),
+          ])
+            () => draw((c) {
+              final pose = ArrivalPose(t, card, spread: widget.spread);
+              part(EnvelopeArt(ink, pose.envelope, pose.flap, plates: _platesOf(ink, pose.envelope.size, ratio)), c);
+            }),
+        () => draw((c) => painter.ahead(c, card, _platesOf(ink, ArrivalPose(.3, card, spread: widget.spread).envelope.size, ratio))),
+      ]);
+    void next() {
+      if (!mounted || _snap.allowSnapshotting || _parts.isEmpty) return;
+      _parts.removeAt(0)();
+      _ahead = Timer(const Duration(milliseconds: 24), next);
+    }
+
+    _ahead = Timer(Duration(milliseconds: waiting ? 340 : 700), next);
+  }
 
   @override
   void initState() {
@@ -678,16 +957,32 @@ class _CardArrivalStageState extends State<CardArrivalStage> {
     _tick();
   }
 
+  bool _closed = false, _moving = false;
+
   void _tick() {
     final v = widget.arrival.value;
-    _snap.allowSnapshotting = widget.ready && v > 0 && v < 1;
+    final moving = widget.ready && v > 0 && v < 1, closed = v <= 0;
+    _snap.allowSnapshotting = moving;
+    if (closed == _closed && moving == _moving) return;
+    _still?.cancel();
+    _still = null;
+    _drawn = _moving && !moving && !closed ? 0 : EnvelopeArt.layers;
+    if (_drawn == 0) _still = Timer(const Duration(milliseconds: 260), _draw);
+    _closed = closed;
+    _moving = moving;
+    if (_painter != null) setState(() {});
+  }
+
+  void _draw() {
+    setState(() => _drawn++);
+    _still = _drawn < EnvelopeArt.layers ? Timer(const Duration(milliseconds: 36), _draw) : null;
   }
 
   @override
-  void didUpdateWidget(CardArrivalStage old) {
-    super.didUpdateWidget(old);
-    if (old.arrival != widget.arrival) {
-      old.arrival.removeListener(_tick);
+  void didUpdateWidget(CardArrivalStage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.arrival != widget.arrival) {
+      oldWidget.arrival.removeListener(_tick);
       widget.arrival.addListener(_tick);
     }
     _tick();
@@ -696,30 +991,64 @@ class _CardArrivalStageState extends State<CardArrivalStage> {
   @override
   void dispose() {
     widget.arrival.removeListener(_tick);
+    _ahead?.cancel();
+    _still?.cancel();
     _painter?.dispose();
+    _plates?.dispose();
     _snap.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final old = _painter;
-    _painter = ArrivalPainter(
+    final old = _painter, ratio = MediaQuery.devicePixelRatioOf(context);
+    final ink = EnvelopeInk.of(context.tokens, night: Theme.of(context).brightness == Brightness.dark, dress: widget.dress);
+    final painter = _painter = ArrivalPainter(
       arrival: widget.arrival,
-      ink: EnvelopeInk.of(context.tokens, night: Theme.of(context).brightness == Brightness.dark, dress: widget.dress),
+      ink: ink,
+      plates: (envelope) => _platesOf(ink, envelope, ratio),
       paper: widget.paper,
       radius: widget.radius,
       ready: widget.ready,
       spread: widget.spread,
+      apart: true,
     );
+    if (old?.ink != ink || old?.spread != widget.spread) _prepare(ink, ratio, painter);
     if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    final around = painter.around(widget.size), card = -around.topLeft & widget.size;
     return SizedBox.fromSize(
       size: widget.size,
-      child: SnapshotWidget(
-        controller: _snap,
-        mode: SnapshotMode.forced,
-        painter: _painter!,
-        child: widget.child,
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          if (!_moving)
+            Positioned.fromRect(
+              key: ValueKey(('resting', ink, _closed || !widget.ready)),
+              rect: around,
+              child: HudaStill(
+                settle: const Duration(milliseconds: 160),
+                live: _drawn < EnvelopeArt.layers,
+                hidden: _closed || !widget.ready ? null : card.deflate(widget.radius + 2),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    for (var i = 0; i < EnvelopeArt.layers; i++)
+                      i < _drawn
+                          ? HudaStill(key: ValueKey(i), settle: Duration.zero, alone: true, child: CustomPaint(painter: _Resting(painter, i, card: card)))
+                          : CustomPaint(key: ValueKey(i), painter: _Resting(painter, i, card: card, parts: true)),
+                  ],
+                ),
+              ),
+            ),
+          SnapshotWidget(
+            key: const ValueKey('card'),
+            controller: _snap,
+            mode: SnapshotMode.forced,
+            painter: painter,
+            child: TickerMode(enabled: !_closed, child: HudaAhead(key: _card, child: widget.child)),
+          ),
+        ],
       ),
     );
   }
