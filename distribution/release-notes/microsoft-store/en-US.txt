@@ -1,2 +1,7 @@
-Fixed Mushaf pages failing to download.
-If your connection drops, the download now continues where it stopped.
+79 greeting cards for Eid, Ramadan, weddings, new babies and more, in illustrated envelopes.
+Share ayat, Mushaf pages and cards as videos.
+New image styles for sharing ayat, athkar and hadith.
+Five new color themes.
+Filter reciters by riwaya, such as Hafs, Warsh or Qalun.
+Faster startup and smoother screens.
+Huda now asks before exiting, so nothing stops by surprise.
