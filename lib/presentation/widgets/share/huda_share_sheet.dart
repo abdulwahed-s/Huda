@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
@@ -19,6 +20,7 @@ import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/share/page_actions.dart';
@@ -412,8 +414,22 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
     super.dispose();
   }
 
+  List<Object?> _shownOf(ShareSeries series) {
+    final count = series.countOf(_format), long = count?.tooLong ?? false;
+    return [
+      series.layoutOf(_format),
+      count,
+      series.failed(_format),
+      if (long) series.countOf(ShareFormat.card)?.tooLong,
+    ];
+  }
+  List<Object?> _shown = const [];
+
   void _changed() {
     if (!mounted) return;
+    final shown = _shownOf(_series);
+    if (listEquals(shown, _shown)) return;
+    _shown = shown;
     if (_card != null && !_exporting && _format != ShareFormat.card &&
         _series.countOf(_format)?.tooLong == true) {
       _select(ShareFormat.card, remember: false);
@@ -443,24 +459,41 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
       try {
         final series = await _series.layout(format);
         if (!current()) return;
-        final first = _page;
-        final ahead = series.count <= owner.pngWindow ? series.count : 1;
-        for (var i = 0; !series.tooLong && i < ahead; i++) {
-          if (!current()) return;
-          try {
-            await owner.page(format, (first + i) % series.count);
-          } catch (_) {
-            if (current() && !pageBusy) setState(() => _renderFailed = true);
-            break;
-          }
-        }
-        for (final other in ShareFormat.values) {
-          if (!current()) return;
-          await _series.layout(other, countOnly: true);
-        }
+        final moving = _card != null && !_opened ? 1900 : 700;
+        _opened = true;
+        _ahead?.cancel();
+        _ahead = Timer(Duration(milliseconds: moving), () => _drawAhead(series, format, current));
       } catch (_) {
       }
     });
+  }
+
+  bool _opened = false;
+
+  Future<void> _drawAhead(
+    ShareSeriesLayout series,
+    ShareFormat format,
+    bool Function() current,
+  ) async {
+    final owner = _series;
+    try {
+      final first = _page;
+      final ahead = series.count <= owner.pngWindow ? series.count : 1;
+      for (var i = 0; !series.tooLong && i < ahead; i++) {
+        if (!current()) return;
+        try {
+          await owner.page(format, (first + i) % series.count);
+        } catch (_) {
+          if (current() && !pageBusy) setState(() => _renderFailed = true);
+          break;
+        }
+      }
+      for (final other in ShareFormat.values) {
+        if (!current()) return;
+        await _series.layout(other, countOnly: true);
+      }
+    } catch (_) {
+    }
   }
 
   void _select(ShareFormat format, {bool remember = true}) {
@@ -657,24 +690,27 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
     }
   }
 
-  ShareFormatPicker _formats(bool pending) => ShareFormatPicker(
-    value: _format,
-    onChanged: _exporting || pending ? null : _select,
-    counts: {
-      for (final f in ShareFormat.values)
-        if (_series.countOf(f) case final s?
-            when !s.tooLong && (_card == null || s.count > 1))
-          f: s.count,
-    },
-    status: {
-      for (final f in ShareFormat.values)
-        f: switch (_series.countOf(f)) {
-          null when _series.failed(f) => ShareFormatStatus.failed,
-          null => ShareFormatStatus.unknown,
-          final s when s.tooLong => ShareFormatStatus.tooLong,
-          _ => ShareFormatStatus.ready,
-        },
-    },
+  Widget _formats(bool pending) => ListenableBuilder(
+    listenable: _series,
+    builder: (_, _) => ShareFormatPicker(
+      value: _format,
+      onChanged: _exporting || pending ? null : _select,
+      counts: {
+        for (final f in ShareFormat.values)
+          if (_series.countOf(f) case final s?
+              when !s.tooLong && (_card == null || s.count > 1))
+            f: s.count,
+      },
+      status: {
+        for (final f in ShareFormat.values)
+          f: switch (_series.countOf(f)) {
+            null when _series.failed(f) => ShareFormatStatus.failed,
+            null => ShareFormatStatus.unknown,
+            final s when s.tooLong => ShareFormatStatus.tooLong,
+            _ => ShareFormatStatus.ready,
+          },
+      },
+    ),
   );
 
   ShareStylePicker _styles(
@@ -1014,7 +1050,7 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
               }
             },
             itemBuilder: (context, index) => IgnorePointer(
-              child: RepaintBoundary(
+              child: HudaStill(
                 child: FittedBox(
                   child: series.page(style, content, index),
                 ),

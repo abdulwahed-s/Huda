@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/services/service_locator.dart';
+import 'package:huda/presentation/widgets/design/huda_beat.dart' show letFramesPass, pieceOfWork;
 import 'package:huda/presentation/widgets/share/share_image_capture.dart';
 import 'package:huda/presentation/widgets/share/share_image_saver.dart';
 import 'package:huda/presentation/widgets/share/share_pagination.dart';
@@ -89,12 +90,12 @@ class ShareSeriesLayout {
   bool get tooLong => layout.tooLong;
   double get pageHeight => layout.pageHeight;
 
-  Future<Uint8List> capturePage(
+  Future<T> capturePage<T>(
     BuildContext context,
     ShareStyle style,
     ShareContent content,
     int index,
-    Future<Uint8List> Function() render,
+    Future<T> Function() render,
   ) async {
     final release = await style.holdPage(content, layout.pages[index]);
     try {
@@ -140,6 +141,33 @@ int shareSeriesLimit(ShareContent content) =>
 const quranSeriesLimit = 2000;
 
 Future<ShareSeriesLayout> measureShareSeries({
+  required BuildContext context,
+  required ShareStyle style,
+  required ShareContent content,
+  required ShareFormat format,
+  int? maxPages,
+  ShareBreath? breath,
+  bool countOnly = false,
+}) async {
+  final series = await _measure(
+    context: context,
+    style: style,
+    content: content,
+    format: format,
+    maxPages: maxPages,
+    breath: breath,
+    countOnly: countOnly,
+  );
+  if (!countOnly && !series.tooLong && context.mounted) {
+    await (series.used ?? style).prepare(
+      context,
+      SharePageSpec(format: format, height: series.pageHeight, content: content, count: series.count),
+    );
+  }
+  return series;
+}
+
+Future<ShareSeriesLayout> _measure({
   required BuildContext context,
   required ShareStyle style,
   required ShareContent content,
@@ -202,7 +230,7 @@ Future<ShareSeriesLayout> measureShareSeries({
   if (style is PrintStyle && style.reach == null) {
     Future<ShareSeriesLayout> as(PrintStyle other) async {
       if (!context.mounted) throw const ShareSeriesStale();
-      final s = await measureShareSeries(
+      final s = await _measure(
         context: context,
         style: other,
         content: content,
@@ -230,7 +258,7 @@ Future<ShareSeriesLayout> measureShareSeries({
     if (!identical(best, result)) return best;
   }
   if (countOnly || content is! CardShareContent || result.count != 1 || result.tooLong) return result;
-  return ShareSeriesLayout(layout: result.layout, blocks: evenShareBlocks(result), room: measured);
+  return ShareSeriesLayout(layout: result.layout, blocks: await evenShareBlocks(result, breath: breath), room: measured);
 }
 
 Future<ShareSeriesLayout> paginateShareSeries({
@@ -251,26 +279,35 @@ Future<ShareSeriesLayout> paginateShareSeries({
   return ShareSeriesLayout(layout: layout, blocks: blocks, room: room);
 }
 
-ShareBreath shareFrameBreath([
-  Duration budget = const Duration(milliseconds: 6),
-]) {
+ShareBreath shareFrameBreath({Duration? budget, bool Function()? wanted}) {
   final watch = Stopwatch()..start();
   return () {
-    if (watch.elapsed < budget) return null;
-    return Future<void>.delayed(Duration.zero).then((_) => watch.reset());
+    if (watch.elapsed < (budget ?? pieceOfWork)) return null;
+    return letFramesPass().then((_) {
+      if (wanted?.call() == false) throw const ShareSeriesStale();
+      watch.reset();
+    });
   };
 }
 
-List<ShareBlock> evenShareBlocks(ShareSeriesLayout s, {double under = .4}) => [
-  for (final (i, b) in s.blocks.indexed) _even(b, s.layout.sizes[i], s.room.width, under),
+Future<List<ShareBlock>> evenShareBlocks(ShareSeriesLayout s, {double under = .4, ShareBreath? breath}) async => [
+  for (final (i, b) in s.blocks.indexed) await _even(b, s.layout.sizes[i], s.room.width, under, breath),
 ];
 
 final _pause = RegExp(r'[،؛,;:.…؟?!—﴾٠-٩]\s*$');
 
-ShareBlock _even(ShareBlock b, double size, double room, double under) {
+Future<ShareBlock> _even(ShareBlock b, double size, double room, double under, ShareBreath? breath) async {
   if (b.runs != null || b.endMark != null || b.textAlign != TextAlign.center && b.textAlign != TextAlign.start) return b;
   final wide = room - b.insetStart - b.insetEnd;
   final p = TextPainter(text: b.span(size, 0, b.text.length), locale: b.locale, textAlign: b.textAlign, textDirection: b.direction, textScaler: TextScaler.noScaling);
+  try {
+    return await _evened(b, p, wide, under, breath);
+  } finally {
+    p.dispose();
+  }
+}
+
+Future<ShareBlock> _evened(ShareBlock b, TextPainter p, double wide, double under, ShareBreath? breath) async {
   List<double> at(double w) {
     p.layout(maxWidth: w);
     return [for (final l in p.computeLineMetrics()) l.width];
@@ -290,7 +327,6 @@ ShareBlock _even(ShareBlock b, double size, double room, double under) {
   final lines = at(wide), most = lines.reduce((a, b) => a > b ? a : b);
   final left = lines.last < most * under;
   if (lines.length < 2 || !left && (lines.length > 2 || _pause.hasMatch(broken().first))) {
-    p.dispose();
     return b;
   }
   final asSet = broken(), tall = p.height;
@@ -298,6 +334,7 @@ ShareBlock _even(ShareBlock b, double size, double room, double under) {
   var first = lines.last >= most * .25 && b.text.trim().split(' ').last.length < asSet.last.length;
   if (first) w = wide;
   while (w > wide * .4) {
+    if (breath?.call() case final pause?) await pause;
     final now = at(w);
     if (now.length > lines.length || p.height > tall + .01) break;
     final widest = now.reduce((a, b) => a > b ? a : b), rows = broken();
@@ -311,7 +348,6 @@ ShareBlock _even(ShareBlock b, double size, double room, double under) {
     first = false;
     w = widest - .1;
   }
-  p.dispose();
   if (best == double.negativeInfinity || width == wide) return b;
   final spare = wide - width, before = b.textAlign == TextAlign.center ? spare / 2 : 0.0;
   return ShareBlock(
@@ -420,7 +456,9 @@ class ShareSeries extends ChangeNotifier {
       content: _content,
       format: format,
       maxPages: maxPages,
-      breath: shareFrameBreath(),
+      breath: shareFrameBreath(
+        wanted: () => generation == _generation && _context.mounted,
+      ),
       countOnly: countOnly,
     );
     if (!countOnly) _layouts[format] = future;

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:typed_data';
+import 'dart:ui' as ui show Image;
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +46,9 @@ class ShareStylePicker extends StatefulWidget {
 }
 
 class _ShareStylePickerState extends State<ShareStylePicker> {
-  final _cache = <(String, ShareFormat), Future<Uint8List?>>{};
+  static const _height = 54.0;
+  final _cache = <(String, ShareFormat), Future<ui.Image?>>{};
+  final _images = <(String, ShareFormat), ui.Image>{};
   final _pending = <(String, ShareFormat), BuildContext>{};
   bool _initialized = false;
   final _last = <String, ShareStyle>{};
@@ -85,19 +87,29 @@ class _ShareStylePickerState extends State<ShareStylePicker> {
     if (changed || old.format != widget.format) {
       _revision++;
       _cache.removeWhere((key, _) => changed || _pending.containsKey(key));
+      if (changed) _drop();
       _pending.clear();
       _queue = _start.future;
     }
   }
 
+  void _drop() {
+    for (final image in _images.values) {
+      image.dispose();
+    }
+    _images.clear();
+  }
+
   @override
   void dispose() {
+    _revision++;
+    _drop();
     _entrance.cancel();
     _scroll.dispose();
     super.dispose();
   }
 
-  Future<Uint8List?> _thumbnail(BuildContext tile, ShareStyle choice) {
+  Future<ui.Image?> _thumbnail(BuildContext tile, ShareStyle choice) {
     final format = widget.format;
     final key = (choice.id, format);
     if (_pending.containsKey(key)) _pending[key] = tile;
@@ -114,12 +126,13 @@ class _ShareStylePickerState extends State<ShareStylePicker> {
         final style = widget.resolve(choice);
         final screen = widget.captureContext;
         if (!screen.mounted) return null;
+        final height = _height * 2 * MediaQuery.devicePixelRatioOf(screen);
         if (style is PrayerDayStyle) {
-          return ShareImageCapture.capturePng(
+          return ShareImageCapture.captureThumbnail(
             context: screen,
             card: style.card(widget.content as PrayerDayContent, format),
             width: ShareFormat.width,
-            pixelRatio: .5,
+            height: height,
           );
         }
         final layout = await measureShareSeries(
@@ -130,7 +143,10 @@ class _ShareStylePickerState extends State<ShareStylePicker> {
           maxPages: widget.content is QuranShareContent
               ? (widget.content as QuranShareContent).length * 2 + 10
               : 10,
-          breath: shareFrameBreath(const Duration(milliseconds: 3)),
+          breath: shareFrameBreath(
+            budget: const Duration(milliseconds: 3),
+            wanted: valid,
+          ),
         );
         if (!screen.mounted || !valid() || layout.tooLong) return null;
         final page = layout.page(style, widget.content, 0);
@@ -139,18 +155,22 @@ class _ShareStylePickerState extends State<ShareStylePicker> {
           style,
           widget.content,
           0,
-          () => ShareImageCapture.capturePng(
+          () => ShareImageCapture.captureThumbnail(
             context: screen,
             card: page,
             width: ShareFormat.width,
-            pixelRatio: .5,
+            height: height,
           ),
         );
       });
-      void finish(Uint8List? bytes) {
-        if (version != _revision) return;
+      void finish(ui.Image? image) {
+        if (version != _revision) return image?.dispose();
         _pending.remove(key);
-        if (bytes == null) _cache.remove(key);
+        if (image == null) {
+          _cache.remove(key);
+        } else {
+          _images[key] = image;
+        }
       }
       _queue = result.then<void>(finish, onError: (Object _) => finish(null));
       return result;
@@ -281,18 +301,19 @@ class _ShareStylePickerState extends State<ShareStylePicker> {
                             children: [
                               const SizedBox(height: 6),
                               SizedBox(
-                                height: 54,
+                                height: _height,
                                 child: Builder(
                                   key: ValueKey((variant.id, _revision)),
-                                  builder: (tile) => FutureBuilder<Uint8List?>(
+                                  builder: (tile) => FutureBuilder<ui.Image?>(
                                     future: _thumbnail(tile, variant),
                                     builder: (context, snapshot) {
-                                      final bytes = snapshot.data;
-                                      if (bytes != null) {
-                                        return Image.memory(
-                                          bytes,
-                                          height: 54,
+                                      final image = snapshot.data;
+                                      if (image != null) {
+                                        return RawImage(
+                                          image: image,
+                                          height: _height,
                                           fit: BoxFit.contain,
+                                          filterQuality: FilterQuality.low,
                                         );
                                       }
                                       return Icon(

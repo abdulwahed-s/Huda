@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart';
+import 'package:huda/presentation/widgets/share/share_backstage.dart';
 import 'package:huda/presentation/widgets/share/share_image_frame.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -24,57 +24,64 @@ class ShareImageCapture {
   }) async {
     final override = debugCaptureOverride;
     if (override != null) return override(card);
+    final image = await _render(
+      context,
+      card,
+      width,
+      (size) => math.min(pixelRatio, _maxImageSide / size.longestSide),
+    );
+    try {
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (bytes == null) throw StateError('Share image could not be encoded');
+      return bytes.buffer.asUint8List();
+    } finally {
+      image.dispose();
+    }
+  }
+
+  static Future<ui.Image> captureThumbnail({
+    required BuildContext context,
+    required Widget card,
+    required double width,
+    required double height,
+  }) async {
+    final override = debugCaptureOverride;
+    if (override != null) {
+      await override(card);
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder);
+      final picture = recorder.endRecording();
+      final blank = picture.toImageSync(1, 1);
+      picture.dispose();
+      return blank;
+    }
+    return _render(
+      context,
+      card,
+      width,
+      (size) => height / size.height,
+    );
+  }
+
+  static Future<ui.Image> _render(
+    BuildContext context,
+    Widget card,
+    double width,
+    double Function(Size) ratio,
+  ) async {
     final overlay = Overlay.of(context);
     final themes = InheritedTheme.capture(from: context, to: overlay.context);
     await precacheImage(const AssetImage(BrandedShareFrame.logoAsset), context);
-    if (!context.mounted) {
+    if (!context.mounted || !overlay.mounted) {
       throw StateError('Share image context is no longer mounted');
     }
 
-    final shareKey = GlobalKey();
-    final entry = OverlayEntry(
-      builder: (_) => Positioned(
-        top: -100000,
-        left: 0,
-        child: OverflowBox(
-          alignment: Alignment.topLeft,
-          fit: OverflowBoxFit.deferToChild,
-          minWidth: width,
-          maxWidth: width,
-          maxHeight: double.infinity,
-          child: RepaintBoundary(
-            key: shareKey,
-            child: themes.wrap(MediaQuery.withNoTextScaling(child: card)),
-          ),
-        ),
-      ),
+    return backstage(
+      overlay,
+      room: BoxConstraints.tightFor(width: width),
+      child: themes.wrap(MediaQuery.withNoTextScaling(child: card)),
+      use: (area) => area.toImage(pixelRatio: ratio(area.size)),
     );
-
-    try {
-      overlay.insert(entry);
-      await WidgetsBinding.instance.endOfFrame;
-
-      final boundary = shareKey.currentContext?.findRenderObject();
-      if (boundary is! RenderRepaintBoundary) {
-        throw StateError('Share image could not be rendered');
-      }
-
-      final longestSide = math.max(boundary.size.width, boundary.size.height);
-      final effectiveRatio = math.min(pixelRatio, _maxImageSide / longestSide);
-      final image = await boundary.toImage(pixelRatio: effectiveRatio);
-      try {
-        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        if (bytes == null) {
-          throw StateError('Share image could not be encoded');
-        }
-        return bytes.buffer.asUint8List();
-      } finally {
-        image.dispose();
-      }
-    } finally {
-      entry.remove();
-      entry.dispose();
-    }
   }
 
   static Future<Uint8List> capturePage({
@@ -88,59 +95,33 @@ class ShareImageCapture {
     final overlay = Overlay.of(context);
     final themes = InheritedTheme.capture(from: context, to: overlay.context);
     await precacheImage(const AssetImage(BrandedShareFrame.logoAsset), context);
-    if (!context.mounted) {
+    if (!context.mounted || !overlay.mounted) {
       throw StateError('Share image context is no longer mounted');
     }
-    final shareKey = GlobalKey();
-    final entry = OverlayEntry(
-      builder: (_) => Positioned(
-        top: -100000,
-        left: 0,
-        width: size.width,
-        height: size.height,
-        child: OverflowBox(
-          alignment: Alignment.topLeft,
-          minWidth: size.width,
-          maxWidth: size.width,
-          minHeight: size.height,
-          maxHeight: size.height,
-          child: RepaintBoundary(
-            key: shareKey,
-            child: themes.wrap(MediaQuery.withNoTextScaling(child: page)),
-          ),
-        ),
-      ),
+    final image = await backstage(
+      overlay,
+      room: BoxConstraints.tight(size),
+      child: themes.wrap(MediaQuery.withNoTextScaling(child: page)),
+      use: (area) => area.toImage(pixelRatio: pixelRatio),
     );
     try {
-      overlay.insert(entry);
-      await WidgetsBinding.instance.endOfFrame;
-      final boundary = shareKey.currentContext?.findRenderObject();
-      if (boundary is! RenderRepaintBoundary) {
-        throw StateError('Share image could not be rendered');
-      }
-      final image = await boundary.toImage(pixelRatio: pixelRatio);
-      try {
-        final expected = Size(
-          (size.width * pixelRatio).roundToDouble(),
-          (size.height * pixelRatio).roundToDouble(),
+      final expected = Size(
+        (size.width * pixelRatio).roundToDouble(),
+        (size.height * pixelRatio).roundToDouble(),
+      );
+      if (image.width != expected.width || image.height != expected.height) {
+        throw StateError(
+          'Share image is ${image.width}×${image.height}, '
+          'expected ${expected.width.round()}×${expected.height.round()}',
         );
-        if (image.width != expected.width || image.height != expected.height) {
-          throw StateError(
-            'Share image is ${image.width}×${image.height}, '
-            'expected ${expected.width.round()}×${expected.height.round()}',
-          );
-        }
-        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        if (bytes == null) {
-          throw StateError('Share image could not be encoded');
-        }
-        return bytes.buffer.asUint8List();
-      } finally {
-        image.dispose();
       }
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (bytes == null) {
+        throw StateError('Share image could not be encoded');
+      }
+      return bytes.buffer.asUint8List();
     } finally {
-      entry.remove();
-      entry.dispose();
+      image.dispose();
     }
   }
 
@@ -151,31 +132,13 @@ class ShareImageCapture {
   }) async {
     final overlay = Overlay.of(context);
     final themes = InheritedTheme.capture(from: context, to: overlay.context);
-    final entry = OverlayEntry(
-      builder: (_) => Positioned(
-        top: -100000,
-        left: 0,
-        width: size.width,
-        height: size.height,
-        child: OverflowBox(
-          alignment: Alignment.topLeft,
-          minWidth: size.width,
-          maxWidth: size.width,
-          minHeight: size.height,
-          maxHeight: size.height,
-          child: Offstage(
-            child: themes.wrap(MediaQuery.withNoTextScaling(child: child)),
-          ),
-        ),
-      ),
+    await backstage(
+      overlay,
+      room: BoxConstraints.tight(size),
+      child: themes.wrap(MediaQuery.withNoTextScaling(child: child)),
+      paint: false,
+      use: (_) async {},
     );
-    try {
-      overlay.insert(entry);
-      await WidgetsBinding.instance.endOfFrame;
-    } finally {
-      entry.remove();
-      entry.dispose();
-    }
   }
 
   static Future<bool> sharePngs({

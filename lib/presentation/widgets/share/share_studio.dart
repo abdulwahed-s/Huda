@@ -400,6 +400,7 @@ extension _StudioBody on _HudaShareSheetBodyState {
       );
     }
     final footer = _StudioFooter(
+      busy: _progress != null || _saving || _generating || _copying || pageBusy,
       children: _progress != null ? [Expanded(child: _exportProgress(l))] : [
         if (canShareImage && widget.canSave) saveButton,
         moreButton,
@@ -517,37 +518,42 @@ extension _StudioBody on _HudaShareSheetBodyState {
 }
 
 class _StudioFooter extends StatelessWidget {
-  const _StudioFooter({required this.children});
+  const _StudioFooter({required this.children, required this.busy});
   final List<Widget> children;
+
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scheme = Theme.of(context).colorScheme;
     final space = tokens.space;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(
-            color: scheme.outlineVariant,
-            width: tokens.stroke.hairline,
+    return HudaStill(
+      live: busy,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: scheme.outlineVariant,
+              width: tokens.stroke.hairline,
+            ),
           ),
         ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          space.md,
-          space.sm,
-          space.md,
-          space.sm + MediaQuery.paddingOf(context).bottom,
-        ),
-        child: Row(
-          children: [
-            for (final (i, child) in children.indexed) ...[
-              if (i > 0) SizedBox(width: space.xs),
-              child,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            space.md,
+            space.sm,
+            space.md,
+            space.sm + MediaQuery.paddingOf(context).bottom,
+          ),
+          child: Row(
+            children: [
+              for (final (i, child) in children.indexed) ...[
+                if (i > 0) SizedBox(width: space.xs),
+                child,
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -853,6 +859,8 @@ class _CardFrame extends StatefulWidget {
 class _CardFrameState extends State<_CardFrame>
     with SingleTickerProviderStateMixin {
   late final AnimationController _arrival;
+  final _envelope = GlobalKey<CardArrivalStageState>();
+  Timer? _latest;
   bool _started = false;
   String? _open;
 
@@ -882,14 +890,30 @@ class _CardFrameState extends State<_CardFrame>
     if (duration == Duration.zero) {
       _arrival.value = 1;
     } else {
-      _arrival
-        ..duration = duration
-        ..forward();
+      _arrival.duration = duration;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _begin());
+    }
+  }
+
+  Future<void> _begin() async {
+    if (!mounted) return;
+    void go() {
+      _latest?.cancel();
+      _latest = null;
+      if (mounted && _arrival.isDismissed && !_arrival.isAnimating) _arrival.forward();
+    }
+
+    _latest = Timer(const Duration(milliseconds: 500), go);
+    try {
+      await _envelope.currentState?.ahead();
+    } finally {
+      go();
     }
   }
 
   @override
   void dispose() {
+    _latest?.cancel();
     _arrival.dispose();
     super.dispose();
   }
@@ -939,6 +963,7 @@ class _CardFrameState extends State<_CardFrame>
             minHeight: fit.size.height,
             maxHeight: fit.size.height,
             child: CardArrivalStage(
+              key: _envelope,
               arrival: _arrival,
               size: fit.size,
               paper: widget.paper,
@@ -992,21 +1017,23 @@ class _CardFrameState extends State<_CardFrame>
 
   Widget _chips(BuildContext context) {
     final tokens = context.tokens, space = tokens.space;
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: space.xs,
-      runSpacing: space.xs,
-      children: [
-        for (final c in widget.choices)
-          FilterChip(
-            key: ValueKey('share_choice_${c.id}'),
-            avatar: Icon(c.icon, size: 18, color: c.on ? tokens.onChrome : null),
-            label: Text(c.label),
-            selected: c.on,
-            showCheckmark: false,
-            onSelected: (_) => _openChoice(c),
-          ),
-      ],
+    return HudaStill(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: space.xs,
+        runSpacing: space.xs,
+        children: [
+          for (final c in widget.choices)
+            FilterChip(
+              key: ValueKey('share_choice_${c.id}'),
+              avatar: Icon(c.icon, size: 18, color: c.on ? tokens.onChrome : null),
+              label: Text(c.label),
+              selected: c.on,
+              showCheckmark: false,
+              onSelected: (_) => _openChoice(c),
+            ),
+        ],
+      ),
     );
   }
 
