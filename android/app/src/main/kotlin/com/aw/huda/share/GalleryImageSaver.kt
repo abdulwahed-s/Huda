@@ -68,11 +68,16 @@ class GalleryImageSaver(host: Activity) : MethodChannel.MethodCallHandler {
             return
         }
         if (call.method == "capabilities") {
-            result.success(mapOf(
-                "copyImage" to canCopy(),
-                "setWallpaper" to runCatching { wallpaper()?.isWallpaperSupported == true }
-                    .getOrDefault(false),
-            ))
+            CoroutineScope(Dispatchers.Main).launch {
+                val able = withContext(Dispatchers.IO) {
+                    mapOf(
+                        "copyImage" to canCopy(),
+                        "setWallpaper" to runCatching { wallpaper()?.isWallpaperSupported == true }
+                            .getOrDefault(false),
+                    )
+                }
+                result.success(able)
+            }
             return
         }
         if (call.method == "copyImage" || call.method == "setWallpaper") {
