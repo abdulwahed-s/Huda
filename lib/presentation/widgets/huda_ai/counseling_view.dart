@@ -255,6 +255,7 @@ class _WritePageState extends State<_WritePage> {
     );
     final heading = Semantics(
       header: true,
+      headingLevel: 1,
       child: Text(
         l10n.hudaAiCounselHeading,
         textAlign: short ? TextAlign.start : TextAlign.center,
@@ -687,7 +688,7 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Semantics(header: true, child: HudaEyebrow(title)),
+      Semantics(header: true, headingLevel: 2, child: HudaEyebrow(title)),
       SizedBox(height: context.tokens.space.sm),
       child,
     ],

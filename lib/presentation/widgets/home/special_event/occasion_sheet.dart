@@ -190,6 +190,7 @@ class _ReadingState extends State<HomeEventSheetBody> with CardPrintPreview {
               Positioned.fill(
                 child: Semantics(
                   header: true,
+                  headingLevel: 1,
                   label: '${m.title}\n${m.wish}',
                 ),
               ),

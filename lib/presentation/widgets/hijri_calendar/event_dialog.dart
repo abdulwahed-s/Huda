@@ -205,6 +205,7 @@ class _EventSheetState extends State<EventSheet> {
                   children: [
                     Semantics(
                       header: true,
+                      headingLevel: 1,
                       child: Text(title, style: theme.textTheme.titleLarge),
                     ),
                     Text(

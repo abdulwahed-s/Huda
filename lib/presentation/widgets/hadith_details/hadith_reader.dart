@@ -359,6 +359,7 @@ class HadithBookHeader extends StatelessWidget {
         children: [
           Semantics(
             header: true,
+            headingLevel: 1,
             child: Text.rich(
               TextSpan(
                 children: [
@@ -410,6 +411,7 @@ class HadithBookHeader extends StatelessWidget {
           ),
         Semantics(
           header: true,
+          headingLevel: 1,
           child: Text(
             book.title,
             style:

@@ -311,6 +311,7 @@ class _Hero extends StatelessWidget {
     final height = MediaQuery.sizeOf(context).height;
     final logo = Semantics(
       header: true,
+      headingLevel: 1,
       label: l10n.huda,
       child: const HomeEntryMark(height: 22),
     );

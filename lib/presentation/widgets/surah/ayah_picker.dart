@@ -214,6 +214,7 @@ class _AyahPickerState extends State<AyahPicker> {
                   children: [
                     Semantics(
                       header: true,
+                      headingLevel: 1,
                       child: Text(
                         widget.to ? l.shareToAyah : l.shareFromAyah,
                         style: theme.textTheme.titleLarge,

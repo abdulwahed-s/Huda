@@ -228,6 +228,7 @@ class BootRetry extends StatelessWidget {
                             SizedBox(height: tokens.space.lg),
                             Semantics(
                               header: true,
+                              headingLevel: 1,
                               child: Text(
                                 l10n.bootFailedTitle,
                                 textAlign: TextAlign.center,

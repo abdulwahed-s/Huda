@@ -108,6 +108,7 @@ class PetalHeading extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Semantics(
       header: true,
+      headingLevel: 1,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

@@ -164,6 +164,7 @@ class _ChatHistoryState extends State<ChatHistory> {
               Expanded(
                 child: Semantics(
                   header: true,
+                  headingLevel: 1,
                   child: Text(
                     l10n.aiHistory,
                     maxLines: 2,

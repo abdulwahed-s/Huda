@@ -324,6 +324,7 @@ class _PrayerTimeAdjustmentBottomSheetState
                   children: [
                     Semantics(
                       header: true,
+                      headingLevel: 1,
                       child: Text(
                         l10n.prayerSettingsTitle,
                         style: theme.textTheme.titleLarge,

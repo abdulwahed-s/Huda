@@ -36,6 +36,7 @@ class HudaEyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     header: header,
+    headingLevel: header ? 2 : null,
     child: Text(
       text.toUpperCase(),
       style: context.type.eyebrow.copyWith(color: color),

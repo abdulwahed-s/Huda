@@ -81,6 +81,7 @@ class KhatmaStepHeader extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   header: true,
+                  headingLevel: 2,
                   child: Text(title, style: theme.textTheme.titleMedium),
                 ),
               ),

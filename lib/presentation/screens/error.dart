@@ -276,6 +276,7 @@ class _Summary {
           children: [
             Semantics(
               header: true,
+              headingLevel: 1,
               child: Text(
                 l10n.somethingWentWrong,
                 style: theme.textTheme.headlineSmall,

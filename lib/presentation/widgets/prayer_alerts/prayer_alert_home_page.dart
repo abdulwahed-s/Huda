@@ -164,6 +164,7 @@ class PrayerAlertSectionTitle extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 6, 8),
       child: Semantics(
         header: true,
+        headingLevel: 2,
         child: Text(
           text,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(

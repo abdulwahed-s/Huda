@@ -301,6 +301,7 @@ class _Hero extends StatelessWidget {
     final compact = context.windowClass.isCompact;
     final logo = Semantics(
       header: true,
+      headingLevel: 1,
       label: l10n.huda,
       child: HomeEntryMark(height: mode == _HeroMode.tabletop ? 18 : 24),
     );

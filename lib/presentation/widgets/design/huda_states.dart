@@ -185,6 +185,7 @@ class HudaStateView extends StatelessWidget {
                     SizedBox(height: space.xl),
                     Semantics(
                       header: true,
+                      headingLevel: 1,
                       child: Text(
                         title,
                         textAlign: TextAlign.center,

@@ -198,7 +198,7 @@ class _ErrorTechnicalDetailsState extends State<ErrorTechnicalDetails> {
               tokens.space.md,
               0,
             ),
-            child: Semantics(header: true, child: title),
+            child: Semantics(header: true, headingLevel: 2, child: title),
           );
     final text = Container(
       width: double.infinity,
@@ -317,6 +317,7 @@ class _ErrorFeedbackCardState extends State<ErrorFeedbackCard> {
         children: [
           Semantics(
             header: true,
+            headingLevel: 2,
             child: Text(
               l10n.helpUsImproveTitle,
               style: theme.textTheme.titleMedium,

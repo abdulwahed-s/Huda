@@ -372,6 +372,7 @@ class _CitySearchHeader extends StatelessWidget {
                         Expanded(
                           child: Semantics(
                             header: true,
+                            headingLevel: 1,
                             child: Text(
                               title,
                               style: theme.textTheme.titleLarge?.copyWith(

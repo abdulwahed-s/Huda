@@ -61,6 +61,7 @@ class AthkarChapterHeader extends StatelessWidget {
         children: [
           Semantics(
             header: true,
+            headingLevel: 1,
             child: Text(
               localized,
               maxLines: 1,
@@ -96,6 +97,7 @@ class AthkarChapterHeader extends StatelessWidget {
         ],
         Semantics(
           header: true,
+          headingLevel: 1,
           child: Text(localized, style: theme.textTheme.headlineSmall),
         ),
         SizedBox(height: space.md),

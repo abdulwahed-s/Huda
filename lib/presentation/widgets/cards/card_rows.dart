@@ -328,6 +328,7 @@ class _RowState extends State<_Row> with SingleTickerProviderStateMixin {
     if (!more) {
       return Semantics(
         header: true,
+        headingLevel: 2,
         label: label,
         excludeSemantics: true,
         child: MouseRegion(
@@ -340,6 +341,7 @@ class _RowState extends State<_Row> with SingleTickerProviderStateMixin {
     return MergeSemantics(
       child: Semantics(
         header: true,
+        headingLevel: 2,
         button: true,
         expanded: _isOpen,
         label: label,

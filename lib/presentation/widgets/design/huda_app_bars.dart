@@ -751,6 +751,7 @@ class _LandingDelegate extends SliverPersistentHeaderDelegate {
                           ],
                           Semantics(
                             header: true,
+                            headingLevel: 1,
                             label: titleMark == null ? null : title,
                             child:
                                 titleMark ??

@@ -93,6 +93,7 @@ class QuranSurahHeader extends StatelessWidget {
         textScale;
     return Semantics(
       header: true,
+      headingLevel: 2,
       label: '${surah.title}, ${surah.meta(l10n)}',
       excludeSemantics: true,
       child: Padding(

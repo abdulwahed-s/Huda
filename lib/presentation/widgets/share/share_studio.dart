@@ -114,6 +114,7 @@ class ShareSheetHead extends StatelessWidget {
                 namesRoute: namesRoute,
                 liveRegion: namesRoute,
                 header: true,
+                headingLevel: 1,
                 child: Text(title, style: theme.textTheme.titleLarge),
               ),
               if (trailing != null || close)
@@ -1073,6 +1074,7 @@ class _CardFrameState extends State<_CardFrame>
         padding: EdgeInsets.only(bottom: context.tokens.space.xs),
         child: Semantics(
           header: true,
+          headingLevel: 2,
           child: Text(c.label, style: Theme.of(context).textTheme.titleSmall),
         ),
       ),

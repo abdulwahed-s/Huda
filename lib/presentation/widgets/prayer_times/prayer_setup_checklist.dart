@@ -288,6 +288,7 @@ class PrayerSetupHeader extends StatelessWidget {
         children: [
           Semantics(
             header: true,
+            headingLevel: 1,
             child: Text(
               placeSet ? l10n.prayerReadyTitle : l10n.prayerWhereTitle,
               style: theme.textTheme.headlineSmall?.copyWith(

@@ -320,6 +320,7 @@ class HudaSheetFrame extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   header: true,
+                  headingLevel: 1,
                   child: _Inked(
                     color: Theme.of(context).textTheme.titleLarge?.color ??
                         Theme.of(context).colorScheme.onSurface,

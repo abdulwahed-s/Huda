@@ -79,6 +79,7 @@ class OnboardingStage extends StatelessWidget {
           ],
           Semantics(
             header: true,
+            headingLevel: 1,
             child: Text(
               step.title(l10n),
               textAlign: slim ? TextAlign.start : TextAlign.center,
@@ -213,6 +214,7 @@ class OnboardingStepHeading extends StatelessWidget {
         ],
         Semantics(
           header: true,
+          headingLevel: 1,
           child: Text(
             step.title(l10n),
             style: large
