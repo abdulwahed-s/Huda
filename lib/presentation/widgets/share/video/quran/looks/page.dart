@@ -369,7 +369,7 @@ class DecoratedPage extends QuranPage {
     path(shape, _pale, 1.4);
   });
 
-  void _art() {
+  Iterable<void> _art() sync* {
     void frame(double inset, int k, double w) =>
         path(Path()..addRect(_rule.deflate(inset)), k, w);
     frame(0, night ? 0x6a3a50 : 0x154a90, 6);
@@ -388,24 +388,27 @@ class DecoratedPage extends QuranPage {
         });
       }
     });
+    yield null;
     _panel(gold: false);
+    yield null;
     _cartouche(gold: false);
-    _under(() {
-      _panel(gold: false);
-      _medallion(gold: false);
-    });
+    yield null;
+    _under(() => _panel(gold: false));
+    yield null;
+    _under(() => _medallion(gold: false));
   }
 
-  void _goldwork() {
+  Iterable<void> _goldwork() sync* {
     path(Path()..addRect(_rule), 0xffffff, 2.6);
     c.drawPath(_dome(3), _cut);
     _under(() => c.drawPath(_dome(3), _cut));
     _panel(gold: true);
+    yield null;
     _cartouche(gold: true);
-    _under(() {
-      _panel(gold: true);
-      _medallion(gold: true);
-    });
+    yield null;
+    _under(() => _panel(gold: true));
+    yield null;
+    _under(() => _medallion(gold: true));
   }
 
   @override

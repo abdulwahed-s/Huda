@@ -2,6 +2,7 @@ import 'dart:math' hide e;
 import 'dart:ui' hide Gradient, Image, TextStyle, window;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:huda/presentation/widgets/design/huda_beat.dart' show letFramesPass;
 
 import '../engine/film.dart';
 import '../engine/ink.dart';
@@ -103,16 +104,23 @@ abstract class QuranScene extends FilmScene {
       face: FilmFonts.bold,
       height: 1.2,
       spacing: .2,
-      shadows: edge,
     );
     final wide = para.longestLine, logoWide = z * 1.72, gap = z * .65;
     final half = (wide + gap * 2 + logoWide) / 2, way = rtl ? 1 : -1;
     mark(logo, 270 + way * (half - logoWide / 2), y + .5, logoWide, ink, .85);
     final rule = 270 + way * (half - logoWide - gap);
     this.line(rule, y - z * .37, rule, y + z * .37, ink, .8, .45);
-    c.drawParagraph(
-      para,
-      p(270 - way * (half - wide / 2) - 220, y - para.height / 2),
+    shaded(
+      line,
+      z,
+      440,
+      p(270 - way * (half - wide / 2), y - para.height / 2),
+      colour: ink,
+      a: .92,
+      face: FilmFonts.bold,
+      height: 1.2,
+      spacing: .2,
+      shadows: edge,
     );
   }
 }
@@ -163,6 +171,7 @@ abstract class QuranPage extends QuranScene {
   @override
   Future<void> prepare() async {
     reading.ready(0);
+    await letFramesPass();
     await prepareWorld();
   }
 

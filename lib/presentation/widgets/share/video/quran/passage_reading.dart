@@ -90,7 +90,7 @@ class PassageReading {
   Recital _recital(int i) => _set[i] ??= () {
     final leaf = _leaves[i], alone = _leaves.length == 1;
     return Recital(
-      alone ? k : Sketch(_plain),
+      alone ? k : Sketch(_plain, sharing: k),
       ayat: ayat.sublist(leaf.first, leaf.last + 1),
       at: leaf.at,
       look: look,

@@ -1,6 +1,7 @@
-import 'dart:isolate';
 import 'dart:math' hide e;
 import 'dart:typed_data';
+
+import 'package:huda/core/utils/in_background.dart';
 
 import '../../engine/mesh.dart';
 import '../../engine/noise.dart';
@@ -57,7 +58,7 @@ abstract final class SeaWater {
     List<double> times, {
     required double beat,
     required bool fine,
-  }) => Isolate.run(() => _work(times, beat, fine));
+  }) => inBackground(() => _work(times, beat, fine));
 
   static List<SeaPicture> _work(List<double> times, double beat, bool fine) {
     final n = Noise(41), m = Noise(7);
@@ -125,7 +126,7 @@ class _Open {
       alongZ[i] = k * cos(head);
     }
     final high = Float64List(count);
-    final out = Mesh(cols, rows), haze2 = SeaSky.at(2);
+    final out = Mesh(cols, rows), haze2 = SeaSky.at(2), ink = Paintbrush();
     int o = 0;
     for (int r = 0; r < rows; r++) {
       final v = r / (rows - 1), under = _under(r), z = _far(r);
@@ -166,17 +167,20 @@ class _Open {
         final sky = SeaSky.at(
           ry.abs() / max(.12, rz.abs()) * focal + lost * 160,
         );
-        Rgb ink = const Rgb(.035, .165, .245)
-            .mix(const Rgb(.09, .36, .40), clamp(.4 + h * 7))
-            .mix(sky, clamp(mirror * 1.12 + .13));
+        ink
+          ..dip(const Rgb(.035, .165, .245))
+          ..mix(const Rgb(.09, .36, .40), clamp(.4 + h * 7))
+          ..mix(sky, clamp(mirror * 1.12 + .13));
         final toSun = clamp((rx * sunA + ry * sunB + rz) / sun);
         if (toSun > .9) {
           final glint =
               pow(toSun, sharp) * bright + pow(toSun, 90).toDouble() * .22;
-          ink = ink.screen(const Rgb(1, .80, .52), clamp(glint));
+          ink.screen(const Rgb(1, .80, .52), clamp(glint));
         }
         final streak = n.at(px * .021 + t * .05, under * 1.5 + 4) - .5;
-        ink = (ink * (1 + streak * .20 * (1 - v * .5))).mix(haze2, haze);
+        ink
+          ..times(1 + streak * .20 * (1 - v * .5))
+          ..mix(haze2, haze);
         out.put(
           q,
           r,
@@ -272,21 +276,25 @@ class _Shore {
 
   Mesh _wave(double a, double rise, Float32List front, Float32List crest) {
     final out = Mesh(_cols, _profile.length), high = SeaSky.at(190);
+    final ink = Paintbrush();
     for (int q = 0; q < _cols; q++) {
       final x = SeaWater.column(q), near = _near(x, 105);
       final tall = 3 + 33 * crest[q] * rise;
       final show = rise * smooth(.12, .5, crest[q] + a * .2);
-      for (final (r, o) in _profile.indexed) {
-        final Rgb ink;
+      for (int r = 0; r < _profile.length; r++) {
+        final o = _profile[r];
         final double alpha;
         if (o < 0) {
-          ink = SeaSky.at(96 - o * 60).mix(const Rgb(1, .82, .62), near * .4);
+          ink
+            ..dip(SeaSky.at(96 - o * 60))
+            ..mix(const Rgb(1, .82, .62), near * .4);
           alpha = smooth(-3.4, -.2, o) * .74 * show;
         } else {
-          ink = const Rgb(.33, .55, .54)
-              .mix(const Rgb(1, .74, .50), .22 + near * .5)
-              .mix(const Rgb(.04, .17, .26), sqrt(clamp(o)))
-              .mix(high, smooth(.55, 1.3, o) * .5);
+          ink
+            ..dip(const Rgb(.33, .55, .54))
+            ..mix(const Rgb(1, .74, .50), .22 + near * .5)
+            ..mix(const Rgb(.04, .17, .26), sqrt(clamp(o)))
+            ..mix(high, smooth(.55, 1.3, o) * .5);
           alpha = show * (1 - smooth(.7, 2.2, o)) * .96;
         }
         out.put(
@@ -303,18 +311,19 @@ class _Shore {
 
   Mesh _sheet(int n, double t, double wash, Float32List front) {
     const rows = 16;
-    final out = Mesh(_cols, rows);
+    final out = Mesh(_cols, rows), ink = Paintbrush();
     for (int q = 0; q < _cols; q++) {
       final x = SeaWater.column(q);
       for (int r = 0; r < rows; r++) {
         final f = r / (rows - 1), y = mix(768, front[q], f);
         final ripple = _n.fbm(x * .011 + 4 + n, y * .06 - t * .42, 3) - .5;
-        final ink = SeaSky.at((y - SeaWater.horizon) * .60 - 18 + ripple * 190)
-            .mix(const Rgb(.16, .31, .43), .34)
-            .screen(
-              const Rgb(1, .80, .55),
-              _near(x - ripple * 60, 52) * .5 + max(0, ripple) * .3,
-            );
+        ink
+          ..dip(SeaSky.at((y - SeaWater.horizon) * .60 - 18 + ripple * 190))
+          ..mix(const Rgb(.16, .31, .43), .34)
+          ..screen(
+            const Rgb(1, .80, .55),
+            _near(x - ripple * 60, 52) * .5 + max(0.0, ripple) * .3,
+          );
         out.put(
           q,
           r,
@@ -340,7 +349,7 @@ class _Shore {
     required bool froth,
   }) {
     const rows = 24;
-    final out = Mesh(_cols, rows);
+    final out = Mesh(_cols, rows), uv = out.uv, ink = Paintbrush();
     final deep = mix(6, 112, smooth(1.0, 1.95, a));
     final fresh = 1 - smooth(1.15, 1.95, a);
     final falling = 1 - smooth(1.12, 1.5, a);
@@ -356,8 +365,8 @@ class _Shore {
         final z =
             SeaWater._eye * SeaWater._focal / max(1, y - SeaWater.horizon);
         final i = (r * _cols + q) * 2;
-        out.uv[i] = (aside * z + n * .77) * 250;
-        out.uv[i + 1] =
+        uv[i] = (aside * z + n * .77) * 250;
+        uv[i + 1] =
             (z + (a - 1) * .35) * 250 + fall * 3.2 * f + (froth ? a * 60 : 0);
         final double v;
         if (froth) {
@@ -378,13 +387,10 @@ class _Shore {
               1.5;
         }
         final shade = mix((1 - f) * .5, smooth(.2, 1, f) * .8, steep);
-        out.put(
-          q,
-          r,
-          x,
-          y,
-          const Rgb(1, .95, .89).mix(const Rgb(.70, .62, .76), shade).argb(v),
-        );
+        ink
+          ..dip(const Rgb(1, .95, .89))
+          ..mix(const Rgb(.70, .62, .76), shade);
+        out.put(q, r, x, y, ink.argb(v));
       }
     }
     return out;

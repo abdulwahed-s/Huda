@@ -139,9 +139,10 @@ class RainPage extends QuranPage {
     };
   }
 
-  void _bank() {
+  Iterable<void> _bank() sync* {
     final r = Random(4);
     for (int i = 0; i < 40; i++) {
+      yield null;
       final x = r.nextDouble() * 580 - 20;
       roundTree(
         x,
@@ -155,6 +156,7 @@ class RainPage extends QuranPage {
       );
     }
     for (int i = 0; i < 60; i++) {
+      yield null;
       final x = r.nextDouble() * 580 - 20;
       oval(
         x,
@@ -165,6 +167,7 @@ class RainPage extends QuranPage {
       );
     }
     for (int i = 0; i < 26; i++) {
+      yield null;
       final x = r.nextDouble() * 580 - 20;
       blossom(
         x,

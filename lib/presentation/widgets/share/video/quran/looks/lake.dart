@@ -218,10 +218,12 @@ class LakePage extends QuranPage {
     }
   });
 
-  void _woods() {
+  Iterable<void> _woods() sync* {
     final r = Random(17);
     for (int j = 0; j < 3; j++) {
+      yield null;
       for (int i = 0; i < 74; i++) {
+        yield null;
         final x = r.nextDouble() * 580 - 20;
         final dip = 22 * exp(-pow((x - 262) / 90, 2));
         final y = 770 + j * 15.0 + dip * (1 - j * .3) + r.nextDouble() * 6;

@@ -84,7 +84,7 @@ class SunflowersPage extends QuranPage {
     bake('leaf', box(-34, -72, 70, 86), _leaf, 5),
   ]);
 
-  void _field() {
+  Iterable<void> _field() sync* {
     final r = Random(7);
     rect(
       -10,
@@ -94,6 +94,7 @@ class SunflowersPage extends QuranPage {
       grad(0, 664, 0, 900, [0xc99a42, 0x7d8a3c, 0x33542f]),
     );
     for (int j = 0; j < 30; j++) {
+      yield null;
       final f = j / 29, y = 668 + 216 * pow(f, 1.9).toDouble();
       final z = .10 + 1.25 * pow(f, 1.7).toDouble(), gap = 15 * z + 2.6;
       for (
@@ -148,6 +149,7 @@ class SunflowersPage extends QuranPage {
             dot(cos(a) * l, sin(a) * l, .8, 0xd98a34, .8);
           }
         });
+        yield null;
       }
       if (j >= 16) continue;
       rect(
@@ -175,10 +177,11 @@ class SunflowersPage extends QuranPage {
     );
   }
 
-  void _head(int variant) {
+  Iterable<void> _head(int variant) sync* {
     final r = Random(509 + variant);
     for (int j = 0; j < 2; j++) {
       for (int k = 0; k < 27; k++) {
+        if (k % 3 == 0) yield null;
         final a = tau * (k + j * .5) / 27 + rand(r, -.037, .037);
         place(0, 0, rand(r, .86, 1.14), a, () {
           outline(
@@ -212,6 +215,7 @@ class SunflowersPage extends QuranPage {
     }
     dot(0, 0, 31, radial(-5, -8, 39, [0x7c3123, 0x481728, 0x381623, 0xb14515]));
     for (int j = 0; j < 524; j++) {
+      if (j % 60 == 0) yield null;
       final a = 2.39996323 * j, l = sqrt(j) * 1.34;
       final x = l * cos(a), y = l * sin(a);
       dot(x, y, 1.13, 0x321732);

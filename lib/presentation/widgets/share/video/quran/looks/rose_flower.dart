@@ -1,6 +1,7 @@
-import 'dart:isolate';
 import 'dart:math' hide e;
 import 'dart:typed_data';
+
+import 'package:huda/core/utils/in_background.dart';
 
 import '../../engine/noise.dart';
 import '../../engine/sketch.dart';
@@ -31,7 +32,7 @@ const roseDew = [
 ];
 
 Future<RosePicture> pictureRose(double open, double res) =>
-    Isolate.run(() => _picture(open, res));
+    inBackground(() => _picture(open, res));
 
 const _size = 196.0;
 final _eye = Eye(.80, .10);

@@ -1,9 +1,10 @@
 import 'dart:async';
-import 'dart:isolate';
 import 'dart:math' hide e;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:ui' hide Gradient, Image, TextStyle, window;
+
+import 'package:huda/core/utils/in_background.dart';
 
 import '../../engine/noise.dart';
 import '../../engine/recited.dart';
@@ -234,7 +235,7 @@ class RosePage extends QuranPage {
 
   Future<void> _bakeLeaves(String id, double res) async {
     final far = id == 'far';
-    final (px, w, h) = await Isolate.run(() => _leaves(far, res));
+    final (px, w, h) = await inBackground(() => _leaves(far, res));
     keep(
       id,
       box(_leafArea.left, _leafArea.top, _leafArea.width, _leafArea.height),
