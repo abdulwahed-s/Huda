@@ -266,7 +266,10 @@ extension M7Architecture on M7Stage {
     }
   }
 
-  void morning() {
+  void morning({
+    void Function(double x, double y, double radius, double rot, {double open, bool second})? flower,
+  }) {
+    final opening = flower ?? bloom;
     for (int i = 0; i < 6; i++) {
       final f = .31 + i * .099,
           x = road(f) + 17 + 84 * f,
@@ -275,7 +278,7 @@ extension M7Architecture on M7Stage {
           z = e(3.6 + .56 * i, 7.1 + .74 * i);
       line(x, y + 3, x + sway, y - 14 * f, 0x21503d, 1.5);
       leaf(x, y + 1, 17 * f, 1 + sway * .09);
-      bloom(
+      opening(
         x + sway,
         y - 14 * f,
         (i.isEven ? 13 : 16) * f,

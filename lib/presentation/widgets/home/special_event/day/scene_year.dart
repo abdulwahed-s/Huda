@@ -59,7 +59,7 @@ class HajjDay extends M9Stage with DayPanorama {
       for (int j = 0; j < 3; j++) {
         dayRange(246 + 17.0 * j, k[j], k.last, 31 + j * 7, 42 - j * 9.0);
       }
-    }, null, .62);
+    }, top: 180, dusk: .62);
     await sheetLayer('plain', () {
       rect(-20, 280, W + 40, 166, grad(0, 280, 0, 419, dawn
           ? [0xe0a079, 0xf2c79a, 0xb77a62, 0x6b3f44]
@@ -78,7 +78,7 @@ class HajjDay extends M9Stage with DayPanorama {
         final x = rand(r, 0, W);
         tree(x, 301 + sin(x * .04) * 7 + rand(r, -4, 8), rand(r, 7, 14), 0x573746, 0xb69545, wide: .6, seed: i);
       }
-    }, null, .72);
+    }, top: 264, dusk: .72);
     if (hill) {
       await bake('hill', const Rect.fromLTRB(70, 180, 540, 446), () {
         arafah();
@@ -116,7 +116,7 @@ class HajjDay extends M9Stage with DayPanorama {
         if (i % 2 == 0) bloom(x + 4, 412 - lift, 7 + 2.0 * (i % 3), i * .8, second: i % 4 == 0);
       }
       calmLand(250, .58);
-    });
+    }, top: 172);
   }
 
   void dayRange(double floor, int k, int shadow, int seed, double amp) {
@@ -161,7 +161,7 @@ class HajjDay extends M9Stage with DayPanorama {
 
   @override
   void paintDay() {
-    at(0, () => layer('sky'));
+    at(0, () => laySky(286));
     final k = dawn ? .7 : 1.0, sx = sunX - cam * .35;
     if (dusk || dawn) twinkle(wide ? 44 : 24, W * .32, roof + 12, W, dawn ? 150 : 236, seed: 31);
     if (dusk) {
@@ -192,7 +192,7 @@ class HajjDay extends M9Stage with DayPanorama {
       path('M -59 0 Q -41 4 32 0 M -21 6 L 57 2', light, .97, .5);
     }), speed: 9);
     at(.12, () => layer('range'));
-    at(.3, () => bend('plain', (x, y) {
+    at(.3, () => bend('plain', (x) => (y) {
       final h = clamp((y - 280) / 90);
       return Offset((1.4 + 2.6 * h) * wind(x * 2.6 + y * .8), .8 * h * sin(t * 2.1 + x * .09));
     }, step: 15));
@@ -333,7 +333,7 @@ class WhiteDay extends M9Stage with DayPanorama {
         line(x, y, x + rand(r, 2, 26), y - .3, i % 3 == 0 ? 0x9ed6d4 : 0x053048, rand(r, .3, 1.3), rand(r, .08, .3));
       }
       calmLand(262, .55);
-    }, null, .5);
+    }, top: 184, dusk: .5);
     await bake('tree', const Rect.fromLTRB(300, 120, 520, 440), () {
       c.save();
       c.clipRect(const Rect.fromLTRB(300, 120, 520, 440));
@@ -349,19 +349,20 @@ class WhiteDay extends M9Stage with DayPanorama {
         if (i % 7 == 0) boulder(x, 442 - up, rand(r, .8, 1.5), 0x173452, i);
         if (i % 9 == 2) bloom(x, 424 - up, rand(r, 4, 8), i * 1.0);
       }
-    });
+    }, top: 370);
   }
 
   @override
   void paintDay() {
-    at(0, () => layer('sky'));
+    at(0, () => laySky(301));
     final sx = mx - cam * .35, live = 1 + .1 * sin(t * .8);
     twinkle(wide ? 50 : 26, W * .3, roof + 12, W, 240, seed: 14);
     glowAt(sx, my, (wide ? 260 : 180) * live, [0xfefbea, 0x83ddff, 0x687edd], [.5 * live, .16, 0]);
     glowAt(sx, my, 66 * live, [0xfffbe4, 0xcfeaf0, 0xcfeaf0], [.9, .3, 0]);
     hush();
     falling(every: 9, y1: 170);
-    moon(sx, my, wide ? 34 : 31, 1, false);
+    final full = wide ? 34.0 : 31.0;
+    stamp('moon', Rect.fromCircle(center: Offset.zero, radius: full + 2), sx, my, () => moon(0, 0, full, 1, false));
     sail(wide ? 5 : 3, 196, 244, .9, (x, y, z) => place(x, y, z, 0, () => path('M -86 0 Q -69 -4 -41 -5 Q -31 -12 -18 -9 Q -6 -22 14 -11 Q 25 -13 30 -7 Q 51 -8 59 -4 L 88 -2 C 34 2 0 0 -31 3 Z', grad(0, -14, 0, 3, [0xdfeef4, 0x7fa6c4]), 0, .42)), speed: 9);
     swell('land', 297, amount: 1.1);
     glitter(297, 0xd9f4ee, n: 70, a: .5);
@@ -373,9 +374,12 @@ class WhiteDay extends M9Stage with DayPanorama {
     at(1.0, () {
       sway('near', tall: 60, amount: 8);
       place(W - (wide ? 420.0 : 392.0) * (wide ? 1.12 : .86) - (wide ? 20 : 26), wide ? -52 : 62, wide ? 1.12 : .86, 0, () {
-        bend('tree', (x, y) {
-          final h = clamp((430 - y) / 300), o = 11 * pw(h, 1.6);
-          return Offset(o * wind(x + 200), o * .4 * wind(x * 1.7 + 90));
+        bend('tree', (x) {
+          final aside = 11 * wind(x + 200), down = 4.4 * wind(x * 1.7 + 90);
+          return (y) {
+            final o = pw(clamp((430 - y) / 300), 1.6);
+            return Offset(o * aside, o * down);
+          };
         }, step: 14, pinned: false);
       });
     });
@@ -432,7 +436,7 @@ class FastEve extends M9Stage with DayPanorama {
         dot(x, 198, 1.7, honey);
       }
       calmLand(262, .58);
-    }, null, .6);
+    }, top: 184, dusk: .6);
     await sheetLayer('table', () {
       rect(-20, 366, W + 40, 80, grad(0, 366, 0, 440, [0x7d2b3a, 0x5b1c33, 0x2a1030]));
       rect(-20, 363, W + 40, 4, gilt(0, 362, 0, 368));
@@ -444,7 +448,7 @@ class FastEve extends M9Stage with DayPanorama {
       }
       rect(-20, 397, W + 40, 1.4, honey, .8);
       calmLand(366, .6);
-    });
+    }, top: 288);
     await bake('supper', const Rect.fromLTRB(90, 230, 420, 446), () {
       glass(340, 372, .86);
       brass(155, 380, .74);
@@ -472,7 +476,7 @@ class FastEve extends M9Stage with DayPanorama {
 
   @override
   void paintDay() {
-    at(0, () => layer('sky'));
+    at(0, () => laySky(369));
     final mx = max(wide ? W * .60 : W * .56, day.textEnd + 46) - cam * .35, my = (wide ? 92 : 122) + 20 * (1 - s(rise));
     glowAt(mx, my, 62 + 6 * sin(t * .8), [0xfefbea, 0x83ddff, 0x687edd], [.5, .16, 0]);
     twinkle(wide ? 44 : 22, W * .42, roof + 14, W, 206, seed: 12);
@@ -553,7 +557,7 @@ class MonthDay extends M9Stage with DayPanorama {
     await sheetLayer('hills', () {
       dayRidge(236, 30, [0x8a7ba0, 0xe5b0a0], 4, rim: light);
       dayRidge(252, 22, [0x6f7a94, 0xcfa894], 11, rim: light);
-    }, null, .6);
+    }, top: 196, dusk: .6);
     await sheetLayer('valley', () {
       final r = Random(694);
       for (int j = 0; j < 5; j++) {
@@ -583,7 +587,7 @@ class MonthDay extends M9Stage with DayPanorama {
         path(stream, light, .9, .7);
       });
       calmLand(262, .58);
-    }, null, .8);
+    }, top: 184, dusk: .8);
     await sheetLayer('near', () {
       final r = Random(845);
       for (int i = 0; i < W * .55; i++) {
@@ -592,12 +596,12 @@ class MonthDay extends M9Stage with DayPanorama {
         leaf(x, 444 - up + rand(r, -4, 6), rand(r, 12, 34), rand(r, -1, 1), width: .31, pale: i.isEven);
         if (i % 7 == 0) bloom(x, 424 - up, rand(r, 4, 9), i * 2.0, second: i % 4 == 0);
       }
-    });
+    }, top: 371);
   }
 
   @override
   void paintDay() {
-    at(0, () => layer('sky'));
+    at(0, laySky);
     final glow = 1 + .1 * sin(t * .7);
     rays(fx, 250, wide ? 420 : 300, 0xfff0c4, .34, n: 9, from: -pi * .97, to: -pi * .03);
     glowAt(fx, 258, (wide ? 330 : 210) * glow, [0xfff0b8, 0xffcf8c, 0xffcf8c], [.6 * rise * glow, .2 * rise, 0]);
@@ -612,8 +616,9 @@ class MonthDay extends M9Stage with DayPanorama {
     sail(wide ? 6 : 4, 172, 222, 1, (x, y, z) => place(x, y, z, -.04, () => path('M -86 0 Q -69 -4 -41 -5 Q -31 -12 -18 -9 Q -6 -22 14 -11 Q 25 -13 30 -7 Q 51 -8 59 -4 L 88 -2 C 34 2 0 0 -31 3 Z', grad(0, -14, 0, 3, [0xf2a99c, 0xffe3b0]), 0, .62)), speed: 9);
     flock(wide ? 190 : 196, 0x4a4468, every: 24);
     at(.12, () => layer('hills'));
-    at(.42, () => bend('valley', (x, y) {
+    at(.42, () => bend('valley', (x) => (y) {
       final h = clamp((y - 270) / 170);
+      if (h == 0) return Offset.zero;
       return Offset((3 + 5 * h) * h * wind(x * 2 + y), 1.1 * h * sin(t * 1.9 + x * .07));
     }, step: 15));
     shades(262, 420, a: .26, k: 0x0f2f35, speed: 20);
@@ -715,13 +720,13 @@ class AshuraDay extends M9Stage with DayPanorama {
           }
         }
       });
-    });
+    }, top: 278);
     for (int j = 0; j < steps.length; j++) {
       await sheetLayer('sea$j', () {
         for (final k in [-1.0, 1.0]) {
           _mountain(j, k);
         }
-      }, null, j < 2 ? .84 : .93, wide ? 1 : 1.05);
+      }, top: 183, dusk: j < 2 ? .84 : .93, reach: wide ? 1 : 1.05);
     }
   }
 
@@ -765,7 +770,7 @@ class AshuraDay extends M9Stage with DayPanorama {
 
   @override
   void paintDay() {
-    at(0, () => layer('sky'));
+    at(0, () => laySky(292));
     final sy = 254 + 46 * (1 - s(rise)), sx = way(0).$1 - cam * .3, live = 1 + .12 * sin(t * .8);
     rays(sx, sy, wide ? 430 : 330, 0xfff3c4, .42, n: 11, from: -pi * 1.02, to: pi * .02);
     glowAt(sx, sy, (wide ? 330 : 220) * live, [0xfff2bc, 0xffcf84, 0xffcf84], [.7 * live, .22, 0]);
@@ -783,11 +788,15 @@ class AshuraDay extends M9Stage with DayPanorama {
     for (int j = 0; j < steps.length; j++) {
       final z = steps[j]; final (cx, half, y) = way(z);
       at(.2 + .75 * z, () {
-        bend('sea$j', (x, yy) {
-          final h = clamp((y - yy) / (tall(j, 1) * .8)), k = x < cx ? -1 : 1;
-          final a = (3 + 10 * z) * h;
-          return Offset(k * a * .55 * sin(t * .95 + j * 1.3) + a * .5 * sin(t * 1.3 + yy * .035 + j), a * .75 * sin(t * 1.15 - k * x * .022 + j * 1.7));
-        }, step: 18);
+        final high = tall(j, 1) * .8, heave = .55 * sin(t * .95 + j * 1.3);
+        tide(
+          'sea$j',
+          (yy) => ((3 + 10 * z) * clamp((y - yy) / high), .5 * sin(t * 1.3 + yy * .035 + j)),
+          (x) => x < cx
+              ? (-heave, .75 * sin(t * 1.15 + x * .022 + j * 1.7))
+              : (heave, .75 * sin(t * 1.15 - x * .022 + j * 1.7)),
+          step: 18,
+        );
         _alive(j, cx, half, y);
       });
     }
@@ -800,12 +809,13 @@ class AshuraDay extends M9Stage with DayPanorama {
       for (int i = 0; i < 5 + 13 * z; i++) {
         final o = (4 + h * .5 * ((i * .618) % 1)), v = (t * (.13 + .05 * (i % 3)) + i * .382) % 1;
         Offset on(double u) => p(x + k * (o * .75 + h * (-.1 * u * (1 - u) + .30 * pw(u, 3.2))), y - (h - o) * u);
-        final run = Path(), u0 = 1 - v;
+        final run = Float64List(14), u0 = 1 - v;
         for (int n = 0; n <= 6; n++) {
           final q = on(max(0, u0 - n * .028));
-          n == 0 ? run.moveTo(q.dx, q.dy) : run.lineTo(q.dx, q.dy);
+          run[n * 2] = q.dx;
+          run[n * 2 + 1] = q.dy;
         }
-        path(run, 0xffffff, .7 + 1.9 * z, .72 * sin(pi * v) * rise);
+        trail(run, 0xffffff, .7 + 1.9 * z, .72 * sin(pi * v) * rise);
       }
       for (int i = 0; i < 4 + 12 * z; i++) {
         final v = (t * (.32 + .07 * (i % 4)) + i * .382) % 1, a = h * (.18 + .9 * ((i * .618) % 1));
@@ -815,12 +825,13 @@ class AshuraDay extends M9Stage with DayPanorama {
     }
     final from = j == 0 ? 0.0 : steps[j - 1];
     for (final k in [-1.0, 1.0]) {
-      final f = Path();
+      final f = Float64List(22);
       for (int i = 0; i <= 10; i++) {
-        final q = mix(from, z, i / 10); final (mx, w, yy) = way(q); final o = p(mx + k * (w - (2 + 9 * q) * (.6 + .5 * sin(t * 1.3 + q * 16 + k))), yy);
-        i == 0 ? f.moveTo(o.dx, o.dy) : f.lineTo(o.dx, o.dy);
+        final q = mix(from, z, i / 10); final (mx, w, yy) = way(q);
+        f[i * 2] = mx + k * (w - (2 + 9 * q) * (.6 + .5 * sin(t * 1.3 + q * 16 + k)));
+        f[i * 2 + 1] = yy;
       }
-      path(f, 0xfffdf2, .9 + 2.6 * z, .8 * rise);
+      trail(f, 0xfffdf2, .9 + 2.6 * z, .8 * rise);
     }
   }
 

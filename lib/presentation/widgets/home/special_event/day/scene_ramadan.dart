@@ -1,4 +1,5 @@
 import 'dart:math' hide e;
+import 'dart:typed_data';
 import 'dart:ui' hide Gradient, Image, TextStyle, window;
 
 import 'package:huda/presentation/widgets/share/video/cards/card_world.dart';
@@ -63,7 +64,7 @@ class RamadanDay extends M7Stage with DayPanorama {
         line(x, y - h, x + 12, y - h, 0xffc98c, .75, .5);
         if (i % 2 == 0) rect(x + 3, y - h + 4, 1.5, 2, light, .7);
       }
-    }, null, .6);
+    }, top: 236, dusk: .6);
     await sheetLayer('roofs', () {
       final m = fx + (wide ? 60 : 40);
       place(m, 332, wide ? 1.06 : .9, 0, () {
@@ -129,7 +130,7 @@ class RamadanDay extends M7Stage with DayPanorama {
           }
         }
       }
-    }, null, .55);
+    }, top: 172, dusk: .55);
     await sheetLayer('near', () {
       palm(W - (wide ? 58 : 22), 446, wide ? 1.12 : .92, 0x251636, -.10);
       if (wide) {
@@ -137,12 +138,12 @@ class RamadanDay extends M7Stage with DayPanorama {
         palm(W * .455, 448, .8, 0x251636, .08);
       }
       calmLand(320, .5, k: 0x211836);
-    });
+    }, top: 242);
   }
 
   @override
   void paintDay() {
-    at(0, () => layer('sky'));
+    at(0, laySky);
     glowAt(fx, 316, wide ? 420 : 250, [0xffbf7a, 0xf2816e, 0xf2816e], [(.52 + .07 * sin(t * .6)) * rise, .16 * rise, 0]);
     twinkle(wide ? 40 : 22, W * .34, roof + 12, W, 220, seed: 21);
     final mx = moonX - cam * .35, live = 1 + .16 * sin(t * .8);
@@ -268,7 +269,7 @@ class LastTenDay extends M7Stage with DayPanorama {
           place(x - 39 + 7.0 * i, 228, 1, 0, () => outline('M -3 0 L -3 -3 L 0 -7 L 3 -3 L 3 0', 0x335896, honey, .68));
         }
       }
-    }, null, .84);
+    }, top: 112, dusk: .84);
     await sheetLayer('court', () {
       rect(-20, 328, W + 40, 116, grad(0, 328, 0, 432, [0x37548a, 0x1d467d, 0x0b2047]));
       line(-20, 328, W + 20, 328, honey, 1.7);
@@ -288,25 +289,52 @@ class LastTenDay extends M7Stage with DayPanorama {
         line(x, 329, fx + (x - fx) * 3.1, 446, 0x0a2541, .6, .6);
       }
 
-    });
+    }, top: 319);
   }
 
   void _veils() {
-    final n = wide ? 9 : 6;
+    const sheets = 7, sides = 2 * sheets - 1, rows = 6;
+    final n = wide ? 9 : 6, high = 330 - roof;
+    final pos = Float32List(n * sides * 2 * (rows + 1) * 2), col = Int32List(pos.length ~/ 2);
+    final tri = Uint16List(n * sides * rows * 6);
+    int v = 0, k = 0;
     for (int i = 0; i < n; i++) {
       final x = mix(max(day.textEnd, W * .34), W * 1.04, (i + .5) / n) + (wide ? 52 : 34) * sin(t * .34 + i * 1.9);
       final w = 18 + 24 * ((i * .618) % 1) + 7 * sin(t * .5 + i), a = .34 * pw(.5 + .5 * sin(t * (.6 + .1 * (i % 3)) + i * 2.3), 1.4) * rise;
-      for (int j = 0; j < 7; j++) {
-        final q = w * (1 - j / 7);
-        path(Path()..moveTo(x - q * .5, roof)..lineTo(x + q * .5, roof)..lineTo(x + q * 1.6 - 22, 330)..lineTo(x - q * 1.6 - 22, 330)..close(),
-          grad(0, roof, 0, 330, [0xdfe9ff, 0xfff0c8, 0xfff0c8], null, [a / 7, a / 9, 0]));
+      final inks = [
+        for (int r = 0; r <= rows; r++)
+          if (r / rows case final d)
+            (
+              Color.lerp(const Color(0xffdfe9ff), const Color(0xfffff0c8), min(1, d * 2))!.toARGB32() & 0xffffff,
+              d < .5 ? mix(a / 7, a / 9, d * 2) : mix(a / 9, 0, d * 2 - 1),
+            ),
+      ];
+      for (int j = 0; j < sides; j++) {
+        final many = sheets - (j - sheets + 1).abs();
+        final from = j < sheets ? j - sheets : j - sheets + 1, to = j < sheets - 1 ? from + 1 : j - sheets + 2;
+        for (int r = 0; r <= rows; r++) {
+          final d = r / rows, half = w * mix(.5, 1.6, d) / sheets, middle = x - 22 * d, y = roof + high * d;
+          final ink = ((255 * (1 - pow(1 - inks[r].$2, many))).round() << 24 | inks[r].$1).toSigned(32);
+          for (final side in [from, to]) {
+            pos[v * 2] = middle + half * side;
+            pos[v * 2 + 1] = y;
+            col[v++] = ink;
+          }
+          if (r == 0) continue;
+          for (final m in const [4, 3, 2, 3, 1, 2]) {
+            tri[k++] = v - m;
+          }
+        }
       }
     }
+    final mesh = Vertices.raw(VertexMode.triangles, pos, colors: col, indices: tri);
+    c.drawVertices(mesh, BlendMode.dst, Paint());
+    mesh.dispose();
   }
 
   @override
   void paintDay() {
-    at(0, () => layer('sky'));
+    at(0, () => laySky(274));
     group(() {
       c.translate(-cam * .4, 0);
       twinkle(wide ? 90 : 46, W * .3, roof + 10, W + 10, 262);
@@ -355,7 +383,7 @@ class FitrDay extends M7Stage with DayPanorama {
     await sheetLayer('hills', () {
       dayRidge(236, 24, [0xf0a65c, 0xffd685], 6, rim: light);
       dayRidge(262, 16, [0xe08a4c, 0xffc472], 2, rim: light);
-    }, null, .84);
+    }, top: 200, dusk: .84);
     await sheetLayer('town', () {
       final rng = Random(79);
       for (double x = -30; x < W + 20; x += 39) {
@@ -381,7 +409,7 @@ class FitrDay extends M7Stage with DayPanorama {
           palm(x, y, z, 0x34665a, l);
         }
       }
-    }, null, .92);
+    }, top: 169, dusk: .92);
     await sheetLayer('ground', () {
       rect(-20, 297, W + 40, 150, grad(0, 297, 0, 400, [0xffc862, 0xd98a3c, 0xa04a2a]));
       final r = Random(4);
@@ -389,7 +417,7 @@ class FitrDay extends M7Stage with DayPanorama {
         final x = rand(r, -20, W), y = rand(r, 302, 440);
         line(x, y, x + rand(r, 1, 9), y - .52, i.isEven ? 0xaa5026 : 0xffedd2, .73, .34);
       }
-    });
+    }, top: 289);
     await bake('gate', const Rect.fromLTRB(30, 170, 500, 444), () {
       eidTown();
     }, day.px);
@@ -405,12 +433,12 @@ class FitrDay extends M7Stage with DayPanorama {
         bush(W - 20 - i * (wide ? 44.0 : 24), 424 - i * 1.0, 42 - i * 3.0, 0x1c5841, flowers: true);
       }
       calmLand(250, .62);
-    });
+    }, top: 172);
   }
 
   @override
   void paintDay() {
-    at(0, () => layer('sky'));
+    at(0, () => laySky(303));
     final sy = (wide ? 128.0 : 118.0) + 84 * (1 - s(rise)), sx = sunX - cam * .35, live = 1 + .12 * sin(t * .9);
     rays(sx, sy, wide ? 460 : 330, 0xfff6c8, .36, n: 13);
     glowAt(sx, sy, 210 * live, [0xfff0b4, 0xffd27c, 0xffd27c], [.6 * rise * live, .2 * rise, 0]);
@@ -434,12 +462,24 @@ class FitrDay extends M7Stage with DayPanorama {
       c.clipPath(gate);
       layer('gate');
       c.restore();
-      morning();
+      morning(flower: _flower);
     });
     at(.42, () { c.translate(dx, 0); _flags(); });
     at(1.05, () => sway('near', root: 440, tall: 80, amount: 7));
     _garlands();
     _petals();
+  }
+
+  final _opened = <double, int>{};
+
+  void _flower(double x, double y, double radius, double rot, {double open = 1, bool second = false}) {
+    if (open <= 0) return;
+    const steps = 40;
+    final step = (open * steps).round(), id = 'bloom $radius';
+    if (_opened[radius] != step) dropLayer(id);
+    _opened[radius] = step;
+    place(x, y, 1, rot, () => stamp(id, Rect.fromCircle(center: Offset.zero, radius: radius * 1.35 + 1), 0, 0,
+      () => bloom(0, 0, radius, 0, open: step / steps, second: second)));
   }
 
   void _flags() {

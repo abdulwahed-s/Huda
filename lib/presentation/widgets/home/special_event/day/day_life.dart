@@ -1,10 +1,12 @@
 import 'dart:math' hide e;
 import 'dart:typed_data';
-import 'dart:ui' hide Gradient, Image, TextStyle, window;
+import 'dart:ui' hide Gradient, TextStyle, window;
 
 import 'package:huda/presentation/widgets/share/video/engine/sketch.dart';
 
 import 'day_scene.dart';
+
+final _flat = Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 extension DayLife on DayPanorama {
   double get cam => (wide ? 26 : 16) * sin(t * .46);
@@ -16,28 +18,47 @@ extension DayLife on DayPanorama {
 
   void bend(
     String id,
-    Offset Function(double x, double y) move, {
+    Offset Function(double y) Function(double x) column, {
     double step = 20,
     bool pinned = true,
-  }) {
-    final b = bounds[id]!;
-    final cloth = cloths[id] ??= Cloth(layers[id]!, b, step);
-    final pos = cloth.corners;
-    int k = 0;
-    for (int j = 0; j <= cloth.ny; j++) {
-      final y = b.top + b.height * j / cloth.ny;
-      for (int i = 0; i <= cloth.nx; i++) {
-        final x = b.left + b.width * i / cloth.nx, o = move(x, y);
-        final hold = pinned
-            ? clamp((x - b.left) / 60) * clamp((b.right - x) / 60)
-            : 1.0;
-        pos[k++] = x + o.dx * hold;
-        pos[k++] = y + o.dy;
+  }) => _drape(id, step, (cloth) {
+    for (int i = 0; i <= cloth.nx; i++) {
+      final x = cloth.xs[i], move = column(x), hold = pinned ? _hold(cloth, x) : 1.0;
+      for (int j = 0, k = i * 2; j <= cloth.ny; j++, k += (cloth.nx + 1) * 2) {
+        final y = cloth.ys[j], o = move(y);
+        cloth.corners[k] = x + o.dx * hold;
+        cloth.corners[k + 1] = y + o.dy;
       }
     }
+  });
+
+  void tide(
+    String id,
+    (double reach, double swing) Function(double y) row,
+    (double side, double lift) Function(double x) column, {
+    double step = 20,
+  }) => _drape(id, step, (cloth) {
+    final rows = [for (final y in cloth.ys) row(y)], corners = cloth.corners, wide = (cloth.nx + 1) * 2;
+    for (int i = 0; i <= cloth.nx; i++) {
+      final x = cloth.xs[i], hold = _hold(cloth, x);
+      final (side, lift) = column(x);
+      for (int j = 0, k = i * 2; j <= cloth.ny; j++, k += wide) {
+        final (reach, swing) = rows[j];
+        corners[k] = x + reach * (side + swing) * hold;
+        corners[k + 1] = cloth.ys[j] + reach * lift;
+      }
+    }
+  });
+
+  double _hold(Cloth cloth, double x) => clamp((x - cloth.box.left) / 60) * clamp((cloth.box.right - x) / 60);
+
+  void _drape(String id, double step, void Function(Cloth cloth) move) {
+    final cloth = cloths[id] ??= Cloth(layers[id]!, bounds[id]!, step, filled[id]);
+    if (cloth.triangles.isEmpty) return;
+    move(cloth);
     final v = Vertices.raw(
       VertexMode.triangles,
-      pos,
+      cloth.corners,
       textureCoordinates: cloth.texture,
       indices: cloth.triangles,
     );
@@ -46,24 +67,51 @@ extension DayLife on DayPanorama {
   }
 
   double wind(double x) {
-    final gust = .75 + .55 * pw(max(0.0, sin(t * .37 - x * .0018)), 3);
+    final blow = max(0.0, sin(t * .37 - x * .0018)), gust = .75 + .55 * blow * blow * blow;
     return gust * (sin(t * 1.55 - x * .017) + .45 * sin(t * 2.9 - x * .041 + 1.3)) / 1.3 + .25 * (gust - .75);
   }
 
-  void sway(String id, {double root = 438, double tall = 70, double amount = 5, double step = 16}) => bend(id, (x, y) {
-    final h = min(1.5, max(0.0, (root - y) / tall));
-    final d = amount * pw(h, 1.35) * wind(x);
-    return Offset(d, d.abs() * .12 * h);
-  }, step: step);
+  void sway(String id, {double root = 438, double tall = 70, double amount = 5, double step = 16}) => _drape(id, step, (cloth) {
+    final nx = cloth.nx, ny = cloth.ny, corners = cloth.corners, wide = (nx + 1) * 2;
+    final rows = Float64List((ny + 1) * 3);
+    for (int j = 0, r = 0; j <= ny; j++, r += 3) {
+      final y = cloth.ys[j], high = min(1.5, max(0.0, (root - y) / tall));
+      rows[r] = y;
+      rows[r + 1] = high;
+      rows[r + 2] = amount * pw(high, 1.35);
+    }
+    for (int i = 0; i <= nx; i++) {
+      final x = cloth.xs[i], w = wind(x), hold = _hold(cloth, x);
+      for (int j = 0, k = i * 2, r = 0; j <= ny; j++, k += wide, r += 3) {
+        final d = rows[r + 2] * w;
+        corners[k] = x + d * hold;
+        corners[k + 1] = rows[r] + d.abs() * .12 * rows[r + 1];
+      }
+    }
+  });
 
-  void swell(String id, double top, {double amount = 1}) => bend(id, (x, y) {
-    final h = clamp((y - top) / (foot - top));
-    if (h <= 0) return Offset.zero;
-    return Offset(
-      amount * 7 * h * sin(y * .11 - t * 1.05 + x * .006),
-      amount * 3.2 * h * sin(x * .034 + t * 1.25 + y * .07),
-    );
-  }, step: 14);
+  void swell(String id, double top, {double amount = 1}) => _drape(id, 14, (cloth) {
+    final nx = cloth.nx, ny = cloth.ny, corners = cloth.corners, wide = (nx + 1) * 2;
+    final rows = Float64List((ny + 1) * 7);
+    for (int j = 0, r = 0; j <= ny; j++, r += 7) {
+      final y = cloth.ys[j], h = clamp((y - top) / (foot - top));
+      rows[r] = amount * 7 * h;
+      rows[r + 1] = sin(y * .11 - t * 1.05);
+      rows[r + 2] = cos(y * .11 - t * 1.05);
+      rows[r + 3] = y;
+      rows[r + 4] = amount * 3.2 * h;
+      rows[r + 5] = sin(t * 1.25 + y * .07);
+      rows[r + 6] = cos(t * 1.25 + y * .07);
+    }
+    for (int i = 0; i <= nx; i++) {
+      final x = cloth.xs[i], hold = _hold(cloth, x);
+      final s1 = sin(x * .006), c1 = cos(x * .006), s2 = sin(x * .034), c2 = cos(x * .034);
+      for (int j = 0, k = i * 2, r = 0; j <= ny; j++, k += wide, r += 7) {
+        corners[k] = x + rows[r] * (rows[r + 1] * c1 + rows[r + 2] * s1) * hold;
+        corners[k + 1] = rows[r + 3] + rows[r + 4] * (s2 * rows[r + 6] + c2 * rows[r + 5]);
+      }
+    }
+  });
 
   void glitter(double top, int ink, {int n = 60, double a = .5, double from = -20}) {
     for (int i = 0; i < n * W / 480; i++) {
@@ -72,8 +120,8 @@ extension DayLife on DayPanorama {
       final span = W + 60 - from, x = from + ((i * .3819 * span * 1.7 + t * speed) % span + span) % span;
       final f = sin(t * (.9 + .3 * (i % 5)) + i * 2.4);
       if (f <= 0) continue;
-      final w = (2.5 + 13 * h) * (.5 + .5 * f);
-      line(x - w, y + 1.4 * h * sin(t * 1.25 + x * .034), x + w, y + 1.4 * h * sin(t * 1.25 + x * .034), ink, .7 + 1.1 * h, a * f * rise);
+      final w = (2.5 + 13 * h) * (.5 + .5 * f), level = y + 1.4 * h * sin(t * 1.25 + x * .034);
+      line(x - w, level, x + w, level, ink, .7 + 1.1 * h, a * f * rise);
     }
   }
 
@@ -98,19 +146,54 @@ extension DayLife on DayPanorama {
     mesh.dispose();
   }
 
+  static const _across = 8, _along = 5, _points = (_across + 1) * (_along + 1);
+
+  static final _side = Float64List.fromList([for (int i = 0; i <= _across; i++) _smooth(1 - (2 * i / _across - 1).abs())]);
+  static final _far = Float64List.fromList([for (int j = 0; j <= _along; j++) 1 - _smooth(j / _along)]);
+  static double _smooth(double x) => x * x * (3 - 2 * x);
+
   void rays(double x, double y, double r, int ink, double a, {int n = 11, double from = 0, double to = 2 * pi}) {
     final round = to - from > 6;
+    final pos = Float32List(n * _points * 2), col = Int32List(n * _points), tri = Uint16List(n * _across * _along * 6);
+    int v = 0, k = 0;
     for (int i = 0; i < n; i++) {
       final o = from + (to - from) * ((i + .5) / n) + (round ? t * .02 : .05 * sin(t * .4 + i * 1.7));
       final live = .2 + .8 * pw(.5 + .5 * sin(t * (.6 + .13 * (i % 4)) + i * 2.2), 1.4);
       final side = clamp((x + r * .8 * cos(o) - day.textEnd) / 130);
       if (side <= 0) continue;
       final w = (to - from) / n * (.34 + .14 * (i % 3)), reach = r * (.8 + .2 * live) - 20;
-      soft(8, 5, ink, (q, d) {
-        final far = 20 + reach * d, g = o + q * w;
-        return (x + far * cos(g), y + far * sin(g), a * live * side * rise * s01(1 - q.abs()) * (1 - s01(d)));
-      });
+      final strength = a * live * side * rise;
+      for (int i = 0; i <= _across; i++) {
+        final g = o + (2 * i / _across - 1) * w, dx = cos(g), dy = sin(g), light = strength * _side[i];
+        for (int j = 0, m = v + i; j <= _along; j++, m += _across + 1) {
+          final far = 20 + reach * (j / _along);
+          pos[m * 2] = x + far * dx;
+          pos[m * 2 + 1] = y + far * dy;
+          col[m] = ((255 * clamp(light * _far[j])).round() << 24 | ink).toSigned(32);
+        }
+      }
+      for (int j = 0; j < _along; j++) {
+        for (int i = 0; i < _across; i++, k += 6) {
+          final m = v + j * (_across + 1) + i, under = m + _across + 1;
+          tri[k] = under + 1;
+          tri[k + 1] = under;
+          tri[k + 2] = m + 1;
+          tri[k + 3] = under;
+          tri[k + 4] = m;
+          tri[k + 5] = m + 1;
+        }
+      }
+      v += _points;
     }
+    if (v == 0) return;
+    final all = Vertices.raw(
+      VertexMode.triangles,
+      Float32List.sublistView(pos, 0, v * 2),
+      colors: Int32List.sublistView(col, 0, v),
+      indices: Uint16List.sublistView(tri, 0, k),
+    );
+    c.drawVertices(all, BlendMode.dst, Paint());
+    all.dispose();
   }
 
   void veils(double y0, double y1, int ink, {int n = 5, double a = .4, double speed = 38}) {
@@ -190,17 +273,65 @@ extension DayLife on DayPanorama {
     }
   }
 
+  static const _petal = Rect.fromLTRB(-7, -4, 7, 4);
+
   void blown(int n, List<int> inks, {double y0 = 60, double y1 = 420, double speed = 34, double z = 1}) {
-    final span = W * .95;
+    final span = W * .95, sharp = day.px * 1.8 * z;
+    final image = layers['petals'] ?? _petals(inks, sharp);
+    final wide = _petal.width * sharp, high = _petal.height * sharp;
+    final pos = Float32List(n * 8), tex = Float32List(n * 8), tri = Uint16List(n * 6);
+    int v = 0, k = 0;
     for (int i = 0; i < n; i++) {
-      final v = .55 + .7 * ((i * .43) % 1), q = (t * speed * v / span + .05 * sin(t * .37 + i * .1) + i * .618) % 1;
-      final x = W * 1.06 - span * q, y = mix(y0, y1, (i * .381) % 1) + 70 * q * v + 13 * sin(q * 11 + i * 2.2);
+      final far = .55 + .7 * ((i * .43) % 1), q = (t * speed * far / span + .05 * sin(t * .37 + i * .1) + i * .618) % 1;
+      final x = W * 1.06 - span * q, y = mix(y0, y1, (i * .381) % 1) + 70 * q * far + 13 * sin(q * 11 + i * 2.2);
       final a = s01(clamp(q / .1)) * (1 - s01(clamp((q - .8) / .2))) * _clearOf(x, y) * rise;
       if (a <= 0) continue;
-      place(x, y, (1.1 + .7 * ((i * .27) % 1)) * z * a, t * (1.2 + .5 * v) + i * 2, () {
-        path('M -5 0 Q 0 -4 5 0 Q 0 4.6 -5 0', inks[i % inks.length], 0, .96);
-        path('M -4 0 Q 0 1 4 -1', light, .5, .8);
-      }, (1.1 + .7 * ((i * .27) % 1)) * z * a * (.3 + .7 * sin(t * 2.3 + i * 1.7).abs()));
+      final size = (1.1 + .7 * ((i * .27) % 1)) * z * a, flat = size * (.3 + .7 * sin(t * 2.3 + i * 1.7).abs());
+      final turn = t * (1.2 + .5 * far) + i * 2, cs = cos(turn), sn = sin(turn), row = (i % inks.length) * high;
+      for (final (dx, dy) in const [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]) {
+        final px = (_petal.left + _petal.width * dx) * size, py = (_petal.top + _petal.height * dy) * flat;
+        pos[v * 2] = x + px * cs - py * sn;
+        pos[v * 2 + 1] = y + px * sn + py * cs;
+        tex[v * 2] = dx * wide;
+        tex[v * 2 + 1] = row + dy * high;
+        v++;
+      }
+      for (final j in const [4, 3, 2, 4, 2, 1]) {
+        tri[k++] = v - j;
+      }
     }
+    if (v == 0) return;
+    final all = Vertices.raw(
+      VertexMode.triangles,
+      Float32List.sublistView(pos, 0, v * 2),
+      textureCoordinates: Float32List.sublistView(tex, 0, v * 2),
+      indices: Uint16List.sublistView(tri, 0, k),
+    );
+    c.drawVertices(
+      all,
+      BlendMode.srcOver,
+      Paint()
+        ..filterQuality = FilterQuality.low
+        ..shader = ImageShader(image, TileMode.clamp, TileMode.clamp, _flat),
+    );
+    all.dispose();
+  }
+
+  Image _petals(List<int> inks, double sharp) {
+    final canvas = c, r = PictureRecorder();
+    c = Canvas(r)..scale(sharp);
+    for (int i = 0; i < inks.length; i++) {
+      group(() {
+        c.translate(-_petal.left, _petal.height * i - _petal.top);
+        path('M -5 0 Q 0 -4 5 0 Q 0 4.6 -5 0', inks[i], 0, .96);
+        path('M -4 0 Q 0 1 4 -1', light, .5, .8);
+      });
+    }
+    c = canvas;
+    final picture = r.endRecording();
+    final image = picture.toImageSync((_petal.width * sharp).ceil(), (_petal.height * sharp * inks.length).ceil());
+    picture.dispose();
+    keep('petals', _petal, image);
+    return image;
   }
 }

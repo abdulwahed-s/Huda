@@ -8,6 +8,7 @@ import 'package:huda/presentation/widgets/share/video/engine/sketch.dart';
 
 import 'package:huda/presentation/widgets/home/special_event/home_occasion.dart';
 
+import 'day_strokes.dart';
 import 'scene_friday.dart';
 import 'scene_ramadan.dart';
 import 'scene_year.dart';
@@ -109,11 +110,13 @@ mixin DayPanorama on Sketch {
     await layDay();
   }
 
-  Future<void> sheetLayer(String name, void Function() f, [Rect? area, double dusk = 0, double reach = 1]) =>
-      bake(name, area ?? Rect.fromLTRB(-20, roof, W + 20, foot + 4), () {
-        f();
-        if (dusk > 0) hush(dusk, reach, BlendMode.srcATop);
-      }, day.px);
+  Future<void> sheetLayer(String name, void Function() f, {double? top, double dusk = 0, double reach = 1}) {
+    final less = top == null ? 0 : max(0, ((top - roof) * day.px).floor()) / day.px;
+    return bake(name, Rect.fromLTRB(-20, roof + less, W + 20, foot + 4), () {
+      f();
+      if (dusk > 0) hush(dusk, reach, BlendMode.srcATop);
+    }, day.px);
+  }
 
   static const _slice = 400 * 1024;
 
@@ -166,13 +169,114 @@ mixin DayPanorama on Sketch {
         }
       }
     }
+    final filled = _held ? await DayFilled.of(image) : null;
     if (!_held) return image.dispose();
     layers.remove(id)?.dispose();
     layers[id] = image;
     bounds[id] = area;
+    this.filled[id] = filled;
+  }
+
+  final filled = <String, DayFilled?>{};
+
+  @override
+  void layer(String id, [double a = 1]) {
+    final image = layers[id]!, area = bounds[id]!, whole = box(0, 0, image.width.toDouble(), image.height.toDouble());
+    final part = filled[id]?.all.intersect(whole) ?? whole;
+    if (part.isEmpty) return;
+    final x = area.width / image.width, y = area.height / image.height;
+    c.drawImageRect(
+      image,
+      part,
+      Rect.fromLTRB(area.left + part.left * x, area.top + part.top * y, area.left + part.right * x, area.top + part.bottom * y),
+      brush(0xffffff, 0, a)..filterQuality = FilterQuality.low,
+    );
   }
 
   bool _held = false;
+
+  final _strokes = DayStrokes();
+  bool _live = false;
+  double _pixels = 1;
+
+  @override
+  Canvas get c {
+    if (_strokes.waiting) _strokes.draw(super.c);
+    return super.c;
+  }
+
+  @override
+  set c(Canvas canvas) => super.c = canvas;
+
+  static double _size(Float64List m) => sqrt((m[0] * m[5] - m[1] * m[4]).abs());
+
+  DayStrokes _few() {
+    if (_strokes.full) c;
+    if (!_strokes.waiting) _strokes.pixels = _pixels * _size(super.c.getTransform());
+    return _strokes;
+  }
+
+  @override
+  void line(double x, double y, double X, double Y, Object k, [double w = 1, double a = 1]) {
+    if (!_live || k is! int || w <= 0) return super.line(x, y, X, Y, k, w, a);
+    _few().line(x, y, X, Y, w, k, clamp(a));
+  }
+
+  void trail(Float64List points, int k, double w, double a) {
+    if (_live) return _few().trail(points, w, k, clamp(a));
+    final run = Path()..moveTo(points[0], points[1]);
+    for (int i = 2; i < points.length; i += 2) {
+      run.lineTo(points[i], points[i + 1]);
+    }
+    path(run, k, w, a);
+  }
+
+  @override
+  void dot(double x, double y, double r, Object k, [double a = 1]) {
+    if (_live && k is int) {
+      final few = _few();
+      if (few.small(r)) return few.dot(x, y, r, k, clamp(a));
+    }
+    super.dot(x, y, r, k, a);
+  }
+
+  @override
+  void rect(double x, double y, double w, double h, Object k, [double a = 1]) {
+    if (_live && k is int) {
+      final few = _few();
+      if (few.small(min(w, h))) return few.rect(x, y, w, h, k, clamp(a));
+    }
+    super.rect(x, y, w, h, k, a);
+  }
+
+  void stamp(String id, Rect area, double x, double y, void Function() f) {
+    final image = layers[id] ?? _stamped(id, area, f);
+    c.drawImageRect(
+      image,
+      box(0, 0, image.width.toDouble(), image.height.toDouble()),
+      area.shift(p(x, y)),
+      Paint()..filterQuality = FilterQuality.low,
+    );
+  }
+
+  Image _stamped(String id, Rect area, void Function() f) {
+    final canvas = c, r = PictureRecorder(), live = _live;
+    _live = false;
+    c = Canvas(r)
+      ..scale(day.px)
+      ..translate(-area.left, -area.top);
+    try {
+      f();
+    } finally {
+      c = canvas;
+      _live = live;
+    }
+    final picture = r.endRecording();
+    final image = picture.toImageSync((area.width * day.px).ceil(), (area.height * day.px).ceil());
+    picture.dispose();
+    keep(id, box(area.left, area.top, image.width / day.px, image.height / day.px), image);
+    return image;
+  }
 
   bool get alive => layers.isNotEmpty;
 
@@ -182,6 +286,7 @@ mixin DayPanorama on Sketch {
     if (_held) debugDayViews--;
     _held = false;
     cloths.clear();
+    filled.clear();
     disposeLayers();
   }
 
@@ -190,8 +295,28 @@ mixin DayPanorama on Sketch {
     begin(canvas, time);
     rise = up;
     drift = slide;
-    paintDay();
-    veil();
+    _pixels = day.px / _size(canvas.getTransform());
+    _live = true;
+    try {
+      paintDay();
+      veil();
+    } finally {
+      _live = false;
+      c;
+    }
+  }
+
+  void laySky([double? end]) {
+    final image = layers['sky']!, all = bounds['sky']!;
+    final rows = end == null || end >= all.bottom ? image.height : min(image.height, ((end - all.top) * image.height / all.height).ceil());
+    c.drawImageRect(
+      image,
+      box(0, 0, image.width.toDouble(), rows.toDouble()),
+      box(all.left, all.top, all.width, all.height * rows / image.height),
+      Paint()
+        ..blendMode = BlendMode.src
+        ..filterQuality = FilterQuality.low,
+    );
   }
 
   void daySky(List<int> low, {double horizon = 326, double from = .34}) {
@@ -226,12 +351,32 @@ mixin DayPanorama on Sketch {
     group(() {
       c.translate(-10, day.textMid);
       c.scale(rx, ry);
-      const n = 12;
-      final hold = wide ? .52 : .62;
-      c.drawCircle(Offset.zero, 1, brush(radial(0, 0, 1,
-        [for (int i = 0; i <= n; i++) day.chrome],
-        [for (int i = 0; i <= n; i++) a * (1 - s01(clamp((i / n - hold) / (1 - hold))))]))..blendMode = mode);
+      c.drawVertices(_hushed(Color(0xff000000 | day.chrome), a, wide ? .52 : .62), BlendMode.dst, Paint()..blendMode = mode);
     });
+  }
+
+  static final _hushes = <Object, Vertices>{};
+
+  Vertices _hushed(Color color, double a, double hold) {
+    final key = (color, a, hold);
+    if (_hushes[key] case final mesh?) return mesh;
+    const n = 12, sides = 72;
+    final rings = [
+      for (int i = 0; i <= n; i++)
+        if (i == n || (i + 1) / n > hold) (i / n, a * (1 - s01(clamp((i / n - hold) / (1 - hold))))),
+    ];
+    final at = <Offset>[Offset.zero], ink = <Color>[color.withValues(alpha: a)], corners = <int>[];
+    for (final (j, (r, q)) in rings.indexed) {
+      for (int k = 0; k < sides; k++) {
+        final w = 2 * pi * k / sides, o = 1 + j * sides + k, next = 1 + j * sides + (k + 1) % sides;
+        at.add(Offset(cos(w), sin(w)) * r);
+        ink.add(color.withValues(alpha: q));
+        corners.addAll(j == 0 ? [0, o, next] : [o - sides, o, next, o - sides, next, next - sides]);
+      }
+    }
+    final mesh = Vertices(VertexMode.triangles, at, colors: ink, indices: corners);
+    if (_hushes.length > 3) _hushes.remove(_hushes.keys.first)!.dispose();
+    return _hushes[key] = mesh;
   }
 
   double pastWords(double x, double low) =>
@@ -287,8 +432,10 @@ mixin DayPanorama on Sketch {
     }
   }
 
-  void glowAt(double x, double y, double r, List<int> k, List<double> a) =>
-      dot(x, y, r, radial(x, y, r, k, a));
+  void glowAt(double x, double y, double r, List<int> k, List<double> a) {
+    if (_live) return _few().glow(x, y, r, k, a);
+    dot(x, y, r, radial(x, y, r, k, a));
+  }
 
   void dayRidge(double y, double amp, List<int> k, int seed, {double base = 440, int? rim, double roughness = 1}) {
     final r = Random(seed);
@@ -303,8 +450,75 @@ mixin DayPanorama on Sketch {
   }
 }
 
+class DayFilled {
+  DayFilled._(this._across, this._down, this._cells) {
+    var left = _across, top = _down, right = 0, bottom = 0;
+    for (var y = 0, k = 0; y < _down; y++) {
+      for (var x = 0; x < _across; x++, k++) {
+        if (!_cells[k]) continue;
+        left = min(left, x);
+        top = min(top, y);
+        right = max(right, x + 1);
+        bottom = y + 1;
+      }
+    }
+    all = right == 0
+        ? Rect.zero
+        : Rect.fromLTRB(left * _cell - 2, top * _cell - 2, right * _cell + 2, bottom * _cell + 2);
+  }
+
+  static const _halvings = 3, _cell = 1.0 * (1 << _halvings);
+  final int _across, _down;
+  final List<bool> _cells;
+
+  late final Rect all;
+
+  static final _keep = Paint()
+    ..filterQuality = FilterQuality.low
+    ..blendMode = BlendMode.src
+    ..colorFilter = const ColorFilter.matrix([1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 4, 0]);
+
+  static Future<DayFilled?> of(Image image) async {
+    var small = image;
+    try {
+      for (var i = 0; i < _halvings; i++) {
+        final recorder = PictureRecorder();
+        Canvas(recorder)
+          ..scale(.5)
+          ..drawImage(small, Offset.zero, _keep);
+        final picture = recorder.endRecording();
+        try {
+          final next = await picture.toImage((small.width / 2).ceil(), (small.height / 2).ceil());
+          if (small != image) small.dispose();
+          small = next;
+        } finally {
+          picture.dispose();
+        }
+      }
+      final bytes = (await small.toByteData())?.buffer.asUint8List();
+      if (bytes == null) return null;
+      return DayFilled._(small.width, small.height, [for (var i = 3; i < bytes.length; i += 4) bytes[i] > 0]);
+    } on Object {
+      return null;
+    } finally {
+      if (small != image) small.dispose();
+    }
+  }
+
+  bool within(double left, double top, double right, double bottom) {
+    final fromX = max(0, (left - 2) ~/ _cell), toX = min(_across - 1, (right + 2) ~/ _cell);
+    final toY = min(_down - 1, (bottom + 2) ~/ _cell);
+    for (var y = max(0, (top - 2) ~/ _cell); y <= toY; y++) {
+      for (var x = fromX; x <= toX; x++) {
+        if (_cells[y * _across + x]) return true;
+      }
+    }
+    return false;
+  }
+}
+
 class Cloth {
-  Cloth(Image image, this.box, double step)
+  Cloth(Image image, this.box, double step, [DayFilled? filled])
     : nx = max(1, (box.width / step).ceil()),
       ny = max(1, (box.height / (step * .8)).ceil()),
       ink = Paint()
@@ -324,20 +538,26 @@ class Cloth {
         texture[k++] = image.height * j / ny;
       }
     }
-    triangles = Uint16List(nx * ny * 6);
+    xs = [for (int i = 0; i <= nx; i++) box.left + box.width * i / nx];
+    ys = [for (int j = 0; j <= ny; j++) box.top + box.height * j / ny];
+    final all = Uint16List(nx * ny * 6);
+    final w = image.width / nx, h = image.height / ny;
     k = 0;
     for (int j = 0; j < ny; j++) {
       for (int i = 0; i < nx; i++) {
+        if (filled != null && !filled.within(i * w, j * h, (i + 1) * w, (j + 1) * h)) continue;
         final a = j * (nx + 1) + i, d = a + nx + 1;
         for (final v in [a, a + 1, d, a + 1, d + 1, d]) {
-          triangles[k++] = v;
+          all[k++] = v;
         }
       }
     }
+    triangles = Uint16List.sublistView(all, 0, k);
   }
   final Rect box;
   final int nx, ny;
   final Paint ink;
+  late final List<double> xs, ys;
   late final Float32List corners, texture;
   late final Uint16List triangles;
 }

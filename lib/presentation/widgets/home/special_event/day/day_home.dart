@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
+import 'package:huda/presentation/widgets/design/huda_still.dart';
 
 import 'day_band.dart';
 import 'day_metrics.dart';
@@ -223,12 +224,20 @@ class HomeDayPool extends StatelessWidget {
               right: -out,
               height: 260,
               child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _PoolPainter(
-                    stage,
-                    dark: Theme.of(context).brightness == Brightness.dark,
-                    rtl: Directionality.of(context) == TextDirection.rtl,
+                child: ValueListenableBuilder(
+                  valueListenable: stage,
+                  child: HudaStill(
+                    child: CustomPaint(
+                      painter: _PoolPainter(
+                        stage,
+                        dark: Theme.of(context).brightness == Brightness.dark,
+                        rtl: Directionality.of(context) == TextDirection.rtl,
+                      ),
+                    ),
                   ),
+                  builder: (_, moment, light) => moment == null || moment.light <= 0
+                      ? const SizedBox.shrink()
+                      : light!,
                 ),
               ),
             ),

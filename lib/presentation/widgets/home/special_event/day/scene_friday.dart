@@ -60,7 +60,7 @@ class FridayDay extends M6Stage with DayPanorama {
           line(x + w / 2, line0 - h - 9, x + w / 2, line0 - h, night ? 0x708692 : 0xffd59a, .7);
         }
       }
-    }, null, .6);
+    }, top: 250, dusk: .6);
     await sheetLayer('water', () {
       rect(-20, line0, W + 40, foot - line0 + 4, grad(0, line0, 0, 436, night
           ? [0x5b7784, 0x254a68, 0x123550, 0x0b2438]
@@ -74,7 +74,7 @@ class FridayDay extends M6Stage with DayPanorama {
             rand(r, .3, 1.2), rand(r, .07, .34));
       }
       calmLand(line0 + 20, .45);
-    });
+    }, top: 270);
     await bake('mosque', const Rect.fromLTRB(30, 96, 330, 366), () {
       mosque();
     }, day.px);
@@ -96,7 +96,7 @@ class FridayDay extends M6Stage with DayPanorama {
           if (i % 4 == 1) bloom(x, y - 11, 7 + i % 5, i * .85, kind: night ? 1 : i % 8 == 1 ? 3 : i % 8 == 5 ? 2 : 0);
         }
       }, 1);
-    });
+    }, top: 338);
   }
 
   void _boat(double x0, double y, double z, double speed) {
@@ -110,7 +110,7 @@ class FridayDay extends M6Stage with DayPanorama {
 
   @override
   void paintDay() {
-    at(0, () => layer('sky'));
+    at(0, () => laySky(line0 + 6));
     final sx = sunX - cam * .35;
     if (night) {
       twinkle(wide ? 46 : 24, W * .3, roof + 12, W, 250, seed: 9);

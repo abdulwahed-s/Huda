@@ -8,6 +8,7 @@ import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/cubit/islamic_event/islamic_event_cubit.dart';
 import 'package:huda/data/models/home/home_preferences.dart';
 import 'package:huda/presentation/widgets/cards/card_timing.dart';
+import 'package:huda/presentation/widgets/design/huda_beat.dart';
 import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/home/special_event/home_occasion.dart';
 
@@ -16,24 +17,25 @@ import 'day_scene.dart';
 
 class DayClock extends ValueNotifier<double> {
   DayClock([super.value = 5]);
-  static const _rate = 30;
-  Timer? _beat;
+  static const _step = Duration(microseconds: Duration.microsecondsPerSecond ~/ 30);
+  double _from = 0;
+  late final _beat = HudaBeat(
+    (elapsed) => value = _from + elapsed.inMicroseconds / 1e6,
+    every: () => HudaBeat.refreshes(_step),
+  );
+
+  static double get step => HudaBeat.refreshes(_step) / HudaBeat.hz;
 
   void run(bool on) {
-    if (on == (_beat != null)) return;
-    _beat?.cancel();
-    _beat = null;
-    if (!on) return;
-    final from = value;
-    _beat = Timer.periodic(
-      const Duration(microseconds: Duration.microsecondsPerSecond ~/ _rate),
-      (beat) => value = from + beat.tick / _rate,
-    );
+    if (on == _beat.isActive) return;
+    if (!on) return _beat.stop();
+    _from = value;
+    _beat.start();
   }
 
   @override
   void dispose() {
-    _beat?.cancel();
+    _beat.stop();
     super.dispose();
   }
 }
@@ -79,14 +81,24 @@ void forgetDayArrivals() => _Arrivals.forget();
 
 class HomeDayController extends ChangeNotifier
     implements ValueListenable<DayMoment?> {
-  HomeDayController(TickerProvider vsync) {
-    _ticker = vsync.createTicker(_tick);
-  }
-
   static const patience = Duration(milliseconds: 1600);
   static const _leave = .9;
 
-  late final Ticker _ticker;
+  late final _beat = HudaBeat.fitting(_tick, motion: HomeDayController, slowest: DayClock._step);
+  bool _playing = false, _hidden = false;
+  double _played = 0, _begun = 0;
+
+  void _play() {
+    _playing = true;
+    _played = _begun = 0;
+    if (!_hidden) _beat.start();
+  }
+
+  void _halt() {
+    _playing = false;
+    _beat.stop();
+  }
+
   final clock = DayClock();
 
   bool get ready => _painted;
@@ -101,7 +113,7 @@ class HomeDayController extends ChangeNotifier
   DayMoment? get value => _value;
 
   bool get _waiting =>
-      _value != null && !_value!.rest && _value!.seconds == 0 && !_ticker.isActive;
+      _value != null && !_value!.rest && _value!.seconds == 0 && !_playing;
   bool _leaving = false;
 
   void _set(DayMoment? next) {
@@ -131,7 +143,7 @@ class HomeDayController extends ChangeNotifier
     }
     _next = day;
     _leaving = true;
-    _ticker.stop();
+    _halt();
     _go();
   }
 
@@ -144,7 +156,7 @@ class HomeDayController extends ChangeNotifier
 
   void _drop() {
     _wait?.cancel();
-    _ticker.stop();
+    _halt();
     _leaving = false;
     clock.run(false);
     _set(null);
@@ -164,6 +176,15 @@ class HomeDayController extends ChangeNotifier
     _go();
   }
 
+  void hide(bool hidden) {
+    if (hidden == _hidden) return;
+    _hidden = hidden;
+    if (!_playing) return;
+    if (hidden) return _beat.stop();
+    _begun = _played;
+    _beat.start();
+  }
+
   void attend({required bool awake, required bool still}) {
     if (awake == _awake && still == _still) return;
     _awake = awake;
@@ -176,11 +197,11 @@ class HomeDayController extends ChangeNotifier
     if (now == null) return;
     if (_leaving) {
       clock.run(false);
-      if (_ticker.isActive) return;
+      if (_playing) return;
       if (!_awake || _still) {
         _left();
       } else if (_clear) {
-        _ticker.start();
+        _play();
       }
       return;
     }
@@ -191,18 +212,18 @@ class HomeDayController extends ChangeNotifier
         _rest(now.day);
       } else {
         _clockAt = clock.value;
-        _ticker.start();
+        _play();
       }
       return;
     }
-    if (_ticker.isActive && _still) _rest(now.day);
+    if (_playing && _still) _rest(now.day);
     clock.run(_value!.rest && _seen && _awake && !_still);
   }
 
   void _tick(Duration elapsed) {
     final now = _value;
-    if (now == null) return _ticker.stop();
-    final s = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    if (now == null) return _halt();
+    final s = _played = _begun + elapsed.inMicroseconds / Duration.microsecondsPerSecond;
     if (_leaving) {
       if (s >= _leave) {
         _left();
@@ -220,7 +241,7 @@ class HomeDayController extends ChangeNotifier
   }
 
   void _rest(HomeOccasion day) {
-    _ticker.stop();
+    _halt();
     _set(DayMoment.rest(day));
     clock.run(_seen && _awake && !_still);
   }
@@ -235,7 +256,7 @@ class HomeDayController extends ChangeNotifier
   @override
   void dispose() {
     _wait?.cancel();
-    _ticker.dispose();
+    _halt();
     clock.dispose();
     super.dispose();
   }
@@ -263,9 +284,8 @@ class HomeDayStage extends StatefulWidget {
   State<HomeDayStage> createState() => _HomeDayStageState();
 }
 
-class _HomeDayStageState extends State<HomeDayStage>
-    with SingleTickerProviderStateMixin {
-  late final day = HomeDayController(this);
+class _HomeDayStageState extends State<HomeDayStage> {
+  final day = HomeDayController();
   late final AppLifecycleListener _life;
   bool _resumed = true, _overdue = false, _queued = false;
   Timer? _settle;
@@ -293,12 +313,14 @@ class _HomeDayStageState extends State<HomeDayStage>
   }
 
   void _attend() {
-    final awake =
-        _resumed &&
-        TickerMode.valuesOf(context).enabled &&
-        (ModalRoute.isCurrentOf(context) ?? true);
+    final shown = TickerMode.valuesOf(context).enabled;
+    final awake = _resumed && shown && (ModalRoute.isCurrentOf(context) ?? true);
     final still = MediaQuery.disableAnimationsOf(context);
-    _later(() => day.attend(awake: awake, still: still));
+    _later(() {
+      day
+        ..hide(!shown)
+        ..attend(awake: awake, still: still);
+    });
   }
 
   void _later(VoidCallback tell) {

@@ -1,16 +1,59 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui show Picture, PictureRecorder;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
-import 'package:huda/presentation/widgets/design/ornament/ornament_geometry.dart';
 import 'package:huda/presentation/widgets/home/home_lit_hour.dart'
     show paintHomeRosette;
 
 import 'day_metrics.dart';
 import 'day_moment.dart';
+import 'day_plates.dart';
 import 'day_rule.dart';
 import 'day_scene.dart';
+
+class DayAhead {
+  DayAhead(this.step);
+
+  final double Function() step;
+
+  Timer? _timer;
+  ui.Picture? _next;
+  DayBandPainter? _of;
+  Size _size = Size.zero;
+  double _time = 0;
+
+  @visibleForTesting
+  bool get ready => _next != null;
+
+  ui.Picture take(DayBandPainter painter, Size size) {
+    final now = painter.clock.value, same = identical(painter, _of) && size == _size;
+    final ready = same && (now - _time).abs() < .03 ? _next : null;
+    if (ready != null) _next = null;
+    _drop();
+    _of = painter;
+    _size = size;
+    if (same && painter.resting) {
+      _time = now + step();
+      _timer = Timer(const Duration(milliseconds: 4), () => _next = painter._record(size, _time));
+    }
+    return ready ?? painter._record(size, now);
+  }
+
+  void _drop() {
+    _timer?.cancel();
+    _timer = null;
+    _next?.dispose();
+    _next = null;
+  }
+
+  void dispose() {
+    _drop();
+    _of = null;
+  }
+}
 
 @immutable
 class DayViews {
@@ -34,6 +77,9 @@ class DayBandPainter extends CustomPainter {
     required this.dark,
     required this.textTop,
     required this.textShown,
+    required this.plates,
+    required this.ahead,
+    required this.ratio,
     this.shown,
     this.floor = 0,
     this.scrolled = 0,
@@ -53,6 +99,9 @@ class DayBandPainter extends CustomPainter {
   final HudaTokens tokens;
   final bool rtl, dark;
   final double textTop, textShown;
+  final DayPlates plates;
+  final DayAhead ahead;
+  final double ratio;
 
   final double? shown;
   final double floor, scrolled;
@@ -63,23 +112,52 @@ class DayBandPainter extends CustomPainter {
 
   final bool leafOnly;
 
-  static const _module = 44.0;
+  static const _module = DayPlates.module;
   bool get _lattice => metrics.place == DayPlace.band;
   Color get _under => gradient.colors.last;
   static double _part(double x, double a, double b, [Curve c = Curves.easeInOut]) =>
       DayMoment.part(x, a, b, c);
 
+  bool get resting => moment.rest && moment.leaving <= 0 && !leafOnly && views.view != null && views.shown.value >= 1;
+
+  ui.Picture _record(Size size, double time) {
+    final recorder = ui.PictureRecorder();
+    _inside(Canvas(recorder), size, foot.y, foot.sag, time);
+    return recorder.endRecording();
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
-    final m = metrics, f = moment.foot;
-    const curve = DayMetrics.curve;
     final y = foot.y, sag = foot.sag;
-    canvas.save();
-    canvas.clipPath(
-      opening == DayOpening.leaf && !leafOnly
-          ? foot.path(size, flat ? 0 : -2)
-          : foot.path(size),
-    );
+    final all = leafOnly ? _record(size, clock.value) : ahead.take(this, size);
+    final straight = (y * ratio).floorToDouble() / ratio;
+    if (_lattice && !leafOnly && sag > 0 && straight > 0) {
+      canvas.save();
+      canvas.clipRect(Rect.fromLTRB(0, -900, size.width, straight), doAntiAlias: false);
+      canvas.drawPicture(all);
+      canvas.restore();
+      canvas.save();
+      canvas.clipRect(Rect.fromLTRB(0, straight, size.width, y + sag + 2));
+      canvas.clipPath(foot.path(size));
+      canvas.drawPicture(all);
+      canvas.restore();
+    } else {
+      canvas.save();
+      canvas.clipPath(
+        opening == DayOpening.leaf && !leafOnly
+            ? foot.path(size, flat ? 0 : -2)
+            : foot.path(size),
+      );
+      canvas.drawPicture(all);
+      canvas.restore();
+    }
+    all.dispose();
+    if (!leafOnly) _rule(canvas, size, y, sag, moment.foot);
+  }
+
+  void _inside(Canvas canvas, Size size, double y, double sag, double time) {
+    final m = metrics;
+    const curve = DayMetrics.curve;
     final full = Rect.fromLTRB(0, m.strip && !flat ? -2 : 0, size.width, y + curve);
     final ground = Paint()
       ..shader = gradient.createShader(
@@ -92,10 +170,8 @@ class DayBandPainter extends CustomPainter {
       );
     if (leafOnly) {
       _leaf(canvas, size, full, y, sag, ground);
-      canvas.restore();
       return;
     }
-    canvas.drawRect(full, ground);
     final view = views.view;
     final open = view == null
         ? 0.0
@@ -104,8 +180,15 @@ class DayBandPainter extends CustomPainter {
             DayOpening.halo => moment.bloom,
             DayOpening.leaf => moment.turn,
           };
+    if (open > 0 && views.shown.value >= 1 && scrolled >= 0 && scrolled < 120) {
+      final end = m.height - scrolled * .55;
+      canvas.drawRect(Rect.fromLTRB(full.left, full.top, full.right, full.top + 2), ground);
+      if (end < full.bottom) canvas.drawRect(Rect.fromLTRB(full.left, end, full.right, full.bottom), ground);
+    } else {
+      canvas.drawRect(full, ground);
+    }
     if (view != null && open > 0) {
-      _view(canvas, size, full);
+      _view(canvas, size, full, time);
       _settle(canvas, size, full);
     }
     if (view != null && !moment.rest && !moment.again) {
@@ -128,12 +211,19 @@ class DayBandPainter extends CustomPainter {
       canvas.restore();
     }
     if (_lattice) {
-      _girih(
+      final gone =
+          open *
+          (views.before == null ? views.shown.value : 1) *
+          (1 - _part(moment.leaving, 0, .7));
+      plates.girih(
         canvas,
-        size,
-        open *
-            (views.before == null ? views.shown.value : 1) *
-            (1 - _part(moment.leaving, 0, .7)),
+        Size(size.width, metrics.band),
+        open: gone,
+        alpha: .35 * (1 - .35 * gone),
+        gilt: tokens.gilt,
+        width: tokens.stroke.hairline,
+        rtl: rtl,
+        ratio: ratio,
       );
     }
     if (scrolled > 0) {
@@ -147,8 +237,6 @@ class DayBandPainter extends CustomPainter {
           ),
       );
     }
-    canvas.restore();
-    _rule(canvas, size, y, sag, f);
   }
 
   Offset _at(DayPanorama view, Offset u, Size size) {
@@ -157,7 +245,7 @@ class DayBandPainter extends CustomPainter {
     return Offset(rtl ? size.width - x : x, y);
   }
 
-  void _view(Canvas canvas, Size size, Rect full) {
+  void _view(Canvas canvas, Size size, Rect full, double time) {
     final up = views.shown.value;
     void show(DayPanorama view) {
       canvas.save();
@@ -168,7 +256,7 @@ class DayBandPainter extends CustomPainter {
       canvas.translate(0, metrics.height - scrolled * .55);
       canvas.scale(metrics.width / view.W);
       canvas.translate(0, -view.foot);
-      view.show(canvas, clock.value, moment.rise, scrolled * .12);
+      view.show(canvas, time, moment.rise, scrolled * .12);
       canvas.restore();
     }
 
@@ -233,8 +321,6 @@ class DayBandPainter extends CustomPainter {
     );
   }
 
-  static double _grow(double q) => .36 + .14 * _part(q, .2, .6);
-
   void _screen(
     Canvas canvas,
     Size size,
@@ -248,73 +334,24 @@ class DayBandPainter extends CustomPainter {
       (source - Offset(rtl ? size.width : 0, 0)).distance,
       1,
     );
-    final stars = [
+    final stars = <DayStar>[
       for (double y = 0; y <= full.bottom + _module; y += _module)
         for (double x = 0; x <= size.width + _module; x += _module)
           if (((Offset(x, y) - source).distance / far).clamp(0.0, 1.0)
               case final d)
-            (Offset(x, y), open * (1.25 + spread) - d * spread, d),
+            (at: Offset(x, y), q: open * (1.25 + spread) - d * spread, d: d),
     ];
-    if (open > 0 && stars.any((s) => s.$2 < .96)) {
-      canvas.saveLayer(full, Paint());
-      canvas.drawRect(full, ground);
-      final cut = Paint()..blendMode = BlendMode.dstOut;
-      for (final (p, q, _) in stars) {
-        if (q <= .16) continue;
-        final cross = _part(q, .56, .96);
-        if (cross > 0) {
-          canvas.drawRect(
-            Rect.fromCenter(center: p, width: _module, height: _module),
-            Paint()
-              ..isAntiAlias = false
-              ..blendMode = BlendMode.dstOut
-              ..color = Color.fromRGBO(0, 0, 0, cross),
-          );
-        }
-        if (cross < 1) {
-          canvas.drawPath(OrnamentGeometry.khatam(p, _module * _grow(q)), cut);
-        }
-      }
-      canvas.restore();
-    }
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1;
-    final light = Color.lerp(tokens.gilt, Colors.white, .3)!;
-    final fill = Paint();
-    for (final (p, q, d) in stars) {
-      final lit = _part(moment.glow * 2 - d, 0, 1);
-      if (lit <= 0 || q > 1.25) continue;
-      final held = lit * (1 - _part(q, .22, .62)), first = _part(q, 0, .2);
-      final shape = OrnamentGeometry.khatam(p, _module * _grow(q));
-      if (held > 0) {
-        fill.shader = RadialGradient(
-          colors: [
-            light.withValues(alpha: (.18 + .74 * first) * held),
-            tokens.gilt.withValues(alpha: (.05 + .62 * first) * held),
-          ],
-        ).createShader(Rect.fromCircle(center: p, radius: _module * .4));
-        canvas.drawPath(shape, fill);
-      }
-      final edge = lit * (1 - _part(q, .78, 1.24));
-      if (edge <= 0) continue;
-      canvas.drawPath(
-        shape,
-        line..color = light.withValues(alpha: (.35 + .5 * _part(q, 0, .3)) * edge),
-      );
-      canvas.drawPath(
-        OrnamentGeometry.polygon(
-          p + const Offset(_module / 2, _module / 2),
-          _module * .16,
-          sides: 4,
-          rotation: 0,
-        ),
-        line
-          ..color = tokens.gilt.withValues(
-            alpha: .3 * lit * (1 - _part(q, .5, .8)),
-          ),
-      );
-    }
+    plates.screen(
+      canvas,
+      full,
+      stars,
+      glow: moment.glow,
+      opening: open > 0 && stars.any((s) => s.q < .96),
+      ground: ground,
+      light: Color.lerp(tokens.gilt, Colors.white, .3)!,
+      gilt: tokens.gilt,
+      ratio: ratio,
+    );
   }
 
   void _halo(Canvas canvas, Size size, Rect full, Offset c, Paint ground) {
@@ -638,59 +675,6 @@ class DayBandPainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _girih(Canvas canvas, Size size, double open) {
-    final h = metrics.band;
-    final rect = Rect.fromLTWH(0, 0, size.width, h);
-    canvas.saveLayer(
-      rect,
-      Paint()..color = Color.fromRGBO(0, 0, 0, .35 * (1 - .35 * open)),
-    );
-    final p = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = tokens.stroke.hairline
-      ..color = tokens.gilt.withValues(alpha: .5);
-    for (double y = 0; y <= h + _module; y += _module) {
-      for (double x = 0; x <= size.width + _module; x += _module) {
-        canvas.drawPath(OrnamentGeometry.khatam(Offset(x, y), _module * .36), p);
-        canvas.drawPath(
-          OrnamentGeometry.polygon(
-            Offset(x + _module / 2, y + _module / 2),
-            _module * .16,
-            sides: 4,
-            rotation: 0,
-          ),
-          p,
-        );
-      }
-    }
-    final fade = Paint()..blendMode = BlendMode.dstIn;
-    canvas.drawRect(
-      rect,
-      fade
-        ..shader = LinearGradient(
-          begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
-          end: rtl ? Alignment.centerLeft : Alignment.centerRight,
-          colors: const [Color(0x00FFFFFF), Color(0xFFFFFFFF)],
-        ).createShader(rect),
-    );
-    if (open > 0) {
-      canvas.drawRect(
-        rect,
-        fade
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              const Color(0xFFFFFFFF),
-              Color.fromRGBO(255, 255, 255, 1 - open),
-            ],
-            stops: [.1, 1 - .15 * open],
-          ).createShader(rect),
-      );
-    }
-    canvas.restore();
-  }
-
   @override
   bool shouldRepaint(DayBandPainter old) =>
       old.moment != moment ||
@@ -710,7 +694,8 @@ class DayBandPainter extends CustomPainter {
       old.floor != floor ||
       old.scrolled != scrolled ||
       old.flat != flat ||
-      old.beside != beside;
+      old.beside != beside ||
+      old.ratio != ratio;
 }
 
 class _Along extends GradientTransform {

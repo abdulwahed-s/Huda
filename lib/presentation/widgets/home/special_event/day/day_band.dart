@@ -13,6 +13,7 @@ import 'package:huda/presentation/widgets/home/special_event/occasion_sheet.dart
 import 'day_metrics.dart';
 import 'day_moment.dart';
 import 'day_painter.dart';
+import 'day_plates.dart';
 import 'day_rule.dart';
 import 'day_scene.dart';
 import 'day_stage.dart';
@@ -57,6 +58,8 @@ class HomeDayBand extends StatefulWidget {
 class _HomeDayBandState extends State<HomeDayBand>
     with SingleTickerProviderStateMixin {
   late final _shown = AnimationController(vsync: this);
+  final _plates = DayPlates();
+  final _ahead = DayAhead(() => DayClock.step);
   DayPanorama? _view, _before;
   (DayKind, DaySetting)? _want, _have;
   bool _painting = false;
@@ -94,6 +97,8 @@ class _HomeDayBandState extends State<HomeDayBand>
     _shown.dispose();
     _view?.release();
     _before?.release();
+    _plates.dispose();
+    _ahead.dispose();
     super.dispose();
   }
 
@@ -273,6 +278,9 @@ class _HomeDayBandState extends State<HomeDayBand>
       dark: dark,
       textTop: at,
       textShown: near,
+      plates: _plates,
+      ahead: _ahead,
+      ratio: MediaQuery.devicePixelRatioOf(context),
       shown: widget.shown,
       floor: widget.floor,
       scrolled: widget.scrolled,
