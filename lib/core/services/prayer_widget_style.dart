@@ -82,8 +82,12 @@ class PrayerWidgetColors {
 
   /// Dark: the palette's chrome deepened, lit by warm gilt. Light: the page
   /// tinted with the palette, the countdown in its deep ink.
-  factory PrayerWidgetColors.of(AppColorTheme palette, Brightness brightness) {
-    final t = WidgetLanternTokens.of(palette, brightness);
+  factory PrayerWidgetColors.of(
+    AppColorTheme palette,
+    Brightness brightness, [
+    HudaDetails? details,
+  ]) {
+    final t = WidgetLanternTokens.of(palette, brightness, details);
     Color mix(Color a, Color b, double amount) => Color.lerp(a, b, amount)!;
     const black = Color(0xFF000000);
     if (brightness == Brightness.dark) {
@@ -163,11 +167,14 @@ class PrayerWidgetColors {
 
   /// Both appearances, so the widget follows the system's light/dark switch
   /// without waiting for the app.
-  static Map<String, Object?> payload(AppColorTheme palette) => {
+  static Map<String, Object?> payload(
+    AppColorTheme palette, [
+    HudaDetails? details,
+  ]) => {
     'version': 1,
     'palette': palette.name,
-    'light': PrayerWidgetColors.of(palette, Brightness.light).toJson(),
-    'dark': PrayerWidgetColors.of(palette, Brightness.dark).toJson(),
+    'light': PrayerWidgetColors.of(palette, Brightness.light, details).toJson(),
+    'dark': PrayerWidgetColors.of(palette, Brightness.dark, details).toJson(),
   };
 }
 

@@ -319,7 +319,12 @@ class PrayerWidgetService {
       'backgroundEnabled': settings.backgroundEnabled,
       'contentSize': settings.contentSize,
       'visualTheme': settings.visualTheme.storage,
-      'colors': PrayerWidgetColors.payload(palette),
+      'colors': PrayerWidgetColors.payload(
+        palette,
+        HudaDetails.fromStorage(
+          cache.getDataString(key: HudaDetails.storageKey),
+        ),
+      ),
       'text': PrayerWidgetText.payload(
         l10n: l10n,
         format: HudaFormat.fromSettings(l10n, cache),
@@ -1136,7 +1141,7 @@ enum PrayerWidgetNumerals {
   }
 }
 
-/// Automatic (the app's palette) or one of the app's ten palettes.
+/// Automatic (the app's palette) or one of the app's palettes.
 enum PrayerWidgetVisualTheme {
   auto,
   teal,
@@ -1148,7 +1153,12 @@ enum PrayerWidgetVisualTheme {
   red,
   orange,
   gold,
-  brown;
+  brown,
+  maroon,
+  olive,
+  petrol,
+  silver,
+  ink;
 
   String get storage => name;
 

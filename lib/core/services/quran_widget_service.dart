@@ -182,7 +182,10 @@ class QuranWidgetService {
       final palette =
           settings.visualTheme.palette ??
           AppColors.fromStorage(prefs.getString('color_theme'));
-      final colors = QuranWidgetColors.payload(palette);
+      final colors = QuranWidgetColors.payload(
+        palette,
+        HudaDetails.fromStorage(prefs.getString(HudaDetails.storageKey)),
+      );
       final appearance = _appearance(prefs);
       if (PlatformUtils.isMacOS) {
         if (prefs.getString('themeName') != theme.themeName) {
@@ -443,7 +446,7 @@ enum QuranWidgetTranslationLanguage {
   }
 }
 
-/// The widget's palette: the app's own (automatic) or one of the app's ten.
+/// The widget's palette: the app's own (automatic) or one of the app's palettes.
 enum QuranWidgetVisualTheme {
   auto,
   teal,
@@ -455,7 +458,12 @@ enum QuranWidgetVisualTheme {
   red,
   orange,
   gold,
-  brown;
+  brown,
+  maroon,
+  olive,
+  petrol,
+  silver,
+  ink;
 
   String get storage => name;
 

@@ -117,8 +117,15 @@ class _PrayerWidgetTabState extends State<PrayerWidgetTab> {
     final appColorTheme = context.select<ThemeCubit, AppColorTheme>(
       (c) => c.state.colorTheme,
     );
+    final details = context.select<ThemeCubit, HudaDetails?>(
+      (c) => c.state.savedDetails,
+    );
     final palette = _settings.visualTheme.palette ?? appColorTheme;
-    final colors = PrayerWidgetPreview.colorsFor(palette, brightness);
+    final colors = PrayerWidgetPreview.colorsFor(
+      palette,
+      brightness,
+      details,
+    );
     final languageCode = _settings.language == PrayerWidgetLanguage.auto
         ? Localizations.localeOf(context).languageCode
         : _settings.language.code;
@@ -128,6 +135,7 @@ class _PrayerWidgetTabState extends State<PrayerWidgetTab> {
         child: PrayerWidgetPreview(
           settings: _settings,
           palette: palette,
+          details: details,
           languageCode: languageCode,
         ),
       ),
@@ -184,6 +192,7 @@ class _PrayerWidgetTabState extends State<PrayerWidgetTab> {
                       final c = PrayerWidgetPreview.colorsFor(
                         theme.palette ?? appColorTheme,
                         Brightness.dark,
+                        details,
                       );
                       return WidgetThemeSwatch(
                         id: theme.name,

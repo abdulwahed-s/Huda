@@ -121,6 +121,9 @@ class _QuranVerseWidgetTabState extends State<QuranVerseWidgetTab> {
     final appColorTheme = context.select<ThemeCubit, AppColorTheme>(
       (c) => c.state.colorTheme,
     );
+    final details = context.select<ThemeCubit, HudaDetails?>(
+      (c) => c.state.savedDetails,
+    );
     final effective = _settings.effectiveLanguage(
       Localizations.localeOf(context).languageCode,
     );
@@ -131,6 +134,7 @@ class _QuranVerseWidgetTabState extends State<QuranVerseWidgetTab> {
         child: QuranWidgetPreview(
           settings: _settings,
           palette: palette,
+          details: details,
           language: effective,
         ),
       ),
@@ -232,6 +236,7 @@ class _QuranVerseWidgetTabState extends State<QuranVerseWidgetTab> {
                       final p = QuranWidgetPreview.colorsFor(
                         theme.palette ?? appColorTheme,
                         Brightness.dark,
+                        details,
                       );
                       return WidgetThemeSwatch(
                         id: theme.name,

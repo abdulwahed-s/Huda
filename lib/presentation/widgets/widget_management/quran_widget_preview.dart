@@ -6,6 +6,7 @@ import 'package:huda/core/services/quran_widget_catalog.dart';
 import 'package:huda/core/services/quran_widget_service.dart';
 import 'package:huda/core/services/quran_widget_style.dart';
 import 'package:huda/core/theme/app_colors.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 
 /// The Quran verse widget as the home screen shows it (medium), redrawn in
@@ -18,6 +19,7 @@ class QuranWidgetPreview extends StatelessWidget {
     super.key,
     required this.settings,
     required this.palette,
+    this.details,
     required this.language,
   });
 
@@ -25,6 +27,9 @@ class QuranWidgetPreview extends StatelessWidget {
 
   /// The palette the widget paints with (its own choice, or the app's).
   final AppColorTheme palette;
+
+  /// The app's "Details" choice.
+  final HudaDetails? details;
 
   /// The translation language, or null when the ayah stands alone.
   final String? language;
@@ -37,10 +42,18 @@ class QuranWidgetPreview extends StatelessWidget {
 
   /// The verse catalog the preview reads (loaded once).
   static Future<QuranWidgetCatalog> get catalog => _catalog;
-  static final _colors = <(AppColorTheme, Brightness), QuranWidgetColors>{};
+  static final _colors =
+      <(AppColorTheme, Brightness, HudaDetails?), QuranWidgetColors>{};
 
-  static QuranWidgetColors colorsFor(AppColorTheme palette, Brightness b) =>
-      _colors.putIfAbsent((palette, b), () => QuranWidgetColors.of(palette, b));
+  static QuranWidgetColors colorsFor(
+    AppColorTheme palette,
+    Brightness b, [
+    HudaDetails? details,
+  ]) => _colors.putIfAbsent((
+    palette,
+    b,
+    details,
+  ), () => QuranWidgetColors.of(palette, b, details));
 
   /// The pattern the medium widget gives this ayah in its rotation.
   static QuranWidgetPattern _patternFor(
@@ -61,7 +74,7 @@ class QuranWidgetPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
-    final colors = colorsFor(palette, brightness);
+    final colors = colorsFor(palette, brightness, details);
     final appLanguage = Localizations.localeOf(context).languageCode;
     return MediaQuery.withNoTextScaling(
       child: FutureBuilder<QuranWidgetCatalog>(
@@ -159,7 +172,7 @@ class _QuranWidgetFace extends StatelessWidget {
             name: name == null
                 ? null
                 : TextSpan(
-                    text: arabicName ? name : name!.toUpperCase(),
+                    text: arabicName ? name : context.capitals(name!),
                     style: nameStyle,
                   ),
             nameRtl: arabicName,

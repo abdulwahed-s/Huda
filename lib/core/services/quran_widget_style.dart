@@ -58,9 +58,13 @@ class QuranWidgetColors {
 
   /// Dark: the palette's deep chrome plate with luminous gilt. Light: a page
   /// tinted with the palette, the ayah in its deep ink, engraved gilt.
-  factory QuranWidgetColors.of(AppColorTheme palette, Brightness brightness) {
+  factory QuranWidgetColors.of(
+    AppColorTheme palette,
+    Brightness brightness, [
+    HudaDetails? details,
+  ]) {
     if (brightness == Brightness.dark) {
-      final t = WidgetLanternTokens.of(palette, Brightness.dark);
+      final t = WidgetLanternTokens.of(palette, Brightness.dark, details);
       return QuranWidgetColors(
         field: t.chrome,
         fieldEnd: t.chromeEnd,
@@ -76,7 +80,7 @@ class QuranWidgetColors {
         rosette: t.gilt,
       );
     }
-    final t = WidgetLanternTokens.of(palette, Brightness.light);
+    final t = WidgetLanternTokens.of(palette, Brightness.light, details);
     final page = Color.lerp(t.surface, t.chromeEnd, 0.04)!;
     return QuranWidgetColors(
       field: Color.lerp(t.surface, t.chromeEnd, 0.18)!,
@@ -111,11 +115,14 @@ class QuranWidgetColors {
 
   /// The `quranWidgetColors` payload: both appearances, so the widget can
   /// follow the system's light/dark switch without waiting for the app.
-  static String payload(AppColorTheme palette) => jsonEncode({
+  static String payload(
+    AppColorTheme palette, [
+    HudaDetails? details,
+  ]) => jsonEncode({
     'version': 1,
     'palette': palette.name,
-    'light': QuranWidgetColors.of(palette, Brightness.light).toJson(),
-    'dark': QuranWidgetColors.of(palette, Brightness.dark).toJson(),
+    'light': QuranWidgetColors.of(palette, Brightness.light, details).toJson(),
+    'dark': QuranWidgetColors.of(palette, Brightness.dark, details).toJson(),
   });
 }
 

@@ -5,6 +5,7 @@ import 'package:huda/core/services/prayer_widget_service.dart';
 import 'package:huda/core/services/prayer_widget_style.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/app_fonts.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -18,6 +19,7 @@ class PrayerWidgetPreview extends StatelessWidget {
     super.key,
     required this.settings,
     required this.palette,
+    this.details,
     required this.languageCode,
   });
 
@@ -26,21 +28,29 @@ class PrayerWidgetPreview extends StatelessWidget {
   /// The palette the widget paints with (its own choice, or the app's).
   final AppColorTheme palette;
 
+  /// The app's "Details" choice.
+  final HudaDetails? details;
+
   /// The widget's language (its own choice, or the app's).
   final String languageCode;
 
   static const size = Size(364, 170);
-  static final _colors = <(AppColorTheme, Brightness), PrayerWidgetColors>{};
+  static final _colors =
+      <(AppColorTheme, Brightness, HudaDetails?), PrayerWidgetColors>{};
 
-  static PrayerWidgetColors colorsFor(AppColorTheme palette, Brightness b) =>
-      _colors.putIfAbsent((
-        palette,
-        b,
-      ), () => PrayerWidgetColors.of(palette, b));
+  static PrayerWidgetColors colorsFor(
+    AppColorTheme palette,
+    Brightness b, [
+    HudaDetails? details,
+  ]) => _colors.putIfAbsent((
+    palette,
+    b,
+    details,
+  ), () => PrayerWidgetColors.of(palette, b, details));
 
   @override
   Widget build(BuildContext context) {
-    final colors = colorsFor(palette, Theme.of(context).brightness);
+    final colors = colorsFor(palette, Theme.of(context).brightness, details);
     final l10n = lookupAppLocalizations(Locale(languageCode));
     final numerals =
         HudaNumeralsScope.maybeOf(context) ?? HudaNumerals.automatic;
@@ -393,7 +403,7 @@ class _PrayerWidgetFace extends StatelessWidget {
 
   bool get _latin => !const {'ar', 'ur', 'bn'}.contains(l10n.localeName);
 
-  String _eyebrow(String text) => _latin ? text.toUpperCase() : text;
+  String _eyebrow(String text) => _latin ? capitals(text, l10n.localeName) : text;
 
   TextStyle _eyebrowStyle() => _style(
     _latin ? 10 : 12,
