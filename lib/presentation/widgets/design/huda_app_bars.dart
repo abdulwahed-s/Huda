@@ -3,6 +3,7 @@ import 'dart:ui' show DisplayFeatureType;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/window_class.dart';
 import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
@@ -512,17 +513,16 @@ class HudaLandingAppBar extends StatelessWidget {
   Widget _bar(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.tokens;
-    final media = MediaQuery.of(context);
+    final padding = MediaQuery.paddingOf(context);
     final compactHeight = context.windowClass.isCompactHeight;
     final titleStyle = theme.textTheme.headlineLarge!.copyWith(
       color: tokens.onChrome,
     );
     final eyebrowStyle = context.type.eyebrow.copyWith(color: tokens.gilt);
-    final scaler = media.textScaler.clamp(maxScaleFactor: _chromeTitleMaxScale);
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _chromeTitleMaxScale);
 
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.crossAxisExtent;
+    return SliverWidthBuilder(
+      builder: (context, width) {
         final gutter = tokens.space.gutter(width);
         final cap = contentMaxWidth;
         final inset = cap == null ? 0.0 : math.max(0.0, (width - cap) / 2);
@@ -533,8 +533,8 @@ class HudaLandingAppBar extends StatelessWidget {
         final textWidth = math.max(
           120.0,
           width -
-              media.padding.left -
-              media.padding.right -
+              padding.left -
+              padding.right -
               gutter * 2 -
               inset * 2 -
               reserve,
@@ -551,7 +551,7 @@ class HudaLandingAppBar extends StatelessWidget {
           return height;
         }
 
-        final minExtent = media.padding.top + kToolbarHeight;
+        final minExtent = padding.top + kToolbarHeight;
         final titleBlock =
             (titleMark != null
                 ? titleMarkHeight
@@ -580,7 +580,7 @@ class HudaLandingAppBar extends StatelessWidget {
               inset:
                   gutter +
                   inset +
-                  (rtl ? media.padding.right : media.padding.left),
+                  (rtl ? padding.right : padding.left),
             ),
             title: title,
             eyebrow: eyebrow,
@@ -659,15 +659,15 @@ class _LandingDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
     final theme = Theme.of(context);
-    final media = MediaQuery.of(context);
+    final padding = MediaQuery.paddingOf(context);
     final range = maxHeight - minHeight;
     final t = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
     final height = math.max(minHeight, maxExtent - shrinkOffset);
     final art = this.art;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final startInset = rtl ? media.padding.right : media.padding.left;
-    final endInset = rtl ? media.padding.left : media.padding.right;
-    final artTop = media.padding.top + kToolbarHeight - 4;
+    final startInset = rtl ? padding.right : padding.left;
+    final endInset = rtl ? padding.left : padding.right;
+    final artTop = padding.top + kToolbarHeight - 4;
     final artHeight = maxHeight - artTop;
     final onChromeArt = OrnamentStyle.of(context, onChrome: true);
 
@@ -727,8 +727,8 @@ class _LandingDelegate extends SliverPersistentHeaderDelegate {
                   bottom: tokens.space.xl + _more,
                   child: Opacity(
                     opacity: (1 - t * 1.8).clamp(0.0, 1.0),
-                    child: MediaQuery(
-                      data: media.copyWith(textScaler: scaler),
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: _chromeTitleMaxScale,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
@@ -777,8 +777,8 @@ class _LandingDelegate extends SliverPersistentHeaderDelegate {
                             : 1,
                         child: toolbarMark != null
                             ? Semantics(label: title, child: toolbarMark)
-                            : MediaQuery(
-                                data: media.copyWith(textScaler: scaler),
+                            : MediaQuery.withClampedTextScaling(
+                                maxScaleFactor: _chromeTitleMaxScale,
                                 child: Text(
                                   title,
                                   maxLines: 1,

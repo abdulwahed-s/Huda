@@ -8,6 +8,8 @@ import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_countdown.dart';
 import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
+import 'package:huda/presentation/widgets/design/huda_cover.dart';
+import 'package:huda/presentation/widgets/design/huda_first_screen.dart';
 import 'package:vibration/vibration.dart';
 
 
@@ -177,8 +179,10 @@ class _HudaRevealState extends State<HudaReveal>
     final delay = HudaReveal._stagger * _slot;
     _controller
       ..duration = motion.medium + delay
-      ..value = 0
-      ..forward();
+      ..value = 0;
+    HudaFirstScreen.whenShown(() {
+      if (mounted) _controller.forward();
+    });
   }
 
   @override
@@ -386,7 +390,8 @@ Future<T?> pushFromCard<T>(BuildContext cardContext, WidgetBuilder builder) {
     PageRouteBuilder<T>(
       transitionDuration: duration,
       reverseTransitionDuration: duration,
-      pageBuilder: (context, _, _) => themes.wrap(builder(context)),
+      pageBuilder: (context, _, _) =>
+          HudaUncovered(child: themes.wrap(builder(context))),
       transitionsBuilder: (context, animation, _, child) {
         if (origin == null) {
           return FadeTransition(opacity: animation, child: child);
@@ -406,6 +411,7 @@ Future<T?> pushFromCard<T>(BuildContext cardContext, WidgetBuilder builder) {
             final radius = const HudaRadii().lg * (1 - t);
             return ClipRRect(
               clipper: _RectClipper(rect, radius),
+              clipBehavior: t < 1 ? Clip.antiAlias : Clip.none,
               child: FadeTransition(
                 opacity: CurvedAnimation(
                   parent: animation,

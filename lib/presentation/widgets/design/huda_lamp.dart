@@ -1,40 +1,49 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/presentation/widgets/design/huda_calm_loop.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 
 class HudaLampSpinner extends StatefulWidget {
-  const HudaLampSpinner({super.key, this.size = 20, this.color});
+  const HudaLampSpinner({
+    super.key,
+    this.size = 20,
+    this.color,
+    this.step = const Duration(milliseconds: 22),
+  });
 
   final double size;
 
   final Color? color;
 
+  final Duration step;
+
   @override
   State<HudaLampSpinner> createState() => _HudaLampSpinnerState();
 }
 
-class _HudaLampSpinnerState extends State<HudaLampSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 3200),
+class _HudaLampSpinnerState extends State<HudaLampSpinner> {
+  final _turn = ValueNotifier<double>(0);
+  late final _loop = HudaCalmLoop(
+    (seconds) => _turn.value = (_turn.value + seconds / 3.2) % 1,
+    step: widget.step,
   );
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
+    _loop.run(
+      !MediaQuery.disableAnimationsOf(context) &&
+          TickerMode.valuesOf(context).enabled,
+    );
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _loop.dispose();
+    _turn.dispose();
     super.dispose();
   }
 
@@ -48,12 +57,7 @@ class _HudaLampSpinnerState extends State<HudaLampSpinner>
       child: RepaintBoundary(
         child: SizedBox.square(
           dimension: widget.size,
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) => CustomPaint(
-              painter: _LampPainter(t: _controller.value, color: color),
-            ),
-          ),
+          child: CustomPaint(painter: _LampPainter(_turn, color)),
         ),
       ),
     );
@@ -61,9 +65,9 @@ class _HudaLampSpinnerState extends State<HudaLampSpinner>
 }
 
 class _LampPainter extends CustomPainter {
-  const _LampPainter({required this.t, required this.color});
+  _LampPainter(this.turn, this.color) : super(repaint: turn);
 
-  final double t;
+  final ValueListenable<double> turn;
   final Color color;
 
   @override
@@ -71,7 +75,7 @@ class _LampPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2 - 1.2;
     final stroke = (size.shortestSide / 12).clamp(1.2, 2.4);
-    final turn = t * math.pi * 2;
+    final t = this.turn.value, turn = t * math.pi * 2;
     final breath = 0.5 + 0.2 * math.sin(t * math.pi * 4);
     final side = r * math.sqrt1_2 * 2;
     for (final (angle, alpha) in [(turn, 1.0), (turn + math.pi / 4, breath)]) {
@@ -92,7 +96,7 @@ class _LampPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LampPainter old) => old.t != t || old.color != color;
+  bool shouldRepaint(_LampPainter old) => old.turn != turn || old.color != color;
 }
 
 class HudaLamp extends StatelessWidget {
