@@ -89,11 +89,9 @@ class _AsrStepState extends State<AsrStep> {
 
   bool _saving = false;
 
+  /// The place in use: it is saved only once its alerts are scheduled.
   String get _country =>
-      OnboardingScope.read(context).environment.cache.getDataString(
-        key: PrayerTimesCalculator.countryCodeKey,
-      ) ??
-      '';
+      context.read<PrayerTimesCubit>().calculationCountryCode;
 
   ({String token, bool suggested}) _suggest() {
     final cubit = context.read<PrayerTimesCubit>();
@@ -102,20 +100,21 @@ class _AsrStepState extends State<AsrStep> {
         state is PrayerTimesLoaded && state.placemarks.isNotEmpty
         ? state.placemarks.first.isoCountryCode
         : null;
-    final cache = OnboardingScope.read(context).environment.cache;
     return onboardingAsrSuggestion(
       savedToken: cubit.madhabToken,
-      countryCode:
-          placemarkCountry ??
-          cache.getDataString(key: PrayerTimesCalculator.countryCodeKey),
+      countryCode: placemarkCountry ?? (_country.isEmpty ? null : _country),
       languageCode: Localizations.localeOf(context).languageCode,
     );
   }
 
   DateTime? _asr(Madhab madhab) {
     final cubit = context.read<PrayerTimesCubit>();
-    final cache = OnboardingScope.read(context).environment.cache;
-    final coordinates = PrayerTimesCalculator.coordinatesFromCache(cache);
+    final place = cubit.displayLocation;
+    final coordinates = place != null
+        ? Coordinates(place.latitude, place.longitude)
+        : PrayerTimesCalculator.coordinatesFromCache(
+            OnboardingScope.read(context).environment.cache,
+          );
     if (coordinates == null) return null;
     try {
       final times = PrayerTimesCalculator.compute(
