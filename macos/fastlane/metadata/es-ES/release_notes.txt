@@ -1,2 +1,7 @@
-Corregido el fallo al descargar las páginas del Mushaf.
-Si se corta la conexión, la descarga ahora continúa donde se detuvo.
+79 tarjetas de felicitación para el Eid, Ramadán, bodas, nacimientos y más, en sobres ilustrados.
+Comparte aleyas, páginas del Mushaf y tarjetas en vídeo.
+Nuevos estilos de imagen para compartir aleyas, adhkar y hadices.
+Cinco nuevos temas de color.
+Filtra los recitadores por riwaya, como Hafs, Warsh o Qalun.
+Inicio más rápido y pantallas más fluidas.
+Huda ahora requiere macOS 12 o posterior.

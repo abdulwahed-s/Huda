@@ -1,2 +1,7 @@
-Correction de l’échec du téléchargement des pages du Mushaf.
-Si la connexion est coupée, le téléchargement reprend désormais là où il s’était arrêté.
+79 cartes de vœux pour l’Aïd, le Ramadan, un mariage, une naissance et plus, dans des enveloppes illustrées.
+Partagez des versets, des pages du Mushaf et des cartes en vidéo.
+Nouveaux styles d’image pour partager versets, adhkar et hadiths.
+Cinq nouveaux thèmes de couleur.
+Filtrez les récitateurs par riwaya, comme Hafs, Warsh ou Qaloun.
+Démarrage plus rapide et écrans plus fluides.
+Huda nécessite désormais macOS 12 ou version ultérieure.
