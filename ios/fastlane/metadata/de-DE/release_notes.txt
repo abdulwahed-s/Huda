@@ -1,2 +1,7 @@
-Behoben: Mushaf-Seiten ließen sich nicht herunterladen.
-Bricht die Verbindung ab, wird der Download jetzt an derselben Stelle fortgesetzt.
+79 Grußkarten für Eid, Ramadan, Hochzeiten, Geburten und mehr, in illustrierten Umschlägen.
+Teile Verse, Mushaf-Seiten und Karten als Video.
+Neue Bildstile zum Teilen von Versen, Adhkar und Hadithen.
+Fünf neue Farbdesigns mit passendem App-Symbol.
+Rezitatoren nach Riwaya filtern, etwa Hafs, Warsch oder Qalun.
+Schnellerer Start und flüssigere Ansichten.
+Behoben: Bei manchen Neuinstallationen wurden keine Gebetshinweise geplant.
