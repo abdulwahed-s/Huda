@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -142,8 +143,9 @@ class _RamadanFastState extends State<RamadanFast> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          (widget.isRamadan ? l10n.ramadanTodaysFast : l10n.today)
-              .toUpperCase(),
+          context.capitals(
+            widget.isRamadan ? l10n.ramadanTodaysFast : l10n.today,
+          ),
           style: context.type.eyebrow.copyWith(color: tokens.gilt),
         ),
         SizedBox(height: space.sm),

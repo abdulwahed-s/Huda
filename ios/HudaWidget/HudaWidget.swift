@@ -127,7 +127,7 @@ struct HudaWidgetEntryView: View {
                     colors: colors,
                     fullColor: isFullColor,
                     cartouche: entry.snapshot.surahName.map { name in
-                        let size = QuranStrapCartouche.size(name: name, arabicScript: isArabicScriptName)
+                        let size = QuranStrapCartouche.size(name: name, language: entry.snapshot.appLanguage)
                         return CGRect(
                             x: frame.crown.x - size.width / 2,
                             y: frame.crown.y - size.height / 2,
@@ -161,7 +161,7 @@ struct HudaWidgetEntryView: View {
                 if let name = entry.snapshot.surahName {
                     QuranStrapCartouche(
                         name: name,
-                        arabicScript: isArabicScriptName,
+                        language: entry.snapshot.appLanguage,
                         colors: colors,
                         fullColor: isFullColor
                     )
@@ -176,8 +176,6 @@ struct HudaWidgetEntryView: View {
     }
 
     private var isFullColor: Bool { renderingMode == .fullColor }
-
-    private var isArabicScriptName: Bool { ["ar", "ur"].contains(entry.snapshot.appLanguage) }
 
     private var isDark: Bool {
         switch entry.snapshot.appearance {
@@ -311,16 +309,24 @@ private struct QuranStrapOrnament: View {
 
 private struct QuranStrapCartouche: View {
     let name: String
-    let arabicScript: Bool
+    let language: String
     let colors: QuranWidgetColorSet
     let fullColor: Bool
 
+    static func isArabicScript(_ language: String) -> Bool { ["ar", "ur"].contains(language) }
+
+    /// Capitals by the app language's rules: the Turkish "i" becomes "İ".
+    static func label(_ name: String, _ language: String) -> String {
+        isArabicScript(language) ? name : name.uppercased(with: Locale(identifier: language))
+    }
+
     /// The cartouche's outer size (label, padding and both rings).
-    static func size(name: String, arabicScript: Bool) -> CGSize {
+    static func size(name: String, language: String) -> CGSize {
+        let arabicScript = isArabicScript(language)
         let font = arabicScript
             ? (WidgetTextFont(name: "Amiri-Bold", size: 12.5) ?? WidgetTextFont.systemFont(ofSize: 12.5))
             : WidgetTextFont.systemFont(ofSize: 9.5, weight: .bold)
-        let text = arabicScript ? name : name.uppercased()
+        let text = label(name, language)
         let measured = (text as NSString).size(withAttributes: [.font: font, .kern: arabicScript ? 0 : 1.6])
         return CGSize(
             width: ceil(measured.width) + 24 + 6.8,
@@ -329,7 +335,8 @@ private struct QuranStrapCartouche: View {
     }
 
     var body: some View {
-        let label = Text(arabicScript ? name : name.uppercased())
+        let arabicScript = Self.isArabicScript(language)
+        let label = Text(Self.label(name, language))
             .font(arabicScript ? .custom("Amiri-Bold", size: 12.5) : .system(size: 9.5, weight: .bold))
             .tracking(arabicScript ? 0 : 1.6)
             .foregroundStyle(fullColor ? colors.name : Color.primary)

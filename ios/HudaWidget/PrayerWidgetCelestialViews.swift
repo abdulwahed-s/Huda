@@ -429,7 +429,7 @@ struct PrayerFaceContext {
 
     /// A date's eyebrow: small capitals in Latin scripts.
     func eyebrow(_ text: String) -> Text {
-        Text(latin ? text.uppercased() : text)
+        Text(latin ? text.uppercased(with: Locale(identifier: format.language)) : text)
             .font(font(latin ? 10 : 12, bold: true))
             .tracking(latin ? 1.7 * k : 0)
             .foregroundColor(colors.gilt)

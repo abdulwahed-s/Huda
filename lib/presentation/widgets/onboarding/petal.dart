@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 
@@ -115,7 +116,7 @@ class PetalHeading extends StatelessWidget {
           rule(false),
           Flexible(
             child: Text(
-              text.toUpperCase(),
+              context.capitals(text),
               textAlign: TextAlign.center,
               style: context.type.eyebrow.copyWith(
                 color: gold,

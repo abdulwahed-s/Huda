@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/services/prayer_moment_resolver.dart';
 import 'package:huda/core/services/prayer_time_zone_service.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
@@ -378,18 +379,18 @@ class HomeLitCount extends StatelessWidget {
       TextSpan(
         children: [
           TextSpan(
-            text:
-                (next.started
-                        ? l10n.prayerHeroStarted
-                        : iftar
-                        ? l10n.iftarLabel
-                        : l10n.nextPrayer)
-                    .toUpperCase(),
+            text: context.capitals(
+              next.started
+                  ? l10n.prayerHeroStarted
+                  : iftar
+                  ? l10n.iftarLabel
+                  : l10n.nextPrayer,
+            ),
           ),
           if (!iftar) ...[
             const TextSpan(text: '  ·  '),
             TextSpan(
-              text: next.name.toUpperCase(),
+              text: context.capitals(next.name),
               style: TextStyle(color: tokens.onChrome),
             ),
           ],

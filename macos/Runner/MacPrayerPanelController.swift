@@ -331,7 +331,7 @@ private struct MacPrayerFocusView: View {
   private var content: some View {
     VStack(alignment: .leading, spacing: 0) {
       Text(rtl ? "\(controller.text("now", "Now")) · \(controller.dayText)"
-           : "\(controller.text("now", "Now")) · \(controller.dayText)".uppercased())
+           : "\(controller.text("now", "Now")) · \(controller.dayText)".uppercased(with: Locale(identifier: controller.localeCode)))
         .font(amiri(immersive ? (rtl ? 17 : 13) : (rtl ? 13 : 10.5), bold: true))
         .tracking(rtl ? 0 : immersive ? 3.1 : 1.9)
         .foregroundColor(ornament)

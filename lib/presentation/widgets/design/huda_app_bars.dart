@@ -4,6 +4,7 @@ import 'dart:ui' show DisplayFeatureType;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/layout/window_class.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
@@ -565,7 +566,7 @@ class HudaLandingAppBar extends StatelessWidget {
                 : measure(title, titleStyle, 3)) +
             (eyebrow == null
                 ? 0
-                : measure(eyebrow!.toUpperCase(), eyebrowStyle, 1) +
+                : measure(context.capitals(eyebrow!), eyebrowStyle, 1) +
                       tokens.space.xxs);
         final airy = context.windowClass.height >= WindowHeightClass.expanded;
         final maxExtent = compactHeight
@@ -742,7 +743,7 @@ class _LandingDelegate extends SliverPersistentHeaderDelegate {
                         children: [
                           if (eyebrow != null) ...[
                             Text(
-                              eyebrow!.toUpperCase(),
+                              context.capitals(eyebrow!),
                               style: eyebrowStyle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,

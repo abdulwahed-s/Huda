@@ -78,7 +78,7 @@ internal object QuranWidgetRenderer {
         drawMedallion(canvas, frame, colors)
         drawText(context, canvas, frame, family, snapshot)
         snapshot.surahName?.let { name ->
-            drawCartouche(context, canvas, frame, name, snapshot.appLanguage in setOf("ar", "ur"), colors)
+            drawCartouche(context, canvas, frame, name, snapshot.appLanguage, colors)
         }
         canvas.restore()
         return bitmap
@@ -195,9 +195,10 @@ internal object QuranWidgetRenderer {
         canvas: Canvas,
         frame: QuranStrapFrame,
         name: String,
-        arabicScript: Boolean,
+        language: String,
         colors: QuranWidgetColorSet,
     ) {
+        val arabicScript = language in setOf("ar", "ur")
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = colors.name
             if (arabicScript) {
@@ -209,7 +210,7 @@ internal object QuranWidgetRenderer {
                 letterSpacing = 0.17f
             }
         }
-        val text = if (arabicScript) name else name.uppercase()
+        val text = if (arabicScript) name else name.uppercase(java.util.Locale.forLanguageTag(language))
         val textWidth = min(paint.measureText(text), frame.radiusX * 1.4f)
         val pill = RectF(
             frame.cx - (textWidth + 24f) / 2f,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
 import 'package:huda/core/layout/fold.dart';
@@ -172,7 +173,7 @@ class _PlateEyebrow extends StatelessWidget {
     final tokens = context.tokens;
     final arabicScript = Directionality.of(context) == TextDirection.rtl;
     return Text(
-      arabicScript ? text : text.toUpperCase(),
+      arabicScript ? text : context.capitals(text),
       style: context.type.eyebrow.copyWith(
         color: tokens.gilt,
         letterSpacing: arabicScript ? 0 : null,

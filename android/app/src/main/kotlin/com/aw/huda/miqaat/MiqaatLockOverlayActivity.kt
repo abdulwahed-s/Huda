@@ -150,7 +150,11 @@ class MiqaatLockOverlayActivity : Activity() {
 
         words = column(Gravity.CENTER_VERTICAL)
         if (end != null) words.add(label(if (rtl) 14f else 11.5f, tone.gilt, bold = true).apply {
-            if (!rtl) { letterSpacing = 0.19f; isAllCaps = true }
+            if (!rtl) {
+                // Capitals by the app language's rules: the Turkish "i" becomes "İ".
+                if (look.digits != "urdu") look.language?.let { textLocale = Locale.forLanguageTag(it) }
+                letterSpacing = 0.19f; isAllCaps = true
+            }
             text = look.string("until")?.replace("{time}", end) ?: getString(R.string.miqaat_lock_until, end)
         })
         words.add(label(if (compact) 24f else 28f, tone.ink, bold = rtl).apply {

@@ -1,6 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/services/prayer_display_name.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/presentation/widgets/design/huda_countdown.dart';
 import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
@@ -308,7 +309,7 @@ class _Words extends StatelessWidget {
     );
 
     final eyebrow = Text(
-      (elapsed ? l10n.prayerHeroStarted : l10n.nextPrayer).toUpperCase(),
+      context.capitals(elapsed ? l10n.prayerHeroStarted : l10n.nextPrayer),
       style: context.type.eyebrow.copyWith(
         color: tokens.gilt,
         shadows: prayerSkyTextShadows,

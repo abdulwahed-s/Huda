@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/books/books_identity.dart';
@@ -22,7 +23,7 @@ String bookLanguageName(
         ? fallback
         : code.toUpperCase();
   }
-  return name[0].toUpperCase() + name.substring(1);
+  return context.capitals(name[0]) + name.substring(1);
 }
 
 const double bookAspect = 0.68;

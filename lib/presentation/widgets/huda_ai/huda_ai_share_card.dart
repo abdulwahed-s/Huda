@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/counseling_response_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -473,7 +474,7 @@ class HudaAiShareStyle extends ShareStyle {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  eyebrow.toUpperCase(),
+                  context.capitals(eyebrow),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.type.eyebrow.copyWith(color: scheme.tertiary),

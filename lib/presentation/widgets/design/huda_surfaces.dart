@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 
@@ -38,7 +39,7 @@ class HudaEyebrow extends StatelessWidget {
     header: header,
     headingLevel: header ? 2 : null,
     child: Text(
-      text.toUpperCase(),
+      context.capitals(text),
       style: context.type.eyebrow.copyWith(color: color),
     ),
   );

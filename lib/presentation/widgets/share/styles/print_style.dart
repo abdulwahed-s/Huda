@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/services/share_font_service.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/hadith_details/hadith_text.dart';
@@ -369,7 +370,7 @@ class PrintStyle extends ShareStyle {
       _ => mood.brass,
     };
     return Text(
-      caps ? title.toUpperCase() : title,
+      caps ? capitals(title, language) : title,
       // Urdu uses the Arabic surah title, unlike localized prose.
       locale: c is QuranShareContent && language == 'ur' ? const Locale('ar') : null,
       textAlign: TextAlign.center,

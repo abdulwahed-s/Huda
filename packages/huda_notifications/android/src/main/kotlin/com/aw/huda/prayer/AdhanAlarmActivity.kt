@@ -167,7 +167,11 @@ class AdhanAlarmActivity : Activity() {
         // The words: date, the prayer and its time, the adhan's own call and its meaning, a hadith.
         words = column(Gravity.CENTER_VERTICAL)
         eyebrow = label(if (rtl) 14f * k else 11.5f * k, tone.gilt, bold = true).apply {
-            if (!rtl) { letterSpacing = 0.19f; isAllCaps = true }
+            if (!rtl) {
+                // Capitals by the app language's rules: the Turkish "i" becomes "İ".
+                if (look.digits != "urdu") textLocale = Locale.forLanguageTag(locale.replace('_', '-'))
+                letterSpacing = 0.19f; isAllCaps = true
+            }
         }
         words.add(eyebrow)
         title = label((if (c) 44f else 58f) * k, tone.ink, bold = rtl).apply {

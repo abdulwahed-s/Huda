@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/share_font_service.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -186,7 +187,7 @@ class MushafStyle extends ShareStyle {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                rtl ? title : title.toUpperCase(),
+                rtl ? title : capitals(title, language),
                 locale: title == name ? nameLocale : null,
                 style: font(
                   kufi ? ShareFont.kufi.family : 'Amiri',

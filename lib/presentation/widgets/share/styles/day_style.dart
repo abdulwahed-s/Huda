@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:huda/core/services/share_font_service.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
 import '../share_pagination.dart';
@@ -148,7 +149,7 @@ class _DayCard extends StatelessWidget {
   Widget label(String value, {bool friday = false, bool heading = false}) {
     final caps = !rtl && leafCard;
     return text(
-      caps ? value.toUpperCase() : value,
+      caps ? capitals(value, d.language) : value,
       heading
           ? (rtl ? 13 : 11)
           : rtl

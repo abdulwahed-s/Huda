@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
@@ -68,7 +69,7 @@ class OnboardingStage extends StatelessWidget {
         children: [
           if (eyebrow != null) ...[
             Text(
-              eyebrow.toUpperCase(),
+              context.capitals(eyebrow),
               textAlign: slim ? TextAlign.start : TextAlign.center,
               style: context.type.eyebrow.copyWith(
                 color: tokens.gilt,
@@ -198,12 +199,13 @@ class OnboardingStepHeading extends StatelessWidget {
       children: [
         if (step.isChoice || state.reviewing) ...[
           Text(
-            (state.reviewing
-                    ? step.label(l10n)
-                    : context.hudaFormat.localize(
-                        l10n.prayerSetupStepLabel(number, choices.length),
-                      ))
-                .toUpperCase(),
+            context.capitals(
+              state.reviewing
+                  ? step.label(l10n)
+                  : context.hudaFormat.localize(
+                      l10n.prayerSetupStepLabel(number, choices.length),
+                    ),
+            ),
             style: context.type.eyebrow.copyWith(
               color: theme.colorScheme.tertiary,
               fontFamilyFallback:

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -60,12 +61,11 @@ class RamadanPlate extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        (isRamadan
-                                ? l10n.ramadanYearLabel(
-                                    format.number(hijriYear),
-                                  )
-                                : l10n.ramadan)
-                            .toUpperCase(),
+                        context.capitals(
+                          isRamadan
+                              ? l10n.ramadanYearLabel(format.number(hijriYear))
+                              : l10n.ramadan,
+                        ),
                         style: context.type.eyebrow.copyWith(
                           color: tokens.gilt,
                         ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hijri_plus/hijri_plus.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/hijri_event.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -40,7 +41,7 @@ class CalendarDayPlate extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          (isToday ? '${l10n.today} · $weekday' : weekday).toUpperCase(),
+          context.capitals(isToday ? '${l10n.today} · $weekday' : weekday),
           style: context.type.eyebrow.copyWith(color: tokens.gilt),
         ),
         SizedBox(height: space.xxs),

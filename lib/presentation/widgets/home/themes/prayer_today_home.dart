@@ -8,6 +8,7 @@ import 'package:huda/core/layout/insets.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
 import 'package:huda/core/layout/window_class.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -474,7 +475,7 @@ class _Unavailable extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              l10n.prayerTimes.toUpperCase(),
+              context.capitals(l10n.prayerTimes),
               textAlign: TextAlign.center,
               style: context.type.eyebrow.copyWith(color: tokens.gilt),
             ),

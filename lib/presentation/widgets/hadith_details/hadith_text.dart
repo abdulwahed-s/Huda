@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/core/utils/hadith_text_formatter.dart';
 import 'package:huda/data/models/hadith_details_model.dart' as details;
@@ -223,7 +224,7 @@ String hadithGradeLabel(AppLocalizations t, String grade) {
   if (label.isEmpty) return label;
   final first = label[0];
   return RegExp('[a-z]').hasMatch(first)
-      ? first.toUpperCase() + label.substring(1)
+      ? capitals(first, t.localeName) + label.substring(1)
       : label;
 }
 

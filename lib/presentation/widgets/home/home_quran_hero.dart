@@ -6,6 +6,7 @@ import 'package:huda/core/quran/quran_display.dart';
 import 'package:huda/core/services/quran_audio_progress_service.dart';
 import 'package:huda/core/services/quran_radio_progress_service.dart';
 import 'package:huda/core/services/quran_widget_catalog.dart';
+import 'package:huda/core/theme/capitals.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/home/home_dashboard_data.dart';
@@ -194,7 +195,7 @@ class _HomeTodayAyahState extends State<HomeTodayAyah>
                   Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(text: l10n.todaysAyah.toUpperCase()),
+                        TextSpan(text: context.capitals(l10n.todaysAyah)),
                         TextSpan(
                           text:
                               '${format.separator}$surahName'
@@ -526,7 +527,7 @@ class _Half extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        eyebrow.toUpperCase(),
+                        context.capitals(eyebrow),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.type.eyebrow.copyWith(
@@ -759,7 +760,9 @@ class HomeKhatmaBand extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          '${l10n.khatmaLegendKhatma}${format.separator}$dayOf'.toUpperCase(),
+          context.capitals(
+            '${l10n.khatmaLegendKhatma}${format.separator}$dayOf',
+          ),
           style: eyebrow,
         ),
         SizedBox(height: space.xxs),
@@ -929,7 +932,7 @@ class _JuzMedallion extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      label.toUpperCase(),
+                      context.capitals(label),
                       style: context.type.eyebrow.copyWith(
                         color: tokens.onChromeMuted,
                         fontSize: 10,
