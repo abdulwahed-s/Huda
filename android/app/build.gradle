@@ -61,6 +61,12 @@ android {
         }
     }
 
+    androidResources {
+        noCompress += ["Amiri-Regular.ttf", "Amiri-Bold.ttf", "Amiri-Italic.ttf", "Amiri-BoldItalic.ttf",
+                       "hafs-uthmanic-v14-full-org.ttf", "Indopak.ttf", "surah-name-v4.ttf",
+                       "HudaBengaliDigits-Regular.ttf", "HudaBengaliDigits-Bold.ttf", "MaterialIcons-Regular.otf"]
+    }
+
     splits {
         abi {
             enable = hudaSplitPerAbi
