@@ -245,18 +245,18 @@ packages:
     dependency: "direct main"
     description:
       name: dart_pdf_editor
-      sha256: "3f1eb3b3df3a7049d4529f175d891d7c10f62f2eaef12910a9166940845869d6"
+      sha256: d65b418487e4158efa2686cc15ee3b4fe393d64bc6ba085be813344dc9e52f5f
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.0"
+    version: "16.6.0"
   dart_pdf_editor_assets:
     dependency: "direct main"
     description:
       name: dart_pdf_editor_assets
-      sha256: "5be824a871483a30e73e483e599e580a33de848a26549927b9563d799f3344c2"
+      sha256: "9aa06573fb4bb004efff84154130b2b6fed23fb8e7d64b0e4633cb28abab3fa7"
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.0"
+    version: "16.6.0"
   dbus:
     dependency: transitive
     description:
@@ -666,10 +666,10 @@ packages:
     dependency: transitive
     description:
       name: image
-      sha256: "1976370a4df3091bb0f72409c187ad1f9132a818bc6b95ca59c0bae1c75c688e"
+      sha256: c67d4eaad33702d3f0a9fb4becd90bc770ef2b9ffd10410a73335d8ce00b0b05
       url: "https://pub.dev"
     source: hosted
-    version: "4.9.2"
+    version: "4.14.0"
   integration_test:
     dependency: "direct dev"
     description: flutter
@@ -1007,26 +1007,26 @@ packages:
     dependency: transitive
     description:
       name: pdf_cos
-      sha256: "4b89c9e3376f0b95566f6643e04c4e920212c9c9a59286caff63974b0592bbc5"
+      sha256: "81aad495b30eafea325e01e3b440c78fae9f2b45eb5eb609018a86f67f33d4c0"
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.0"
+    version: "16.6.0"
   pdf_document:
     dependency: "direct main"
     description:
       name: pdf_document
-      sha256: cbd5cdb7db597f92d73e45e8e44ebeae531b028b9a843b53e23c061a33c07f5b
+      sha256: f17caeca794c2f1664d5b1b3f838a90505dd4bb23495731c61397f16d0709f4a
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.0"
+    version: "16.6.0"
   pdf_graphics:
     dependency: "direct main"
     description:
       name: pdf_graphics
-      sha256: fdc37b44bb43c8a6f61fdc35fc266492697e3199fc53daecc7b55402718b60f8
+      sha256: "5f2ea280324b7cbc9aeeac9384ff3c5d83fc4d972658fcded12183ab77a16284"
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.0"
+    version: "16.6.0"
   permission_handler:
     dependency: "direct main"
     description:
@@ -1644,10 +1644,10 @@ packages:
     dependency: transitive
     description:
       name: web
-      sha256: "868d88a33d8a87b18ffc05f9f030ba328ffefba92d6c127917a2ba740f9cfe4a"
+      sha256: e119e82ac4795c7925103b7cf3768191f33941b99e7ccffbd6c645201d9f606b
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.1"
+    version: "1.1.2"
   web_socket:
     dependency: transitive
     description:
