@@ -2839,6 +2839,8 @@
   "windowsCloseConfirm": "Tutup",
   "windowsCloseKeepsPrayers": "Waktu dan peringatan solat terus berjalan dari bar tugas.",
   "windowsExitAsk": "Tanya sebelum keluar",
+  "appIcon": "Ikon aplikasi",
+  "appIconMyColor": "Warna saya",
   "numeralsAutomatic": "Automatik",
   "numeralsAutomaticDescription": "Mengikut bahasa aplikasi",
   "numeralsWestern": "Barat",

@@ -2768,6 +2768,8 @@
   "windowsCloseConfirm": "بند کریں",
   "windowsCloseKeepsPrayers": "نماز کے اوقات اور یاددہانیاں ٹاسک بار سے جاری رہیں گی۔",
   "windowsExitAsk": "بند کرنے سے پہلے پوچھیں",
+  "appIcon": "ایپ کا آئیکن",
+  "appIconMyColor": "میرا رنگ",
   "numeralsAutomatic": "خودکار",
   "numeralsAutomaticDescription": "ایپ کی زبان کے مطابق",
   "numeralsWestern": "مغربی",

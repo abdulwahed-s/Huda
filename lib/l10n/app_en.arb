@@ -7213,6 +7213,14 @@
   "windowsCloseKeepsPrayers": "Prayer times and alerts carry on from the taskbar.",
   "@windowsCloseKeepsPrayers": {"description": "Reassurance in the Windows close dialog: the taskbar companion keeps running"},
   "windowsExitAsk": "Ask before exiting",
+  "appIcon": "App icon",
+  "@appIcon": {
+    "description": "Settings › Appearance: heading of the app icon choice (Huda, or My color)"
+  },
+  "appIconMyColor": "My color",
+  "@appIconMyColor": {
+    "description": "App icon choice: the icon takes the color of the chosen color theme"
+  },
   "numeralsAutomatic": "Automatic",
   "@numeralsAutomatic": {
     "description": "Numerals choice: digits follow the app language"

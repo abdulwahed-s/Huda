@@ -2752,6 +2752,8 @@
   "windowsCloseConfirm": "Kapat",
   "windowsCloseKeepsPrayers": "Namaz vakitleri ve uyarıları görev çubuğundan devam eder.",
   "windowsExitAsk": "Çıkmadan önce sor",
+  "appIcon": "Uygulama simgesi",
+  "appIconMyColor": "Benim rengim",
   "numeralsAutomatic": "Otomatik",
   "numeralsAutomaticDescription": "Uygulama dilini izler",
   "numeralsWestern": "Batı",

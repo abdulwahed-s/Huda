@@ -7920,6 +7920,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get windowsExitAsk => 'Спрашивать перед выходом';
 
   @override
+  String get appIcon => 'Значок приложения';
+
+  @override
+  String get appIconMyColor => 'Мой цвет';
+
+  @override
   String get numeralsAutomatic => 'Автоматически';
 
   @override

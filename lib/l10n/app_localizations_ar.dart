@@ -7824,6 +7824,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get windowsExitAsk => 'السؤال قبل الإنهاء';
 
   @override
+  String get appIcon => 'أيقونة التطبيق';
+
+  @override
+  String get appIconMyColor => 'لوني المختار';
+
+  @override
   String get numeralsAutomatic => 'تلقائي';
 
   @override

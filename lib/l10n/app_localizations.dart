@@ -13827,6 +13827,18 @@ abstract class AppLocalizations {
   /// **'Ask before exiting'**
   String get windowsExitAsk;
 
+  /// Settings › Appearance: heading of the app icon choice (Huda, or My color)
+  ///
+  /// In en, this message translates to:
+  /// **'App icon'**
+  String get appIcon;
+
+  /// App icon choice: the icon takes the color of the chosen color theme
+  ///
+  /// In en, this message translates to:
+  /// **'My color'**
+  String get appIconMyColor;
+
   /// Numerals choice: digits follow the app language
   ///
   /// In en, this message translates to:

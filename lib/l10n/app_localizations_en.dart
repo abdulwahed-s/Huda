@@ -7853,6 +7853,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get windowsExitAsk => 'Ask before exiting';
 
   @override
+  String get appIcon => 'App icon';
+
+  @override
+  String get appIconMyColor => 'My color';
+
+  @override
   String get numeralsAutomatic => 'Automatic';
 
   @override

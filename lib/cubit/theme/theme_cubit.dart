@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/cache/cache_helper.dart';
+import 'package:huda/core/services/app_icon_service.dart';
 import 'package:huda/core/services/native_alarm_look.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/prayer_widget_service.dart';
@@ -40,6 +41,10 @@ class ThemeState {
   /// "Time format" (Settings, Appearance): 12- or 24-hour times app-wide.
   final HudaTimeFormat timeFormat;
 
+  /// "App icon" (Settings, Appearance): true for "My color", the palette's
+  /// icon; false for Huda's own.
+  final bool iconFollowsColor;
+
   ThemeState({
     required this.themeMode,
     required this.textScaleFactor,
@@ -50,6 +55,7 @@ class ThemeState {
     this.pureBlack = false,
     this.numerals = HudaNumerals.automatic,
     this.timeFormat = HudaTimeFormat.automatic,
+    this.iconFollowsColor = false,
   });
 
   ThemeState copyWith({
@@ -62,6 +68,7 @@ class ThemeState {
     bool? pureBlack,
     HudaNumerals? numerals,
     HudaTimeFormat? timeFormat,
+    bool? iconFollowsColor,
   }) {
     return ThemeState(
       themeMode: themeMode ?? this.themeMode,
@@ -73,6 +80,7 @@ class ThemeState {
       pureBlack: pureBlack ?? this.pureBlack,
       numerals: numerals ?? this.numerals,
       timeFormat: timeFormat ?? this.timeFormat,
+      iconFollowsColor: iconFollowsColor ?? this.iconFollowsColor,
     );
   }
 }
@@ -84,6 +92,7 @@ class ThemeCubit extends Cubit<ThemeState>
   static const _colorThemeKey = 'color_theme';
   static const _fontKey = 'font_family';
   static const _pureBlackKey = 'pure_black';
+  static const _iconFollowsColorKey = 'app_icon_follows_color';
 
   /// Set once the saved text size has been migrated from "replaces the
   /// device's text size" to "relative to it" (see `CombinedTextScaler`).
@@ -142,6 +151,8 @@ class ThemeCubit extends Cubit<ThemeState>
       prefs.getDataString(key: HudaTimeFormat.storageKey),
       legacyWidget: prefs.getDataString(key: HudaTimeFormat.legacyWidgetKey),
     );
+    final savedIconFollowsColor =
+        prefs.getData(key: _iconFollowsColorKey) == true;
     HudaHapticsSetting.enabled = savedHaptics;
 
     ThemeMode themeMode;
@@ -171,7 +182,9 @@ class ThemeCubit extends Cubit<ThemeState>
       pureBlack: savedPureBlack,
       numerals: savedNumerals,
       timeFormat: savedTimeFormat,
+      iconFollowsColor: savedIconFollowsColor,
     ));
+    AppIconService.syncAtLaunch(_icon);
   }
 
   Future<void> toggleTheme(bool useDark) async {
@@ -206,6 +219,7 @@ class ThemeCubit extends Cubit<ThemeState>
     await prefs.setString(_colorThemeKey, colorTheme.toString());
 
     emit(state.copyWith(colorTheme: colorTheme));
+    if (state.iconFollowsColor) AppIconService.apply(_icon, settle: true);
 
     await _updateWidgetTheme();
   }
@@ -218,6 +232,16 @@ class ThemeCubit extends Cubit<ThemeState>
     emit(state.copyWith(savedDetails: details));
 
     await _updateWidgetTheme();
+  }
+
+  AppColorTheme? get _icon => state.iconFollowsColor ? state.colorTheme : null;
+
+  /// The "App icon" choice: Huda's own, or the palette's.
+  Future<void> setIconFollowsColor(bool follows) async {
+    emit(state.copyWith(iconFollowsColor: follows));
+    AppIconService.apply(_icon);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_iconFollowsColorKey, follows);
   }
 
   Future<void> _updateWidgetTheme() async {

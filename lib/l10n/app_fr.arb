@@ -2756,6 +2756,8 @@
   "windowsCloseConfirm": "Fermer",
   "windowsCloseKeepsPrayers": "Les horaires et alertes de prière continuent depuis la barre des tâches.",
   "windowsExitAsk": "Demander avant de quitter",
+  "appIcon": "Icône de l’app",
+  "appIconMyColor": "Ma couleur",
   "numeralsAutomatic": "Automatique",
   "numeralsAutomaticDescription": "Suit la langue de l’app",
   "numeralsWestern": "Occidentaux",

@@ -7837,6 +7837,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get windowsExitAsk => 'بند کرنے سے پہلے پوچھیں';
 
   @override
+  String get appIcon => 'ایپ کا آئیکن';
+
+  @override
+  String get appIconMyColor => 'میرا رنگ';
+
+  @override
   String get numeralsAutomatic => 'خودکار';
 
   @override

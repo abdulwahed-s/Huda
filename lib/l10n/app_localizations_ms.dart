@@ -7873,6 +7873,12 @@ class AppLocalizationsMs extends AppLocalizations {
   String get windowsExitAsk => 'Tanya sebelum keluar';
 
   @override
+  String get appIcon => 'Ikon aplikasi';
+
+  @override
+  String get appIconMyColor => 'Warna saya';
+
+  @override
   String get numeralsAutomatic => 'Automatik';
 
   @override

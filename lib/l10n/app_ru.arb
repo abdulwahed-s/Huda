@@ -2752,6 +2752,8 @@
   "windowsCloseConfirm": "Закрыть",
   "windowsCloseKeepsPrayers": "Время и напоминания о намазе продолжат работать с панели задач.",
   "windowsExitAsk": "Спрашивать перед выходом",
+  "appIcon": "Значок приложения",
+  "appIconMyColor": "Мой цвет",
   "numeralsAutomatic": "Автоматически",
   "numeralsAutomaticDescription": "Как в языке приложения",
   "numeralsWestern": "Западные",

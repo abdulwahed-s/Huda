@@ -3122,6 +3122,8 @@
   "windowsCloseConfirm": "إغلاق",
   "windowsCloseKeepsPrayers": "تستمر مواقيت الصلاة وتنبيهاتها من شريط المهام.",
   "windowsExitAsk": "السؤال قبل الإنهاء",
+  "appIcon": "أيقونة التطبيق",
+  "appIconMyColor": "لوني المختار",
   "numeralsAutomatic": "تلقائي",
   "numeralsAutomaticDescription": "تتبع لغة التطبيق",
   "numeralsWestern": "غربية",

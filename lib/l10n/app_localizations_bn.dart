@@ -7835,6 +7835,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get windowsExitAsk => 'বন্ধ করার আগে জিজ্ঞেস করুন';
 
   @override
+  String get appIcon => 'অ্যাপ আইকন';
+
+  @override
+  String get appIconMyColor => 'আমার রঙ';
+
+  @override
   String get numeralsAutomatic => 'স্বয়ংক্রিয়';
 
   @override

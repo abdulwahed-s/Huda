@@ -7937,6 +7937,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get windowsExitAsk => 'Preguntar antes de salir';
 
   @override
+  String get appIcon => 'Icono de la app';
+
+  @override
+  String get appIconMyColor => 'Mi color';
+
+  @override
   String get numeralsAutomatic => 'Automático';
 
   @override

@@ -7828,6 +7828,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get windowsExitAsk => 'Çıkmadan önce sor';
 
   @override
+  String get appIcon => 'Uygulama simgesi';
+
+  @override
+  String get appIconMyColor => 'Benim rengim';
+
+  @override
   String get numeralsAutomatic => 'Otomatik';
 
   @override

@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/services/app_icon_service.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/theme/theme_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
+import 'package:huda/presentation/widgets/settings/app_icon_picker.dart';
 import 'package:huda/presentation/widgets/settings/color_theme_picker.dart';
 import 'package:huda/presentation/widgets/settings/details_picker.dart';
 import 'package:huda/presentation/widgets/settings/font_picker.dart';
@@ -47,7 +49,8 @@ Future<void> _show(
   builder: (_) => child,
 );
 
-/// Everything about color in one place: the palette, its details and pure black.
+/// Everything about color in one place: the palette, its details, the app
+/// icon and pure black.
 class ColorSettings extends StatelessWidget {
   const ColorSettings({super.key});
 
@@ -87,6 +90,15 @@ class ColorSettings extends StatelessWidget {
           selected: state.details,
           onSelected: themes.setDetails,
         ),
+        if (AppIconService.isSupported) ...[
+          SizedBox(height: space.md),
+          SettingsLabel(l10n.appIcon),
+          AppIconPicker(
+            theme: state.colorTheme,
+            followsColor: state.iconFollowsColor,
+            onChanged: themes.setIconFollowsColor,
+          ),
+        ],
         if (state.themeMode != ThemeMode.light) ...[
           SizedBox(height: space.xs),
           MediaQuery.removePadding(

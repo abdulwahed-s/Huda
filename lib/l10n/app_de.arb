@@ -2729,6 +2729,8 @@
   "windowsCloseConfirm": "Schließen",
   "windowsCloseKeepsPrayers": "Gebetszeiten und Erinnerungen laufen über die Taskleiste weiter.",
   "windowsExitAsk": "Vor dem Beenden fragen",
+  "appIcon": "App-Symbol",
+  "appIconMyColor": "Meine Farbe",
   "numeralsAutomatic": "Automatisch",
   "numeralsAutomaticDescription": "Folgt der App-Sprache",
   "numeralsWestern": "Westlich",

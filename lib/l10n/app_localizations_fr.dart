@@ -7968,6 +7968,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get windowsExitAsk => 'Demander avant de quitter';
 
   @override
+  String get appIcon => 'Icône de l’app';
+
+  @override
+  String get appIconMyColor => 'Ma couleur';
+
+  @override
   String get numeralsAutomatic => 'Automatique';
 
   @override

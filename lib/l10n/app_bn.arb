@@ -2855,6 +2855,8 @@
   "windowsCloseConfirm": "বন্ধ করুন",
   "windowsCloseKeepsPrayers": "নামাজের সময় ও সতর্কবার্তা টাস্কবার থেকে চলতে থাকবে।",
   "windowsExitAsk": "বন্ধ করার আগে জিজ্ঞেস করুন",
+  "appIcon": "অ্যাপ আইকন",
+  "appIconMyColor": "আমার রঙ",
   "numeralsAutomatic": "স্বয়ংক্রিয়",
   "numeralsAutomaticDescription": "অ্যাপের ভাষা অনুসরণ করে",
   "numeralsWestern": "পশ্চিমা",
