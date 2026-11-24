@@ -3,10 +3,11 @@ import 'package:huda/data/api/details_services.dart';
 import 'package:huda/data/models/hadith_details_model.dart';
 import 'package:huda/data/repository/details_repository.dart';
 import 'package:meta/meta.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'hadith_details_state.dart';
 
-class HadithDetailsCubit extends Cubit<HadithDetailsState> {
+class HadithDetailsCubit extends Cubit<HadithDetailsState> with SafeEmit<HadithDetailsState> {
   HadithDetailsCubit() : super(HadithDetailsInitial());
 
   final DetailsRepository detailsRepository =

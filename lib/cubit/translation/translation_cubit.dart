@@ -8,10 +8,11 @@ import 'package:huda/data/models/edition_model.dart' as edition;
 import 'package:huda/data/models/tafsir_model.dart' as translation;
 import 'package:huda/data/repository/translation_repository.dart';
 import 'package:meta/meta.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'translation_state.dart';
 
-class TranslationCubit extends Cubit<TranslationState> {
+class TranslationCubit extends Cubit<TranslationState> with SafeEmit<TranslationState> {
   final TranslationRepository translationRepository;
   final CacheHelper _cacheHelper = getIt<CacheHelper>();
 

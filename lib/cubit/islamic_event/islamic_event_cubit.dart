@@ -4,10 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:huda/core/services/islamic_event_service.dart';
 import 'package:huda/data/models/islamic_event_config.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'islamic_event_state.dart';
 
-class IslamicEventCubit extends Cubit<IslamicEventState> {
+class IslamicEventCubit extends Cubit<IslamicEventState> with SafeEmit<IslamicEventState> {
   final IslamicEventService _service;
   Timer? _refreshTimer;
   Future<void>? _activeLoad;

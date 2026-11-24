@@ -5,10 +5,11 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:huda/core/services/crash_reporting_consent.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'error_state.dart';
 
-class ErrorCubit extends Cubit<ErrorState> {
+class ErrorCubit extends Cubit<ErrorState> with SafeEmit<ErrorState> {
   ErrorCubit() : super(ErrorInitial());
 
   Future<void> sendFlutterError(FlutterErrorDetails details) async {

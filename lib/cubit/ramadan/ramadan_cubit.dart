@@ -8,10 +8,11 @@ import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/services/get_current_location.dart';
 import 'package:huda/core/services/hijri_calendar_service.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'ramadan_state.dart';
 
-class RamadanCubit extends Cubit<RamadanState> {
+class RamadanCubit extends Cubit<RamadanState> with SafeEmit<RamadanState> {
   final CacheHelper cacheHelper;
   static const _latKey = PrayerTimesCalculator.latKey;
   static const _lonKey = PrayerTimesCalculator.lonKey;

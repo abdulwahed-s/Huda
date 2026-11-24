@@ -6,10 +6,11 @@ import 'package:huda/data/models/audios_response.dart';
 import 'package:huda/data/models/offline_audiobook_model.dart';
 import 'package:huda/data/repository/audios_repository.dart';
 import 'package:huda/data/services/offline_audiobooks_service.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'audios_state.dart';
 
-class AudiosCubit extends Cubit<AudiosState> {
+class AudiosCubit extends Cubit<AudiosState> with SafeEmit<AudiosState> {
   AudiosCubit() : super(AudiosInitial());
 
   AudiosRepository audiosRepository =

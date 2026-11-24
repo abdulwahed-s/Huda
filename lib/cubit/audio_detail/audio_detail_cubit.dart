@@ -6,10 +6,11 @@ import 'package:huda/data/models/audio_detail_model.dart';
 import 'package:huda/data/models/offline_audiobook_model.dart';
 import 'package:huda/data/repository/audio_detail_repository.dart';
 import 'package:huda/data/services/offline_audiobooks_service.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'audio_detail_state.dart';
 
-class AudioDetailCubit extends Cubit<AudioDetailState> {
+class AudioDetailCubit extends Cubit<AudioDetailState> with SafeEmit<AudioDetailState> {
   AudioDetailCubit() : super(AudioDetailInitial());
 
   AudioDetailRepository audioDetailRepository =

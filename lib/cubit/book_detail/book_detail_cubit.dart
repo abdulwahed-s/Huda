@@ -6,10 +6,11 @@ import 'package:huda/data/models/books_detail_model.dart';
 import 'package:huda/data/models/offline_book_model.dart';
 import 'package:huda/data/repository/book_detail_repository.dart';
 import 'package:huda/data/services/offline_books_service.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'book_detail_state.dart';
 
-class BookDetailCubit extends Cubit<BookDetailState> {
+class BookDetailCubit extends Cubit<BookDetailState> with SafeEmit<BookDetailState> {
   BookDetailCubit() : super(BookDetailInitial());
   BookDetailRepository bookDetailRepository =
       BookDetailRepository(booksDetailServices: BooksDetailServices());

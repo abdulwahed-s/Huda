@@ -4,10 +4,11 @@ import 'package:huda/data/models/offline_book_model.dart';
 import 'package:huda/data/models/books_detail_model.dart';
 import 'package:huda/data/services/book_download_service.dart';
 import 'package:huda/data/services/offline_books_service.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'download_manager_state.dart';
 
-class DownloadManagerCubit extends Cubit<DownloadManagerState> {
+class DownloadManagerCubit extends Cubit<DownloadManagerState> with SafeEmit<DownloadManagerState> {
   DownloadManagerCubit() : super(DownloadManagerInitial());
 
   final BookDownloadService _downloadService = BookDownloadService();

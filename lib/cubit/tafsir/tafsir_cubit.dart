@@ -8,10 +8,11 @@ import 'package:huda/data/models/edition_model.dart' as edition;
 import 'package:huda/data/models/tafsir_model.dart' as tafsir;
 import 'package:huda/data/repository/tafsir_repository.dart';
 import 'package:meta/meta.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'tafsir_state.dart';
 
-class TafsirCubit extends Cubit<TafsirState> {
+class TafsirCubit extends Cubit<TafsirState> with SafeEmit<TafsirState> {
   final TafsirRepository tafsirRepository;
   final CacheHelper _cacheHelper = getIt<CacheHelper>();
 

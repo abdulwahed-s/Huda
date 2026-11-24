@@ -14,10 +14,11 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/core/services/sahur_alarm_gateway.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'notifications_state.dart';
 
-class NotificationsCubit extends Cubit<NotificationsState> {
+class NotificationsCubit extends Cubit<NotificationsState> with SafeEmit<NotificationsState> {
   NotificationsCubit({NotificationOrchestrator? reminders, SahurAlarmGateway? sahur})
       : _reminders = reminders,
         _sahur = sahur ?? const NativeSahurAlarmGateway(),

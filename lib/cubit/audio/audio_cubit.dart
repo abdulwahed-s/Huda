@@ -15,10 +15,11 @@ import 'package:huda/data/repository/audio_repository.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
 import 'package:meta/meta.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'audio_state.dart';
 
-class AudioCubit extends Cubit<AudioState> {
+class AudioCubit extends Cubit<AudioState> with SafeEmit<AudioState> {
   final AudioRepository audioRepository;
   final CacheHelper _cacheHelper = getIt<CacheHelper>();
   final DownloadService _downloadService = getIt<DownloadService>();

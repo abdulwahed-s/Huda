@@ -4,10 +4,11 @@ import 'package:huda/data/models/audio_detail_model.dart';
 import 'package:huda/data/models/offline_audiobook_model.dart';
 import 'package:huda/data/services/audiobook_download_service.dart';
 import 'package:huda/data/services/offline_audiobooks_service.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'audiobook_download_state.dart';
 
-class AudiobookDownloadCubit extends Cubit<AudiobookDownloadState> {
+class AudiobookDownloadCubit extends Cubit<AudiobookDownloadState> with SafeEmit<AudiobookDownloadState> {
   final AudiobookDownloadService _downloadService;
   final OfflineAudiobooksService _offlineService;
 

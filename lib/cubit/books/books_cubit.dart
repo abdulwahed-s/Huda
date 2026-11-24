@@ -6,10 +6,11 @@ import 'package:huda/data/models/books_response.dart';
 import 'package:huda/data/models/offline_book_model.dart';
 import 'package:huda/data/repository/books_repository.dart';
 import 'package:huda/data/services/offline_books_service.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'books_state.dart';
 
-class BooksCubit extends Cubit<BooksState> {
+class BooksCubit extends Cubit<BooksState> with SafeEmit<BooksState> {
   BooksCubit() : super(BooksInitial());
 
   BooksRepository booksRepository =
