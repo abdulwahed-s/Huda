@@ -2,12 +2,19 @@ import 'package:flutter/material.dart';
 
 mixin ModalManagerMixin<T extends StatefulWidget> on State<T> {
   StateSetter? modalStateSetter;
+  BuildContext? _modalStateContext;
   bool isBottomSheetOpen = false;
 
+  void bindModalState(BuildContext modalContext, StateSetter setter) {
+    _modalStateContext = modalContext;
+    modalStateSetter = setter;
+  }
+
   void safeModalSetState() {
-    if (isBottomSheetOpen && modalStateSetter != null) {
-      modalStateSetter!(() {});
-    }
+    final setter = modalStateSetter;
+    if (!isBottomSheetOpen || setter == null) return;
+    if (_modalStateContext?.mounted != true) return;
+    setter(() {});
   }
 
   void skipToPreviousAyah(int currentIndex) {

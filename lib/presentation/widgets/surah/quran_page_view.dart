@@ -224,6 +224,7 @@ class _QuranPageViewState extends State<QuranPageView>
 
   @override
   void setState(VoidCallback fn) {
+    if (!mounted) return;
     _previousPlayingAyahIndex = playingAyahIndex;
     super.setState(fn);
 
@@ -1009,7 +1010,7 @@ class _QuranPageViewState extends State<QuranPageView>
 
                   return StatefulBuilder(
                     builder: (modalContext, setModalState) {
-                      modalStateSetter = setModalState;
+                      bindModalState(modalContext, setModalState);
 
                       List<edition.Data> availableReadersForModal;
                       List<edition.Data> availableTafsirForModal;

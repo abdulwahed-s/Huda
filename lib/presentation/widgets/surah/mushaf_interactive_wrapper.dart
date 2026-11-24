@@ -483,7 +483,7 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
 
                 return StatefulBuilder(
                   builder: (modalContext, setModalState) {
-                    modalStateSetter = setModalState;
+                    bindModalState(modalContext, setModalState);
 
                     List<edition.Data> availableReadersForModal;
                     List<edition.Data> availableTafsirForModal;
@@ -669,7 +669,7 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
           builder: (draggableContext) {
             return StatefulBuilder(
               builder: (modalContext, setModalState) {
-                modalStateSetter = setModalState;
+                bindModalState(modalContext, setModalState);
                 return MultiBlocProvider(
                   providers: [
                     BlocProvider.value(value: memorizationCubit),

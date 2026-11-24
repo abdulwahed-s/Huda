@@ -70,8 +70,9 @@ mixin DownloadManagerMixin<T extends StatefulWidget> on State<T> {
       }
     }
 
+    if (!mounted) return;
     setState(() => isDownloadingSingleAyah = false);
-    setModalState(() {});
+    safeModalSetState();
   }
 
   Future<void> downloadAllSurahAyahs(StateSetter setModalState) async {
@@ -95,8 +96,9 @@ mixin DownloadManagerMixin<T extends StatefulWidget> on State<T> {
       }
     }
 
+    if (!mounted) return;
     setState(() => isDownloadingAllAyahs = false);
-    setModalState(() {});
+    safeModalSetState();
   }
 
   Future<void> downloadSurahTafsir() async {
