@@ -10,6 +10,8 @@ import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/cubit/audio/audio_cubit.dart';
 import 'package:huda/data/models/surah_audio_model.dart' as audio;
 import 'package:huda/data/models/surah_model.dart';
+import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/feedback/huda_snack_bar.dart';
 
 mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
   final AudioPlayer audioPlayer = getIt<AudioPlayer>();
@@ -175,7 +177,24 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
     await audioServiceReady;
     if (!mounted || selectedReaderId != readerId) return;
     _audioCoordinator.requestAudio(AudioCoordinator.surahAyah);
-    await audioPlayer.setAudioSource(AudioSource.uri(uri, tag: mediaItem));
+    try {
+      await audioPlayer.setAudioSource(AudioSource.uri(uri, tag: mediaItem));
+    } on PlayerInterruptedException {
+      return;
+    } catch (error) {
+      debugPrint('Could not load ayah audio: $error');
+      if (!mounted) return;
+      setState(() {
+        playingAyahIndex = null;
+        isAudioPlaying = false;
+      });
+      safeModalSetState();
+      HudaSnackBar.error(
+        context,
+        message: AppLocalizations.of(context)!.unexpectedError,
+      );
+      return;
+    }
     if (mounted) setState(() => playingAyahIndex = index);
     audioPlayer.play();
   }
