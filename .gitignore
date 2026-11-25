@@ -81,3 +81,6 @@ docs/
 /linux/prayer_tray/**/bin/
 /linux/prayer_tray/**/obj/
 /output/linux-prayer-tray/
+
+# Local secrets
+.env*
