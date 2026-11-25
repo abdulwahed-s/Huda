@@ -64,11 +64,14 @@ class LocalizationCubit extends Cubit<LocalizationState> {
     if (savedLocale != null && savedLocale.isNotEmpty) {
       final locale = Locale(savedLocale, '');
       if (supportedLocales.contains(locale)) {
-        await _persistSelectedLocale(savedLocale);
-
         emit(LocalizationState(locale: locale));
-        await QuranWidgetService.onLocaleChanged();
-        await _reconcilePrayerPresentation('saved-locale-loaded');
+        try {
+          await _persistSelectedLocale(savedLocale);
+          await QuranWidgetService.onLocaleChanged();
+          await _reconcilePrayerPresentation('saved-locale-loaded');
+        } catch (error) {
+          debugPrint('Could not refresh saved locale: $error');
+        }
         return;
       }
     }
@@ -82,15 +85,15 @@ class LocalizationCubit extends Cubit<LocalizationState> {
     );
 
     if (supportedSystemLocale.languageCode != 'en') {
-      await _persistSelectedLocale(supportedSystemLocale.languageCode);
-
       emit(LocalizationState(locale: supportedSystemLocale));
-    } else {
-      await _persistSelectedLocale('en');
     }
-
-    await _reconcilePrayerPresentation('system-locale-selected');
-    await QuranWidgetService.onLocaleChanged();
+    try {
+      await _persistSelectedLocale(supportedSystemLocale.languageCode);
+      await _reconcilePrayerPresentation('system-locale-selected');
+      await QuranWidgetService.onLocaleChanged();
+    } catch (error) {
+      debugPrint('Could not persist system locale: $error');
+    }
   }
 
   Future<void> setLocale(Locale locale) async {
@@ -157,6 +160,12 @@ class LocalizationCubit extends Cubit<LocalizationState> {
   }
 
   Future<void> _persistSelectedLocale(String languageCode) async {
+    final cache = getIt<CacheHelper>();
+    if (cache.getDataString(key: _localeKey) == languageCode &&
+        cache.getDataString(key: 'locale') == languageCode) {
+      return;
+    }
+
     Future<void> write() async {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_localeKey, languageCode);
