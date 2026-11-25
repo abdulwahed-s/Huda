@@ -48,6 +48,7 @@ class _PrayerAlertsStepState extends State<PrayerAlertsStep> {
   }
 
   Future<void> _answer(StepOutcome outcome) async {
+    if (!mounted) return;
     final scope = OnboardingScope.read(context);
     final onboarding = context.read<OnboardingCubit>();
     await scope.environment.cache.saveData(
