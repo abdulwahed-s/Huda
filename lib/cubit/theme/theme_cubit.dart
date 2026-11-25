@@ -171,8 +171,12 @@ class ThemeCubit extends Cubit<ThemeState> {
   }
 
   Future<void> _updateWidgetTheme() async {
-    await QuranWidgetService.onThemeChanged();
-    await PrayerWidgetService.onAppThemeChanged();
+    try {
+      await QuranWidgetService.onThemeChanged();
+      await PrayerWidgetService.onAppThemeChanged();
+    } catch (error) {
+      debugPrint('Could not refresh widget theme: $error');
+    }
   }
 
   Future<void> setFontFamily(String fontFamily) async {
