@@ -313,6 +313,10 @@ class PrayerLiveSession {
                 WindowsPrayerTaskbarBridge.experienceCommand(
                   'stopAdhan',
                   sessionId: audio,
+                ).then<void>(
+                  (_) {},
+                  onError: (Object error) =>
+                      debugPrint('Windows stopAdhan failed: $error'),
                 ),
               ),
         endFocus: focus == null
@@ -321,6 +325,10 @@ class PrayerLiveSession {
                 WindowsPrayerTaskbarBridge.experienceCommand(
                   'dismissFocus',
                   sessionId: focus,
+                ).then<void>(
+                  (_) {},
+                  onError: (Object error) =>
+                      debugPrint('Windows dismissFocus failed: $error'),
                 ),
               ),
       );
