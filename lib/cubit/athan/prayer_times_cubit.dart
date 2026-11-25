@@ -33,6 +33,7 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/data/services/location_service.dart';
 import 'package:huda/core/errors/location_failures.dart';
 import 'package:huda/core/services/prayer_widget_service.dart';
+import 'package:huda/core/utils/platform_utils.dart';
 
 export 'package:huda/core/services/prayer_location_generation.dart'
     show PrayerLocationMode;
@@ -1802,7 +1803,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   }
 
   void _observeConnectivity() {
-    try {
+    void listen() {
       _connectivitySubscription =
           (_connectivityChanges ?? Connectivity().onConnectivityChanged).listen(
             (values) {
@@ -1815,15 +1816,25 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
                 _scheduleNetworkRetry(reconnected: true);
               }
             },
-            onError: (Object _) {
-              _online = null;
-              _renderDisplay();
-            },
+            onError: (Object _) => _connectivityUnknown(),
           );
+    }
+
+    try {
+      if (PlatformUtils.isLinux && _connectivityChanges == null) {
+        runZonedGuarded(listen, (_, _) => _connectivityUnknown());
+      } else {
+        listen();
+      }
     } catch (_) {
       _online = null;
     }
     unawaited(_checkConnectivity());
+  }
+
+  void _connectivityUnknown() {
+    _online = null;
+    if (!isClosed) _renderDisplay();
   }
 
   Future<void> _checkConnectivity() async {
