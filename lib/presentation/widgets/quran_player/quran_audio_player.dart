@@ -29,6 +29,7 @@ Future<void> showQuranAudioPlayer(BuildContext context) {
   final duration = motion.of(context, motion.long);
   return navigator.push(
     PageRouteBuilder<void>(
+      settings: const RouteSettings(name: '/quranAudioPlayer'),
       transitionDuration: duration,
       reverseTransitionDuration: duration,
       pageBuilder: (_, _, _) => themes.wrap(

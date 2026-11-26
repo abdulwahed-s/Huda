@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'package:huda/core/diagnostics/nav_observer.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
@@ -215,8 +216,11 @@ class _RecitersScreenState extends State<RecitersScreen> {
       onPopWithResult: (_) => _nested.currentState?.maybePop(),
       child: Navigator(
         key: _nested,
+        // One observer per navigator (it can't be shared), so a new one per build.
+        observers: [DiagnosticsNavigatorObserver(scope: 'reciters')],
         pages: [
           MaterialPage<void>(
+            name: '/reciters/index',
             key: const ValueKey('reciters-index'),
             child: PageStorage(
               bucket: _storage,
@@ -268,6 +272,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
           ),
           if (open != null)
             MaterialPage<void>(
+              name: '/reciters/recitation',
               key: ValueKey('recitation-${open.$1.id}-${open.$2.id}'),
               child: PageStorage(
                 bucket: _storage,

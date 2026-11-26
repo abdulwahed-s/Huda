@@ -437,6 +437,9 @@ class _QuranPageViewState extends State<QuranPageView>
             if (state is MemorizationCompleted) {
               showDialog(
                 context: context,
+                routeSettings: const RouteSettings(
+                  name: '/memorizationCompleted',
+                ),
                 builder: (context) => const MemorizationCompletedDialog(),
               );
             }
