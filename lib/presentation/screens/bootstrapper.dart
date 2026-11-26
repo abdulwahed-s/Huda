@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:restart_app/restart_app.dart';
 
 import 'package:huda/core/bootstrap/bootstrap.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
@@ -11,6 +10,7 @@ import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/core/utils/restart_huda.dart';
 import 'package:huda/cubit/localization/localization_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/screens/app.dart';
@@ -211,7 +211,7 @@ class BootRetry extends StatelessWidget {
                                   retrying: retrying,
                                 ),
                                 OutlinedButton(
-                                  onPressed: Restart.restartApp,
+                                  onPressed: restartHuda,
                                   child: Text(l10n.restartAppButton),
                                 ),
                               ],

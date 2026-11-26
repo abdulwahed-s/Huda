@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:huda/core/cache/cache_helper.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/cache/quran_content_store.dart';
 import 'package:huda/core/services/android_prayer_countdown.dart';
 import 'package:huda/core/notifications/notification_orchestrator.dart';
@@ -85,7 +86,12 @@ Future<void> _initializeNotificationServices() async {
   Future<void> syncReminders(String reason) async {
     try {
       await reminders.syncNow(reason);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      CrashReporter.recordHandled(
+        error,
+        stackTrace,
+        reason: 'reminder_sync_failed',
+      );
       debugPrint('Reminder notification sync failed: $error');
     }
   }

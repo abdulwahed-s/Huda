@@ -8,7 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:huda/core/bootstrap/audio_service_ready.dart';
 import 'package:huda/core/cache/cache_helper.dart';
-import 'package:huda/core/services/crash_reporter.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/config/service_initializer.dart';
 import 'package:huda/core/keys/hadith_key.dart';
 import 'package:huda/core/routes/app_route.dart';
@@ -144,14 +144,24 @@ Future<void> _guard(
   Future<void> Function() op,
   Duration timeout,
 ) async {
+  CrashReporter.bootStepStarted(name);
   try {
     await op().timeout(timeout);
-  } catch (e) {
+    CrashReporter.bootStepEnded(name, 'ok');
+  } on TimeoutException catch (e) {
+    // A slow step is a breadcrumb, not an event.
+    CrashReporter.bootStepEnded(name, 'timeout');
+    debugPrint('⚠️ bootstrap step "$name" failed/timed out: $e');
+  } catch (e, st) {
+    CrashReporter.bootStepEnded(name, 'failed');
+    CrashReporter.recordHandled(e, st, reason: bootReason(name));
     debugPrint('⚠️ bootstrap step "$name" failed/timed out: $e');
   }
 }
 
 Future<void> _initializeSupabase() async {
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
-  unawaited(CrashReporter.flushPending());
+  // Delivery itself starts 3 s after the first frame (CrashReporter.initializeMain);
+  // this only lets the D10 shadow write use the Supabase client.
+  CrashReporter.supabaseReady();
 }

@@ -6,7 +6,7 @@ import 'package:dart_pdf_editor_assets/dart_pdf_editor_assets.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
-import 'package:huda/core/services/crash_reporter.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/services/huda_android_geolocator.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/presentation/screens/bootstrapper.dart';
@@ -14,6 +14,7 @@ import 'package:huda/presentation/screens/bootstrapper.dart';
 void main() {
   runZonedGuarded(() {
     WidgetsFlutterBinding.ensureInitialized();
+    CrashReporter.initializeMain();
     registerBundledEditorAssets();
     // Draw behind the system bars (design/RESPONSIVE.md, "The bottom edge").
     unawaited(HudaSystemUi.enableEdgeToEdge());
@@ -27,7 +28,12 @@ void main() {
       if (details.silent) return;
 
       debugPrint('FlutterError: ${details.exceptionAsString()}');
-      CrashReporter.report(details.exception, details.stack, source: 'flutter');
+      CrashReporter.report(
+        details.exception,
+        details.stack,
+        source: 'flutter',
+        flutterLibrary: details.library,
+      );
     };
     PlatformDispatcher.instance.onError = (error, stack) {
       debugPrint('Uncaught platform error: $error');
