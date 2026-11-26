@@ -56,7 +56,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get crashReportingSharedDataDescription =>
-      'ক্র্যাশের বিবরণ ও স্ট্যাক ট্রেস, ডিভাইসের মডেল, প্রস্তুতকারক, Android সংস্করণ এবং Huda সংস্করণ।';
+      'ক্র্যাশের বিবরণ ও স্ট্যাক ট্রেস, ডিভাইসের মডেল ও অপারেটিং সিস্টেমের সংস্করণ, হুদার সংস্করণ ও ডিসপ্লে এবং ভাষার সেটিংস, আপনার ডিভাইসের সময় অঞ্চল, সমস্যার আগে খোলা স্ক্রিনগুলো, মেমরি ও স্টোরেজের অবস্থা, প্রতিদিনের অ্যাপ সেশনের সংখ্যা এবং একটি র‍্যান্ডম আইডি যা অ্যাপটি পুনরায় ইনস্টল করলে বদলে যায়। আপনার অবস্থান, আপনি যা টাইপ করেন বা বলেন, কিংবা আপনার অ্যাকাউন্টের তথ্য কখনোই পাঠানো হয় না।';
 
   @override
   String get crashReportingPrivacyNote =>
@@ -6620,6 +6620,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get errorReportSending => 'দলের কাছে রিপোর্ট পাঠানো হচ্ছে…';
+
+  @override
+  String get errorReportSaved => 'এই ডিভাইসে সংরক্ষিত হয়েছে।';
+
+  @override
+  String get errorReportQueued =>
+      'এখনও পাঠানো যায়নি। স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হবে।';
 
   @override
   String get errorReportSent => 'দলের কাছে একটি রিপোর্ট পাঠানো হয়েছে।';

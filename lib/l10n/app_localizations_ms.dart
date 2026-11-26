@@ -56,7 +56,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get crashReportingSharedDataDescription =>
-      'Butiran ranap dan surihan tindanan, model peranti, pengeluar, versi Android dan versi Huda.';
+      'Butiran ranap dan surihan tindanan, model peranti dan versi sistem pengendalian, versi Huda serta tetapan paparan dan bahasa, zon waktu peranti anda, skrin yang dibuka sebelum masalah berlaku, keadaan memori dan storan, bilangan sesi aplikasi setiap hari dan ID rawak yang berubah apabila anda memasang semula aplikasi. Lokasi anda, apa yang anda taip atau sebut dan butiran akaun anda tidak pernah dihantar.';
 
   @override
   String get crashReportingPrivacyNote =>
@@ -6647,6 +6647,13 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get errorReportSending => 'Menghantar laporan kepada pasukan…';
+
+  @override
+  String get errorReportSaved => 'Disimpan pada peranti ini.';
+
+  @override
+  String get errorReportQueued =>
+      'Belum dapat dihantar. Akan dicuba semula secara automatik.';
 
   @override
   String get errorReportSent => 'Laporan telah dihantar kepada pasukan.';

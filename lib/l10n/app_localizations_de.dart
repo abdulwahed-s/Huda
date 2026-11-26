@@ -56,7 +56,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get crashReportingSharedDataDescription =>
-      'Absturzdetails und Stacktraces, Gerätemodell, Hersteller, Android-Version und Huda-Version.';
+      'Absturzdetails und Stacktraces, Gerätemodell und Betriebssystemversion, Huda-Version sowie Anzeige- und Spracheinstellungen, die Zeitzone deines Geräts, die vor dem Problem geöffneten Bildschirme, der Zustand von Arbeits- und Gerätespeicher, die tägliche Anzahl der App-Sitzungen und eine zufällig erzeugte Kennung, die sich bei einer Neuinstallation ändert. Dein Standort, deine Eingaben, das, was du sagst, und deine Kontodaten werden nie übermittelt.';
 
   @override
   String get crashReportingPrivacyNote =>
@@ -6723,6 +6723,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get errorReportSending => 'Bericht wird an das Team gesendet…';
+
+  @override
+  String get errorReportSaved => 'Auf diesem Gerät gespeichert.';
+
+  @override
+  String get errorReportQueued =>
+      'Noch nicht gesendet. Es wird automatisch erneut versucht.';
 
   @override
   String get errorReportSent => 'Ein Bericht wurde an das Team gesendet.';

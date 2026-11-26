@@ -56,7 +56,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get crashReportingSharedDataDescription =>
-      'کریش کی تفصیلات اور اسٹیک ٹریسز، ڈیوائس کا ماڈل، مینوفیکچرر، Android ورژن، اور ہدیٰ کا ورژن۔';
+      'کریش کی تفصیلات اور اسٹیک ٹریسز، ڈیوائس کا ماڈل اور آپریٹنگ سسٹم کا ورژن، ہدیٰ کا ورژن اور ڈسپلے اور زبان کی ترتیبات، آپ کی ڈیوائس کا ٹائم زون، مسئلے سے پہلے کھولی گئی اسکرینیں، میموری اور اسٹوریج کی حالت، روزانہ ایپ سیشنز کی تعداد اور ایک بے ترتیب شناخت جو ایپ دوبارہ انسٹال کرنے پر بدل جاتی ہے۔ آپ کا مقام، آپ جو لکھتے یا بولتے ہیں، اور آپ کے اکاؤنٹ کی تفصیلات کبھی نہیں بھیجی جاتیں۔';
 
   @override
   String get crashReportingPrivacyNote =>
@@ -6619,6 +6619,13 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get errorReportSending => 'ٹیم کو رپورٹ بھیجی جا رہی ہے…';
+
+  @override
+  String get errorReportSaved => 'اس ڈیوائس پر محفوظ کر لیا گیا۔';
+
+  @override
+  String get errorReportQueued =>
+      'ابھی بھیجا نہیں جا سکا۔ خودکار طور پر دوبارہ کوشش کی جائے گی۔';
 
   @override
   String get errorReportSent => 'ٹیم کو رپورٹ بھیج دی گئی۔';

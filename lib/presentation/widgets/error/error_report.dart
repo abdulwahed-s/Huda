@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart' show DeliveryState;
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/error/error_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -64,16 +65,51 @@ class ErrorReportStatus extends StatelessWidget {
             l10n.errorReportSending,
             live: true,
           );
-        case ErrorLoaded() || ErrorSubmitting() || ErrorSubmitted():
-          key = 'sent';
-          child = line(
-            Icon(
-              Icons.check_rounded,
-              size: textScaler.scale(18),
-              color: tokens.ornament,
-            ),
-            l10n.errorReportSent,
-          );
+        case ErrorHasReport(:final delivery):
+          switch (delivery) {
+            case DeliveryState.saved:
+              key = 'saved';
+              child = line(
+                Icon(
+                  Icons.save_alt_rounded,
+                  size: textScaler.scale(18),
+                  color: scheme.onSurfaceVariant,
+                ),
+                l10n.errorReportSaved,
+                live: true,
+              );
+            case DeliveryState.sending:
+              key = 'sending';
+              child = line(
+                HudaLampSpinner(size: textScaler.scale(16)),
+                l10n.errorReportSending,
+                live: true,
+              );
+            case DeliveryState.sent:
+              key = 'sent';
+              child = line(
+                Icon(
+                  Icons.check_rounded,
+                  size: textScaler.scale(18),
+                  color: tokens.ornament,
+                ),
+                l10n.errorReportSent,
+                live: true,
+              );
+            case DeliveryState.retryLater:
+              key = 'queued';
+              child = HudaStatusBanner(
+                status: HudaStatus.failed,
+                message: l10n.errorReportQueued,
+                onRetry: onRetry,
+              );
+            case DeliveryState.rejected:
+              key = 'rejected';
+              child = HudaStatusBanner(
+                status: HudaStatus.failed,
+                message: l10n.errorReportFailed,
+              );
+          }
         case ErrorReportingDisabled():
           key = 'off';
           child = line(

@@ -56,7 +56,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get crashReportingSharedDataDescription =>
-      'Détails des plantages et traces de pile, modèle et fabricant de l’appareil, version d’Android et version de Huda.';
+      'Détails des plantages et traces de pile, modèle de l’appareil et version du système d’exploitation, version de Huda et paramètres d’affichage et de langue, fuseau horaire de votre appareil, écrans ouverts avant le problème, état de la mémoire et du stockage, nombre quotidien de sessions de l’application et identifiant aléatoire renouvelé à chaque réinstallation. Votre position, ce que vous saisissez ou dites et les données de votre compte ne sont jamais envoyés.';
 
   @override
   String get crashReportingPrivacyNote =>
@@ -6734,6 +6734,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorReportSending => 'Envoi d\'un rapport à l\'équipe…';
+
+  @override
+  String get errorReportSaved => 'Enregistré sur cet appareil.';
+
+  @override
+  String get errorReportQueued =>
+      'Envoi impossible pour l\'instant. Une nouvelle tentative aura lieu automatiquement.';
 
   @override
   String get errorReportSent => 'Un rapport a été envoyé à l\'équipe.';

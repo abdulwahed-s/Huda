@@ -56,9 +56,9 @@
   "@crashReportingSharedDataTitle": {
     "description": "Heading above the list of data included in a crash report"
   },
-  "crashReportingSharedDataDescription": "Crash details and stack traces, device model, manufacturer, Android version, and Huda version.",
+  "crashReportingSharedDataDescription": "Crash details and stack traces, device model and OS version, Huda version and display/language settings, your device’s time zone, the screens opened before the problem, memory/storage state, a daily count of app sessions, and a random ID that resets when you reinstall. Never your location, what you type or say, or account details.",
   "@crashReportingSharedDataDescription": {
-    "description": "Data included in an automatic crash report"
+    "description": "Data included in automatic crash reports and daily diagnostics. Owner review requested for the wording in all 10 locales."
   },
   "crashReportingPrivacyNote": "Nothing is sent until you allow it. You can change this anytime in Settings.",
   "@crashReportingPrivacyNote": {
@@ -6648,6 +6648,14 @@
   "errorReportSending": "Sending a report to the team…",
   "@errorReportSending": {
     "description": "System screens (error screen / startup failure)."
+  },
+  "errorReportSaved": "Saved on this device.",
+  "@errorReportSaved": {
+    "description": "Error screen status line: the report is stored on the device and has not been sent yet."
+  },
+  "errorReportQueued": "Couldn't send yet. It will retry automatically.",
+  "@errorReportQueued": {
+    "description": "Error screen status line: sending failed or is waiting; it retries automatically."
   },
   "errorReportSent": "A report was sent to the team.",
   "@errorReportSent": {

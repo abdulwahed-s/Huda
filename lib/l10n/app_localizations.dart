@@ -198,10 +198,10 @@ abstract class AppLocalizations {
   /// **'What is shared'**
   String get crashReportingSharedDataTitle;
 
-  /// Data included in an automatic crash report
+  /// Data included in automatic crash reports and daily diagnostics. Owner review requested for the wording in all 10 locales.
   ///
   /// In en, this message translates to:
-  /// **'Crash details and stack traces, device model, manufacturer, Android version, and Huda version.'**
+  /// **'Crash details and stack traces, device model and OS version, Huda version and display/language settings, your device’s time zone, the screens opened before the problem, memory/storage state, a daily count of app sessions, and a random ID that resets when you reinstall. Never your location, what you type or say, or account details.'**
   String get crashReportingSharedDataDescription;
 
   /// Privacy reassurance in the FOSS crash-reporting consent dialog
@@ -11633,6 +11633,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending a report to the team…'**
   String get errorReportSending;
+
+  /// Error screen status line: the report is stored on the device and has not been sent yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device.'**
+  String get errorReportSaved;
+
+  /// Error screen status line: sending failed or is waiting; it retries automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send yet. It will retry automatically.'**
+  String get errorReportQueued;
 
   /// System screens (error screen / startup failure).
   ///

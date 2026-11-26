@@ -56,7 +56,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get crashReportingSharedDataDescription =>
-      'Detalles de fallos y trazas de pila, modelo y fabricante del dispositivo, versión de Android y versión de Huda.';
+      'Detalles de fallos y trazas de pila, modelo del dispositivo y versión del sistema operativo, versión de Huda y ajustes de pantalla e idioma, zona horaria del dispositivo, pantallas abiertas antes del problema, estado de la memoria y el almacenamiento, número diario de sesiones de la aplicación y un identificador aleatorio que cambia al reinstalarla. Nunca se envían tu ubicación, lo que escribes o dices ni los datos de tu cuenta.';
 
   @override
   String get crashReportingPrivacyNote =>
@@ -6709,6 +6709,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorReportSending => 'Enviando un informe al equipo…';
+
+  @override
+  String get errorReportSaved => 'Guardado en este dispositivo.';
+
+  @override
+  String get errorReportQueued =>
+      'Aún no se pudo enviar. Se reintentará automáticamente.';
 
   @override
   String get errorReportSent => 'Se envió un informe al equipo.';

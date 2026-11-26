@@ -56,7 +56,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get crashReportingSharedDataDescription =>
-      'Сведения о сбоях и трассировки стека, модель и производитель устройства, версия Android и версия Huda.';
+      'Сведения о сбоях и трассировки стека, модель устройства и версия операционной системы, версия Huda и настройки экрана и языка, часовой пояс устройства, экраны, открытые до возникновения проблемы, состояние оперативной памяти и хранилища, количество сеансов приложения за день и случайный идентификатор, который меняется при переустановке. Ваше местоположение, то, что вы вводите или говорите, и данные вашей учётной записи никогда не отправляются.';
 
   @override
   String get crashReportingPrivacyNote =>
@@ -6688,6 +6688,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorReportSending => 'Отправка отчёта команде…';
+
+  @override
+  String get errorReportSaved => 'Сохранено на этом устройстве.';
+
+  @override
+  String get errorReportQueued =>
+      'Пока не удалось отправить. Повторная попытка будет выполнена автоматически.';
 
   @override
   String get errorReportSent => 'Отчёт отправлен команде.';

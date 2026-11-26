@@ -56,7 +56,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get crashReportingSharedDataDescription =>
-      'تفاصيل الأعطال وتتبعات المكدس، وطراز الجهاز، والشركة المصنّعة، وإصدار أندرويد، وإصدار هدى.';
+      'تفاصيل الأعطال وتتبّعات المكدّس، وطراز الجهاز وإصدار نظام التشغيل، وإصدار هدى وإعدادات العرض واللغة، والمنطقة الزمنية لجهازك، والشاشات التي فُتحت قبل المشكلة، وحالة الذاكرة والتخزين، وعدد جلسات التطبيق يوميًا، ومعرّف عشوائي يتغيّر عند إعادة التثبيت. لا نرسل موقعك أو ما تكتبه أو تقوله أو بيانات حسابك أبدًا.';
 
   @override
   String get crashReportingPrivacyNote =>
@@ -6604,6 +6604,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorReportSending => 'جارٍ إرسال تقرير إلى الفريق…';
+
+  @override
+  String get errorReportSaved => 'حُفظ التقرير على هذا الجهاز.';
+
+  @override
+  String get errorReportQueued =>
+      'تعذّر الإرسال حاليًا. ستتم إعادة المحاولة تلقائيًا.';
 
   @override
   String get errorReportSent => 'أُرسل تقرير إلى الفريق.';

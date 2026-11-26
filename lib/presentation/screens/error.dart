@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
@@ -9,6 +10,7 @@ import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/core/utils/restart_huda.dart';
 import 'package:huda/cubit/error/error_cubit.dart';
 import 'package:huda/cubit/localization/localization_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -16,7 +18,6 @@ import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/error/error_report.dart';
 import 'package:huda/presentation/widgets/error/system_identity.dart';
-import 'package:restart_app/restart_app.dart';
 
 const Color _kErrorBackground = Color(0xFF1D1914);
 
@@ -159,7 +160,7 @@ class _ErrorPageState extends State<ErrorPage> {
 
   void _retryReport() {
     setState(() => _retrying = true);
-    context.read<ErrorCubit>().sendError(widget.errorMessage);
+    context.read<ErrorCubit>().retry();
   }
 
   @override
@@ -228,11 +229,15 @@ class _ErrorPageState extends State<ErrorPage> {
 }
 
 Widget? _feedback(ErrorState state) => switch (state) {
-  ErrorLoaded() ||
-  ErrorSubmitting() ||
-  ErrorSubmitted() => ErrorFeedbackCard(state: state),
+  ErrorHasReport() => ErrorFeedbackCard(state: state),
   _ => null,
 };
+
+/// Lets the report reach the outbox (at most 500 ms) before the app restarts.
+Future<void> _restartAfterReportWrite() async {
+  await CrashReporter.awaitPendingWrites();
+  await restartHuda();
+}
 
 class _Summary {
   const _Summary({
@@ -297,7 +302,7 @@ class _Summary {
           runSpacing: tokens.space.sm,
           children: [
             FilledButton.icon(
-              onPressed: Restart.restartApp,
+              onPressed: _restartAfterReportWrite,
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: Text(l10n.restartAppButton),
             ),

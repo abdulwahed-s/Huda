@@ -56,7 +56,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crashReportingSharedDataDescription =>
-      'Crash details and stack traces, device model, manufacturer, Android version, and Huda version.';
+      'Crash details and stack traces, device model and OS version, Huda version and display/language settings, your device’s time zone, the screens opened before the problem, memory/storage state, a daily count of app sessions, and a random ID that resets when you reinstall. Never your location, what you type or say, or account details.';
 
   @override
   String get crashReportingPrivacyNote =>
@@ -6634,6 +6634,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorReportSending => 'Sending a report to the team…';
+
+  @override
+  String get errorReportSaved => 'Saved on this device.';
+
+  @override
+  String get errorReportQueued =>
+      'Couldn\'t send yet. It will retry automatically.';
 
   @override
   String get errorReportSent => 'A report was sent to the team.';

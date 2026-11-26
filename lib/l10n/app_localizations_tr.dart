@@ -57,7 +57,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get crashReportingSharedDataDescription =>
-      'Kilitlenme ayrıntıları ve yığın izleri, cihaz modeli, üretici, Android sürümü ve Huda sürümü.';
+      'Çökme ayrıntıları ve yığın izleri, cihaz modeli ve işletim sistemi sürümü, Huda sürümü ve ekran ile dil ayarları, cihazınızın saat dilimi, sorundan önce açılan ekranlar, bellek ve depolama durumu, günlük uygulama oturumu sayısı ve uygulamayı yeniden yüklediğinizde değişen rastgele bir kimlik. Konumunuz, yazdıklarınız veya söyledikleriniz ve hesap bilgileriniz hiçbir zaman gönderilmez.';
 
   @override
   String get crashReportingPrivacyNote =>
@@ -6613,6 +6613,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorReportSending => 'Ekibe rapor gönderiliyor…';
+
+  @override
+  String get errorReportSaved => 'Bu cihaza kaydedildi.';
+
+  @override
+  String get errorReportQueued =>
+      'Henüz gönderilemedi. Otomatik olarak yeniden denenecek.';
 
   @override
   String get errorReportSent => 'Ekibe bir rapor gönderildi.';
