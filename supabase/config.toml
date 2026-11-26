@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.prayer-push-dispatch]
 verify_jwt = false
+
+[functions.crash-ingest]
+verify_jwt = false
