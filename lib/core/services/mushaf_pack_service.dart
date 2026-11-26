@@ -11,6 +11,7 @@ import 'package:flutter/painting.dart' show Offset, Rect;
 import 'package:path_provider/path_provider.dart';
 
 import 'package:huda/core/cache/cache_helper.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/keys/hadith_key.dart';
 
 /// Downloadable Mushaf page-image packs, rendered from the KFGQPC V4 fonts
@@ -409,7 +410,13 @@ class MushafPackService {
       await _loadLayout();
       await _cache.saveData(key: pack.cacheKey, value: true);
       _emit(const MushafPackState.ready());
-    } catch (error) {
+    } catch (error, stackTrace) {
+      CrashReporter.recordHandled(
+        error,
+        stackTrace,
+        reason: 'mushaf_pack_install_failed',
+        extra: {'pack': pack.id},
+      );
       debugPrint('MushafPackService(${pack.id}): install error: $error');
       _emit(MushafPackState.error(error.toString()));
     }
@@ -452,6 +459,7 @@ class MushafPackService {
   void _emit(MushafPackState state) {
     if (_stateController.isClosed) return;
     _currentState = state;
+    CrashReporter.noteMushafPack(pack.name, state.status.name);
     _stateController.add(state);
   }
 

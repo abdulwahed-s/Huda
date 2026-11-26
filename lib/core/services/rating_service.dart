@@ -60,6 +60,7 @@ class RatingService {
     await showDialog<void>(
       context: context,
       barrierDismissible: !showDismissActions,
+      routeSettings: const RouteSettings(name: '/appRating'),
       builder: (_) {
         return BlocProvider.value(
           value: ratingCubit,

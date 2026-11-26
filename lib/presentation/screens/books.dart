@@ -380,6 +380,7 @@ class _Top extends StatelessWidget {
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const RouteSettings(name: '/bookDetail'),
         builder: (_) => BookDetailScreen.page(
           bookId: progress.bookId,
           language: language,

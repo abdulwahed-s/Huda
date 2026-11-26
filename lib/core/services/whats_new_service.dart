@@ -51,6 +51,7 @@ class WhatsNewService {
       context: context,
       barrierDismissible: true,
       barrierColor: Colors.black.withValues(alpha: 0.6),
+      routeSettings: const RouteSettings(name: '/whatsNew'),
       builder: (_) => WhatsNewDialog(content: content),
     );
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/diagnostics/nav_observer.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
@@ -161,8 +162,11 @@ class _HadithChaptersState extends State<HadithChapters> {
       onPopWithResult: (_) => _nested.currentState?.maybePop(),
       child: Navigator(
         key: _nested,
+        // One observer per navigator (it can't be shared), so a new one per build.
+        observers: [DiagnosticsNavigatorObserver(scope: 'hadith')],
         pages: [
           MaterialPage<void>(
+            name: '/hadithChapters/index',
             key: const ValueKey('hadith-index'),
             child: PageStorage(
               bucket: _storage,
@@ -175,6 +179,7 @@ class _HadithChaptersState extends State<HadithChapters> {
           ),
           if (open != null && details != null)
             MaterialPage<void>(
+              name: '/hadithChapters/book',
               key: ValueKey('hadith-book-${open.number}'),
               child: PageStorage(
                 bucket: _storage,

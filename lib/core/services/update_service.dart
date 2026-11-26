@@ -72,6 +72,7 @@ class UpdateService {
         context: context,
         barrierDismissible: true,
         barrierColor: Colors.black.withValues(alpha: 0.6),
+        routeSettings: const RouteSettings(name: '/update'),
         builder: (_) => UpdateDialog(
           version: latest.version!,
           releaseNotes: latest.releaseNotes,
@@ -258,6 +259,7 @@ class UpdateService {
     final selectedUrl = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
+      routeSettings: const RouteSettings(name: '/updateSource'),
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
