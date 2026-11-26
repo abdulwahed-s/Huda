@@ -28,10 +28,7 @@ class AndroidPrayerNotificationStateService extends ChangeNotifier {
   bool _needsRefresh = false;
   String? _preemptedSessionId;
   bool _disposed = false;
-  final _handledNavigation = <String>{};
 
-  /// A tapped reminder's payload, kept until a navigator can open its page.
-  String? _reminderTap;
   Future<void> initialize() async {
     if (!HudaPrayerNotifications.isSupported) return;
     audioCoordinator.register(AudioCoordinator.adhan, () {
@@ -100,21 +97,10 @@ class AndroidPrayerNotificationStateService extends ChangeNotifier {
       } else {
         audioCoordinator.release(AudioCoordinator.adhan);
       }
-      final token = snapshot?.navigationToken;
-      if (token != null && !_handledNavigation.contains(token)) {
-        final navigator = App.navigatorKey.currentState;
-        if (navigator != null) {
-          _handledNavigation.add(token);
-          navigator.pushNamed('/prayerTimes');
-        }
-      }
-      _reminderTap ??= await platform.host.takeReminderTap();
-      final tap = _reminderTap;
-      final navigator = App.navigatorKey.currentState;
-      if (tap != null && navigator != null) {
-        _reminderTap = null;
-        final route = NotificationTaps.routeForPayload(tap);
-        if (route != null) navigator.pushNamed(route);
+      while (!_disposed && App.navigatorKey.currentState != null) {
+        final tap = await platform.host.takeReminderTap();
+        if (tap == null) break;
+        NotificationTaps.open(tap);
       }
     } catch (failure) {
       error = failure;

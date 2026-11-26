@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/notifications/apple_reminder_backend.dart';
 import 'package:huda/core/notifications/reminder_planner.dart';
 import 'package:huda/core/notifications/test_notification.dart';
@@ -67,12 +68,20 @@ abstract final class NotificationTaps {
   static void open(String? payload, {int attempts = 20}) {
     final route = routeForPayload(payload);
     if (route == null) return;
+    CrashReporter.noteLaunch(
+      LaunchSource.notificationTap,
+      'notification tap $route',
+    );
+    _openRoute(route, attempts);
+  }
+
+  static void _openRoute(String route, int attempts) {
     final navigator = App.navigatorKey.currentState;
     if (navigator != null) {
       unawaited(navigator.pushNamed(route));
     } else if (attempts > 0) {
       SchedulerBinding.instance.addPostFrameCallback(
-        (_) => open(payload, attempts: attempts - 1),
+        (_) => _openRoute(route, attempts - 1),
       );
     }
   }

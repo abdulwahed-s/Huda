@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/services/mac_widget_bridge.dart';
 import 'package:huda/core/services/widget_link_queue.dart';
 import 'package:huda/core/utils/platform_utils.dart';
@@ -63,6 +64,7 @@ class WidgetDeepLinkHandler {
   static void _handleUri(Uri? uri) {
     if (uri == null || !_started) return;
     debugPrint('🔗 Widget deep link: $uri');
+    CrashReporter.noteDeepLink(uri, source: LaunchSource.widget);
 
     _pendingLinks.accept(uri);
     _scheduleDelivery();
