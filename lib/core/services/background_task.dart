@@ -1,3 +1,8 @@
+import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
+
+import 'package:huda/core/diagnostics/breadcrumbs.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/services/prayer_display_snapshot.dart';
 import 'package:huda/core/services/prayer_location_monitor.dart';
 import 'package:huda/core/services/prayer_location_time_zone_service.dart';
@@ -20,29 +25,104 @@ const String dailyTaskKey =
 
 @pragma('vm:entry-point')
 void callbackDispatcher() {
-  Workmanager().executeTask((task, inputData) async {
-    WidgetsFlutterBinding.ensureInitialized();
-    try {
+  Workmanager().executeTask((task, inputData) {
+    return guardBackgroundTask(task, () async {
+      WidgetsFlutterBinding.ensureInitialized();
+      // `return await` matters: without `await` the surrounding catch only
+      // sees synchronous throws and async failures escape unreported.
       switch (task) {
         case PrayerNotificationBackgroundScheduler.taskName:
         case PrayerNotificationBackgroundScheduler.legacyTaskName:
         case PrayerNotificationBackgroundScheduler.iosIdentifier:
-          return _reconcilePrayerNotifications();
+          return await _reconcilePrayerNotifications();
         case 'reconcilePrayerLocationCandidate':
-          return _reconcilePrayerLocationCandidate(inputData);
+          return await _reconcilePrayerLocationCandidate(inputData);
         case 'renewAthkarNotifications':
         case 'retryAthkarScheduling':
-          return _renewAthkar();
+          return await _renewAthkar();
         default:
           debugPrint('Unknown Workmanager task: $task');
           return true;
       }
-    } catch (error, stackTrace) {
-      debugPrint('Workmanager task $task failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
-      return false;
-    }
+    });
   });
+}
+
+/// A task that ran at least this long skips the post-task send.
+const Duration _longTask = Duration(seconds: 20);
+
+/// Runs a background [body] so every failure is reported and none is lost.
+///
+/// WorkManager may run a task in a headless engine, where `main.dart`'s zone
+/// and handlers do not exist, or in-process on the main engine (workmanager
+/// 0.9.3). So "background" is "the main-isolate flag is unset", and the
+/// platform handler is only replaced in a headless engine.
+///
+/// Reports through `CrashReporter` (mechanism `background_isolate`), waits for
+/// the outbox write, then flushes with a 5 s budget when headless: the sender
+/// needs no Supabase, and people who rely on background adhan rarely open the
+/// app. Returns `false` when [body] threw.
+Future<bool> guardBackgroundTask(String task, Future<bool> Function() body) {
+  final completer = Completer<bool>();
+  final headless = !CrashReporter.isMainIsolate;
+  if (headless) {
+    PlatformDispatcher.instance.onError = (error, stack) {
+      CrashReporter.report(
+        error,
+        stack,
+        mechanism: Mechanism.backgroundIsolate,
+      );
+      return true;
+    };
+  }
+  runZonedGuarded(
+    () async {
+      var succeeded = false;
+      final clock = Stopwatch()..start();
+      try {
+        try {
+          Breadcrumbs.add('background', 'task $task started');
+          if (headless) await CrashReporter.backgroundSessionStarted(task);
+          succeeded = await body();
+          Breadcrumbs.add('background', 'task $task finished ok=$succeeded');
+        } catch (error, stackTrace) {
+          // Nothing in here may throw: the task must always complete.
+          try {
+            debugPrint('Workmanager task $task failed: $error');
+            Breadcrumbs.add('background', 'task $task failed');
+            await CrashReporter.reportAndWait(
+              error,
+              stackTrace,
+              mechanism: Mechanism.backgroundIsolate,
+            );
+            debugPrintStack(stackTrace: stackTrace);
+          } catch (_) {}
+        }
+        try {
+          await CrashReporter.awaitPendingWrites(
+            timeout: const Duration(seconds: 2),
+          );
+          // Nothing queued is a cheap no-op inside flush. A task that already
+          // ran long (an iOS BGTask is close to its limit) doesn't send.
+          if (headless && clock.elapsed < _longTask) {
+            await CrashReporter.flushWithBudget();
+          }
+        } catch (_) {}
+      } finally {
+        if (headless) await CrashReporter.backgroundSessionEnded(succeeded);
+        if (!completer.isCompleted) completer.complete(succeeded);
+      }
+    },
+    (error, stackTrace) {
+      // An async error nobody awaited. Report it; the task result stands.
+      CrashReporter.report(
+        error,
+        stackTrace,
+        mechanism: Mechanism.backgroundIsolate,
+      );
+    },
+  );
+  return completer.future;
 }
 
 Future<bool> _reconcilePrayerLocationCandidate(
@@ -148,7 +228,12 @@ Future<bool> _reconcilePrayerLocationCandidate(
       await repository.updateIssues(add: {PrayerWorkflowIssue.nativeCandidate});
     }
     return !retryable;
-  } catch (error) {
+  } catch (error, stackTrace) {
+    CrashReporter.recordHandled(
+      error,
+      stackTrace,
+      reason: 'prayer_native_candidate_failed',
+    );
     try {
       await repository.updateIssues(add: {PrayerWorkflowIssue.nativeCandidate});
     } catch (_) {}
