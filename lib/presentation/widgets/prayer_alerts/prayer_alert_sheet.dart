@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/diagnostics/nav_observer.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/core/services/prayer_audio_library.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -60,8 +61,9 @@ class PrayerAlertScope extends InheritedWidget {
   static PrayerAlertScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<PrayerAlertScope>()!;
 
-  void push(Widget page) => navigator.currentState?.push(
+  void push(Widget page, {String? routeName}) => navigator.currentState?.push(
     PageRouteBuilder<void>(
+      settings: routeName == null ? null : RouteSettings(name: routeName),
       pageBuilder: (context, _, _) => page,
       transitionDuration: const Duration(milliseconds: 260),
       reverseTransitionDuration: const Duration(milliseconds: 220),
@@ -104,6 +106,7 @@ class PrayerAlertSheet extends StatefulWidget {
 
 class _PrayerAlertSheetState extends State<PrayerAlertSheet> {
   final _navigator = GlobalKey<NavigatorState>();
+  final _navObserver = DiagnosticsNavigatorObserver(scope: 'prayer_alert');
 
   @override
   Widget build(BuildContext context) {
@@ -117,12 +120,15 @@ class _PrayerAlertSheetState extends State<PrayerAlertSheet> {
         onPopWithResult: (_) => _navigator.currentState?.maybePop(),
         child: Navigator(
           key: _navigator,
+          observers: [_navObserver],
           onGenerateInitialRoutes: (_, _) => [
             MaterialPageRoute<void>(
+              settings: const RouteSettings(name: '/prayerAlert'),
               builder: (_) => const PrayerAlertHomePage(),
             ),
             if (widget.initialPrayer != null)
               MaterialPageRoute<void>(
+                settings: const RouteSettings(name: '/prayerAlert/prayer'),
                 builder: (_) =>
                     PrayerAlertPrayerPage(prayer: widget.initialPrayer!),
               ),

@@ -217,7 +217,10 @@ class _PrayersSection extends StatelessWidget {
                 ].join(' · '),
                 subtitleColor: prayer.custom ? palette.primary : null,
                 onTap: () =>
-                    scope.push(PrayerAlertPrayerPage(prayer: entry.key)),
+                    scope.push(
+                      PrayerAlertPrayerPage(prayer: entry.key),
+                      routeName: '/prayerAlert/prayer',
+                    ),
                 trailing: Switch.adaptive(
                   value: on,
                   onChanged: (value) => scope.controller.edit(

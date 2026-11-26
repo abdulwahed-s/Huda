@@ -254,6 +254,7 @@ class _PrayerLocationSheetState extends State<PrayerLocationSheet>
     final l10n = AppLocalizations.of(context)!;
     final open = await showDialog<bool>(
       context: context,
+      routeSettings: const RouteSettings(name: '/travelPermission'),
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.travelPermissionRequired),
         content: Text(

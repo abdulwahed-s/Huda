@@ -19,6 +19,7 @@ Future<bool> showPermissionExplainer(
     useSafeArea: true,
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 520),
+    routeSettings: const RouteSettings(name: '/permissionExplainer'),
     builder: (context) => _PermissionExplainer(
       icon: icon,
       title: title,

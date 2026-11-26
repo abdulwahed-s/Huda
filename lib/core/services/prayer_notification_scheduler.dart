@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:huda/core/notifications/pending_notification.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/services/linux_prayer_notification_scheduler.dart';
 import 'package:huda/core/services/linux_prayer_experience.dart';
@@ -226,6 +227,11 @@ class PrayerNotificationScheduler implements PrayerLocationActivator {
         );
         return result;
       } catch (error, stackTrace) {
+        CrashReporter.recordHandled(
+          error,
+          stackTrace,
+          reason: 'prayer_reconcile_failed',
+        );
         debugPrint('Prayer notification reconciliation failed: $error');
         debugPrintStack(stackTrace: stackTrace);
         DateTime? coverage;
