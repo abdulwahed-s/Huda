@@ -162,6 +162,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       await Navigator.push(
         context,
         MaterialPageRoute(
+          settings: const RouteSettings(name: '/reciterSurahs'),
           builder: (_) => MultiBlocProvider(
             providers: [
               BlocProvider.value(value: context.read<QuranPlayerCubit>()),
@@ -248,6 +249,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     return await showDialog<bool>(
           context: context,
           barrierDismissible: false,
+          routeSettings: const RouteSettings(name: '/exitConfirmation'),
           anchorPoint: Offset(rtl ? 0 : size.width, size.height / 2),
           builder: (_) => const ExitConfirmationDialog(),
         ) ??

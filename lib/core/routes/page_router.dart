@@ -71,6 +71,7 @@ class PageRouter {
     switch (settings.name) {
       case AppRoute.onboarding:
         return MaterialPageRoute(
+          settings: settings,
           builder: (_) => BlocProvider<OnboardingCubit>(
             create: (_) =>
                 OnboardingCubit(environment: OnboardingEnvironment.live()),
@@ -79,6 +80,7 @@ class PageRouter {
         );
       case AppRoute.home:
         return MaterialPageRoute(
+          settings: settings,
           builder: (_) => MultiBlocProvider(
             providers: [
               BlocProvider<HomeCubit>(create: (_) => HomeCubit()),

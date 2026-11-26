@@ -5,6 +5,7 @@ import 'package:huda/core/services/prayer_iqamah_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:huda/core/diagnostics/nav_observer.dart';
 import 'package:huda/core/notifications/notification_taps.dart';
 import 'package:huda/core/routes/page_router.dart';
 import 'package:huda/core/services/quick_actions_service.dart';
@@ -63,6 +64,8 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
+  final _navObserver = DiagnosticsNavigatorObserver();
+
   @override
   void initState() {
     super.initState();
@@ -207,6 +210,7 @@ class _AppState extends State<App> {
               builder: (context, localizationState) {
                 return MaterialApp(
                   navigatorKey: App.navigatorKey,
+                  navigatorObservers: [_navObserver],
                   debugShowCheckedModeBanner: false,
                   initialRoute: widget.initialRoute,
                   themeMode: themeState.themeMode,
