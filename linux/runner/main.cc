@@ -1,4 +1,5 @@
 #include "my_application.h"
+#include "huda_diagnostics.h"
 
 #include <dlfcn.h>
 
@@ -41,6 +42,7 @@ static void configure_gsettings_schema_directory() {
 }
 
 int main(int argc, char** argv) {
+  huda_exit_monitor();
   configure_gsettings_schema_directory();
   dlopen("librsvg-2.so.2", RTLD_NOW | RTLD_GLOBAL);
 

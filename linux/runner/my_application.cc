@@ -8,6 +8,7 @@
 
 #include "flutter/generated_plugin_registrant.h"
 #include "gallery_image_saver.h"
+#include "huda_diagnostics.h"
 #include "prayer_tray_bridge.h"
 
 struct _MyApplication {
@@ -15,12 +16,20 @@ struct _MyApplication {
   char** dart_entrypoint_arguments;
   PrayerTrayBridge* tray_bridge;
   FlMethodChannel* gallery_channel;
+  FlMethodChannel* diagnostics_channel;
   gboolean settings_pending;
   // The payload of a clicked companion notification, until a window exists.
   char* tap_pending;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
+
+static void diagnostics_realized(FlView* view, MyApplication* self) {
+  // FlView realizes its render area and starts the Flutter engine in its
+  // class realize handler. Run afterwards even on a lazily realized backend.
+  g_clear_object(&self->diagnostics_channel);
+  self->diagnostics_channel = huda_diagnostics_channel(view);
+}
 
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
@@ -87,6 +96,8 @@ static void my_application_activate(GApplication* application) {
   fl_dart_project_set_dart_entrypoint_arguments(project, self->dart_entrypoint_arguments);
 
   FlView* view = fl_view_new(project);
+  g_signal_connect_object(view, "realize", G_CALLBACK(diagnostics_realized),
+                          self, G_CONNECT_AFTER);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
@@ -144,9 +155,7 @@ static void my_application_startup(GApplication* application) {
 
 // Implements GApplication::shutdown.
 static void my_application_shutdown(GApplication* application) {
-  //MyApplication* self = MY_APPLICATION(object);
-
-  // Perform any actions required at application shutdown.
+  huda_diagnostics_shutdown();
 
   G_APPLICATION_CLASS(my_application_parent_class)->shutdown(application);
 }
@@ -159,6 +168,7 @@ static void my_application_dispose(GObject* object) {
   prayer_tray_bridge_free(self->tray_bridge);
   self->tray_bridge = nullptr;
   g_clear_object(&self->gallery_channel);
+  g_clear_object(&self->diagnostics_channel);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 

@@ -8,6 +8,9 @@ project(runner LANGUAGES CXX)
 # Any new source files that you add to the application should be added here.
 add_executable(${BINARY_NAME}
   "gallery_image_saver.cc"
+  "huda_diagnostics.cc"
+  "huda_exit_monitor.cc"
+  "huda_signal_handler.cc"
   "main.cc"
   "my_application.cc"
   "prayer_tray_bridge.cc"
@@ -20,6 +23,11 @@ apply_standard_settings(${BINARY_NAME})
 
 # Add preprocessor definitions for the application ID.
 add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
+# Flutter's semver string can include +build. Save it separately, as Dart does.
+string(REGEX REPLACE "[+].*$" "" HUDA_VERSION_NAME "${FLUTTER_VERSION}")
+target_compile_definitions(${BINARY_NAME} PRIVATE
+  HUDA_VERSION="${HUDA_VERSION_NAME}"
+  HUDA_BUILD="${FLUTTER_VERSION_BUILD}")
 
 # Add dependency libraries. Add any application-specific dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
