@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Huda.PrayerTray.Core;
+using Huda.PrayerTray.Core.Diagnostics;
 using NodaTime;
 using Tmds.DBus.Protocol;
 
@@ -11,9 +12,7 @@ internal static class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        var data = Environment.GetEnvironmentVariable("SNAP_USER_COMMON") ??
-            Path.Combine(Environment.GetEnvironmentVariable("XDG_DATA_HOME") ??
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share"), "huda");
+        var data = DataDirectory();
         var directory = Path.Combine(data, "prayer-tray");
         Directory.CreateDirectory(directory);
         var marker = Path.Combine(Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") ?? directory,
@@ -23,6 +22,14 @@ internal static class Program
         if (args.SequenceEqual(new[] { "--start" })) File.Delete(marker);
         else if (args.Length != 0) { Console.Error.WriteLine("Usage: huda-prayer-tray [--start | --activate]"); return 2; }
         if (File.Exists(marker)) return 0;
+        CompanionCrashWriter? diagnostics = null;
+        try
+        {
+            diagnostics = new CompanionCrashWriter(Path.Combine(data, "diagnostics"), "huda-prayer-tray",
+                typeof(Program).Assembly);
+            diagnostics.Install();
+        }
+        catch { /* Keep starting when diagnostics storage is unavailable. */ }
         var store = new ConfigurationStore(Path.Combine(directory, "configuration.json"));
         using var shutdown = new CancellationTokenSource();
         using var term = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
@@ -31,6 +38,39 @@ internal static class Program
         using var connection = new DBusConnection(DBusAddress.Session!);
         await connection.ConnectAsync();
         if (!await ClaimName(connection)) return 0;
+        var disconnected = connection.DisconnectedAsync();
+        // The previous owner's lease can outlast its D-Bus connection. Wait
+        // before registering any handlers so this run is marked before serving.
+        if (diagnostics is not null)
+            await diagnostics.BeginTrayRunAsync(disconnected, shutdown.Token);
+        if (shutdown.IsCancellationRequested)
+        {
+            diagnostics?.CompleteTrayRun();
+            return 0;
+        }
+        if (disconnected.IsCompleted)
+        {
+            Console.Error.WriteLine(await disconnected);
+            return 1;
+        }
+        var result = await RunTray(connection, store, data, directory, marker, shutdown);
+        if (result == 0) diagnostics?.CompleteTrayRun();
+        return result;
+    }
+
+    private static string DataDirectory()
+    {
+        var snapCommon = Environment.GetEnvironmentVariable("SNAP_USER_COMMON");
+        if (!string.IsNullOrEmpty(snapCommon)) return snapCommon;
+        var xdgData = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+        if (string.IsNullOrEmpty(xdgData))
+            xdgData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share");
+        return Path.Combine(xdgData, "huda");
+    }
+
+    private static async Task<int> RunTray(DBusConnection connection, ConfigurationStore store, string data,
+        string directory, string marker, CancellationTokenSource shutdown)
+    {
         Console.WriteLine($"Huda prayer display owns {TrayHost.BusName} ({connection.UniqueName}).");
         var host = new TrayHost(connection, store, new DisplayEngine(SystemClock.Instance), marker, shutdown);
         connection.AddMethodHandler(host);
