@@ -15,6 +15,7 @@ class AppDelegate: FlutterAppDelegate {
   #endif
 
   override func applicationWillFinishLaunching(_ notification: Notification) {
+    HudaDiagnostics.shared.start()
     super.applicationWillFinishLaunching(notification)
     let classifier = MacPrayerLaunchClassifier.shared
     classifier.onClassified = { [weak self] context in
@@ -47,6 +48,8 @@ class AppDelegate: FlutterAppDelegate {
   }
 
   override func applicationWillTerminate(_ notification: Notification) {
+    // A normal quit, not a kill (the unclean-exit heuristic).
+    HudaDiagnostics.shared.markCleanExit()
     prayerURLHandler.restoreHandler()
     prayerService.stop()
   }

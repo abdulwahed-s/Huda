@@ -33,9 +33,13 @@ class MainFlutterWindow: NSWindow {
   private var prayerMenuChannel: FlutterMethodChannel?
   private var notificationsChannel: FlutterMethodChannel?
   private var galleryChannel: FlutterMethodChannel?
+  private var diagnosticsChannel: FlutterMethodChannel?
   private var prayerSystemObservers: [NSObjectProtocol] = []
 
   override func awakeFromNib() {
+    // The main nib loads before applicationWillFinishLaunching, so crash
+    // capture starts here first (start() runs once).
+    HudaDiagnostics.shared.start()
     isRestorable = false
     // Load the last valid native configuration before Flutter/plugin readiness.
     (NSApp.delegate as? AppDelegate)?.prayerService.start()
@@ -45,6 +49,7 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    diagnosticsChannel = HudaDiagnostics.register(messenger: flutterViewController.engine.binaryMessenger)
 
     let serviceChannel = FlutterMethodChannel(name: "com.aw.huda/mac_prayer_service",
       binaryMessenger: flutterViewController.engine.binaryMessenger)
