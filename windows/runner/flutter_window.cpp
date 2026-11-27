@@ -28,6 +28,10 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  try {
+    diagnostics_ = std::make_unique<HudaDiagnostics>(
+        flutter_controller_->engine()->messenger(), GetHandle());
+  } catch (...) { /* Keep the window usable if diagnostics is unavailable. */ }
   notification_bridge_ = std::make_unique<WindowsNotificationBridge>(
       flutter_controller_->engine()->messenger(), GetHandle());
   prayer_taskbar_bridge_ = std::make_unique<PrayerTaskbarBridge>(
@@ -69,6 +73,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  diagnostics_.reset();  // WM_DESTROY: drain state updates and mark the run clean.
   WindowsNotificationActivator::SetWindow(nullptr);
   notification_taps_.reset();
   notification_bridge_.reset();
@@ -86,6 +91,7 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (diagnostics_ && diagnostics_->HandleMessage(message)) return 0;
   if (notification_bridge_ && notification_bridge_->HandleMessage(message)) {
     return 0;
   }

@@ -9,6 +9,11 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "gallery_image_saver.cpp"
+  "huda_diagnostics.cpp"
+  "huda_diagnostics_seh.cpp"
+  "huda_diagnostics_events.cpp"
+  "huda_diagnostics_projection.cpp"
+  "huda_diagnostics_device.cpp"
   "prayer_taskbar_bridge.cpp"
   "windows_notification_activator.cpp"
   "windows_notification_bridge.cpp"
@@ -38,7 +43,7 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
-target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib" "wevtapi.lib" "dxgi.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "shell32.lib" "advapi32.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "windowsapp.lib" "propsys.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
