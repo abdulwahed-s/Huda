@@ -28,6 +28,7 @@ final class IOSPrayerBackgroundRefresh {
       try BGTaskScheduler.shared.submit(request)
       diagnostics.record("submitted", runID: runID, label: label, earliestBegin: request.earliestBeginDate, success: true)
     } catch {
+      HudaDiagnostics.shared.recordBackgroundSubmitFailed(error)
       diagnostics.record("submissionFailed", runID: runID, label: label, earliestBegin: request.earliestBeginDate, success: false, error: "backgroundSubmissionFailed")
       Task { try? await IOSPrayerService.shared.backgroundError("backgroundSubmissionFailed") }
     }
@@ -66,6 +67,7 @@ final class IOSPrayerBackgroundRefresh {
           diagnostics.record("completionIgnored", runID: runID, label: label)
         }
       } catch {
+        if !(error is CancellationError) { HudaDiagnostics.shared.recordHandled("ios_bg_refresh_failed", error) }
         let category = error is CancellationError ? "backgroundExpired" : "backgroundRefreshFailed"
         diagnostics.record("workFailed", runID: runID, label: label, success: false, error: category)
         try? await IOSPrayerService.shared.backgroundError(category)

@@ -20,6 +20,7 @@ import workmanager_apple
   private var reminderNotificationsChannel: FlutterMethodChannel?
   private var foldBridge: IOSFoldBridge?
   private var galleryChannel: FlutterMethodChannel?
+  private var diagnosticsChannel: FlutterMethodChannel?
 
   private var apnsEnvironment: String {
     #if DEBUG
@@ -33,6 +34,8 @@ import workmanager_apple
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Crash capture first, also for background launches without an engine.
+    HudaDiagnostics.shared.start()
     WorkmanagerPlugin.setPluginRegistrantCallback { registry in
       GeneratedPluginRegistrant.register(with: registry)
     }
@@ -82,6 +85,7 @@ import workmanager_apple
     )
     miqaatLockHandler = MiqaatLockMethodHandler(messenger: messenger)
     galleryChannel = GalleryImageChannel.register(messenger: messenger)
+    diagnosticsChannel = HudaDiagnostics.register(messenger: messenger)
     let channel = FlutterMethodChannel(
       name: "com.aw.huda/prayer_push",
       binaryMessenger: messenger
@@ -184,13 +188,19 @@ import workmanager_apple
     )
   }
 
+  override func applicationWillTerminate(_ application: UIApplication) {
+    // A normal termination, not a kill (the unclean-exit heuristic).
+    HudaDiagnostics.shared.markCleanExit()
+    super.applicationWillTerminate(application)
+  }
+
   override func applicationSignificantTimeChange(_ application: UIApplication) {
     Task { try? await IOSPrayerService.shared.reconcile() }
     prayerSystemChannel?.invokeMethod(
       "systemChanged",
       arguments: "significantTimeChange"
     )
-    super.applicationSignificantTimeChange(application)
+    // FlutterAppDelegate has no implementation or plugin forwarder for this optional callback.
   }
 
   override func application(

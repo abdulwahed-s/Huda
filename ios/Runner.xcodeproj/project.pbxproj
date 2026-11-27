@@ -27,6 +27,7 @@
 		6DE9D97AA18E9C009351A38C /* CalculationMethod.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A73EFBEA64D76CEA89E448E /* CalculationMethod.swift */; };
 		6F7BBD631956D7AC2D23074A /* PrayerTimes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FD4D8E7D6394AEE2B8B7719 /* PrayerTimes.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
+		D1A6D1A60000000000000002 /* HudaDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A6D1A60000000000000001 /* HudaDiagnostics.swift */; };
 		7747CAEB38878EAC58A0CCFF /* ManagedSettings.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C282291A2F390CC600DE1448 /* ManagedSettings.framework */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		812A5363206DE59331E5C464 /* IOSPrayerCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68985B39C01DF8C9E188C5BA /* IOSPrayerCore.swift */; };
@@ -149,6 +150,7 @@
 		6C9160CA3C9839F7153A1EF3 /* HighLatitudeRule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HighLatitudeRule.swift; path = Model/HighLatitudeRule.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		D1A6D1A60000000000000001 /* HudaDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HudaDiagnostics.swift; sourceTree = "<group>"; };
 		7639391E0956FD26B262C4B9 /* HudaShieldAction.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = HudaShieldAction.entitlements; sourceTree = "<group>"; };
 		76F5C1567F673F5A7A766D9F /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
@@ -403,6 +405,7 @@
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
+				D1A6D1A60000000000000001 /* HudaDiagnostics.swift */,
 				C3MIQAAT12345678901235 /* MiqaatLockManager.swift */,
 				C3FAMACT12345678901235 /* FamilyActivityPickerView.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
@@ -835,6 +838,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				D1A6D1A60000000000000002 /* HudaDiagnostics.swift in Sources */,
 				C3MIQAAT12345678901234 /* MiqaatLockManager.swift in Sources */,
 				C3FAMACT12345678901234 /* FamilyActivityPickerView.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,

@@ -224,6 +224,7 @@ actor IOSPrayerService {
         } else if !notifications.matches(snapshot.requests[event.identifier], event) { try await notifications.submit(event) }
       } catch is CancellationError { throw CancellationError() }
       catch {
+        HudaDiagnostics.shared.recordHandled("ios_prayer_submit_failed", error)
         state.error = event.policy.backend == "alarm" ? "alarmSubmitFailed" : "notificationSubmitFailed"
         // Retain already accepted near-term records on a backend limit error.
         if event.policy.backend == "alarm" { alarmSubmissionFailed = true }
