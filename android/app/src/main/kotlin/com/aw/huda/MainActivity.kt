@@ -1,5 +1,8 @@
 package com.aw.huda
 
+import android.content.Intent
+import android.os.Bundle
+import com.aw.huda.prayer.HudaPrayerNotificationsPlugin
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -28,9 +31,37 @@ class MainActivity : AudioServiceActivity() {
         "com.aw.huda/prayer_location_monitor"
     private val PRAYER_COUNTDOWN_CHANNEL = "com.aw.huda/prayer_countdown"
     private var galleryImageSaver: GalleryImageSaver? = null
+    private val quickActions = PendingQuickActions()
+    private var quickActionsChannel: MethodChannel? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        quickActions.onCreate(intent, savedInstanceState)
+        HudaPrayerNotificationsPlugin.discardRestoredNavigation(intent, savedInstanceState)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        quickActions.onNewIntent(intent)
+        super.onNewIntent(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        quickActions.save(outState)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        quickActionsChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.aw.huda/quick_actions").also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                if (call.method == "takePending") result.success(quickActions.takePending())
+                else result.notImplemented()
+            }
+            // The cached audio engine may already be running Dart. A restored selection
+            // can outlive the plugin's intent extra and no longer trigger its callback.
+            if (quickActions.hasPending) channel.invokeMethod("pending", null)
+        }
 
         val locationSource = LocationSource(applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LOCATION_CHANNEL)
@@ -247,6 +278,15 @@ class MainActivity : AudioServiceActivity() {
         ).setMethodCallHandler(gallery)
 
         PrayerTravelReliabilityManager.sync(applicationContext)
+
+        // Crash-report collection (com.aw.huda/diagnostics).
+        com.aw.huda.diagnostics.DiagnosticsChannel.register(flutterEngine, applicationContext)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        quickActionsChannel?.setMethodCallHandler(null)
+        quickActionsChannel = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onRequestPermissionsResult(
@@ -256,5 +296,43 @@ class MainActivity : AudioServiceActivity() {
     ) {
         if (galleryImageSaver?.onPermissionResult(requestCode, grantResults) == true) return
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+}
+
+// quick_actions_android 1.0.27 can notify Dart on both activity attach and getLaunchAction
+// for one intent. Record each selection at the activity boundary before either callback.
+internal class PendingQuickActions {
+    private val actions = arrayListOf<String>()
+    val hasPending get() = actions.isNotEmpty()
+
+    fun onCreate(intent: Intent, state: Bundle?) {
+        val action = shortcut(intent)
+        if (state != null) {
+            state.getStringArrayList(STATE_KEY)?.filterTo(actions) { it in KNOWN_ACTIONS }
+        } else if (action != null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            actions.add(action)
+        }
+    }
+
+    fun onNewIntent(intent: Intent) {
+        shortcut(intent)?.let(actions::add)
+    }
+
+    private fun shortcut(intent: Intent): String? {
+        val action = intent.getStringExtra(EXTRA_ACTION) ?: return null
+        if (intent.action == Intent.ACTION_RUN && action in KNOWN_ACTIONS) return action
+        // The exported activity can receive other values. Keep them out of the plugin too.
+        intent.removeExtra(EXTRA_ACTION)
+        return null
+    }
+
+    fun save(state: Bundle) = state.putStringArrayList(STATE_KEY, ArrayList(actions))
+
+    fun takePending(): List<String> = actions.toList().also { actions.clear() }
+
+    private companion object {
+        const val EXTRA_ACTION = "some unique action key"
+        const val STATE_KEY = "com.aw.huda.pendingQuickActions"
+        val KNOWN_ACTIONS = setOf("action_quran", "action_prayer_time", "action_athkar")
     }
 }

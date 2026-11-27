@@ -5,4 +5,6 @@
     <exclude domain="device_database" path="huda_prayer_execution.db-shm" />
     <exclude domain="device_database" path="huda_prayer_execution.db-journal" />
     <exclude domain="device_file" path="PrayerAudio/" />
+    <!-- Crash-report outbox, sessions and install_id: never copied to another device. -->
+    <exclude domain="file" path="diagnostics/" />
 </full-backup-content>

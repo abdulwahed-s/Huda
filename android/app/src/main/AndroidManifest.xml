@@ -35,7 +35,7 @@
         android:fullBackupContent="@xml/huda_backup_rules"
         android:dataExtractionRules="@xml/huda_data_extraction_rules"
         android:label="@string/app_name"
-        android:name="${applicationName}"
+        android:name=".diagnostics.HudaApplication"
         android:icon="@mipmap/ic_launcher">
 
         <activity
