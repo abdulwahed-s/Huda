@@ -45,7 +45,11 @@ public sealed partial class App : Application
 
     public App(ConfigurationStore store, bool prototype, bool smokeTest = false, string? previewOutput = null)
     {
-        UnhandledException += (_, args) => Console.Error.WriteLine(args.Exception);
+        UnhandledException += (_, args) =>
+        {
+            try { Program.Diagnostics?.Capture(args.Exception, "winui", fatal: false); }
+            catch { /* Preserve WinUI's original exception dispatch. */ }
+        };
         InitializeComponent();
         _store = store; _prototype = prototype; _smokeTest = smokeTest; _previewOutput = previewOutput;
         _configuration = store.Current ?? Prototype.Configuration(prototype);

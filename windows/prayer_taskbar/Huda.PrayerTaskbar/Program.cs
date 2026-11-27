@@ -2,12 +2,15 @@ using System.Diagnostics;
 using System.Security.Principal;
 using System.Text.Json;
 using Huda.PrayerTaskbar.Core;
+using Huda.PrayerTaskbar.Core.Diagnostics;
 using Microsoft.UI.Xaml;
 
 namespace Huda.PrayerTaskbar;
 
 internal static class Program
 {
+    internal static CompanionCrashWriter? Diagnostics { get; private set; }
+
     [STAThread]
     private static void Main(string[] args)
     {
@@ -62,7 +65,22 @@ internal static class Program
         try { owner = guard.WaitOne(0); }
         catch (AbandonedMutexException) { owner = true; }
         if (!owner) return;
-        try { RunApplication(args); }
+        try
+        {
+            try
+            {
+                Diagnostics = new CompanionCrashWriter(Paths.DiagnosticsDirectory, "Huda.PrayerTaskbar.exe",
+                    typeof(Program).Assembly);
+                Diagnostics.Install();
+            }
+            catch { /* Keep starting when diagnostics storage is unavailable. */ }
+            RunApplication(args);
+        }
+        catch (Exception error)
+        {
+            Diagnostics?.Capture(error, "process_exit", fatal: true);
+            throw;
+        }
         finally { guard.ReleaseMutex(); }
     }
 
@@ -104,17 +122,19 @@ internal static class Paths
     public static string UserSid => WindowsIdentity.GetCurrent().User!.Value;
     public static string PipeName => "Huda.PrayerTaskbar." + UserSid + InstanceSuffix;
     public static string MutexName => @"Local\Huda.PrayerTaskbar." + UserSid + InstanceSuffix;
-    public static string DirectoryPath
+    private static string LocalHudaDirectory
     {
         get
         {
             var localAppData = new Guid("F1B32785-6FBA-4FCF-9D55-7B8E7F157091");
             System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(
                 NativeMethods.SHGetKnownFolderPath(ref localAppData, 0x10000, 0, out var pointer));
-            try { return Path.Combine(System.Runtime.InteropServices.Marshal.PtrToStringUni(pointer)!, "Huda", "PrayerTaskbar"); }
+            try { return Path.Combine(System.Runtime.InteropServices.Marshal.PtrToStringUni(pointer)!, "Huda"); }
             finally { System.Runtime.InteropServices.Marshal.FreeCoTaskMem(pointer); }
         }
     }
+    public static string DirectoryPath => Path.Combine(LocalHudaDirectory, "PrayerTaskbar");
+    public static string DiagnosticsDirectory => Path.Combine(LocalHudaDirectory, "Diagnostics");
     public static string Configuration => Path.Combine(DirectoryPath, "configuration.json");
     public static string HudaExecutable => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "huda.exe"));
 }
