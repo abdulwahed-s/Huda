@@ -44,8 +44,9 @@ class _CrashReportingSwitchRowState extends State<CrashReportingSwitchRow> {
     try {
       await CrashReporter.setFossConsent(enabled);
     } catch (_) {
+      final decision = await CrashReportingConsent.getDecision();
       if (!mounted) return;
-      setState(() => _enabled = previous);
+      setState(() => _enabled = decision ?? previous);
       showHudaToast(
         context,
         message: AppLocalizations.of(context)!.somethingWentWrong,

@@ -16,6 +16,7 @@ abstract final class FossCrashReportingConsentPrompt {
     final allowed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
+      routeSettings: const RouteSettings(name: '/crashReportingConsent'),
       builder: (dialogContext) => const CrashReportingConsentDialog(),
     );
 
