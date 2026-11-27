@@ -96,6 +96,7 @@ final class MacPrayerAudio: NSObject, AVAudioPlayerDelegate {
     do {
       return try bundledNotificationSound(policy)
     } catch {
+      HudaDiagnostics.shared.recordHandled("mac_adhan_sound_failed", error)
       self.error = error.localizedDescription
       guard policy.reciterId != "huda-default" else { throw error }
       return try bundledNotificationSound(MacPrayerExperience())
@@ -162,7 +163,7 @@ final class MacPrayerAudio: NSObject, AVAudioPlayerDelegate {
       }
       onChanged?(true)
       return true
-    } catch { self.error = error.localizedDescription; onChanged?(false); return false }
+    } catch { HudaDiagnostics.shared.recordHandled("mac_adhan_play_failed", error); self.error = error.localizedDescription; onChanged?(false); return false }
   }
   func stop(session: String? = nil) {
     if let session, session != self.session { return }

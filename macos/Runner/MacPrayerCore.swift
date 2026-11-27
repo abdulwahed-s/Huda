@@ -346,6 +346,7 @@ final class MacPrayerStore {
       } catch {
         if FileManager.default.fileExists(atPath: directory.appendingPathComponent(name).path) {
           recoveryError = "Prayer configuration recovery: \(error.localizedDescription)"
+          HudaDiagnostics.shared.recordHandled("mac_prayer_config_recovery", error)
         }
       }
     }
@@ -382,7 +383,7 @@ final class MacPrayerLedger {
         guard data.count <= 4_194_304 else { throw MacPrayerError.invalid("Occurrence ledger too large.") }
         claims = try JSONDecoder().decode([String: MacPrayerClaim].self, from: data)
       }
-    } catch { self.error = "Prayer occurrence ledger needs recovery: \(error.localizedDescription)" }
+    } catch { self.error = "Prayer occurrence ledger needs recovery: \(error.localizedDescription)"; HudaDiagnostics.shared.recordHandled("mac_prayer_ledger_failed", error) }
   }
   func contains(_ key: String) -> Bool { claims[key] != nil }
   func claim(_ key: String, at now: Date, notification: String = "notObserved") throws -> Bool {

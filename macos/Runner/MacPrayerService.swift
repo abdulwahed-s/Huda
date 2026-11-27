@@ -241,7 +241,7 @@ final class MacPrayerService {
           } else { overlay = "suppressed" }
         }
         ledger.outcome(item.event.key, playback: playback, overlay: overlay)
-      } catch { commandError = error.localizedDescription }
+      } catch { HudaDiagnostics.shared.recordHandled("mac_prayer_dispatch_failed", error); commandError = error.localizedDescription }
     }
     armDueTimer(); emit()
     if coverage == nil || coverage!.timeIntervalSince(now) < 3 * 86400 { reconcile() }
