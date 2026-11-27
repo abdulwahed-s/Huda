@@ -132,7 +132,8 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
             try {
                 row = scheduler.register(row)
                 dao.putEvent(row)
-            } catch (_: Exception) {
+            } catch (failure: Exception) {
+                PrayerDiagnostics.report("prayer_alarm_register_failed", failure)
                 dao.putEvent(row.copy(registration = "uncertain"))
                 return save(result.copy(state = "failed", error = "registrationFailed"))
             }
@@ -280,7 +281,7 @@ internal class PrayerPlanCoordinator(private val runtime: PrayerNotificationRunt
                 dao.putEvent(row.copy(registration = "consumed"))
             } else {
                 try { dao.putEvent(scheduler.register(row)) }
-                catch (_: Exception) { dao.putEvent(row.copy(registration = "uncertain")); repairError = "registrationFailed" }
+                catch (failure: Exception) { PrayerDiagnostics.report("prayer_alarm_repair_register_failed", failure); dao.putEvent(row.copy(registration = "uncertain")); repairError = "registrationFailed" }
             }
         }
         if (repairError != null) store.putText("repair", repairError)

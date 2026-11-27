@@ -33,8 +33,13 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
     @Volatile private var initialized = false
     @Volatile var liveSession: SessionData? = null
     @Volatile var navigationToken: String? = null
-    /** The payload of a tapped reminder, until Flutter takes it. */
-    @Volatile var reminderTap: String? = null
+    private val reminderTaps = ArrayDeque<String>()
+    // The activity receives taps on the main thread; Flutter polls on the delivery executor.
+    fun enqueueReminderTap(payload: String) = synchronized(reminderTaps) {
+        if (reminderTaps.size == 32) reminderTaps.removeFirst()
+        reminderTaps.addLast(payload)
+    }
+    fun takeReminderTap(): String? = synchronized(reminderTaps) { reminderTaps.removeFirstOrNull() }
     @Volatile var livePolicy = PrayerPolicy.initial()
     @Volatile private var epochValue = ""
     internal var wallClock: () -> Long = System::currentTimeMillis
@@ -224,7 +229,7 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
             WorkManager.getInstance(context).enqueueUniquePeriodicWork("huda-native-prayer-renewal",
                 ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequestBuilder<PrayerCoverageRenewalWorker>(12, TimeUnit.HOURS).build())
-        } catch (_: IllegalStateException) { store.putText("repair", "renewalUnavailable"); emit("snapshotChanged") }
+        } catch (failure: IllegalStateException) { PrayerDiagnostics.report("prayer_renewal_enqueue_failed", failure); store.putText("repair", "renewalUnavailable"); emit("snapshotChanged") }
     }
     fun enqueueAfterDelivery() {
         if (!context.getSystemService(UserManager::class.java).isUserUnlocked) return
@@ -237,7 +242,7 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
     fun requestRepair() {
         maintenance.execute {
             try { initialize(); plans.repair(preserveDispatchWindow = true); enqueueRenewal() }
-            catch (_: Exception) { emit("snapshotChanged", mapOf("reason" to "storageUnavailable")) }
+            catch (failure: Exception) { PrayerDiagnostics.report("prayer_repair_failed", failure); emit("snapshotChanged", mapOf("reason" to "storageUnavailable")) }
         }
     }
     /**

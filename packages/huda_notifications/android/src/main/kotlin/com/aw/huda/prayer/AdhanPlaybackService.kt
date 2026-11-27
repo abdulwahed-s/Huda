@@ -19,7 +19,8 @@ class AdhanPlaybackService : Service() {
             // No database, file, hash, focus or plan work precedes foreground promotion.
             promote(session, intent.getStringExtra("title").orEmpty(), intent.getStringExtra("body").orEmpty())
             runtime.playback.attachService(id, this)
-        } catch (_: Exception) {
+        } catch (failure: Exception) {
+            PrayerDiagnostics.report("adhan_foreground_promotion_denied", failure)
             runtime.playback.rejectDispatch(id, "foregroundPromotionDenied")
             runtime.delivery.execute { runtime.outcome(session.occurrenceId, "failed", "foregroundPromotionDenied") }
             finishSession()

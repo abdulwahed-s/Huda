@@ -23,6 +23,7 @@ class PrayerCoverageRenewalWorker(context: Context, parameters: WorkerParameters
             }.get(5, TimeUnit.MINUTES)
             Result.success()
         } catch (error: Exception) {
+            PrayerDiagnostics.report("prayer_maintenance_failed", error)
             val reason = generateSequence(error as Throwable) { it.cause }.mapNotNull { it.message }
                 .firstOrNull { it in listOf("configurationUnavailable", "unfinalizedConfiguration", "calculationParityUnavailable", "invalidConfiguration", "localizedLabelsUnavailable") }
                 ?: "renewalFailed"

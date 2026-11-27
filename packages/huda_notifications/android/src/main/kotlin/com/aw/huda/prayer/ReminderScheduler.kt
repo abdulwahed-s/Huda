@@ -230,7 +230,8 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             try {
                 runtime.initialize()
                 runtime.reminders.deliver(intent.getLongExtra("id", -1), intent.getLongExtra("due", -1))
-            } catch (_: Exception) {
+            } catch (failure: Exception) {
+                PrayerDiagnostics.report("reminder_delivery_failed", failure)
                 // Storage before the first unlock or a removed rule; repair re-arms later.
             } finally { pending.finish() }
         }

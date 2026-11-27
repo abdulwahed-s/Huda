@@ -22,9 +22,10 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
     private var sahurChannel: MethodChannel? = null
     private var sink: EventChannel.EventSink? = null
     private var activityBinding: ActivityPluginBinding? = null
-    private val intentListener = PluginRegistry.NewIntentListener { intent -> acceptNavigation(intent); false }
+    private val intentListener = PluginRegistry.NewIntentListener { intent -> acceptNavigation(runtime, intent); false }
     private val listener: (Map<String, Any?>) -> Unit = { sink?.success(it) }
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        engineAttachment?.invoke(binding)
         runtime = PrayerNotificationRuntime.get(binding.applicationContext)
         messenger = binding.binaryMessenger
         PrayerHostApi.setUp(binding.binaryMessenger, this)
@@ -69,20 +70,8 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
         activityBinding = binding
         activity = binding.activity
         binding.activity.application.registerActivityLifecycleCallbacks(this)
-        acceptNavigation(binding.activity.intent)
+        acceptNavigation(runtime, binding.activity.intent)
         binding.addOnNewIntentListener(intentListener)
-    }
-    private fun acceptNavigation(intent: Intent?) {
-        intent?.getStringExtra("hudaPrayerNavigation")?.let {
-            runtime.navigationToken = it; runtime.emit("snapshotChanged", mapOf("navigationToken" to it))
-        }
-        // Plugin notification taps carry the launch action and `payload` extra.
-        val tapExtra = if (intent?.action == LEGACY_TAP_ACTION) "payload" else ReminderScheduler.TAP_EXTRA
-        intent?.getStringExtra(tapExtra)?.let {
-            // Taken once: the same launch intent is offered again after a configuration change.
-            intent.removeExtra(tapExtra)
-            runtime.reminderTap = it; runtime.emit("reminderTapped")
-        }
     }
     override fun onDetachedFromActivityForConfigChanges() = detach()
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) = onAttachedToActivity(binding)
@@ -249,7 +238,7 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
     override fun getReminders(callback: (Result<List<ReminderData>>) -> Unit) =
         run(callback, runtime.maintenance) { runtime.reminders.list() }
     override fun takeReminderTap(callback: (Result<String?>) -> Unit) =
-        run(callback) { runtime.reminderTap.also { runtime.reminderTap = null } }
+        run(callback) { runtime.takeReminderTap() }
     override fun onActivityStopped(activity: Activity) {
         if (activity === this.activity) runtime.liveSession?.takeIf { !it.automatic }?.let { runtime.playback.stop(it.id, "previewBackgrounded") }
     }
@@ -259,5 +248,39 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
     override fun onActivityPaused(activity: Activity) = Unit
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
     override fun onActivityDestroyed(activity: Activity) = Unit
-    companion object { private const val LEGACY_TAP_ACTION = "SELECT_NOTIFICATION" }
+    companion object {
+        private const val LEGACY_TAP_ACTION = "SELECT_NOTIFICATION"
+        private const val PRAYER_NAVIGATION = "hudaPrayerNavigation"
+        private fun tapExtra(intent: Intent) =
+            if (intent.action == LEGACY_TAP_ACTION) "payload" else ReminderScheduler.TAP_EXTRA
+
+        // Android can recreate an activity with a fresh copy of its original launch intent.
+        // MainActivity calls this before engine attachment; new onNewIntent selections still run.
+        fun discardRestoredNavigation(intent: Intent, state: Bundle?) {
+            if (state == null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) return
+            intent.removeExtra(PRAYER_NAVIGATION)
+            intent.removeExtra(tapExtra(intent))
+        }
+
+        internal fun acceptNavigation(runtime: PrayerNotificationRuntime, intent: Intent?) {
+            if (intent == null) return
+            intent.getStringExtra(PRAYER_NAVIGATION)?.let { token ->
+                intent.removeExtra(PRAYER_NAVIGATION)
+                intent.removeExtra(tapExtra(intent))
+                runtime.navigationToken = token
+                runtime.enqueueReminderTap("""{"type":"prayer_time"}""")
+                runtime.emit("snapshotChanged", mapOf("navigationToken" to token))
+                return
+            }
+            val extra = tapExtra(intent)
+            intent.getStringExtra(extra)?.let {
+                intent.removeExtra(extra)
+                runtime.enqueueReminderTap(it)
+                runtime.emit("reminderTapped")
+            }
+        }
+
+        // The host can attach its own channel to engines which have no Activity.
+        @Volatile var engineAttachment: ((FlutterPlugin.FlutterPluginBinding) -> Unit)? = null
+    }
 }

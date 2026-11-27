@@ -69,7 +69,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 runtime.emit("deliveryRecorded", mapOf("occurrenceId" to row.id))
                 runtime.enqueueRenewal()
                 runtime.enqueueAfterDelivery()
-            } catch (_: Exception) {
+            } catch (failure: Exception) {
+                PrayerDiagnostics.report("prayer_alarm_delivery_failed", failure)
                 runtime.emit("snapshotChanged", mapOf("reason" to "storageUnavailable"))
             }
         }

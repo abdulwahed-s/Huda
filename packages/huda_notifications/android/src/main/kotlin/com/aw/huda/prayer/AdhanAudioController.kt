@@ -118,7 +118,7 @@ internal class AdhanAudioController(
                 mediaButtons()
                 onStarted(startedAt!!, limit, asset, asset.reciterId != policy.reciterId)
                 tick()
-                } catch (_: Exception) { finish("playerError") }
+                } catch (failure: Exception) { PrayerDiagnostics.report("adhan_player_error", failure); finish("playerError") }
             }
             if (bundled) {
                 val resource = runtime.context.resources.getIdentifier("azan_sound", "raw", runtime.context.packageName)
@@ -128,7 +128,7 @@ internal class AdhanAudioController(
             else media.setDataSource(asset.path)
             media.prepareAsync()
             callbacks.postDelayed({ finish("watchdogTimeout") }, (asset.durationMillis + 30_000).coerceAtMost(PrayerRules.MAX_DURATION_MS))
-        } catch (_: Exception) { preparationFailure() }
+        } catch (failure: Exception) { PrayerDiagnostics.report("adhan_prepare_failed", failure); preparationFailure() }
     }
     private fun preparationFailure() {
         if (ended) return

@@ -12,6 +12,9 @@ android {
         coreLibraryDesugaringEnabled true
     }
     kotlinOptions { jvmTarget = '17' }
+    // Flutter gives every plugin module a `profile` build type with no
+    // fallbacks, and huda_notifications depends on this module.
+    buildTypes { profile { initWith release } }
 }
 dependencies {
     api 'io.github.abdulwahed-s:prayer-time-plus:0.3.0'

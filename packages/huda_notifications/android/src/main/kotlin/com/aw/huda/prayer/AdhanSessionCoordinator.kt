@@ -25,7 +25,8 @@ internal class AdhanSessionCoordinator(private val runtime: PrayerNotificationRu
                     .putExtra("session", sessionId).putExtra("title", row.title).putExtra("body", row.body)
                 if (Build.VERSION.SDK_INT >= 26) runtime.context.startForegroundService(intent)
                 else runtime.context.startService(intent)
-            } catch (_: Exception) {
+            } catch (failure: Exception) {
+                PrayerDiagnostics.report("adhan_foreground_start_denied", failure)
                 dispatches.remove(sessionId)
                 runtime.delivery.execute { runtime.outcome(row.id, "failed", "foregroundStartDenied") }
                 runtime.notifications.summary(row, "foregroundStartDenied")
