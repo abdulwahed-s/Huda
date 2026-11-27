@@ -4,6 +4,7 @@ import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/services/prayer_display_snapshot.dart';
 import 'package:huda/core/services/prayer_location_generation.dart';
 import 'package:huda/core/services/prayer_location_repository.dart';
@@ -88,7 +89,10 @@ class WindowsPrayerSchedulingWorker {
       }
     }
 
-    _errors!.listen(failed);
+    _errors!.listen((dynamic error) {
+      _reportWorkerError(error);
+      failed(error);
+    });
     _exits!.listen((_) => failed('exit'));
     final ready = ReceivePort();
     try {
@@ -176,6 +180,31 @@ class WindowsPrayerSchedulingWorker {
     _errors?.close();
     _exits?.close();
   });
+}
+
+/// The worker isolate has no reporter of its own. The port delivers every
+/// uncaught worker error as `[error, stack]` (`errorsAreFatal: true`).
+void _reportWorkerError(dynamic error) {
+  try {
+    final parts = error is List ? error : <dynamic>[error];
+    final message = parts.isEmpty ? 'unknown' : '${parts.first}';
+    final stack = parts.length > 1 && parts[1] != null
+        ? StackTrace.fromString('${parts[1]}')
+        : null;
+    CrashReporter.report(
+      WindowsSchedulingWorkerError(message),
+      stack,
+      mechanism: Mechanism.backgroundIsolate,
+    );
+  } catch (_) {}
+}
+
+class WindowsSchedulingWorkerError implements Exception {
+  const WindowsSchedulingWorkerError(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
 }
 
 Future<Object?> _rpc(
