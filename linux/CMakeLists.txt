@@ -34,6 +34,17 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     "Debug" "Profile" "Release")
 endif()
 
+# Release debug sidecars stay outside bundle/ and the snap's stage/prime.
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+  if(NOT CMAKE_OBJCOPY)
+    find_program(CMAKE_OBJCOPY NAMES objcopy llvm-objcopy)
+  endif()
+  if(NOT CMAKE_OBJCOPY)
+    message(FATAL_ERROR "objcopy is required to split Linux release symbols")
+  endif()
+  set(HUDA_DEBUG_DIR "${CMAKE_BINARY_DIR}/huda-linux-symbols")
+endif()
+
 # Compilation settings that should be applied to most targets.
 #
 # Be cautious about adding new options here, as plugins use this function by
@@ -44,6 +55,25 @@ function(APPLY_STANDARD_SETTINGS TARGET)
   target_compile_options(${TARGET} PRIVATE -Wall -Werror)
   target_compile_options(${TARGET} PRIVATE "$<$<NOT:$<CONFIG:Debug>>:-O3>")
   target_compile_definitions(${TARGET} PRIVATE "$<$<NOT:$<CONFIG:Debug>>:NDEBUG>")
+  get_target_property(kind ${TARGET} TYPE)
+  if(CMAKE_BUILD_TYPE STREQUAL "Release" AND
+      ("${TARGET}" STREQUAL "${BINARY_NAME}" OR kind STREQUAL "SHARED_LIBRARY" OR kind STREQUAL "MODULE_LIBRARY"))
+    target_compile_options(${TARGET} PRIVATE -g)
+    set(sidecar "${HUDA_DEBUG_DIR}/$<TARGET_FILE_NAME:${TARGET}>.debug")
+    add_custom_command(TARGET ${TARGET} POST_BUILD
+      COMMAND "${CMAKE_COMMAND}" -E make_directory "${HUDA_DEBUG_DIR}"
+      COMMAND "${CMAKE_OBJCOPY}" --only-keep-debug "$<TARGET_FILE:${TARGET}>" "${sidecar}"
+      COMMAND "${CMAKE_OBJCOPY}" --strip-debug "$<TARGET_FILE:${TARGET}>"
+      COMMAND "${CMAKE_OBJCOPY}" "--add-gnu-debuglink=${sidecar}" "$<TARGET_FILE:${TARGET}>"
+      VERBATIM)
+    if(NOT "$ENV{CRAFT_PROJECT_DIR}" STREQUAL "")
+      set(export_dir "$ENV{CRAFT_PROJECT_DIR}/build/huda-linux-symbols")
+      add_custom_command(TARGET ${TARGET} POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${export_dir}"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${sidecar}" "${export_dir}/"
+        VERBATIM)
+    endif()
+  endif()
 endfunction()
 
 # Flutter library and tool build rules.
