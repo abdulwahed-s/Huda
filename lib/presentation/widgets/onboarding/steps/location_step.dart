@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/services/geolocator.dart';
+import 'package:huda/core/services/get_current_location.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
@@ -56,6 +57,31 @@ class LocationStep extends StatefulWidget {
 
 class _LocationStepState extends State<LocationStep> {
   bool _working = false;
+
+  // Back from Settings with location now on and allowed: carry on.
+  late final _lifecycle = AppLifecycleListener(
+    onResume: () async {
+      if (!mounted || _working) return;
+      if (!locationAccessMayBeRestored(
+        context.read<PrayerTimesCubit>().state,
+      )) {
+        return;
+      }
+      if (await canLocateWithoutAsking() && mounted) await _useLocation();
+    },
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   Future<void> _run(Future<void> Function() action) async {
     if (_working) return;
@@ -160,7 +186,9 @@ class _LocationStepState extends State<LocationStep> {
           link(
             l10n.travelTurnOnLocation,
             Icons.location_searching_rounded,
-            () => Geolocator.openLocationSettings(),
+            () async {
+              if (await openLocationSettingsIfOff()) await _useLocation();
+            },
           ),
           tryAgain,
         ],

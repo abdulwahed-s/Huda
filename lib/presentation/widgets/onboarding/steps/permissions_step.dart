@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/services/geolocator.dart';
+import 'package:huda/core/services/get_current_location.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
@@ -25,6 +26,31 @@ class _PermissionsStepState extends State<PermissionsStep> {
   bool _locating = false;
   bool _requesting = false;
   bool _declined = false;
+
+  // Back from Settings with location now on and allowed: carry on.
+  late final _lifecycle = AppLifecycleListener(
+    onResume: () async {
+      if (!mounted || _locating) return;
+      if (!locationAccessMayBeRestored(
+        context.read<PrayerTimesCubit>().state,
+      )) {
+        return;
+      }
+      if (await canLocateWithoutAsking() && mounted) await _askLocation();
+    },
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   Future<void> _askLocation() async {
     if (_locating) return;
@@ -115,7 +141,9 @@ class _PermissionsStepState extends State<PermissionsStep> {
               locationDetail = l10n.prayerSetupLocationServicesOff;
               locationFix = OnboardingAction(
                 l10n.travelTurnOnLocation,
-                onPressed: () => Geolocator.openLocationSettings(),
+                onPressed: () async {
+                  if (await openLocationSettingsIfOff()) await _askLocation();
+                },
               );
             case PrayerLocationIssue.unavailable:
               locationDetail =
