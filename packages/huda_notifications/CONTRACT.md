@@ -60,6 +60,7 @@ defaults:
   "followUpEnabled": false,
   "localeCode": "en",
   "advanceMinutes": 0,
+  "raiseAlarmVolume": false,
   "perPrayer": {}
 }
 ```
@@ -79,7 +80,11 @@ Only enabled/Off eligibility changes enter the Android timestamp configuration
 signature. Gain applies to active playback; cutoff can shorten it. Off/Silent
 stop automatic active audio. Reciter/length/fade and other interaction changes
 apply to a subsequent session. Ringer respect can be enabled explicitly; DND
-respect is always true. Selecting Silent in the UI sets vibration false until
+respect is always true. `raiseAlarmVolume` (global only) raises the Alarm
+stream to its maximum for a prayer session and restores the saved level when
+it ends; a level left raised by a killed process is restored at the next
+runtime start if the user hasn't changed it since. A muted Alarm stream then
+no longer blocks playback (`volumeMuted`) unless raising fails. Selecting Silent in the UI sets vibration false until
 the user changes it.
 
 ## Identity and plan transaction

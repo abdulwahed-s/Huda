@@ -59,6 +59,8 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
         epochValue = store.text("epoch")
         sahur.load()
         recoverInterruptedSession()
+        // No adhan plays yet in a new process, so a raised Alarm volume left by a killed one is stale.
+        runCatching { AlarmVolumeOverride.recover(context) }
         notifications.createChannels()
         initialized = true
     }

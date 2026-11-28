@@ -45,7 +45,8 @@ internal object PrayerCapabilities {
         !capabilities.exactAlarms -> "exactAccessDenied"
         policy.respectRinger && capabilities.ringerMode != AudioManager.RINGER_MODE_NORMAL.toLong() -> "ringerSuppressed"
         capabilities.dndAllowsAlarms != true -> "dndSuppressed"
-        capabilities.alarmVolume == 0.0 || policy.gain == 0.0 -> "volumeMuted"
+        // A muted Alarm volume is raised for the adhan when the user asked for full volume.
+        capabilities.alarmVolume == 0.0 && !policy.raiseVolume || policy.gain == 0.0 -> "volumeMuted"
         else -> null
     }
 }

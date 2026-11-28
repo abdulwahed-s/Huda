@@ -32,6 +32,8 @@ internal data class EffectivePolicy(
     val fadeSeconds: Int, val cutoffSeconds: Int?, val screen: Boolean, val flip: Boolean,
     val vibrate: Boolean, val respectRinger: Boolean, val stopOnNoisy: Boolean,
     val advanceMinutes: Int = 0,
+    /** Raise the phone's Alarm volume to full while the adhan plays, then restore it. */
+    val raiseVolume: Boolean = false,
 )
 
 internal object PrayerPolicy {
@@ -43,7 +45,7 @@ internal object PrayerPolicy {
         "stopOnHeadsetDisconnect" to true, "showNextPrayer" to true,
         // Ignore the persisted legacy "followUpEnabled" field.
         "showMissedSummary" to false, "followUpEnabled" to false, "localeCode" to "en",
-        "advanceMinutes" to 0L, "perPrayer" to emptyMap<String, Any?>(),
+        "advanceMinutes" to 0L, "raiseAlarmVolume" to false, "perPrayer" to emptyMap<String, Any?>(),
     )
     private val overrideKeys = setOf("mode", "reciterId", "audioVersion", "volumeGain", "fadeInSeconds",
         "stopAfterSeconds", "alarmScreenEnabled", "flipToStopEnabled", "vibrate", "advanceMinutes")
@@ -107,7 +109,8 @@ internal object PrayerPolicy {
             ?: global["defaultMode"] as String
         return EffectivePolicy(mode, reciter, version, number("volumeGain", 0.0, 1.0), fade.toInt(), cutoff,
             bool("alarmScreenEnabled"), bool("flipToStopEnabled"), bool("vibrate"),
-            global["respectRingerMode"] as Boolean, global["stopOnHeadsetDisconnect"] as Boolean, advance.toInt())
+            global["respectRingerMode"] as Boolean, global["stopOnHeadsetDisconnect"] as Boolean, advance.toInt(),
+            global["raiseAlarmVolume"] as Boolean)
     }
     /** Whether any prayer has a reminder before it; reminders then reserve part of the alarm budget. */
     fun advanceActive(policy: PolicyData) = PrayerRules.prayers.any {

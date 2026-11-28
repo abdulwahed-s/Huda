@@ -55,7 +55,7 @@ internal class SahurScheduler(private val runtime: PrayerNotificationRuntime) {
 
     fun policy(): EffectivePolicy = PrayerPolicy.effective(runtime.livePolicy, "fajr").copy(
         mode = if (settings.enabled) "full" else "off", reciterId = "system-alarm", gain = 1.0,
-        fadeSeconds = 3, cutoffSeconds = null, screen = true, respectRinger = false,
+        fadeSeconds = 3, cutoffSeconds = null, screen = true, respectRinger = false, raiseVolume = false,
     )
 
     fun sync() {

@@ -102,6 +102,9 @@ internal class AdhanAudioController(
                         finish("skippedLate"); return@setOnPreparedListener
                     }
                 }
+                if (policy.raiseVolume && !AlarmVolumeOverride.raise(runtime.context) && capabilities.alarmVolume == 0.0) {
+                    finish("volumeMuted"); return@setOnPreparedListener
+                }
                 startedAt = SystemClock.elapsedRealtime()
                 it.start()
                 if (policy.stopOnNoisy) {
@@ -201,6 +204,7 @@ internal class AdhanAudioController(
         if (noisyRegistered) { runCatching { runtime.context.unregisterReceiver(noisy) }; noisyRegistered = false }
         runCatching { @Suppress("DEPRECATION") (runtime.context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator).cancel() }
         releasePlayer()
+        if (policy.raiseVolume) runCatching { AlarmVolumeOverride.restore(runtime.context) }
         onEnded(reason)
     }
 }
