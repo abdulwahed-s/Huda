@@ -172,8 +172,9 @@ class _PrayerLocationSheetState extends State<PrayerLocationSheet>
     if (problem == PrayerLocationProblem.blocked && canOpenSettings) {
       await Geolocator.openAppSettings();
     } else if (problem == PrayerLocationProblem.servicesOff &&
-        canOpenSettings) {
-      await Geolocator.openLocationSettings();
+        canOpenSettings &&
+        !await openLocationSettingsIfOff()) {
+      return;
     } else {
       await _useDeviceLocation(_Work.retrying);
     }

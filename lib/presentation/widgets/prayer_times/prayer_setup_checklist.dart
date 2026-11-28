@@ -190,6 +190,14 @@ String prayerLocationProblemText(
 PrayerLocationProblem? prayerLocationProblemIn(PrayerTimesState state) =>
     state is PrayerTimesNeedsPlace ? state.problem : null;
 
+/// Whether [state] failed for a reason the user may have fixed outside the
+/// app (permission or location services), so coming back is worth a re-check.
+bool locationAccessMayBeRestored(PrayerTimesState state) {
+  final problem = prayerLocationProblemIn(state);
+  return problem == PrayerLocationProblem.denied ||
+      (problem?.needsSettings ?? false);
+}
+
 enum PrayerLocationIssue {
   denied,
 

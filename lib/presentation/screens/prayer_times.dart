@@ -129,9 +129,7 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
       final current = _prayerTimesCubit.state;
       if (current is PrayerTimesLoaded) {
         unawaited(_prayerTimesCubit.loadPrayerTimes());
-      } else if (current is PrayerTimesNeedsPlace &&
-          (current.problem == PrayerLocationProblem.denied ||
-              (current.problem?.needsSettings ?? false))) {
+      } else if (locationAccessMayBeRestored(current)) {
         unawaited(_retryLocationIfAccessRestored());
       }
     }
