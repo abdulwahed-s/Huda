@@ -256,11 +256,15 @@ class PrayerSetupHeader extends StatelessWidget {
     super.key,
     this.skyHeight = 64,
     this.cityOnly = false,
+    this.placeSet = false,
   });
 
   final double skyHeight;
 
   final bool cityOnly;
+
+  /// Step 1 is done and setup has moved on to alerts.
+  final bool placeSet;
 
   @override
   Widget build(BuildContext context) {
@@ -276,19 +280,23 @@ class PrayerSetupHeader extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              l10n.prayerWhereTitle,
+              placeSet ? l10n.prayerReadyTitle : l10n.prayerWhereTitle,
               style: theme.textTheme.headlineSmall?.copyWith(
                 color: tokens.onChrome,
               ),
             ),
           ),
-          SizedBox(height: tokens.space.xxs),
-          Text(
-            cityOnly ? l10n.prayerWhereMessageCityOnly : l10n.prayerWhereMessage,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: tokens.onChromeMuted,
+          if (!placeSet) ...[
+            SizedBox(height: tokens.space.xxs),
+            Text(
+              cityOnly
+                  ? l10n.prayerWhereMessageCityOnly
+                  : l10n.prayerWhereMessage,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: tokens.onChromeMuted,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

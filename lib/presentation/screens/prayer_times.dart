@@ -36,6 +36,7 @@ import 'package:huda/presentation/widgets/prayer_times/prayer_attention_strip.da
 import 'package:huda/presentation/widgets/prayer_times/prayer_calendar_share_sheet.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_iqamah_bottom_sheet.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_setup_checklist.dart';
+import 'package:huda/presentation/widgets/prayer_times/prayer_setup_flow.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_time_adjustment_bottom_sheet.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_timeline_card.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_times_loading_widget.dart';
@@ -72,6 +73,10 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
   bool _prepared = false;
 
   bool _setupShown = false;
+
+  /// First-run setup (place, alerts, reliability) is over for this visit;
+  /// anything that comes up later goes to the ready card instead.
+  bool _setupFinished = false;
 
   bool _locating = false;
   bool _choosing = false;
@@ -204,28 +209,64 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
-      builder: (context, state) => HudaScaffold(
-        title: l10n.prayerTimes,
-        body: HudaRevealScope(
-          child: HudaStateSwitcher(
-            stateKey: switch (state) {
-              PrayerTimesLoaded() => 'loaded',
-              _ when _isLoading(state) => 'loading',
-              _ => 'setup',
-            },
-            child: _buildPrayerContent(context, state),
-          ),
-        ),
+    return ListenableBuilder(
+      listenable: prayerReadinessSources(_access),
+      builder: (context, _) => BlocBuilder<PrayerTimesCubit, PrayerTimesState>(
+        builder: (context, state) {
+          final setup = _setupItems(context, state);
+          return HudaScaffold(
+            title: l10n.prayerTimes,
+            body: HudaRevealScope(
+              child: HudaStateSwitcher(
+                stateKey: switch (state) {
+                  PrayerTimesLoaded() when setup == null => 'loaded',
+                  _ when _isLoading(state) => 'loading',
+                  _ => 'setup',
+                },
+                child: _buildPrayerContent(context, state, setup),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
 
+  /// The alert and reliability steps for first-run setup, or null when
+  /// setup isn't running. It only runs for someone who started on the
+  /// "Where are you?" step; returning users get the ready card instead.
+  List<PrayerReadinessItem>? _setupItems(
+    BuildContext context,
+    PrayerTimesState state,
+  ) {
+    if (_setupFinished || !(_setupShown || state is! PrayerTimesLoaded)) {
+      return null;
+    }
+    final items = buildPrayerReadinessItems(
+      l10n: AppLocalizations.of(context)!,
+      inputs: currentPrayerReadinessInputs(_access.access),
+      actions: prayerReadinessActions(context, _access),
+    );
+    if (state is PrayerTimesLoaded &&
+        items.every((item) => _snoozed(item.kind))) {
+      _setupFinished = true;
+      return null;
+    }
+    return items;
+  }
+
+  bool _snoozed(PrayerReadinessKind kind) =>
+      PrayerAlertsReadyCard.snoozed(_prayerTimesCubit.cacheHelper, kind);
+
   bool _isLoading(PrayerTimesState state) =>
       !_prepared || (state is PrayerTimesLoading && !_setupShown);
 
-  Widget _buildPrayerContent(BuildContext context, PrayerTimesState state) {
-    if (state is PrayerTimesLoaded) {
+  Widget _buildPrayerContent(
+    BuildContext context,
+    PrayerTimesState state,
+    List<PrayerReadinessItem>? setup,
+  ) {
+    if (state is PrayerTimesLoaded && setup == null) {
       if (_pendingMenuSettings) {
         _pendingMenuSettings = false;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -242,22 +283,39 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
     if (_isLoading(state)) return const PrayerTimesLoadingWidget();
     _setupShown = true;
     final cityOnly = !deviceLocationSupported;
+    final placeName = state is PrayerTimesLoaded
+        ? prayerPlaceName(AppLocalizations.of(context)!, state)
+        : null;
+    final place = PrayerPlaceStep(
+      problem: prayerLocationProblemIn(state),
+      canUseDeviceLocation: !cityOnly,
+      canOpenSettings: !PlatformUtils.isLinux,
+      locating: _locating || (state is PrayerTimesLoading && !_choosing),
+      choosing: _choosing,
+      onUseLocation: _useLocation,
+      onChooseCity: _chooseCity,
+      onOpenAppSettings: () async {
+        await Geolocator.openAppSettings();
+      },
+      onOpenLocationSettings: () async {
+        if (await openLocationSettingsIfOff()) await _useLocation();
+      },
+    );
     return _PrayerSetupView(
       cityOnly: cityOnly,
-      step: PrayerPlaceStep(
-        problem: prayerLocationProblemIn(state),
-        canUseDeviceLocation: !cityOnly,
-        canOpenSettings: !PlatformUtils.isLinux,
-        locating:
-            _locating || (state is PrayerTimesLoading && !_choosing),
-        choosing: _choosing,
-        onUseLocation: _useLocation,
-        onChooseCity: _chooseCity,
-        onOpenAppSettings: () async {
-          await Geolocator.openAppSettings();
-        },
-        onOpenLocationSettings: () async {
-          await Geolocator.openLocationSettings();
+      placeSet: placeName != null,
+      step: PrayerSetupFlow(
+        place: place,
+        placeName: placeName,
+        access: _access,
+        items: setup ?? const [],
+        snoozed: _snoozed,
+        onSnooze: (kind) async {
+          await PrayerAlertsReadyCard.snooze(
+            _prayerTimesCubit.cacheHelper,
+            kind,
+          );
+          if (mounted) setState(() {});
         },
       ),
     );
@@ -524,9 +582,7 @@ class _PrayerLoadedViewState extends State<_PrayerLoadedView> {
       );
     }
 
-    return scroll(
-      column([...day, times, settings, ready, alerts, ...more]),
-    );
+    return scroll(column([...day, times, settings, ready, alerts, ...more]));
   }
 }
 
@@ -541,10 +597,15 @@ class _Chevron extends StatelessWidget {
 }
 
 class _PrayerSetupView extends StatelessWidget {
-  const _PrayerSetupView({required this.step, required this.cityOnly});
+  const _PrayerSetupView({
+    required this.step,
+    required this.cityOnly,
+    required this.placeSet,
+  });
 
-  final PrayerPlaceStep step;
+  final Widget step;
   final bool cityOnly;
+  final bool placeSet;
 
   @override
   Widget build(BuildContext context) {
@@ -559,7 +620,9 @@ class _PrayerSetupView extends StatelessWidget {
       return TabletopSplit(
         top: Padding(
           padding: EdgeInsets.all(gutter),
-          child: Center(child: PrayerSetupHeader(cityOnly: cityOnly)),
+          child: Center(
+            child: PrayerSetupHeader(cityOnly: cityOnly, placeSet: placeSet),
+          ),
         ),
         bottom: SingleChildScrollView(
           padding: padding,
@@ -578,7 +641,11 @@ class _PrayerSetupView extends StatelessWidget {
       return AdaptivePanes(
         primary: SingleChildScrollView(
           padding: padding,
-          child: PrayerSetupHeader(skyHeight: 140, cityOnly: cityOnly),
+          child: PrayerSetupHeader(
+            skyHeight: 140,
+            cityOnly: cityOnly,
+            placeSet: placeSet,
+          ),
         ),
         secondary: SingleChildScrollView(
           padding: padding,
@@ -613,6 +680,7 @@ class _PrayerSetupView extends StatelessWidget {
                       child: PrayerSetupHeader(
                         skyHeight: short ? 56 : 140,
                         cityOnly: cityOnly,
+                        placeSet: placeSet,
                       ),
                     ),
                     SizedBox(width: space.xl),
@@ -633,7 +701,7 @@ class _PrayerSetupView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PrayerSetupHeader(cityOnly: cityOnly),
+              PrayerSetupHeader(cityOnly: cityOnly, placeSet: placeSet),
               SizedBox(height: space.md),
               step,
             ],
