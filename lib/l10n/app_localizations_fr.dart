@@ -4677,6 +4677,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Espace insuffisant. Libérez de l\'espace et réessayez.';
 
   @override
+  String get prayerAlertDownloadSetup =>
+      'Impossible de préparer cet enregistrement sur cet appareil. Réessayez.';
+
+  @override
   String get prayerAlertSameAsAll => 'Comme toutes les prières';
 
   @override

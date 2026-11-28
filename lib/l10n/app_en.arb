@@ -4415,6 +4415,7 @@
   "prayerAlertDownloadServer": "The download server isn't available right now. Try again later.",
   "prayerAlertDownloadIntegrity": "The download was damaged. Try again.",
   "prayerAlertDownloadStorage": "Not enough storage. Free up some space and try again.",
+  "prayerAlertDownloadSetup": "This recording couldn't be set up on this device. Try again.",
   "prayerAlertSameAsAll": "Same as all prayers",
   "prayerAlertCustom": "Custom",
   "prayerAlertReset": "Reset {prayer} to the default",

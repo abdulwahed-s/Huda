@@ -1642,6 +1642,7 @@
   "prayerAlertDownloadServer": "Сервер загрузки сейчас недоступен. Повторите попытку позже.",
   "prayerAlertDownloadIntegrity": "Загрузка повреждена. Повторите попытку.",
   "prayerAlertDownloadStorage": "Недостаточно места. Освободите место и повторите попытку.",
+  "prayerAlertDownloadSetup": "Не удалось подготовить эту запись на устройстве. Повторите попытку.",
   "prayerAlertSameAsAll": "Как для всех молитв",
   "prayerAlertCustom": "Своё",
   "prayerAlertReset": "Сбросить {prayer} к общим настройкам",

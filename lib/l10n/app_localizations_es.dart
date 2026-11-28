@@ -4658,6 +4658,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay espacio suficiente. Libera espacio e inténtalo de nuevo.';
 
   @override
+  String get prayerAlertDownloadSetup =>
+      'No se pudo preparar esta grabación en este dispositivo. Inténtalo de nuevo.';
+
+  @override
   String get prayerAlertSameAsAll => 'Igual que las demás';
 
   @override

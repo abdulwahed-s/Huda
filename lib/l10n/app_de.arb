@@ -1619,6 +1619,7 @@
   "prayerAlertDownloadServer": "Der Download-Server ist gerade nicht erreichbar. Versuche es später erneut.",
   "prayerAlertDownloadIntegrity": "Der Download war beschädigt. Versuche es erneut.",
   "prayerAlertDownloadStorage": "Nicht genug Speicherplatz. Gib etwas Platz frei und versuche es erneut.",
+  "prayerAlertDownloadSetup": "Diese Aufnahme konnte auf diesem Gerät nicht eingerichtet werden. Versuche es erneut.",
   "prayerAlertSameAsAll": "Wie alle Gebete",
   "prayerAlertCustom": "Angepasst",
   "prayerAlertReset": "{prayer} auf Standard zurücksetzen",

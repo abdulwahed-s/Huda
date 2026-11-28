@@ -4604,6 +4604,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yeterli depolama alanı yok. Biraz yer aç ve tekrar dene.';
 
   @override
+  String get prayerAlertDownloadSetup =>
+      'Bu kayıt bu cihazda hazırlanamadı. Tekrar dene.';
+
+  @override
   String get prayerAlertSameAsAll => 'Tüm namazlarla aynı';
 
   @override

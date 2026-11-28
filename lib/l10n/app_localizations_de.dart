@@ -4662,6 +4662,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nicht genug Speicherplatz. Gib etwas Platz frei und versuche es erneut.';
 
   @override
+  String get prayerAlertDownloadSetup =>
+      'Diese Aufnahme konnte auf diesem Gerät nicht eingerichtet werden. Versuche es erneut.';
+
+  @override
   String get prayerAlertSameAsAll => 'Wie alle Gebete';
 
   @override

@@ -4556,6 +4556,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'المساحة غير كافية. وفّر بعض المساحة ثم حاول مجددًا.';
 
   @override
+  String get prayerAlertDownloadSetup =>
+      'تعذّر تجهيز هذا التسجيل على هذا الجهاز. حاول مجددًا.';
+
+  @override
   String get prayerAlertSameAsAll => 'مثل باقي الصلوات';
 
   @override

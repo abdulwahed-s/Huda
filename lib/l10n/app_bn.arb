@@ -1745,6 +1745,7 @@
   "prayerAlertDownloadServer": "ডাউনলোড সার্ভার এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।",
   "prayerAlertDownloadIntegrity": "ডাউনলোডটি নষ্ট হয়ে গেছে। আবার চেষ্টা করুন।",
   "prayerAlertDownloadStorage": "পর্যাপ্ত জায়গা নেই। কিছু জায়গা খালি করে আবার চেষ্টা করুন।",
+  "prayerAlertDownloadSetup": "এই ডিভাইসে রেকর্ডিংটি প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।",
   "prayerAlertSameAsAll": "সব নামাজের মতো",
   "prayerAlertCustom": "নিজস্ব",
   "prayerAlertReset": "{prayer} ডিফল্টে ফিরিয়ে আনুন",

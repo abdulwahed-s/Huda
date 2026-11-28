@@ -4623,6 +4623,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Недостаточно места. Освободите место и повторите попытку.';
 
   @override
+  String get prayerAlertDownloadSetup =>
+      'Не удалось подготовить эту запись на устройстве. Повторите попытку.';
+
+  @override
   String get prayerAlertSameAsAll => 'Как для всех молитв';
 
   @override

@@ -4620,6 +4620,10 @@ class AppLocalizationsMs extends AppLocalizations {
       'Storan tidak mencukupi. Kosongkan sedikit ruang dan cuba lagi.';
 
   @override
+  String get prayerAlertDownloadSetup =>
+      'Rakaman ini tidak dapat disediakan pada peranti ini. Cuba lagi.';
+
+  @override
   String get prayerAlertSameAsAll => 'Sama seperti semua solat';
 
   @override

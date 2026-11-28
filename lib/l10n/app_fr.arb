@@ -1646,6 +1646,7 @@
   "prayerAlertDownloadServer": "Le serveur de téléchargement est indisponible. Réessayez plus tard.",
   "prayerAlertDownloadIntegrity": "Le téléchargement est endommagé. Réessayez.",
   "prayerAlertDownloadStorage": "Espace insuffisant. Libérez de l'espace et réessayez.",
+  "prayerAlertDownloadSetup": "Impossible de préparer cet enregistrement sur cet appareil. Réessayez.",
   "prayerAlertSameAsAll": "Comme toutes les prières",
   "prayerAlertCustom": "Personnalisé",
   "prayerAlertReset": "Rétablir {prayer} par défaut",

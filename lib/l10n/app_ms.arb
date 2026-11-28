@@ -1729,6 +1729,7 @@
   "prayerAlertDownloadServer": "Pelayan muat turun tidak tersedia sekarang. Cuba lagi kemudian.",
   "prayerAlertDownloadIntegrity": "Muat turun rosak. Cuba lagi.",
   "prayerAlertDownloadStorage": "Storan tidak mencukupi. Kosongkan sedikit ruang dan cuba lagi.",
+  "prayerAlertDownloadSetup": "Rakaman ini tidak dapat disediakan pada peranti ini. Cuba lagi.",
   "prayerAlertSameAsAll": "Sama seperti semua solat",
   "prayerAlertCustom": "Tersuai",
   "prayerAlertReset": "Tetapkan semula {prayer} kepada lalai",

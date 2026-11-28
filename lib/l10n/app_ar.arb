@@ -2019,6 +2019,7 @@
   "prayerAlertDownloadServer": "خادم التنزيل غير متاح حاليًا. حاول لاحقًا.",
   "prayerAlertDownloadIntegrity": "التنزيل تالف. حاول مجددًا.",
   "prayerAlertDownloadStorage": "المساحة غير كافية. وفّر بعض المساحة ثم حاول مجددًا.",
+  "prayerAlertDownloadSetup": "تعذّر تجهيز هذا التسجيل على هذا الجهاز. حاول مجددًا.",
   "prayerAlertSameAsAll": "مثل باقي الصلوات",
   "prayerAlertCustom": "مخصّص",
   "prayerAlertReset": "إعادة {prayer} إلى الافتراضي",

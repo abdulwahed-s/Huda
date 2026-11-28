@@ -1658,6 +1658,7 @@
   "prayerAlertDownloadServer": "ڈاؤن لوڈ سرور ابھی دستیاب نہیں۔ بعد میں کوشش کریں۔",
   "prayerAlertDownloadIntegrity": "ڈاؤن لوڈ خراب ہو گیا۔ دوبارہ کوشش کریں۔",
   "prayerAlertDownloadStorage": "اسٹوریج کافی نہیں۔ کچھ جگہ خالی کریں اور دوبارہ کوشش کریں۔",
+  "prayerAlertDownloadSetup": "یہ ریکارڈنگ اس ڈیوائس پر تیار نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
   "prayerAlertSameAsAll": "باقی نمازوں جیسا",
   "prayerAlertCustom": "اپنی مرضی",
   "prayerAlertReset": "{prayer} کو ڈیفالٹ پر واپس کریں",

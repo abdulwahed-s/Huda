@@ -1658,6 +1658,7 @@
   "prayerAlertDownloadServer": "El servidor de descarga no está disponible ahora. Inténtalo más tarde.",
   "prayerAlertDownloadIntegrity": "La descarga está dañada. Inténtalo de nuevo.",
   "prayerAlertDownloadStorage": "No hay espacio suficiente. Libera espacio e inténtalo de nuevo.",
+  "prayerAlertDownloadSetup": "No se pudo preparar esta grabación en este dispositivo. Inténtalo de nuevo.",
   "prayerAlertSameAsAll": "Igual que las demás",
   "prayerAlertCustom": "Personalizado",
   "prayerAlertReset": "Restablecer {prayer}",

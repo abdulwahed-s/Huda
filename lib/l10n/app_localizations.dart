@@ -8340,6 +8340,12 @@ abstract class AppLocalizations {
   /// **'Not enough storage. Free up some space and try again.'**
   String get prayerAlertDownloadStorage;
 
+  /// No description provided for @prayerAlertDownloadSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'This recording couldn\'t be set up on this device. Try again.'**
+  String get prayerAlertDownloadSetup;
+
   /// No description provided for @prayerAlertSameAsAll.
   ///
   /// In en, this message translates to:

@@ -4595,6 +4595,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'اسٹوریج کافی نہیں۔ کچھ جگہ خالی کریں اور دوبارہ کوشش کریں۔';
 
   @override
+  String get prayerAlertDownloadSetup =>
+      'یہ ریکارڈنگ اس ڈیوائس پر تیار نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
   String get prayerAlertSameAsAll => 'باقی نمازوں جیسا';
 
   @override

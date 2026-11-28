@@ -4608,6 +4608,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'পর্যাপ্ত জায়গা নেই। কিছু জায়গা খালি করে আবার চেষ্টা করুন।';
 
   @override
+  String get prayerAlertDownloadSetup =>
+      'এই ডিভাইসে রেকর্ডিংটি প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
   String get prayerAlertSameAsAll => 'সব নামাজের মতো';
 
   @override

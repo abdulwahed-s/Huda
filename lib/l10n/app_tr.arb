@@ -1642,6 +1642,7 @@
   "prayerAlertDownloadServer": "İndirme sunucusuna şu an ulaşılamıyor. Daha sonra tekrar dene.",
   "prayerAlertDownloadIntegrity": "İndirme bozuldu. Tekrar dene.",
   "prayerAlertDownloadStorage": "Yeterli depolama alanı yok. Biraz yer aç ve tekrar dene.",
+  "prayerAlertDownloadSetup": "Bu kayıt bu cihazda hazırlanamadı. Tekrar dene.",
   "prayerAlertSameAsAll": "Tüm namazlarla aynı",
   "prayerAlertCustom": "Özel",
   "prayerAlertReset": "{prayer} varsayılana dönsün",
