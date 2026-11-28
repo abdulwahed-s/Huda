@@ -79,7 +79,10 @@ struct IOSPrayerAudioStore {
     guard pcm.channelCount == 1 || pcm.channelCount == 2 else { throw IOSPrayerError.invalid("audioInvalid") }
     let rate = pcm.sampleRate
     var settings: [String: Any] = [AVFormatIDKey: format, AVSampleRateKey: rate, AVNumberOfChannelsKey: 1]
-    if format == kAudioFormatMPEG4AAC { settings[AVEncoderBitRateKey] = 64_000 }
+    // Mono AAC caps its bit rate by sample rate: 64 kbps fails for the 16 kHz
+    // reciter clips (AudioCodecInitialize, iPhone 11 / iOS 26), so those
+    // use the encoder's default rate instead.
+    if format == kAudioFormatMPEG4AAC, rate >= 32_000 { settings[AVEncoderBitRateKey] = 64_000 }
     try FileManager.default.createDirectory(at: sounds, withIntermediateDirectories: true)
     let temporary = sounds.appendingPathComponent(".\(target.lastPathComponent).\(UUID().uuidString).caf")
     defer { try? FileManager.default.removeItem(at: temporary) }
