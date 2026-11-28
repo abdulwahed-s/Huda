@@ -15,6 +15,8 @@ enum PrayerAudioDownloadFailure {
   server,
   integrity,
   storage,
+  /// The file arrived but this device couldn't prepare it for alerts.
+  setup,
   canceled,
 }
 

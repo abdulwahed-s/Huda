@@ -197,9 +197,13 @@ class PrayerAudioLibrary extends ChangeNotifier {
       return false;
     } catch (error) {
       debugPrint('Adhan download failed: $error');
-      _status[id] = const PrayerSoundStatus(
+      // Only a file-system error means storage; anything else (like a
+      // native install error) must not tell the user to free up space.
+      _status[id] = PrayerSoundStatus(
         PrayerSoundState.failed,
-        failure: PrayerAudioDownloadFailure.storage,
+        failure: error is FileSystemException
+            ? PrayerAudioDownloadFailure.storage
+            : PrayerAudioDownloadFailure.setup,
       );
       return false;
     } finally {

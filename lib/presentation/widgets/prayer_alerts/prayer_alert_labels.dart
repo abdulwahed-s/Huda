@@ -108,6 +108,7 @@ extension PrayerAlertLabels on AppLocalizations {
         PrayerAudioDownloadFailure.server => prayerAlertDownloadServer,
         PrayerAudioDownloadFailure.integrity => prayerAlertDownloadIntegrity,
         PrayerAudioDownloadFailure.storage => prayerAlertDownloadStorage,
+        PrayerAudioDownloadFailure.setup => prayerAlertDownloadSetup,
         _ => prayerAlertDownloadNetwork,
       };
 
