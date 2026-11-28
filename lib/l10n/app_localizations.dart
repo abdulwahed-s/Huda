@@ -8622,6 +8622,30 @@ abstract class AppLocalizations {
   /// **'No adhan sound while the phone is on silent or vibrate'**
   String get prayerAlertToggleRingerHint;
 
+  /// No description provided for @prayerAlertToggleFullVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Play at full phone volume'**
+  String get prayerAlertToggleFullVolume;
+
+  /// No description provided for @prayerAlertToggleFullVolumeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns the phone\'s alarm volume up for the adhan, then puts it back'**
+  String get prayerAlertToggleFullVolumeHint;
+
+  /// No description provided for @prayerAlertFullVolumeLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s alarm volume is {percent}%, so the adhan will be quieter'**
+  String prayerAlertFullVolumeLow(int percent);
+
+  /// No description provided for @prayerAlertFullVolumeMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s alarm volume is off, so the adhan won\'t play'**
+  String get prayerAlertFullVolumeMuted;
+
   /// No description provided for @prayerAlertToggleHeadset.
   ///
   /// In en, this message translates to:

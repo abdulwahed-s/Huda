@@ -79,6 +79,19 @@ class PrayerSoundSection extends StatelessWidget {
                     SetPrayerAlertVolume(null, prayer: prayer),
                   ),
           ),
+        if (capabilities.fullVolumeKey case final key? when prayer == null)
+          PrayerSwitchRow(
+            key: const ValueKey('prayer-alert-full-volume'),
+            title: l10n.prayerAlertToggleFullVolume,
+            subtitle: _fullVolumeHint(
+              l10n,
+              on: settings.toggles[key] ?? false,
+              phone: capabilities.phoneVolume,
+            ),
+            value: settings.toggles[key] ?? false,
+            onChanged: (value) =>
+                scope.controller.edit(SetPrayerAlertToggle(key, value)),
+          ),
         if (lengthHere)
           PrayerControlRow(
             title: l10n.prayerAlertLength,
@@ -121,6 +134,18 @@ class PrayerSoundSection extends StatelessWidget {
       ],
     );
   }
+}
+
+/// While off, says how the phone's own volume will change the adhan.
+String _fullVolumeHint(
+  AppLocalizations l10n, {
+  required bool on,
+  required double? phone,
+}) {
+  final percent = phone == null ? 100 : (phone * 100).round();
+  if (on || percent >= 100) return l10n.prayerAlertToggleFullVolumeHint;
+  if (percent <= 0) return l10n.prayerAlertFullVolumeMuted;
+  return l10n.prayerAlertFullVolumeLow(percent);
 }
 
 class _Inherit {

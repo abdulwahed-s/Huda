@@ -4717,6 +4717,22 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا صوت للأذان عندما يكون الهاتف صامتًا أو على الاهتزاز';
 
   @override
+  String get prayerAlertToggleFullVolume => 'التشغيل بأعلى صوت للهاتف';
+
+  @override
+  String get prayerAlertToggleFullVolumeHint =>
+      'يرفع صوت المنبّه في الهاتف أثناء الأذان، ثم يعيده كما كان';
+
+  @override
+  String prayerAlertFullVolumeLow(int percent) {
+    return 'صوت المنبّه في هاتفك $percent٪، لذا سيكون الأذان أخفض';
+  }
+
+  @override
+  String get prayerAlertFullVolumeMuted =>
+      'صوت المنبّه في هاتفك مغلق، لذا لن يُشغَّل الأذان';
+
+  @override
   String get prayerAlertToggleHeadset => 'الإيقاف عند فصل السمّاعات';
 
   @override

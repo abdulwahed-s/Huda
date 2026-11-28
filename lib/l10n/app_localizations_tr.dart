@@ -4767,6 +4767,22 @@ class AppLocalizationsTr extends AppLocalizations {
       'Telefon sessiz veya titreşimdeyken ezan sesi yok';
 
   @override
+  String get prayerAlertToggleFullVolume => 'Telefonun tam ses düzeyinde çal';
+
+  @override
+  String get prayerAlertToggleFullVolumeHint =>
+      'Ezan için telefonun alarm sesini açar, sonra eski haline getirir';
+
+  @override
+  String prayerAlertFullVolumeLow(int percent) {
+    return 'Telefonunuzun alarm sesi %$percent, bu yüzden ezan daha kısık çalar';
+  }
+
+  @override
+  String get prayerAlertFullVolumeMuted =>
+      'Telefonunuzun alarm sesi kapalı, bu yüzden ezan çalmaz';
+
+  @override
   String get prayerAlertToggleHeadset => 'Kulaklık çıkarılınca durdur';
 
   @override

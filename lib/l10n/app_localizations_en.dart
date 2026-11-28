@@ -4768,6 +4768,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'No adhan sound while the phone is on silent or vibrate';
 
   @override
+  String get prayerAlertToggleFullVolume => 'Play at full phone volume';
+
+  @override
+  String get prayerAlertToggleFullVolumeHint =>
+      'Turns the phone\'s alarm volume up for the adhan, then puts it back';
+
+  @override
+  String prayerAlertFullVolumeLow(int percent) {
+    return 'Your phone\'s alarm volume is $percent%, so the adhan will be quieter';
+  }
+
+  @override
+  String get prayerAlertFullVolumeMuted =>
+      'Your phone\'s alarm volume is off, so the adhan won\'t play';
+
+  @override
   String get prayerAlertToggleHeadset => 'Stop when headphones disconnect';
 
   @override

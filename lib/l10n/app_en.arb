@@ -4490,6 +4490,17 @@
   "prayerAlertToggleVibrate": "Vibrate",
   "prayerAlertToggleRinger": "Follow silent mode",
   "prayerAlertToggleRingerHint": "No adhan sound while the phone is on silent or vibrate",
+  "prayerAlertToggleFullVolume": "Play at full phone volume",
+  "prayerAlertToggleFullVolumeHint": "Turns the phone's alarm volume up for the adhan, then puts it back",
+  "prayerAlertFullVolumeLow": "Your phone's alarm volume is {percent}%, so the adhan will be quieter",
+  "@prayerAlertFullVolumeLow": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerAlertFullVolumeMuted": "Your phone's alarm volume is off, so the adhan won't play",
   "prayerAlertToggleHeadset": "Stop when headphones disconnect",
   "prayerAlertToggleMissed": "Show prayers missed while the phone was off",
   "prayerAlertToggleTimeSensitive": "Time Sensitive",

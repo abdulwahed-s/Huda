@@ -4758,6 +4758,22 @@ class AppLocalizationsUr extends AppLocalizations {
       'فون خاموش یا وائبریٹ پر ہو تو اذان کی آواز نہیں';
 
   @override
+  String get prayerAlertToggleFullVolume => 'فون کی پوری آواز میں چلائیں';
+
+  @override
+  String get prayerAlertToggleFullVolumeHint =>
+      'اذان کے لیے فون کے الارم کی آواز بڑھاتا ہے، پھر پہلے جیسی کر دیتا ہے';
+
+  @override
+  String prayerAlertFullVolumeLow(int percent) {
+    return 'آپ کے فون کے الارم کی آواز $percent% ہے، اس لیے اذان دھیمی ہوگی';
+  }
+
+  @override
+  String get prayerAlertFullVolumeMuted =>
+      'آپ کے فون کے الارم کی آواز بند ہے، اس لیے اذان نہیں چلے گی';
+
+  @override
   String get prayerAlertToggleHeadset => 'ہیڈ فون ہٹنے پر روکیں';
 
   @override

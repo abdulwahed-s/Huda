@@ -4785,6 +4785,23 @@ class AppLocalizationsMs extends AppLocalizations {
       'Tiada bunyi azan semasa telefon dalam mod senyap atau getar';
 
   @override
+  String get prayerAlertToggleFullVolume =>
+      'Mainkan pada kelantangan penuh telefon';
+
+  @override
+  String get prayerAlertToggleFullVolumeHint =>
+      'Menaikkan kelantangan penggera telefon untuk azan, kemudian mengembalikannya';
+
+  @override
+  String prayerAlertFullVolumeLow(int percent) {
+    return 'Kelantangan penggera telefon anda $percent%, jadi azan akan lebih perlahan';
+  }
+
+  @override
+  String get prayerAlertFullVolumeMuted =>
+      'Kelantangan penggera telefon anda dimatikan, jadi azan tidak akan dimainkan';
+
+  @override
   String get prayerAlertToggleHeadset => 'Henti apabila fon kepala diputuskan';
 
   @override

@@ -4843,6 +4843,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pas de son d\'adhan quand le téléphone est en silencieux ou vibreur';
 
   @override
+  String get prayerAlertToggleFullVolume => 'Jouer au volume maximal';
+
+  @override
+  String get prayerAlertToggleFullVolumeHint =>
+      'Monte le volume d\'alarme du téléphone pour l\'adhan, puis le rétablit';
+
+  @override
+  String prayerAlertFullVolumeLow(int percent) {
+    return 'Le volume d\'alarme de votre téléphone est à $percent %, l\'adhan sera donc moins fort';
+  }
+
+  @override
+  String get prayerAlertFullVolumeMuted =>
+      'Le volume d\'alarme de votre téléphone est coupé, l\'adhan ne sera donc pas joué';
+
+  @override
   String get prayerAlertToggleHeadset => 'Arrêter si le casque est déconnecté';
 
   @override

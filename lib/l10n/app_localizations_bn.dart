@@ -4773,6 +4773,22 @@ class AppLocalizationsBn extends AppLocalizations {
       'ফোন সাইলেন্ট বা ভাইব্রেটে থাকলে আজানের শব্দ হবে না';
 
   @override
+  String get prayerAlertToggleFullVolume => 'ফোনের পূর্ণ ভলিউমে বাজান';
+
+  @override
+  String get prayerAlertToggleFullVolumeHint =>
+      'আজানের সময় ফোনের অ্যালার্ম ভলিউম বাড়ায়, পরে আগের মতো করে দেয়';
+
+  @override
+  String prayerAlertFullVolumeLow(int percent) {
+    return 'আপনার ফোনের অ্যালার্ম ভলিউম $percent%, তাই আজান আস্তে বাজবে';
+  }
+
+  @override
+  String get prayerAlertFullVolumeMuted =>
+      'আপনার ফোনের অ্যালার্ম ভলিউম বন্ধ, তাই আজান বাজবে না';
+
+  @override
   String get prayerAlertToggleHeadset => 'হেডফোন বিচ্ছিন্ন হলে থামান';
 
   @override

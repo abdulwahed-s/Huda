@@ -4827,6 +4827,23 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kein Adhan-Ton, solange das Handy lautlos ist oder vibriert';
 
   @override
+  String get prayerAlertToggleFullVolume =>
+      'Mit voller Handy-Lautstärke abspielen';
+
+  @override
+  String get prayerAlertToggleFullVolumeHint =>
+      'Stellt den Wecker-Ton des Handys für den Adhan laut und danach zurück';
+
+  @override
+  String prayerAlertFullVolumeLow(int percent) {
+    return 'Der Wecker-Ton deines Handys steht auf $percent %, daher ist der Adhan leiser';
+  }
+
+  @override
+  String get prayerAlertFullVolumeMuted =>
+      'Der Wecker-Ton deines Handys ist aus, daher wird der Adhan nicht abgespielt';
+
+  @override
   String get prayerAlertToggleHeadset =>
       'Stoppen, wenn Kopfhörer getrennt werden';
 

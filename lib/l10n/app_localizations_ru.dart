@@ -4787,6 +4787,22 @@ class AppLocalizationsRu extends AppLocalizations {
       'Без звука азана, когда телефон в беззвучном режиме или на вибрации';
 
   @override
+  String get prayerAlertToggleFullVolume => 'Играть на полной громкости';
+
+  @override
+  String get prayerAlertToggleFullVolumeHint =>
+      'Повышает громкость будильника на время азана, затем возвращает прежнюю';
+
+  @override
+  String prayerAlertFullVolumeLow(int percent) {
+    return 'Громкость будильника на телефоне $percent%, поэтому азан будет тише';
+  }
+
+  @override
+  String get prayerAlertFullVolumeMuted =>
+      'Громкость будильника на телефоне выключена, поэтому азан не прозвучит';
+
+  @override
   String get prayerAlertToggleHeadset =>
       'Останавливать при отключении наушников';
 
