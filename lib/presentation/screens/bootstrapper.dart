@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:huda/core/bootstrap/bootstrap.dart';
+import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
@@ -39,11 +41,37 @@ class _BootstrapperState extends State<Bootstrapper> {
   String? _initialRoute;
   Object? _error;
   bool _retrying = false;
+  AppLifecycleListener? _resumeRetry;
 
   @override
   void initState() {
     super.initState();
     _runGate();
+  }
+
+  @override
+  void dispose() {
+    _resumeRetry?.dispose();
+    super.dispose();
+  }
+
+  // Huawei preloads the app off screen and freezes it, so the first attempt
+  // can fail before anyone sees it. Don't greet the user with that failure:
+  // keep the splash and try again once the app is actually in front.
+  // Android only: it always reports `resumed` once the activity is shown.
+  bool get _onScreen =>
+      defaultTargetPlatform != TargetPlatform.android ||
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+
+  void _retryWhenOnScreen() {
+    _resumeRetry?.dispose();
+    _resumeRetry = AppLifecycleListener(
+      onResume: () {
+        _resumeRetry?.dispose();
+        _resumeRetry = null;
+        if (mounted) _runGate();
+      },
+    );
   }
 
   void _runGate({bool retry = false}) {
@@ -66,6 +94,11 @@ class _BootstrapperState extends State<Bootstrapper> {
           debugPrint('Critical bootstrap failed: $e');
           debugPrintStack(stackTrace: stack);
           if (!mounted) return;
+          if (!_onScreen) {
+            _retryWhenOnScreen();
+            return;
+          }
+          CrashReporter.recordHandled(e, stack, reason: 'boot_critical');
           setState(() {
             _retrying = false;
             _error = e;
