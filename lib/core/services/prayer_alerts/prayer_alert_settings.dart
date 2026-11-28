@@ -253,7 +253,16 @@ class PrayerAlertCapabilities {
     bool? perPrayerLength,
     this.styleNames = const {},
     this.styleHints = const {},
+    this.fullVolumeKey,
+    this.phoneVolume,
   }) : perPrayerLength = perPrayerLength ?? perPrayerTuning;
+
+  /// The toggle that plays the adhan at full phone volume (Android), shown
+  /// under the volume slider rather than with the other toggles.
+  final String? fullVolumeKey;
+
+  /// The phone's own volume for the adhan, 0–1, when the platform reports it.
+  final double? phoneVolume;
 
   /// "Plays for" offers "Opening only" (Android's short recording).
   final bool lengthOpening;

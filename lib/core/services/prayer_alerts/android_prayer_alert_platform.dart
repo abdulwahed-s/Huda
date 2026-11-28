@@ -51,6 +51,7 @@ class AndroidPrayerAlertPlatform
   @override
   PrayerAlertCapabilities capabilities(AndroidPrayerExperience settings) {
     final flip = state.snapshot?.capabilities.flipSensor ?? false;
+    final phoneVolume = state.snapshot?.capabilities.alarmVolume;
     return PrayerAlertCapabilities(
       // "Short" is not a separate style here: it is the "Opening only"
       // length of the one Adhan style (the short recording).
@@ -58,6 +59,8 @@ class AndroidPrayerAlertPlatform
       lengthOpening: true,
       styleNames: const {PrayerAlertStyle.full: 'prayerAlertStyleAdhan'},
       styleHints: const {PrayerAlertStyle.full: 'prayerAlertStyleAdhanHint'},
+      fullVolumeKey: 'raiseAlarmVolume',
+      phoneVolume: phoneVolume,
       perPrayer: true,
       perPrayerReciter: true,
       perPrayerTuning: true,

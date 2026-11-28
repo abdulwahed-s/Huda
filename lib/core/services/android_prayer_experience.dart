@@ -34,6 +34,9 @@ class AndroidPrayerExperience {
     'localeCode': 'en',
     // Minutes of the reminder before each prayer; 0 is none.
     'advanceMinutes': 0,
+    // Raises the phone's Alarm volume to full while the adhan plays, then
+    // puts it back; off by default so system settings change only on request.
+    'raiseAlarmVolume': false,
     'perPrayer': <String, Object?>{},
   };
   static const advanceMinuteOptions = [0, 5, 10, 15, 30];
