@@ -19,12 +19,8 @@ class QiblahCubit extends Cubit<QiblahState> {
     emit(QiblahLoading());
 
     try {
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        emit(QiblahLocationServiceOff("Location service is disabled"));
-        return;
-      }
-
+      // Permission first: the prompt works with location off, so the user
+      // isn't sent to Settings before being asked.
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         final prefs = CacheHelper.sharedPreferences;
@@ -41,6 +37,11 @@ class QiblahCubit extends Cubit<QiblahState> {
       if (permission != LocationPermission.always &&
           permission != LocationPermission.whileInUse) {
         emit(QiblahPermissionDenied("Location permission denied"));
+        return;
+      }
+
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        emit(QiblahLocationServiceOff("Location service is disabled"));
         return;
       }
 

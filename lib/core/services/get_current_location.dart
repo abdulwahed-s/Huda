@@ -30,16 +30,29 @@ Future<bool> canLocateWithoutAsking() async {
   }
 }
 
+/// For a "Turn on location" button. Opens the system location settings only
+/// while location is still off, and returns true when it's already on (for
+/// example, turned on from quick settings), so the caller tries again instead
+/// of sending the user back to Settings.
+Future<bool> openLocationSettingsIfOff() async {
+  try {
+    if (await Geolocator.isLocationServiceEnabled()) return true;
+  } catch (_) {
+    // Can't tell; Settings is still the right place to go.
+  }
+  await Geolocator.openLocationSettings();
+  return false;
+}
+
 Future<Position> getCurrentLocation({
   Duration timeLimit = locationFixTimeLimit,
   DateTime Function() now = DateTime.now,
 }) async {
   if (!deviceLocationSupported) throw const LocationNotSupportedFailure();
 
-  if (!await Geolocator.isLocationServiceEnabled()) {
-    throw const LocationServiceDisabledFailure();
-  }
-
+  // Ask for permission before checking services: the prompt works with
+  // location off, and once access is granted, turning location on in
+  // Settings is enough for the app to carry on when the user comes back.
   var permission = await Geolocator.checkPermission();
 
   if (permission == LocationPermission.denied) {
@@ -56,6 +69,10 @@ Future<Position> getCurrentLocation({
   if (permission != LocationPermission.always &&
       permission != LocationPermission.whileInUse) {
     throw const LocationPermissionDeniedFailure();
+  }
+
+  if (!await Geolocator.isLocationServiceEnabled()) {
+    throw const LocationServiceDisabledFailure();
   }
 
   final recent = await _lastKnownPosition();
