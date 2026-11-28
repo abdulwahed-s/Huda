@@ -66,15 +66,65 @@ Future<String> initCriticalAndGetRoute() async {
   );
 
   _ensureLocator();
-  await initializeCriticalServices().timeout(const Duration(seconds: 8));
+  await _withinActiveBudget(_criticalServices(), _criticalBudget);
 
   _startBackgroundInit();
 
-  await getIt.allReady(timeout: const Duration(seconds: 8));
+  await _withinActiveBudget(getIt.allReady(), _criticalBudget);
 
   final onboardingCompleted =
       getIt<CacheHelper>().getData(key: 'onboarding_completed') as bool?;
   return (onboardingCompleted == true) ? AppRoute.home : AppRoute.onboarding;
+}
+
+const Duration _criticalBudget = Duration(seconds: 8);
+
+Future<void>? _criticalInit;
+
+/// One run of the critical services per process. A timed-out wait leaves the
+/// work running, so a retry waits on that run instead of starting a second
+/// one beside it. Only a real failure starts over.
+Future<void> _criticalServices() {
+  return _criticalInit ??= initializeCriticalServices().catchError((
+    Object error,
+    StackTrace stack,
+  ) {
+    _criticalInit = null;
+    Error.throwWithStackTrace(error, stack);
+  });
+}
+
+Future<T> _withinActiveBudget<T>(Future<T> work, Duration budget) {
+  const tick = Duration(milliseconds: 250);
+  const maxTick = Duration(seconds: 1);
+  final completer = Completer<T>();
+  final clock = Stopwatch()..start();
+  var spent = Duration.zero;
+  var last = Duration.zero;
+  late final Timer timer;
+  timer = Timer.periodic(tick, (_) {
+    final now = clock.elapsed;
+    final step = now - last;
+    last = now;
+    spent += step > maxTick ? maxTick : step;
+    if (spent >= budget && !completer.isCompleted) {
+      timer.cancel();
+      completer.completeError(
+        TimeoutException('Critical bootstrap step timed out', budget),
+      );
+    }
+  });
+  work.then(
+    (value) {
+      timer.cancel();
+      if (!completer.isCompleted) completer.complete(value);
+    },
+    onError: (Object error, StackTrace stack) {
+      timer.cancel();
+      if (!completer.isCompleted) completer.completeError(error, stack);
+    },
+  );
+  return completer.future;
 }
 
 bool _backgroundInitStarted = false;
@@ -113,7 +163,6 @@ Future<void> _runBackgroundInit() async {
 
   await initializeNonCriticalServicesAsync();
 
-  // Also removes the page fonts that earlier versions downloaded.
   unawaited(
     _guard(
       'Mushaf pack',
@@ -161,7 +210,5 @@ Future<void> _guard(
 
 Future<void> _initializeSupabase() async {
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
-  // Delivery itself starts 3 s after the first frame (CrashReporter.initializeMain);
-  // this only lets the D10 shadow write use the Supabase client.
   CrashReporter.supabaseReady();
 }
