@@ -4170,6 +4170,36 @@ abstract class AppLocalizations {
   /// **'Prayer times now live in your menu bar or taskbar.'**
   String get whatsNew500Feature5Desktop;
 
+  /// What's new feature 1 for v5.1.0
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up prayer times is now simpler, one step at a time.'**
+  String get whatsNew510Feature1;
+
+  /// What's new feature 2 for v5.1.0 (Android)
+  ///
+  /// In en, this message translates to:
+  /// **'Huda now starts reliably, even on Huawei phones.'**
+  String get whatsNew510Feature2Android;
+
+  /// What's new feature 2 for v5.1.0 (iOS)
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan downloads now work for every reciter.'**
+  String get whatsNew510Feature2iOS;
+
+  /// What's new for v5.1.0, Android FOSS build only: crash reports are opt-in
+  ///
+  /// In en, this message translates to:
+  /// **'You can now choose to send crash reports to help us fix problems. Change this anytime in Settings.'**
+  String get whatsNew510FeatureCrashReportsFoss;
+
+  /// What's new feature 3 for v5.1.0 (bug fixes)
+  ///
+  /// In en, this message translates to:
+  /// **'Bug fixes and stability improvements.'**
+  String get whatsNew510Feature3;
+
   /// Shows the number of available downloaded books
   ///
   /// In en, this message translates to:

@@ -2192,6 +2192,25 @@ class AppLocalizationsAr extends AppLocalizations {
       'مواقيت الصلاة الآن في شريط القوائم أو شريط المهام.';
 
   @override
+  String get whatsNew510Feature1 =>
+      'إعداد مواقيت الصلاة أصبح أبسط، خطوة بخطوة.';
+
+  @override
+  String get whatsNew510Feature2Android =>
+      'يعمل هُدَى الآن بثبات، حتى على هواتف Huawei.';
+
+  @override
+  String get whatsNew510Feature2iOS =>
+      'تنزيلات الأذان تعمل الآن مع كل المؤذنين.';
+
+  @override
+  String get whatsNew510FeatureCrashReportsFoss =>
+      'يمكنك الآن اختيار إرسال تقارير الأعطال لمساعدتنا في إصلاح المشكلات. غيّر ذلك متى شئت من الإعدادات.';
+
+  @override
+  String get whatsNew510Feature3 => 'إصلاحات للأخطاء وتحسينات في الثبات.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'عرض $count من الكتب المحمّلة';
   }

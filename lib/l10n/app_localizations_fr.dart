@@ -2258,6 +2258,26 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les horaires de prière sont désormais dans la barre des menus ou des tâches.';
 
   @override
+  String get whatsNew510Feature1 =>
+      'Configurer les horaires de prière est désormais plus simple, étape par étape.';
+
+  @override
+  String get whatsNew510Feature2Android =>
+      'Huda démarre désormais de façon fiable, même sur les téléphones Huawei.';
+
+  @override
+  String get whatsNew510Feature2iOS =>
+      'Les téléchargements d’Adhan fonctionnent désormais pour tous les muezzins.';
+
+  @override
+  String get whatsNew510FeatureCrashReportsFoss =>
+      'Vous pouvez désormais choisir d’envoyer des rapports de plantage pour nous aider à corriger les problèmes. Modifiable à tout moment dans les Réglages.';
+
+  @override
+  String get whatsNew510Feature3 =>
+      'Corrections de bugs et amélioration de la stabilité.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Affichage de $count livres téléchargés';
   }

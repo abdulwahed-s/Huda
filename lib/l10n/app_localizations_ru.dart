@@ -2227,6 +2227,26 @@ class AppLocalizationsRu extends AppLocalizations {
       'Время молитв теперь в строке меню или на панели задач.';
 
   @override
+  String get whatsNew510Feature1 =>
+      'Настройка времени молитв стала проще — шаг за шагом.';
+
+  @override
+  String get whatsNew510Feature2Android =>
+      'Huda теперь надёжно запускается, в том числе на телефонах Huawei.';
+
+  @override
+  String get whatsNew510Feature2iOS =>
+      'Загрузка азана теперь работает для всех муэдзинов.';
+
+  @override
+  String get whatsNew510FeatureCrashReportsFoss =>
+      'Теперь можно отправлять отчёты о сбоях, чтобы помочь нам исправлять ошибки. Это можно изменить в любой момент в настройках.';
+
+  @override
+  String get whatsNew510Feature3 =>
+      'Исправления ошибок и повышение стабильности.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Показано $count загруженных книг';
   }

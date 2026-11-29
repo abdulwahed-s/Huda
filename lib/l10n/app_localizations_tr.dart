@@ -2225,6 +2225,26 @@ class AppLocalizationsTr extends AppLocalizations {
       'Namaz vakitleri artık menü çubuğunda veya görev çubuğunda.';
 
   @override
+  String get whatsNew510Feature1 =>
+      'Namaz vakitlerini ayarlamak artık daha kolay, adım adım.';
+
+  @override
+  String get whatsNew510Feature2Android =>
+      'Huda artık Huawei telefonlarda bile sorunsuz açılıyor.';
+
+  @override
+  String get whatsNew510Feature2iOS =>
+      'Ezan indirmeleri artık tüm müezzinler için çalışıyor.';
+
+  @override
+  String get whatsNew510FeatureCrashReportsFoss =>
+      'Sorunları düzeltmemize yardımcı olmak için artık çökme raporları göndermeyi seçebilirsin. Bunu istediğin zaman Ayarlar\'dan değiştir.';
+
+  @override
+  String get whatsNew510Feature3 =>
+      'Hata düzeltmeleri ve kararlılık iyileştirmeleri.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'İndirilen $count kitap gösteriliyor';
   }

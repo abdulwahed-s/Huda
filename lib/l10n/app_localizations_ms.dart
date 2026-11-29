@@ -2226,6 +2226,26 @@ class AppLocalizationsMs extends AppLocalizations {
       'Waktu solat kini di bar menu atau bar tugas anda.';
 
   @override
+  String get whatsNew510Feature1 =>
+      'Persediaan waktu solat kini lebih mudah, langkah demi langkah.';
+
+  @override
+  String get whatsNew510Feature2Android =>
+      'Huda kini dimulakan dengan lancar, walaupun pada telefon Huawei.';
+
+  @override
+  String get whatsNew510Feature2iOS =>
+      'Muat turun azan kini berfungsi untuk semua muazin.';
+
+  @override
+  String get whatsNew510FeatureCrashReportsFoss =>
+      'Anda kini boleh memilih untuk menghantar laporan ranap bagi membantu kami membaiki masalah. Tukar pada bila-bila masa dalam Tetapan.';
+
+  @override
+  String get whatsNew510Feature3 =>
+      'Pembaikan pepijat dan peningkatan kestabilan.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Menunjukkan $count buku yang dimuat turun';
   }

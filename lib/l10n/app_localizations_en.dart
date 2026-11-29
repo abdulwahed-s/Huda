@@ -2217,6 +2217,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prayer times now live in your menu bar or taskbar.';
 
   @override
+  String get whatsNew510Feature1 =>
+      'Setting up prayer times is now simpler, one step at a time.';
+
+  @override
+  String get whatsNew510Feature2Android =>
+      'Huda now starts reliably, even on Huawei phones.';
+
+  @override
+  String get whatsNew510Feature2iOS =>
+      'Adhan downloads now work for every reciter.';
+
+  @override
+  String get whatsNew510FeatureCrashReportsFoss =>
+      'You can now choose to send crash reports to help us fix problems. Change this anytime in Settings.';
+
+  @override
+  String get whatsNew510Feature3 => 'Bug fixes and stability improvements.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Showing $count downloaded books';
   }

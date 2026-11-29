@@ -2248,6 +2248,26 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gebetszeiten jetzt direkt in der Menüleiste oder Taskleiste.';
 
   @override
+  String get whatsNew510Feature1 =>
+      'Die Einrichtung der Gebetszeiten ist jetzt einfacher – Schritt für Schritt.';
+
+  @override
+  String get whatsNew510Feature2Android =>
+      'Huda startet jetzt zuverlässig, auch auf Huawei-Handys.';
+
+  @override
+  String get whatsNew510Feature2iOS =>
+      'Adhan-Downloads funktionieren jetzt für jeden Muezzin.';
+
+  @override
+  String get whatsNew510FeatureCrashReportsFoss =>
+      'Du kannst jetzt Absturzberichte senden, um uns bei der Fehlerbehebung zu helfen. Jederzeit in den Einstellungen änderbar.';
+
+  @override
+  String get whatsNew510Feature3 =>
+      'Fehlerbehebungen und Stabilitätsverbesserungen.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Zeige $count heruntergeladene Bücher';
   }

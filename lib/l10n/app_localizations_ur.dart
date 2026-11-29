@@ -2216,6 +2216,25 @@ class AppLocalizationsUr extends AppLocalizations {
       'نماز کے اوقات اب آپ کے مینو بار یا ٹاسک بار میں۔';
 
   @override
+  String get whatsNew510Feature1 =>
+      'نماز کے اوقات کی ترتیب اب آسان ہے، قدم بہ قدم۔';
+
+  @override
+  String get whatsNew510Feature2Android =>
+      'ہدیٰ اب Huawei فونز پر بھی بھروسے کے ساتھ شروع ہوتی ہے۔';
+
+  @override
+  String get whatsNew510Feature2iOS =>
+      'اذان کی ڈاؤن لوڈز اب ہر مؤذن کے لیے کام کرتی ہیں۔';
+
+  @override
+  String get whatsNew510FeatureCrashReportsFoss =>
+      'مسائل حل کرنے میں ہماری مدد کے لیے اب آپ کریش رپورٹس بھیجنے کا انتخاب کر سکتے ہیں۔ اسے کسی بھی وقت ترتیبات میں بدلیں۔';
+
+  @override
+  String get whatsNew510Feature3 => 'خرابیوں کی اصلاح اور استحکام میں بہتری۔';
+
+  @override
   String showingDownloadedBooks(int count) {
     return '$count ڈاؤن لوڈ کی گئی کتابیں دکھا رہا ہے';
   }

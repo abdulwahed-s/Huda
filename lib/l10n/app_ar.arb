@@ -1260,6 +1260,11 @@
   "whatsNew500Feature5iOS": "يمكن لمنبّهات الصلاة الآن تشغيل الأذان كاملًا.",
   "whatsNew500Feature5Android": "أضف مواقيت الصلاة إلى شاشة القفل في أجهزة Samsung.",
   "whatsNew500Feature5Desktop": "مواقيت الصلاة الآن في شريط القوائم أو شريط المهام.",
+  "whatsNew510Feature1": "إعداد مواقيت الصلاة أصبح أبسط، خطوة بخطوة.",
+  "whatsNew510Feature2Android": "يعمل هُدَى الآن بثبات، حتى على هواتف Huawei.",
+  "whatsNew510Feature2iOS": "تنزيلات الأذان تعمل الآن مع كل المؤذنين.",
+  "whatsNew510FeatureCrashReportsFoss": "يمكنك الآن اختيار إرسال تقارير الأعطال لمساعدتنا في إصلاح المشكلات. غيّر ذلك متى شئت من الإعدادات.",
+  "whatsNew510Feature3": "إصلاحات للأخطاء وتحسينات في الثبات.",
   "showingDownloadedBooks": "عرض {count} من الكتب المحمّلة",
   "@showingDownloadedBooks": {
     "description": "Shows the number of available downloaded books",

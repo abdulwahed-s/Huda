@@ -2431,6 +2431,26 @@
   "@whatsNew500Feature5Desktop": {
     "description": "What's new feature 5 for v5.0.0 (macOS and Windows)"
   },
+  "whatsNew510Feature1": "Setting up prayer times is now simpler, one step at a time.",
+  "@whatsNew510Feature1": {
+    "description": "What's new feature 1 for v5.1.0"
+  },
+  "whatsNew510Feature2Android": "Huda now starts reliably, even on Huawei phones.",
+  "@whatsNew510Feature2Android": {
+    "description": "What's new feature 2 for v5.1.0 (Android)"
+  },
+  "whatsNew510Feature2iOS": "Adhan downloads now work for every reciter.",
+  "@whatsNew510Feature2iOS": {
+    "description": "What's new feature 2 for v5.1.0 (iOS)"
+  },
+  "whatsNew510FeatureCrashReportsFoss": "You can now choose to send crash reports to help us fix problems. Change this anytime in Settings.",
+  "@whatsNew510FeatureCrashReportsFoss": {
+    "description": "What's new for v5.1.0, Android FOSS build only: crash reports are opt-in"
+  },
+  "whatsNew510Feature3": "Bug fixes and stability improvements.",
+  "@whatsNew510Feature3": {
+    "description": "What's new feature 3 for v5.1.0 (bug fixes)"
+  },
   "showingDownloadedBooks": "Showing {count} downloaded books",
   "@showingDownloadedBooks": {
     "description": "Shows the number of available downloaded books",

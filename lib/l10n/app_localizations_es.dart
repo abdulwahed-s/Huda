@@ -2247,6 +2247,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los horarios de oración ahora están en la barra de menús o de tareas.';
 
   @override
+  String get whatsNew510Feature1 =>
+      'Configurar los horarios de oración ahora es más sencillo, paso a paso.';
+
+  @override
+  String get whatsNew510Feature2Android =>
+      'Huda ahora se inicia de forma fiable, incluso en teléfonos Huawei.';
+
+  @override
+  String get whatsNew510Feature2iOS =>
+      'Las descargas del Adhan ahora funcionan con todos los almuédanos.';
+
+  @override
+  String get whatsNew510FeatureCrashReportsFoss =>
+      'Ahora puedes elegir enviar informes de errores para ayudarnos a solucionar problemas. Cámbialo cuando quieras en Ajustes.';
+
+  @override
+  String get whatsNew510Feature3 =>
+      'Corrección de errores y mejoras de estabilidad.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Mostrando $count libros descargados';
   }

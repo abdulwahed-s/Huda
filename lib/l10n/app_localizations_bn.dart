@@ -2226,6 +2226,25 @@ class AppLocalizationsBn extends AppLocalizations {
       'নামাজের সময় এখন আপনার মেনু বার বা টাস্কবারে।';
 
   @override
+  String get whatsNew510Feature1 =>
+      'নামাজের সময় সেটআপ এখন আরও সহজ, ধাপে ধাপে।';
+
+  @override
+  String get whatsNew510Feature2Android =>
+      'হুদা এখন নির্ভরযোগ্যভাবে চালু হয়, Huawei ফোনেও।';
+
+  @override
+  String get whatsNew510Feature2iOS =>
+      'আজান ডাউনলোড এখন প্রতিটি মুয়াজ্জিনের জন্য কাজ করে।';
+
+  @override
+  String get whatsNew510FeatureCrashReportsFoss =>
+      'সমস্যা সমাধানে সাহায্য করতে এখন আপনি ক্র্যাশ রিপোর্ট পাঠানো বেছে নিতে পারেন। সেটিংসে যেকোনো সময় এটি বদলান।';
+
+  @override
+  String get whatsNew510Feature3 => 'বাগ সংশোধন ও স্থিতিশীলতার উন্নতি।';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'ডাউনলোড করা $count বই দেখানো হচ্ছে';
   }
