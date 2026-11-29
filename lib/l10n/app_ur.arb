@@ -1700,6 +1700,7 @@
   "prayerAlertNeedsCompanion": "ہدیٰ کا پس منظر میں چلنا ضروری ہے",
   "prayerAlertToggleAlarmScreen": "الارم اسکرین",
   "prayerAlertToggleAlarmScreenHint": "اذان شروع ہونے پر فل اسکرین الارم دکھاتا ہے",
+  "prayerAlertAlarmScreenPermission": "لاک اسکرین پر نماز کا الارم دکھانے کے لیے اینڈرائیڈ کی ترتیبات میں فل اسکرین الرٹس کی اجازت دیں۔",
   "prayerAlertToggleFlip": "الٹا کر کے روکیں",
   "prayerAlertToggleFlipHint": "اذان روکنے کے لیے فون کو الٹا رکھیں",
   "prayerAlertToggleVibrate": "وائبریٹ",

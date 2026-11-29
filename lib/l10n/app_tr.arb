@@ -1684,6 +1684,7 @@
   "prayerAlertNeedsCompanion": "Huda'nın arka planda çalışması gerekir",
   "prayerAlertToggleAlarmScreen": "Alarm ekranı",
   "prayerAlertToggleAlarmScreenHint": "Ezan başlayınca tam ekran alarm gösterir",
+  "prayerAlertAlarmScreenPermission": "Namaz alarmının kilit ekranında görünmesi için Android ayarlarında tam ekran bildirimlere izin verin.",
   "prayerAlertToggleFlip": "Çevirerek durdur",
   "prayerAlertToggleFlipHint": "Ezanı durdurmak için telefonu ters çevir",
   "prayerAlertToggleVibrate": "Titreşim",

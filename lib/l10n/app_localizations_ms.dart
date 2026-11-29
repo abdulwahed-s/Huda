@@ -4768,6 +4768,10 @@ class AppLocalizationsMs extends AppLocalizations {
       'Memaparkan penggera skrin penuh apabila azan bermula';
 
   @override
+  String get prayerAlertAlarmScreenPermission =>
+      'Benarkan makluman skrin penuh dalam tetapan Android untuk memaparkan penggera solat pada skrin kunci.';
+
+  @override
   String get prayerAlertToggleFlip => 'Terbalikkan untuk henti';
 
   @override

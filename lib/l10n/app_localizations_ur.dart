@@ -4742,6 +4742,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'اذان شروع ہونے پر فل اسکرین الارم دکھاتا ہے';
 
   @override
+  String get prayerAlertAlarmScreenPermission =>
+      'لاک اسکرین پر نماز کا الارم دکھانے کے لیے اینڈرائیڈ کی ترتیبات میں فل اسکرین الرٹس کی اجازت دیں۔';
+
+  @override
   String get prayerAlertToggleFlip => 'الٹا کر کے روکیں';
 
   @override

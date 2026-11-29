@@ -8592,6 +8592,12 @@ abstract class AppLocalizations {
   /// **'Shows a full-screen alarm when the adhan starts'**
   String get prayerAlertToggleAlarmScreenHint;
 
+  /// No description provided for @prayerAlertAlarmScreenPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow full-screen alerts in Android settings to show the prayer alarm on the lock screen.'**
+  String get prayerAlertAlarmScreenPermission;
+
   /// No description provided for @prayerAlertToggleFlip.
   ///
   /// In en, this message translates to:

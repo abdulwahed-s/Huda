@@ -1787,6 +1787,7 @@
   "prayerAlertNeedsCompanion": "হুদাকে ব্যাকগ্রাউন্ডে চালু থাকতে হবে",
   "prayerAlertToggleAlarmScreen": "অ্যালার্ম স্ক্রিন",
   "prayerAlertToggleAlarmScreenHint": "আজান শুরু হলে পূর্ণ-স্ক্রিন অ্যালার্ম দেখায়",
+  "prayerAlertAlarmScreenPermission": "লক স্ক্রিনে নামাজের অ্যালার্ম দেখাতে অ্যান্ড্রয়েড সেটিংসে পূর্ণ স্ক্রিনের সতর্কতা চালু করুন।",
   "prayerAlertToggleFlip": "উল্টে থামান",
   "prayerAlertToggleFlipHint": "আজান থামাতে ফোনটি উপুড় করে রাখুন",
   "prayerAlertToggleVibrate": "ভাইব্রেট",

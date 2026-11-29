@@ -4751,6 +4751,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shows a full-screen alarm when the adhan starts';
 
   @override
+  String get prayerAlertAlarmScreenPermission =>
+      'Allow full-screen alerts in Android settings to show the prayer alarm on the lock screen.';
+
+  @override
   String get prayerAlertToggleFlip => 'Flip to stop';
 
   @override

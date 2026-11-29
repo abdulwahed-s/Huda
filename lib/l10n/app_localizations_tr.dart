@@ -4750,6 +4750,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ezan başlayınca tam ekran alarm gösterir';
 
   @override
+  String get prayerAlertAlarmScreenPermission =>
+      'Namaz alarmının kilit ekranında görünmesi için Android ayarlarında tam ekran bildirimlere izin verin.';
+
+  @override
   String get prayerAlertToggleFlip => 'Çevirerek durdur';
 
   @override

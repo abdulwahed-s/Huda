@@ -4485,6 +4485,7 @@
   "prayerAlertNeedsCompanion": "Needs Huda running in the background",
   "prayerAlertToggleAlarmScreen": "Alarm screen",
   "prayerAlertToggleAlarmScreenHint": "Shows a full-screen alarm when the adhan starts",
+  "prayerAlertAlarmScreenPermission": "Allow full-screen alerts in Android settings to show the prayer alarm on the lock screen.",
   "prayerAlertToggleFlip": "Flip to stop",
   "prayerAlertToggleFlipHint": "Turn the phone face down to stop the adhan",
   "prayerAlertToggleVibrate": "Vibrate",

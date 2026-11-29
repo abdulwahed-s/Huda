@@ -4826,6 +4826,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiche une alarme plein écran au début de l\'adhan';
 
   @override
+  String get prayerAlertAlarmScreenPermission =>
+      'Autorisez les alertes en plein écran dans les paramètres Android pour afficher l’alarme de prière sur l’écran de verrouillage.';
+
+  @override
   String get prayerAlertToggleFlip => 'Retourner pour arrêter';
 
   @override

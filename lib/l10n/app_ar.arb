@@ -2061,6 +2061,7 @@
   "prayerAlertNeedsCompanion": "يتطلّب أن يعمل هدى في الخلفية",
   "prayerAlertToggleAlarmScreen": "شاشة المنبّه",
   "prayerAlertToggleAlarmScreenHint": "يُظهر منبّهًا بملء الشاشة عند بدء الأذان",
+  "prayerAlertAlarmScreenPermission": "اسمح بالتنبيهات بملء الشاشة في إعدادات أندرويد لعرض منبّه الصلاة على شاشة القفل.",
   "prayerAlertToggleFlip": "اقلب الهاتف للإيقاف",
   "prayerAlertToggleFlipHint": "اقلب الهاتف على وجهه لإيقاف الأذان",
   "prayerAlertToggleVibrate": "اهتزاز",

@@ -4701,6 +4701,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يُظهر منبّهًا بملء الشاشة عند بدء الأذان';
 
   @override
+  String get prayerAlertAlarmScreenPermission =>
+      'اسمح بالتنبيهات بملء الشاشة في إعدادات أندرويد لعرض منبّه الصلاة على شاشة القفل.';
+
+  @override
   String get prayerAlertToggleFlip => 'اقلب الهاتف للإيقاف';
 
   @override

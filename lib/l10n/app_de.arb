@@ -1661,6 +1661,7 @@
   "prayerAlertNeedsCompanion": "Huda muss im Hintergrund laufen",
   "prayerAlertToggleAlarmScreen": "Weckerbildschirm",
   "prayerAlertToggleAlarmScreenHint": "Zeigt beim Start des Adhan einen Vollbild-Wecker",
+  "prayerAlertAlarmScreenPermission": "Erlaube Vollbildbenachrichtigungen in den Android-Einstellungen, damit der Gebetsalarm auf dem Sperrbildschirm erscheint.",
   "prayerAlertToggleFlip": "Umdrehen zum Stoppen",
   "prayerAlertToggleFlipHint": "Leg das Handy mit dem Display nach unten, um den Adhan zu stoppen",
   "prayerAlertToggleVibrate": "Vibrieren",

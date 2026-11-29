@@ -4770,6 +4770,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Показывает полноэкранный будильник при начале азана';
 
   @override
+  String get prayerAlertAlarmScreenPermission =>
+      'Разрешите полноэкранные оповещения в настройках Android, чтобы будильник для молитвы отображался на экране блокировки.';
+
+  @override
   String get prayerAlertToggleFlip => 'Перевернуть, чтобы остановить';
 
   @override

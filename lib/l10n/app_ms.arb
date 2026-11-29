@@ -1771,6 +1771,7 @@
   "prayerAlertNeedsCompanion": "Memerlukan Huda berjalan di latar belakang",
   "prayerAlertToggleAlarmScreen": "Skrin penggera",
   "prayerAlertToggleAlarmScreenHint": "Memaparkan penggera skrin penuh apabila azan bermula",
+  "prayerAlertAlarmScreenPermission": "Benarkan makluman skrin penuh dalam tetapan Android untuk memaparkan penggera solat pada skrin kunci.",
   "prayerAlertToggleFlip": "Terbalikkan untuk henti",
   "prayerAlertToggleFlipHint": "Telangkupkan telefon untuk menghentikan azan",
   "prayerAlertToggleVibrate": "Getar",

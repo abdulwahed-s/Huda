@@ -1688,6 +1688,7 @@
   "prayerAlertNeedsCompanion": "Nécessite que Huda tourne en arrière-plan",
   "prayerAlertToggleAlarmScreen": "Écran d'alarme",
   "prayerAlertToggleAlarmScreenHint": "Affiche une alarme plein écran au début de l'adhan",
+  "prayerAlertAlarmScreenPermission": "Autorisez les alertes en plein écran dans les paramètres Android pour afficher l’alarme de prière sur l’écran de verrouillage.",
   "prayerAlertToggleFlip": "Retourner pour arrêter",
   "prayerAlertToggleFlipHint": "Retournez le téléphone face contre table pour arrêter l'adhan",
   "prayerAlertToggleVibrate": "Vibrer",

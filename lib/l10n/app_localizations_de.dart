@@ -4810,6 +4810,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeigt beim Start des Adhan einen Vollbild-Wecker';
 
   @override
+  String get prayerAlertAlarmScreenPermission =>
+      'Erlaube Vollbildbenachrichtigungen in den Android-Einstellungen, damit der Gebetsalarm auf dem Sperrbildschirm erscheint.';
+
+  @override
   String get prayerAlertToggleFlip => 'Umdrehen zum Stoppen';
 
   @override

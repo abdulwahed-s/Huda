@@ -1684,6 +1684,7 @@
   "prayerAlertNeedsCompanion": "Нужно, чтобы Huda работала в фоне",
   "prayerAlertToggleAlarmScreen": "Экран будильника",
   "prayerAlertToggleAlarmScreenHint": "Показывает полноэкранный будильник при начале азана",
+  "prayerAlertAlarmScreenPermission": "Разрешите полноэкранные оповещения в настройках Android, чтобы будильник для молитвы отображался на экране блокировки.",
   "prayerAlertToggleFlip": "Перевернуть, чтобы остановить",
   "prayerAlertToggleFlipHint": "Положите телефон экраном вниз, чтобы остановить азан",
   "prayerAlertToggleVibrate": "Вибрация",

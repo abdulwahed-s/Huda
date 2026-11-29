@@ -4757,6 +4757,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'আজান শুরু হলে পূর্ণ-স্ক্রিন অ্যালার্ম দেখায়';
 
   @override
+  String get prayerAlertAlarmScreenPermission =>
+      'লক স্ক্রিনে নামাজের অ্যালার্ম দেখাতে অ্যান্ড্রয়েড সেটিংসে পূর্ণ স্ক্রিনের সতর্কতা চালু করুন।';
+
+  @override
   String get prayerAlertToggleFlip => 'উল্টে থামান';
 
   @override
