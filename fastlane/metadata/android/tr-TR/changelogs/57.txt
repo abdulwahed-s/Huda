@@ -1,0 +1,6 @@
+Daha kolay kurulum: konumunu seç, ardından uyarıları ayarla, adım adım.
+Konum, Ayarlar'dan açtıktan hemen sonra çalışıyor.
+Huawei dahil bazı telefonlarda "Huda başlatılamadı" sorunu giderildi.
+Namaz alarmı ayarları, tam ekran alarm engellendiğinde artık bunu gösteriyor.
+Bildirim ve kısayol dokunuşları doğru ekranı açıyor; Kur'an sesi bağlantı kopunca kaldığı yerden devam ediyor.
+Yeni isteğe bağlı çökme raporları: sen açmadıkça hiçbir şey gönderilmez.

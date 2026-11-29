@@ -1,0 +1,6 @@
+Configuración más sencilla: elige tu ubicación y luego las alertas, paso a paso.
+La ubicación funciona al instante tras activarla en Ajustes.
+Corregido «Huda no pudo iniciarse» en algunos teléfonos, incluidos los Huawei.
+La alarma de oración avisa si la alarma a pantalla completa está bloqueada.
+Notificaciones y accesos directos abren la pantalla correcta; el audio del Corán se recupera tras un corte de conexión.
+Nuevos informes de errores opcionales: no se envía nada a menos que los actives.

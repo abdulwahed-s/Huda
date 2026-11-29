@@ -1,0 +1,6 @@
+Simpler prayer setup: choose your place, then set up alerts, one step at a time.
+Location now works right away after you turn it on in Settings.
+Fixed "Huda couldn't start" on some phones, including Huawei.
+Prayer alarm settings now show when the full-screen alarm is blocked.
+Notification taps and shortcuts open the right screen, and Quran audio recovers after a dropped connection.
+New opt-in crash reports: nothing is sent unless you turn them on.
