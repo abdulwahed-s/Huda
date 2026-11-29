@@ -1,6 +1,4 @@
-Huda 5.0 is a complete redesign, with a new look on every screen.
-Prayer countdown in the taskbar with a quick prayer popup.
-Native Windows prayer notifications with the Adhan, working even when Huda is closed.
-Prayer Focus sessions and reminders for Athkar and more.
-New Iqamah settings and Mushaf pages in Hafs, Tajweed, and IndoPak styles.
-Shared images now save to your Downloads folder.
+Simpler prayer setup: choose your place, then set up alerts, one step at a time.
+Prayer alerts and the taskbar countdown recover better from errors.
+Notification taps now open the right screen.
+Quran recitation recovers after a dropped connection or a failed load.

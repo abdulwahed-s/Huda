@@ -1,6 +1,4 @@
-Huda 5.0 direka semula sepenuhnya, dengan rupa baharu pada setiap skrin.
-Kiraan detik solat di bar tugas dengan tetingkap timbul solat yang pantas.
-Pemberitahuan solat asli Windows dengan azan, walaupun Huda ditutup.
-Sesi Fokus untuk solat dan peringatan zikir serta banyak lagi.
-Tetapan iqamah baharu dan halaman Mushaf dalam gaya Hafs, Tajwid dan IndoPak.
-Imej yang dikongsi kini disimpan ke folder Muat Turun.
+Persediaan solat lebih mudah: pilih lokasi, kemudian amaran, langkah demi langkah.
+Amaran solat dan kiraan detik bar tugas kini pulih daripada ralat dengan lebih baik.
+Ketikan pemberitahuan kini membuka skrin yang betul.
+Bacaan al-Quran pulih selepas sambungan terputus atau gagal dimuatkan.

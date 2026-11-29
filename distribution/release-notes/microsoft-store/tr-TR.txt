@@ -1,6 +1,4 @@
-Huda 5.0 baştan sona yeniden tasarlandı; her ekranda yeni bir görünüm.
-Görev çubuğunda namaz geri sayımı ve hızlı namaz açılır penceresi.
-Huda kapalıyken bile çalışan, ezanlı yerel Windows namaz bildirimleri.
-Namaz için Odak oturumları ve zikir gibi hatırlatıcılar.
-Yeni ikamet ayarları ve Hafs, Tecvid ve IndoPak stillerinde Mushaf sayfaları.
-Paylaşılan görseller artık İndirilenler klasörüne kaydediliyor.
+Daha kolay kurulum: konumunu seç, ardından uyarıları ayarla, adım adım.
+Namaz uyarıları ve görev çubuğu geri sayımı hatalardan daha iyi toparlanıyor.
+Bildirimlere dokunmak artık doğru ekranı açıyor.
+Kur'an tilaveti, bağlantı kopması veya yükleme hatasından sonra devam ediyor.

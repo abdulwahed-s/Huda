@@ -1,6 +1,4 @@
-Huda 5.0 llega con un rediseño completo y un nuevo aspecto en cada pantalla.
-Cuenta atrás de oración en la barra de tareas con una ventana rápida de oración.
-Notificaciones nativas de Windows con el adhan, incluso con Huda cerrada.
-Sesiones de concentración para la oración y recordatorios de athkar y más.
-Nuevos ajustes de iqama y páginas del Mushaf en estilos Hafs, Tajweed e IndoPak.
-Las imágenes compartidas ahora se guardan en la carpeta Descargas.
+Configuración más sencilla: elige tu ubicación y luego las alertas, paso a paso.
+Las alertas de oración y la cuenta atrás de la barra de tareas se recuperan mejor de los errores.
+Las notificaciones ahora abren la pantalla correcta.
+La recitación del Corán se recupera tras perder la conexión o un fallo de carga.
