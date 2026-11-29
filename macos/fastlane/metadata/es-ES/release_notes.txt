@@ -1,6 +1,4 @@
-Huda 5.0 llega con un rediseño completo y un nuevo aspecto en cada pantalla.
-Nueva cuenta atrás de oración en la barra de menús con navegación por teclado.
-Nuevos widgets del Corán y de oración para el escritorio y el Centro de notificaciones.
-Notificaciones de oración con el adhan completo y sesiones de concentración para la oración.
-Nuevos ajustes de iqama y páginas del Mushaf en estilos Hafs, Tajweed e IndoPak.
-Las imágenes compartidas ahora se guardan en la carpeta Descargas.
+Configuración más sencilla: elige tu ubicación y luego las alertas, paso a paso.
+Las notificaciones ahora abren la pantalla correcta.
+La recitación del Corán se recupera tras perder la conexión o un fallo de carga.
+Informes de errores mejorados para solucionar problemas más rápido.

@@ -1,6 +1,4 @@
-Huda 5.0 est entièrement repensé, avec un nouveau look sur chaque écran.
-Nouveau compte à rebours de prière dans la barre des menus, avec navigation au clavier.
-Nouveaux widgets Coran et prière pour le bureau et le Centre de notifications.
-Notifications de prière avec l’adhan complet et sessions de concentration pour la prière.
-Nouveaux réglages d’iqama et pages du Mushaf aux styles Hafs, Tajweed et IndoPak.
-Les images partagées sont désormais enregistrées dans le dossier Téléchargements.
+Configuration simplifiée : votre lieu, puis les alertes, étape par étape.
+Les notifications ouvrent désormais le bon écran.
+La récitation du Coran reprend après une coupure de connexion ou un échec de chargement.
+Rapports de plantage améliorés pour corriger les problèmes plus vite.
