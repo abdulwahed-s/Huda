@@ -1,6 +1,6 @@
-Huda 5.0 baştan sona yeniden tasarlandı: her ekranda yeni görünüm, saf siyah tema ve iPad’e uyum sağlayan düzenler.
-Namaz alarmları artık iOS alarmlarıyla ezanın tamamını çalabiliyor; sessiz modda veya Odak modunda bile.
-Namaz uyarıları çevrimdışı çalışacak şekilde yeniden geliştirildi: ezan kütüphanesi, her namaz için ses ve ses düzeyi, teslim testi.
-Yeni ikamet ayarları, mevcut namazı ve geçen süreyi bildirimlerde ve widget’larda gösterir.
-Daha akıcı Kur’an okuması için Hafs, Tecvid ve IndoPak stillerinde yeni Mushaf sayfaları.
-Namaz vakitlerini Siri’ye veya Kestirmeler’e sorun, sahur alarmları kurun ve paylaşılan görselleri Fotoğraflar’a kaydedin.
+Daha kolay kurulum: konumunu seç, ardından uyarıları ayarla, adım adım.
+Konum, Ayarlar'dan açtıktan hemen sonra çalışıyor.
+Ezan indirmelerinde yanlışlıkla "Yeterli depolama alanı yok" gösterilmesi düzeltildi.
+Bildirimlere ve Ana Ekran hızlı işlemlerine dokunmak artık doğru ekranı açıyor.
+Kur'an tilaveti, bağlantı kopması veya yükleme hatasından sonra devam ediyor.
+Sorunları daha hızlı bulup düzeltmemiz için geliştirilmiş çökme raporları.

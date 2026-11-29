@@ -1,6 +1,6 @@
-Huda 5.0 direka semula sepenuhnya, dengan rupa baharu pada setiap skrin, tema hitam pekat dan susun atur untuk iPad.
-Penggera solat kini boleh memainkan azan penuh melalui penggera iOS, walaupun dalam mod Senyap atau Fokus.
-Amaran solat dibina semula untuk berfungsi di luar talian, dengan pustaka azan, bunyi dan kelantangan setiap solat serta ujian penghantaran.
-Tetapan iqamah baharu memaparkan solat semasa dan masa berlalu dalam pemberitahuan dan widget.
-Halaman Mushaf baharu dalam gaya Hafs, Tajwid dan IndoPak untuk bacaan al-Quran yang lebih lancar.
-Tanya Siri atau Pintasan tentang waktu solat, tetapkan penggera sahur dan simpan imej yang dikongsi ke Foto.
+Persediaan solat lebih mudah: pilih lokasi, kemudian amaran, langkah demi langkah.
+Lokasi berfungsi serta-merta selepas dihidupkan dalam Tetapan.
+Membaiki muat turun azan yang tersilap menunjukkan "Storan tidak mencukupi".
+Ketikan pemberitahuan dan tindakan pantas Skrin Utama kini membuka skrin yang betul.
+Bacaan al-Quran pulih selepas sambungan terputus atau gagal dimuatkan.
+Laporan ranap dipertingkat untuk membaiki masalah dengan lebih cepat.

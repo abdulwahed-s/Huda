@@ -1,6 +1,6 @@
-Huda 5.0 est entièrement repensé : nouveau look sur chaque écran, thème noir pur et mises en page adaptées à l’iPad.
-Les alarmes de prière peuvent désormais jouer l’adhan complet via les alarmes iOS, même en mode silencieux ou Concentration.
-Alertes de prière reconstruites pour fonctionner hors ligne, avec bibliothèque d’adhans, son et volume par prière et test de réception.
-Les nouveaux réglages d’iqama affichent la prière en cours et le temps écoulé dans les notifications et widgets.
-Nouvelles pages du Mushaf aux styles Hafs, Tajweed et IndoPak pour une lecture du Coran plus fluide.
-Demandez les horaires de prière à Siri ou Raccourcis, programmez des alarmes du Souhour et enregistrez les images partagées dans Photos.
+Configuration simplifiée : votre lieu, puis les alertes, étape par étape.
+La localisation fonctionne aussitôt après l’avoir activée dans les Réglages.
+Correction des téléchargements d’Adhan qui affichaient à tort « Espace insuffisant ».
+Les notifications et les actions rapides de l’écran d’accueil ouvrent désormais le bon écran.
+La récitation du Coran reprend après une coupure de connexion ou un échec de chargement.
+Rapports de plantage améliorés pour corriger les problèmes plus vite.
