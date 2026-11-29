@@ -1,5 +1,6 @@
-Huda 5.0 est entièrement repensé, avec des mises en page pour tablettes et pliables.
-Alertes de prière hors ligne, avec bibliothèque d’adhans, son et volume par prière et test de réception.
-Les nouveaux réglages d’iqama affichent la prière en cours et le temps écoulé dans les notifications et widgets.
-Nouvelles pages du Mushaf aux styles Hafs, Tajweed et IndoPak.
-Widgets pour l’écran verrouillé Samsung, écran d’adhan repensé et configuration guidée.
+Configuration simplifiée : votre lieu, puis les alertes, étape par étape.
+La localisation fonctionne aussitôt après l’avoir activée dans les Réglages.
+Correction de « Huda n'a pas pu démarrer » sur certains téléphones, dont Huawei.
+Les réglages de l’alarme de prière indiquent si l’alarme plein écran est bloquée.
+Notifications et raccourcis ouvrent le bon écran, et l’audio du Coran reprend après une coupure.
+Rapports de plantage améliorés pour corriger les problèmes plus vite.

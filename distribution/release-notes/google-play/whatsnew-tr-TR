@@ -1,5 +1,6 @@
-Huda 5.0 baştan sona yeniden tasarlandı; tabletlere ve katlanabilir cihazlara uyumlu.
-Namaz uyarıları çevrimdışı çalışacak şekilde yeniden geliştirildi: ezan kütüphanesi, her namaz için ses ve ses düzeyi, teslim testi.
-Yeni ikamet ayarları, mevcut namazı ve geçen süreyi bildirimlerde ve widget’larda gösterir.
-Daha akıcı Kur’an okuması için Hafs, Tecvid ve IndoPak stillerinde yeni Mushaf sayfaları.
-Samsung Kilit Ekranı widget’ları, yeniden tasarlanan ezan ekranı ve rehberli kurulum.
+Daha kolay kurulum: konumunu seç, ardından uyarıları ayarla, adım adım.
+Konum, Ayarlar'dan açtıktan hemen sonra çalışıyor.
+Huawei dahil bazı telefonlarda "Huda başlatılamadı" sorunu giderildi.
+Namaz alarmı ayarları, tam ekran alarm engellendiğinde artık bunu gösteriyor.
+Bildirim ve kısayol dokunuşları doğru ekranı açıyor; Kur'an sesi bağlantı kopunca kaldığı yerden devam ediyor.
+Sorunları daha hızlı bulup düzeltmemiz için geliştirilmiş çökme raporları.
