@@ -1,12 +1,12 @@
-## What's new in 5.0.0
+## What's new in 5.1.0
 
-- Complete redesign: new themes (including pure black), adaptive layouts for tablets and foldables, configurable haptics, and better text scaling.
-- Rebuilt prayer alerts that run natively on every platform and work offline: Adhan library with downloads and previews, per-prayer sound, volume, and style, and a delivery test.
-- Iqamah windows: the current prayer and elapsed time stay visible across notifications, widgets, and countdowns.
-- New Mushaf pages (Hafs, Tajweed, IndoPak) with faster page loading.
-- iOS: full-length Adhan via AlarmKit, Siri and Shortcuts prayer times, native Sahur alarms.
-- Android: Samsung Lock Screen widgets, Live Updates countdown, redesigned Adhan screen with headset Stop support.
-- macOS: menu bar countdown, desktop widgets, Focus sessions.
-- Windows: taskbar countdown and popup, native toasts, Focus sessions.
-- Linux: GNOME prayer panel, native notifications, and Adhan playback.
-- Guided onboarding, redesigned Zakat with live metal prices, and saving shared images to your gallery, Photos, or Downloads.
+- Step-by-step first-run prayer setup: place → prayer alerts → reliable delivery, with "Not now" on each step.
+- Location: permission is asked before location services; Prayer, onboarding, and Qibla continue automatically after returning from Settings.
+- Crash reporting on every platform (Dart errors, native crashes, prayer-alert failures). On by default in store builds; opt-in in the Android FOSS build.
+- Android: fixed "Huda couldn't start" on Huawei/EMUI phones caused by app preloading; Restart now fully restarts the app.
+- Android: the prayer alarm settings show when the full-screen alarm permission is missing.
+- iOS: fixed Adhan downloads failing with a misleading "Not enough storage" error.
+- Notification taps and quick actions that arrive during startup are no longer lost.
+- Quran: recovers from interrupted or failed ayah audio loads.
+- Windows and Linux: prayer companion and connectivity failures are handled instead of failing silently.
+- Stability fixes across onboarding, permissions, theme/widget refresh, and language switching.
