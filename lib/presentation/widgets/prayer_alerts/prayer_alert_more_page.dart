@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/prayer_alerts/prayer_alarm_screen_access.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_labels.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_sheet.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_widgets.dart';
@@ -71,6 +72,15 @@ class PrayerAlertMorePage extends StatelessWidget {
                           SetPrayerAlertToggle(toggle.key, value),
                         ),
                       );
+                      if (toggle.key == 'alarmScreenEnabled') {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            row,
+                            PrayerAlarmScreenAccess(settings: settings),
+                          ],
+                        );
+                      }
                       if (toggle.key != 'flipToStopEnabled' || !on) return row;
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

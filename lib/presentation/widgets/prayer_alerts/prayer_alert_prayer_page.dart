@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/prayer_alerts/prayer_alarm_screen_access.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_home_page.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_labels.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_sheet.dart';
@@ -102,6 +103,7 @@ class PrayerAlertPrayerPage extends StatelessWidget {
                       SetPrayerAlertToggle(toggle.key, value, prayer: prayer),
                     ),
                   ),
+                PrayerAlarmScreenAccess(settings: settings, prayer: prayer),
               ],
             ),
           PrayerAlertTestTile(initialPrayer: prayer, fixedPrayer: true),

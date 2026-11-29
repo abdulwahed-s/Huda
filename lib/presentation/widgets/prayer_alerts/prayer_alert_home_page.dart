@@ -4,6 +4,7 @@ import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/notifications/permission_explainer_sheet.dart';
+import 'package:huda/presentation/widgets/prayer_alerts/prayer_alarm_screen_access.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_labels.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_more_page.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_prayer_page.dart';
@@ -48,6 +49,7 @@ class PrayerAlertHomePage extends StatelessWidget {
             ],
           ),
           if (settings.enabled) ...[
+            PrayerAlarmScreenAccess(settings: settings),
             _StyleSection(settings: settings, capabilities: capabilities),
             if (settings.style == PrayerAlertStyle.focus)
               PrayerFocusSection(
