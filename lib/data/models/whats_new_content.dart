@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/core/utils/version_utils.dart';
@@ -324,6 +325,41 @@ class WhatsNewContent {
                 AppLocalizations.of(context)!.whatsNew500Feature5Desktop,
             icon: Icons.schedule_outlined,
           ),
+      ],
+      buttonText: (context) => AppLocalizations.of(context)!.gotIt,
+    ),
+    '5.1.0': WhatsNewContent(
+      version: '5.1.0',
+      title: (context) => AppLocalizations.of(context)!.whatsNewTitle,
+      features: [
+        WhatsNewFeature(
+          title: (context) => AppLocalizations.of(context)!.whatsNew510Feature1,
+          icon: Icons.checklist_rounded,
+        ),
+        if (PlatformUtils.isAndroid)
+          WhatsNewFeature(
+            title: (context) =>
+                AppLocalizations.of(context)!.whatsNew510Feature2Android,
+            icon: Icons.rocket_launch_outlined,
+          ),
+        if (PlatformUtils.isIOS)
+          WhatsNewFeature(
+            title: (context) =>
+                AppLocalizations.of(context)!.whatsNew510Feature2iOS,
+            icon: Icons.download_done_outlined,
+          ),
+        // Only the FOSS build asks before sending crash reports.
+        if (PlatformUtils.isAndroid && appFlavor == 'foss')
+          WhatsNewFeature(
+            title: (context) => AppLocalizations.of(
+              context,
+            )!.whatsNew510FeatureCrashReportsFoss,
+            icon: Icons.bug_report_outlined,
+          ),
+        WhatsNewFeature(
+          title: (context) => AppLocalizations.of(context)!.whatsNew510Feature3,
+          icon: Icons.build_outlined,
+        ),
       ],
       buttonText: (context) => AppLocalizations.of(context)!.gotIt,
     ),
