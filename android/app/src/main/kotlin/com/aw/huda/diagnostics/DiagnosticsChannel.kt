@@ -114,7 +114,7 @@ internal object DiagnosticsChannel {
         }
         "processInfo" -> processInfo(context)
         "deviceSnapshot" -> deviceSnapshot(context)
-        else -> NotImplemented
+        else -> DiagnosticsExtension.handle(context, call) ?: NotImplemented
     }
 
     private fun collectPending(context: Context): Map<String, Any?> {

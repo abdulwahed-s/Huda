@@ -92,6 +92,11 @@ signingConfigs {
         }
     }
 
+    sourceSets {
+        debug.java.srcDir("src/nonProfile/kotlin")
+        release.java.srcDir("src/nonProfile/kotlin")
+    }
+
     flavorDimensions "store"
     productFlavors {
         gplay {
