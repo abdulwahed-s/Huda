@@ -164,6 +164,9 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     let evicted = enforceCaps()
     if evicted > 0 { addStat(&state, "native_evicted", evicted) }
     saveState(state)
+    #if HUDA_LAB
+    Self.scheduleLabTriggerFromArguments()
+    #endif
   }
 
   // MARK: - Paths
@@ -773,6 +776,20 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
       // main thread to the utility queue and back, one owner at a time.
       let arguments = Unchecked(call.arguments as? [String: Any])
       let reply = Unchecked(result)
+      #if os(iOS) && HUDA_LAB
+      if method == "labRunIPhoneJetsam" || method == "labStopIPhoneJetsam" {
+        let fromLaunch = arguments.value?["fromLaunch"] as? Bool == true
+        DispatchQueue.main.async {
+          if method == "labRunIPhoneJetsam" {
+            shared.runIPhoneJetsam(fromLaunch: fromLaunch, result: reply.value)
+          } else {
+            if shared.jetsamFromLaunch == fromLaunch { shared.stopIPhoneJetsam("Allocation stopped") }
+            reply.value(nil)
+          }
+        }
+        return
+      }
+      #endif
       shared.queue.async {
         let answer = Unchecked(shared.answer(method, arguments.value))
         DispatchQueue.main.async { reply.value(answer.value) }
@@ -791,6 +808,22 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
     case "processInfo": return processInfo()
     case "deviceSnapshot": return deviceSnapshot()
     case "excludeFromBackup": return excludeFromBackupPath(arguments?["path"] as? String)
+    #if os(iOS) && HUDA_LAB
+    case "labIPhoneJetsamDelay":
+      let args = ProcessInfo.processInfo.arguments
+      guard Self.isIPhoneJetsamLab,
+        let index = args.firstIndex(of: "-hudaLabJetsamDelay"), index + 1 < args.count,
+        let seconds = Int(args[index + 1]), (1...60).contains(seconds)
+      else { return nil }
+      NSLog("HUDA_LAB iPhone jetsam launch argument accepted (%d seconds)", Int32(seconds))
+      return NSNumber(value: seconds)
+    #endif
+    #if HUDA_LAB
+    case "labTrigger":
+      let mode = arguments?["mode"] as? String ?? ""
+      DispatchQueue.main.async { _ = Self.labTrigger(mode) }
+      return true
+    #endif
     default: return Self.notImplemented
     }
   }
@@ -1322,8 +1355,114 @@ final class HudaDiagnostics: NSObject, @unchecked Sendable {
   }
   #endif
 
+  // MARK: - Lab triggers (Profile builds only)
 
+  #if os(iOS) && HUDA_LAB
+  private static let isIPhoneJetsamLab = Bundle.main.bundleIdentifier == "com.aw.huda.phase8biphone"
+  private static let jetsamBlockBytes = 16 * 1024 * 1024
+  private static let jetsamMaxBlocks = 128 // 2,048 MiB
+  @MainActor private var jetsamBlocks: [UnsafeMutableRawPointer] = []
+  @MainActor private var jetsamTimer: Timer?
+  @MainActor private var jetsamFromLaunch: Bool?
+  @MainActor private var jetsamResult: FlutterResult?
 
+  @MainActor private func runIPhoneJetsam(fromLaunch: Bool, result: @escaping FlutterResult) {
+    guard !fromLaunch || Self.isIPhoneJetsamLab,
+      UIApplication.shared.applicationState == .active
+    else { result("Allocation unavailable"); return }
+    guard jetsamTimer == nil else { result("Allocation already running"); return }
+    jetsamFromLaunch = fromLaunch
+    jetsamResult = result
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(jetsamWillResignActive(_:)),
+      name: UIApplication.willResignActiveNotification, object: nil)
+    let timer = Timer(timeInterval: 0.1, target: self, selector: #selector(allocateJetsamBlock(_:)),
+                      userInfo: nil, repeats: true)
+    jetsamTimer = timer
+    RunLoop.main.add(timer, forMode: .common)
+    NSLog("HUDA_LAB iPhone jetsam native allocation started")
+  }
+
+  @MainActor @objc private func jetsamWillResignActive(_ notification: Notification) {
+    stopIPhoneJetsam("Allocation stopped in background")
+  }
+
+  @MainActor @objc private func allocateJetsamBlock(_ timer: Timer) {
+    guard timer === jetsamTimer else { return }
+    guard UIApplication.shared.applicationState == .active else {
+      stopIPhoneJetsam("Allocation stopped in background")
+      return
+    }
+    guard let block = mmap(nil, Self.jetsamBlockBytes, PROT_READ | PROT_WRITE,
+                           MAP_PRIVATE | MAP_ANON, -1, 0), block != MAP_FAILED else {
+      stopIPhoneJetsam("Native memory allocation failed")
+      return
+    }
+    // Fill every page so it is resident and cannot cheaply compress to zeros.
+    arc4random_buf(block, Self.jetsamBlockBytes)
+    jetsamBlocks.append(block)
+    if jetsamBlocks.count == Self.jetsamMaxBlocks {
+      NSLog("HUDA_LAB iPhone jetsam reached 2048 MiB cap")
+      stopIPhoneJetsam("Allocation reached the 2048 MiB cap")
+    }
+  }
+
+  @MainActor private func stopIPhoneJetsam(_ reason: String) {
+    jetsamTimer?.invalidate()
+    jetsamTimer = nil
+    NotificationCenter.default.removeObserver(self, name: UIApplication.willResignActiveNotification, object: nil)
+    for block in jetsamBlocks { munmap(block, Self.jetsamBlockBytes) }
+    jetsamBlocks.removeAll()
+    jetsamFromLaunch = nil
+    let result = jetsamResult
+    jetsamResult = nil
+    result?(reason)
+  }
+  #endif
+
+  #if HUDA_LAB
+  /// `-hudaLab <mode>` (and optionally `-hudaLabDelay <seconds>`, default 8)
+  /// on the launch command line, e.g.
+  /// `xcrun simctl launch <device> com.aw.huda -hudaLab nsexception`.
+  private static func scheduleLabTriggerFromArguments() {
+    let arguments = ProcessInfo.processInfo.arguments
+    guard let index = arguments.firstIndex(of: "-hudaLab"), index + 1 < arguments.count else { return }
+    let mode = arguments[index + 1]
+    var delay = 8.0
+    if let at = arguments.firstIndex(of: "-hudaLabDelay"), at + 1 < arguments.count,
+      let value = Double(arguments[at + 1])
+    {
+      delay = value
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { _ = labTrigger(mode) }
+  }
+
+  /// Crash-reporting lab triggers (plan Phase 8). Main thread.
+  static func labTrigger(_ mode: String) -> Bool {
+    NSLog("HUDA_LAB trigger: %@", mode)
+    switch mode {
+    case "nsexception":
+      NSException(
+        name: NSExceptionName("HudaLabException"),
+        reason: "labcrash: NSException from the diagnostics lab",
+        userInfo: ["lab_mode": mode]
+      ).raise()
+    case "fatal":
+      fatalError("labcrash: fatalError from the diagnostics lab")
+    case "badptr":
+      UnsafeMutablePointer<Int>(bitPattern: 8)?.pointee = 1
+    case "hang":
+      Thread.sleep(forTimeInterval: 3.5)
+    case "handled":
+      shared.recordHandled(
+        "lab_handled",
+        NSError(domain: "HudaLabDomain", code: 7, userInfo: [NSLocalizedDescriptionKey: "labcrash: handled failure"]))
+    default:
+      return false
+    }
+    return true
+  }
+  #endif
 }
 
 /// A value moved between queues by a single owner at a time (Swift 6 can't
