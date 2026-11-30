@@ -62,6 +62,7 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
+target_compile_definitions(${BINARY_NAME} PRIVATE "$<$<CONFIG:Profile>:HUDA_LAB>")
 
 
 # Generated plugin build rules, which manage building the plugins and adding

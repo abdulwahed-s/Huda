@@ -86,6 +86,15 @@ internal static class Program
 
     private static void RunApplication(string[] args)
     {
+#if HUDA_LAB
+        if (args.Contains("--diagnostics-lab-dotnet-crash"))
+        {
+            // An uncaught thread exception takes the CLR's normal termination path.
+            var crash = new Thread(() => throw new InvalidOperationException("Huda diagnostics lab companion crash"));
+            crash.Start();
+            crash.Join();
+        }
+#endif
         var prototype = args.Contains("--prototype");
         string? Argument(string key) {
             var index = Array.IndexOf(args, key);

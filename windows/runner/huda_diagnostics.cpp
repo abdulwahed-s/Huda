@@ -4,6 +4,9 @@
 #include <cstdio>
 #include <winrt/Windows.Data.Json.h>
 #include <winrt/Windows.Foundation.Collections.h>
+#ifdef HUDA_LAB
+#include <intrin.h>
+#endif
 
 #include <algorithm>
 #include <atomic>
@@ -443,6 +446,26 @@ uint64_t ActiveMs() {
   // https://learn.microsoft.com/windows/win32/api/realtimeapiset/nf-realtimeapiset-queryunbiasedinterrupttime
   return QueryUnbiasedInterruptTime(&ticks) ? ticks / 10000 : 0;
 }
+#ifdef HUDA_LAB
+constexpr UINT kLab = WM_APP + 0x67;
+__declspec(noinline) int Recurse(volatile int* depth) {
+  volatile char stack[2048]{};
+  const auto i = static_cast<unsigned>(*depth) % sizeof(stack);
+  stack[i] = static_cast<char>(*depth);
+  ++*depth;
+  // An indirect volatile call prevents tail-recursion elimination.
+  int (*volatile recurse)(volatile int*) = Recurse;
+  return recurse(depth) + stack[i];
+}
+void Trigger(int mode) {
+  switch (mode) {
+    case 1: { volatile uintptr_t zero = 0; *reinterpret_cast<volatile int*>(zero) = 1; break; }
+    case 2: __fastfail(7);
+    case 3: { volatile int n = 0; Recurse(&n); break; }
+    case 4: Sleep(10000); break;
+  }
+}
+#endif
 }  // namespace
 
 struct HudaDiagnostics::Worker {
@@ -456,6 +479,9 @@ struct HudaDiagnostics::Worker {
   bool stopping = false;
   std::atomic<bool> ping_pending{false};
   std::thread io, watchdog;
+#ifdef HUDA_LAB
+  std::atomic<int> lab{0};
+#endif
   Worker(flutter::BinaryMessenger* m, HWND w) : messenger(m), window(w) {
     CheckFilter();
     try {
@@ -534,6 +560,15 @@ struct HudaDiagnostics::Worker {
         const auto* args = call->arguments() ? std::get_if<Map>(call->arguments()) : nullptr;
         const auto& method = call->method_name();
         Value value;
+#ifdef HUDA_LAB
+        if (method == "labTrigger") {
+          const auto mode = args ? std::get_if<std::string>(&Field(*args, "mode")) : nullptr;
+          int n = !mode ? 0 : *mode == "null_write" ? 1 : *mode == "fastfail" ? 2 :
+                  *mode == "stack_overflow" ? 3 : *mode == "hang" ? 4 : 0;
+          lab.store(n);
+          value = Value(n && PostMessageW(window, kLab, 0, 0));
+        } else
+#endif
         if (method == "diagnosticsDir") {
           value = directory.empty() ? Value() : Value(winrt::to_string(directory));
         } else {
@@ -557,5 +592,8 @@ HudaDiagnostics::~HudaDiagnostics() = default;
 bool HudaDiagnostics::HandleMessage(UINT message) {
   if (message == kPing) { worker_->ping_pending.store(false); return true; }
   if (message == kReply) { worker_->Deliver(); return true; }
+#ifdef HUDA_LAB
+  if (message == kLab) { Trigger(worker_->lab.exchange(0)); return true; }
+#endif
   return false;
 }
