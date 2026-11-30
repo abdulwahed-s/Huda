@@ -147,8 +147,18 @@ jobs:
       - name: Build AAB (gplay)
         run: flutter build appbundle --release --flavor gplay
 
+      - name: Check Google Play bundle symbols
+        run: >-
+          python3 tools/crash/archive_symbols.py stage-android gplay aab
+          build/app/outputs/bundle/gplayRelease/app-gplay-release.aab
+
       - name: Build per-ABI APKs (gplay)
         run: flutter build apk --release --flavor gplay --split-per-abi
+
+      - name: Check Google Play APK symbols
+        run: >-
+          python3 tools/crash/archive_symbols.py stage-android gplay apk
+          build/app/outputs/flutter-apk/app-*-gplay-release.apk
 
       - name: Build per-ABI APKs (foss)
         env:
@@ -197,8 +207,29 @@ jobs:
             done
           done
 
+      - name: Check FOSS APK symbols
+        run: >-
+          python3 tools/crash/archive_symbols.py stage-android foss apk
+          build/app/outputs/flutter-apk/app-*-foss-release.apk
+
       - name: Build AAB (appgallery)
         run: flutter build appbundle --release --flavor appgallery
+
+      - name: Check AppGallery bundle symbols
+        run: >-
+          python3 tools/crash/archive_symbols.py stage-android appgallery aab
+          build/app/outputs/bundle/appgalleryRelease/app-appgallery-release.aab
+
+      - name: Archive Android symbols
+        run: python3 tools/crash/archive_symbols.py archive android build/crash-symbols/android-stage
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-native-symbols
+          path: build/crash-symbols/artifact/
+          compression-level: 0
+          if-no-files-found: warn
+          overwrite: true
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -318,6 +349,19 @@ jobs:
             -authenticationKeyPath ~/.private_keys/AuthKey_${ASC_KEY_ID}.p8 \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Archive iOS dSYMs
+        run: >-
+          python3 tools/crash/archive_symbols.py archive ios "$RUNNER_TEMP/Runner.xcarchive/dSYMs"
+          --shipped-root "$RUNNER_TEMP/Runner.xcarchive/Products/Applications"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-dsyms
+          path: build/crash-symbols/artifact/
+          compression-level: 0
+          if-no-files-found: warn
+          overwrite: true
 
       - name: Install provisioning profiles & generate ExportOptions
         env:
@@ -464,6 +508,19 @@ jobs:
           cd ..
           flutter build macos --release
 
+      - name: Archive macOS dSYMs
+        run: >-
+          python3 tools/crash/archive_symbols.py archive macos build/macos/Build/Products/Release
+          --shipped-root build/macos/Build/Products/Release/huda.app
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-dsyms
+          path: build/crash-symbols/artifact/
+          compression-level: 0
+          if-no-files-found: warn
+          overwrite: true
+
       - name: Create installer pkg
         env:
           MACOS_INSTALLER_IDENTITY: ${{ secrets.MACOS_INSTALLER_IDENTITY }}
@@ -578,6 +635,19 @@ jobs:
 
       - name: Build Windows
         run: flutter build windows --release
+
+      - name: Archive Windows symbols
+        run: >-
+          python tools/crash/archive_symbols.py archive windows build/windows/x64/runner/Release
+          --sidecars build/windows/x64/symbols/Release
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-symbols
+          path: build/crash-symbols/artifact/
+          compression-level: 0
+          if-no-files-found: warn
+          overwrite: true
 
       - name: Create MSIX
         shell: pwsh
@@ -754,6 +824,24 @@ jobs:
         run: |
           unsquashfs -d tray-extension-artifact "${{ steps.snapcraft.outputs.snap }}" \
             data/huda-prayer-tray-4.3.0.zip data/install-huda-prayer-panel.sh
+
+      - name: Extract snap binaries for symbol verification
+        env:
+          SNAP: ${{ steps.snapcraft.outputs.snap }}
+        run: unsquashfs -d build/crash-symbols/snap "$SNAP" huda lib prayer-tray
+
+      - name: Archive Linux symbols
+        run: >-
+          python3 tools/crash/archive_symbols.py archive linux build/crash-symbols/snap
+          --sidecars build/huda-linux-symbols
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-symbols
+          path: build/crash-symbols/artifact/
+          compression-level: 0
+          if-no-files-found: warn
+          overwrite: true
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -941,6 +1029,8 @@ jobs:
 
           find release-artifacts/ios-ipa -name "*.ipa" -exec \
             cp {} "release-assets/Huda-${VERSION}-ios.ipa" \; 2>/dev/null || true
+
+          python3 tools/crash/archive_symbols.py merge release-artifacts release-assets "$VERSION"
 
           echo "Release assets:"
           ls -lh release-assets/
