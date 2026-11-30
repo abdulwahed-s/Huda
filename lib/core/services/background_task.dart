@@ -3,6 +3,8 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:huda/core/diagnostics/breadcrumbs.dart';
 import 'package:huda/core/diagnostics/crash_reporter.dart';
+import 'package:huda/core/diagnostics/diagnostics_lab.dart';
+import 'package:huda/core/diagnostics/iphone_lab_network.dart';
 import 'package:huda/core/services/prayer_display_snapshot.dart';
 import 'package:huda/core/services/prayer_location_monitor.dart';
 import 'package:huda/core/services/prayer_location_time_zone_service.dart';
@@ -25,7 +27,13 @@ const String dailyTaskKey =
 
 @pragma('vm:entry-point')
 void callbackDispatcher() {
+  installIPhoneLabNetworkGuard();
   Workmanager().executeTask((task, inputData) {
+    if (diagnosticsLabEnabled &&
+        (task == DiagnosticsLabConfig.task ||
+            task == DiagnosticsLabConfig.asyncTask)) {
+      return _runLabTask(task);
+    }
     return guardBackgroundTask(task, () async {
       WidgetsFlutterBinding.ensureInitialized();
       // `return await` matters: without `await` the surrounding catch only
@@ -46,6 +54,18 @@ void callbackDispatcher() {
       }
     });
   });
+}
+
+Future<bool> _runLabTask(String task) async {
+  await guardBackgroundTask(task, () async {
+    WidgetsFlutterBinding.ensureInitialized();
+    if (task == DiagnosticsLabConfig.asyncTask) {
+      return await DiagnosticsLabConfig.throwAsync();
+    }
+    throw StateError('Lab one-off WorkManager failure');
+  });
+  // WorkManager maps false to retry. This lab job must run just once.
+  return true;
 }
 
 /// A task that ran at least this long skips the post-task send.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/diagnostics/diagnostics_lab.dart';
 import 'package:huda/core/routes/app_route.dart';
 import 'package:huda/core/services/home_preferences_service.dart';
 import 'package:huda/core/services/rating_service.dart';
@@ -14,6 +15,7 @@ import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/home_customization/home_customization_labels.dart';
 import 'package:huda/presentation/widgets/settings/color_theme_picker.dart';
 import 'package:huda/presentation/widgets/settings/crash_reporting_settings_section.dart';
+import 'package:huda/presentation/widgets/settings/diagnostics_lab_section.dart';
 import 'package:huda/presentation/widgets/settings/font_picker.dart';
 import 'package:huda/presentation/widgets/settings/language_picker.dart';
 import 'package:huda/presentation/widgets/settings/settings_layout.dart';
@@ -40,6 +42,10 @@ class SettingsBody extends StatelessWidget {
         ],
         SizedBox(height: space.xl),
         reveal(const _SupportSection()),
+        if (diagnosticsLabEnabled) ...[
+          SizedBox(height: space.xl),
+          reveal(const DiagnosticsLabSection()),
+        ],
       ],
     );
   }

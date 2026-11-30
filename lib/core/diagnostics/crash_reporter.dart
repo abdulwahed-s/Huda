@@ -15,6 +15,7 @@ import 'breadcrumbs.dart';
 import 'classify.dart';
 import 'device_info.dart';
 import 'diagnostics_paths.dart';
+import 'diagnostics_lab.dart';
 import 'diagnostics_reporter.dart';
 import 'live_state.dart';
 import 'native_bridge.dart';
@@ -80,11 +81,17 @@ class CrashReporter {
         : () async => (await _native?.processInfo())?.debuggerAttached,
     requiresConsent: CrashReportingConsent.requiresExplicitConsent,
     loadConsent: CrashReportingConsent.canReport,
-    endpoint: Uri.parse('$supabaseUrl/functions/v1/crash-ingest'),
-    apiKey: supabaseAnonKey,
+    endpoint: (diagnosticsLabEnabled ? DiagnosticsLabConfig.stubEndpoint : null) ??
+        Uri.parse('$supabaseUrl/functions/v1/crash-ingest'),
+    apiKey: diagnosticsLabEnabled && DiagnosticsLabConfig.stubPort != 0
+        ? ''
+        : supabaseAnonKey,
+    testScope: diagnosticsLabEnabled ? DiagnosticsLabConfig.scope : null,
     isDebug: kDebugMode,
-    isOnline: _isOnline,
-    shadowLegacy: _shadowLegacy,
+    isOnline: diagnosticsLabEnabled && DiagnosticsLabConfig.stubPort != 0
+        ? null
+        : _isOnline,
+    shadowLegacy: !diagnosticsLabEnabled && _shadowLegacy,
     legacyInsert: _legacyInsert,
     consentLegacyInsert: _consentLegacyInsert,
     appPreferences: (key) => CacheHelper.sharedPreferences.get(key),
@@ -242,7 +249,12 @@ class CrashReporter {
       // 2 s, never awaited, so it can't hold up the first frame.
       unawaited(
         Future<void>(() async {
-          await instance.crashLoopCheck();
+          final collected = await instance.crashLoopCheck();
+          if (diagnosticsLabEnabled) {
+            await DiagnosticsLabConfig.runStartupTrigger(
+              retryEarlyCollection: collected ? null : instance.crashLoopCheck,
+            );
+          }
         }),
       );
       WidgetsBinding.instance.addObserver(_LifecycleObserver());
