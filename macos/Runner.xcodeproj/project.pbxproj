@@ -994,6 +994,7 @@
 				);
 				MARKETING_VERSION = 3.0.0;
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "HUDA_LAB $(inherited)";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Profile;
