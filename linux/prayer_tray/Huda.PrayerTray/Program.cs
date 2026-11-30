@@ -19,6 +19,10 @@ internal static class Program
             "huda-prayer-tray-session-stopped");
         // The Snap's login autostart: D-Bus activation starts the service unit, then this exits.
         if (args.SequenceEqual(new[] { "--activate" })) return await Activate();
+#if HUDA_LAB
+        var labCrash = args.SequenceEqual(new[] { "--diagnostics-lab-dotnet-crash" });
+        if (labCrash) args = [];
+#endif
         if (args.SequenceEqual(new[] { "--start" })) File.Delete(marker);
         else if (args.Length != 0) { Console.Error.WriteLine("Usage: huda-prayer-tray [--start | --activate]"); return 2; }
         if (File.Exists(marker)) return 0;
@@ -53,6 +57,9 @@ internal static class Program
             Console.Error.WriteLine(await disconnected);
             return 1;
         }
+#if HUDA_LAB
+        if (labCrash) throw new InvalidOperationException("Huda diagnostics lab companion crash");
+#endif
         var result = await RunTray(connection, store, data, directory, marker, shutdown);
         if (result == 0) diagnostics?.CompleteTrayRun();
         return result;

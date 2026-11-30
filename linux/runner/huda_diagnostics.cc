@@ -289,6 +289,9 @@ void reply(GObject* object, GAsyncResult* result, gpointer) {
   if (value) fl_method_call_respond_success(FL_METHOD_CALL(object), value, nullptr);
   else fl_method_call_respond_error(FL_METHOD_CALL(object), "io", "Diagnostics inbox unavailable", nullptr, nullptr);
 }
+#ifdef HUDA_LAB
+__attribute__((noinline)) void lab_write(volatile int* address) { *address = 1; }
+#endif
 void method(FlMethodChannel*, FlMethodCall* call, gpointer) {
   const char* name = fl_method_call_get_name(call);
   FlValue* args = fl_method_call_get_args(call);
@@ -323,6 +326,18 @@ void method(FlMethodChannel*, FlMethodCall* call, gpointer) {
     g_autoptr(GTask) task = g_task_new(call, nullptr, reply, nullptr);
     g_task_run_in_thread(task, work);
     return;
+#ifdef HUDA_LAB
+  } else if (!strcmp(name, "labTrigger")) {
+    FlValue* mode = field(args, "mode", FL_VALUE_TYPE_STRING);
+    const char* which = mode ? fl_value_get_string(mode) : "";
+    if (!strcmp(which, "linuxNullWrite")) {
+      volatile uintptr_t address = 0;
+      lab_write(reinterpret_cast<volatile int*>(address));
+    } else if (!strcmp(which, "linuxAbort")) abort();
+    else if (!strcmp(which, "linuxBlockGtk")) g_usleep(10 * G_USEC_PER_SEC);
+    else { fl_method_call_respond_not_implemented(call, nullptr); return; }
+    value = fl_value_new_bool(true);
+#endif
   } else { fl_method_call_respond_not_implemented(call, nullptr); return; }
   fl_method_call_respond_success(call, value, nullptr);
 }

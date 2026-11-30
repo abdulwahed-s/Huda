@@ -27,7 +27,8 @@ add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 string(REGEX REPLACE "[+].*$" "" HUDA_VERSION_NAME "${FLUTTER_VERSION}")
 target_compile_definitions(${BINARY_NAME} PRIVATE
   HUDA_VERSION="${HUDA_VERSION_NAME}"
-  HUDA_BUILD="${FLUTTER_VERSION_BUILD}")
+  HUDA_BUILD="${FLUTTER_VERSION_BUILD}"
+  "$<$<CONFIG:Profile>:HUDA_LAB>")
 
 # Add dependency libraries. Add any application-specific dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
