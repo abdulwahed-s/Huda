@@ -4,6 +4,8 @@ import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
+import android.os.Bundle
 import android.os.Looper
 import android.os.UserManager
 import org.junit.*
@@ -47,6 +49,49 @@ class ReminderSchedulerTest {
         offMain { runtime.initialize() }
     }
     @After fun cleanup() { PrayerNotificationRuntime.clearForTesting(); io.shutdownNow() }
+
+    @Test fun tapsSurviveCoalescedEventsAndAreConsumedInOrder() {
+        val testPayload = """["huda-test-v1",1]"""
+        val taps = listOf(testPayload, """{"type":"prayer_time"}""", testPayload)
+        val initial = Intent("com.aw.huda.reminder.OPEN").putExtra(ReminderScheduler.TAP_EXTRA, testPayload)
+        HudaPrayerNotificationsPlugin.discardRestoredNavigation(initial, null)
+        HudaPrayerNotificationsPlugin.acceptNavigation(runtime, initial)
+        HudaPrayerNotificationsPlugin.acceptNavigation(runtime, initial)
+        HudaPrayerNotificationsPlugin.acceptNavigation(runtime, Intent().putExtra("hudaPrayerNavigation", "token"))
+        HudaPrayerNotificationsPlugin.acceptNavigation(runtime, Intent("SELECT_NOTIFICATION").putExtra("payload", testPayload))
+        assertEquals(taps, offMain { List(taps.size) { runtime.takeReminderTap() } })
+        assertNull(offMain { runtime.takeReminderTap() })
+    }
+
+    @Test fun freshCopiesOfRestoredAndHistoryIntentsAreNotNewNotificationTaps() {
+        val originalIntents = listOf(
+            Intent("com.aw.huda.reminder.OPEN").putExtra(ReminderScheduler.TAP_EXTRA, """["huda-test-v1",1]"""),
+            Intent("SELECT_NOTIFICATION").putExtra("payload", """{"type":"calendar_event"}"""),
+            Intent("com.aw.huda.prayer.OPEN").putExtra("hudaPrayerNavigation", "token"),
+        )
+        for (original in originalIntents) {
+            val launch = Intent(original)
+            HudaPrayerNotificationsPlugin.discardRestoredNavigation(launch, null)
+            HudaPrayerNotificationsPlugin.acceptNavigation(runtime, launch)
+            assertNotNull(runtime.takeReminderTap())
+            val restored = Intent(original)
+            HudaPrayerNotificationsPlugin.discardRestoredNavigation(restored, Bundle())
+            HudaPrayerNotificationsPlugin.acceptNavigation(runtime, restored)
+            val history = Intent(original).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+            HudaPrayerNotificationsPlugin.discardRestoredNavigation(history, null)
+            HudaPrayerNotificationsPlugin.acceptNavigation(runtime, history)
+            assertNull(runtime.takeReminderTap())
+            HudaPrayerNotificationsPlugin.acceptNavigation(runtime, Intent(original))
+            assertNotNull(runtime.takeReminderTap())
+            assertNull(runtime.takeReminderTap())
+        }
+    }
+
+    @Test fun tapBacklogKeepsTheLatest32Selections() {
+        for (id in 1..35) runtime.enqueueReminderTap("tap-$id")
+        assertEquals((4..35).map { "tap-$it" }, offMain { List(32) { runtime.takeReminderTap() } })
+        assertNull(offMain { runtime.takeReminderTap() })
+    }
 
     @Test fun nextDeliveryFollowsLocalTime() {
         assertEquals(at("2026-10-14T07:00"),
