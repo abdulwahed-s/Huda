@@ -4207,19 +4207,19 @@ class AppLocalizationsFr extends AppLocalizations {
       '﴿ إِنَّ ٱلصَّلَوٰةَ كَانَتْ عَلَى ٱلْمُؤْمِنِينَ كِتَٰبًا مَّوْقُوتًا ﴾';
 
   @override
-  String get iosPrayerAdvanceTitle => 'Prayer reminder';
+  String get iosPrayerAdvanceTitle => 'Rappel de prière';
 
   @override
   String iosPrayerAdvanceBody(String prayer, String minutes) {
-    return '$prayer in $minutes minutes.';
+    return '$prayer dans $minutes min.';
   }
 
   @override
-  String get iosPrayerRenewalTitle => 'Extend prayer alerts';
+  String get iosPrayerRenewalTitle => 'Prolonger les alertes de prière';
 
   @override
   String get iosPrayerRenewalBody =>
-      'Open Huda to extend your scheduled prayer alerts.';
+      'Ouvrez Huda pour prolonger la programmation de vos alertes de prière.';
 
   @override
   String get linuxPrayerTrayTitle => 'Panneau de prière';
