@@ -4190,19 +4190,19 @@ class AppLocalizationsEs extends AppLocalizations {
       '﴿ إِنَّ ٱلصَّلَوٰةَ كَانَتْ عَلَى ٱلْمُؤْمِنِينَ كِتَٰبًا مَّوْقُوتًا ﴾';
 
   @override
-  String get iosPrayerAdvanceTitle => 'Prayer reminder';
+  String get iosPrayerAdvanceTitle => 'Recordatorio de oración';
 
   @override
   String iosPrayerAdvanceBody(String prayer, String minutes) {
-    return '$prayer in $minutes minutes.';
+    return '$prayer en $minutes min.';
   }
 
   @override
-  String get iosPrayerRenewalTitle => 'Extend prayer alerts';
+  String get iosPrayerRenewalTitle => 'Ampliar los avisos de oración';
 
   @override
   String get iosPrayerRenewalBody =>
-      'Open Huda to extend your scheduled prayer alerts.';
+      'Abre Huda para ampliar la programación de tus avisos de oración.';
 
   @override
   String get linuxPrayerTrayTitle => 'Panel de oración';
