@@ -24,7 +24,7 @@ class ChatWelcome extends StatelessWidget {
     final space = context.tokens.space;
     final suggestions = [
       (Icons.mosque_outlined, l10n.exampleQuestion1),
-      (Icons.self_improvement_rounded, l10n.exampleQuestion2),
+      (Icons.center_focus_strong_rounded, l10n.exampleQuestion2),
       (Icons.bedtime_outlined, l10n.exampleQuestion3),
       (Icons.format_quote_rounded, l10n.exampleQuestion4),
     ];

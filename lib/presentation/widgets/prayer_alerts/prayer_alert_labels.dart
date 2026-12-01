@@ -145,7 +145,7 @@ IconData prayerAlertStyleIcon(PrayerAlertStyle style) => switch (style) {
   PrayerAlertStyle.short => Icons.music_note_rounded,
   PrayerAlertStyle.full => Icons.volume_up_rounded,
   PrayerAlertStyle.alarm => Icons.alarm_rounded,
-  PrayerAlertStyle.focus => Icons.self_improvement_rounded,
+  PrayerAlertStyle.focus => Icons.center_focus_strong_rounded,
 };
 
 String prayerAlertNumber(BuildContext context, int value) {
