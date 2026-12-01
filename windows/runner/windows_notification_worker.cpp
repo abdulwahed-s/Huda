@@ -17,8 +17,10 @@
 
 using winrt::Windows::Data::Xml::Dom::XmlDocument;
 using winrt::Windows::UI::Notifications::ScheduledToastNotification;
+using winrt::Windows::UI::Notifications::ToastNotification;
 using winrt::Windows::UI::Notifications::ToastNotificationManager;
 using winrt::Windows::UI::Notifications::ToastNotifier;
+using ToastSetting = winrt::Windows::UI::Notifications::NotificationSetting;
 
 namespace {
 constexpr int kPendingBudget = 4000;
@@ -79,20 +81,40 @@ bool RegistryDwordEquals(HKEY root, const std::wstring& path,
       &value, &size) == ERROR_SUCCESS && value == expected;
 }
 
-int InitialNotificationSetting(const std::string& app_id) {
-  using winrt::Windows::UI::Notifications::NotificationSetting;
+ToastSetting InitialNotificationSetting(const std::string& app_id) {
   const std::wstring policy = L"Software\\Policies\\Microsoft\\Windows\\CurrentVersion\\PushNotifications";
   if (RegistryDwordEquals(HKEY_CURRENT_USER, policy, L"NoToastApplicationNotification", 1) ||
       RegistryDwordEquals(HKEY_LOCAL_MACHINE, policy, L"NoToastApplicationNotification", 1))
-    return static_cast<int>(NotificationSetting::DisabledByGroupPolicy);
+    return ToastSetting::DisabledByGroupPolicy;
   if (RegistryDwordEquals(HKEY_CURRENT_USER,
       L"Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications", L"ToastEnabled", 0))
-    return static_cast<int>(NotificationSetting::DisabledForUser);
+    return ToastSetting::DisabledForUser;
   if (RegistryDwordEquals(HKEY_CURRENT_USER,
       L"Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\" +
           std::wstring(winrt::to_hstring(app_id)), L"Enabled", 0))
-    return static_cast<int>(NotificationSetting::DisabledForApplication);
-  return static_cast<int>(NotificationSetting::Enabled);
+    return ToastSetting::DisabledForApplication;
+  return ToastSetting::Enabled;
+}
+
+void InitializeDesktopToastHandler(const ToastNotifier& notifier,
+                                   const std::string& app_id) {
+  constexpr wchar_t tag[] = L"huda-init";
+  constexpr wchar_t group[] = L"HudaSetup";
+  XmlDocument content;
+  content.LoadXml(L"<toast><visual><binding template=\"ToastGeneric\">"
+                  L"<text>Huda</text></binding></visual>"
+                  L"<audio silent=\"true\"/></toast>");
+  ToastNotification toast(content);
+  toast.Tag(tag);
+  toast.Group(group);
+  toast.SuppressPopup(true);
+  toast.ExpirationTime(winrt::clock::now() + std::chrono::seconds(15));
+  notifier.Show(toast);
+  try {
+    ToastNotificationManager::History().Remove(tag, group, winrt::to_hstring(app_id));
+  } catch (const winrt::hresult_error&) {
+    // The toast expires even if Windows cannot remove it from history yet.
+  }
 }
 
 struct PropertyValue {
@@ -128,8 +150,6 @@ bool ShortcutMatches(const std::wstring& path, const std::wstring& executable,
 
 void RegisterDesktopApp(const std::string& app_id, const std::string& app_name,
                         const std::string& activator_guid) {
-  // MSIX supplies the identity, shortcut and COM server through its manifest.
-  if (HasPackageIdentity()) return;
   const auto id = std::wstring(winrt::to_hstring(app_id));
   if (id.empty() || id.size() > 128 ||
       id.find_first_of(L"\\/:*?\"<>| ") != std::wstring::npos || app_name.empty())
@@ -269,21 +289,29 @@ bool WindowsNotificationWorker::Initialize(const std::string& app_id) {
 
 void WindowsNotificationWorker::RegisterApp(const std::string& app_id,
     const std::string& app_name, const std::string& activator_guid) {
+  // MSIX supplies the identity, shortcut and COM server through its manifest.
+  if (HasPackageIdentity()) return;
   RegisterDesktopApp(app_id, app_name, activator_guid);
   state_->registered_apps[app_id] = true;
+  NotificationSetting(app_id);
 }
 
 int WindowsNotificationWorker::NotificationSetting(const std::string& app_id) {
+  const auto notifier = state_->Notifier(app_id);
   try {
-    return static_cast<int>(state_->Notifier(app_id).Setting());
+    return static_cast<int>(notifier.Setting());
   } catch (const winrt::hresult_error& error) {
-    // Windows may not create its notification handler until the first toast
-    // is delivered. A freshly registered desktop app must still be able to
-    // schedule that first toast. Only this case uses Windows' stored settings;
-    // all other failures propagate and packaged apps always use the OS API.
     if (error.code() != HRESULT_FROM_WIN32(ERROR_NOT_FOUND) ||
         HasPackageIdentity() || !state_->registered_apps.count(app_id)) throw;
-    return InitialNotificationSetting(app_id);
+    const auto initial_setting = InitialNotificationSetting(app_id);
+    if (initial_setting != ToastSetting::Enabled) {
+      return static_cast<int>(initial_setting);
+    }
+    // Windows can accept scheduled toasts for an unpackaged app before its
+    // handler exists, then drop them when due. Show a silent, suppressed toast
+    // once to create the handler, including for already queued notifications.
+    InitializeDesktopToastHandler(notifier, app_id);
+    return static_cast<int>(notifier.Setting());
   }
 }
 
