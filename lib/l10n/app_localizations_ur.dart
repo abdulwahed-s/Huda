@@ -4136,19 +4136,19 @@ class AppLocalizationsUr extends AppLocalizations {
       '﴿ إِنَّ ٱلصَّلَوٰةَ كَانَتْ عَلَى ٱلْمُؤْمِنِينَ كِتَٰبًا مَّوْقُوتًا ﴾';
 
   @override
-  String get iosPrayerAdvanceTitle => 'Prayer reminder';
+  String get iosPrayerAdvanceTitle => 'نماز کی یاد دہانی';
 
   @override
   String iosPrayerAdvanceBody(String prayer, String minutes) {
-    return '$prayer in $minutes minutes.';
+    return '$prayer کی نماز کا وقت $minutes منٹ بعد ہے۔';
   }
 
   @override
-  String get iosPrayerRenewalTitle => 'Extend prayer alerts';
+  String get iosPrayerRenewalTitle => 'نماز کی اطلاعات کا شیڈول بڑھائیں';
 
   @override
   String get iosPrayerRenewalBody =>
-      'Open Huda to extend your scheduled prayer alerts.';
+      'نماز کی اطلاعات کا شیڈول بڑھانے کے لیے ہدیٰ کھولیں۔';
 
   @override
   String get linuxPrayerTrayTitle => 'نماز پینل';

@@ -4148,19 +4148,19 @@ class AppLocalizationsBn extends AppLocalizations {
       '﴿ إِنَّ ٱلصَّلَوٰةَ كَانَتْ عَلَى ٱلْمُؤْمِنِينَ كِتَٰبًا مَّوْقُوتًا ﴾';
 
   @override
-  String get iosPrayerAdvanceTitle => 'Prayer reminder';
+  String get iosPrayerAdvanceTitle => 'নামাজের স্মরণবার্তা';
 
   @override
   String iosPrayerAdvanceBody(String prayer, String minutes) {
-    return '$prayer in $minutes minutes.';
+    return '$minutes মিনিট পর $prayer নামাজের সময়।';
   }
 
   @override
-  String get iosPrayerRenewalTitle => 'Extend prayer alerts';
+  String get iosPrayerRenewalTitle => 'নামাজের সতর্কতার সময়সূচি বাড়ান';
 
   @override
   String get iosPrayerRenewalBody =>
-      'Open Huda to extend your scheduled prayer alerts.';
+      'নামাজের সতর্কতার সময়সূচি বাড়াতে হুদা খুলুন।';
 
   @override
   String get linuxPrayerTrayTitle => 'নামাজের প্যানেল';
