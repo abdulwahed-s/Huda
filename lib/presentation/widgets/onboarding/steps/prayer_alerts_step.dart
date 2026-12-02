@@ -55,6 +55,7 @@ class _PrayerAlertsStepState extends State<PrayerAlertsStep> {
       key: PrayerAlertsStep.answeredKey,
       value: true,
     );
+    if (!mounted || onboarding.isClosed) return;
     onboarding.next(outcome);
   }
 
