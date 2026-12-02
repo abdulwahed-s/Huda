@@ -329,7 +329,16 @@ class _HomeQuranState extends State<HomeQuran> {
             ),
           ];
         }
-        if (_surahHits.isEmpty && _ayahHits.isEmpty) {
+        final surahHits = _surahHits;
+        final surahsByNumber = {
+          for (final surah in surahs) surah.number: surah,
+        };
+        final ayahHits = [
+          for (final hit in _ayahHits)
+            if (surahsByNumber[hit.surah] case final QuranModel surah)
+              (hit: hit, surah: surah),
+        ];
+        if (surahHits.isEmpty && ayahHits.isEmpty) {
           return [
             SliverFillRemaining(
               hasScrollBody: true,
@@ -344,31 +353,27 @@ class _HomeQuranState extends State<HomeQuran> {
           ];
         }
         return [
-          if (_surahHits.isNotEmpty) ...[
+          if (surahHits.isNotEmpty) ...[
             label(l10n.surahsLabel),
             grid(
-              _surahHits.length,
+              surahHits.length,
               (context, i) => QuranSurahTile(
-                surah: QuranSurahRef.of(_surahHits[i], language),
-                onTap: (tile) => _open(tile, _surahHits[i]),
+                surah: QuranSurahRef.of(surahHits[i], language),
+                onTap: (tile) => _open(tile, surahHits[i]),
               ),
             ),
           ],
-          if (_ayahHits.isNotEmpty) ...[
+          if (ayahHits.isNotEmpty) ...[
             label(l10n.quranAyatSection),
-            grid(_ayahHits.length, (context, i) {
-              final hit = _ayahHits[i];
+            grid(ayahHits.length, (context, i) {
+              final (:hit, :surah) = ayahHits[i];
               return QuranAyahHitTile(
-                surah: QuranSurahRef.of(surahs[hit.surah - 1], language),
+                surah: QuranSurahRef.of(surah, language),
                 ayah: hit.ayah,
                 text: hit.text,
                 query: _query,
-                onTap: (tile) => _open(
-                  tile,
-                  surahs[hit.surah - 1],
-                  ayah: hit.ayah,
-                  flash: true,
-                ),
+                onTap: (tile) =>
+                    _open(tile, surah, ayah: hit.ayah, flash: true),
               );
             }),
           ],
