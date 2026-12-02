@@ -62,11 +62,11 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
     });
 
     _playerStateSubscription = audioPlayer.playerStateStream.listen((state) {
-      if (!_audioCoordinator.isOwner(AudioCoordinator.surahAyah)) return;
-      if (mounted) {
-        setState(() => isAudioPlaying = state.playing);
-        safeModalSetState();
+      if (!mounted || !_audioCoordinator.isOwner(AudioCoordinator.surahAyah)) {
+        return;
       }
+      setState(() => isAudioPlaying = state.playing);
+      safeModalSetState();
       if (state.playing &&
           state.processingState == ProcessingState.completed &&
           !_handlingCompletion) {

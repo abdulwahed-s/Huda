@@ -12,7 +12,7 @@ mixin ModalManagerMixin<T extends StatefulWidget> on State<T> {
 
   void safeModalSetState() {
     final setter = modalStateSetter;
-    if (!isBottomSheetOpen || setter == null) return;
+    if (!mounted || !isBottomSheetOpen || setter == null) return;
     if (_modalStateContext?.mounted != true) return;
     setter(() {});
   }
@@ -51,7 +51,14 @@ mixin ModalManagerMixin<T extends StatefulWidget> on State<T> {
 
   void onBottomSheetClosed() {
     modalStateSetter = null;
+    _modalStateContext = null;
     isBottomSheetOpen = false;
+  }
+
+  @override
+  void dispose() {
+    onBottomSheetClosed();
+    super.dispose();
   }
 
   void onAyahTap(int index);
