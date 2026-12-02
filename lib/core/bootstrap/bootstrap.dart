@@ -13,6 +13,7 @@ import 'package:huda/core/config/service_initializer.dart';
 import 'package:huda/core/keys/hadith_key.dart';
 import 'package:huda/core/routes/app_route.dart';
 import 'package:huda/core/services/prayer_widget_service.dart';
+import 'package:huda/core/services/prayer_reliability_storage.dart';
 import 'package:huda/core/services/mushaf_pack_service.dart';
 import 'package:huda/core/services/quick_actions_service.dart';
 import 'package:huda/core/services/service_locator.dart';
@@ -49,13 +50,15 @@ String? _findLinuxLibmpv() {
 
 bool _locatorReady = false;
 
-void _ensureLocator() {
+void _ensureLocator(PrayerReliabilityStorage? prayerStorage) {
   if (_locatorReady) return;
-  setupServiceLocator();
+  setupServiceLocator(prayerStorage: prayerStorage);
   _locatorReady = true;
 }
 
-Future<String> initCriticalAndGetRoute() async {
+Future<String> initCriticalAndGetRoute({
+  @visibleForTesting PrayerReliabilityStorage? prayerStorage,
+}) async {
   JustAudioMediaKit.ensureInitialized(
     windows: true,
     linux: true,
@@ -65,12 +68,12 @@ Future<String> initCriticalAndGetRoute() async {
     libmpv: Platform.isLinux ? _findLinuxLibmpv() : null,
   );
 
-  _ensureLocator();
-  await _withinActiveBudget(_criticalServices(), _criticalBudget);
+  _ensureLocator(prayerStorage);
+  await withinActiveBudget(_criticalServices.run(), _criticalBudget);
 
   _startBackgroundInit();
 
-  await _withinActiveBudget(getIt.allReady(), _criticalBudget);
+  await withinActiveBudget(getIt.allReady(), _criticalBudget);
 
   final onboardingCompleted =
       getIt<CacheHelper>().getData(key: 'onboarding_completed') as bool?;
@@ -79,31 +82,42 @@ Future<String> initCriticalAndGetRoute() async {
 
 const Duration _criticalBudget = Duration(seconds: 8);
 
-Future<void>? _criticalInit;
+final _criticalServices = CriticalServices(initializeCriticalServices);
 
 /// One run of the critical services per process. A timed-out wait leaves the
 /// work running, so a retry waits on that run instead of starting a second
 /// one beside it. Only a real failure starts over.
-Future<void> _criticalServices() {
-  return _criticalInit ??= initializeCriticalServices().catchError((
-    Object error,
-    StackTrace stack,
-  ) {
-    _criticalInit = null;
-    Error.throwWithStackTrace(error, stack);
-  });
+@visibleForTesting
+class CriticalServices {
+  CriticalServices(this._initialize);
+
+  final Future<void> Function() _initialize;
+  Future<void>? _run;
+
+  Future<void> run() {
+    return _run ??= _initialize().catchError((Object error, StackTrace stack) {
+      _run = null;
+      Error.throwWithStackTrace(error, stack);
+    });
+  }
 }
 
-Future<T> _withinActiveBudget<T>(Future<T> work, Duration budget) {
+@visibleForTesting
+Future<T> withinActiveBudget<T>(
+  Future<T> work,
+  Duration budget, {
+  Duration Function()? elapsed,
+}) {
   const tick = Duration(milliseconds: 250);
   const maxTick = Duration(seconds: 1);
   final completer = Completer<T>();
   final clock = Stopwatch()..start();
+  final readElapsed = elapsed ?? () => clock.elapsed;
   var spent = Duration.zero;
   var last = Duration.zero;
   late final Timer timer;
   timer = Timer.periodic(tick, (_) {
-    final now = clock.elapsed;
+    final now = readElapsed();
     final step = now - last;
     last = now;
     spent += step > maxTick ? maxTick : step;
