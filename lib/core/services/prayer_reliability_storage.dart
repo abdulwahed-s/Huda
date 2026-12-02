@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:huda/core/services/prayer_reconciliation_state.dart';
 import 'package:huda/core/services/linux_prayer_storage_lock.dart';
 import 'package:huda/core/services/prayer_time_zone_service.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -35,8 +36,10 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
     this.directory, {
     required Duration lockTimeout,
     required Duration staleLockAge,
+    required bool? useValidationWorker,
   }) : _lockTimeout = lockTimeout,
-       _staleLockAge = staleLockAge;
+       _staleLockAge = staleLockAge,
+       _useValidationWorkerOverride = useValidationWorker;
 
   static const String fileName = 'prayer_reliability_state_v1.json';
   static const int storageSchemaVersion = 1;
@@ -60,13 +63,15 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
   final Directory directory;
   final Duration _lockTimeout;
   final Duration _staleLockAge;
+  final bool? _useValidationWorkerOverride;
 
   // The Android foreground scheduler also runs on Flutter's UI isolate.
   // Keep typed validation and time-zone parsing with serialization in the
   // worker; moving only JSON encoding leaves large state walks on the UI.
-  static bool get _useValidationWorker =>
-      (Platform.isWindows || Platform.isAndroid) &&
-      RootIsolateToken.instance != null;
+  bool get _useValidationWorker =>
+      _useValidationWorkerOverride ??
+      ((Platform.isWindows || Platform.isAndroid) &&
+          RootIsolateToken.instance != null);
 
   String get _primaryPath => p.join(directory.path, fileName);
   String get _backupPath => '$_primaryPath.backup';
@@ -76,6 +81,7 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
     Directory? directory,
     Duration lockTimeout = defaultLockTimeout,
     Duration staleLockAge = defaultStaleLockAge,
+    @visibleForTesting bool? useValidationWorker,
   }) async {
     Directory resolved;
     if (directory != null) {
@@ -103,6 +109,7 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
       resolved,
       lockTimeout: lockTimeout,
       staleLockAge: staleLockAge,
+      useValidationWorker: useValidationWorker,
     );
   }
 
