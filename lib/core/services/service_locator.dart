@@ -24,6 +24,7 @@ import 'package:huda/core/services/home_preferences_service.dart';
 import 'package:huda/core/services/hijri_calendar_service.dart';
 import 'package:huda/core/services/notification_services.dart';
 import 'package:huda/core/services/prayer_location_repository.dart';
+import 'package:huda/core/services/prayer_reliability_storage.dart';
 import 'package:huda/core/services/prayer_location_monitor.dart';
 import 'package:huda/core/services/prayer_notification_scheduler.dart';
 import 'package:huda/data/repository/chat_history_repository.dart';
@@ -32,7 +33,7 @@ import 'package:huda/core/services/android_prayer_notification_state_service.dar
 import 'package:huda_notifications/huda_notifications.dart';
 
 final getIt = GetIt.instance;
-void setupServiceLocator() {
+void setupServiceLocator({PrayerReliabilityStorage? prayerStorage}) {
   getIt.registerSingleton<AudioPlayer>(AudioPlayer());
   getIt.registerSingleton<AudioCoordinator>(AudioCoordinator());
   getIt.registerSingleton<CacheHelper>(CacheHelper());
@@ -45,7 +46,10 @@ void setupServiceLocator() {
   );
   getIt.registerSingleton<NotificationServices>(NotificationServices());
   getIt.registerSingleton<PrayerLocationRepository>(
-    PrayerLocationRepository(cacheHelper: getIt<CacheHelper>()),
+    PrayerLocationRepository(
+      cacheHelper: getIt<CacheHelper>(),
+      storage: prayerStorage,
+    ),
   );
   getIt.registerSingleton<PrayerLocationMonitor>(
     PrayerLocationMonitor(cacheHelper: getIt<CacheHelper>()),
