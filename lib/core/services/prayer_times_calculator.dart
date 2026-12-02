@@ -510,18 +510,18 @@ class PrayerTimesCalculator {
   }
 
   static Coordinates? coordinatesFromCache(CacheHelper cache) {
-    return coordinatesFromStrings(
-      cache.getDataString(key: latKey),
-      cache.getDataString(key: lonKey),
+    return _storedCoordinates(
+      cache.getData(key: latKey),
+      cache.getData(key: lonKey),
     );
   }
 
   static Coordinates? coordinatesFromPrefs(SharedPreferences prefs) {
-    return coordinatesFromStrings(
-      prefs.getString(latKey),
-      prefs.getString(lonKey),
-    );
+    return _storedCoordinates(prefs.get(latKey), prefs.get(lonKey));
   }
+
+  static Coordinates? _storedCoordinates(Object? lat, Object? lon) =>
+      lat is String && lon is String ? coordinatesFromStrings(lat, lon) : null;
 
   static String countryCodeFromCache(CacheHelper cache) =>
       cache.getDataString(key: countryCodeKey) ?? '';
