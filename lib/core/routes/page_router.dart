@@ -67,7 +67,7 @@ import 'package:huda/cubit/quran_radio/quran_radio_cubit.dart';
 import 'package:huda/presentation/screens/quran_radio_screen.dart';
 
 class PageRouter {
-  Route<dynamic>? generateRoute(RouteSettings settings) {
+  Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case AppRoute.onboarding:
         return MaterialPageRoute(
@@ -386,6 +386,6 @@ class PageRouter {
           ),
         );
     }
-    return null;
+    return generateRoute(const RouteSettings(name: AppRoute.home));
   }
 }
