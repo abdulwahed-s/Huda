@@ -31,7 +31,14 @@ const LinearGradient _bootGilt = LinearGradient(
 const String _bootLogo = 'assets/images/huda.png';
 
 class Bootstrapper extends StatefulWidget {
-  const Bootstrapper({super.key});
+  const Bootstrapper({
+    super.key,
+    this.initialize = initCriticalAndGetRoute,
+    this.buildApp = App.new,
+  });
+
+  final Future<String> Function() initialize;
+  final Widget Function({required String initialRoute}) buildApp;
 
   @override
   State<Bootstrapper> createState() => _BootstrapperState();
@@ -81,7 +88,8 @@ class _BootstrapperState extends State<Bootstrapper> {
       if (!retry) _error = null;
     });
 
-    initCriticalAndGetRoute()
+    widget
+        .initialize()
         .then((route) {
           if (!mounted) return;
           setCustomErrorWidget();
@@ -109,7 +117,7 @@ class _BootstrapperState extends State<Bootstrapper> {
   @override
   Widget build(BuildContext context) {
     if (_initialRoute != null) {
-      return App(initialRoute: _initialRoute!);
+      return widget.buildApp(initialRoute: _initialRoute!);
     }
 
     final app = MaterialApp(
