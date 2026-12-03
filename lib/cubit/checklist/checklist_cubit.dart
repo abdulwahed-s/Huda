@@ -3,10 +3,12 @@ import 'package:equatable/equatable.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import '../../data/models/checklist_item.dart';
 import '../../data/repository/checklist_repository.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'checklist_state.dart';
 
-class ChecklistCubit extends Cubit<ChecklistState> {
+class ChecklistCubit extends Cubit<ChecklistState>
+    with SafeEmit<ChecklistState> {
   final ChecklistRepository _repository;
 
   ChecklistCubit({ChecklistRepository? repository})

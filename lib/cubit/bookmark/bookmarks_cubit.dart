@@ -2,10 +2,12 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:huda/data/models/bookmark_model.dart';
 import 'package:huda/core/services/bookmark_service.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'bookmarks_state.dart';
 
-class BookmarksCubit extends Cubit<BookmarksState> {
+class BookmarksCubit extends Cubit<BookmarksState>
+    with SafeEmit<BookmarksState> {
   final BookmarkService _bookmarkService;
 
   BookmarksCubit({required BookmarkService bookmarkService})
