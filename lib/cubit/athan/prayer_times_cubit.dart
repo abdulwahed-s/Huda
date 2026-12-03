@@ -34,6 +34,7 @@ import 'package:huda/data/services/location_service.dart';
 import 'package:huda/core/errors/location_failures.dart';
 import 'package:huda/core/services/prayer_widget_service.dart';
 import 'package:huda/core/utils/platform_utils.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 export 'package:huda/core/services/prayer_location_generation.dart'
     show PrayerLocationMode;
@@ -88,7 +89,8 @@ class _WorkflowIssues extends SetBase<PrayerWorkflowIssue> {
   Set<PrayerWorkflowIssue> toSet() => {..._items};
 }
 
-class PrayerTimesCubit extends Cubit<PrayerTimesState> {
+class PrayerTimesCubit extends Cubit<PrayerTimesState>
+    with SafeEmit<PrayerTimesState> {
   final CacheHelper cacheHelper;
   final Future<Position> Function() _currentLocationProvider;
   final Future<Position?> Function() _travelLocationProvider;

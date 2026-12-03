@@ -6,9 +6,10 @@ import 'package:huda/data/models/miqaat_lock/miqaat_lock.dart';
 import 'package:huda/data/repository/miqaat_lock_repository.dart';
 import 'miqaat_lock_platform.dart';
 import 'miqaat_lock_state.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 class MiqaatLockCubit extends Cubit<MiqaatLockState>
-    with WidgetsBindingObserver {
+    with SafeEmit<MiqaatLockState>, WidgetsBindingObserver {
   final MiqaatLockRepository _repository;
   final Uuid _uuid = const Uuid();
   Timer? _progressTimer;

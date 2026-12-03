@@ -3,10 +3,12 @@ import 'package:meta/meta.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/services/geolocator.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'qiblah_state.dart';
 
-class QiblahCubit extends Cubit<QiblahState> {
+class QiblahCubit extends Cubit<QiblahState>
+    with SafeEmit<QiblahState> {
   QiblahCubit() : super(QiblahInitial());
 
   /// Set once Qiblah has shown the system's location prompt.
