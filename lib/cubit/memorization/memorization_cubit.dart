@@ -5,10 +5,12 @@ import 'package:huda/core/utils/text_utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/speech_service.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'memorization_state.dart';
 
-class MemorizationCubit extends Cubit<MemorizationState> {
+class MemorizationCubit extends Cubit<MemorizationState>
+    with SafeEmit<MemorizationState> {
   final SpeechService _speechService = getIt<SpeechService>();
   StreamSubscription? _statusSubscription;
   StreamSubscription? _errorSubscription;

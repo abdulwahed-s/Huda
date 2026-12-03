@@ -11,10 +11,12 @@ import 'package:huda/core/services/quran_radio_progress_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/data/models/radio_station_model.dart';
 import 'package:huda/data/repository/radio_repository.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'quran_radio_state.dart';
 
-class QuranRadioCubit extends Cubit<QuranRadioState> {
+class QuranRadioCubit extends Cubit<QuranRadioState>
+    with SafeEmit<QuranRadioState> {
   final RadioRepository radioRepository;
   final CacheHelper _cacheHelper = getIt<CacheHelper>();
   final AudioPlayer _audioPlayer = getIt<AudioPlayer>();

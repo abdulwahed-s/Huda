@@ -17,8 +17,10 @@ import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/data/models/reciter_model.dart';
 import 'package:huda/cubit/quran_player/quran_player_state.dart';
 import 'package:huda/cubit/quran_player/download_progress_cubit.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
-class QuranPlayerCubit extends Cubit<QuranPlayerState> {
+class QuranPlayerCubit extends Cubit<QuranPlayerState>
+    with SafeEmit<QuranPlayerState> {
   final AudioPlayer audioPlayer = getIt<AudioPlayer>();
   final AudioCoordinator _coordinator = getIt<AudioCoordinator>();
   final DownloadProgressCubit downloadProgressCubit;
