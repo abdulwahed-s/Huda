@@ -9,10 +9,12 @@ import 'package:huda/data/api/metal_price_service.dart';
 import 'package:huda/data/zakat/zakat_currencies.dart';
 import 'package:huda/data/zakat/zakat_price_snapshot.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'zakat_calculator_state.dart';
 
-class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState> {
+class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState>
+    with SafeEmit<ZakatCalculatorState> {
   static const double goldNisabGrams = 87.48;
   static const double silverNisabGrams = 612.36;
 

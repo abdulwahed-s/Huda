@@ -4,6 +4,7 @@ import 'package:huda/core/services/app_review_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'rating_state.dart';
 
@@ -17,7 +18,8 @@ enum FeedbackCategory {
   final String storageValue;
 }
 
-class RatingCubit extends Cubit<RatingState> {
+class RatingCubit extends Cubit<RatingState>
+    with SafeEmit<RatingState> {
   RatingCubit() : super(RatingInitial());
 
   Future<void> checkIfShouldShowDialog() async {

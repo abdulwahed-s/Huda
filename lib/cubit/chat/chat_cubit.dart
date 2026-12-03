@@ -9,10 +9,12 @@ import 'package:huda/data/models/chat_session_model.dart';
 import 'package:huda/data/models/counseling_response_model.dart';
 import 'package:huda/data/repository/chat_history_repository.dart';
 import 'package:uuid/uuid.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'chat_state.dart';
 
-class ChatCubit extends Cubit<ChatState> {
+class ChatCubit extends Cubit<ChatState>
+    with SafeEmit<ChatState> {
   ChatCubit(this._aiClient, this._historyRepository, {Uuid? uuid})
     : _uuid = uuid ?? const Uuid(),
       super(const ChatState());
