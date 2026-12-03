@@ -4,10 +4,12 @@ import 'package:huda/core/connection/network_info.dart';
 import 'package:huda/data/api/books_languages_services.dart';
 import 'package:huda/data/models/book_languages_model.dart';
 import 'package:huda/data/repository/book_languages_repository.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'book_languages_state.dart';
 
-class BookLanguagesCubit extends Cubit<BookLanguagesState> {
+class BookLanguagesCubit extends Cubit<BookLanguagesState>
+    with SafeEmit<BookLanguagesState> {
   BookLanguagesCubit() : super(BookLanguagesInitial());
   BookLanguagesRepository bookLanguagesRepository =
       BookLanguagesRepository(booksLanguagesServices: BooksLanguagesServices());

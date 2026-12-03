@@ -3,10 +3,12 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:huda/data/models/offline_book_model.dart';
 import 'package:huda/data/services/offline_books_service.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'offline_books_state.dart';
 
-class OfflineBooksCubit extends Cubit<OfflineBooksState> {
+class OfflineBooksCubit extends Cubit<OfflineBooksState>
+    with SafeEmit<OfflineBooksState> {
   OfflineBooksCubit() : super(OfflineBooksInitial());
 
   final OfflineBooksService _offlineBooksService = OfflineBooksService();

@@ -9,9 +9,11 @@ import 'package:huda/core/mixins/safe_emit.dart';
 part 'download_manager_state.dart';
 
 class DownloadManagerCubit extends Cubit<DownloadManagerState> with SafeEmit<DownloadManagerState> {
-  DownloadManagerCubit() : super(DownloadManagerInitial());
+  DownloadManagerCubit({BookDownloadService? downloadService})
+    : _downloadService = downloadService ?? BookDownloadService(),
+      super(DownloadManagerInitial());
 
-  final BookDownloadService _downloadService = BookDownloadService();
+  final BookDownloadService _downloadService;
   final OfflineBooksService _offlineBooksService = OfflineBooksService();
 
   Future<void> downloadBook(BookDetailModel bookDetail, String language) async {

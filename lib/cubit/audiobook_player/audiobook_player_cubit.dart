@@ -14,8 +14,10 @@ import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/data/models/audio_detail_model.dart';
 import 'package:huda/data/services/offline_audiobooks_service.dart';
 import 'package:huda/cubit/audiobook_player/audiobook_player_state.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
-class AudiobookPlayerCubit extends Cubit<AudiobookPlayerState> {
+class AudiobookPlayerCubit extends Cubit<AudiobookPlayerState>
+    with SafeEmit<AudiobookPlayerState> {
   final AudioPlayer audioPlayer = getIt<AudioPlayer>();
   final AudioCoordinator _coordinator = getIt<AudioCoordinator>();
   final AudioProgressService _progressService;
