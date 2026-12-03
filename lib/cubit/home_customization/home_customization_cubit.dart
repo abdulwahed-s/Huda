@@ -5,8 +5,10 @@ import 'package:huda/core/services/home_preferences_service.dart';
 import 'package:huda/data/models/home/home_preferences.dart';
 
 import 'home_customization_state.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
-class HomeCustomizationCubit extends Cubit<HomeCustomizationState> {
+class HomeCustomizationCubit extends Cubit<HomeCustomizationState>
+    with SafeEmit<HomeCustomizationState> {
   HomeCustomizationCubit(this._service)
     : super(const HomeCustomizationLoading()) {
     load();

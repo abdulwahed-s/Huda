@@ -9,6 +9,7 @@ import 'package:huda/core/theme/app_fonts.dart';
 import 'package:huda/core/theme/huda_haptics_setting.dart';
 import 'package:huda/core/theme/huda_text_scale.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 class ThemeState {
   final ThemeMode themeMode;
@@ -51,7 +52,8 @@ class ThemeState {
   }
 }
 
-class ThemeCubit extends Cubit<ThemeState> {
+class ThemeCubit extends Cubit<ThemeState>
+    with SafeEmit<ThemeState> {
   static const _themeKey = 'theme_mode';
   static const _scaleKey = 'text_scale_factor';
   static const _colorThemeKey = 'color_theme';

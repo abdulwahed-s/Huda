@@ -9,10 +9,12 @@ import 'package:huda/core/services/quran_radio_progress_service.dart';
 import 'package:huda/core/services/khatma_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/data/models/home/home_dashboard_data.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 part 'home_state.dart';
 
-class HomeCubit extends Cubit<HomeState> {
+class HomeCubit extends Cubit<HomeState>
+    with SafeEmit<HomeState> {
   HomeCubit({
     ReadingPositionService? readingPositionService,
     QuranAudioProgressService? quranAudioProgressService,

@@ -12,6 +12,7 @@ import 'package:huda/core/notifications/reminder_model.dart';
 import 'package:huda/core/services/sahur_alarm_gateway.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:huda/core/mixins/safe_emit.dart';
 
 class LocalizationState {
   final Locale locale;
@@ -23,7 +24,8 @@ class LocalizationState {
   }
 }
 
-class LocalizationCubit extends Cubit<LocalizationState> {
+class LocalizationCubit extends Cubit<LocalizationState>
+    with SafeEmit<LocalizationState> {
   static const _localeKey = 'app_locale';
 
   static const List<Locale> supportedLocales = [
