@@ -14,6 +14,10 @@ on:
         description: 'Build all platforms only — skip every store upload'
         type: boolean
         default: false
+      skip_verify:
+        description: 'Bypass analysis and tests for an emergency release'
+        type: boolean
+        default: false
       all_stores:
         description: 'Publish every store'
         type: boolean
@@ -51,10 +55,20 @@ permissions:
   contents: write
 
 jobs:
+  verify:
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.skip_verify }}
+    uses: ./.github/workflows/verify.yml
+    with:
+      source_ref: ${{ inputs.source_ref || github.sha }}
+
   # Tag pushes always build and publish every target. Manual runs are deliberately
   # opt-in: select one or more stores, or choose dry_run to build everything.
   release-plan:
     name: Validate release selection
+    needs: verify
+    if: >-
+      ${{ !cancelled() && (needs.verify.result == 'success' ||
+        (needs.verify.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.skip_verify)) }}
     runs-on: ubuntu-latest
     steps:
       - name: Validate manual selection
