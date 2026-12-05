@@ -104,11 +104,13 @@ jobs:
     needs: release-plan
     if: >-
       ${{
+        !cancelled() && needs.release-plan.result == 'success' && (
         github.event_name == 'push' ||
         inputs.dry_run ||
         inputs.all_stores ||
         inputs.google_play ||
         inputs.appgallery
+        )
       }}
     runs-on: ubuntu-latest
     steps:
@@ -138,7 +140,8 @@ jobs:
             "platforms;android-37.0" \
             "build-tools;37.0.0"
 
-      - run: flutter pub get
+      - name: Remove the integration test dependency from the release checkout
+        run: flutter pub remove integration_test
 
       - name: Decode Android keystore
         env:
@@ -229,6 +232,14 @@ jobs:
       - name: Build AAB (appgallery)
         run: flutter build appbundle --release --flavor appgallery
 
+      - name: Check shipping APKs and AABs for integration-test code
+        run: >-
+          python3 .github/scripts/check-release-bundles.py android
+          build/app/outputs/flutter-apk/app-*-gplay-release.apk
+          build/app/outputs/flutter-apk/app-*-foss-release.apk
+          build/app/outputs/bundle/gplayRelease/app-gplay-release.aab
+          build/app/outputs/bundle/appgalleryRelease/app-appgallery-release.aab
+
       - name: Check AppGallery bundle symbols
         run: >-
           python3 tools/crash/archive_symbols.py stage-android appgallery aab
@@ -283,10 +294,12 @@ jobs:
     needs: release-plan
     if: >-
       ${{
+        !cancelled() && needs.release-plan.result == 'success' && (
         github.event_name == 'push' ||
         inputs.dry_run ||
         inputs.all_stores ||
         inputs.ios_app_store
+        )
       }}
     runs-on: macos-26  # Xcode 26 — required by Apple (iOS 26 SDK) since Apr 2026
     env:
@@ -307,7 +320,8 @@ jobs:
           ruby-version: '3.3'
           bundler-cache: true
 
-      - run: flutter pub get
+      - name: Remove the integration test dependency from the release checkout
+        run: flutter pub remove integration_test
 
       - name: Install CocoaPods
         run: cd ios && pod install --repo-update
@@ -364,6 +378,11 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
+      - name: Check the archived iOS app for integration-test code and XCTest
+        run: >-
+          python3 .github/scripts/check-release-bundles.py apple
+          "$RUNNER_TEMP/Runner.xcarchive/Products/Applications/"*.app
+
       - name: Archive iOS dSYMs
         run: >-
           python3 tools/crash/archive_symbols.py archive ios "$RUNNER_TEMP/Runner.xcarchive/dSYMs"
@@ -408,10 +427,12 @@ jobs:
     needs: build-ios
     if: >-
       ${{
+        !cancelled() && needs.build-ios.result == 'success' && (
         github.event_name == 'push' ||
         (github.event_name == 'workflow_dispatch' &&
          (inputs.all_stores || inputs.ios_app_store) &&
          !inputs.dry_run)
+        )
       }}
     runs-on: macos-26
     steps:
@@ -445,10 +466,12 @@ jobs:
     needs: release-plan
     if: >-
       ${{
+        !cancelled() && needs.release-plan.result == 'success' && (
         github.event_name == 'push' ||
         inputs.dry_run ||
         inputs.all_stores ||
         inputs.macos_app_store
+        )
       }}
     runs-on: macos-26  # Xcode 26 — required by Apple (macOS 26 SDK) since Apr 2026
     steps:
@@ -469,7 +492,8 @@ jobs:
       - name: Disable Swift Package Manager (use CocoaPods)
         run: flutter config --no-enable-swift-package-manager
 
-      - run: flutter pub get
+      - name: Remove the integration test dependency from the release checkout
+        run: flutter pub remove integration_test
 
       - name: Install CocoaPods
         run: cd macos && pod install --repo-update
@@ -522,6 +546,11 @@ jobs:
           cd ..
           flutter build macos --release
 
+      - name: Check the macOS app for integration-test code and XCTest
+        run: >-
+          python3 .github/scripts/check-release-bundles.py apple
+          build/macos/Build/Products/Release/*.app
+
       - name: Archive macOS dSYMs
         run: >-
           python3 tools/crash/archive_symbols.py archive macos build/macos/Build/Products/Release
@@ -566,10 +595,12 @@ jobs:
     needs: build-macos
     if: >-
       ${{
+        !cancelled() && needs.build-macos.result == 'success' && (
         github.event_name == 'push' ||
         (github.event_name == 'workflow_dispatch' &&
          (inputs.all_stores || inputs.macos_app_store) &&
          !inputs.dry_run)
+        )
       }}
     runs-on: macos-26
     steps:
@@ -603,10 +634,12 @@ jobs:
     needs: release-plan
     if: >-
       ${{
+        !cancelled() && needs.release-plan.result == 'success' && (
         github.event_name == 'push' ||
         inputs.dry_run ||
         inputs.all_stores ||
         inputs.microsoft_store
+        )
       }}
     runs-on: windows-latest
     steps:
@@ -714,10 +747,12 @@ jobs:
     needs: build-windows
     if: >-
       ${{
+        !cancelled() && needs.build-windows.result == 'success' && (
         github.event_name == 'push' ||
         (github.event_name == 'workflow_dispatch' &&
          (inputs.all_stores || inputs.microsoft_store) &&
          !inputs.dry_run)
+        )
       }}
     runs-on: windows-latest
     steps:
@@ -814,10 +849,12 @@ jobs:
     needs: release-plan
     if: >-
       ${{
+        !cancelled() && needs.release-plan.result == 'success' && (
         github.event_name == 'push' ||
         inputs.dry_run ||
         inputs.all_stores ||
         inputs.snapcraft
+        )
       }}
     runs-on: ubuntu-latest
     steps:
@@ -842,7 +879,9 @@ jobs:
       - name: Extract snap binaries for symbol verification
         env:
           SNAP: ${{ steps.snapcraft.outputs.snap }}
-        run: unsquashfs -d build/crash-symbols/snap "$SNAP" huda lib prayer-tray
+        run: |
+          mkdir -p build/crash-symbols
+          unsquashfs -d build/crash-symbols/snap "$SNAP" huda lib prayer-tray
 
       - name: Archive Linux symbols
         run: >-
@@ -878,10 +917,12 @@ jobs:
     needs: build-linux
     if: >-
       ${{
+        !cancelled() && needs.build-linux.result == 'success' && (
         github.event_name == 'push' ||
         (github.event_name == 'workflow_dispatch' &&
          (inputs.all_stores || inputs.snapcraft) &&
          !inputs.dry_run)
+        )
       }}
     runs-on: ubuntu-latest
     steps:
@@ -917,10 +958,12 @@ jobs:
     needs: build-android
     if: >-
       ${{
+        !cancelled() && needs.build-android.result == 'success' && (
         github.event_name == 'push' ||
         (github.event_name == 'workflow_dispatch' &&
          (inputs.all_stores || inputs.google_play) &&
          !inputs.dry_run)
+        )
       }}
     runs-on: ubuntu-latest
     steps:
@@ -953,10 +996,12 @@ jobs:
     needs: build-android
     if: >-
       ${{
+        !cancelled() && needs.build-android.result == 'success' && (
         github.event_name == 'push' ||
         (github.event_name == 'workflow_dispatch' &&
          (inputs.all_stores || inputs.appgallery) &&
          !inputs.dry_run)
+        )
       }}
     runs-on: ubuntu-latest
     steps:
@@ -988,6 +1033,11 @@ jobs:
     if: >-
       ${{
         !cancelled() &&
+        needs.build-android.result == 'success' &&
+        needs.build-ios.result == 'success' &&
+        needs.build-macos.result == 'success' &&
+        needs.build-windows.result == 'success' &&
+        needs.build-linux.result == 'success' &&
         github.event_name == 'push' &&
         startsWith(github.ref, 'refs/tags/')
       }}
