@@ -131,13 +131,23 @@ public struct PrayerTimes: Sendable {
             return Date(timeIntervalSince1970: midnightUTC + Double(minuteOfDay) * 60.0 - utcOffset)
         }
 
-        fajr = instant(times.fajr)
+        // The engine wraps the minutes of a night prayer onto the input date.
+        // Resolve the corresponding day before converting to a fixed-offset instant.
+        let fajrMinute = times.fajr.map { minute in
+            if let sunrise = times.sunrise, minute - sunrise > 12 * 60 { return minute - 24 * 60 }
+            return minute
+        }
+        let ishaMinute = times.isha.map { minute in
+            if let maghrib = times.maghrib ?? times.sunset, maghrib - minute > 12 * 60 { return minute + 24 * 60 }
+            return minute
+        }
+        fajr = instant(fajrMinute)
         sunrise = instant(times.sunrise)
         dhuhr = instant(times.dhuhr)
         asr = instant(times.asr)
         sunset = instant(times.sunset)
         maghrib = instant(times.maghrib)
-        isha = instant(times.isha)
+        isha = instant(ishaMinute)
     }
 
     /// The prayer times for the current calendar day at the given UTC offset.

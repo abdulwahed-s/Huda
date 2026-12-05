@@ -223,10 +223,9 @@ struct MacPrayerSchedule: Codable, Equatable {
     calendar.timeZone = location.zone
     let midnight = calendar.startOfDay(for: now)
     var result: [MacPrayerEvent] = []
-    // The app supports offsets up to seven days in either direction. Include
-    // source dates on both sides, then bound the authoritative instant horizon.
+    // Include seven days of manual offset and one day for night prayer rollover.
     let end = calendar.date(byAdding: .day, value: days, to: midnight)!
-    for delta in -7..<(days + 7) {
+    for delta in -8..<(days + 8) {
       guard let day = calendar.date(byAdding: .day, value: delta, to: midnight) else { continue }
       for (name, instant) in times(on: day) where Self.obligatory.contains(name) && instant > now && instant < end {
         result.append(MacPrayerEvent(prayer: name, instant: instant, civilDay: dayKey(day),
