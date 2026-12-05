@@ -62,8 +62,9 @@ internal class NativePrayerRenewal(private val runtime: PrayerNotificationRuntim
         val accepted = input(configuration)
         return receipt.registrations.all { registration ->
             val event = registration.event
-            // Offset can move the event to another civil date. Search the bounded accepted input dates.
-            (-7L..7L).any { shift ->
+            // Manual offsets and the night prayer rollover can move the event to another civil date.
+            val margin = NativePrayerCalculator.SOURCE_DAY_MARGIN
+            (-margin..margin).any { shift ->
                 val date = LocalDate.parse(event.localDate).plusDays(shift)
                 val instant = NativePrayerCalculator.adjustedTimes(accepted, date)[event.prayer]
                 instant != null && kotlin.math.abs(instant.toEpochMilli() - event.utcMillis) <= 1000
@@ -89,8 +90,9 @@ internal class NativePrayerRenewal(private val runtime: PrayerNotificationRuntim
         val candidates = mutableListOf<EventData>()
         val labels = configuration.optJSONObject("androidLabels")
         val existing = runtime.ownedFuture().filter { it.purpose == "prayer" }
-        var date = now.atZone(ZoneId.of(calculation.timeZoneId)).toLocalDate().minusDays(7)
-        val last = through.atZone(ZoneId.of(calculation.timeZoneId)).toLocalDate().plusDays(7)
+        val margin = NativePrayerCalculator.SOURCE_DAY_MARGIN
+        var date = now.atZone(ZoneId.of(calculation.timeZoneId)).toLocalDate().minusDays(margin)
+        val last = through.atZone(ZoneId.of(calculation.timeZoneId)).toLocalDate().plusDays(margin)
         while (date <= last) {
             val times = NativePrayerCalculator.adjustedTimes(calculation, date)
             for (prayer in PrayerRules.prayers) {

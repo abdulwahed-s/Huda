@@ -7,6 +7,19 @@ import org.junit.Test
 import java.time.*
 
 class NativePrayerParityTest {
+    @Test fun osloIshaFollowsMaghribAfterCivilMidnight() {
+        val input = PrayerCalculationInput(
+            latitude = 59.9139, longitude = 10.7522, countryCode = "NO",
+            timeZoneId = "Europe/Oslo", method = "muslimWorldLeague", madhab = "shafi",
+            highLatitude = "middleOfTheNight", offsets = mapOf("isha" to 2),
+        )
+        val times = NativePrayerCalculator.adjustedTimes(input, LocalDate.parse("2026-06-21"))
+        assertEquals(Instant.parse("2026-06-21T23:21:00Z"), times["isha"])
+        val chronological = times.values.filterNotNull()
+        assertEquals(6, chronological.size)
+        assertTrue(chronological.zipWithNext().all { (before, after) -> after.isAfter(before) })
+    }
+
     @Test fun acceptedDartInstantsAndIdentitiesMatch() {
         val fixtures = javaClass.getResourceAsStream("/dart_prayer_fixtures_v1.json")!!
             .bufferedReader().use { Gson().fromJson(it, JsonObject::class.java) }

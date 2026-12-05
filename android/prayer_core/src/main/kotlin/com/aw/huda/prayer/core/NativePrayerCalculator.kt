@@ -25,6 +25,9 @@ object PrayerOccurrenceIdentity {
 }
 
 object NativePrayerCalculator {
+    // Seven days of manual offset plus a possible astronomical date rollover.
+    const val SOURCE_DAY_MARGIN = 8L
+
     private fun key(token: String) = when (token) {
         "muslimWorldLeague" -> "mwl"
         "egyptian" -> "egypt"
@@ -76,9 +79,19 @@ object NativePrayerCalculator {
     fun adjustedTimes(input: PrayerCalculationInput, date: LocalDate): Map<String, Instant?> {
         val raw = rawTimes(input, date)
         val zone = ZoneId.of(input.timeZoneId)
-        return linkedMapOf("fajr" to raw.fajr, "sunrise" to raw.sunrise, "dhuhr" to raw.dhuhr,
-            "asr" to raw.asr, "maghrib" to raw.maghrib, "isha" to raw.isha).mapValues { (prayer, time) ->
-            time?.toLocalDateTime()?.atZone(zone)?.toInstant()
+        val halfDay = Duration.ofHours(12)
+        val sunrise = raw.sunrise?.toLocalDateTime()
+        val maghrib = (raw.maghrib ?: raw.sunset)?.toLocalDateTime()
+        // These wall clocks have wrapped to the input date in prayer-time-plus.
+        val fajr = raw.fajr?.toLocalDateTime()?.let {
+            if (sunrise != null && Duration.between(sunrise, it) > halfDay) it.minusDays(1) else it
+        }
+        val isha = raw.isha?.toLocalDateTime()?.let {
+            if (maghrib != null && Duration.between(it, maghrib) > halfDay) it.plusDays(1) else it
+        }
+        return linkedMapOf("fajr" to fajr, "sunrise" to sunrise, "dhuhr" to raw.dhuhr?.toLocalDateTime(),
+            "asr" to raw.asr?.toLocalDateTime(), "maghrib" to raw.maghrib?.toLocalDateTime(), "isha" to isha).mapValues { (prayer, time) ->
+            time?.atZone(zone)?.toInstant()
                 ?.plusSeconds((input.offsets[prayer] ?: 0).coerceIn(-10080, 10080) * 60L)
         }
     }
