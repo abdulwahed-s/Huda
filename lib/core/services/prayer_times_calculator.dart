@@ -417,18 +417,35 @@ class PrayerTimesCalculator {
       return _instantUtc(wallClock, calculationOffset);
     }
 
-    final fajrInstant = instant(times.fajr);
+    // The engine returns minutes modulo 24 hours on the requested date.
+    // Restore the civil day before translating the wall clock into an instant.
+    const halfDay = Duration(hours: 12);
+    const oneDay = Duration(days: 1);
+    final rawFajr = times.fajr;
+    final sunrise = times.sunrise;
+    final fajr =
+        rawFajr != null &&
+            sunrise != null &&
+            rawFajr.difference(sunrise) > halfDay
+        ? rawFajr.subtract(oneDay)
+        : rawFajr;
+    final rawIsha = times.isha;
+    final maghrib = times.maghrib ?? times.sunset;
+    final isha =
+        rawIsha != null &&
+            maghrib != null &&
+            maghrib.difference(rawIsha) > halfDay
+        ? rawIsha.add(oneDay)
+        : rawIsha;
+
+    final fajrInstant = instant(fajr);
     final sunriseInstant = instant(times.sunrise);
     final dhuhrInstant = instant(times.dhuhr);
     final asrInstant = instant(times.asr);
     final maghribInstant = instant(times.maghrib);
-    final ishaInstant = instant(times.isha);
+    final ishaInstant = instant(isha);
     return DailyPrayerTimes(
-      fajr: _wallClockAtInstant(
-        fajrInstant,
-        calculationTimeZoneName,
-        times.fajr,
-      ),
+      fajr: _wallClockAtInstant(fajrInstant, calculationTimeZoneName, fajr),
       sunrise: _wallClockAtInstant(
         sunriseInstant,
         calculationTimeZoneName,
@@ -445,11 +462,7 @@ class PrayerTimesCalculator {
         calculationTimeZoneName,
         times.maghrib,
       ),
-      isha: _wallClockAtInstant(
-        ishaInstant,
-        calculationTimeZoneName,
-        times.isha,
-      ),
+      isha: _wallClockAtInstant(ishaInstant, calculationTimeZoneName, isha),
       fajrInstantUtc: fajrInstant,
       sunriseInstantUtc: sunriseInstant,
       dhuhrInstantUtc: dhuhrInstant,
