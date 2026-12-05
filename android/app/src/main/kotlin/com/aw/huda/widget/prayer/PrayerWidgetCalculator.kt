@@ -1,12 +1,11 @@
 package com.aw.huda.widget.prayer
 
-import io.github.abdulwaheds.prayertimeplus.AutoMethod
+import com.aw.huda.prayer.core.NativePrayerCalculator
+import com.aw.huda.prayer.core.PrayerCalculationInput
 import io.github.abdulwaheds.prayertimeplus.CalculationMethod
-import io.github.abdulwaheds.prayertimeplus.Coordinates
 import io.github.abdulwaheds.prayertimeplus.DateComponents
 import io.github.abdulwaheds.prayertimeplus.HighLatitudeRule
 import io.github.abdulwaheds.prayertimeplus.Madhab
-import io.github.abdulwaheds.prayertimeplus.PrayerTimes
 import io.github.abdulwaheds.prayertimeplus.SunnahTimes
 import java.time.OffsetDateTime
 import java.time.LocalDate
@@ -62,53 +61,43 @@ internal object PrayerWidgetCalculator {
                 values["fajr"]?.let(::Date), values["sunrise"]?.let(::Date), values["dhuhr"]?.let(::Date),
                 values["asr"]?.let(::Date), values["maghrib"]?.let(::Date), values["isha"]?.let(::Date))
         }
-        val raw = rawTimes(snapshot, day) ?: return null
-        val date = DateComponents(
+        val input = calculationInput(snapshot) ?: return null
+        val date = LocalDate.of(
             day.get(Calendar.YEAR),
             day.get(Calendar.MONTH) + 1,
             day.get(Calendar.DAY_OF_MONTH),
         )
-        return rawToDay(raw, snapshot, date)
+        val times = try {
+            NativePrayerCalculator.adjustedTimes(input, date)
+        } catch (_: Exception) { return null }
+        return DayTimes(
+            civilDate = DateComponents(date.year, date.monthValue, date.dayOfMonth),
+            fajr = times["fajr"]?.let(Date::from),
+            sunrise = times["sunrise"]?.let(Date::from),
+            dhuhr = times["dhuhr"]?.let(Date::from),
+            asr = times["asr"]?.let(Date::from),
+            maghrib = times["maghrib"]?.let(Date::from),
+            isha = times["isha"]?.let(Date::from),
+        ).takeIf { displayList(it).isNotEmpty() }
     }
 
-    private fun rawTimes(snapshot: PrayerWidgetSnapshot, day: Calendar): PrayerTimes? {
-        val lat = snapshot.latitude ?: return null
-        val lon = snapshot.longitude ?: return null
-        val date = LocalDate.of(day.get(Calendar.YEAR), day.get(Calendar.MONTH) + 1, day.get(Calendar.DAY_OF_MONTH))
-        return try {
-            com.aw.huda.prayer.core.NativePrayerCalculator.rawTimes(
-                com.aw.huda.prayer.core.PrayerCalculationInput(
-                    latitude = lat, longitude = lon, countryCode = snapshot.countryCode?.trim().orEmpty(),
-                    timeZoneId = snapshot.displayTimeZone.id, method = snapshot.calculationMethod ?: "auto",
-                    madhab = snapshot.madhab ?: "shafi", highLatitude = snapshot.highLatitudeRule ?: "automatic",
-                    fajrAngle = snapshot.customFajrAngle, maghribAngle = snapshot.customMaghribAngle,
-                    ishaAngle = snapshot.customIshaAngle,
-                ), date,
-            )
-        } catch (_: Exception) { null }
-    }
-
-    private fun rawToDay(
-        raw: PrayerTimes,
-        snapshot: PrayerWidgetSnapshot,
-        civilDate: DateComponents,
-    ): DayTimes? {
-        val day = DayTimes(
-            civilDate = civilDate,
-            fajr = raw.fajr?.toDate()?.applyOffset(offset(snapshot, "fajr")),
-            sunrise = raw.sunrise?.toDate()?.applyOffset(offset(snapshot, "sunrise")),
-            dhuhr = raw.dhuhr?.toDate()?.applyOffset(offset(snapshot, "dhuhr")),
-            asr = raw.asr?.toDate()?.applyOffset(offset(snapshot, "asr")),
-            maghrib = raw.maghrib?.toDate()?.applyOffset(offset(snapshot, "maghrib")),
-            isha = raw.isha?.toDate()?.applyOffset(offset(snapshot, "isha")),
+    private fun calculationInput(snapshot: PrayerWidgetSnapshot): PrayerCalculationInput? {
+        val latitude = snapshot.latitude ?: return null
+        val longitude = snapshot.longitude ?: return null
+        return PrayerCalculationInput(
+            latitude = latitude, longitude = longitude, countryCode = snapshot.countryCode?.trim().orEmpty(),
+            timeZoneId = snapshot.displayTimeZone.id, method = snapshot.calculationMethod ?: "auto",
+            madhab = snapshot.madhab ?: "shafi", highLatitude = snapshot.highLatitudeRule ?: "automatic",
+            fajrAngle = snapshot.customFajrAngle, maghribAngle = snapshot.customMaghribAngle,
+            ishaAngle = snapshot.customIshaAngle, offsets = snapshot.offsets,
         )
-        return day.takeIf { displayList(it).isNotEmpty() }
     }
 
     fun computeSunnah(snapshot: PrayerWidgetSnapshot, day: Calendar): SunnahTimesResult? {
-        val raw = rawTimes(snapshot, day) ?: return null
+        val input = calculationInput(snapshot) ?: return null
         return try {
-            val sunnah = SunnahTimes(raw)
+            val date = LocalDate.of(day.get(Calendar.YEAR), day.get(Calendar.MONTH) + 1, day.get(Calendar.DAY_OF_MONTH))
+            val sunnah = SunnahTimes(NativePrayerCalculator.rawTimes(input, date))
             val middle = sunnah.middleOfTheNight?.toDate() ?: return null
             val lastThird = sunnah.lastThirdOfTheNight?.toDate() ?: return null
             SunnahTimesResult(middleOfNight = middle, lastThirdOfNight = lastThird)
@@ -184,13 +173,10 @@ internal object PrayerWidgetCalculator {
     }
 
     internal fun methodFrom(token: String?, countryCode: String): CalculationMethod =
-        com.aw.huda.prayer.core.NativePrayerCalculator.methodFrom(token, countryCode)
+        NativePrayerCalculator.methodFrom(token, countryCode)
 
     private fun offset(snapshot: PrayerWidgetSnapshot, key: String): Int =
         (snapshot.offsets[key] ?: 0).coerceIn(-MAX_OFFSET_MINUTES, MAX_OFFSET_MINUTES)
-
-    private fun Date.applyOffset(minutes: Int): Date =
-        if (minutes == 0) this else Date(time + minutes * 60L * 1_000L)
 
     private fun calendarFor(snapshot: PrayerWidgetSnapshot, now: Date): Calendar =
         Calendar.getInstance(snapshot.displayTimeZone).apply { time = now }
