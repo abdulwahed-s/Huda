@@ -189,7 +189,9 @@ class PrayerWidgetService {
   static Map<String, Object?> displayPayload(
     PrayerDisplaySnapshot display, {
     required CacheHelper cacheHelper,
+    DateTime? now,
   }) {
+    final publicationTime = now ?? DateTime.now();
     final settings = readSettings(cacheHelper: cacheHelper);
     final appLocale = cacheHelper.getDataString(key: 'locale') ?? 'en';
     final appLocalizations = lookupAppLocalizations(Locale(appLocale));
@@ -198,7 +200,7 @@ class PrayerWidgetService {
         : settings.language.code;
     final location = display.location;
     final civil = PrayerTimeZoneService.wallClockAtInstant(
-      DateTime.now(),
+      publicationTime,
       location.timeZoneId,
     );
     final days = <String, Object?>{};
@@ -228,7 +230,7 @@ class PrayerWidgetService {
       'locationRevision': location.revision,
       'scheduleRevision': 0,
       'configurationSignature': 'display:${display.revision}',
-      'committedAt': DateTime.now().toUtc().toIso8601String(),
+      'committedAt': publicationTime.toUtc().toIso8601String(),
       'coordinates': {
         'latitude': location.latitude,
         'longitude': location.longitude,

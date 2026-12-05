@@ -23,7 +23,7 @@ class PrayerScheduleConfiguration {
          PrayerTimesCalculator.sanitizeOffsets(offsets),
        );
 
-  static const int signatureVersion = 5;
+  static const int signatureVersion = 6;
 
   final PrayerLocationGeneration location;
   final String deviceTimeZoneId;

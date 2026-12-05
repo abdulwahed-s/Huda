@@ -1,8 +1,37 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:huda/core/cache/cache_helper.dart';
+import 'package:huda/core/services/prayer_notification_planner.dart';
+import 'package:huda/core/services/prayer_schedule_configuration.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
+import 'package:huda/core/services/prayer_widget_service.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'prayer_fixtures.dart';
+
+void expectOrdered(DailyPrayerTimes times) {
+  const prayers = [
+    Prayer.fajr,
+    Prayer.sunrise,
+    Prayer.dhuhr,
+    Prayer.asr,
+    Prayer.maghrib,
+    Prayer.isha,
+  ];
+  for (var index = 1; index < prayers.length; index++) {
+    final previous = times.instantForPrayer(prayers[index - 1])!;
+    final current = times.instantForPrayer(prayers[index])!;
+    expect(
+      current.isAfter(previous),
+      isTrue,
+      reason: '${prayers[index].name} $current must follow $previous',
+    );
+  }
+}
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('Sohar uses the MWL reference Fajr and Muscat civil date', () {
     // Same location and day as prayer_time_plus 0.3.0's reference fixture.
     final times = PrayerTimesCalculator.compute(
@@ -31,7 +60,14 @@ void main() {
       );
       final before = forDay(7);
       final after = forDay(8);
-      expect((before.sunrise!.hour, after.sunrise!.hour), (6, 7));
+      final followingDay = forDay(9);
+      for (final day in [before, after, followingDay]) {
+        expectOrdered(day);
+      }
+      expect(
+        (before.sunrise!.hour, after.sunrise!.hour, followingDay.sunrise!.hour),
+        (6, 7, 7),
+      );
       expect(
         after.sunriseInstantUtc!
             .difference(before.sunriseInstantUtc!)
@@ -57,21 +93,95 @@ void main() {
     highLatitudeRule: rule,
   );
 
-  test('high-latitude summer assigns bounded Fajr and Isha', () {
-    final times = oslo(HighLatitudeRule.seventhOfTheNight);
-    expect(times.fajrInstantUtc!.isBefore(times.sunriseInstantUtc!), isTrue);
-    expect(
-      times.ishaInstantUtc!.difference(times.maghribInstantUtc!).inMinutes,
-      inInclusiveRange(1, 90),
+  for (final rule in [
+    HighLatitudeRule.middleOfTheNight,
+    HighLatitudeRule.seventhOfTheNight,
+    HighLatitudeRule.twilightAngle,
+  ]) {
+    test('Oslo at the summer solstice has ordered times with ${rule.name}', () {
+      final times = oslo(rule);
+      expectOrdered(times);
+      expect(
+        times.ishaInstantUtc!.difference(times.maghribInstantUtc!).inMinutes,
+        inInclusiveRange(1, 180),
+      );
+      if (rule == HighLatitudeRule.middleOfTheNight) {
+        expect(times.ishaInstantUtc, DateTime.utc(2026, 6, 21, 23, 19));
+        expect((times.isha!.day, times.isha!.hour), (22, 1));
+      }
+      if (rule == HighLatitudeRule.twilightAngle) {
+        expect(times.ishaInstantUtc, DateTime.utc(2026, 6, 21, 22, 12));
+      }
+    });
+  }
+
+  test('Kazan keeps Fajr when it falls before the starting midnight', () {
+    final times = PrayerTimesCalculator.compute(
+      Coordinates(55.7963, 49.1088),
+      DateTime.utc(2026, 6, 21),
+      methodToken: CalculationMethod.muslimWorldLeague.name,
+      countryCode: 'RU',
+      timeZoneName: 'Europe/Moscow',
+      highLatitudeRule: HighLatitudeRule.middleOfTheNight,
     );
+    expectOrdered(times);
+    expect(times.fajr!.day, 20);
+  });
+
+  test('Ushuaia winter solstice has ordered times', () {
+    final times = PrayerTimesCalculator.compute(
+      Coordinates(-54.8019, -68.3030),
+      DateTime.utc(2026, 6, 21),
+      methodToken: CalculationMethod.muslimWorldLeague.name,
+      countryCode: 'AR',
+      timeZoneName: 'America/Argentina/Ushuaia',
+      highLatitudeRule: HighLatitudeRule.twilightAngle,
+    );
+    expectOrdered(times);
   });
 
   test(
-    'high-latitude Isha after civil midnight follows Maghrib',
-    () {
-      final times = oslo(HighLatitudeRule.middleOfTheNight);
-      expect(times.ishaInstantUtc!.isAfter(times.maghribInstantUtc!), isTrue);
+    'after midnight the notification and widget use the same Isha',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final cache = CacheHelper();
+      await cache.init();
+      final location = prayerLocation().copyWith(
+        latitude: 59.9139,
+        longitude: 10.7522,
+        timeZoneId: 'Europe/Oslo',
+        countryCode: 'NO',
+        locality: 'Oslo',
+      );
+      final display = prayerDisplay(location, revision: 1).withSettings(
+        method: CalculationMethod.muslimWorldLeague.name,
+        highLatitude: HighLatitudeRule.middleOfTheNight.name,
+        offsets: const {'isha': 2},
+      );
+      final now = DateTime.utc(2026, 6, 21, 22, 5);
+      final plan = PrayerNotificationPlanner(cache).buildFromConfiguration(
+        now: now,
+        maxEvents: 4,
+        horizon: const Duration(hours: 3),
+        configuration: PrayerScheduleConfiguration.fromDisplay(
+          display,
+          deviceTimeZoneId: location.timeZoneId,
+          localeCode: 'en',
+        ),
+      )!;
+      final payload = PrayerWidgetService.displayPayload(
+        display,
+        cacheHelper: cache,
+        now: now,
+      );
+      final days = payload['precomputedDays'] as Map;
+      final widgetIsha = (days['2026-06-21'] as Map)['isha'];
+      final expectedIsha = DateTime.utc(2026, 6, 21, 23, 21);
+      final event = plan.events.singleWhere(
+        (event) => event.prayer == Prayer.isha,
+      );
+      expect(event.scheduledInstantUtc, expectedIsha);
+      expect(widgetIsha, expectedIsha.millisecondsSinceEpoch);
     },
-    skip: 'BUG: Oslo solstice Isha is assigned to the previous night.',
   );
 }

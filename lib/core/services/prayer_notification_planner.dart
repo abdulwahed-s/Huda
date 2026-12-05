@@ -93,9 +93,9 @@ class PrayerNotificationPlanner {
     );
     final candidates = <PrayerNotificationEvent>[];
 
-    // Android renewal also covers input dates whose offsets move an occurrence
-    // across a civil date. Keep existing platform planning contracts unchanged.
-    final sourceMargin = configuration.androidEnabledPrayers == null ? 0 : 7;
+    // A night prayer can fall on an adjacent civil day. Android renewal also
+    // accounts for manual offsets of up to seven days.
+    final sourceMargin = configuration.androidEnabledPrayers == null ? 1 : 8;
     final lastInputDate = DateTime(
       zonedRequestedThrough.year,
       zonedRequestedThrough.month,
