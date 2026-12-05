@@ -37,6 +37,30 @@ public sealed class ContractsTests
     }
 
     [Fact]
+    public void OsloIshaMatchesHudaAfterCivilMidnight()
+    {
+        var sample = Sample();
+        var config = sample with
+        {
+            Location = sample.Location! with
+            {
+                Latitude = 59.9139, Longitude = 10.7522, TimeZoneId = "Europe/Oslo", CountryCode = "NO",
+            },
+            Calculation = sample.Calculation! with
+            {
+                HighLatitudeRule = "middle_of_night",
+                ManualOffsets = new Dictionary<string, int>(sample.Calculation.ManualOffsets) { ["isha"] = 2 },
+            },
+        };
+        var times = new ScheduleCalculator(new RamadanCalendar())
+            .Calculate(config, new LocalDate(2026, 6, 21)).Times;
+        Assert.Equal(Instant.FromUtc(2026, 6, 21, 23, 21), times["isha"]);
+        Assert.Equal(6, times.Count);
+        Assert.All(times.Values.Zip(times.Values.Skip(1)),
+            pair => Assert.True(pair.First.HasValue && pair.Second.HasValue && pair.Second > pair.First));
+    }
+
+    [Fact]
     public void GapsAndOverlapsMatchDartTimezoneRatherThanAnAssumedResolver()
     {
         using var document = Fixtures();

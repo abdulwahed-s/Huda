@@ -52,7 +52,15 @@ public sealed class ScheduleCalculator(RamadanCalendar calendar)
         var raw = new PrayerTimes(new Coordinates(location.Latitude, location.Longitude, location.Altitude),
             new DateComponents(date.Year, date.Month, date.Day), parameters,
             TimeSpan.FromSeconds(offset.Seconds), countryCode: location.CountryCode);
-        DateTimeOffset?[] values = [raw.Fajr, raw.Sunrise, raw.Dhuhr, raw.Asr, raw.Maghrib, raw.Isha];
+        // PrayerTimePlus wraps night prayer minutes onto the input civil date.
+        var halfDay = TimeSpan.FromHours(12);
+        var fajr = raw.Fajr;
+        if (fajr is { } dawn && raw.Sunrise is { } sunrise && dawn - sunrise > halfDay)
+            fajr = dawn.AddDays(-1);
+        var isha = raw.Isha;
+        if (isha is { } night && (raw.Maghrib ?? raw.Sunset) is { } sunset && sunset - night > halfDay)
+            isha = night.AddDays(1);
+        DateTimeOffset?[] values = [fajr, raw.Sunrise, raw.Dhuhr, raw.Asr, raw.Maghrib, isha];
         var times = new Dictionary<string, Instant?>();
         for (var index = 0; index < values.Length; index++)
         {
