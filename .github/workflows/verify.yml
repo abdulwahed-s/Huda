@@ -35,9 +35,20 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
+      - name: Resolve notification package dependencies
+        working-directory: packages/huda_notifications
+        run: flutter pub get
       - run: flutter analyze --no-fatal-infos
-      - run: flutter test --coverage
+      - name: Test app
+        id: app-tests
+        if: ${{ !cancelled() }}
+        run: flutter test --coverage
+      - name: Test notification package
+        if: ${{ !cancelled() }}
+        working-directory: packages/huda_notifications
+        run: flutter test
       - name: Summarize line coverage
+        if: ${{ !cancelled() && steps.app-tests.outcome == 'success' }}
         run: |
           awk '
             BEGIN {
@@ -67,20 +78,20 @@ jobs:
               print "\nLCOV measures loaded files. Generated localization, `.g.dart`, and `.freezed.dart` files are excluded from this table."
             }' coverage/lcov.info >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() && steps.app-tests.outcome == 'success' }}
         with:
           name: unit-test-coverage
           path: coverage/lcov.info
           if-no-files-found: error
 
   launch-android:
-    name: Launch Android (API ${{ matrix.api }}, ${{ matrix.scenario }})
+    name: Launch Android (API ${{ matrix.api }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         api: ['29', '37.2']
-        scenario: [fresh, returning, malformed]
         include:
           - api: '29'
             target: default
@@ -95,6 +106,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -104,6 +116,14 @@ jobs:
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
             'platforms;android-37.0' 'build-tools;37.0.0'
       - run: flutter pub get
+      - name: Build reusable launch APK
+        run: >-
+          flutter build apk --debug --flavor foss --target-platform android-x64
+          --target=integration_test/launch_test.dart
+          --dart-define=HUDA_EXPECT_FRESH_LAUNCH=true
+      - name: Stop Gradle before booting the emulator
+        working-directory: android
+        run: ./gradlew --stop
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
@@ -112,37 +132,23 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sudo udevadm settle
           test -r /dev/kvm && test -w /dev/kvm
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        id: avd-cache
+      - name: Install emulator and system image
+        env:
+          SYSTEM_IMAGE: system-images;android-${{ matrix.api }};${{ matrix.target }};x86_64
+        run: |
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" emulator "$SYSTEM_IMAGE"
+      - name: Run launch scenarios
+        env:
+          SYSTEM_IMAGE: system-images;android-${{ matrix.api }};${{ matrix.target }};x86_64
+        run: >-
+          bash .github/scripts/android-launch.sh "$SYSTEM_IMAGE"
+          build/app/outputs/flutter-apk/app-foss-debug.apk "$RUNNER_TEMP/android-launch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ failure() }}
         with:
-          path: ~/.android/avd
-          key: huda-avd-v1-${{ runner.os }}-${{ matrix.api }}-${{ matrix.target }}-x86_64
-      - name: Create clean AVD snapshot
-        if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a # v2.37.0
-        with:
-          api-level: '37.0'
-          system-image-api-level: ${{ matrix.api }}
-          target: ${{ matrix.target }}
-          arch: x86_64
-          profile: pixel_6
-          force-avd-creation: false
-          emulator-options: -no-window -gpu software -noaudio -no-boot-anim
-          script: adb shell getprop ro.build.version.sdk_full
-      - name: Run launch test
-        uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a # v2.37.0
-        with:
-          api-level: '37.0'
-          system-image-api-level: ${{ matrix.api }}
-          target: ${{ matrix.target }}
-          arch: x86_64
-          profile: pixel_6
-          force-avd-creation: false
-          emulator-options: -no-window -gpu software -noaudio -no-boot-anim -no-snapshot-save
-          script: >-
-            flutter test integration_test/launch_test.dart -d "$ANDROID_SERIAL"
-            --flavor foss --dart-define=HUDA_EXPECT_FRESH_LAUNCH=true
-            --dart-define=HUDA_LAUNCH_CASE=${{ matrix.scenario }}
+          name: android-launch-diagnostics-${{ matrix.api }}
+          path: ${{ runner.temp }}/android-launch/
+          if-no-files-found: ignore
 
   launch-ios:
     runs-on: macos-26

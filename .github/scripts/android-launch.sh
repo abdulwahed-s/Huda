@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+image=${1:?Android SDK system image package is required}
+apk=${2:?Path to the debug APK is required}
+logs=${3:?Directory for diagnostics is required}
+serial=emulator-5554
+mkdir -p "$logs"
+
+# Invoked by the EXIT trap.
+# shellcheck disable=SC2329
+collect_and_stop() {
+  local result=$1
+  if (( result != 0 )); then
+    timeout 10s adb devices -l > "$logs/adb-devices.log" 2>&1 || true
+    timeout 10s adb -s "$serial" logcat -d > "$logs/logcat-final.log" 2>&1 || true
+    for database in /tmp/android-runner/emu-crash-*.db; do
+      if [[ -e "$database" ]]; then cp -R "$database" "$logs/" || true; fi
+    done
+    if [[ -n "${emulator_pid:-}" ]]; then
+      if kill -0 "$emulator_pid" 2>/dev/null; then
+        ps -p "$emulator_pid" -o pid,stat,rss,command > "$logs/emulator-process.log" || true
+      else
+        local emulator_result=0
+        wait "$emulator_pid" || emulator_result=$?
+        printf 'Emulator exited with status %s\n' "$emulator_result" | tee "$logs/emulator-process.log"
+      fi
+    fi
+    sudo -n dmesg | tail -n 100 > "$logs/kernel-tail.log" || true
+  fi
+  if [[ -n "${logcat_pid:-}" ]]; then kill "$logcat_pid" 2>/dev/null || true; fi
+  if [[ -n "${emulator_pid:-}" ]]; then
+    timeout 10s adb -s "$serial" emu kill || kill "$emulator_pid" 2>/dev/null || true
+  fi
+  exit "$result"
+}
+trap 'collect_and_stop "$?"' EXIT
+
+echo no | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/avdmanager" create avd \
+  --name huda-ci --package "$image" --device pixel_6
+adb start-server
+"$ANDROID_SDK_ROOT/emulator/emulator" -avd huda-ci -port 5554 \
+  -no-window -gpu swiftshader -no-audio -no-boot-anim -no-snapshot \
+  > "$logs/emulator.log" 2>&1 &
+emulator_pid=$!
+
+deadline=$((SECONDS + 600))
+until [[ $(timeout 5s adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true) == 1 ]]; do
+  if (( SECONDS >= deadline )) || ! kill -0 "$emulator_pid" 2>/dev/null; then
+    echo "::error::The Android emulator failed to boot."
+    exit 1
+  fi
+  sleep 2
+done
+adb -s "$serial" logcat -v threadtime > "$logs/logcat.log" 2>&1 &
+logcat_pid=$!
+adb -s "$serial" shell input keyevent 82
+for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
+  adb -s "$serial" shell settings put global "$setting" 0
+done
+adb -s "$serial" install -r "$apk"
+
+status=0
+for scenario in fresh returning malformed; do
+  echo "::group::Android launch ($scenario)"
+  driver=(flutter drive)
+  if [[ "$scenario" == fresh ]]; then driver+=(-v); fi
+  if timeout 20s adb -s "$serial" shell pm clear com.aw.huda &&
+    HUDA_EXPECT_LAUNCH_CASE="$scenario" timeout 6m "${driver[@]}" \
+      --no-pub -d "$serial" --flavor foss --keep-app-running --use-application-binary="$apk" \
+      --target=integration_test/launch_test.dart --driver=test_driver/launch_driver.dart \
+      --route="/__huda_test_launch/$scenario" 2>&1 | tee "$logs/$scenario.log"; then
+    echo "$scenario passed"
+  else
+    echo "::error::Android launch failed for $scenario"
+    status=1
+  fi
+  echo "::endgroup::"
+done
+exit "$status"
