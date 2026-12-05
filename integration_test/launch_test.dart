@@ -25,12 +25,22 @@ import '../test/services/prayer_fixtures.dart';
 
 enum _LaunchCase { fresh, returning, malformed }
 
+const _launchRoutePrefix = '/__huda_test_launch/';
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
+  // The Android driver supplies the case through an intent to reuse one APK.
+  final initialRoute = PlatformDispatcher.instance.defaultRouteName;
   final launchCase = _LaunchCase.values.byName(
-    const String.fromEnvironment('HUDA_LAUNCH_CASE', defaultValue: 'fresh'),
+    initialRoute.startsWith(_launchRoutePrefix)
+        ? initialRoute.substring(_launchRoutePrefix.length)
+        : const String.fromEnvironment(
+            'HUDA_LAUNCH_CASE',
+            defaultValue: 'fresh',
+          ),
   );
+  binding.reportData = {'launchCase': launchCase.name};
 
   testWidgets('Huda launches with HTTP unavailable (${launchCase.name})', (
     tester,
