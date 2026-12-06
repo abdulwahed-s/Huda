@@ -277,14 +277,30 @@ jobs:
           --target=integration_test/launch_test.dart
           --dart-define=INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE=false
           --dart-define=HUDA_EXPECT_FRESH_LAUNCH=true
+      - name: Locate reusable Windows executable
+        id: windows-app
+        run: |
+          $runner = 'build\windows\x64\runner'
+          $exe = Join-Path $runner 'Debug\huda.exe'
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
+            Write-Output "::error::Expected a Windows executable at $exe."
+            Get-ChildItem -LiteralPath $runner -Depth 2 -ErrorAction SilentlyContinue |
+              Select-Object -ExpandProperty FullName
+            exit 1
+          }
+          $path = (Resolve-Path -LiteralPath $exe).Path
+          "path=$path" >> $env:GITHUB_OUTPUT
+          Write-Output "Using $path"
       - name: Run launch scenarios
+        env:
+          WINDOWS_APP_PATH: ${{ steps.windows-app.outputs.path }}
         run: |
           $failed = $false
           foreach ($scenario in 'fresh', 'returning', 'malformed') {
             Write-Output "::group::Launch ($scenario)"
             $env:HUDA_LAUNCH_CASE = $scenario
             $env:HUDA_EXPECT_LAUNCH_CASE = $scenario
-            flutter drive --no-pub -d windows --use-application-binary=build/windows/x64/runner/Debug/huda.exe --target=integration_test/launch_test.dart --driver=test_driver/launch_driver.dart
+            flutter drive --no-pub -d windows --use-application-binary="$env:WINDOWS_APP_PATH" --target=integration_test/launch_test.dart --driver=test_driver/launch_driver.dart
             if ($LASTEXITCODE -ne 0) {
               Write-Output "::error::Launch failed for $scenario"
               $failed = $true
