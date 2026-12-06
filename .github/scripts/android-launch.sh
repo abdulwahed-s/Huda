@@ -106,17 +106,34 @@ for setting in window_animation_scale transition_animation_scale animator_durati
 done
 "$adb" -s "$serial" install -r "$apk"
 
-status=0
-for scenario in fresh returning malformed; do
-  echo "::group::Android launch ($scenario)"
-  driver=(flutter drive)
+run_scenario() {
+  local scenario=$1 log=$2
+  local driver=(flutter drive)
   if [[ "$scenario" == fresh ]]; then driver+=(-v); fi
-  if timeout 20s "$adb" -s "$serial" shell pm clear com.aw.huda &&
+  timeout 20s "$adb" -s "$serial" shell pm clear com.aw.huda &&
     HUDA_EXPECT_LAUNCH_CASE="$scenario" timeout 6m "${driver[@]}" \
       --no-pub -d "$serial" --flavor foss --keep-app-running --use-application-binary="$apk" \
       --target=integration_test/launch_test.dart --driver=test_driver/launch_driver.dart \
-      --route="/__huda_test_launch/$scenario" 2>&1 | tee "$logs/$scenario.log"; then
+      --route="/__huda_test_launch/$scenario" 2>&1 | tee "$log"
+}
+
+status=0
+for scenario in fresh returning malformed; do
+  echo "::group::Android launch ($scenario)"
+  if run_scenario "$scenario" "$logs/$scenario.log"; then
     echo "$scenario passed"
+  elif ! grep -q 'VMServiceFlutterDriver: Connected to Flutter application' "$logs/$scenario.log"; then
+    # The driver never attached to the app's VM service, so the test never
+    # ran. That is a host/emulator race (seen once on API 29's cold first
+    # launch), not an app result. Retry once; a test that ran and failed is
+    # never retried.
+    echo "::warning::Driver never connected for $scenario; retrying once."
+    if run_scenario "$scenario" "$logs/$scenario-retry.log"; then
+      echo "$scenario passed on retry"
+    else
+      echo "::error::Android launch failed for $scenario (after a driver-connect retry)"
+      status=1
+    fi
   else
     echo "::error::Android launch failed for $scenario"
     status=1
