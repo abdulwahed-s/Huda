@@ -30,15 +30,17 @@ const _launchRoutePrefix = '/__huda_test_launch/';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
-  // The Android driver supplies the case through an intent to reuse one APK.
+  // Android supplies the case through its launch intent. The Apple and
+  // Windows runners pass it through the app process environment.
   final initialRoute = PlatformDispatcher.instance.defaultRouteName;
   final launchCase = _LaunchCase.values.byName(
     initialRoute.startsWith(_launchRoutePrefix)
         ? initialRoute.substring(_launchRoutePrefix.length)
-        : const String.fromEnvironment(
-            'HUDA_LAUNCH_CASE',
-            defaultValue: 'fresh',
-          ),
+        : Platform.environment['HUDA_LAUNCH_CASE'] ??
+              const String.fromEnvironment(
+                'HUDA_LAUNCH_CASE',
+                defaultValue: 'fresh',
+              ),
   );
   binding.reportData = {'launchCase': launchCase.name};
 
@@ -155,7 +157,7 @@ Future<AtomicPrayerReliabilityStorage?> _seed(_LaunchCase launchCase) async {
   await cache.init();
   await cache.clearData();
   final directory = await Directory.systemTemp.createTemp('huda-launch-');
-  addTearDown(() => directory.delete(recursive: true));
+  addTearDown(() => _removeLaunchDirectory(directory));
   final storage = await AtomicPrayerReliabilityStorage.create(
     directory: directory,
   );
@@ -183,4 +185,23 @@ Future<AtomicPrayerReliabilityStorage?> _seed(_LaunchCase launchCase) async {
       break;
   }
   return storage;
+}
+
+Future<void> _removeLaunchDirectory(Directory directory) async {
+  const retryDelay = Duration(milliseconds: 100);
+  const retryCount = 4;
+  for (var attempt = 0; ; attempt++) {
+    try {
+      await directory.delete(recursive: true);
+      return;
+    } on FileSystemException catch (error) {
+      if (!Platform.isWindows) rethrow;
+      // Startup work can still be releasing handles when the test ends.
+      if (attempt == retryCount) {
+        debugPrint('Could not clean up launch test storage: $error');
+        return;
+      }
+      await Future<void>.delayed(retryDelay);
+    }
+  }
 }
