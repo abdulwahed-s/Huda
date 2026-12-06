@@ -62,8 +62,18 @@ collect_and_stop() {
 }
 trap 'collect_and_stop "$?"' EXIT
 
-echo no | "$avdmanager" create avd \
-  --name huda-ci --package "$image" --device pixel_6
+# avdmanager and the emulator don't agree on a default AVD directory, so
+# both read the same explicit one.
+export ANDROID_AVD_HOME="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/huda-avd"
+mkdir -p "$ANDROID_AVD_HOME"
+echo no | "$avdmanager" create avd --force \
+  --name huda-ci --package "$image" --device pixel_6 \
+  --path "$ANDROID_AVD_HOME/huda-ci.avd"
+if ! "$emulator" -list-avds | grep -qx huda-ci; then
+  echo "::error::avdmanager did not create huda-ci in $ANDROID_AVD_HOME."
+  ls -la "$ANDROID_AVD_HOME" "$HOME/.android" "$HOME/.config/.android" 2>&1 || true
+  exit 1
+fi
 "$adb" start-server
 "$emulator" -avd huda-ci -port 5554 \
   -no-window -gpu swiftshader -no-audio -no-boot-anim -no-snapshot \
