@@ -324,7 +324,15 @@ jobs:
         run: flutter pub remove integration_test
 
       - name: Install CocoaPods
-        run: cd ios && pod install --repo-update
+        working-directory: ios
+        # Pods are cloned from GitHub; retry transient clone failures.
+        run: |
+          for attempt in 1 2 3; do
+            pod install --repo-update && exit 0
+            echo "::warning::pod install failed (attempt $attempt); retrying."
+            sleep $((attempt * 20))
+          done
+          exit 1
 
       - name: Import certificates
         env:
