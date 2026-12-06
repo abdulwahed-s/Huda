@@ -111,10 +111,18 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-      - name: Install Android build tools
+      - name: Install Android SDK packages
+        env:
+          SYSTEM_IMAGE: system-images;android-${{ matrix.api }};${{ matrix.target }};x86_64
         run: |
-          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            'platforms;android-37.0' 'build-tools;37.0.0'
+          sdk_root=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          if [[ -z "$sdk_root" || ! -x "$sdkmanager" ]]; then
+            echo "::error::Set ANDROID_SDK_ROOT or ANDROID_HOME to an SDK with the command-line tools installed."
+            exit 1
+          fi
+          "$sdkmanager" --sdk_root="$sdk_root" \
+            'platforms;android-37.0' 'build-tools;37.0.0' platform-tools emulator "$SYSTEM_IMAGE"
       - run: flutter pub get
       - name: Build reusable launch APK
         run: >-
@@ -132,11 +140,6 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sudo udevadm settle
           test -r /dev/kvm && test -w /dev/kvm
-      - name: Install emulator and system image
-        env:
-          SYSTEM_IMAGE: system-images;android-${{ matrix.api }};${{ matrix.target }};x86_64
-        run: |
-          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" emulator "$SYSTEM_IMAGE"
       - name: Run launch scenarios
         env:
           SYSTEM_IMAGE: system-images;android-${{ matrix.api }};${{ matrix.target }};x86_64
@@ -152,11 +155,7 @@ jobs:
 
   launch-ios:
     runs-on: macos-26
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        scenario: [fresh, returning, malformed]
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -182,21 +181,22 @@ jobs:
           fi
           xcrun simctl bootstatus "$udid" -b
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
-      - name: Run launch test
+      - name: Build reusable simulator app
         env:
           SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
         run: >-
-          flutter test integration_test/launch_test.dart -d "$SIMULATOR_UDID"
+          flutter build ios --debug --simulator -d "$SIMULATOR_UDID"
+          --target=integration_test/launch_test.dart
+          --dart-define=INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE=false
           --dart-define=HUDA_EXPECT_FRESH_LAUNCH=true
-          --dart-define=HUDA_LAUNCH_CASE=${{ matrix.scenario }}
+      - name: Run launch scenarios
+        env:
+          SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
+        run: bash .github/scripts/apple-launch.sh "$SIMULATOR_UDID" build/ios/iphonesimulator/Runner.app
 
   launch-macos:
     runs-on: macos-26
     timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        scenario: [fresh, returning, malformed]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -220,19 +220,18 @@ jobs:
           CODE_SIGNING_REQUIRED = NO
           EOF
           echo "XCODE_XCCONFIG_FILE=$config" >> "$GITHUB_ENV"
-      - name: Run launch test
+      - name: Build reusable macOS app
         run: >-
-          flutter test integration_test/launch_test.dart -d macos
+          flutter build macos --debug -d macos
+          --target=integration_test/launch_test.dart
+          --dart-define=INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE=false
           --dart-define=HUDA_EXPECT_FRESH_LAUNCH=true
-          --dart-define=HUDA_LAUNCH_CASE=${{ matrix.scenario }}
+      - name: Run launch scenarios
+        run: bash .github/scripts/apple-launch.sh macos build/macos/Build/Products/Debug/huda.app
 
   launch-windows:
     runs-on: windows-latest
     timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        scenario: [fresh, returning, malformed]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -248,11 +247,29 @@ jobs:
           cache: true
           cache-dependency-path: windows/prayer_taskbar/**/packages.lock.json
       - run: flutter pub get
-      - name: Run launch test
+      - name: Build reusable Windows app
         run: >-
-          flutter test integration_test/launch_test.dart -d windows
+          flutter build windows --debug -d windows
+          --target=integration_test/launch_test.dart
+          --dart-define=INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE=false
           --dart-define=HUDA_EXPECT_FRESH_LAUNCH=true
-          --dart-define=HUDA_LAUNCH_CASE=${{ matrix.scenario }}
+      - name: Run launch scenarios
+        run: |
+          $failed = $false
+          foreach ($scenario in 'fresh', 'returning', 'malformed') {
+            Write-Output "::group::Launch ($scenario)"
+            $env:HUDA_LAUNCH_CASE = $scenario
+            $env:HUDA_EXPECT_LAUNCH_CASE = $scenario
+            flutter drive --no-pub -d windows --use-application-binary=build/windows/x64/runner/Debug/huda.exe --target=integration_test/launch_test.dart --driver=test_driver/launch_driver.dart
+            if ($LASTEXITCODE -ne 0) {
+              Write-Output "::error::Launch failed for $scenario"
+              $failed = $true
+            } else {
+              Write-Output "$scenario passed"
+            }
+            Write-Output "::endgroup::"
+          }
+          if ($failed) { exit 1 }
 
   launch-linux:
     runs-on: ubuntu-latest

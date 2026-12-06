@@ -4,16 +4,38 @@ set -euo pipefail
 image=${1:?Android SDK system image package is required}
 apk=${2:?Path to the debug APK is required}
 logs=${3:?Directory for diagnostics is required}
-serial=emulator-5554
+serial="emulator-5554"
+sdk_root=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}
+if [[ -z "$sdk_root" ]]; then
+  echo "::error::Set ANDROID_SDK_ROOT or ANDROID_HOME to the installed Android SDK."
+  exit 1
+fi
+export ANDROID_HOME="$sdk_root" ANDROID_SDK_ROOT="$sdk_root"
+adb="$sdk_root/platform-tools/adb"
+emulator="$sdk_root/emulator/emulator"
+sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+avdmanager="$sdk_root/cmdline-tools/latest/bin/avdmanager"
+for tool in "$adb" "$emulator" "$sdkmanager" "$avdmanager"; do
+  if [[ ! -x "$tool" ]]; then
+    echo "::error::Required Android SDK tool is missing or not executable: $tool"
+    exit 1
+  fi
+done
 mkdir -p "$logs"
+{
+  "$adb" version
+  "$emulator" -version
+  echo "Command-line tools version (sdkmanager and avdmanager):"
+  "$sdkmanager" --version
+} 2>&1 | tee "$logs/sdk-tools.log"
 
 # Invoked by the EXIT trap.
 # shellcheck disable=SC2329
 collect_and_stop() {
   local result=$1
   if (( result != 0 )); then
-    timeout 10s adb devices -l > "$logs/adb-devices.log" 2>&1 || true
-    timeout 10s adb -s "$serial" logcat -d > "$logs/logcat-final.log" 2>&1 || true
+    timeout 10s "$adb" devices -l > "$logs/adb-devices.log" 2>&1 || true
+    timeout 10s "$adb" -s "$serial" logcat -d > "$logs/logcat-final.log" 2>&1 || true
     for database in /tmp/android-runner/emu-crash-*.db; do
       if [[ -e "$database" ]]; then cp -R "$database" "$logs/" || true; fi
     done
@@ -30,42 +52,42 @@ collect_and_stop() {
   fi
   if [[ -n "${logcat_pid:-}" ]]; then kill "$logcat_pid" 2>/dev/null || true; fi
   if [[ -n "${emulator_pid:-}" ]]; then
-    timeout 10s adb -s "$serial" emu kill || kill "$emulator_pid" 2>/dev/null || true
+    timeout 10s "$adb" -s "$serial" emu kill || kill "$emulator_pid" 2>/dev/null || true
   fi
   exit "$result"
 }
 trap 'collect_and_stop "$?"' EXIT
 
-echo no | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/avdmanager" create avd \
+echo no | "$avdmanager" create avd \
   --name huda-ci --package "$image" --device pixel_6
-adb start-server
-"$ANDROID_SDK_ROOT/emulator/emulator" -avd huda-ci -port 5554 \
+"$adb" start-server
+"$emulator" -avd huda-ci -port 5554 \
   -no-window -gpu swiftshader -no-audio -no-boot-anim -no-snapshot \
   > "$logs/emulator.log" 2>&1 &
 emulator_pid=$!
 
 deadline=$((SECONDS + 600))
-until [[ $(timeout 5s adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true) == 1 ]]; do
+until [[ $(timeout 5s "$adb" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true) == 1 ]]; do
   if (( SECONDS >= deadline )) || ! kill -0 "$emulator_pid" 2>/dev/null; then
     echo "::error::The Android emulator failed to boot."
     exit 1
   fi
   sleep 2
 done
-adb -s "$serial" logcat -v threadtime > "$logs/logcat.log" 2>&1 &
+"$adb" -s "$serial" logcat -v threadtime > "$logs/logcat.log" 2>&1 &
 logcat_pid=$!
-adb -s "$serial" shell input keyevent 82
+"$adb" -s "$serial" shell input keyevent 82
 for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
-  adb -s "$serial" shell settings put global "$setting" 0
+  "$adb" -s "$serial" shell settings put global "$setting" 0
 done
-adb -s "$serial" install -r "$apk"
+"$adb" -s "$serial" install -r "$apk"
 
 status=0
 for scenario in fresh returning malformed; do
   echo "::group::Android launch ($scenario)"
   driver=(flutter drive)
   if [[ "$scenario" == fresh ]]; then driver+=(-v); fi
-  if timeout 20s adb -s "$serial" shell pm clear com.aw.huda &&
+  if timeout 20s "$adb" -s "$serial" shell pm clear com.aw.huda &&
     HUDA_EXPECT_LAUNCH_CASE="$scenario" timeout 6m "${driver[@]}" \
       --no-pub -d "$serial" --flavor foss --keep-app-running --use-application-binary="$apk" \
       --target=integration_test/launch_test.dart --driver=test_driver/launch_driver.dart \
