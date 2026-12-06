@@ -123,6 +123,27 @@ jobs:
           fi
           "$sdkmanager" --sdk_root="$sdk_root" \
             'platforms;android-37.0' 'build-tools;37.0.0' platform-tools emulator "$SYSTEM_IMAGE"
+      - name: Install and check emulator runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpulse0
+          sdk_root=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}
+          emulator_dir="$sdk_root/emulator"
+          qemu="$emulator_dir/qemu/linux-x86_64/qemu-system-x86_64"
+          if [[ ! -x "$qemu" ]]; then
+            echo "::error::Android emulator QEMU executable is missing: $qemu"
+            exit 1
+          fi
+          if ! libraries=$(LD_LIBRARY_PATH="$emulator_dir/lib64:$emulator_dir/lib64/qt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ldd "$qemu" 2>&1); then
+            printf '%s\n' "$libraries"
+            echo "::error::Could not inspect the Android emulator's shared libraries."
+            exit 1
+          fi
+          printf '%s\n' "$libraries"
+          if grep -F 'not found' <<< "$libraries"; then
+            echo "::error::Install the missing Android emulator shared libraries listed above."
+            exit 1
+          fi
       - run: flutter pub get
       - name: Build reusable launch APK
         run: >-

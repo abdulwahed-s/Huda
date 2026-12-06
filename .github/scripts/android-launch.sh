@@ -24,7 +24,11 @@ done
 mkdir -p "$logs"
 {
   "$adb" version
-  "$emulator" -version
+  "$emulator" -version || {
+    result=$?
+    echo "::error::Android emulator version probe exited with status $result."
+    exit "$result"
+  }
   echo "Command-line tools version (sdkmanager and avdmanager):"
   "$sdkmanager" --version
 } 2>&1 | tee "$logs/sdk-tools.log"
@@ -68,8 +72,18 @@ emulator_pid=$!
 
 deadline=$((SECONDS + 600))
 until [[ $(timeout 5s "$adb" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true) == 1 ]]; do
-  if (( SECONDS >= deadline )) || ! kill -0 "$emulator_pid" 2>/dev/null; then
-    echo "::error::The Android emulator failed to boot."
+  if ! kill -0 "$emulator_pid" 2>/dev/null; then
+    emulator_result=0
+    wait "$emulator_pid" || emulator_result=$?
+    unset emulator_pid
+    echo "::error::Android emulator exited before boot completed (status $emulator_result)." | tee "$logs/emulator-process.log"
+    tail -n 100 "$logs/emulator.log" >&2
+    if (( emulator_result != 0 )); then exit "$emulator_result"; fi
+    exit 1
+  fi
+  if (( SECONDS >= deadline )); then
+    echo "::error::The Android emulator did not finish booting in 600 seconds."
+    tail -n 100 "$logs/emulator.log" >&2
     exit 1
   fi
   sleep 2
