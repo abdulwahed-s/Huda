@@ -6,13 +6,18 @@ app=${2:?Path to the built app is required}
 status=0
 for scenario in fresh returning malformed; do
   echo "::group::Launch ($scenario)"
-  if SIMCTL_CHILD_HUDA_LAUNCH_CASE="$scenario" HUDA_LAUNCH_CASE="$scenario" \
-    HUDA_EXPECT_LAUNCH_CASE="$scenario" flutter drive --no-pub -d "$device" \
-      --use-application-binary="$app" --target=integration_test/launch_test.dart \
-      --driver=test_driver/launch_driver.dart; then
-    echo "$scenario passed"
+  started=$SECONDS
+  driver=(flutter drive --no-pub -d "$device" --use-application-binary="$app"
+    --target=integration_test/launch_test.dart --driver=test_driver/launch_driver.dart)
+  if [[ "$device" == macos ]]; then
+    driver=(env "HUDA_LAUNCH_CASE=$scenario" "${driver[@]}")
   else
-    echo "::error::Launch failed for $scenario"
+    driver+=(--route="/__huda_test_launch/$scenario")
+  fi
+  if HUDA_EXPECT_LAUNCH_CASE="$scenario" "${driver[@]}"; then
+    echo "$scenario passed in $((SECONDS - started))s"
+  else
+    echo "::error::Launch failed for $scenario after $((SECONDS - started))s"
     status=1
   fi
   echo "::endgroup::"

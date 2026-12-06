@@ -30,8 +30,8 @@ const _launchRoutePrefix = '/__huda_test_launch/';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
-  // Android supplies the case through its launch intent. The Apple and
-  // Windows runners pass it through the app process environment.
+  // Android and iOS supply the case as a launch route. Desktop runners pass
+  // it through the app process environment.
   final initialRoute = PlatformDispatcher.instance.defaultRouteName;
   final launchCase = _LaunchCase.values.byName(
     initialRoute.startsWith(_launchRoutePrefix)

@@ -181,12 +181,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           ref: ${{ env.VERIFY_SOURCE_REF }}
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-      - run: flutter pub get
-      - name: Boot an available iPhone simulator
+      - name: Start an available iPhone simulator
         id: simulator
         run: |
           device=$(xcrun simctl list --json devices available | jq -er '
@@ -200,13 +195,21 @@ jobs:
           if [[ "$state" != 'Booted' ]]; then
             xcrun simctl boot "$udid"
           fi
-          xcrun simctl bootstatus "$udid" -b
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - name: Wait for the iPhone simulator to finish booting
+        env:
+          SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
+        run: time xcrun simctl bootstatus "$SIMULATOR_UDID" -b
       - name: Build reusable simulator app
         env:
           SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
         run: >-
-          flutter build ios --debug --simulator -d "$SIMULATOR_UDID"
+          time flutter build ios --debug --simulator -d "$SIMULATOR_UDID"
           --target=integration_test/launch_test.dart
           --dart-define=INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE=false
           --dart-define=HUDA_EXPECT_FRESH_LAUNCH=true
