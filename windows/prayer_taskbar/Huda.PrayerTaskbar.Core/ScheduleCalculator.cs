@@ -60,7 +60,11 @@ public sealed class ScheduleCalculator(RamadanCalendar calendar)
         var isha = raw.Isha;
         if (isha is { } night && (raw.Maghrib ?? raw.Sunset) is { } sunset && sunset - night > halfDay)
             isha = night.AddDays(1);
-        DateTimeOffset?[] values = [fajr, raw.Sunrise, raw.Dhuhr, raw.Asr, raw.Maghrib, isha];
+        var eveningDays = (raw.Asr ?? raw.Dhuhr) is { } afternoon &&
+            (raw.Maghrib ?? raw.Sunset) is { } dusk && afternoon - dusk > TimeSpan.FromHours(6)
+            ? 1 : 0;
+        DateTimeOffset?[] values =
+            [fajr, raw.Sunrise, raw.Dhuhr, raw.Asr, raw.Maghrib?.AddDays(eveningDays), isha?.AddDays(eveningDays)];
         var times = new Dictionary<string, Instant?>();
         for (var index = 0; index < values.Length; index++)
         {

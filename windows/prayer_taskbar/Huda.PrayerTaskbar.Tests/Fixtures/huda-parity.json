@@ -8560,6 +8560,113 @@
         "maghrib": 1948715880000,
         "isha": 1948720140000
       }
+    },
+    {
+      "name": "tromso-sunset-after-midnight",
+      "date": "2027-05-17",
+      "configuration": {
+        "schemaVersion": 1,
+        "revision": 1,
+        "publishedAtUtc": "2000-01-01T00:00:00.000Z",
+        "preferences": {
+          "iqamahMinutes": {
+            "fajr": 25,
+            "dhuhr": 20,
+            "asr": 20,
+            "maghrib": 5,
+            "isha": 20
+          },
+          "enabled": true,
+          "showTaskbarCountdown": true,
+          "showTrayIcon": true,
+          "startWithWindows": false,
+          "style": "iconNameCountdown",
+          "showSeconds": true,
+          "transparentBackground": true,
+          "textColor": "automatic",
+          "textSize": "medium",
+          "showIcon": true
+        },
+        "presentation": {
+          "locale": "en",
+          "rtl": false,
+          "themeMode": "system",
+          "primaryColor": 4282014869,
+          "numerals": "western",
+          "use24HourClock": true,
+          "fontFamily": "Amiri",
+          "strings": {
+            "prayerTimes": "Prayer Times",
+            "prayerSettings": "Prayer Settings…",
+            "openHuda": "Open Huda",
+            "quran": "Quran",
+            "athkar": "Athkar",
+            "quitHuda": "Exit Application",
+            "needsSetup": "Open Huda Prayer Times to set your location.",
+            "verifyLocation": "Verify location in Huda",
+            "calendarUnavailable": "Ramadan calendar data is unavailable for this date.",
+            "noNextPrayer": "No upcoming prayer time is available.",
+            "fajr": "Fajr",
+            "sunrise": "Sunrise",
+            "dhuhr": "Dhuhr",
+            "asr": "Asr",
+            "maghrib": "Maghrib",
+            "isha": "Isha",
+            "prayerStopAdhan": "Stop Adhan",
+            "prayerDismissFocus": "Dismiss",
+            "prayerFocusMessage": "It is time to pray. Take a break.",
+            "prayerFocusMode": "Focus Mode",
+            "prayerFocusVerseReference": "An-Nisa · 4:103",
+            "prayerFocusTimeRemaining": "Time remaining",
+            "prayerFocusExitHint": "Dismiss or press Escape at any time.",
+            "prayerFocusLockedHint": "Focus ends when the timer reaches zero.",
+            "prayerNotificationTitle": "🕌 {prayer} Prayer Time",
+            "prayerNotificationBody": "It's time for {prayer} prayer. May Allah accept your prayers.",
+            "prayerAdvanceBody": "{prayer} in {minutes} minutes.",
+            "prayerNextNotification": "Next: {prayer} in {duration}"
+          }
+        },
+        "location": {
+          "revision": 1,
+          "latitude": 69.6492,
+          "longitude": 18.9553,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "Norway"
+        },
+        "calculation": {
+          "methodChoice": "muslimWorldLeague",
+          "methodKey": "mwl",
+          "madhab": "shafi",
+          "highLatitudeRule": "automatic",
+          "fajrAngle": 18.0,
+          "maghribIsInterval": true,
+          "maghribValue": 0.0,
+          "ishaIsInterval": false,
+          "ishaValue": 17.0,
+          "manualOffsets": {
+            "fajr": 0,
+            "sunrise": 0,
+            "dhuhr": 0,
+            "asr": 0,
+            "maghrib": 0,
+            "isha": 0
+          }
+        }
+      },
+      "expectedUtc": {
+        "fajr": 1810508940000,
+        "sunrise": 1810509480000,
+        "dhuhr": 1810550460000,
+        "asr": 1810567680000,
+        "maghrib": 1810591980000,
+        "isha": 1810592520000
+      }
     }
   ],
   "momentCases": [

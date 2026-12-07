@@ -17,6 +17,14 @@ public sealed class ContractsTests
         using var document = Fixtures();
         foreach (var fixture in document.RootElement.GetProperty("fixtures").EnumerateArray())
             yield return [fixture.GetProperty("name").GetString()!, fixture.GetRawText()];
+        if (Environment.GetEnvironmentVariable("HUDA_SWEEP_DOTNET_FIXTURE") is { } path)
+        {
+            using var sample = JsonDocument.Parse(File.ReadAllText(path));
+            var rows = sample.RootElement.GetProperty("fixtures");
+            Assert.True(rows.GetArrayLength() > 0);
+            foreach (var fixture in rows.EnumerateArray())
+                yield return [fixture.GetProperty("name").GetString()!, fixture.GetRawText()];
+        }
     }
 
     [Theory]
