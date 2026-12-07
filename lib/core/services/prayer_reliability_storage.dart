@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
+import 'dart:ui' show IsolateNameServer;
 
 import 'package:huda/core/services/prayer_reconciliation_state.dart';
 import 'package:huda/core/services/linux_prayer_storage_lock.dart';
@@ -50,6 +51,10 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
   // this only covers that instant. A process that dies in it (a native crash
   // during startup) used to block every launch for 10 minutes.
   static const Duration defaultStaleLockAge = Duration(seconds: 2);
+  // How long a same-process owner may take to answer a liveness ping. Its
+  // action awaits I/O, so a live owner answers within one event-loop turn.
+  static const Duration _ownerPingTimeout = Duration(seconds: 3);
+  static const String _ownerPortPrefix = 'huda.prayer.storage.owner.';
   static final Map<String, Lock> _processLocks = <String, Lock>{};
   static final Random _secureRandom = Random.secure();
   // Windows enforces byte-range locks on reads through other handles too.
@@ -158,10 +163,19 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
       RandomAccessFile? ownershipHandle;
       RandomAccessFile? pathVerificationHandle;
       var ownsPath = false;
+      final ownerToken =
+          '$pid-${DateTime.now().microsecondsSinceEpoch}-'
+          '${_secureRandom.nextInt(1 << 32)}';
+      // Every engine in this process (WorkManager runs a headless one) shares
+      // the pid, and file locks are per process, so neither tells a waiter
+      // whether a same-pid owner is still alive. This port answers for it.
+      final liveness = ReceivePort()
+        ..listen((message) {
+          if (message is SendPort) message.send(true);
+        });
+      final livenessName = '$_ownerPortPrefix$ownerToken';
+      IsolateNameServer.registerPortWithName(liveness.sendPort, livenessName);
       try {
-        final ownerToken =
-            '$pid-${DateTime.now().microsecondsSinceEpoch}-'
-            '${_secureRandom.nextInt(1 << 32)}';
         final ownerRecord = jsonEncode(<String, Object?>{
           'pid': pid,
           'ownerToken': ownerToken,
@@ -209,8 +223,32 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
             // A competing handle may retain the file; stale recovery retries.
           }
         }
+        IsolateNameServer.removePortNameMapping(livenessName);
+        liveness.close();
       }
     });
+  }
+
+  /// Whether the isolate that wrote [ownerToken] in this process still runs.
+  ///
+  /// An engine destroyed mid-action (Android stopping a WorkManager worker)
+  /// never runs its `finally`, so its record outlives it. Its port then stays
+  /// registered but nothing answers.
+  Future<bool> _sameProcessOwnerAlive(String ownerToken) async {
+    final name = '$_ownerPortPrefix$ownerToken';
+    final port = IsolateNameServer.lookupPortByName(name);
+    if (port == null) return false;
+    final reply = ReceivePort();
+    try {
+      port.send(reply.sendPort);
+      await reply.first.timeout(_ownerPingTimeout);
+      return true;
+    } on TimeoutException {
+      IsolateNameServer.removePortNameMapping(name);
+      return false;
+    } finally {
+      reply.close();
+    }
   }
 
   Future<bool> _recoverStaleLock(File lockFile) async {
@@ -240,8 +278,14 @@ class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
       // Windows locks belong to the file handle, including handles opened by
       // different isolates in this process. An exited isolate can leave its
       // record behind, so verify physical ownership before reclaiming it.
-      // Other platforms may use process-scoped locks; retain their PID guard.
-      if (ownerPid == pid && !Platform.isWindows) return false;
+      // Other platforms use process-scoped locks, so a same-pid owner must
+      // prove it is alive instead.
+      if (ownerPid == pid &&
+          !Platform.isWindows &&
+          ownerToken is String &&
+          await _sameProcessOwnerAlive(ownerToken)) {
+        return false;
+      }
 
       verificationHandle = await lockFile.open(mode: FileMode.append);
       await verificationHandle.lock(
