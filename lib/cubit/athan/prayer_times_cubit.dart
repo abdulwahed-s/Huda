@@ -186,6 +186,9 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
   Set<PrayerWorkflowIssue> get workflowIssues => Set.unmodifiable(_issues);
   Map<String, int> get prayerOffsets => Map.unmodifiable(_prayerOffsets);
   String get calculationMethodToken => _methodToken;
+
+  String get calculationCountryCode =>
+      _display == null ? _countryCode : _display!.location.countryCode ?? '';
   String get madhabToken => _madhabToken;
   String get highLatitudeRuleToken => _highLatToken;
   CustomPrayerAngles get customPrayerAngles => _customAngles;
@@ -539,11 +542,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
       coordinates,
       date,
       methodToken: _methodToken,
-      countryCode:
-          countryCode ??
-          (_display == null
-              ? _countryCode
-              : _display!.location.countryCode ?? ''),
+      countryCode: countryCode ?? calculationCountryCode,
       timeZoneName: _prayerTimeZoneId,
       madhab: PrayerTimesCalculator.madhabFromToken(_madhabToken),
       highLatitudeRule: PrayerTimesCalculator.highLatitudeRuleFromToken(

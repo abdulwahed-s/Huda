@@ -66,9 +66,7 @@ class _PrayerTimeAdjustmentBottomSheetState
     _methodToken = cubit.calculationMethodToken;
     _madhabToken = cubit.madhabToken;
     _highLatToken = cubit.highLatitudeRuleToken;
-    _countryCode = PrayerTimesCalculator.countryCodeFromCache(
-      cubit.cacheHelper,
-    );
+    _countryCode = cubit.calculationCountryCode;
     _fajrAngleController = TextEditingController(
       text: CustomPrayerAngles.canonical(cubit.customPrayerAngles.fajr),
     );
@@ -959,9 +957,7 @@ class PrayerTimeSettingsCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final space = context.tokens.space;
-    final country = PrayerTimesCalculator.countryCodeFromCache(
-      cubit.cacheHelper,
-    );
+    final country = cubit.calculationCountryCode;
     final method = prayerMethodDisplayLabel(
       l10n,
       cubit.calculationMethodToken,
