@@ -5,6 +5,7 @@ import com.google.gson.JsonObject
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.*
+import java.io.File
 
 class NativePrayerParityTest {
     @Test fun osloIshaFollowsMaghribAfterCivilMidnight() {
@@ -23,6 +24,17 @@ class NativePrayerParityTest {
     @Test fun acceptedDartInstantsAndIdentitiesMatch() {
         val fixtures = javaClass.getResourceAsStream("/dart_prayer_fixtures_v1.json")!!
             .bufferedReader().use { Gson().fromJson(it, JsonObject::class.java) }
+        assertTrue(checkFixtures(fixtures) > 3000)
+    }
+
+    @Test fun weeklyDartSampleMatches() {
+        val path = System.getenv("HUDA_SWEEP_KOTLIN_FIXTURE")
+        org.junit.Assume.assumeNotNull(path)
+        val fixtures = File(path!!).bufferedReader().use { Gson().fromJson(it, JsonObject::class.java) }
+        assertTrue(checkFixtures(fixtures) > 0)
+    }
+
+    private fun checkFixtures(fixtures: JsonObject): Int {
         var checked = 0
         var maxDeviation = 0L
         for (fixture in fixtures.getAsJsonArray("cases")) {
@@ -45,7 +57,7 @@ class NativePrayerParityTest {
                 checked++
             }
         }
-        assertTrue(checked > 3000)
         println("Verified $checked Dart/native prayer instants and IDs; maximum UTC difference: ${maxDeviation}ms")
+        return checked
     }
 }

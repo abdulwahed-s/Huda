@@ -82,15 +82,21 @@ object NativePrayerCalculator {
         val halfDay = Duration.ofHours(12)
         val sunrise = raw.sunrise?.toLocalDateTime()
         val maghrib = (raw.maghrib ?: raw.sunset)?.toLocalDateTime()
+        val asr = raw.asr?.toLocalDateTime()
+        val dhuhr = raw.dhuhr?.toLocalDateTime()
+        val afternoon = asr ?: dhuhr
+        val eveningDays = if (afternoon != null && maghrib != null &&
+            Duration.between(maghrib, afternoon) > Duration.ofHours(6)) 1L else 0L
         // These wall clocks have wrapped to the input date in prayer-time-plus.
         val fajr = raw.fajr?.toLocalDateTime()?.let {
             if (sunrise != null && Duration.between(sunrise, it) > halfDay) it.minusDays(1) else it
         }
         val isha = raw.isha?.toLocalDateTime()?.let {
-            if (maghrib != null && Duration.between(it, maghrib) > halfDay) it.plusDays(1) else it
+            val days = if (maghrib != null && Duration.between(it, maghrib) > halfDay) 1L else 0L
+            it.plusDays(days + eveningDays)
         }
-        return linkedMapOf("fajr" to fajr, "sunrise" to sunrise, "dhuhr" to raw.dhuhr?.toLocalDateTime(),
-            "asr" to raw.asr?.toLocalDateTime(), "maghrib" to raw.maghrib?.toLocalDateTime(), "isha" to isha).mapValues { (prayer, time) ->
+        return linkedMapOf("fajr" to fajr, "sunrise" to sunrise, "dhuhr" to dhuhr,
+            "asr" to asr, "maghrib" to raw.maghrib?.toLocalDateTime()?.plusDays(eveningDays), "isha" to isha).mapValues { (prayer, time) ->
             time?.atZone(zone)?.toInstant()
                 ?.plusSeconds((input.offsets[prayer] ?: 0).coerceIn(-10080, 10080) * 60L)
         }
