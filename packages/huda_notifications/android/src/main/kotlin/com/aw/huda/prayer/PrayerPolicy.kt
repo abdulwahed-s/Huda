@@ -83,7 +83,9 @@ internal object PrayerPolicy {
     @Suppress("UNCHECKED_CAST")
     fun effective(policy: PolicyData, prayer: String): EffectivePolicy {
         require(prayer in PrayerRules.prayers) { "invalidPrayer" }
-        val global = policy.values
+        // A stored policy predates keys added later (5.0.0 has no "raiseAlarmVolume"), and
+        // policy() returns it as stored. Missing keys take their defaults.
+        val global = defaults + policy.values
         val perPrayer = global["perPrayer"] as? Map<String, Map<String, Any?>> ?: emptyMap()
         val override = perPrayer[prayer] ?: emptyMap()
         fun value(key: String) = override[key] ?: global[key]
