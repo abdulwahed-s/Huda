@@ -115,6 +115,18 @@ void main() {
     });
   }
 
+  test('Tromsø keeps a sunset after civil midnight on the prayer day', () {
+    final times = PrayerTimesCalculator.compute(
+      Coordinates(69.6492, 18.9553),
+      DateTime.utc(2027, 5, 17),
+      methodToken: 'auto',
+      countryCode: 'NO',
+      timeZoneName: 'Europe/Oslo',
+    );
+    expect(times.maghribInstantUtc, DateTime.utc(2027, 5, 17, 22, 13));
+    expect(times.maghribInstantUtc!.isAfter(times.asrInstantUtc!), isTrue);
+  });
+
   test('Kazan keeps Fajr when it falls before the starting midnight', () {
     final times = PrayerTimesCalculator.compute(
       Coordinates(55.7963, 49.1088),

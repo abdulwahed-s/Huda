@@ -430,11 +430,19 @@ class PrayerTimesCalculator {
         ? rawFajr.subtract(oneDay)
         : rawFajr;
     final rawIsha = times.isha;
-    final maghrib = times.maghrib ?? times.sunset;
+    final rawMaghrib = times.maghrib ?? times.sunset;
+    final afternoon = times.asr ?? times.dhuhr;
+    // At the edge of polar day, sunset can be after civil midnight.
+    final eveningShift =
+        afternoon != null &&
+            rawMaghrib != null &&
+            afternoon.difference(rawMaghrib) > const Duration(hours: 6)
+        ? oneDay
+        : Duration.zero;
     final isha =
         rawIsha != null &&
-            maghrib != null &&
-            maghrib.difference(rawIsha) > halfDay
+            rawMaghrib != null &&
+            rawMaghrib.difference(rawIsha) > halfDay
         ? rawIsha.add(oneDay)
         : rawIsha;
 
@@ -442,8 +450,8 @@ class PrayerTimesCalculator {
     final sunriseInstant = instant(times.sunrise);
     final dhuhrInstant = instant(times.dhuhr);
     final asrInstant = instant(times.asr);
-    final maghribInstant = instant(times.maghrib);
-    final ishaInstant = instant(isha);
+    final maghribInstant = instant(times.maghrib?.add(eveningShift));
+    final ishaInstant = instant(isha?.add(eveningShift));
     return DailyPrayerTimes(
       fajr: _wallClockAtInstant(fajrInstant, calculationTimeZoneName, fajr),
       sunrise: _wallClockAtInstant(
