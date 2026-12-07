@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
@@ -103,17 +104,53 @@ class _QiblahInstrumentState extends State<QiblahInstrument>
 
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
 
+  /// Heading changes smaller than this keep the current target, so a phone
+  /// held still lets the dial settle instead of chasing sensor noise.
+  static const double _headingDeadband = 0.4;
+
+  /// The heading the dial was last sent to, unwrapped like [_heading].
+  double? _target;
+
+  /// Whether [a] and [b] differ only in what the dial and header animate
+  /// (the heading), so nothing rebuilt from the reading would change.
+  static bool _sameShown(QiblahReading a, QiblahReading b) =>
+      a.hasHeading == b.hasHeading &&
+      a.qiblahBearing == b.qiblahBearing &&
+      a.accuracy == b.accuracy &&
+      a.shouldCalibrate == b.shouldCalibrate &&
+      a.hasInterference == b.hasInterference &&
+      a.isTilted == b.isTilted &&
+      a.distanceKm == b.distanceKm &&
+      a.place == b.place &&
+      a.fix == b.fix;
+
   void _onReading(QiblahReading reading) {
     if (!mounted) return;
-    final first = _reading == null || !_reading!.hasHeading;
-    setState(() {
+    final previous = _reading;
+    final first = previous == null || !previous.hasHeading;
+    // Readings arrive at the sensor rate (100+ a second). The heading itself
+    // reaches the screen through [_heading], so rebuild only for the rest.
+    final refreshed = reading.fix != QiblahFixState.refining && _refreshing;
+    if (previous == null || refreshed || !_sameShown(previous, reading)) {
+      setState(() {
+        _reading = reading;
+        if (reading.fix != QiblahFixState.refining) _refreshing = false;
+      });
+    } else {
       _reading = reading;
-      if (reading.fix != QiblahFixState.refining) _refreshing = false;
-    });
+    }
     if (!reading.hasHeading) return;
 
     final current = _heading.value;
+    final last = _target;
+    if (!first &&
+        last != null &&
+        _wrap(reading.heading - last).abs() < _headingDeadband) {
+      _updateAlignment(reading);
+      return;
+    }
     final target = current + _wrap(reading.heading - current);
+    _target = target;
     if (_reduceMotion) {
       _heading.value = target;
     } else if (first) {
@@ -124,7 +161,10 @@ class _QiblahInstrumentState extends State<QiblahInstrument>
         SpringSimulation(_spring, current, target, _heading.velocity),
       );
     }
+    _updateAlignment(reading);
+  }
 
+  void _updateAlignment(QiblahReading reading) {
     final off = reading.delta.abs();
     final aligned = _aligned
         ? off <= _leaveTolerance
@@ -224,8 +264,7 @@ class QiblahDial extends StatelessWidget {
     final located = phase != QiblahPhase.locating;
 
     final face = RepaintBoundary(
-      child: CustomPaint(
-        size: Size.infinite,
+      child: _RasterizedFace(
         painter: QiblahFacePainter(
           style: style,
           fill: colors.fill,
@@ -291,17 +330,16 @@ class QiblahDial extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (compass)
-                AnimatedBuilder(
-                  animation: heading,
-                  builder: (context, child) => Transform.rotate(
-                    angle: turn(-heading.value),
-                    child: child,
-                  ),
-                  child: face,
-                )
-              else
-                face,
+              // One shape for every phase: swapping the face in and out of the
+              // builder would discard its rendered image.
+              AnimatedBuilder(
+                animation: heading,
+                builder: (context, child) => Transform.rotate(
+                  angle: compass ? turn(-heading.value) : 0,
+                  child: child,
+                ),
+                child: face,
+              ),
               index,
               if (located)
                 compass
@@ -1157,6 +1195,92 @@ class _ReadoutPane extends StatelessWidget {
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// Paints [painter] once into an image and shows that image.
+///
+/// The face turns with every compass reading. Impeller keeps no raster cache,
+/// so a rotated vector face (~150 paths and its numerals) is tessellated again
+/// on every frame, which stutters on weaker GPUs. A rotated image is a single
+/// textured quad. The image is redrawn only when the size, pixel ratio or
+/// painter's look changes.
+class _RasterizedFace extends StatefulWidget {
+  const _RasterizedFace({required this.painter});
+
+  final QiblahFacePainter painter;
+
+  @override
+  State<_RasterizedFace> createState() => _RasterizedFaceState();
+}
+
+class _RasterizedFaceState extends State<_RasterizedFace> {
+  ui.Image? _image;
+  QiblahFacePainter? _painted;
+  Size? _size;
+  double? _ratio;
+
+  ui.Image _render(Size size, double ratio) {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..scale(ratio);
+    widget.painter.paint(canvas, size);
+    final picture = recorder.endRecording();
+    try {
+      return picture.toImageSync(
+        (size.width * ratio).ceil(),
+        (size.height * ratio).ceil(),
+      );
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    _image?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = constraints.biggest;
+        if (!size.isFinite || size.isEmpty) {
+          return CustomPaint(size: Size.infinite, painter: widget.painter);
+        }
+        final painted = _painted;
+        final rendered = _size;
+        // The dial shrinks while the calibration card shows, which can flicker
+        // with compass accuracy. Scaling the image down within a margin keeps
+        // it sharp and skips a full re-render per toggle.
+        final fits =
+            rendered != null &&
+            size.width <= rendered.width &&
+            size.width >= rendered.width * 0.7 &&
+            size.height <= rendered.height &&
+            size.height >= rendered.height * 0.7;
+        if (_image == null ||
+            !fits ||
+            ratio != _ratio ||
+            painted == null ||
+            widget.painter.shouldRepaint(painted)) {
+          _image?.dispose();
+          _image = _render(size, ratio);
+          _painted = widget.painter;
+          _size = size;
+          _ratio = ratio;
+        }
+        return RawImage(
+          image: _image,
+          width: size.width,
+          height: size.height,
+          fit: BoxFit.fill,
+          filterQuality: FilterQuality.medium,
         );
       },
     );
