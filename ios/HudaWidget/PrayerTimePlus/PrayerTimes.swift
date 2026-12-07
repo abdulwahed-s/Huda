@@ -137,16 +137,23 @@ public struct PrayerTimes: Sendable {
             if let sunrise = times.sunrise, minute - sunrise > 12 * 60 { return minute - 24 * 60 }
             return minute
         }
+        let dusk = times.maghrib ?? times.sunset
+        let eveningShift: Int
+        if let afternoon = times.asr ?? times.dhuhr, let dusk, afternoon - dusk > 6 * 60 {
+            eveningShift = 24 * 60
+        } else {
+            eveningShift = 0
+        }
         let ishaMinute = times.isha.map { minute in
-            if let maghrib = times.maghrib ?? times.sunset, maghrib - minute > 12 * 60 { return minute + 24 * 60 }
-            return minute
+            let nightShift = (dusk.map { $0 - minute > 12 * 60 } ?? false) ? 24 * 60 : 0
+            return minute + nightShift + eveningShift
         }
         fajr = instant(fajrMinute)
         sunrise = instant(times.sunrise)
         dhuhr = instant(times.dhuhr)
         asr = instant(times.asr)
-        sunset = instant(times.sunset)
-        maghrib = instant(times.maghrib)
+        sunset = instant(times.sunset.map { $0 + eveningShift })
+        maghrib = instant(times.maghrib.map { $0 + eveningShift })
         isha = instant(ishaMinute)
     }
 
