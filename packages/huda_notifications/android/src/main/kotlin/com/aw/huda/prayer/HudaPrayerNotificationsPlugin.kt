@@ -86,7 +86,12 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
     private fun <T> run(callback: (Result<T>) -> Unit, executor: Executor = runtime.delivery, action: () -> T) {
         executor.execute {
             val result = try { runtime.initialize(); Result.success(action()) } catch (error: Exception) {
-                val code = error.message?.takeIf { it.matches(Regex("^[A-Za-z]+$")) } ?: "storageUnavailable"
+                val code = error.message?.takeIf { it.matches(Regex("^[A-Za-z]+$")) } ?: run {
+                    // Not one of our coded failures: keep the cause, or "storageUnavailable" hides it.
+                    android.util.Log.w("HudaPrayer", "Host call failed", error)
+                    PrayerDiagnostics.report("prayer_host_call_failed", error)
+                    "storageUnavailable"
+                }
                 Result.failure(FlutterError(code, "Prayer operation could not be completed.", mapOf("recoverable" to (code != "unsupportedContract"))))
             }
             runtime.main.post { callback(result) }
