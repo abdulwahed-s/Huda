@@ -1,0 +1,576 @@
+{
+  "cases": [
+    {
+      "name": "method-muslimWorldLeague",
+      "dateMillis": 1790928000000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Asia/Muscat",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 23.588,
+          "longitude": 58.3829,
+          "altitude": 0,
+          "timeZoneId": "Asia/Muscat",
+          "countryCode": "OM",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "Oman",
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1790901780000,
+        "sunrise": 1790906280000,
+        "dhuhr": 1790927760000,
+        "asr": 1790940000000,
+        "maghrib": 1790949180000,
+        "isha": 1790953440000
+      }
+    },
+    {
+      "name": "method-karachi",
+      "dateMillis": 1790928000000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Asia/Muscat",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 23.588,
+          "longitude": 58.3829,
+          "altitude": 0,
+          "timeZoneId": "Asia/Muscat",
+          "countryCode": "OM",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "Oman",
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "karachi",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1790901780000,
+        "sunrise": 1790906280000,
+        "dhuhr": 1790927760000,
+        "asr": 1790940000000,
+        "maghrib": 1790949180000,
+        "isha": 1790953680000
+      }
+    },
+    {
+      "name": "makkah-2026-02-18",
+      "dateMillis": 1771405200000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Asia/Riyadh",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 21.4225,
+          "longitude": 39.8262,
+          "altitude": 0,
+          "timeZoneId": "Asia/Riyadh",
+          "countryCode": "SA",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "Saudi Arabia",
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "ummAlQura",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1771381980000,
+        "sunrise": 1771386600000,
+        "dhuhr": 1771407300000,
+        "asr": 1771419180000,
+        "maghrib": 1771428000000,
+        "isha": 1771435200000
+      }
+    },
+    {
+      "name": "makkah-outside-SA-2026-02-18",
+      "dateMillis": 1771401600000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Asia/Muscat",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 23.588,
+          "longitude": 58.3829,
+          "altitude": 0,
+          "timeZoneId": "Asia/Muscat",
+          "countryCode": "OM",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "Oman",
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "ummAlQura",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 17,
+          "isha": -9
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1771377540000,
+        "sunrise": 1771382220000,
+        "dhuhr": 1771402800000,
+        "asr": 1771414620000,
+        "maghrib": 1771424460000,
+        "isha": 1771430100000
+      }
+    },
+    {
+      "name": "new-york-2026-03-08",
+      "dateMillis": 1772985600000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "America/New_York",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 40.7128,
+          "longitude": -74.006,
+          "altitude": 0,
+          "timeZoneId": "America/New_York",
+          "countryCode": "US",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "United States",
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "northAmerica",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1772964240000,
+        "sunrise": 1772968740000,
+        "dhuhr": 1772989620000,
+        "asr": 1773001320000,
+        "maghrib": 1773010500000,
+        "isha": 1773015000000
+      }
+    },
+    {
+      "name": "fractional-kathmandu-hanafi",
+      "dateMillis": 1835417700000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Asia/Kathmandu",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 27.7172,
+          "longitude": 85.324,
+          "altitude": 0,
+          "timeZoneId": "Asia/Kathmandu",
+          "countryCode": "NP",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "Nepal",
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "hanafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1835393160000,
+        "sunrise": 1835397840000,
+        "dhuhr": 1835418660000,
+        "asr": 1835433600000,
+        "maghrib": 1835439540000,
+        "isha": 1835443920000
+      }
+    },
+    {
+      "name": "oslo-none",
+      "dateMillis": 1782036000000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 59.9139,
+          "longitude": 10.7522,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "NO",
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "none",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": null,
+        "sunrise": 1782006840000,
+        "dhuhr": 1782040740000,
+        "asr": 1782057600000,
+        "maghrib": 1782074640000,
+        "isha": null
+      }
+    },
+    {
+      "name": "oslo-middleOfTheNight",
+      "dateMillis": 1782036000000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 59.9139,
+          "longitude": 10.7522,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "NO",
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "middleOfTheNight",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1781997540000,
+        "sunrise": 1782006840000,
+        "dhuhr": 1782040740000,
+        "asr": 1782057600000,
+        "maghrib": 1782074640000,
+        "isha": 1782083940000
+      }
+    },
+    {
+      "name": "tromso-missing-solar",
+      "dateMillis": 1782036000000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 69.6492,
+          "longitude": 18.9553,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "NO",
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "none",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": null,
+        "sunrise": null,
+        "dhuhr": 1782038760000,
+        "asr": 1782057480000,
+        "maghrib": null,
+        "isha": null
+      }
+    },
+    {
+      "name": "custom-angles-offsets",
+      "dateMillis": 1790928000000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Asia/Muscat",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 23.588,
+          "longitude": 58.3829,
+          "altitude": 0,
+          "timeZoneId": "Asia/Muscat",
+          "countryCode": "OM",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "Oman",
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "other",
+        "madhabToken": "hanafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 19.3,
+          "maghrib": 4.5,
+          "isha": 15.2
+        },
+        "offsets": {
+          "fajr": -11,
+          "sunrise": 3,
+          "dhuhr": 7,
+          "asr": -4,
+          "maghrib": 17,
+          "isha": -9
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1790900820000,
+        "sunrise": 1790906460000,
+        "dhuhr": 1790928180000,
+        "asr": 1790943000000,
+        "maghrib": 1790951160000,
+        "isha": 1790952420000
+      }
+    },
+    {
+      "name": "tromso-sunset-after-midnight",
+      "dateMillis": 1810548000000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 69.6492,
+          "longitude": 18.9553,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": "Norway",
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1810508940000,
+        "sunrise": 1810509480000,
+        "dhuhr": 1810550460000,
+        "asr": 1810567680000,
+        "maghrib": 1810591980000,
+        "isha": 1810592520000
+      }
+    }
+  ]
+}

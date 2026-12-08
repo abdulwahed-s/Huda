@@ -50,11 +50,33 @@ final class MacPrayerServiceTests: XCTestCase {
     try MacPrayerStore(directory: directory).save(MacPrayerConfiguration())
   }
   override func tearDownWithError() throws { try FileManager.default.removeItem(at: directory) }
-  private func schedule() throws -> [String: Any] {
+  private func fixtures() throws -> [[String: Any]] {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     let data = try Data(contentsOf: root.appendingPathComponent("test/fixtures/mac_prayer_calculation_parity.json"))
-    let json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
-    return (json["cases"] as! [[String: Any]])[0]["schedule"] as! [String: Any]
+    let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    return try XCTUnwrap(json["cases"] as? [[String: Any]])
+  }
+  private func schedule() throws -> [String: Any] {
+    try XCTUnwrap(fixtures().first?["schedule"] as? [String: Any])
+  }
+  func testDartPrayerInstantsMatch() throws {
+    for fixture in try fixtures() {
+      let wire = try XCTUnwrap(fixture["schedule"])
+      let schedule = try MacPrayerJSON.decode(MacPrayerSchedule.self, wire)
+      try schedule.validate()
+      let date = Date(timeIntervalSince1970: try XCTUnwrap(fixture["dateMillis"] as? Double) / 1000)
+      let actual = schedule.times(on: date)
+      let expected = try XCTUnwrap(fixture["expected"] as? [String: Any])
+      for prayer in MacPrayerSchedule.names {
+        let label = "\(fixture["name"] ?? "")/\(prayer)"
+        if let millis = expected[prayer] as? Double {
+          XCTAssertEqual(try XCTUnwrap(actual[prayer], label).timeIntervalSince1970 * 1000,
+            millis, accuracy: 1, label)
+        } else {
+          XCTAssertNil(actual[prayer], label)
+        }
+      }
+    }
   }
   private func apply(_ service: MacPrayerService, method: String, values: [String: Any] = [:]) -> [String: Any] {
     let done = expectation(description: method)
