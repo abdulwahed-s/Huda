@@ -118,10 +118,18 @@ run_scenario() {
 }
 
 status=0
+summary=${GITHUB_STEP_SUMMARY:-/dev/null}
+{
+  echo '## Android launch scenarios'
+  echo
+  echo '| Scenario | Result |'
+  echo '| --- | --- |'
+} >> "$summary"
 for scenario in fresh returning malformed; do
   echo "::group::Android launch ($scenario)"
   if run_scenario "$scenario" "$logs/$scenario.log"; then
     echo "$scenario passed"
+    echo "| $scenario | Passed |" >> "$summary"
   elif ! grep -q 'VMServiceFlutterDriver: Connected to Flutter application' "$logs/$scenario.log"; then
     # The driver never attached to the app's VM service, so the test never
     # ran. That is a host/emulator race (seen once on API 29's cold first
@@ -130,14 +138,27 @@ for scenario in fresh returning malformed; do
     echo "::warning::Driver never connected for $scenario; retrying once."
     if run_scenario "$scenario" "$logs/$scenario-retry.log"; then
       echo "$scenario passed on retry"
+      echo "| $scenario | Passed after driver reconnect |" >> "$summary"
     else
       echo "::error::Android launch failed for $scenario (after a driver-connect retry)"
+      echo "| $scenario | Failed |" >> "$summary"
       status=1
     fi
   else
     echo "::error::Android launch failed for $scenario"
+    echo "| $scenario | Failed |" >> "$summary"
     status=1
   fi
   echo "::endgroup::"
 done
+echo >> "$summary"
+if [[ "${HUDA_ANDROID_TEST_MODE:-none}" != none ]]; then
+  echo "::group::Android notification instrumentation"
+  if ! bash .github/scripts/android-notification-tests.sh \
+      "$serial" "$logs/instrumentation" "$HUDA_ANDROID_TEST_MODE"; then
+    echo "::error::Android notification instrumentation failed."
+    status=1
+  fi
+  echo "::endgroup::"
+fi
 exit "$status"

@@ -98,8 +98,8 @@ class PrayerDeviceAcceptanceInstrumentedTest {
         assertEquals(InstrumentationRegistry.getArguments().getString("hudaExpectedTargetSdk", "36").toInt(),
             context.applicationInfo.targetSdkVersion)
         assertTrue(runtime.store.database.openHelper.writableDatabase.path!!.startsWith(context.createDeviceProtectedStorageContext().dataDir.path))
-        assertFalse(PrayerPolicy.effective(runtime.policy(), "fajr").screen)
-        assertFalse(PrayerPolicy.effective(runtime.policy(), "fajr").flip)
+        assertTrue(PrayerPolicy.effective(runtime.policy(), "fajr").screen)
+        assertTrue(PrayerPolicy.effective(runtime.policy(), "fajr").flip)
         for (id in listOf(PrayerNotifications.SILENT_CHANNEL, PrayerNotifications.ADHAN_CHANNEL)) {
             assertNull(manager.getNotificationChannel(id).sound)
             assertFalse(manager.getNotificationChannel(id).shouldVibrate())
