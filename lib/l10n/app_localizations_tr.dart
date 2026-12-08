@@ -5263,6 +5263,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get zakatPriceYours => 'Sizin fiyatınız';
 
   @override
+  String get zakatNisabNeedsPrice =>
+      'Nisabı hesaplamak için metal fiyatını girin.';
+
+  @override
   String get zakatPriceUpdating => 'Altın ve gümüş fiyatları güncelleniyor…';
 
   @override

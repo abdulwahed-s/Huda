@@ -9420,6 +9420,12 @@ abstract class AppLocalizations {
   /// **'Your price'**
   String get zakatPriceYours;
 
+  /// No description provided for @zakatNisabNeedsPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the metal price to calculate the nisab.'**
+  String get zakatNisabNeedsPrice;
+
   /// Zakat: while the market prices update automatically
   ///
   /// In en, this message translates to:

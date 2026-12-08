@@ -5258,6 +5258,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get zakatPriceYours => 'آپ کی قیمت';
 
   @override
+  String get zakatNisabNeedsPrice =>
+      'نصاب کا حساب لگانے کے لیے دھات کی قیمت درج کریں۔';
+
+  @override
   String get zakatPriceUpdating => 'سونے اور چاندی کی قیمتیں تازہ ہو رہی ہیں…';
 
   @override

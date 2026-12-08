@@ -5300,6 +5300,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get zakatPriceYours => 'Ваша цена';
 
   @override
+  String get zakatNisabNeedsPrice =>
+      'Введите цену металла, чтобы рассчитать нисаб.';
+
+  @override
   String get zakatPriceUpdating => 'Обновляем цены на золото и серебро…';
 
   @override

@@ -1996,6 +1996,7 @@
   "@zakatPriceYours": {
     "description": "Zakat: the metal price was typed by the person, not the market price"
   },
+  "zakatNisabNeedsPrice": "নিসাব হিসাব করতে ধাতুর দাম লিখুন।",
   "zakatPriceUpdating": "সোনা ও রুপার দাম হালনাগাদ হচ্ছে…",
   "@zakatPriceUpdating": {
     "description": "Zakat: while the market prices update automatically"

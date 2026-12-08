@@ -109,12 +109,10 @@ class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState>
   /// Market prices for the current currency, except a typed one.
   void _applyMarket() {
     if (!_goldManual) {
-      _goldPricePerGram =
-          _market.goldPerGram(_selectedCurrency) ?? _goldPricePerGram;
+      _goldPricePerGram = _market.goldPerGram(_selectedCurrency) ?? 0;
     }
     if (!_silverManual) {
-      _silverPricePerGram =
-          _market.silverPerGram(_selectedCurrency) ?? _silverPricePerGram;
+      _silverPricePerGram = _market.silverPerGram(_selectedCurrency) ?? 0;
     }
   }
 
@@ -223,7 +221,8 @@ class ZakatCalculatorCubit extends Cubit<ZakatCalculatorState>
         nisabValue = silverNisabGrams * _silverPricePerGram;
       }
 
-      bool isZakatDue = netAssets >= nisabValue;
+      final isZakatDue =
+          ZakatCalculation.isKnownNisab(nisabValue) && netAssets >= nisabValue;
 
       double zakatAmount = isZakatDue ? netAssets * 0.025 : 0.0;
 

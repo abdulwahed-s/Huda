@@ -1870,6 +1870,7 @@
   "@zakatPriceYours": {
     "description": "Zakat: the metal price was typed by the person, not the market price"
   },
+  "zakatNisabNeedsPrice": "Gib den Metallpreis ein, um den Nisab zu berechnen.",
   "zakatPriceUpdating": "Gold- und Silberpreise werden aktualisiert…",
   "@zakatPriceUpdating": {
     "description": "Zakat: while the market prices update automatically"

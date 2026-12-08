@@ -4971,6 +4971,7 @@
   "@zakatPriceYours": {
     "description": "Zakat: the metal price was typed by the person, not the market price"
   },
+  "zakatNisabNeedsPrice": "Enter the metal price to calculate the nisab.",
   "zakatPriceUpdating": "Updating gold and silver prices…",
   "@zakatPriceUpdating": {
     "description": "Zakat: while the market prices update automatically"

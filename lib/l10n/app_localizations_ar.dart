@@ -5221,6 +5221,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get zakatPriceYours => 'السعر الذي أدخلته';
 
   @override
+  String get zakatNisabNeedsPrice => 'أدخل سعر المعدن لحساب النصاب.';
+
+  @override
   String get zakatPriceUpdating => 'جارٍ تحديث أسعار الذهب والفضة…';
 
   @override

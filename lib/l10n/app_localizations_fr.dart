@@ -5354,6 +5354,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get zakatPriceYours => 'Votre prix';
 
   @override
+  String get zakatNisabNeedsPrice =>
+      'Saisissez le prix du métal pour calculer le nisab.';
+
+  @override
   String get zakatPriceUpdating =>
       'Mise à jour des prix de l’or et de l’argent…';
 

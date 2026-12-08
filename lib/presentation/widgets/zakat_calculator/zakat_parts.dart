@@ -117,7 +117,9 @@ class ZakatResultStrip extends StatelessWidget {
     final calc = state.calculation;
     final empty = !zakatHasAmounts(calc);
     final due = calc.isZakatDue;
-    final status = empty
+    final status = !calc.hasKnownNisab
+        ? l10n.zakatNisabNeedsPrice
+        : empty
         ? l10n.zakatEmptyTitle
         : (due ? l10n.zakatIsDue : l10n.noZakatDue);
     final duration = tokens.motion.of(context, tokens.motion.medium);
@@ -148,13 +150,15 @@ class ZakatResultStrip extends StatelessWidget {
                     SizedBox(
                       width: 56,
                       height: 40,
-                      child: ExcludeSemantics(
-                        child: ZakatBalance(
-                          wealth: calc.netAssets,
-                          nisab: calc.nisabValue,
-                          due: due,
-                        ),
-                      ),
+                      child: !calc.hasKnownNisab
+                          ? null
+                          : ExcludeSemantics(
+                              child: ZakatBalance(
+                                wealth: calc.netAssets,
+                                nisab: calc.nisabValue,
+                                due: due,
+                              ),
+                            ),
                     ),
                     SizedBox(width: space.md),
                     Expanded(
@@ -170,17 +174,20 @@ class ZakatResultStrip extends StatelessWidget {
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: ZakatCountUp(
-                              value: calc.zakatAmount,
-                              currency: state.selectedCurrency,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                color: due ? scheme.primary : scheme.onSurface,
+                          if (calc.hasKnownNisab)
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: ZakatCountUp(
+                                value: calc.zakatAmount,
+                                currency: state.selectedCurrency,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: due
+                                      ? scheme.primary
+                                      : scheme.onSurface,
+                                ),
                               ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -285,7 +292,9 @@ class ZakatPriceBanner extends StatelessWidget {
                   : EdgeInsets.only(bottom: space.md),
               child: HudaStatusBanner(
                 status: status,
-                message: date == null
+                message: !state.calculation.hasKnownNisab
+                    ? l10n.zakatNisabNeedsPrice
+                    : date == null
                     ? null
                     : l10n.zakatPriceFailed(zakatPriceDay(context, date)),
                 onRetry: onRetry,

@@ -130,6 +130,10 @@ class ZakatCalculation {
     this.zakatRate = 0.025,
   });
 
+  static bool isKnownNisab(double value) => value.isFinite && value > 0;
+
+  bool get hasKnownNisab => isKnownNisab(nisabValue);
+
   ZakatCalculation copyWith({
     Map<AssetCategory, double>? assets,
     double? totalAssets,

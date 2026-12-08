@@ -1893,6 +1893,7 @@
   "@zakatPriceYours": {
     "description": "Zakat: the metal price was typed by the person, not the market price"
   },
+  "zakatNisabNeedsPrice": "Nisabı hesaplamak için metal fiyatını girin.",
   "zakatPriceUpdating": "Altın ve gümüş fiyatları güncelleniyor…",
   "@zakatPriceUpdating": {
     "description": "Zakat: while the market prices update automatically"

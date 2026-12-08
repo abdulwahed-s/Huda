@@ -1893,6 +1893,7 @@
   "@zakatPriceYours": {
     "description": "Zakat: the metal price was typed by the person, not the market price"
   },
+  "zakatNisabNeedsPrice": "Введите цену металла, чтобы рассчитать нисаб.",
   "zakatPriceUpdating": "Обновляем цены на золото и серебро…",
   "@zakatPriceUpdating": {
     "description": "Zakat: while the market prices update automatically"

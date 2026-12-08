@@ -1897,6 +1897,7 @@
   "@zakatPriceYours": {
     "description": "Zakat: the metal price was typed by the person, not the market price"
   },
+  "zakatNisabNeedsPrice": "Saisissez le prix du métal pour calculer le nisab.",
   "zakatPriceUpdating": "Mise à jour des prix de l’or et de l’argent…",
   "@zakatPriceUpdating": {
     "description": "Zakat: while the market prices update automatically"

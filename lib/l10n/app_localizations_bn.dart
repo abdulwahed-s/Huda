@@ -5269,6 +5269,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get zakatPriceYours => 'আপনার দেওয়া দাম';
 
   @override
+  String get zakatNisabNeedsPrice => 'নিসাব হিসাব করতে ধাতুর দাম লিখুন।';
+
+  @override
   String get zakatPriceUpdating => 'সোনা ও রুপার দাম হালনাগাদ হচ্ছে…';
 
   @override

@@ -29,6 +29,12 @@ class ZakatResultCard extends StatelessWidget {
         : '${calc.isZakatDue ? l10n.zakatIsDue : l10n.noZakatDue}. '
               '${l10n.netAssets}: ${ZakatAmounts.format(currency, calc.netAssets)}. '
               '${l10n.zakatNisab}: ${ZakatAmounts.format(currency, calc.nisabValue)}.';
+    if (!calc.hasKnownNisab) {
+      return HudaCard(
+        padding: EdgeInsets.all(space.lg),
+        child: Text(l10n.zakatNisabNeedsPrice),
+      );
+    }
     return HudaCard(
       padding: EdgeInsets.all(space.lg),
       child: LayoutBuilder(
@@ -353,7 +359,7 @@ class ZakatLedgerCard extends StatelessWidget {
           ),
           _LedgerLine(
             label: l10n.nisabThreshold(state.nisabType.metal(l10n)),
-            amount: money(calc.nisabValue),
+            amount: calc.hasKnownNisab ? money(calc.nisabValue) : '—',
             muted: true,
           ),
           if (grow == Duration.zero)

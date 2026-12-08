@@ -1909,6 +1909,7 @@
   "@zakatPriceYours": {
     "description": "Zakat: the metal price was typed by the person, not the market price"
   },
+  "zakatNisabNeedsPrice": "نصاب کا حساب لگانے کے لیے دھات کی قیمت درج کریں۔",
   "zakatPriceUpdating": "سونے اور چاندی کی قیمتیں تازہ ہو رہی ہیں…",
   "@zakatPriceUpdating": {
     "description": "Zakat: while the market prices update automatically"

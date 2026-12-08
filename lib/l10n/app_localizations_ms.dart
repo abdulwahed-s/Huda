@@ -5291,6 +5291,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get zakatPriceYours => 'Harga anda';
 
   @override
+  String get zakatNisabNeedsPrice =>
+      'Masukkan harga logam untuk mengira nisab.';
+
+  @override
   String get zakatPriceUpdating => 'Mengemas kini harga emas dan perak…';
 
   @override

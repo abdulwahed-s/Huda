@@ -2266,6 +2266,7 @@
   "@zakatPriceYours": {
     "description": "Zakat: the metal price was typed by the person, not the market price"
   },
+  "zakatNisabNeedsPrice": "أدخل سعر المعدن لحساب النصاب.",
   "zakatPriceUpdating": "جارٍ تحديث أسعار الذهب والفضة…",
   "@zakatPriceUpdating": {
     "description": "Zakat: while the market prices update automatically"

@@ -1980,6 +1980,7 @@
   "@zakatPriceYours": {
     "description": "Zakat: the metal price was typed by the person, not the market price"
   },
+  "zakatNisabNeedsPrice": "Masukkan harga logam untuk mengira nisab.",
   "zakatPriceUpdating": "Mengemas kini harga emas dan perak…",
   "@zakatPriceUpdating": {
     "description": "Zakat: while the market prices update automatically"
