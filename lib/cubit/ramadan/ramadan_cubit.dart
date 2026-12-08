@@ -18,12 +18,15 @@ class RamadanCubit extends Cubit<RamadanState> with SafeEmit<RamadanState> {
   static const _lonKey = PrayerTimesCalculator.lonKey;
   static const _ramadanHijriMonth = 9;
   final HijriCalendarService? _hijriCalendarService;
+  final DateTime Function() _now;
   final UmmAlQuraCalendar _fallbackCalendar = UmmAlQuraCalendar();
 
   RamadanCubit(
     this.cacheHelper, {
     HijriCalendarService? hijriCalendarService,
+    DateTime Function()? now,
   })  : _hijriCalendarService = hijriCalendarService,
+        _now = now ?? DateTime.now,
         super(RamadanInitial());
 
   Future<void> loadRamadanData() async {
@@ -44,7 +47,7 @@ class RamadanCubit extends Cubit<RamadanState> with SafeEmit<RamadanState> {
         await cacheHelper.saveData(key: _lonKey, value: lon.toString());
       }
 
-      final now = DateTime.now();
+      final now = _now();
       final todayHijri = _toHijri(now);
       final isRamadan = todayHijri.month == _ramadanHijriMonth;
       final currentDay = isRamadan ? todayHijri.day : 0;
@@ -119,7 +122,7 @@ class RamadanCubit extends Cubit<RamadanState> with SafeEmit<RamadanState> {
   List<RamadanDayInfo> _buildRamadanDays(int hijriYear, DateTime now) {
     final List<RamadanDayInfo> days = [];
 
-    DateTime? ramadanStart = _findRamadanStart(hijriYear);
+    DateTime? ramadanStart = _findRamadanStart(hijriYear, now);
     if (ramadanStart == null) return days;
 
     for (int day = 1; day <= 30; day++) {
@@ -140,8 +143,7 @@ class RamadanCubit extends Cubit<RamadanState> with SafeEmit<RamadanState> {
     return days;
   }
 
-  DateTime? _findRamadanStart(int hijriYear) {
-    final now = DateTime.now();
+  DateTime? _findRamadanStart(int hijriYear, DateTime now) {
 
     // Up to a year back: the last Ramadan began at most ~354 days ago.
     for (int i = -400; i <= 200; i++) {

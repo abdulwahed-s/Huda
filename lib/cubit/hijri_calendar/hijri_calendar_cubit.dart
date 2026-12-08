@@ -31,9 +31,10 @@ class HijriCalendarCubit extends Cubit<HijriCalendarState> {
   final NotificationOrchestrator? _reminders;
   final now = DateTime.now();
 
-  Future<void> _loadEvents() async {
+  void _loadEvents() {
     final data = cacheHelper.getData(key: 'events');
-    if (data != null) {
+    if (data is! String) return;
+    try {
       final decoded = json.decode(data) as Map<String, dynamic>;
       final loaded = decoded.map((key, value) {
         final list = (value as List)
@@ -42,6 +43,10 @@ class HijriCalendarCubit extends Cubit<HijriCalendarState> {
         return MapEntry(key, list);
       });
       emit(state.copyWith(events: loaded));
+    } on FormatException {
+      // A truncated preference leaves the calendar empty.
+    } on TypeError {
+      // An unsupported saved shape leaves the calendar empty.
     }
   }
 
