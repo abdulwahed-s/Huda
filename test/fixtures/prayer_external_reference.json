@@ -1,0 +1,47 @@
+{
+  "source": "https://aladhan.com/prayer-times-api",
+  "toleranceMinutes": 4,
+  "toleranceReason": "Independent solar implementation, method-specific minute adjustments, and rounding.",
+  "cases": [
+    {
+      "city": "Muscat",
+      "date": "2027-01-15",
+      "method": "muslimWorldLeague",
+      "madhab": "shafi",
+      "source": "https://api.aladhan.com/v1/timings/15-01-2027?latitude=23.588&longitude=58.3829&method=3&school=0&timezonestring=Asia%2FMuscat",
+      "localTimes": {"fajr": "05:31", "sunrise": "06:51", "dhuhr": "12:16", "asr": "15:19", "maghrib": "17:41", "isha": "18:56"}
+    },
+    {
+      "city": "New York",
+      "date": "2027-01-15",
+      "method": "northAmerica",
+      "madhab": "shafi",
+      "source": "https://api.aladhan.com/v1/timings/15-01-2027?latitude=40.7128&longitude=-74.006&method=2&school=0&timezonestring=America%2FNew_York",
+      "localTimes": {"fajr": "05:58", "sunrise": "07:18", "dhuhr": "12:05", "asr": "14:33", "maghrib": "16:53", "isha": "18:14"}
+    },
+    {
+      "city": "Cairo",
+      "date": "2027-01-15",
+      "method": "egyptian",
+      "madhab": "shafi",
+      "source": "https://api.aladhan.com/v1/timings/15-01-2027?latitude=30.0444&longitude=31.2357&method=5&school=0&timezonestring=Africa%2FCairo",
+      "localTimes": {"fajr": "05:21", "sunrise": "06:52", "dhuhr": "12:04", "asr": "14:57", "maghrib": "17:17", "isha": "18:39"}
+    },
+    {
+      "city": "Karachi",
+      "date": "2027-01-15",
+      "method": "karachi",
+      "madhab": "hanafi",
+      "source": "https://api.aladhan.com/v1/timings/15-01-2027?latitude=24.8607&longitude=67.0011&method=1&school=1&timezonestring=Asia%2FKarachi",
+      "localTimes": {"fajr": "05:58", "sunrise": "07:19", "dhuhr": "12:41", "asr": "16:28", "maghrib": "18:04", "isha": "19:24"}
+    },
+    {
+      "city": "Makkah",
+      "date": "2027-01-15",
+      "method": "ummAlQura",
+      "madhab": "shafi",
+      "source": "https://api.aladhan.com/v1/timings/15-01-2027?latitude=21.4225&longitude=39.8262&method=4&school=0&timezonestring=Asia%2FRiyadh",
+      "localTimes": {"fajr": "05:41", "sunrise": "07:01", "dhuhr": "12:30", "asr": "15:37", "maghrib": "17:59", "isha": "19:29"}
+    }
+  ]
+}
