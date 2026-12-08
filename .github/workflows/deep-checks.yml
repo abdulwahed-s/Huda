@@ -1,0 +1,126 @@
+name: Weekly deep checks
+
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.44.7'
+  TZ: UTC
+
+concurrency:
+  group: deep-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  timezone-freshness:
+    name: Bundled timezone freshness
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - name: Compare with the latest IANA release
+        run: time python3 .github/scripts/check-tzdata.py
+
+  prayer-sweep:
+    name: Prayer-time sweep and reference timings
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - name: Sweep the coming year
+        env:
+          HUDA_SWEEP_OUTPUT: ${{ runner.temp }}/prayer-samples
+        run: time flutter test tools/prayer_sweep_test.dart --reporter expanded
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: prayer-sweep-native-samples
+          path: ${{ runner.temp }}/prayer-samples/
+          if-no-files-found: error
+
+  native-prayer-samples:
+    name: Kotlin and C# prayer sweep parity
+    needs: prayer-sweep
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: prayer-sweep-native-samples
+          path: ${{ runner.temp }}/prayer-samples
+      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Install Android SDK and resolve Flutter dependencies
+        run: |
+          sdk_root=${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK is required}}
+          "$sdk_root/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$sdk_root" \
+            'platforms;android-37.0' 'build-tools;37.0.0'
+          flutter pub get
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: windows/prayer_taskbar/global.json
+      - name: Verify Kotlin samples
+        working-directory: android
+        env:
+          HUDA_SWEEP_KOTLIN_FIXTURE: ${{ runner.temp }}/prayer-samples/kotlin.json
+        run: time ./gradlew --max-workers=2 :prayer_core:testDebugUnitTest --tests '*NativePrayerParityTest'
+      - name: Verify C# samples
+        if: ${{ !cancelled() }}
+        env:
+          HUDA_SWEEP_DOTNET_FIXTURE: ${{ runner.temp }}/prayer-samples/dotnet.json
+        run: >-
+          time dotnet test windows/prayer_taskbar/Huda.PrayerTaskbar.Tests/Huda.PrayerTaskbar.Tests.csproj
+          --filter FullyQualifiedName~FinalUtcEventsAgreeWithHuda
+          --logger 'trx;LogFileName=tests.trx' --results-directory "$RUNNER_TEMP/native-tests"
+      - name: Summarize native parity
+        if: ${{ !cancelled() }}
+        run: >-
+          python3 .github/scripts/native-test-summary.py
+          'Kotlin=build/prayer_core/test-results/testDebugUnitTest/TEST-*.xml'
+          "C#=$RUNNER_TEMP/native-tests/tests.trx"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ failure() }}
+        with:
+          name: prayer-sweep-native-results
+          path: |
+            build/prayer_core/test-results/testDebugUnitTest/TEST-*.xml
+            ${{ runner.temp }}/native-tests/
+          if-no-files-found: ignore
+
+  android-versions:
+    name: Android API ${{ matrix.api }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The app inherits Flutter's minSdk 24. The first extra probe is API 26.
+        api: ['26', '31', '34']
+    uses: ./.github/workflows/android-launch.yml
+    with:
+      source_ref: ${{ github.sha }}
+      api: ${{ matrix.api }}
+      target: default
+      instrumentation: ${{ matrix.api == '34' && 'acceptance' || 'none' }}
