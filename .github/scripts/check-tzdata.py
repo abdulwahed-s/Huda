@@ -104,6 +104,41 @@ def mismatches(record, raw, start, end):
     return ranges, fixture_differences
 
 
+def utc_timestamp(text):
+    return int(datetime.fromisoformat(text).timestamp())
+
+
+class KnownDifferences:
+    def __init__(self, entries, bundled, reference, start, end):
+        self._pending = []
+        self._stale = []
+        for entry in entries:
+            zone = entry["zone"]
+            first = max(start, utc_timestamp(entry["fromUtc"]))
+            last = min(end, utc_timestamp(entry["untilUtc"]))
+            if bundled >= entry["expiresWhenBundledAtLeast"]:
+                self._stale.append(f"- {zone}: known item resolved, remove it (bundled {bundled}).")
+            elif first >= last or (bundled, reference) != (entry["bundledVersion"], entry["referenceVersion"]):
+                self._stale.append(f"- {zone}: known item is stale for this date range or tzdb version pair.")
+            else:
+                offsets = entry["bundledOffsetSeconds"], entry["referenceOffsetSeconds"]
+                self._pending.append((zone, (first, last, *offsets), entry["reason"]))
+
+    def match(self, zone, observed):
+        for index, (name, expected, reason) in enumerate(self._pending):
+            if (zone, observed) == (name, expected):
+                self._pending.pop(index)
+                return reason
+        return None
+
+    def stale_items(self):
+        return [
+            *self._stale,
+            *(f"- {zone}: recorded difference was not observed as specified, review or remove the known item."
+              for zone, _, _ in self._pending),
+        ]
+
+
 def main():
     start = sys.argv[1] if len(sys.argv) == 2 else datetime.now(UTC).date().isoformat()
     rows = iter(subprocess.check_output(
@@ -118,6 +153,10 @@ def main():
             f"Huda tzdb **{span['version']}** vs. IANA **{reference}**. "
             f"UTC window {stamp(span['start'])} to {stamp(span['end'])}.",
         ]
+        entries = Path(".github/deep-checks/known-tz-differences.json")
+        known = KnownDifferences(json.loads(entries.read_text()), span["version"],
+                                 reference, span["start"], span["end"])
+        acknowledged = []
         differences = []
         zones = 0
         fixture_samples = 0
@@ -134,16 +173,24 @@ def main():
                 differences.append(f"- {name} is absent from IANA {reference}.")
                 continue
             ranges, fixtures = mismatches(record, file.read_bytes(), span["start"], span["end"])
-            for first, last, huda, latest in ranges:
-                differences.append(f"- {name} from {stamp(first)} until {stamp(last)} "
-                                   f"has Huda {offset_label(huda)} and IANA {offset_label(latest)}.")
+            for observed in ranges:
+                first, last, huda, latest = observed
+                detail = (f"{name} from {stamp(first)} until {stamp(last)} "
+                          f"has Huda {offset_label(huda)} and IANA {offset_label(latest)}.")
+                if reason := known.match(name, observed):
+                    acknowledged.append(f"- **Known** — {detail} {reason}")
+                else:
+                    differences.append(f"- {detail}")
             if fixtures:
                 instant, huda, latest = fixtures[0]
                 differences.append(f"- {name} has {len(fixtures)} affected parity instants. "
                                    f"At {stamp(instant)} Huda uses {offset_label(huda)} "
                                    f"and IANA uses {offset_label(latest)}.")
         summary.append(f"Checked **{zones} zones** and **{fixture_samples} fixed fixture instants**.")
-        summary.extend(differences or ["All checked offsets agree."])
+        summary.extend(acknowledged)
+        differences.extend(known.stale_items())
+        summary.extend(differences or ["All other checked offsets agree." if acknowledged
+                                       else "All checked offsets agree."])
         if differences:
             summary.append("Update the Dart `timezone` package and verify the fixtures again. "
                            "Check Android and Apple OS tzdata and the Noda Time TZDB bundled by "

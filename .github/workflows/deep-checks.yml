@@ -28,6 +28,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
+      - run: python3 .github/scripts/test_check_tzdata.py
       - name: Compare with the latest IANA release
         run: time python3 .github/scripts/check-tzdata.py
 

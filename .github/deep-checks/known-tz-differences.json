@@ -1,0 +1,24 @@
+[
+  {
+    "zone": "America/Havana",
+    "fromUtc": "2026-11-01T05:00:00Z",
+    "untilUtc": "2027-03-14T05:00:00Z",
+    "bundledVersion": "2026e",
+    "referenceVersion": "2026f",
+    "bundledOffsetSeconds": -18000,
+    "referenceOffsetSeconds": -14400,
+    "expiresWhenBundledAtLeast": "2026f",
+    "reason": "Cuba deferred the November 2026 clock change. The current Dart timezone package still ships 2026e."
+  },
+  {
+    "zone": "Cuba",
+    "fromUtc": "2026-11-01T05:00:00Z",
+    "untilUtc": "2027-03-14T05:00:00Z",
+    "bundledVersion": "2026e",
+    "referenceVersion": "2026f",
+    "bundledOffsetSeconds": -18000,
+    "referenceOffsetSeconds": -14400,
+    "expiresWhenBundledAtLeast": "2026f",
+    "reason": "IANA alias for America/Havana, affected by the same deferred clock change."
+  }
+]
