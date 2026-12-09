@@ -1,8 +1,5 @@
 // Weekly only: TZ=UTC flutter test tools/prayer_sweep_test.dart.
 // Set HUDA_SWEEP_OUTPUT to emit inputs and Dart results for native tests.
-// Current unresolved cases include discontinuities when automatic fallback
-// starts or ends, and missing or coincident Asr and Dhuhr near polar night.
-// Choosing how to estimate these events needs a calculation-policy decision.
 import 'dart:convert';
 import 'dart:io';
 
@@ -12,6 +9,7 @@ import 'package:huda/core/services/prayer_notification_models.dart';
 import 'package:huda/core/services/prayer_time_zone_service.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 const _prayers = [
   Prayer.fajr,
@@ -135,6 +133,31 @@ class _Findings {
   }
 }
 
+// If a calculated wall clock falls in a DST gap, the zone resolver shifts it
+// into the first interval after the transition. Remove that extra shift only
+// when it explains the daily jump, including the next day's return.
+int _springGapSeconds(tz.Location zone, DateTime instant) {
+  final millis = instant.millisecondsSinceEpoch;
+  final current = zone.lookupTimeZone(millis);
+  final before = zone.timeZone(current.start - 1);
+  final gap = current.timeZone.offset - before.offset;
+  return gap > Duration.zero && millis - current.start < gap.inMilliseconds
+      ? gap.inSeconds
+      : 0;
+}
+
+bool _nearSolarMidnight(DailyPrayerTimes day, Prayer prayer) {
+  final dawn = day.sunriseInstantUtc;
+  final dusk = day.maghribInstantUtc;
+  final event = day.instantForPrayer(prayer);
+  if (dawn == null || dusk == null || event == null) return false;
+  final night = dawn.difference(dusk).inSeconds % 86400;
+  final midpoint = prayer == Prayer.fajr
+      ? dawn.subtract(Duration(seconds: night ~/ 2))
+      : dusk.add(Duration(seconds: night ~/ 2));
+  return event.difference(midpoint).inMinutes.abs() <= 120;
+}
+
 void main() {
   test(
     'coming year has consistent UTC prayer schedules',
@@ -165,12 +188,12 @@ void main() {
         3 * days.length ~/ 4,
       };
       var total = 0;
-      var allowedMissing = 0;
+      final exceptions = <String, int>{};
+      void accept(String name) =>
+          exceptions.update(name, (value) => value + 1, ifAbsent: () => 1);
 
       for (final city in _cities) {
         final zone = PrayerTimeZoneService.location(city.zone);
-        int offset(DateTime instant) =>
-            zone.timeZone(instant.millisecondsSinceEpoch).offset.inSeconds;
         for (final method in PrayerTimesCalculator.pickerMethodTokens) {
           final effective = PrayerTimesCalculator.resolveMethod(
             method,
@@ -180,6 +203,7 @@ void main() {
             for (final rule in _rules.keys) {
               final previous = List<DateTime?>.filled(_prayers.length, null);
               var previousRamadan = false;
+              DailyPrayerTimes? previousDay;
               for (var i = 0; i < days.length; i++) {
                 final (day, ramadan) = days[i];
                 final result = _compute(city, day, method, madhab, rule);
@@ -187,8 +211,6 @@ void main() {
                 String label(Prayer prayer) =>
                     '${city.name}, ${_date(day)}, $method/${madhab.name}/${rule.name}, ${prayer.name}';
                 DateTime? last;
-                final polarDay =
-                    result.sunriseInstantUtc == null && city.lat.abs() >= 65;
                 for (var p = 0; p < _prayers.length; p++) {
                   final prayer = _prayers[p];
                   final instant = result.instantForPrayer(prayer);
@@ -197,9 +219,12 @@ void main() {
                   if (instant == null) {
                     final twilight =
                         prayer == Prayer.fajr || prayer == Prayer.isha;
-                    if ((polarDay && prayer != Prayer.dhuhr) ||
-                        (twilight && rule == HighLatitudeRule.none)) {
-                      allowedMissing++;
+                    if (twilight &&
+                        rule == HighLatitudeRule.none &&
+                        city.lat.abs() >= 45 &&
+                        result.sunriseInstantUtc != null &&
+                        result.maghribInstantUtc != null) {
+                      accept('None leaves unreachable twilight unavailable');
                     } else {
                       findings.add(
                         'Unavailable without a matching rule',
@@ -218,34 +243,63 @@ void main() {
                   }
                   last = instant;
                   if (yesterday == null) continue;
-                  final offsetChange = offset(instant) - offset(yesterday);
-                  final localStep =
-                      instant.difference(yesterday).inSeconds -
-                      86400 +
-                      offsetChange;
                   final ramadanStep =
                       prayer == Prayer.isha &&
                           effective == CalculationMethod.ummAlQura &&
                           ramadan != previousRamadan
                       ? (ramadan ? 1800 : -1800)
                       : 0;
-                  final utcStep = localStep - offsetChange;
+                  final utcStep =
+                      instant.difference(yesterday).inSeconds - 86400;
+                  if (utcStep.abs() <= 1200) continue;
+                  var unexplained = utcStep;
                   final withRamadan = utcStep - ramadanStep;
-                  // A night-fraction cap can already constrain Isha on both
-                  // sides of Ramadan, so the interval change may be clipped.
-                  final seasonalStep = withRamadan.abs() < utcStep.abs()
-                      ? withRamadan
-                      : utcStep;
-                  // Leave room for rounding and steep twilight near the polar
-                  // circle. Any clock jump beyond 20 minutes needs inspection.
-                  if (seasonalStep.abs() > 1200) {
-                    findings.add(
-                      'Discontinuous day-to-day times',
-                      city.name,
-                      '${label(prayer)}: ${seasonalStep ~/ 60} min beyond DST/Ramadan',
-                    );
+                  // The cap can absorb the interval change on both sides of Ramadan.
+                  if (withRamadan.abs() < unexplained.abs()) {
+                    unexplained = withRamadan;
+                    if (unexplained.abs() <= 1200) {
+                      accept('Umm al-Qura Ramadan Isha interval');
+                      continue;
+                    }
                   }
+                  final gapChange =
+                      _springGapSeconds(zone, instant) -
+                      _springGapSeconds(zone, yesterday);
+                  final withoutGap = unexplained - gapChange;
+                  if (withoutGap.abs() < unexplained.abs()) {
+                    unexplained = withoutGap;
+                    if (unexplained.abs() <= 1200) {
+                      accept('DST gap shifted the resolved wall time');
+                      continue;
+                    }
+                  }
+
+                  final twilight =
+                      prayer == Prayer.fajr || prayer == Prayer.isha;
+                  // A solar-angle crossing speeds up near its limit. With the
+                  // midpoint rule it can also switch to the midpoint bound.
+                  // An hour still bounds this step near solar midnight.
+                  if (twilight &&
+                      city.lat.abs() >= 45 &&
+                      unexplained.abs() <= 3600 &&
+                      (rule == HighLatitudeRule.none ||
+                          rule == HighLatitudeRule.middleOfTheNight) &&
+                      (_nearSolarMidnight(result, prayer) ||
+                          _nearSolarMidnight(previousDay!, prayer))) {
+                    accept(
+                      rule == HighLatitudeRule.none
+                          ? 'None follows steep twilight near solar midnight'
+                          : 'Middle of the night reaches the midnight bound',
+                    );
+                    continue;
+                  }
+                  findings.add(
+                    'Discontinuous day-to-day times',
+                    city.name,
+                    '${label(prayer)}: ${unexplained ~/ 60} min beyond DST/Ramadan',
+                  );
                 }
+                previousDay = result;
                 previousRamadan = ramadan;
                 if ((sampleOffsets.contains(i) ||
                         (city.name == 'Tromsø' &&
@@ -289,8 +343,11 @@ void main() {
           '## Prayer-time sweep',
           '${_date(first)} through ${_date(days.last.$1)}. **$total schedules** in '
               '${timer.elapsed.inSeconds}s across ${_cities.length} cities. '
-              '$allowedMissing unavailable events under polar conditions or the unadjusted rule. '
               '${kotlinRows.length} schedules sampled for native parity.',
+          '### Rule and calendar exceptions',
+          for (final entry in exceptions.entries)
+            '- ${entry.key}: ${entry.value}',
+          if (findings.counts.isEmpty) 'No unexplained findings.',
           ...findings.lines,
         ].join('\n\n'),
       );

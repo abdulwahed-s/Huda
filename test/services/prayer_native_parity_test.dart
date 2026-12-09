@@ -22,6 +22,219 @@ typedef _Json = Map<String, dynamic>;
 final _regenerate =
     Platform.environment['HUDA_REGENERATE_PRAYER_FIXTURES'] == '1';
 
+// Inputs are shared when generating both native fixture formats.
+const _highLatitudeCases = [
+  (
+    'london-before-fallback',
+    '2027-05-21',
+    51.5072,
+    -0.1276,
+    'GB',
+    'Europe/London',
+    'automatic',
+    'auto',
+  ),
+  (
+    'london-after-fallback',
+    '2027-05-22',
+    51.5072,
+    -0.1276,
+    'GB',
+    'Europe/London',
+    'automatic',
+    'auto',
+  ),
+  (
+    'london-midsummer',
+    '2027-06-21',
+    51.5072,
+    -0.1276,
+    'GB',
+    'Europe/London',
+    'automatic',
+    'auto',
+  ),
+  (
+    'oslo-before-fallback',
+    '2027-04-19',
+    59.9139,
+    10.7522,
+    'NO',
+    'Europe/Oslo',
+    'automatic',
+    'auto',
+  ),
+  (
+    'oslo-after-fallback',
+    '2027-04-20',
+    59.9139,
+    10.7522,
+    'NO',
+    'Europe/Oslo',
+    'automatic',
+    'auto',
+  ),
+  (
+    'tromso-january-asr',
+    '2027-01-15',
+    69.6492,
+    18.9553,
+    'NO',
+    'Europe/Oslo',
+    'automatic',
+    'auto',
+  ),
+  (
+    'tromso-polar-day',
+    '2027-06-21',
+    69.6492,
+    18.9553,
+    'NO',
+    'Europe/Oslo',
+    'automatic',
+    'auto',
+  ),
+  (
+    'tromso-polar-night',
+    '2027-12-21',
+    69.6492,
+    18.9553,
+    'NO',
+    'Europe/Oslo',
+    'automatic',
+    'auto',
+  ),
+  (
+    'tromso-polar-day-none',
+    '2027-06-21',
+    69.6492,
+    18.9553,
+    'NO',
+    'Europe/Oslo',
+    'none',
+    'auto',
+  ),
+  (
+    'puerto-toro-summer',
+    '2027-12-21',
+    -55.081,
+    -67.074,
+    'CL',
+    'America/Punta_Arenas',
+    'automatic',
+    'auto',
+  ),
+  (
+    'ushuaia-summer',
+    '2027-12-21',
+    -54.8019,
+    -68.303,
+    'AR',
+    'America/Argentina/Ushuaia',
+    'automatic',
+    'auto',
+  ),
+  (
+    'tromso-blend-before',
+    '2027-07-20',
+    69.6492,
+    18.9553,
+    'NO',
+    'Europe/Oslo',
+    'automatic',
+    'auto',
+  ),
+  (
+    'tromso-blend-after',
+    '2027-07-21',
+    69.6492,
+    18.9553,
+    'NO',
+    'Europe/Oslo',
+    'automatic',
+    'auto',
+  ),
+  (
+    'tromso-tiny-night',
+    '2027-07-26',
+    69.6492,
+    18.9553,
+    'NO',
+    'Europe/Oslo',
+    'seventhOfTheNight',
+    'southKorea',
+  ),
+];
+
+void _addKotlinCases(_Json fixture) {
+  final rows = (fixture['cases'] as List).cast<_Json>();
+  final template = rows.first;
+  final names = rows.map((row) => row['name']).toSet();
+  for (final (name, date, lat, lon, country, zone, rule, methodToken)
+      in _highLatitudeCases) {
+    if (names.contains(name)) continue;
+    rows.add({
+      'name': name,
+      'date': date,
+      'input': {
+        ...template['input'] as _Json,
+        'latitude': lat,
+        'longitude': lon,
+        'countryCode': country,
+        'timeZoneId': zone,
+        'highLatitude': rule,
+        'method': methodToken,
+      },
+      'expected': <String, dynamic>{
+        for (final key in (template['expected'] as _Json).keys) key: null,
+      },
+    });
+  }
+}
+
+void _addDotnetCases(_Json fixture) {
+  final rows = (fixture['fixtures'] as List).cast<_Json>();
+  final template = rows.first['configuration'] as _Json;
+  final names = rows.map((row) => row['name']).toSet();
+  for (final (name, date, lat, lon, country, zone, rule, methodToken)
+      in _highLatitudeCases) {
+    if (names.contains(name)) continue;
+    final method = PrayerTimesCalculator.resolveMethod(methodToken, country);
+    final params = method.getParameters();
+    rows.add({
+      'name': name,
+      'date': date,
+      'configuration': {
+        ...template,
+        'location': {
+          ...template['location'] as _Json,
+          'latitude': lat,
+          'longitude': lon,
+          'countryCode': country,
+          'timeZoneId': zone,
+          'countryName': null,
+        },
+        'calculation': {
+          ...template['calculation'] as _Json,
+          'methodChoice': methodToken,
+          'methodKey': method.key,
+          'highLatitudeRule': rule == 'seventhOfTheNight'
+              ? 'seventh_of_night'
+              : rule,
+          'fajrAngle': params.fajrAngle,
+          'maghribIsInterval': params.maghribIsInterval,
+          'maghribValue': params.maghribValue,
+          'ishaIsInterval': params.ishaIsInterval,
+          'ishaValue': params.ishaValue,
+        },
+      },
+      'expectedUtc': <String, dynamic>{
+        for (final name in PrayerTimesCalculator.offsetPrayerKeys) name: null,
+      },
+    });
+  }
+}
+
 Map<Prayer, DateTime> _instants(_Json location, _Json settings, String date) {
   final angles = settings['angles'] as _Json;
   const highLatitudeAliases = {
@@ -79,6 +292,7 @@ void main() {
     'Dart regenerates all Kotlin prayer instants and local occurrence IDs',
     () {
       final fixture = _read(_kotlinPath);
+      if (_regenerate) _addKotlinCases(fixture);
       final differences = <String>[];
       for (final row in (fixture['cases'] as List).cast<_Json>()) {
         final input = row['input'] as _Json;
@@ -129,6 +343,7 @@ void main() {
 
   test('Dart regenerates all C# prayer, countdown and wall-time cases', () {
     final fixture = _read(_dotnetPath);
+    if (_regenerate) _addDotnetCases(fixture);
     final differences = <String>[];
     for (final row in (fixture['fixtures'] as List).cast<_Json>()) {
       final config = row['configuration'] as _Json;
@@ -216,7 +431,8 @@ void main() {
 const _applePath = 'test/fixtures/mac_prayer_calculation_parity.json';
 
 _Json _appleFixture(_Json fixture) {
-  const names = {
+  final names = {
+    for (final item in _highLatitudeCases) item.$1,
     'method-muslimWorldLeague',
     'method-karachi',
     'makkah-2026-02-18',

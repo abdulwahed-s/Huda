@@ -461,10 +461,10 @@
       },
       "expected": {
         "fajr": null,
-        "sunrise": null,
+        "sunrise": 1781996820000,
         "dhuhr": 1782038760000,
-        "asr": 1782057480000,
-        "maghrib": null,
+        "asr": 1782056580000,
+        "maghrib": 1782080700000,
         "isha": null
       }
     },
@@ -564,12 +564,740 @@
         "localeCode": "en"
       },
       "expected": {
-        "fajr": 1810508940000,
-        "sunrise": 1810509480000,
+        "fajr": 1810508580000,
+        "sunrise": 1810510260000,
         "dhuhr": 1810550460000,
-        "asr": 1810567680000,
-        "maghrib": 1810591980000,
-        "isha": 1810592520000
+        "asr": 1810567620000,
+        "maghrib": 1810591080000,
+        "isha": 1810592640000
+      }
+    },
+    {
+      "name": "london-before-fallback",
+      "dateMillis": 1810897200000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/London",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 51.5072,
+          "longitude": -0.1276,
+          "altitude": 0,
+          "timeZoneId": "Europe/London",
+          "countryCode": "GB",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1810863300000,
+        "sunrise": 1810872060000,
+        "dhuhr": 1810900620000,
+        "asr": 1810915920000,
+        "maghrib": 1810929240000,
+        "isha": 1810937520000
+      }
+    },
+    {
+      "name": "london-after-fallback",
+      "dateMillis": 1810983600000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/London",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 51.5072,
+          "longitude": -0.1276,
+          "altitude": 0,
+          "timeZoneId": "Europe/London",
+          "countryCode": "GB",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1810949640000,
+        "sunrise": 1810958340000,
+        "dhuhr": 1810987020000,
+        "asr": 1811002380000,
+        "maghrib": 1811015760000,
+        "isha": 1811023980000
+      }
+    },
+    {
+      "name": "london-midsummer",
+      "dateMillis": 1813575600000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/London",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 51.5072,
+          "longitude": -0.1276,
+          "altitude": 0,
+          "timeZoneId": "Europe/London",
+          "countryCode": "GB",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1813541460000,
+        "sunrise": 1813549380000,
+        "dhuhr": 1813579320000,
+        "asr": 1813595100000,
+        "maghrib": 1813609260000,
+        "isha": 1813616820000
+      }
+    },
+    {
+      "name": "oslo-before-fallback",
+      "dateMillis": 1808128800000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 59.9139,
+          "longitude": 10.7522,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1808096760000,
+        "sunrise": 1808106600000,
+        "dhuhr": 1808133360000,
+        "asr": 1808147460000,
+        "maghrib": 1808160240000,
+        "isha": 1808169540000
+      }
+    },
+    {
+      "name": "oslo-after-fallback",
+      "dateMillis": 1808215200000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 59.9139,
+          "longitude": 10.7522,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1808183100000,
+        "sunrise": 1808192820000,
+        "dhuhr": 1808219760000,
+        "asr": 1808233920000,
+        "maghrib": 1808246760000,
+        "isha": 1808255940000
+      }
+    },
+    {
+      "name": "tromso-january-asr",
+      "dateMillis": 1800010800000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 69.6492,
+          "longitude": 18.9553,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1799989920000,
+        "sunrise": 1800005940000,
+        "dhuhr": 1800010380000,
+        "asr": 1800010560000,
+        "maghrib": 1800015060000,
+        "isha": 1800030300000
+      }
+    },
+    {
+      "name": "tromso-polar-day",
+      "dateMillis": 1813572000000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 69.6492,
+          "longitude": 18.9553,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1813532040000,
+        "sunrise": 1813532820000,
+        "dhuhr": 1813574760000,
+        "asr": 1813592580000,
+        "maghrib": 1813616700000,
+        "isha": 1813617420000
+      }
+    },
+    {
+      "name": "tromso-polar-night",
+      "dateMillis": 1829386800000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 69.6492,
+          "longitude": 18.9553,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1829366160000,
+        "sunrise": 1829380980000,
+        "dhuhr": 1829385720000,
+        "asr": 1829385960000,
+        "maghrib": 1829390460000,
+        "isha": 1829404680000
+      }
+    },
+    {
+      "name": "tromso-polar-day-none",
+      "dateMillis": 1813572000000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 69.6492,
+          "longitude": 18.9553,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "none",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": null,
+        "sunrise": 1813532820000,
+        "dhuhr": 1813574760000,
+        "asr": 1813592580000,
+        "maghrib": 1813616700000,
+        "isha": null
+      }
+    },
+    {
+      "name": "puerto-toro-summer",
+      "dateMillis": 1829401200000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "America/Punta_Arenas",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": -55.081,
+          "longitude": -67.074,
+          "altitude": 0,
+          "timeZoneId": "America/Punta_Arenas",
+          "countryCode": "CL",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "northAmerica",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1829369100000,
+        "sunrise": 1829375040000,
+        "dhuhr": 1829406360000,
+        "asr": 1829422620000,
+        "maghrib": 1829437680000,
+        "isha": 1829443620000
+      }
+    },
+    {
+      "name": "ushuaia-summer",
+      "dateMillis": 1829401200000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "America/Argentina/Ushuaia",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": -54.8019,
+          "longitude": -68.303,
+          "altitude": 0,
+          "timeZoneId": "America/Argentina/Ushuaia",
+          "countryCode": "AR",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "northAmerica",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1829369460000,
+        "sunrise": 1829375460000,
+        "dhuhr": 1829406660000,
+        "asr": 1829422860000,
+        "maghrib": 1829437860000,
+        "isha": 1829443860000
+      }
+    },
+    {
+      "name": "tromso-blend-before",
+      "dateMillis": 1816077600000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 69.6492,
+          "longitude": 18.9553,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1816038060000,
+        "sunrise": 1816039320000,
+        "dhuhr": 1816080660000,
+        "asr": 1816098060000,
+        "maghrib": 1816121400000,
+        "isha": 1816122660000
+      }
+    },
+    {
+      "name": "tromso-blend-after",
+      "dateMillis": 1816164000000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 69.6492,
+          "longitude": 18.9553,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "muslimWorldLeague",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "automatic",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1816124400000,
+        "sunrise": 1816125540000,
+        "dhuhr": 1816167060000,
+        "asr": 1816184460000,
+        "maghrib": 1816207920000,
+        "isha": 1816209060000
+      }
+    },
+    {
+      "name": "tromso-tiny-night",
+      "dateMillis": 1816596000000,
+      "schedule": {
+        "version": 1,
+        "deviceTimeZoneId": "Europe/Oslo",
+        "schedulingCapability": "fixture",
+        "location": {
+          "revision": 1,
+          "latitude": 69.6492,
+          "longitude": 18.9553,
+          "altitude": 0,
+          "timeZoneId": "Europe/Oslo",
+          "countryCode": "NO",
+          "mode": "manual",
+          "verified": true,
+          "verificationReasons": [],
+          "locality": null,
+          "countryName": null,
+          "schemaVersion": 1,
+          "timeZoneProvenance": "coordinateResolved",
+          "capturedAtUtc": "2026-01-01T00:00:00.000Z",
+          "committedAtUtc": "2026-01-01T00:00:00.000Z",
+          "source": "explicit"
+        },
+        "methodToken": "southKorea",
+        "madhabToken": "shafi",
+        "highLatitudeRuleToken": "seventhOfTheNight",
+        "customAngles": {
+          "fajr": 18.0,
+          "maghrib": 0.0,
+          "isha": 17.0
+        },
+        "offsets": {
+          "fajr": 0,
+          "sunrise": 0,
+          "dhuhr": 0,
+          "asr": 0,
+          "maghrib": 0,
+          "isha": 0
+        },
+        "localeCode": "en"
+      },
+      "expected": {
+        "fajr": 1816557720000,
+        "sunrise": 1816558500000,
+        "dhuhr": 1816599060000,
+        "asr": 1816616220000,
+        "maghrib": 1816639140000,
+        "isha": 1816639620000
       }
     }
   ]
