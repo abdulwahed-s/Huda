@@ -118,13 +118,14 @@ void main() {
   test('Tromsø keeps a sunset after civil midnight on the prayer day', () {
     final times = PrayerTimesCalculator.compute(
       Coordinates(69.6492, 18.9553),
-      DateTime.utc(2027, 5, 17),
+      DateTime.utc(2027, 7, 21),
       methodToken: 'auto',
       countryCode: 'NO',
       timeZoneName: 'Europe/Oslo',
     );
-    expect(times.maghribInstantUtc, DateTime.utc(2027, 5, 17, 22, 13));
+    expect(times.maghribInstantUtc, DateTime.utc(2027, 7, 21, 22, 12));
     expect(times.maghribInstantUtc!.isAfter(times.asrInstantUtc!), isTrue);
+    expect((times.maghrib!.day, times.maghrib!.hour), (22, 0));
   });
 
   test('Kazan keeps Fajr when it falls before the starting midnight', () {
@@ -150,6 +151,54 @@ void main() {
       highLatitudeRule: HighLatitudeRule.twilightAngle,
     );
     expectOrdered(times);
+  });
+
+  test('polar estimates reach the widget and notification plan', () async {
+    SharedPreferences.setMockInitialValues({});
+    final cache = CacheHelper();
+    await cache.init();
+    final location = prayerLocation().copyWith(
+      latitude: 69.6492,
+      longitude: 18.9553,
+      timeZoneId: 'Europe/Oslo',
+      countryCode: 'NO',
+      locality: 'Tromsø',
+    );
+    final display = prayerDisplay(
+      location,
+      revision: 1,
+    ).withSettings(offsets: {});
+    final now = DateTime.utc(2027, 6, 21, 10);
+    final plan = PrayerNotificationPlanner(cache).buildFromConfiguration(
+      now: now,
+      maxEvents: 10,
+      horizon: const Duration(hours: 14),
+      configuration: PrayerScheduleConfiguration.fromDisplay(
+        display,
+        deviceTimeZoneId: location.timeZoneId,
+        localeCode: 'en',
+      ),
+    )!;
+    final payload = PrayerWidgetService.displayPayload(
+      display,
+      cacheHelper: cache,
+      now: now,
+    );
+    final days = payload['precomputedDays'] as Map;
+    final day = days['2027-06-21'] as Map;
+    for (final (prayer, instant) in [
+      (Prayer.asr, DateTime.utc(2027, 6, 21, 15, 43)),
+      (Prayer.maghrib, DateTime.utc(2027, 6, 21, 22, 25)),
+      (Prayer.isha, DateTime.utc(2027, 6, 21, 22, 37)),
+    ]) {
+      expect(day[prayer.name], instant.millisecondsSinceEpoch);
+      expect(
+        plan.events
+            .where((event) => event.prayer == prayer)
+            .map((event) => event.scheduledInstantUtc),
+        contains(instant),
+      );
+    }
   });
 
   test(

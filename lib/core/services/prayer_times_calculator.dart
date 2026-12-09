@@ -104,6 +104,8 @@ class CustomPrayerAngles {
   int get hashCode => Object.hash(fajr, maghrib, isha);
 }
 
+typedef _CivilPrayerDay = ({List<DateTime?> times, bool estimated});
+
 class DailyPrayerTimes {
   const DailyPrayerTimes({
     this.fajr,
@@ -246,8 +248,6 @@ class PrayerTimesCalculator {
 
   static HighLatitudeRule highLatitudeRuleFromToken(String? token) {
     switch (token) {
-      case 'automatic':
-        return HighLatitudeRule.automatic;
       case 'middleOfTheNight':
         return HighLatitudeRule.middleOfTheNight;
       case 'seventhOfTheNight':
@@ -257,7 +257,7 @@ class PrayerTimesCalculator {
       case 'none':
         return HighLatitudeRule.none;
       default:
-        return HighLatitudeRule.automatic;
+        return HighLatitudeRule.twilightAngle;
     }
   }
 
@@ -299,7 +299,9 @@ class PrayerTimesCalculator {
     );
     final params = method.getParameters()
       ..madhab = madhab
-      ..highLatitudeRule = highLatitudeRule
+      ..highLatitudeRule = highLatitudeRule == HighLatitudeRule.automatic
+          ? HighLatitudeRule.twilightAngle
+          : highLatitudeRule
       ..isRamadan = isRamadan;
     if (method == CalculationMethod.ummAlQura &&
         isRamadan &&
@@ -397,13 +399,58 @@ class PrayerTimesCalculator {
       date: date,
       timeZoneName: timeZoneName,
     );
-    final times = PrayerTimes(
-      coordinates,
-      DateComponents(date.year, date.month, date.day),
-      params,
-      utcOffset: calculationOffset,
-      countryCode: countryCode.trim(),
-    );
+    final allowMissingTwilight =
+        params.highLatitudeRule == HighLatitudeRule.none;
+    final civilDay = DateTime.utc(date.year, date.month, date.day);
+    _CivilPrayerDay solve(DateTime day) {
+      final components = DateComponents(day.year, day.month, day.day);
+      PrayerTimes solarTimes(double latitude) => PrayerTimes(
+        Coordinates(
+          latitude,
+          coordinates.longitude,
+          altitude: coordinates.altitude,
+        ),
+        components,
+        params,
+        utcOffset: calculationOffset,
+        countryCode: countryCode.trim(),
+      );
+
+      final raw = solarTimes(coordinates.latitude);
+      final times = _civilTimes(raw);
+      final rawDhuhr = raw.dhuhr;
+      final polarTwilightTie =
+          coordinates.latitude.abs() >= 60 &&
+          ((times[0] != null && times[0] == times[1]) ||
+              (times[5] != null && times[5] == times[4]));
+      if (raw.sunrise != null &&
+          raw.sunset != null &&
+          rawDhuhr != null &&
+          raw.asr?.isAfter(rawDhuhr) == true &&
+          !polarTwilightTie) {
+        return (times: times, estimated: false);
+      }
+
+      // An entire solar day from one latitude preserves the order of the
+      // prayers and their relation to sunrise and sunset.
+      final direction = coordinates.latitude.sign;
+      var latitude = coordinates.latitude.abs();
+      while (latitude.isFinite && latitude > 0) {
+        latitude = latitude > 0.5 ? latitude - 0.5 : 0;
+        final candidate = solarTimes(latitude * direction);
+        final candidateTimes = _civilTimes(candidate);
+        if (candidate.sunset != null &&
+            _orderedTimes(candidateTimes, allowMissingTwilight)) {
+          return (times: candidateTimes, estimated: true);
+        }
+      }
+      return (times: times, estimated: false);
+    }
+
+    final center = solve(civilDay);
+    final civil = center.estimated || coordinates.latitude.abs() >= 60
+        ? _blendPolarDays(civilDay, center, solve)
+        : center.times;
     final calculationTimeZoneName =
         timeZoneName ?? timeZoneNameForCountry(countryCode);
     DateTime? instant(DateTime? wallClock) {
@@ -417,6 +464,90 @@ class PrayerTimesCalculator {
       return _instantUtc(wallClock, calculationOffset);
     }
 
+    final [fajr, sunrise, dhuhr, asrTime, maghrib, isha] = civil;
+    final fajrInstant = instant(fajr);
+    final sunriseInstant = instant(sunrise);
+    final dhuhrInstant = instant(dhuhr);
+    final asrInstant = instant(asrTime);
+    final maghribInstant = instant(maghrib);
+    final ishaInstant = instant(isha);
+    return DailyPrayerTimes(
+      fajr: _wallClockAtInstant(fajrInstant, calculationTimeZoneName, fajr),
+      sunrise: _wallClockAtInstant(
+        sunriseInstant,
+        calculationTimeZoneName,
+        sunrise,
+      ),
+      dhuhr: _wallClockAtInstant(dhuhrInstant, calculationTimeZoneName, dhuhr),
+      asr: _wallClockAtInstant(asrInstant, calculationTimeZoneName, asrTime),
+      maghrib: _wallClockAtInstant(
+        maghribInstant,
+        calculationTimeZoneName,
+        maghrib,
+      ),
+      isha: _wallClockAtInstant(ishaInstant, calculationTimeZoneName, isha),
+      fajrInstantUtc: fajrInstant,
+      sunriseInstantUtc: sunriseInstant,
+      dhuhrInstantUtc: dhuhrInstant,
+      asrInstantUtc: asrInstant,
+      maghribInstantUtc: maghribInstant,
+      ishaInstantUtc: ishaInstant,
+    );
+  }
+
+  static List<DateTime?> _blendPolarDays(
+    DateTime day,
+    _CivilPrayerDay center,
+    _CivilPrayerDay Function(DateTime) solve,
+  ) {
+    // Blend 3 days either side where an estimate contributes. The center
+    // keeps the greatest weight. Every sample uses today's offset and
+    // method parameters so the blend never averages a DST or Ramadan change.
+    const radius = 3;
+    final samples = [
+      for (var delta = -radius; delta <= radius; delta++)
+        (delta, delta == 0 ? center : solve(day.add(Duration(days: delta)))),
+    ];
+    if (!samples.any((sample) => sample.$2.estimated)) return center.times;
+    final blended = <DateTime?>[];
+    for (var index = 0; index < center.times.length; index++) {
+      if (center.times[index] == null) {
+        blended.add(null);
+        continue;
+      }
+      var minutes = 0;
+      var weights = 0;
+      for (final (delta, sample) in samples) {
+        final time = sample.times[index];
+        if (time == null) continue;
+        final weight = radius + 1 - delta.abs();
+        minutes += (time.difference(day).inMinutes - 1440 * delta) * weight;
+        weights += weight;
+      }
+      blended.add(
+        day.add(Duration(minutes: (minutes / weights + 0.5).floor())),
+      );
+    }
+    return blended;
+  }
+
+  static bool _orderedTimes(List<DateTime?> times, bool allowMissingTwilight) {
+    DateTime? previous;
+    for (var index = 0; index < times.length; index++) {
+      final time = times[index];
+      if (time == null) {
+        if (allowMissingTwilight && (index == 0 || index == times.length - 1)) {
+          continue;
+        }
+        return false;
+      }
+      if (previous != null && !time.isAfter(previous)) return false;
+      previous = time;
+    }
+    return true;
+  }
+
+  static List<DateTime?> _civilTimes(PrayerTimes times) {
     // The engine returns minutes modulo 24 hours on the requested date.
     // Restore the civil day before translating the wall clock into an instant.
     const halfDay = Duration(hours: 12);
@@ -445,39 +576,14 @@ class PrayerTimesCalculator {
             rawMaghrib.difference(rawIsha) > halfDay
         ? rawIsha.add(oneDay)
         : rawIsha;
-
-    final fajrInstant = instant(fajr);
-    final sunriseInstant = instant(times.sunrise);
-    final dhuhrInstant = instant(times.dhuhr);
-    final asrInstant = instant(times.asr);
-    final maghribInstant = instant(times.maghrib?.add(eveningShift));
-    final ishaInstant = instant(isha?.add(eveningShift));
-    return DailyPrayerTimes(
-      fajr: _wallClockAtInstant(fajrInstant, calculationTimeZoneName, fajr),
-      sunrise: _wallClockAtInstant(
-        sunriseInstant,
-        calculationTimeZoneName,
-        times.sunrise,
-      ),
-      dhuhr: _wallClockAtInstant(
-        dhuhrInstant,
-        calculationTimeZoneName,
-        times.dhuhr,
-      ),
-      asr: _wallClockAtInstant(asrInstant, calculationTimeZoneName, times.asr),
-      maghrib: _wallClockAtInstant(
-        maghribInstant,
-        calculationTimeZoneName,
-        times.maghrib,
-      ),
-      isha: _wallClockAtInstant(ishaInstant, calculationTimeZoneName, isha),
-      fajrInstantUtc: fajrInstant,
-      sunriseInstantUtc: sunriseInstant,
-      dhuhrInstantUtc: dhuhrInstant,
-      asrInstantUtc: asrInstant,
-      maghribInstantUtc: maghribInstant,
-      ishaInstantUtc: ishaInstant,
-    );
+    return [
+      fajr,
+      sunrise,
+      times.dhuhr,
+      times.asr,
+      times.maghrib?.add(eveningShift),
+      isha?.add(eveningShift),
+    ];
   }
 
   static DailyPrayerTimes computeFromCache(
