@@ -4,6 +4,7 @@ import io.github.abdulwaheds.prayertimeplus.*
 import java.time.*
 import java.time.chrono.HijrahDate
 import java.time.temporal.ChronoField
+import java.time.temporal.ChronoUnit
 
 /** Explicit accepted input, independent of widgets, Flutter and location discovery. */
 data class PrayerCalculationInput(
@@ -27,6 +28,7 @@ object PrayerOccurrenceIdentity {
 object NativePrayerCalculator {
     // Seven days of manual offset plus a possible astronomical date rollover.
     const val SOURCE_DAY_MARGIN = 8L
+    private const val POLAR_BOUNDARY_LATITUDE = 60.0
 
     private fun key(token: String) = when (token) {
         "muslimWorldLeague" -> "mwl"
@@ -46,10 +48,7 @@ object NativePrayerCalculator {
     }
     fun isRamadan(date: LocalDate) = HijrahDate.from(date).get(ChronoField.MONTH_OF_YEAR) == 9
 
-    fun rawTimes(input: PrayerCalculationInput, date: LocalDate): PrayerTimes {
-        require(input.latitude.isFinite() && input.latitude in -90.0..90.0)
-        require(input.longitude.isFinite() && input.longitude in -180.0..180.0)
-        val zone = ZoneId.of(input.timeZoneId)
+    private fun parameters(input: PrayerCalculationInput, date: LocalDate): CalculationParameters {
         val method = methodFrom(input.method, input.countryCode)
         val ramadan = isRamadan(date)
         var parameters = method.parameters().copy(
@@ -59,7 +58,7 @@ object NativePrayerCalculator {
                 "seventhOfTheNight" -> HighLatitudeRule.SEVENTH_OF_THE_NIGHT
                 "twilightAngle" -> HighLatitudeRule.TWILIGHT_ANGLE
                 "none" -> HighLatitudeRule.NONE
-                else -> HighLatitudeRule.AUTOMATIC
+                else -> HighLatitudeRule.TWILIGHT_ANGLE
             }, isRamadan = ramadan,
         )
         if (method == CalculationMethod.UMM_AL_QURA && ramadan && input.countryCode.uppercase() != "SA") {
@@ -70,15 +69,116 @@ object NativePrayerCalculator {
                 maghribIsInterval = false, maghribValue = input.maghribAngle,
                 ishaIsInterval = false, ishaValue = input.ishaAngle)
         }
-        return PrayerTimes(Coordinates(input.latitude, input.longitude),
-            DateComponents(date.year, date.monthValue, date.dayOfMonth), parameters,
-            date.atTime(LocalTime.NOON).atZone(zone).offset, countryCode = input.countryCode)
+        return parameters
     }
+
+    private data class CivilDay(
+        val times: List<LocalDateTime?>,
+        val estimated: Boolean,
+    )
+
+    private val prayers = listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha")
+
+    private fun solarTimes(
+        input: PrayerCalculationInput, latitude: Double, date: LocalDate,
+        parameters: CalculationParameters, offset: ZoneOffset,
+    ) = PrayerTimes(Coordinates(latitude, input.longitude),
+        DateComponents(date.year, date.monthValue, date.dayOfMonth),
+        parameters, offset, countryCode = input.countryCode)
 
     /** Reinterpret library wall time in the accepted zone, as Dart does, then apply offsets. */
     fun adjustedTimes(input: PrayerCalculationInput, date: LocalDate): Map<String, Instant?> {
-        val raw = rawTimes(input, date)
+        require(input.latitude.isFinite() && input.latitude in -90.0..90.0)
+        require(input.longitude.isFinite() && input.longitude in -180.0..180.0)
         val zone = ZoneId.of(input.timeZoneId)
+        val parameters = parameters(input, date)
+        val offset = date.atTime(LocalTime.NOON).atZone(zone).offset
+
+        fun solve(day: LocalDate): CivilDay {
+            fun solar(latitude: Double) = solarTimes(input, latitude, day, parameters, offset)
+            val raw = solar(input.latitude)
+            val times = civilTimes(raw)
+            val allowMissingTwilight = parameters.highLatitudeRule == HighLatitudeRule.NONE
+            val polarTwilightTie = kotlin.math.abs(input.latitude) >= POLAR_BOUNDARY_LATITUDE &&
+                ((times[0] != null && times[0] == times[1]) || (times[5] != null && times[5] == times[4]))
+            val rawDhuhr = raw.dhuhr
+            if (raw.sunrise != null && raw.sunset != null && rawDhuhr != null &&
+                raw.asr?.isAfter(rawDhuhr) == true && !polarTwilightTie) return CivilDay(times, false)
+            val direction = kotlin.math.sign(input.latitude)
+            var latitude = kotlin.math.abs(input.latitude)
+            while (latitude > 0) {
+                latitude = (latitude - 0.5).coerceAtLeast(0.0)
+                val candidate = solar(latitude * direction)
+                val candidateTimes = civilTimes(candidate)
+                if (candidate.sunset != null && ordered(candidateTimes, allowMissingTwilight)) {
+                    return CivilDay(candidateTimes, true)
+                }
+            }
+            return CivilDay(times, false)
+        }
+
+        val center = solve(date)
+        val times = if (center.estimated || kotlin.math.abs(input.latitude) >= POLAR_BOUNDARY_LATITUDE)
+            blendPolarDays(date, center, ::solve) else center.times
+        return prayers.zip(times).associate { (prayer, time) ->
+            prayer to time?.atZone(zone)?.toInstant()
+                ?.plusSeconds((input.offsets[prayer] ?: 0).coerceIn(-10080, 10080) * 60L)
+        }
+    }
+
+    fun nightMarkers(input: PrayerCalculationInput, date: LocalDate): Pair<Instant, Instant>? {
+        if (kotlin.math.abs(input.latitude) < POLAR_BOUNDARY_LATITUDE) {
+            // Preserve the library's single offset for a night spanning a clock change.
+            val offset = date.atTime(LocalTime.NOON).atZone(ZoneId.of(input.timeZoneId)).offset
+            val sunnah = SunnahTimes(solarTimes(input, input.latitude, date, parameters(input, date), offset))
+            return (sunnah.middleOfTheNight?.toInstant() ?: return null) to
+                (sunnah.lastThirdOfTheNight?.toInstant() ?: return null)
+        }
+
+        val unoffset = input.copy(offsets = emptyMap())
+        val dusk = adjustedTimes(unoffset, date)["maghrib"] ?: return null
+        val dawn = adjustedTimes(unoffset, date.plusDays(1))["fajr"] ?: return null
+        if (!dawn.isAfter(dusk)) return null
+        val night = Duration.between(dusk, dawn).seconds
+        fun rounded(seconds: Long) = dusk.plusSeconds(seconds + 30).truncatedTo(ChronoUnit.MINUTES)
+        return rounded(night / 2) to rounded(night * 2 / 3)
+    }
+
+    private fun ordered(times: List<LocalDateTime?>, allowMissingTwilight: Boolean): Boolean {
+        var previous: LocalDateTime? = null
+        for ((index, time) in times.withIndex()) {
+            if (time == null) {
+                if (allowMissingTwilight && (index == 0 || index == times.lastIndex)) continue
+                return false
+            }
+            if (previous != null && !time.isAfter(previous)) return false
+            previous = time
+        }
+        return true
+    }
+
+    private fun blendPolarDays(date: LocalDate, center: CivilDay, solve: (LocalDate) -> CivilDay): List<LocalDateTime?> {
+        // Symmetric seven-day blend, using the center's offset and method parameters.
+        val radius = 3
+        val samples = (-radius..radius).map { delta ->
+            val day = date.plusDays(delta.toLong())
+            Triple(radius + 1 - kotlin.math.abs(delta), day, if (delta == 0) center else solve(day))
+        }
+        if (samples.none { it.third.estimated }) return center.times
+        return center.times.mapIndexed { index, time ->
+            if (time == null) return@mapIndexed null
+            var minutes = 0L
+            var weights = 0
+            for ((weight, day, sample) in samples) {
+                val value = sample.times[index] ?: continue
+                minutes += Duration.between(day.atStartOfDay(), value).toMinutes() * weight
+                weights += weight
+            }
+            date.atStartOfDay().plusMinutes(kotlin.math.floor(minutes.toDouble() / weights + 0.5).toLong())
+        }
+    }
+
+    private fun civilTimes(raw: PrayerTimes): List<LocalDateTime?> {
         val halfDay = Duration.ofHours(12)
         val sunrise = raw.sunrise?.toLocalDateTime()
         val maghrib = (raw.maghrib ?: raw.sunset)?.toLocalDateTime()
@@ -95,10 +195,7 @@ object NativePrayerCalculator {
             val days = if (maghrib != null && Duration.between(it, maghrib) > halfDay) 1L else 0L
             it.plusDays(days + eveningDays)
         }
-        return linkedMapOf("fajr" to fajr, "sunrise" to sunrise, "dhuhr" to dhuhr,
-            "asr" to asr, "maghrib" to raw.maghrib?.toLocalDateTime()?.plusDays(eveningDays), "isha" to isha).mapValues { (prayer, time) ->
-            time?.atZone(zone)?.toInstant()
-                ?.plusSeconds((input.offsets[prayer] ?: 0).coerceIn(-10080, 10080) * 60L)
-        }
+        return listOf(fajr, sunrise, dhuhr, asr,
+            raw.maghrib?.toLocalDateTime()?.plusDays(eveningDays), isha)
     }
 }
