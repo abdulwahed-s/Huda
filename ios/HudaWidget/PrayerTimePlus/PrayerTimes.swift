@@ -104,36 +104,95 @@ public struct PrayerTimes: Sendable {
         self.cityName = cityName
 
         var parameters = calculationParameters
-        func compute() -> DayTimes {
-            PrayerTimeEngine(
-                coordinates: coordinates,
-                year: year,
-                month: month,
-                day: day,
-                parameters: parameters,
-                utcOffsetHours: utcOffset / 3600.0,
-                countryCode: countryCode
-            ).compute()
+        if parameters.highLatitudeRule == .automatic {
+            parameters.highLatitudeRule = .twilightAngle
         }
 
-        var times = compute()
-        // Automatic mode retries once with a one-seventh fallback if the first
-        // pass leaves Fajr or Isha degenerate.
-        if calculationParameters.highLatitudeRule == .automatic, times.isBroken {
-            parameters.highLatitudeRule = .seventhOfTheNight
-            times = compute()
+        let midnightUTC = (SolarTime.julianDay(year: year, month: month, day: day) - 2_440_587.5) * 86400
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        func solve(_ delta: Int) -> (times: [Int?], estimated: Bool) {
+            let civil = calendar.dateComponents([.year, .month, .day],
+                from: Date(timeIntervalSince1970: midnightUTC + Double(delta) * 86400))
+            func solar(_ latitude: Double) -> DayTimes {
+                PrayerTimeEngine(
+                    coordinates: Coordinates(latitude: latitude, longitude: coordinates.longitude, altitude: coordinates.altitude),
+                    year: civil.year!, month: civil.month!, day: civil.day!,
+                    parameters: parameters, utcOffsetHours: utcOffset / 3600, countryCode: countryCode
+                ).compute()
+            }
+            let raw = solar(coordinates.latitude)
+            let times = Self.civilTimes(raw)
+            let allowMissingTwilight = parameters.highLatitudeRule == .unadjusted
+            let polarTwilightTie = abs(coordinates.latitude) >= 60 &&
+                ((times[0] != nil && times[0] == times[1]) || (times[6] != nil && times[6] == times[5]))
+            if raw.sunrise != nil, raw.sunset != nil, let dhuhr = raw.dhuhr,
+               let asr = raw.asr, asr > dhuhr, !polarTwilightTie {
+                return (times, false)
+            }
+            let direction = coordinates.latitude < 0 ? -1.0 : 1.0
+            var latitude = abs(coordinates.latitude)
+            while latitude.isFinite && latitude > 0 {
+                latitude = max(0, latitude - 0.5)
+                let candidate = solar(latitude * direction)
+                let candidateTimes = Self.civilTimes(candidate)
+                if candidate.sunset != nil && Self.ordered(candidateTimes, allowMissingTwilight: allowMissingTwilight) {
+                    return (candidateTimes, true)
+                }
+            }
+            return (times, false)
         }
 
-        let midnightUTC = (SolarTime.julianDay(year: year, month: month, day: day) - 2_440_587.5) *
-            86400.0
-        func instant(_ minuteOfDay: Int?) -> Date? {
-            guard let minuteOfDay else { return nil }
-            return Date(timeIntervalSince1970: midnightUTC + Double(minuteOfDay) * 60.0 - utcOffset)
+        let center = solve(0)
+        var times = center.times
+        if center.estimated || abs(coordinates.latitude) >= 60 {
+            // Symmetric seven-day blend, using the center's offset and method parameters.
+            let radius = 3
+            let samples = (-radius...radius).map { delta in
+                (radius + 1 - abs(delta), delta == 0 ? center : solve(delta))
+            }
+            if samples.contains(where: { $0.1.estimated }) {
+                for index in times.indices where times[index] != nil {
+                    var minutes = 0
+                    var weights = 0
+                    for (weight, sample) in samples {
+                        guard let time = sample.times[index] else { continue }
+                        minutes += time * weight
+                        weights += weight
+                    }
+                    times[index] = Int(floor(Double(minutes) / Double(weights) + 0.5))
+                }
+            }
         }
 
-        // The engine wraps the minutes of a night prayer onto the input date.
-        // Resolve the corresponding day before converting to a fixed-offset instant.
-        let fajrMinute = times.fajr.map { minute in
+        func instant(_ minute: Int?) -> Date? {
+            minute.map { Date(timeIntervalSince1970: midnightUTC + Double($0) * 60 - utcOffset) }
+        }
+        fajr = instant(times[0])
+        sunrise = instant(times[1])
+        dhuhr = instant(times[2])
+        asr = instant(times[3])
+        sunset = instant(times[4])
+        maghrib = instant(times[5])
+        isha = instant(times[6])
+    }
+
+    private static func ordered(_ times: [Int?], allowMissingTwilight: Bool) -> Bool {
+        var previous: Int?
+        for (index, time) in times.enumerated() where index != 4 { // Sunset is separate from Maghrib.
+            guard let time else {
+                if allowMissingTwilight && (index == 0 || index == 6) { continue }
+                return false
+            }
+            if let previous, time <= previous { return false }
+            previous = time
+        }
+        return true
+    }
+
+    private static func civilTimes(_ times: DayTimes) -> [Int?] {
+        // Restore the civil day before converting from the fixed offset.
+        let fajr = times.fajr.map { minute in
             if let sunrise = times.sunrise, minute - sunrise > 12 * 60 { return minute - 24 * 60 }
             return minute
         }
@@ -144,17 +203,12 @@ public struct PrayerTimes: Sendable {
         } else {
             eveningShift = 0
         }
-        let ishaMinute = times.isha.map { minute in
+        let isha = times.isha.map { minute in
             let nightShift = (dusk.map { $0 - minute > 12 * 60 } ?? false) ? 24 * 60 : 0
             return minute + nightShift + eveningShift
         }
-        fajr = instant(fajrMinute)
-        sunrise = instant(times.sunrise)
-        dhuhr = instant(times.dhuhr)
-        asr = instant(times.asr)
-        sunset = instant(times.sunset.map { $0 + eveningShift })
-        maghrib = instant(times.maghrib.map { $0 + eveningShift })
-        isha = instant(ishaMinute)
+        return [fajr, times.sunrise, times.dhuhr, times.asr,
+                times.sunset.map { $0 + eveningShift }, times.maghrib.map { $0 + eveningShift }, isha]
     }
 
     /// The prayer times for the current calendar day at the given UTC offset.
