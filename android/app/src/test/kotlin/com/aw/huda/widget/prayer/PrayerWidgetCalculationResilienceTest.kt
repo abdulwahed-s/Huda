@@ -58,6 +58,18 @@ class PrayerWidgetCalculationResilienceTest {
     }
 
     @Test
+    fun polarScheduleSuppliesWidgetPrayersAndNightMarkers() {
+        val tromso = snapshot(latitude = 69.6492, longitude = 18.9553,
+            countryCode = "NO", timeZoneId = "Europe/Oslo")
+        val date = calendar(tromso, 2027, 6, 21)
+        val day = requireNotNull(PrayerWidgetCalculator.computeDay(tromso, date))
+        val sunnah = requireNotNull(PrayerWidgetCalculator.computeSunnah(tromso, date))
+        assertEquals(6, PrayerWidgetCalculator.displayList(day).size)
+        assertTrue(sunnah.middleOfNight.after(day.maghrib))
+        assertTrue(sunnah.lastThirdOfNight.after(sunnah.middleOfNight))
+    }
+
+    @Test
     fun adjustedEventsCrossMidnightWithoutLosingTheirDate() {
         val base = snapshot()
         val sourceCalendar = calendar(base, 2026, 9, 5)

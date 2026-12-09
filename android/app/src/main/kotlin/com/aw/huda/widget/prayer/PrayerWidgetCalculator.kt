@@ -4,14 +4,7 @@ import com.aw.huda.prayer.core.NativePrayerCalculator
 import com.aw.huda.prayer.core.PrayerCalculationInput
 import io.github.abdulwaheds.prayertimeplus.CalculationMethod
 import io.github.abdulwaheds.prayertimeplus.DateComponents
-import io.github.abdulwaheds.prayertimeplus.HighLatitudeRule
-import io.github.abdulwaheds.prayertimeplus.Madhab
-import io.github.abdulwaheds.prayertimeplus.SunnahTimes
-import java.time.OffsetDateTime
 import java.time.LocalDate
-import java.time.LocalTime
-import java.time.chrono.HijrahDate
-import java.time.temporal.ChronoField
 import java.util.Calendar
 import java.util.Date
 import kotlin.math.ceil
@@ -97,10 +90,8 @@ internal object PrayerWidgetCalculator {
         val input = calculationInput(snapshot) ?: return null
         return try {
             val date = LocalDate.of(day.get(Calendar.YEAR), day.get(Calendar.MONTH) + 1, day.get(Calendar.DAY_OF_MONTH))
-            val sunnah = SunnahTimes(NativePrayerCalculator.rawTimes(input, date))
-            val middle = sunnah.middleOfTheNight?.toDate() ?: return null
-            val lastThird = sunnah.lastThirdOfTheNight?.toDate() ?: return null
-            SunnahTimesResult(middleOfNight = middle, lastThirdOfNight = lastThird)
+            val (middle, lastThird) = NativePrayerCalculator.nightMarkers(input, date) ?: return null
+            SunnahTimesResult(middleOfNight = Date.from(middle), lastThirdOfNight = Date.from(lastThird))
         } catch (_: Exception) {
             null
         }
@@ -146,31 +137,6 @@ internal object PrayerWidgetCalculator {
     fun previousBefore(snapshot: PrayerWidgetSnapshot, now: Date): PreviousPrayer? =
         eventTimeline(snapshot, now).lastOrNull { !it.time.after(now) }
             ?.let { PreviousPrayer(it.kind, it.time) }
-
-    @Suppress("UNUSED_PARAMETER")
-    private fun isRamadan(snapshot: PrayerWidgetSnapshot, day: Calendar): Boolean = try {
-        val civilDate = LocalDate.of(
-            day.get(Calendar.YEAR),
-            day.get(Calendar.MONTH) + 1,
-            day.get(Calendar.DAY_OF_MONTH),
-        )
-        HijrahDate.from(civilDate).get(ChronoField.MONTH_OF_YEAR) == 9
-    } catch (_: Exception) {
-        false
-    }
-
-    private fun OffsetDateTime.toDate(): Date = Date.from(toInstant())
-    private fun madhabFrom(token: String?): Madhab =
-        if (token == "hanafi") Madhab.HANAFI else Madhab.SHAFI
-
-    private fun highLatitudeRuleFrom(token: String?): HighLatitudeRule = when (token) {
-        "automatic" -> HighLatitudeRule.AUTOMATIC
-        "middleOfTheNight" -> HighLatitudeRule.MIDDLE_OF_THE_NIGHT
-        "seventhOfTheNight" -> HighLatitudeRule.SEVENTH_OF_THE_NIGHT
-        "twilightAngle" -> HighLatitudeRule.TWILIGHT_ANGLE
-        "none" -> HighLatitudeRule.NONE
-        else -> HighLatitudeRule.AUTOMATIC
-    }
 
     internal fun methodFrom(token: String?, countryCode: String): CalculationMethod =
         NativePrayerCalculator.methodFrom(token, countryCode)
