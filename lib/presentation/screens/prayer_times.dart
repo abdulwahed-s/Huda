@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
@@ -397,7 +398,6 @@ class _PrayerLoadedViewState extends State<_PrayerLoadedView> {
     final cubit = widget.cubit;
     final access = widget.access;
     final l10n = AppLocalizations.of(context)!;
-    final materialL10n = MaterialLocalizations.of(context);
     final items = buildPrayerAttentionItems(
       l10n: l10n,
       state: state,
@@ -410,8 +410,11 @@ class _PrayerLoadedViewState extends State<_PrayerLoadedView> {
       state: state,
       access: access.access,
       isIOS: PlatformUtils.isIOS,
-      formatDate: (value) =>
-          materialL10n.formatMediumDate(value.isUtc ? value.toLocal() : value),
+      // Include the year: "Scheduled through Mon, Dec 6" reads as already past
+      // when the schedule actually ends next year.
+      formatDate: (value) => DateFormat.yMMMEd(
+        Localizations.localeOf(context).toString(),
+      ).format(value.isUtc ? value.toLocal() : value),
       onEnableNotifications: () => access.requestNotifications(context),
       notificationsAskedElsewhere: PrayerAlertsReadyCard.showing(
         cubit.cacheHelper,
