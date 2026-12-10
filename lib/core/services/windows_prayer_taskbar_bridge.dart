@@ -393,10 +393,20 @@ abstract final class WindowsPrayerTaskbarBridge {
       if (!saved) {
         throw StateError('Windows prayer preferences could not be saved.');
       }
+      final previous = _preferences;
       _preferences = next;
       try {
         await _publish(force: true, updateStartup: true);
       } catch (error) {
+        // Windows did not accept the change: keep showing what is applied,
+        // not a preview of a setting that never took effect.
+        _preferences = previous;
+        try {
+          await (_cache ?? getIt<CacheHelper>()).saveData(
+            key: preferencesKey,
+            value: jsonEncode(previous.toMap()),
+          );
+        } catch (_) {}
         _recordError(error);
         rethrow;
       }
