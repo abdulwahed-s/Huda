@@ -3747,7 +3747,7 @@ abstract class AppLocalizations {
   /// Iftar duration label
   ///
   /// In en, this message translates to:
-  /// **'Duration of iftar: {hours} hours and {minutes} minutes'**
+  /// **'Time from iftar to imsaak: {hours} hours and {minutes} minutes'**
   String durationOfIftar(int hours, int minutes);
 
   /// Imsaak label on progress bar

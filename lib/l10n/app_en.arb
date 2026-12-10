@@ -2156,7 +2156,7 @@
       }
     }
   },
-  "durationOfIftar": "Duration of iftar: {hours} hours and {minutes} minutes",
+  "durationOfIftar": "Time from iftar to imsaak: {hours} hours and {minutes} minutes",
   "@durationOfIftar": {
     "description": "Iftar duration label",
     "placeholders": {
