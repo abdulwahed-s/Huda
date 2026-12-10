@@ -15,9 +15,11 @@ internal static class PresentationAssets
 
     private static Uri AssetUri(string path)
     {
-        // WinUI resolves these through this executable's PRI resource map.
-        // Its Files/Assets entries stay the same inside Huda's MSIX subfolder.
-        return new Uri("ms-appx:///" + path);
+        // ms-appx:/// is the package root. Inside Huda's MSIX the companion and
+        // its assets live in the prayer_taskbar subfolder, with no copies at the
+        // root, so root-style paths find neither the logo nor Amiri. Unpackaged
+        // runs resolve beside the executable.
+        return new Uri("ms-appx:///" + (StartupRegistration.IsPackaged ? "prayer_taskbar/" : "") + path);
     }
 
     public static FontFamily Font(string family, bool bold = false) => family == "Amiri"
