@@ -303,12 +303,15 @@ class ZakatCountUp extends StatelessWidget {
     final motion = context.tokens.motion;
     final duration = motion.of(context, count);
     final text = ZakatAmounts.format(currency, value);
+    // The status beside this figure changes at once. When nothing is due, show
+    // zero immediately instead of counting down through stale amounts.
+    final animate = value != 0 && duration != Duration.zero;
     return Semantics(
       label: text,
       excludeSemantics: true,
       child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: duration == Duration.zero ? value : 0, end: value),
-        duration: duration,
+        tween: Tween(begin: animate ? 0 : value, end: value),
+        duration: animate ? duration : Duration.zero,
         curve: motion.standard,
         builder: (context, shown, _) => Text(
           ZakatAmounts.format(currency, shown),
