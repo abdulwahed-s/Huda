@@ -7188,6 +7188,18 @@ abstract class AppLocalizations {
   /// **'Alerts will arrive on time'**
   String get prayerSetupReliableOn;
 
+  /// No description provided for @prayerSetupReliableSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts arrive only while Huda is running'**
+  String get prayerSetupReliableSkipped;
+
+  /// No description provided for @prayerSetupReliableSkippedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You skipped a step that keeps alerts working after Windows restarts. You can finish it later from Prayer Times.'**
+  String get prayerSetupReliableSkippedHint;
+
   /// No description provided for @prayerHeroRemaining.
   ///
   /// In en, this message translates to:
@@ -9803,6 +9815,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'At each prayer time Huda calls the adhan, even when the app is closed.'**
   String get setupAdhanMessage;
+
+  /// No description provided for @setupAlertsMessageSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'At each prayer time Huda shows a notification. It does not play the adhan.'**
+  String get setupAlertsMessageSilent;
+
+  /// No description provided for @setupAlertsMessageShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At each prayer time Huda shows a notification with a short part of the adhan.'**
+  String get setupAlertsMessageShort;
+
+  /// No description provided for @setupAlertsMessageFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'At each prayer time Huda opens a Focus screen while it is running.'**
+  String get setupAlertsMessageFocus;
+
+  /// No description provided for @setupAlertsWaitingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts start once your location is confirmed'**
+  String get setupAlertsWaitingLocation;
 
   /// Onboarding: how Asr is told for the majority schools (shadow length = object)
   ///

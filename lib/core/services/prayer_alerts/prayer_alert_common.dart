@@ -19,7 +19,14 @@ Future<void> reconcilePrayerAlerts(String reason) async {
       error,
     );
   }
+  // A schedule waiting for the user to confirm their location or country is
+  // not a failed save: the choice is stored and the schedule is built as soon
+  // as the location is verified.
+  final waitingForLocation =
+      result.status == PrayerScheduleStatus.deferred &&
+      result.message == PrayerNotificationScheduler.verificationPendingMessage;
   if (!result.isSuccess &&
+      !waitingForLocation &&
       result.status != PrayerScheduleStatus.degraded &&
       result.status != PrayerScheduleStatus.locationUnavailable) {
     throw PrayerAlertApplyException(

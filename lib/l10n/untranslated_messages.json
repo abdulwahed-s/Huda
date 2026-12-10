@@ -1,1 +1,82 @@
-{}
+{
+  "ar": [
+    "prayerSetupReliableSkipped",
+    "prayerSetupReliableSkippedHint",
+    "setupAlertsMessageSilent",
+    "setupAlertsMessageShort",
+    "setupAlertsMessageFocus",
+    "setupAlertsWaitingLocation"
+  ],
+
+  "bn": [
+    "prayerSetupReliableSkipped",
+    "prayerSetupReliableSkippedHint",
+    "setupAlertsMessageSilent",
+    "setupAlertsMessageShort",
+    "setupAlertsMessageFocus",
+    "setupAlertsWaitingLocation"
+  ],
+
+  "de": [
+    "prayerSetupReliableSkipped",
+    "prayerSetupReliableSkippedHint",
+    "setupAlertsMessageSilent",
+    "setupAlertsMessageShort",
+    "setupAlertsMessageFocus",
+    "setupAlertsWaitingLocation"
+  ],
+
+  "es": [
+    "prayerSetupReliableSkipped",
+    "prayerSetupReliableSkippedHint",
+    "setupAlertsMessageSilent",
+    "setupAlertsMessageShort",
+    "setupAlertsMessageFocus",
+    "setupAlertsWaitingLocation"
+  ],
+
+  "fr": [
+    "prayerSetupReliableSkipped",
+    "prayerSetupReliableSkippedHint",
+    "setupAlertsMessageSilent",
+    "setupAlertsMessageShort",
+    "setupAlertsMessageFocus",
+    "setupAlertsWaitingLocation"
+  ],
+
+  "ms": [
+    "prayerSetupReliableSkipped",
+    "prayerSetupReliableSkippedHint",
+    "setupAlertsMessageSilent",
+    "setupAlertsMessageShort",
+    "setupAlertsMessageFocus",
+    "setupAlertsWaitingLocation"
+  ],
+
+  "ru": [
+    "prayerSetupReliableSkipped",
+    "prayerSetupReliableSkippedHint",
+    "setupAlertsMessageSilent",
+    "setupAlertsMessageShort",
+    "setupAlertsMessageFocus",
+    "setupAlertsWaitingLocation"
+  ],
+
+  "tr": [
+    "prayerSetupReliableSkipped",
+    "prayerSetupReliableSkippedHint",
+    "setupAlertsMessageSilent",
+    "setupAlertsMessageShort",
+    "setupAlertsMessageFocus",
+    "setupAlertsWaitingLocation"
+  ],
+
+  "ur": [
+    "prayerSetupReliableSkipped",
+    "prayerSetupReliableSkippedHint",
+    "setupAlertsMessageSilent",
+    "setupAlertsMessageShort",
+    "setupAlertsMessageFocus",
+    "setupAlertsWaitingLocation"
+  ]
+}

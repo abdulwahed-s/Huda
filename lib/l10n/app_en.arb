@@ -4108,6 +4108,8 @@
   "prayerSetupAlertsOn": "Alerts are on",
   "prayerSetupReliableIntro": "Android can hold back alerts to save battery. Let Huda run without battery restrictions so every alert arrives on time.",
   "prayerSetupReliableOn": "Alerts will arrive on time",
+  "prayerSetupReliableSkipped": "Alerts arrive only while Huda is running",
+  "prayerSetupReliableSkippedHint": "You skipped a step that keeps alerts working after Windows restarts. You can finish it later from Prayer Times.",
   "prayerHeroRemaining": "left",
   "prayerSunriseLabel": "Sunrise",
   "prayerCalendarFormatImage": "Shared as an image",
@@ -5277,6 +5279,10 @@
     "description": "Onboarding: title of the prayer alerts (adhan) step"
   },
   "setupAdhanMessage": "At each prayer time Huda calls the adhan, even when the app is closed.",
+  "setupAlertsMessageSilent": "At each prayer time Huda shows a notification. It does not play the adhan.",
+  "setupAlertsMessageShort": "At each prayer time Huda shows a notification with a short part of the adhan.",
+  "setupAlertsMessageFocus": "At each prayer time Huda opens a Focus screen while it is running.",
+  "setupAlertsWaitingLocation": "Alerts start once your location is confirmed",
   "@setupAdhanMessage": {
     "description": "Onboarding: adhan step explanation once alerts are on"
   },

@@ -3973,6 +3973,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prayerSetupReliableOn => 'Los avisos llegarán a tiempo';
 
   @override
+  String get prayerSetupReliableSkipped =>
+      'Alerts arrive only while Huda is running';
+
+  @override
+  String get prayerSetupReliableSkippedHint =>
+      'You skipped a step that keeps alerts working after Windows restarts. You can finish it later from Prayer Times.';
+
+  @override
   String get prayerHeroRemaining => 'restante';
 
   @override
@@ -5560,6 +5568,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get setupAdhanMessage =>
       'En cada oración, Huda llama al adhan, incluso con la app cerrada.';
+
+  @override
+  String get setupAlertsMessageSilent =>
+      'At each prayer time Huda shows a notification. It does not play the adhan.';
+
+  @override
+  String get setupAlertsMessageShort =>
+      'At each prayer time Huda shows a notification with a short part of the adhan.';
+
+  @override
+  String get setupAlertsMessageFocus =>
+      'At each prayer time Huda opens a Focus screen while it is running.';
+
+  @override
+  String get setupAlertsWaitingLocation =>
+      'Alerts start once your location is confirmed';
 
   @override
   String get setupAsrShadowOnce => 'Cuando la sombra iguala al objeto';

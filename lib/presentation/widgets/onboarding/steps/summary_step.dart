@@ -15,6 +15,7 @@ import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_steps.dart';
 import 'package:huda/presentation/widgets/onboarding/steps/focus_step.dart';
 import 'package:huda/presentation/widgets/onboarding/steps/location_step.dart';
+import 'package:huda/presentation/widgets/onboarding/steps/reliability_step.dart';
 import 'package:huda/presentation/widgets/onboarding/steps/reminders_step.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_time_adjustment_bottom_sheet.dart'
     show prayerMethodLabel;
@@ -103,9 +104,15 @@ class _SummaryRow extends StatelessWidget {
         return '${prayerMethodLabel(l10n, prayer.calculationMethodToken)} · '
             '$school';
       case OnboardingStep.alerts:
-        return (scope.access.access?.notificationsEnabled ?? false)
-            ? l10n.prayerSetupAlertsOn
-            : l10n.setupAlertsOff;
+        if (!(scope.access.access?.notificationsEnabled ?? false)) {
+          return l10n.setupAlertsOff;
+        }
+        // Allowed is not the same as scheduled: until the location is
+        // confirmed there is no schedule yet.
+        final prayerState = context.watch<PrayerTimesCubit>().state;
+        return prayerState is PrayerTimesLoaded && prayerState.provisional
+            ? l10n.setupAlertsWaitingLocation
+            : l10n.prayerSetupAlertsOn;
       case OnboardingStep.prayerPanel:
         // Done means the command ran; GNOME on Wayland loads a new
         // extension only at the next login.
@@ -113,7 +120,9 @@ class _SummaryRow extends StatelessWidget {
             ? l10n.linuxPrayerTrayAvailable
             : l10n.linuxPanelAfterLogin;
       case OnboardingStep.reliability:
-        return l10n.prayerSetupReliableOn;
+        return onboardingReliabilitySkipped(context)
+            ? l10n.prayerSetupReliableSkipped
+            : l10n.prayerSetupReliableOn;
       case OnboardingStep.mushaf:
         return QuranReadingMode.fromStorageValue(
           scope.environment.cache.getData(key: QuranReadingMode.key) as String?,

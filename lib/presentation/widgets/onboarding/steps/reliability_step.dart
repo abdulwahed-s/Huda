@@ -23,6 +23,21 @@ List<PrayerReadinessItem> onboardingReliabilityItems(BuildContext context) {
       .toList();
 }
 
+/// True when the user skipped a step that alerts depend on, so the step must
+/// not promise delivery it cannot guarantee.
+bool onboardingReliabilitySkipped(BuildContext context) {
+  final scope = OnboardingScope.of(context);
+  return buildPrayerReadinessItems(
+    l10n: AppLocalizations.of(context)!,
+    inputs: currentPrayerReadinessInputs(scope.access.access),
+    actions: prayerReadinessActions(context, scope.access),
+  ).any(
+    (item) =>
+        item.kind != PrayerReadinessKind.notifications &&
+        PrayerAlertsReadyCard.snoozed(scope.environment.cache, item.kind),
+  );
+}
+
 class ReliabilityStep extends StatefulWidget {
   const ReliabilityStep({super.key});
 
@@ -79,6 +94,7 @@ class _ReliabilityStepState extends State<ReliabilityStep> {
         final pending = onboardingReliabilityItems(context);
         _seen.addAll(pending.map((item) => item.kind));
         if (pending.isEmpty) {
+          final skipped = onboardingReliabilitySkipped(context);
           return OnboardingStepFrame(
             primary: OnboardingAction(
               l10n.continueButton,
@@ -87,11 +103,17 @@ class _ReliabilityStepState extends State<ReliabilityStep> {
             ),
             children: [
               HudaStateSwitcher(
-                stateKey: 'ready',
+                stateKey: skipped ? 'skipped' : 'ready',
                 child: OnboardingNotice(
-                  icon: Icons.verified_rounded,
-                  title: l10n.prayerSetupReliableOn,
-                  message: l10n.prayerSetupAlertsHint,
+                  icon: skipped
+                      ? Icons.info_outline_rounded
+                      : Icons.verified_rounded,
+                  title: skipped
+                      ? l10n.prayerSetupReliableSkipped
+                      : l10n.prayerSetupReliableOn,
+                  message: skipped
+                      ? l10n.prayerSetupReliableSkippedHint
+                      : l10n.prayerSetupAlertsHint,
                 ),
               ),
             ],

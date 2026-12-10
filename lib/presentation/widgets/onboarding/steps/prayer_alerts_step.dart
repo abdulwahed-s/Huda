@@ -168,7 +168,7 @@ class _PrayerAlertsStepState extends State<PrayerAlertsStep> {
         }
         return OnboardingStepFrame(
           message: granted
-              ? l10n.setupAdhanMessage
+              ? _grantedMessage(l10n, scope.environment.alerts?.call().settings?.style)
               : l10n.prayerSetupAlertsIntro,
           primary: primary,
           quiet: quiet,
@@ -187,6 +187,15 @@ class _PrayerAlertsStepState extends State<PrayerAlertsStep> {
     );
   }
 }
+
+/// Describes what the chosen alert style does, not always the full adhan.
+String _grantedMessage(AppLocalizations l10n, PrayerAlertStyle? style) =>
+    switch (style) {
+      PrayerAlertStyle.silent => l10n.setupAlertsMessageSilent,
+      PrayerAlertStyle.short => l10n.setupAlertsMessageShort,
+      PrayerAlertStyle.focus => l10n.setupAlertsMessageFocus,
+      _ => l10n.setupAdhanMessage,
+    };
 
 class _AdhanPreview extends StatelessWidget {
   const _AdhanPreview({required this.on});
