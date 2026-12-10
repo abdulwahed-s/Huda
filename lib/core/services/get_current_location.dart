@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
+import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/errors/location_failures.dart';
 import 'package:huda/core/services/geolocator.dart';
+import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 
 /// Prayer times only need the city, so a fix this recent is used as is.
@@ -16,10 +18,32 @@ const locationFixTimeLimit = Duration(seconds: 30);
 /// (there is no geolocator implementation for it), so a city is the only way.
 bool get deviceLocationSupported => !PlatformUtils.isLinux;
 
+/// Windows' geolocator answers "checkPermission" by calling the WinRT
+/// RequestAccessAsync, which shows the system prompt (even on the Welcome
+/// screen). Until the user has granted access through Huda, don't probe.
+const _windowsGrantedKey = 'windows_location_access_granted';
+
+bool _windowsAccessKnownGranted() {
+  if (!PlatformUtils.isWindows) return true;
+  try {
+    return getIt<CacheHelper>().getData(key: _windowsGrantedKey) == true;
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<void> _rememberWindowsAccessGranted() async {
+  if (!PlatformUtils.isWindows) return;
+  try {
+    await getIt<CacheHelper>().saveData(key: _windowsGrantedKey, value: true);
+  } catch (_) {}
+}
+
 /// Whether a location can be read now without showing a system prompt:
 /// services on and permission already granted.
 Future<bool> canLocateWithoutAsking() async {
   if (!deviceLocationSupported) return false;
+  if (!_windowsAccessKnownGranted()) return false;
   try {
     if (!await Geolocator.isLocationServiceEnabled()) return false;
     final permission = await Geolocator.checkPermission();
@@ -71,6 +95,8 @@ Future<Position> getCurrentLocation({
     throw const LocationPermissionDeniedFailure();
   }
 
+  await _rememberWindowsAccessGranted();
+
   if (!await Geolocator.isLocationServiceEnabled()) {
     throw const LocationServiceDisabledFailure();
   }
@@ -118,6 +144,7 @@ Future<Position?> _lastKnownPosition() async {
 
 Future<Position?> getCurrentLocationForTravelValidation() async {
   if (!deviceLocationSupported) return null;
+  if (!_windowsAccessKnownGranted()) return null;
   if (!await Geolocator.isLocationServiceEnabled()) return null;
   final permission = await Geolocator.checkPermission();
   if (permission != LocationPermission.always &&
