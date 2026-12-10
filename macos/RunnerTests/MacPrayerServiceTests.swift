@@ -255,7 +255,10 @@ final class MacPrayerServiceTests: XCTestCase {
     let service = MacPrayerService(directory: directory, notifications: fake)
     service.start(); defer { service.stop() }
     _ = try configure(service)
-    let original = try XCTUnwrap(fake.pending.values.first)
+    // Dictionary order is random per process; the renewal notice isn't a
+    // prayer alert and isn't repaired, so pick a prayer request explicitly.
+    let original = try XCTUnwrap(
+      fake.pending.values.filter(MacPrayerService.isPrayerRequest).min { $0.identifier < $1.identifier })
     let content = original.content.mutableCopy() as! UNMutableNotificationContent
     content.interruptionLevel = .timeSensitive
     fake.pending[original.identifier] = UNNotificationRequest(identifier: original.identifier, content: content, trigger: original.trigger)
