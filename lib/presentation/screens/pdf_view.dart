@@ -158,8 +158,12 @@ class _PdfViewState extends State<PdfView> {
     _pendingReadyDocument = null;
     _readyForSaving = false;
     unawaited(
-      _restoreReadingPosition().whenComplete(() {
-        if (mounted && identical(_initializedDocument, pendingDocument)) {
+      _restoreReadingPosition().then((restored) {
+        // If the saved page could not be reached, saving would overwrite the
+        // stored progress with the cover. Leave it untouched instead.
+        if (restored &&
+            mounted &&
+            identical(_initializedDocument, pendingDocument)) {
           _readyForSaving = true;
           _captureReadingProgress();
         }
@@ -167,34 +171,60 @@ class _PdfViewState extends State<PdfView> {
     );
   }
 
-  Future<void> _restoreReadingPosition() async {
+  /// Returns true once the viewer is at the saved position (or there was
+  /// nothing to restore). The viewer applies a restore only after it has laid
+  /// out, so a single request can land too late: confirm it and ask again.
+  Future<bool> _restoreReadingPosition() async {
     if (widget.bookId == null) {
-      return;
+      return true;
     }
 
     final progress = getIt<BookProgressService>().getProgress(widget.bookId!);
     final viewport = progress?.viewport;
     if (viewport != null &&
         viewport.pageIndex < _pdfViewerController.pageCount) {
-      _pdfViewerController.restoreViewport(
-        PdfViewport(
-          page: viewport.pageIndex,
-          top: viewport.top.clamp(0.0, 1.0).toDouble(),
-          left: viewport.left.clamp(0.0, 1.0).toDouble(),
-          zoom: viewport.zoom > 0 && viewport.zoom.isFinite ? viewport.zoom : 1,
-        ),
+      final restore = PdfViewport(
+        page: viewport.pageIndex,
+        top: viewport.top.clamp(0.0, 1.0).toDouble(),
+        left: viewport.left.clamp(0.0, 1.0).toDouble(),
+        zoom: viewport.zoom > 0 && viewport.zoom.isFinite ? viewport.zoom : 1,
       );
-    } else {
-      final savedPage = progress?.pageNumber;
-      if (savedPage != null &&
-          savedPage > 1 &&
-          savedPage <= _pdfViewerController.pageCount) {
-        await _pdfViewerController.jumpToPage(savedPage - 1);
-      }
+      Future<void> send() async =>
+          _pdfViewerController.restoreViewport(restore);
+      await send();
+      return _confirmRestore(viewport.pageIndex, send);
     }
+    final savedPage = progress?.pageNumber;
+    if (savedPage != null &&
+        savedPage > 1 &&
+        savedPage <= _pdfViewerController.pageCount) {
+      final targetPage = savedPage - 1;
+      Future<void> send() => _pdfViewerController.jumpToPage(targetPage);
+      await send();
+      return _confirmRestore(targetPage, send);
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+    return true;
+  }
 
-    await WidgetsBinding.instance.endOfFrame;
-    await WidgetsBinding.instance.endOfFrame;
+  Future<bool> _confirmRestore(
+    int targetPage,
+    Future<void> Function() request,
+  ) async {
+    for (var attempt = 0; attempt < 30; attempt++) {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return false;
+      final current = _pdfViewerController.captureViewport();
+      if (current != null && current.page == targetPage) {
+        await WidgetsBinding.instance.endOfFrame;
+        return true;
+      }
+      // Not laid out yet, or the first request was dropped: ask again.
+      if (attempt % 5 == 4) await request();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    return false;
   }
 
   void _handleViewportChanged() {
