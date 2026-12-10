@@ -145,6 +145,20 @@ std::string ReadConfiguration(const std::wstring& directory) {
                  read == json.size() ? json : std::string();
 }
 
+// The companion reports its prayer experience version (3 today). Only a
+// companion older than version 2 predates the reminder modes and must be
+// replaced; a newer one must be kept, not restarted on every reload.
+bool CompanionSupportsPrayerExperience(const std::string& status) {
+  static const std::regex version("\"prayerExperienceVersion\"\\s*:\\s*(\\d+)");
+  std::smatch match;
+  if (!std::regex_search(status, match, version)) return false;
+  try {
+    return std::stoi(match[1].str()) >= 2;
+  } catch (...) {
+    return false;
+  }
+}
+
 bool Exists(const std::wstring& path) {
   const auto flags = GetFileAttributesW(path.c_str());
   return flags != INVALID_FILE_ATTRIBUTES && (flags & FILE_ATTRIBUTE_DIRECTORY) == 0;
@@ -521,7 +535,7 @@ PrayerTaskbarBridge::Reply PrayerTaskbarBridge::Execute(const Job& job) {
   auto applied = Request(CompanionPipe(), "{\"command\":\"reload\"}");
   // A companion from an earlier app launch may still be running after ordinary
   // window close. Replace that legacy process before exposing the new modes.
-  if (!applied.empty() && applied.find("\"prayerExperienceVersion\":2") == std::string::npos) {
+  if (!applied.empty() && !CompanionSupportsPrayerExperience(applied)) {
     const auto stopped = Request(CompanionPipe(), "{\"command\":\"shutdown\"}");
     if (stopped.find("\"stopped\":true") == std::string::npos) {
       reply.error = "The previous Windows prayer companion could not be stopped."; return reply;
