@@ -15,6 +15,7 @@ import 'package:huda/presentation/widgets/huda_ai/huda_ai_identity.dart';
 import 'package:huda/presentation/widgets/huda_ai/huda_ai_text.dart';
 import 'package:huda/presentation/widgets/huda_ai/mode_switcher.dart';
 import 'package:intl/intl.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 Future<void> showHudaAiHistory(
   BuildContext context, {
@@ -146,8 +147,7 @@ class _ChatHistoryState extends State<ChatHistory> {
         final sessions = [
           for (final s in state.summaries)
             if (q.isEmpty ||
-                s.title.toLowerCase().contains(q) ||
-                s.preview.toLowerCase().contains(q))
+                TextUtils.searchMatches(q, [s.title, s.preview]))
               s,
         ];
         final hasHistory = state.summaries.isNotEmpty;

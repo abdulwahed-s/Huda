@@ -92,6 +92,53 @@ class TextUtils {
     return ranges;
   }
 
+  /// [text] reduced to what a search compares: lower case, Arabic marks and
+  /// letter variants folded ([removeDiacriticsAndNormalize]), Latin accents
+  /// dropped, and spaces, hyphens, apostrophes and dots removed. So "yusuf"
+  /// finds "Yūsuf", "al kahf" finds "Al-Kahf", "اذكار" finds "أذكارٌ" and
+  /// "abdul basit" finds "Abdulbasit".
+  static String searchFold(String text) {
+    final folded = removeDiacriticsAndNormalize(text.toLowerCase());
+    final buffer = StringBuffer();
+    for (final ch in folded.split('')) {
+      buffer.write(_latinFold[ch] ?? ch);
+    }
+    return buffer.toString().replaceAll(_searchSeparators, '');
+  }
+
+  /// Whether [query] (as typed) appears in any of [candidates], compared
+  /// with [searchFold]. An empty query matches everything.
+  static bool searchMatches(String query, Iterable<String?> candidates) {
+    final needle = searchFold(query);
+    if (needle.isEmpty) return true;
+    return candidates.any(
+      (candidate) => candidate != null && searchFold(candidate).contains(needle),
+    );
+  }
+
+  static const _latinAccents = {
+    'a': 'àáâãäåāă',
+    'e': 'èéêëēė',
+    'i': 'ìíîïīı',
+    'o': 'òóôõöōø',
+    'u': 'ùúûüū',
+    'c': 'çć',
+    'n': 'ñń',
+    's': 'şśšṣ',
+    'g': 'ğ',
+    'h': 'ḥḫ',
+    't': 'ṭţ',
+    'd': 'ḍ',
+    'z': 'ẓž',
+  };
+
+  static final Map<String, String> _latinFold = {
+    for (final MapEntry(:key, :value) in _latinAccents.entries)
+      for (final ch in value.split('')) ch: key,
+  };
+
+  static final _searchSeparators = RegExp(r"[\s\-'’‘`ʿʾ.]");
+
   static int getLevenshteinDistance(String s1, String s2) {
     if (s1 == s2) return 0;
     if (s1.isEmpty) return s2.length;

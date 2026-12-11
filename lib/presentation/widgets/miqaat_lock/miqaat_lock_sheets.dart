@@ -15,6 +15,7 @@ import 'package:huda/presentation/widgets/design/huda_time_picker.dart';
 import 'package:huda/presentation/widgets/miqaat_lock/miqaat_lock_format.dart';
 import 'package:huda/presentation/widgets/miqaat_lock/miqaat_lock_sections.dart';
 import 'package:uuid/uuid.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 Widget _actions(
   BuildContext context, {
@@ -158,12 +159,9 @@ class _AppsChooserState extends State<_AppsChooser> {
         ),
       );
     } else {
-      final q = _query.toLowerCase();
       final apps = loaded.installedApps
           .where(
-            (a) =>
-                a.appName.toLowerCase().contains(q) ||
-                a.packageId.toLowerCase().contains(q),
+            (a) => TextUtils.searchMatches(_query, [a.appName, a.packageId]),
           )
           .toList();
       body = ValueListenableBuilder<Set<String>>(

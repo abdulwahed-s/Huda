@@ -10,6 +10,7 @@ import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/zakat_calculator/zakat_identity.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 class ZakatFields {
   ZakatFields() {
@@ -501,10 +502,7 @@ class _ZakatCurrencyPickerState extends State<ZakatCurrencyPicker> {
   String _name(String code) => ZakatCurrencies.name(code, widget.languageCode);
 
   bool _matches(String code) {
-    final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return true;
-    return code.toLowerCase().contains(q) ||
-        _name(code).toLowerCase().contains(q);
+    return TextUtils.searchMatches(_query, [code, _name(code)]);
   }
 
   @override

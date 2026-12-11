@@ -21,6 +21,7 @@ import 'package:huda/presentation/widgets/quran_player/quran_audio_identity.dart
 import 'package:huda/presentation/widgets/reciter_surahs/reciter_recitation.dart';
 import 'package:huda/presentation/widgets/reciters/reciter_catalog.dart';
 import 'package:huda/presentation/widgets/reciters/reciters_parts.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 class RecitersScreen extends StatefulWidget {
   const RecitersScreen({super.key, this.source = const ReciterCatalogSource()});
@@ -140,11 +141,10 @@ class _RecitersScreenState extends State<RecitersScreen> {
             ),
       ];
     }
-    final q = _query.toLowerCase();
-    if (q.isEmpty) return base;
+    if (_query.trim().isEmpty) return base;
     return [
       for (final r in base)
-        if (r.name.toString().toLowerCase().contains(q)) r,
+        if (TextUtils.searchMatches(_query, [r.name?.toString()])) r,
     ];
   }
 

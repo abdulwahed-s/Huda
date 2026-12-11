@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/data/models/offline_audiobook_model.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 class OfflineAudiobooksService {
   static const String _audiobooksKey = 'offline_audiobooks';
@@ -154,12 +155,12 @@ class OfflineAudiobooksService {
 
   Future<List<OfflineAudiobookModel>> searchAudiobooks(String query) async {
     final list = await getAllAudiobooks();
-    final q = query.toLowerCase();
     return list.where((a) {
-      return a.title.toLowerCase().contains(q) ||
-          a.description.toLowerCase().contains(q) ||
-          a.preparedBy.any(
-              (author) => author.title?.toLowerCase().contains(q) ?? false);
+      return TextUtils.searchMatches(query, [
+        a.title,
+        a.description,
+        for (final author in a.preparedBy) author.title,
+      ]);
     }).toList();
   }
 

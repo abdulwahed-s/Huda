@@ -13,6 +13,7 @@ import 'package:huda/presentation/widgets/design/huda_search_field.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 class BooksPage extends StatelessWidget {
   const BooksPage({super.key, required this.children, this.maxWidth = 1280});
@@ -188,8 +189,16 @@ class _LanguageListState extends State<_LanguageList> {
         final matches = [
           for (final lang in state.languages)
             if (query.isEmpty ||
-                (lang.langtranslation ?? '').toLowerCase().contains(query) ||
-                (lang.langsymbol ?? '').toLowerCase().contains(query))
+                TextUtils.searchMatches(query, [
+                  // The name the row shows, in the app's language.
+                  bookLanguageName(
+                    context,
+                    lang.langsymbol ?? '',
+                    fallback: lang.langtranslation,
+                  ),
+                  lang.langtranslation,
+                  lang.langsymbol,
+                ]))
               lang,
         ];
         return Column(

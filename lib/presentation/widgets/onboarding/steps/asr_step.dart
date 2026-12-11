@@ -14,6 +14,7 @@ import 'package:huda/presentation/widgets/prayer_times/prayer_time_adjustment_bo
     show prayerMethodLabel;
 import 'package:intl/intl.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 const Set<String> onboardingHanafiCountries = {
   'PK', 'IN', 'BD', 'AF', 'TR', 'UZ', 'TJ', 'KZ', 'KG', 'TM', 'BA', 'AL',
@@ -331,9 +332,10 @@ class _MethodListState extends State<_MethodList> {
     final query = _query.trim().toLowerCase();
     final shown = [
       for (final token in widget.tokens)
-        if (query.isEmpty ||
-            prayerMethodLabel(l10n, token).toLowerCase().contains(query) ||
-            token.toLowerCase().contains(query))
+        if (TextUtils.searchMatches(query, [
+          prayerMethodLabel(l10n, token),
+          token,
+        ]))
           token,
     ];
     return Column(

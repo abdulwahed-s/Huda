@@ -21,6 +21,7 @@ import 'package:huda/presentation/widgets/design/huda_search_field.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/quran_player/player_bar_widget.dart';
+import 'package:huda/presentation/widgets/quran_home/quran_index_widgets.dart';
 import 'package:huda/presentation/widgets/quran_player/quran_audio_identity.dart';
 
 @immutable
@@ -131,19 +132,10 @@ class _ReciterRecitationViewState extends State<ReciterRecitationView> {
   }
 
   List<RecitationSurah> get _shown {
-    if (_query.isEmpty) return _surahs;
-    final normalized = quran.normalise(_query);
-    final lower = _query.toLowerCase();
+    if (_query.trim().isEmpty) return _surahs;
     return [
       for (final s in _surahs)
-        if (quran.normalise(s.name).contains(normalized) ||
-            (s.number > 0 &&
-                quran
-                    .getSurahNameEnglish(s.number)
-                    .toLowerCase()
-                    .contains(lower)) ||
-            s.number.toString().contains(_query))
-          s,
+        if (QuranSurahRef.matches(s.number, _query, extra: [s.name])) s,
     ];
   }
 

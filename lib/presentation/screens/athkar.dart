@@ -16,6 +16,7 @@ import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 class AthkarScreen extends StatefulWidget {
   const AthkarScreen({super.key});
@@ -274,11 +275,11 @@ class _AthkarScreenState extends State<AthkarScreen> {
     if (query.isNotEmpty) {
       final results = [
         for (final item in athkar)
-          if (item.titleAr.toLowerCase().contains(query) ||
-              item.titleEn.toLowerCase().contains(query) ||
-              item.translations.values.any(
-                (title) => title.toLowerCase().contains(query),
-              ))
+          if (TextUtils.searchMatches(query, [
+            item.titleAr,
+            item.titleEn,
+            ...item.translations.values,
+          ]))
             item,
       ];
       if (results.isEmpty) {

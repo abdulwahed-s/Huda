@@ -60,6 +60,33 @@ class QuranSurahRef {
 
   QuranModel get asModel => model ?? index[number - 1];
 
+  /// Whether surah [number] answers a search for [query]: its number, its
+  /// Arabic name, its transliteration and every localized name and
+  /// transliteration, plus any [extra] names (a catalog's own spelling).
+  /// Case, accents, harakat, spaces, hyphens and apostrophes are ignored, so
+  /// "yusuf", "Yūsuf" and "يوسف" all find surah 12.
+  static bool matches(
+    int number,
+    String query, {
+    Iterable<String?> extra = const [],
+  }) {
+    final q = query.trim();
+    if (q.isEmpty) return true;
+    if ('$number' == q) return true;
+    final model = number >= 1 && number <= index.length
+        ? index[number - 1]
+        : null;
+    return TextUtils.searchMatches(q, [
+      ...extra,
+      model?.name,
+      model?.englishName,
+      model?.englishNameTranslation,
+      model?.transliteration,
+      ...?model?.names?.values,
+      ...?model?.translits?.values,
+    ]);
+  }
+
   String meta(AppLocalizations l10n) =>
       '${meccan ? l10n.meccan : l10n.medinan} · ${l10n.verseCountLabel(ayat)}';
 }

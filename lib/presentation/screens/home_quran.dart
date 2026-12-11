@@ -98,21 +98,14 @@ class _HomeQuranState extends State<HomeQuran> {
       });
       return;
     }
-    final language = Localizations.localeOf(context).languageCode;
     final lower = q.toLowerCase();
-    final normalized = TextUtils.removeDiacriticsAndNormalize(lower);
-    bool contains(String? s) => s != null && s.toLowerCase().contains(lower);
     final surahHits = surahs.where((s) {
-      return contains(s.localizedName(language)) ||
-          (s.names?.values.any(contains) ?? false) ||
-          (s.translits?.values.any(contains) ?? false) ||
-          contains(s.transliteration) ||
-          contains(s.englishName) ||
-          contains(s.englishNameTranslation) ||
-          s.number.toString().contains(q) ||
-          TextUtils.removeDiacriticsAndNormalize(
-            s.name ?? '',
-          ).contains(normalized);
+      return s.number.toString().contains(q) ||
+          QuranSurahRef.matches(
+            s.number ?? 0,
+            q,
+            extra: [s.name, s.englishName, s.transliteration],
+          );
     }).toList();
 
     final ayahHits = <_AyahHit>[];

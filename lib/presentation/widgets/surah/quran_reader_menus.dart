@@ -63,17 +63,9 @@ class _QuranIndexListState extends State<QuranIndexList> {
     final l10n = AppLocalizations.of(context)!;
     final space = context.tokens.space;
     final language = Localizations.localeOf(context).languageCode;
-    final q = _query.trim().toLowerCase();
     final surahs = [
       for (final model in QuranSurahRef.index)
-        if (q.isEmpty ||
-            '${model.number}' == q ||
-            (model.transliteration?.toLowerCase().contains(q) ?? false) ||
-            (model.englishName?.toLowerCase().contains(q) ?? false) ||
-            model.localizedName(language).toLowerCase().contains(q) ||
-            (model.translits?.values.any((t) => t.toLowerCase().contains(q)) ??
-                false) ||
-            (model.name?.contains(_query.trim()) ?? false))
+        if (QuranSurahRef.matches(model.number ?? 0, _query))
           QuranSurahRef.of(model, language),
     ];
     final children = <Widget>[

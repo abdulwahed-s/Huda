@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/data/models/offline_book_model.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 class OfflineBooksService {
   static const String _booksKey = 'offline_books';
@@ -178,13 +179,12 @@ class OfflineBooksService {
 
   Future<List<OfflineBookModel>> searchBooks(String query) async {
     final books = await getAllBooks();
-    final lowercaseQuery = query.toLowerCase();
-
     return books.where((book) {
-      return book.title.toLowerCase().contains(lowercaseQuery) ||
-          book.description.toLowerCase().contains(lowercaseQuery) ||
-          book.preparedBy.any((author) =>
-              author.title?.toLowerCase().contains(lowercaseQuery) ?? false);
+      return TextUtils.searchMatches(query, [
+        book.title,
+        book.description,
+        for (final author in book.preparedBy) author.title,
+      ]);
     }).toList();
   }
 

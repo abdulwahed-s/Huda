@@ -15,6 +15,7 @@ import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:vector_graphics/vector_graphics.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 void showPrayerTimeAdjustmentSheet(BuildContext context) {
   final cubit = context.read<PrayerTimesCubit>();
@@ -847,7 +848,7 @@ class _PickerListState extends State<_PickerList> {
     final query = _query.trim().toLowerCase();
     final shown = [
       for (final option in widget.options)
-        if (query.isEmpty || option.label.toLowerCase().contains(query)) option,
+        if (TextUtils.searchMatches(query, [option.label])) option,
     ];
     final hint = widget.searchHint;
     return Column(

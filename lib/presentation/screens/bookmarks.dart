@@ -202,7 +202,9 @@ class _BookmarksPageState extends State<BookmarksPage> {
         if (has(b.ayahText) ||
             has(b.surahName) ||
             has(b.note) ||
-            has(QuranSurahRef.number(b.surahNumber, language).title))
+            has(QuranSurahRef.number(b.surahNumber, language).title) ||
+            // Any name of the surah ("yusuf", "Joseph", "يوسف").
+            QuranSurahRef.matches(b.surahNumber, _query))
           b,
     ];
   }

@@ -18,6 +18,7 @@ import 'package:huda/presentation/widgets/hadith/hadith_identity.dart';
 import 'package:huda/presentation/widgets/hadith/hadith_refs.dart';
 import 'package:huda/presentation/widgets/hadith_chapters/hadith_index.dart';
 import 'package:huda/presentation/widgets/hadith_details/hadith_reader.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 class HadithChapters extends StatefulWidget {
   const HadithChapters({super.key, required this.collection});
@@ -326,9 +327,11 @@ class _HadithChaptersState extends State<HadithChapters> {
         ? books
         : [
             for (final book in books)
-              if (book.title.toLowerCase().contains(query) ||
-                  (book.arabicTitle ?? '').contains(_query) ||
-                  book.shownNumber == query)
+              if (book.shownNumber == query ||
+                  TextUtils.searchMatches(_query, [
+                    book.title,
+                    book.arabicTitle,
+                  ]))
                 book,
           ];
     if (shown.isEmpty) {

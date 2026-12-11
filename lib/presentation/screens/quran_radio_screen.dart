@@ -19,6 +19,7 @@ import 'package:huda/presentation/widgets/design/huda_audio_dock.dart';
 import 'package:huda/presentation/widgets/quran_player/player_bar_widget.dart';
 import 'package:huda/presentation/widgets/quran_player/quran_audio_identity.dart';
 import 'package:huda/presentation/widgets/quran_radio/radio_parts.dart';
+import 'package:huda/core/utils/text_utils.dart';
 
 class QuranRadioScreen extends StatefulWidget {
   const QuranRadioScreen({super.key});
@@ -236,10 +237,9 @@ class _QuranRadioScreenState extends State<QuranRadioScreen>
               ),
       );
     } else if (state is QuranRadioLoaded) {
-      final q = _query.toLowerCase();
       final radios = [
         for (final r in state.radios)
-          if (r.name.toString().toLowerCase().contains(q)) r,
+          if (TextUtils.searchMatches(_query, [r.name?.toString()])) r,
       ];
       body = radios.isEmpty
           ? SliverFillRemaining(
