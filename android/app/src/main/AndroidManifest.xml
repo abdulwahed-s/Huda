@@ -17,7 +17,6 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -152,14 +151,9 @@
         <!-- flutter_local_notifications is gone. huda_notifications declares a
              receiver under its old class name for alarms older releases set. -->
 
-        <!-- 🔧 WORKMANAGER Services (override to specialUse) -->
+        <!-- 🔧 WORKMANAGER receiver override -->
         <receiver
             android:name="androidx.work.impl.background.systemalarm.SystemAlarmReceiver"
-            tools:node="replace" />
-        <service
-            android:name="androidx.work.impl.background.systemjob.SystemJobService"
-            android:permission="android.permission.BIND_JOB_SERVICE"
-            android:foregroundServiceType="specialUse"
             tools:node="replace" />
 
         <!-- Flutter Generated Code Meta -->
