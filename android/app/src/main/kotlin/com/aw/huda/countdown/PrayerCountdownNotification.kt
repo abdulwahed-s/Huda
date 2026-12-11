@@ -16,7 +16,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import android.text.format.DateFormat
-import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import com.aw.huda.R
@@ -202,10 +201,14 @@ internal object PrayerCountdownNotification {
         )
         // Chronometer bases are on the elapsed-realtime clock.
         val base = SystemClock.elapsedRealtime() + (content.focus.time.time - now.time)
-        views.setChronometer(R.id.countdown_timer, base, format, true)
-        views.setChronometerCountDown(R.id.countdown_timer, !content.elapsed)
-        if (PrayerWidgetLocalization.isRTL(language)) {
-            views.setInt(R.id.countdown_timer, "setGravity", Gravity.RIGHT or Gravity.CENTER_VERTICAL)
+        val rtl = PrayerWidgetLocalization.isRTL(language)
+        // The layout's right-aligned twin, not setGravity: that needs Android 12.
+        val timer = if (rtl) R.id.countdown_timer_rtl else R.id.countdown_timer
+        views.setChronometer(timer, base, format, true)
+        views.setChronometerCountDown(timer, !content.elapsed)
+        if (rtl) {
+            views.setViewVisibility(R.id.countdown_timer, View.GONE)
+            views.setViewVisibility(R.id.countdown_timer_rtl, View.VISIBLE)
             views.setTextViewText(R.id.countdown_time_left, time)
             views.setViewVisibility(R.id.countdown_time_left, View.VISIBLE)
             views.setViewVisibility(R.id.countdown_time_right, View.GONE)

@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The countdown's one line: the ticking "Asr in 1:23:45" and the prayer's
-  time. The app is not built with android:supportsRtl, so the code shows the
-  time on the left and right-aligns the timer for Arabic and Urdu.
+  time. The app is not built with android:supportsRtl, so for Arabic and Urdu
+  the code shows the time on the left and the right-aligned timer instead.
+  Each direction has its own timer because TextView.setGravity can only be
+  called through RemoteViews from Android 12; below that SystemUI fails to
+  inflate the notification and the system removes it.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -29,6 +32,18 @@
         android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
         android:textSize="17sp"
         android:textStyle="bold" />
+
+    <Chronometer
+        android:id="@+id/countdown_timer_rtl"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="right|center_vertical"
+        android:maxLines="1"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/countdown_time_right"
