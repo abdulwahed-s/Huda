@@ -241,10 +241,12 @@ class WindowsPrayerAlertPlatform
     if (!status.helperAvailable) return PrayerTestOutcome.serviceNotRunning;
     if (!await _test.wait()) return PrayerTestOutcome.scheduled;
     try {
-      final session = _testSession = 'preview:${const Uuid().v4()}';
+      // The companion only accepts a plain GUID as a session id.
+      final session = _testSession = const Uuid().v4();
       final result = await WindowsPrayerTaskbarBridge.experienceCommand(
         'previewNotification',
         sessionId: session,
+        prayer: prayer,
         settings: effective.copyWith(configured: true),
       );
       return result.prayerAudioError != null && effective.playsAudio

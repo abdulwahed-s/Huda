@@ -347,17 +347,32 @@ public sealed partial class App : Application
             settings.Validate();
             var session = SessionArgument(arguments);
             _focus.End(); _playback.Stop(); _notificationPreview.Clear();
-            if (verb == "previewNotification") {
+            // Preview the prayer chosen in Try it, not whichever is next.
+            var requested = arguments.TryGetProperty("prayer", out var key) ? key.GetString() : null;
+            PrayerEvent PreviewPrayer() {
                 var now = SystemClock.Instance.GetCurrentInstant();
-                var events = _schedule?.Events.Where(item => item.Time >= now).OrderBy(item => item.Time).ToArray() ?? [];
-                var prayer = events.FirstOrDefault() ?? new PrayerEvent("fajr", now.InUtc().Date, now);
+                var upcoming = _schedule?.Events.Where(item => item.Time >= now).OrderBy(item => item.Time).ToArray() ?? [];
+                PrayerEvent? chosen = null;
+                if (requested is not null) {
+                    // Today's own time first, so a prayer that has already passed
+                    // does not borrow tomorrow's time from the upcoming list.
+                    if (_schedule is { } schedule &&
+                        schedule.Daily.Times.TryGetValue(requested, out var time) && time is { } at)
+                        chosen = new PrayerEvent(requested, schedule.Daily.Date, at);
+                    chosen ??= upcoming.FirstOrDefault(item => item.Key == requested);
+                    chosen ??= new PrayerEvent(requested, now.InUtc().Date, now);
+                }
+                return chosen
+                    ?? upcoming.FirstOrDefault()
+                    ?? new PrayerEvent("fajr", now.InUtc().Date, now);
+            }
+            if (verb == "previewNotification") {
+                var prayer = PreviewPrayer();
                 _notificationPreview.Show(_configuration, prayer, session, _prototype);
             }
             if (verb == "previewFocus") {
                 var preview = _configuration with { PrayerExperience = settings };
-                var now = SystemClock.Instance.GetCurrentInstant();
-                var prayer = _schedule?.Events.Where(item => item.Time >= now).OrderBy(item => item.Time).FirstOrDefault()
-                    ?? new PrayerEvent("fajr", now.InUtc().Date, now);
+                var prayer = PreviewPrayer();
                 if (!_focus.Start(preview, prayer.Key, prayer.Time, session, true))
                     throw new InvalidDataException("An unlocked desktop is required for a Focus preview. " +
                         (_prototype ? PrayerFocus.DesktopName() : ""));

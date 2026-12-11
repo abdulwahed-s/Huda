@@ -580,6 +580,7 @@ abstract final class WindowsPrayerTaskbarBridge {
   static Future<WindowsPrayerTaskbarStatus> experienceCommand(
     String command, {
     String? sessionId,
+    String? prayer,
     WindowsPrayerExperience? settings,
     double? volume,
   }) async {
@@ -588,6 +589,7 @@ abstract final class WindowsPrayerTaskbarBridge {
           'json': jsonEncode({
             'command': command,
             if (sessionId != null) 'sessionId': sessionId,
+            if (prayer != null) 'prayer': prayer,
             if (settings != null) 'settings': settings.toMap(),
             if (volume != null) 'volume': volume,
           }),
