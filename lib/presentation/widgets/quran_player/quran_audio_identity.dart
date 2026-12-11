@@ -63,18 +63,52 @@ class ArabesqueVinePainter extends CustomPainter {
     );
     final g = (growth?.value ?? grow).clamp(0.0, 1.0);
     if (g <= 0) return;
-    canvas.save();
-    final pad = style.stroke * 4;
-    canvas.clipRect(
-      Rect.fromLTRB(
-        box.left - pad,
-        0,
-        box.left - pad + (box.width + pad * 2) * g,
-        size.height,
-      ),
+    final pad = open ? 0.0 : style.stroke * 4;
+    final reveal = Rect.fromLTRB(
+      box.left - pad,
+      0,
+      box.left - pad + (box.width + pad * 2) * g,
+      size.height,
     );
-    _paintVine(canvas, box);
-    canvas.restore();
+    if (!open) {
+      canvas
+        ..save()
+        ..clipRect(reveal);
+      _paintVine(canvas, box);
+      canvas.restore();
+      return;
+    }
+    // The open vine runs off both ends: it fades out softly inside its box
+    // instead of being sliced at the box (or screen) edge.
+    final bounds = Offset.zero & size;
+    canvas
+      ..save()
+      ..clipRect(reveal)
+      ..saveLayer(bounds, Paint());
+    // Keep the coils off the band's bottom edge (the art box overhangs it).
+    _paintVine(
+      canvas,
+      Rect.fromLTRB(box.left, box.top, box.right, box.bottom - box.height * 0.08),
+    );
+    final fade = (box.width * 0.2).clamp(0.0, box.width / 2);
+    final stop = box.width == 0 ? 0.0 : fade / box.width;
+    canvas
+      ..drawRect(
+        bounds,
+        Paint()
+          ..blendMode = BlendMode.dstIn
+          ..shader = LinearGradient(
+            colors: const [
+              Color(0x00000000),
+              Color(0xFF000000),
+              Color(0xFF000000),
+              Color(0x00000000),
+            ],
+            stops: [0, stop, 1 - stop, 1],
+          ).createShader(box),
+      )
+      ..restore()
+      ..restore();
   }
 
   void _paintVine(Canvas canvas, Rect area) {
@@ -96,14 +130,9 @@ class ArabesqueVinePainter extends CustomPainter {
       final x0 = left + i * half;
       final x1 = x0 + half;
       final xm = (x0 + x1) / 2;
-      final fade = open
-          ? (math.min(xm - box.left, box.right - xm) / (half * 0.7)).clamp(
-              0.0,
-              1.0,
-            )
-          : 1.0;
-      if (fade <= 0) continue;
-      final color = style.color.withValues(alpha: style.color.a * fade);
+      // Segments wholly outside the box are masked away (see [paint]).
+      if (open && (x1 <= box.left || x0 >= box.right)) continue;
+      final color = style.color;
       final line = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke

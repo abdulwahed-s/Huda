@@ -67,21 +67,7 @@ HeaderArtBuilder homeQuranToolArt(HomeQuranTool tool) => switch (tool) {
 };
 
 CustomPainter homeQuranMedallion(OrnamentStyle style) =>
-    _RoomPainter(quranIdentity.headerArt(style), foot: 10);
-
-class _RoomPainter extends CustomPainter {
-  _RoomPainter(this.inner, {required this.foot});
-
-  final CustomPainter inner;
-  final double foot;
-
-  @override
-  void paint(Canvas canvas, Size size) =>
-      inner.paint(canvas, Size(size.width, size.height + foot));
-
-  @override
-  bool shouldRepaint(_RoomPainter old) => inner.shouldRepaint(old.inner);
-}
+    QuranStarPainter(style: style);
 
 
 class HomeLamplighter extends StatefulWidget {

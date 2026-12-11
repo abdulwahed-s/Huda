@@ -16,7 +16,7 @@ final FeatureIdentity quranIdentity = FeatureIdentity(
   count: 114,
   rhythm: IdentityRhythm.sequence,
   material: IdentityMaterial.light,
-  headerArt: (style) => QuranMedallionPainter(style: style),
+  headerArt: (style) => QuranStarPainter(style: style, foot: 10),
 );
 
 const quranRosetteLobes = 12;
@@ -229,14 +229,25 @@ String quranNumber(BuildContext context, int number) {
   return String.fromCharCodes('$number'.codeUnits.map((c) => zero + c - 0x30));
 }
 
-class QuranMedallionPainter extends CustomPainter {
-  QuranMedallionPainter({required this.style, double draw = 1, this.drawOf})
-    : _draw = draw,
-      super(repaint: drawOf);
+/// Quran's mark: the {12/5} medallion distilled into a solid 12-point star
+/// with the ayah rosette at its heart, crisp from a 40 px Home plate up to
+/// the landing header. Draws in: the star traces point by point, its ground
+/// fills, the rosette closes, the heart lights.
+class QuranStarPainter extends CustomPainter {
+  QuranStarPainter({
+    required this.style,
+    double draw = 1,
+    this.drawOf,
+    this.foot = 0,
+  }) : _draw = draw,
+       super(repaint: drawOf);
 
   final OrnamentStyle style;
   final double _draw;
   final ValueListenable<double>? drawOf;
+
+  /// Space kept free under the star (the landing header's foot).
+  final double foot;
 
   double get draw => drawOf?.value ?? _draw;
 
@@ -244,225 +255,46 @@ class QuranMedallionPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = draw.clamp(0.0, 1.0);
     if (t <= 0) return;
-    final room = Size(size.width, math.max(0, size.height - 10));
+    final room = Size(size.width, math.max(0, size.height - foot));
+    final m = room.shortestSide;
+    if (m < 12) return;
     final c = room.center(Offset.zero);
-    final r = room.shortestSide / 2 - style.stroke * 4;
-    if (r <= 4) return;
-    final inner = r * 0.86;
-
-    final ringT = QuranGeometry.phase(t, 0, 0.4);
-    canvas.drawCircle(c, inner * ringT, style.fill(0.06));
-    for (final radius in [r, inner]) {
-      style.draw(
-        canvas,
-        QuranGeometry.partial(QuranGeometry.ring(c, radius), ringT),
-        closed: false,
-      );
+    final r = m * 0.47 - (foot > 0 ? style.stroke * 3 : 0);
+    final star = Path();
+    const points = quranRosetteLobes;
+    for (var i = 0; i <= points * 2; i++) {
+      final a = -math.pi / 2 + i * math.pi / points;
+      final p = c + Offset(math.cos(a), math.sin(a)) * (i.isEven ? r : r * 0.74);
+      i == 0 ? star.moveTo(p.dx, p.dy) : star.lineTo(p.dx, p.dy);
     }
-
-    final heart = r * 0.34;
-    final starT = QuranGeometry.phase(t, 0.2, 0.75);
-    if (starT > 0) {
-      canvas.saveLayer(Offset.zero & size, Paint());
-      style.draw(
-        canvas,
-        QuranGeometry.partial(QuranGeometry.star(c, inner), starT),
-        closed: false,
-      );
-      canvas.drawCircle(c, heart, Paint()..blendMode = BlendMode.clear);
-      canvas.restore();
-    }
-
-    final heartT = QuranGeometry.phase(t, 0.55, 0.9);
-    if (heartT > 0) {
-      final rosette = heart * 0.86 * heartT;
-      canvas.drawPath(
-        QuranGeometry.lobedCircle(c, rosette, depth: 0.2),
-        style.fill(0.14),
-      );
-      style.draw(
-        canvas,
-        QuranGeometry.lobedCircle(c, rosette, depth: 0.2),
-        closed: false,
-      );
-      canvas.drawCircle(c, rosette * 0.3, style.fill(0.9));
-    }
-
-    final pointsT = QuranGeometry.phase(t, 0.75, 1);
-    if (pointsT > 0) {
-      final band = (r + inner) / 2;
-      for (var i = 0; i < quranRosetteLobes; i++) {
-        final a = -math.pi / 2 + (i + 0.5) / quranRosetteLobes * math.pi * 2;
-        canvas.drawCircle(
-          c + Offset(math.cos(a), math.sin(a)) * band,
-          math.max(style.stroke * 1.2, (r - inner) * 0.22) * pointsT,
-          style.fill(),
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(QuranMedallionPainter old) =>
-      old.style != style || old._draw != _draw || old.drawOf != drawOf;
-}
-
-class QuranHeadpiecePainter extends CustomPainter {
-  QuranHeadpiecePainter({
-    required this.color,
-    required this.panel,
-    this.stroke = 1.5,
-    double draw = 1,
-    this.drawOf,
-  }) : _draw = draw,
-       super(repaint: drawOf);
-
-  final Color color;
-
-  final Color panel;
-  final double stroke;
-  final double _draw;
-  final ValueListenable<double>? drawOf;
-
-  double get draw => drawOf?.value ?? _draw;
-
-  static Rect cartoucheRect(Size size) {
-    final panel = _panelRect(size);
-    final h = panel.height * 0.74;
-    final w = math.min(
-      panel.width * 0.64,
-      math.max(h * 4.6, panel.width * 0.5),
+    final fillT = QuranGeometry.phase(t, 0.3, 0.8);
+    if (fillT > 0) canvas.drawPath(star, style.fill(0.16 * fillT));
+    style.draw(
+      canvas,
+      QuranGeometry.partial(star, QuranGeometry.phase(t, 0, 0.6)),
+      closed: false,
     );
-    return Rect.fromCenter(center: panel.center, width: w, height: h);
-  }
-
-  static double _marginWidth(Size size) =>
-      math.min(size.height * 0.95, size.width * 0.11);
-
-  static Rect _panelRect(Size size) {
-    final p = _marginWidth(size);
-    return Rect.fromLTRB(
-      p,
-      size.height * 0.12,
-      size.width - p,
-      size.height * 0.88,
-    );
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final t = draw.clamp(0.0, 1.0);
-    if (t <= 0 || size.width < 40) return;
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeJoin = StrokeJoin.round
-      ..strokeCap = StrokeCap.round
-      ..color = color;
-    final hair = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke * 0.6
-      ..strokeJoin = StrokeJoin.round
-      ..color = color.withValues(alpha: color.a * 0.7);
-    final box = _panelRect(size);
-    final inner = box.deflate(stroke * 3);
-
-    final rulesT = QuranGeometry.phase(t, 0, 0.45);
-    if (rulesT > 0) {
-      canvas.drawRect(
-        inner,
-        Paint()..color = color.withValues(alpha: color.a * 0.07 * rulesT),
-      );
-      for (final (rect, paint) in [(box, line), (inner, hair)]) {
-        for (final half in _halves(rect)) {
-          canvas.drawPath(QuranGeometry.partial(half, rulesT), paint);
-        }
-      }
-    }
-
-    final cartouche = cartoucheRect(size);
-    final cartoucheT = QuranGeometry.phase(t, 0.25, 0.7);
-    if (cartoucheT > 0) {
-      final shape = CartouchePainter.shape(cartouche);
-      canvas.drawPath(shape, Paint()..color = panel);
-      canvas.drawPath(QuranGeometry.partial(shape, cartoucheT), line);
-      canvas.drawPath(
+    final rosT = QuranGeometry.phase(t, 0.5, 0.9);
+    if (rosT > 0) {
+      style.draw(
+        canvas,
         QuranGeometry.partial(
-          CartouchePainter.shape(cartouche.deflate(stroke * 2.5)),
-          cartoucheT,
+          QuranGeometry.lobedCircle(c, r * 0.5, depth: 0.16),
+          rosT,
         ),
-        hair,
+        closed: false,
       );
     }
-
-    final rosetteT = QuranGeometry.phase(t, 0.45, 0.8);
-    if (rosetteT > 0) {
-      final r = math.min(
-        inner.height * 0.3,
-        (cartouche.left - inner.left) * 0.3,
-      );
-      if (r > 3) {
-        for (final x in [
-          (inner.left + cartouche.left) / 2,
-          (cartouche.right + inner.right) / 2,
-        ]) {
-          final c = Offset(x, inner.center.dy);
-          canvas.drawPath(
-            QuranGeometry.lobedCircle(c, r * rosetteT),
-            Paint()..color = color.withValues(alpha: color.a * 0.18),
-          );
-          canvas.drawPath(QuranGeometry.lobedCircle(c, r * rosetteT), line);
-          canvas.drawCircle(c, r * 0.3 * rosetteT, Paint()..color = color);
-        }
-      }
-    }
-
-    final marginT = QuranGeometry.phase(t, 0.6, 1);
-    if (marginT > 0) {
-      final margin = _marginWidth(size);
-      final radius = math.min(margin * 0.4, box.height * 0.42);
-      final mid = box.center.dy;
-      for (final (edge, sign) in [(box.left, -1.0), (box.right, 1.0)]) {
-        final center = Offset(edge + sign * (margin - radius - stroke), mid);
-        final ruleT = QuranGeometry.phase(marginT, 0, 0.4);
-        final reach = (center.dx + -sign * radius) - edge;
-        canvas.drawLine(
-          Offset(edge, mid),
-          Offset(edge + reach * ruleT, mid),
-          line,
-        );
-        QuranGeometry.paintRoundel(
-          canvas,
-          center,
-          radius,
-          QuranGeometry.phase(marginT, 0.25, 1),
-          line: line,
-          dot: Paint()..color = color,
-        );
-      }
-    }
+    final heartT = QuranGeometry.phase(t, 0.8, 1);
+    if (heartT > 0) canvas.drawCircle(c, r * 0.2 * heartT, style.fill());
   }
 
-  static List<Path> _halves(Rect r) => [
-    Path()
-      ..moveTo(r.center.dx, r.top)
-      ..lineTo(r.right, r.top)
-      ..lineTo(r.right, r.bottom)
-      ..lineTo(r.center.dx, r.bottom),
-    Path()
-      ..moveTo(r.center.dx, r.top)
-      ..lineTo(r.left, r.top)
-      ..lineTo(r.left, r.bottom)
-      ..lineTo(r.center.dx, r.bottom),
-  ];
-
   @override
-  bool shouldRepaint(QuranHeadpiecePainter old) =>
-      old.color != color ||
-      old.panel != panel ||
-      old.stroke != stroke ||
+  bool shouldRepaint(QuranStarPainter old) =>
+      old.style != style ||
       old._draw != _draw ||
-      old.drawOf != drawOf;
+      old.drawOf != drawOf ||
+      old.foot != foot;
 }
 
 class QuranIlluminate extends StatefulWidget {

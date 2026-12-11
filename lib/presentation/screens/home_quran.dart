@@ -187,7 +187,8 @@ class _HomeQuranState extends State<HomeQuran> {
               leading: canPop ? const BackButton() : null,
               eyebrow: l10n.surahIndexSubtitle,
               title: l10n.quran,
-              art: (style) => QuranMedallionPainter(style: style, drawOf: draw),
+              art: (style) =>
+                  QuranStarPainter(style: style, drawOf: draw, foot: 10),
               contentMaxWidth: HomeQuran.maxContentWidth,
               slivers: slivers,
             ),
