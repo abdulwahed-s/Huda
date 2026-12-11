@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/app_fonts.dart';
+import 'package:huda/core/theme/huda_engraving.dart';
 import 'package:huda/core/theme/huda_lantern_border.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -63,6 +64,12 @@ abstract final class HudaTheme {
       engraving: tokens.onChrome.withValues(alpha: 0.24),
     );
     final quietShape = HudaLanternBorder(radius: radius.md);
+    // Floating surfaces (dialogs, sheets, menus) carry the same engraving
+    // in their corner, in the ornament color, so each view shows the rings
+    // once. Buttons inside them drop theirs (`insideSurface`).
+    final surfaceEngraving = tokens.ornament.withValues(
+      alpha: brightness == Brightness.light ? 0.32 : 0.27,
+    );
     // The brighter end of the chrome, so lit controls stand off the page at
     // night too.
     final lit = tokens.lit;
@@ -77,6 +84,11 @@ abstract final class HudaTheme {
     );
     const buttonPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 12);
     final buttonText = text.labelLarge;
+    OutlineInputBorder field(Color color, [double? width]) =>
+        OutlineInputBorder(
+          borderRadius: radius.control,
+          borderSide: BorderSide(color: color, width: width ?? stroke.hairline),
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -165,6 +177,19 @@ abstract final class HudaTheme {
           textStyle: buttonText,
         ).copyWith(overlayColor: onChromeOverlay),
       ),
+      // The floating action is the screen's lit action: the same chrome,
+      // warm label and engraving as the primary button.
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: lit,
+        foregroundColor: tokens.onChrome,
+        splashColor: tokens.onChrome.withValues(alpha: 0.12),
+        shape: litShape,
+        extendedTextStyle: buttonText,
+        elevation: 3,
+        focusElevation: 3,
+        hoverElevation: 4,
+        highlightElevation: 2,
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           shape: quietShape,
@@ -228,8 +253,9 @@ abstract final class HudaTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
+        shape: HudaSurfaceBorder(
           borderRadius: BorderRadius.circular(radius.xl),
+          engraving: surfaceEngraving,
         ),
         titleTextStyle: text.titleLarge,
       ),
@@ -240,9 +266,12 @@ abstract final class HudaTheme {
         color: scheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
         elevation: 3,
-        shape: RoundedRectangleBorder(
+        shape: HudaSurfaceBorder(
           borderRadius: BorderRadius.circular(radius.md),
           side: BorderSide(color: scheme.outlineVariant),
+          engraving: surfaceEngraving,
+          reach: 58,
+          atBottom: true,
         ),
         textStyle: text.bodyLarge,
       ),
@@ -251,8 +280,10 @@ abstract final class HudaTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         dragHandleColor: scheme.onSurfaceVariant.withValues(alpha: 0.4),
-        shape: RoundedRectangleBorder(
+        shape: HudaSurfaceBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(radius.xl)),
+          engraving: surfaceEngraving,
+          reach: 80,
         ),
       ),
       // A lit switch: chrome track, warm thumb.
@@ -275,6 +306,29 @@ abstract final class HudaTheme {
               : scheme.onSurfaceVariant,
         ),
       ),
+      // Checks and radios are lit when chosen; unchosen keep a 3:1 edge.
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? lit : Colors.transparent,
+        ),
+        checkColor: WidgetStatePropertyAll(tokens.onChrome),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? BorderSide(color: lit, width: stroke.fine)
+              : BorderSide(color: scheme.onSurfaceVariant, width: stroke.fine),
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius.sm),
+        ),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? lit
+              : scheme.onSurfaceVariant,
+        ),
+      ),
       // Each surface's own primary: `MaterialApp` would hand every field
       // the root theme's, which disappears on a night surface
       // (`HudaNight`, Prayer's city search).
@@ -282,6 +336,27 @@ abstract final class HudaTheme {
         cursorColor: scheme.primary,
         selectionColor: scheme.primary.withValues(alpha: 0.4),
         selectionHandleColor: scheme.primary,
+      ),
+      // Fields: a quiet fill, an outline at control strength, and the
+      // surface's primary on focus (the search field's and the feedback
+      // form's look, shared so plain fields stop using Material's
+      // underline).
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: scheme.surfaceContainerLowest,
+        hintStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+        labelStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+        floatingLabelStyle: text.labelLarge?.copyWith(color: scheme.primary),
+        helperStyle: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+        errorStyle: text.bodySmall?.copyWith(color: scheme.error),
+        prefixIconColor: scheme.onSurfaceVariant,
+        suffixIconColor: scheme.onSurfaceVariant,
+        border: field(scheme.outline),
+        enabledBorder: field(scheme.outline),
+        disabledBorder: field(scheme.outlineVariant),
+        focusedBorder: field(scheme.primary, stroke.fine),
+        errorBorder: field(scheme.error),
+        focusedErrorBorder: field(scheme.error, stroke.fine),
       ),
       // Lit like the switch: the chrome track and handle.
       sliderTheme: SliderThemeData(
@@ -300,6 +375,8 @@ abstract final class HudaTheme {
         color: lit,
         linearTrackColor: scheme.surfaceContainerHighest,
         circularTrackColor: Colors.transparent,
+        // A rounded thread, not a square-ended bar.
+        borderRadius: BorderRadius.circular(radius.sm),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -313,6 +390,38 @@ abstract final class HudaTheme {
         ),
       ),
     );
+  }
+
+  /// [theme] for the inside of an engraved dialog or sheet: its corner
+  /// already shows the rings, so lit buttons show the day's pattern alone,
+  /// through a wider window and a firmer line (owner, 2026-12-07).
+  static ThemeData insideSurface(ThemeData theme) {
+    final tokens = theme.extension<HudaTokens>();
+    final filled = theme.filledButtonTheme.style;
+    final shape = filled?.shape?.resolve(const {});
+    if (tokens == null || shape is! HudaLanternBorder) return theme;
+    final alone = HudaLanternBorder(
+      radius: shape.radius,
+      engraving: tokens.onChrome.withValues(alpha: 0.38),
+      rings: false,
+    );
+    return theme.copyWith(
+      filledButtonTheme: FilledButtonThemeData(
+        style: filled!.copyWith(shape: WidgetStatePropertyAll(alone)),
+      ),
+      floatingActionButtonTheme: theme.floatingActionButtonTheme.copyWith(
+        shape: alone,
+      ),
+    );
+  }
+
+  /// A moment's shape (good news only: what's new, a rating, a surah
+  /// memorized): the dialog's engraving, opened wider.
+  static ShapeBorder momentShape(ThemeData theme) {
+    final shape = theme.dialogTheme.shape;
+    return shape is HudaSurfaceBorder
+        ? shape.copyWith(reach: 150)
+        : shape ?? const RoundedRectangleBorder();
   }
 
   /// How the app moves from one theme to the next (light and dark, a color

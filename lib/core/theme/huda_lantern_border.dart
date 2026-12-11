@@ -1,17 +1,22 @@
 import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
+import 'package:huda/core/theme/huda_engraving.dart';
 
 /// The Lantern control shape: a rounded rectangle that can carry an
-/// engraving, a small six-petal rosette in the trailing-bottom corner cut
-/// by the edge, with faint rings around it like contour lines (owner round
-/// 4). Lit
-/// buttons wear it; quiet controls don't. An [OutlinedBorder], so buttons
+/// engraving in the trailing-bottom corner, cut by the edge: the day's
+/// pattern ([HudaPattern]) with faint rings around it like contour lines
+/// (owner round 4; a pattern per weekday, 2026-12-07). Lit buttons wear
+/// it; quiet controls don't. An [OutlinedBorder], so buttons
 /// can use it as their shape. [innerColor] draws an optional inner line.
 ///
 /// The engraving is painted over the button, so it stays faint and small
 /// (within 60% of the height of the corner, at most a third of the width)
 /// and the label always wins.
+///
+/// Inside an engraved dialog or sheet the surface already shows the rings,
+/// so its lit button drops them ([rings] false) and shows the pattern
+/// alone, through a wider window (see `HudaTheme.insideSurface`).
 class HudaLanternBorder extends OutlinedBorder {
   const HudaLanternBorder({
     super.side,
@@ -19,6 +24,8 @@ class HudaLanternBorder extends OutlinedBorder {
     this.innerColor,
     this.innerInset = 3,
     this.engraving,
+    this.rings = true,
+    this.pattern,
   });
 
   final double radius;
@@ -29,6 +36,12 @@ class HudaLanternBorder extends OutlinedBorder {
 
   /// The engraving's color (keep it faint); null draws none.
   final Color? engraving;
+
+  /// Draws the contour rings; false shows the pattern alone, wider.
+  final bool rings;
+
+  /// The pattern; null follows the day ([HudaPattern.today]).
+  final HudaPattern? pattern;
 
   RRect _outer(Rect rect) =>
       RRect.fromRectAndRadius(rect, Radius.circular(radius));
@@ -73,52 +86,30 @@ class HudaLanternBorder extends OutlinedBorder {
   void _engrave(Canvas canvas, Rect rect, Color color, TextDirection dir) {
     if (rect.height < 32 || rect.width < 48) return;
     final h = rect.height;
-    // Kept in the corner, clear of the label: never past 60% of the height
-    // or a third of the width from the corner.
-    final reach = math.min(rect.width / 3, h * 0.6);
     // Just outside the trailing-bottom corner, so about a third of the
-    // rosette shows.
+    // engraving shows.
     final center = dir == TextDirection.rtl
         ? Offset(rect.left + h * 0.04, rect.bottom + h * 0.02)
         : Offset(rect.right - h * 0.04, rect.bottom + h * 0.02);
+    // With rings it stays in the corner, clear of the label: never past
+    // 60% of the height or a third of the width. Alone, the pattern opens
+    // wider so it still reads.
+    final reach = rings
+        ? math.min(rect.width / 3, h * 0.6)
+        : math.min(rect.width / 2, h * 1.15);
     canvas
       ..save()
       ..clipRRect(_outer(rect));
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    // Two contour rings, the outer one fainter.
-    for (final (r, alpha) in [(reach * 0.78, 0.8), (reach, 0.5)]) {
-      line.color = color.withValues(alpha: color.a * alpha);
-      canvas.drawCircle(center, r, line);
-    }
-    // The rosette: six petals (a hexafoil, so it never reads as Athkar's
-    // 8-fold rosette) around a small eye.
-    final petal = reach * 0.6;
-    line.color = color;
-    final petals = Path();
-    for (var i = 0; i < 6; i++) {
-      final a = i * math.pi / 3 + math.pi / 6;
-      final dirV = Offset(math.cos(a), math.sin(a));
-      final tip = center + dirV * petal;
-      final side = Offset(-math.sin(a), math.cos(a)) * petal * 0.3;
-      final mid = center + dirV * petal * 0.52;
-      petals
-        ..moveTo(center.dx, center.dy)
-        ..quadraticBezierTo(mid.dx + side.dx, mid.dy + side.dy, tip.dx, tip.dy)
-        ..quadraticBezierTo(
-          mid.dx - side.dx,
-          mid.dy - side.dy,
-          center.dx,
-          center.dy,
-        );
-    }
-    canvas
-      ..drawPath(petals, line)
-      ..drawCircle(center, petal * 0.2, line)
-      ..restore();
+    HudaEngraving.paint(
+      canvas,
+      pattern: pattern ?? HudaPattern.today(),
+      center: center,
+      reach: reach,
+      color: color,
+      cell: rings ? reach / 2.6 : h * 0.42,
+      rings: rings,
+    );
+    canvas.restore();
   }
 
   @override
@@ -128,6 +119,8 @@ class HudaLanternBorder extends OutlinedBorder {
     innerColor: innerColor,
     innerInset: innerInset,
     engraving: engraving,
+    rings: rings,
+    pattern: pattern,
   );
 
   @override
@@ -137,6 +130,8 @@ class HudaLanternBorder extends OutlinedBorder {
     innerColor: innerColor,
     innerInset: innerInset * t,
     engraving: engraving,
+    rings: rings,
+    pattern: pattern,
   );
 
   @override
@@ -148,6 +143,8 @@ class HudaLanternBorder extends OutlinedBorder {
         innerColor: Color.lerp(a.innerColor, innerColor, t),
         innerInset: innerInset,
         engraving: Color.lerp(a.engraving, engraving, t),
+        rings: rings,
+        pattern: pattern,
       );
     }
     return super.lerpFrom(a, t);
@@ -160,9 +157,18 @@ class HudaLanternBorder extends OutlinedBorder {
       other.radius == radius &&
       other.innerColor == innerColor &&
       other.innerInset == innerInset &&
-      other.engraving == engraving;
+      other.engraving == engraving &&
+      other.rings == rings &&
+      other.pattern == pattern;
 
   @override
-  int get hashCode =>
-      Object.hash(side, radius, innerColor, innerInset, engraving);
+  int get hashCode => Object.hash(
+    side,
+    radius,
+    innerColor,
+    innerInset,
+    engraving,
+    rings,
+    pattern,
+  );
 }
