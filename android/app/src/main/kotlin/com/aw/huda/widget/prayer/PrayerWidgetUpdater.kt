@@ -414,7 +414,9 @@ internal object PrayerWidgetUpdater {
         )
         views.setTextColor(R.id.prayer_widget_next_time, primary)
 
-        if (PrayerWidgetLocalization.isRTL(locale)) {
+        // TextView.setGravity is callable through RemoteViews only from Android
+        // 12; earlier launchers fail to inflate the whole widget.
+        if (PrayerWidgetLocalization.isRTL(locale) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             views.setInt(R.id.prayer_widget_next_time, "setGravity", Gravity.RIGHT)
             views.setInt(R.id.prayer_widget_countdown_static, "setGravity", Gravity.RIGHT)
         }
@@ -495,7 +497,12 @@ internal object PrayerWidgetUpdater {
         views.setTextColor(R.id.prayer_widget_in_word, secondary)
 
         if (PrayerWidgetLocalization.isRTL(locale)) {
-            views.setInt(R.id.prayer_widget_next_time, "setGravity", Gravity.END)
+            // The RTL layout already right-aligns this TextView, and setGravity
+            // on a TextView breaks the widget before Android 12.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                views.setInt(R.id.prayer_widget_next_time, "setGravity", Gravity.END)
+            }
+            // LinearLayout.setGravity is remotable on every version.
             views.setInt(
                 R.id.prayer_widget_countdown_row, "setGravity",
                 Gravity.CENTER_VERTICAL or Gravity.END
