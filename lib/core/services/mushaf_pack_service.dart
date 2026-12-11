@@ -13,6 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/keys/hadith_key.dart';
+import 'package:huda/core/services/active_downloads.dart';
 
 /// Downloadable Mushaf page-image packs, rendered from the KFGQPC V4 fonts
 /// (see tool/mushaf_pack). Page images replace live QCF font text, which
@@ -509,4 +510,6 @@ Future<void> _dioDownload(
   String url,
   String savePath,
   void Function(int received, int total) onProgress,
-) => Dio().download(url, savePath, onReceiveProgress: onProgress);
+) => ActiveDownloads.track(
+  () => Dio().download(url, savePath, onReceiveProgress: onProgress),
+);

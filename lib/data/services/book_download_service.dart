@@ -5,6 +5,7 @@ import 'package:huda/data/models/offline_book_model.dart';
 import 'package:huda/data/models/books_detail_model.dart';
 import 'package:huda/data/services/offline_books_service.dart';
 import 'package:path/path.dart' as path;
+import 'package:huda/core/services/active_downloads.dart';
 
 class BookDownloadService {
   final Dio _dio = Dio();
@@ -139,18 +140,18 @@ class BookDownloadService {
     final fileName = _getFileNameFromUrl(imageUrl);
     final localPath = await _offlineBooksService.getImagePath(bookId, fileName);
 
-    await _dio.download(
+    await ActiveDownloads.track(() => _dio.download(
       imageUrl,
       localPath,
       options: Options(responseType: ResponseType.bytes),
-    );
+    ));
 
     return localPath;
   }
 
   Future<OfflineAttachment> _downloadAttachment(
       int bookId, OfflineAttachment attachment) async {
-    await _dio.download(
+    await ActiveDownloads.track(() => _dio.download(
       attachment.originalUrl,
       attachment.localPath,
       onReceiveProgress: (received, total) {
@@ -167,7 +168,7 @@ class BookDownloadService {
         }
       },
       options: Options(responseType: ResponseType.bytes),
-    );
+    ));
 
     return attachment.copyWith(isDownloaded: true);
   }

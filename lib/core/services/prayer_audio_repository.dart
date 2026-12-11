@@ -8,6 +8,7 @@ import 'package:huda/core/services/prayer_audio_catalog.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:synchronized/synchronized.dart';
+import 'package:huda/core/services/active_downloads.dart';
 
 /// Why a download stopped, in terms the user can act on.
 enum PrayerAudioDownloadFailure {
@@ -300,7 +301,9 @@ class PrayerAudioRepository {
     PrayerAudioDownloadToken? token,
   }) async {
     try {
-      await _download(reciter, version, onProgress, token);
+      await ActiveDownloads.track(
+        () => _download(reciter, version, onProgress, token),
+      );
     } catch (error) {
       if (token?.canceled == true || _closed) {
         throw const PrayerAudioDownloadException(

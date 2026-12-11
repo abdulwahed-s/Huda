@@ -5,6 +5,7 @@ import 'package:huda/data/models/audio_detail_model.dart';
 import 'package:huda/data/models/offline_audiobook_model.dart';
 import 'package:huda/data/services/offline_audiobooks_service.dart';
 import 'package:path/path.dart' as path;
+import 'package:huda/core/services/active_downloads.dart';
 
 class AudiobookDownloadService {
   final Dio _dio = Dio();
@@ -125,16 +126,16 @@ class AudiobookDownloadService {
   Future<String> _downloadImage(int id, String imageUrl) async {
     final fileName = _getFileNameFromUrl(imageUrl, fallbackExt: 'jpg');
     final localPath = await _offlineService.getImagePath(id, fileName);
-    await _dio.download(
+    await ActiveDownloads.track(() => _dio.download(
       imageUrl,
       localPath,
       options: Options(responseType: ResponseType.bytes),
-    );
+    ));
     return localPath;
   }
 
   Future<OfflineTrack> _downloadTrack(int id, OfflineTrack track) async {
-    await _dio.download(
+    await ActiveDownloads.track(() => _dio.download(
       track.originalUrl,
       track.localPath,
       onReceiveProgress: (received, total) {
@@ -150,7 +151,7 @@ class AudiobookDownloadService {
         }
       },
       options: Options(responseType: ResponseType.bytes),
-    );
+    ));
     return track.copyWith(isDownloaded: true);
   }
 

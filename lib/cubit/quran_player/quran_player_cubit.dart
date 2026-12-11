@@ -18,6 +18,7 @@ import 'package:huda/data/models/reciter_model.dart';
 import 'package:huda/cubit/quran_player/quran_player_state.dart';
 import 'package:huda/cubit/quran_player/download_progress_cubit.dart';
 import 'package:huda/core/mixins/safe_emit.dart';
+import 'package:huda/core/services/active_downloads.dart';
 
 class QuranPlayerCubit extends Cubit<QuranPlayerState>
     with SafeEmit<QuranPlayerState> {
@@ -225,7 +226,7 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
           reciter.id, moshaf.id, suraNumber, 0.0);
 
       final dio = Dio();
-      await dio.download(
+      await ActiveDownloads.track(() => dio.download(
         url,
         fullPath,
         onReceiveProgress: (received, total) {
@@ -238,7 +239,7 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
             );
           }
         },
-      );
+      ));
 
       downloadProgressCubit.completeSurahDownload(
           reciter.id, moshaf.id, suraNumber);
@@ -283,7 +284,7 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
             reciter.id, moshaf.id, suraNumber, 0.0);
 
         try {
-          await dio.download(
+          await ActiveDownloads.track(() => dio.download(
             url,
             fullPath,
             onReceiveProgress: (received, total) {
@@ -296,7 +297,7 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
                 );
               }
             },
-          );
+          ));
           downloadProgressCubit.completeSurahDownload(
               reciter.id, moshaf.id, suraNumber);
         } catch (e) {

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:huda/core/services/service_locator.dart';
+import 'package:huda/core/services/active_downloads.dart';
 
 class DownloadService {
   final Dio _dio = getIt<Dio>();
@@ -35,7 +36,7 @@ class DownloadService {
         return filePath;
       }
 
-      await _dio.download(
+      await ActiveDownloads.track(() => _dio.download(
         url,
         filePath,
         onReceiveProgress: (received, total) {
@@ -44,7 +45,7 @@ class DownloadService {
             onProgress(progress);
           }
         },
-      );
+      ));
 
       return filePath;
     } catch (e) {
