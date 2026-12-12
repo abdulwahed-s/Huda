@@ -4,6 +4,7 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_identity.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_index_widgets.dart';
+import 'package:huda/presentation/widgets/quran_home/quran_surah_headers.dart';
 import 'package:huda/presentation/widgets/surah/animated_listening_waves.dart';
 
 @immutable
@@ -84,7 +85,10 @@ class QuranSurahHeader extends StatelessWidget {
     final space = context.tokens.space;
     final theme = Theme.of(context);
     final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.5);
-    final height = (compact ? 52.0 : 80.0) * scale * textScale;
+    final height =
+        QuranHeadpiece.heightOf(QuranHeadpieceStyle.finials, compact: compact) *
+        scale *
+        textScale;
     return Semantics(
       header: true,
       label: '${surah.title}, ${surah.meta(l10n)}',
@@ -98,39 +102,17 @@ class QuranSurahHeader extends StatelessWidget {
           children: [
             SizedBox(
               height: height,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final size = Size(constraints.maxWidth, height);
-                  final cartouche = QuranHeadpiecePainter.cartoucheRect(size);
-                  return Stack(
-                    children: [
-                      Positioned.fill(
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            painter: QuranHeadpiecePainter(
-                              color: colors.accent,
-                              panel: colors.page,
-                              drawOf: draw,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned.fromRect(
-                        rect: cartouche.deflate(cartouche.height * 0.08),
-                        child: _NameIn(
-                          draw: draw,
-                          child: FittedBox(
-                            child: QuranSurahCalligraphy(
-                              number: surah.number,
-                              size: cartouche.height * 0.78,
-                              color: colors.ink,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
+              width: double.infinity,
+              child: QuranHeadpiece(
+                surah: surah.number,
+                style: QuranHeadpieceStyle.finials,
+                draw: draw,
+                colors: QuranHeadpieceColors(
+                  accent: colors.accent,
+                  page: colors.page,
+                  ink: colors.ink,
+                  muted: colors.muted,
+                ),
               ),
             ),
             SizedBox(height: space.sm),
@@ -159,25 +141,6 @@ class QuranSurahHeader extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _NameIn extends StatelessWidget {
-  const _NameIn({required this.child, this.draw});
-
-  final Widget child;
-  final ValueListenable<double>? draw;
-
-  @override
-  Widget build(BuildContext context) {
-    final draw = this.draw;
-    if (draw == null) return child;
-    return ValueListenableBuilder<double>(
-      valueListenable: draw,
-      child: child,
-      builder: (context, t, child) =>
-          Opacity(opacity: QuranGeometry.phase(t, 0.45, 0.75), child: child),
     );
   }
 }

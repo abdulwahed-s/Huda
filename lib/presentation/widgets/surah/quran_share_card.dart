@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_identity.dart';
+import 'package:huda/presentation/widgets/quran_home/quran_surah_headers.dart';
 import 'package:huda/presentation/widgets/share/share_image_frame.dart';
 
 class QuranShareCard extends StatelessWidget {
@@ -97,41 +98,16 @@ class QuranShareCard extends StatelessWidget {
                     children: [
                       if (surahNumber != null)
                         SizedBox(
-                          height: 62,
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final size = Size(constraints.maxWidth, 62);
-                              final cartouche =
-                                  QuranHeadpiecePainter.cartoucheRect(size);
-                              return Stack(
-                                children: [
-                                  Positioned.fill(
-                                    child: CustomPaint(
-                                      painter: QuranHeadpiecePainter(
-                                        color: gold,
-                                        panel: vellum,
-                                        stroke: 1.3,
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned.fromRect(
-                                    rect: cartouche.deflate(
-                                      cartouche.height * 0.1,
-                                    ),
-                                    child: FittedBox(
-                                      child: Text(
-                                        'surah${surahNumber.toString().padLeft(3, '0')}',
-                                        textDirection: TextDirection.rtl,
-                                        style: context.type.surahTitle.copyWith(
-                                          color: ink,
-                                          height: 1.1,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
+                          height: 72,
+                          child: QuranHeadpiece(
+                            surah: surahNumber,
+                            style: QuranHeadpieceStyle.finials,
+                            colors: QuranHeadpieceColors(
+                              accent: gold,
+                              page: vellum,
+                              ink: ink,
+                              muted: ink.withValues(alpha: 0.72),
+                            ),
                           ),
                         ),
                       const SizedBox(height: 18),

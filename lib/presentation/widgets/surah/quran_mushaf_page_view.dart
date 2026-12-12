@@ -17,6 +17,7 @@ import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_identity.dart';
+import 'package:huda/presentation/widgets/quran_home/quran_surah_headers.dart';
 import 'package:huda/core/services/bookmark_service.dart';
 import 'package:huda/data/models/bookmark_model.dart';
 import 'package:huda/core/services/khatma_service.dart';
@@ -1100,7 +1101,7 @@ class _QuranMushafPageState extends State<_QuranMushafPage> {
       hidden: _hiddenAyahs(),
       background: _bgColor(isDark),
       bannerBuilder: (surah) =>
-          _buildSurahBanner(context, surah, accent, textColor),
+          _buildSurahBanner(context, surah, pack, accent, textColor),
       onLongPress: _onAyahLongPress,
       onMissingFile: service.markBroken,
     );
@@ -1295,50 +1296,34 @@ class _QuranMushafPageState extends State<_QuranMushafPage> {
   Widget _buildSurahBanner(
     BuildContext context,
     int surahNum,
+    MushafPack pack,
     Color accent,
     Color textColor,
   ) {
-    const size = Size(
-      _MushafPageImageState._bannerWidth,
-      _MushafPageImageState._bannerHeight,
+    final page = _bgColor(Theme.of(context).brightness == Brightness.dark);
+    final style = switch (pack) {
+      MushafPack.hafs => QuranHeadpieceStyle.scribe,
+      MushafPack.tajweed => QuranHeadpieceStyle.kashida,
+      MushafPack.indopak => QuranHeadpieceStyle.indopak,
+    };
+    final colors = QuranHeadpieceColors(
+      accent: accent,
+      page: page,
+      ink: textColor,
+      muted: textColor.withValues(alpha: 0.72),
     );
-    final cartouche = QuranHeadpiecePainter.cartoucheRect(size);
-    return SizedBox.fromSize(
-      size: size,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ColoredBox(
-              color: _bgColor(Theme.of(context).brightness == Brightness.dark),
-            ),
-          ),
-          Positioned.fill(
-            child: CustomPaint(
-              painter: QuranHeadpiecePainter(
-                color: Theme.of(context).colorScheme.primary,
-                panel: _bgColor(
-                  Theme.of(context).brightness == Brightness.dark,
-                ),
-                stroke: 1.3,
-              ),
-            ),
-          ),
-          Positioned.fromRect(
-            rect: cartouche.deflate(cartouche.height * 0.1),
-            child: FittedBox(
-              child: Text(
-                'surah${surahNum.toString().padLeft(3, '0')}',
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  fontFamily: 'arsura',
-                  fontSize: 40,
-                  height: 1.1,
-                  color: textColor,
-                ),
-              ),
-            ),
-          ),
-        ],
+    // The headpiece writes itself in as its page appears (reduce motion:
+    // drawn at once), as it does at the top of the scrolling reader.
+    return ColoredBox(
+      color: page,
+      child: QuranIlluminate(
+        key: ValueKey(('banner', surahNum, style)),
+        builder: (context, draw) => QuranHeadpiece(
+          surah: surahNum,
+          style: style,
+          colors: colors,
+          draw: draw,
+        ),
       ),
     );
   }
@@ -1728,8 +1713,14 @@ class _MushafPageImageState extends State<_MushafPageImage> {
                     rect: _scaleRect(banner.rect, scale),
                     child: FittedBox(
                       fit: BoxFit.contain,
+                      // Take the slot's own shape so the headpiece spans
+                      // the text block's full width on every Mushaf.
                       child: SizedBox(
-                        width: _bannerWidth,
+                        width: banner.rect.height > 0
+                            ? _bannerHeight *
+                                  banner.rect.width /
+                                  banner.rect.height
+                            : _bannerWidth,
                         height: _bannerHeight,
                         child: widget.bannerBuilder(banner.surah),
                       ),
