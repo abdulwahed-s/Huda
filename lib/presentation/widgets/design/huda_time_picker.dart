@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/theme/huda_lantern_border.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -11,6 +12,8 @@ import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:intl/intl.dart' as intl;
 
+/// Picks a time in a sheet that takes the light of the time being chosen:
+/// a sky drawn behind the whole sheet, gliding as the wheels turn.
 Future<TimeOfDay?> showHudaTimePicker({
   required BuildContext context,
   required TimeOfDay initialTime,
@@ -22,6 +25,8 @@ Future<TimeOfDay?> showHudaTimePicker({
     context: context,
     title: title ?? MaterialLocalizations.of(context).timePickerDialHelpText,
     maxDialogWidth: 420,
+    backdrop: (context, frame) =>
+        _HudaSky(initialTime: initialTime, child: frame),
     builder: (context) =>
         _TimePickerSheet(initialTime: initialTime, clock: daily ? clock : null),
   );
@@ -43,13 +48,20 @@ class _TimePickerSheetState extends State<_TimePickerSheet> {
 
   void _done() => Navigator.of(context).pop(_time);
 
+  void _set(TimeOfDay time) {
+    if (time == _time) return;
+    setState(() => _time = time);
+    _SkyScope.of(context, listen: false)?.show(time);
+  }
+
   @override
   Widget build(BuildContext context) {
     final space = context.tokens.space;
     final short = MediaQuery.sizeOf(context).height < 560;
     final picker = HudaTimePicker(
       initialTime: widget.initialTime,
-      onChanged: (time) => setState(() => _time = time),
+      time: _time,
+      onChanged: _set,
       autofocus: !HudaHaptics.available(context),
       visibleItems: short ? 3 : 5,
     );
@@ -69,7 +81,7 @@ class _TimePickerSheetState extends State<_TimePickerSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          HudaDayPath(time: _time, height: short ? 36 : 56),
+          HudaDayPath(time: _time, height: short ? 40 : 64, onChanged: _set),
           SizedBox(height: short ? space.xs : space.md),
           if (short)
             Row(
@@ -114,12 +126,17 @@ class HudaTimePicker extends StatefulWidget {
     super.key,
     required this.initialTime,
     required this.onChanged,
+    this.time,
     this.autofocus = false,
     this.visibleItems = 5,
   });
 
   final TimeOfDay initialTime;
   final ValueChanged<TimeOfDay> onChanged;
+
+  /// The time set from outside (the day path). When it differs from the
+  /// wheels, they turn to it without reporting the hours they pass.
+  final TimeOfDay? time;
   final bool autofocus;
 
   final int visibleItems;
@@ -144,9 +161,45 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
   bool _quiet = false;
   bool _periodMoving = false;
 
+  int _following = 0;
+
   String _typed = '';
   _Part? _typedPart;
   Timer? _typedTimer;
+
+  @override
+  void didUpdateWidget(HudaTimePicker old) {
+    super.didUpdateWidget(old);
+    final time = widget.time;
+    if (time == null || (time.hour == _hour && time.minute == _minute)) return;
+    _hour = time.hour;
+    _minute = time.minute;
+    _following++;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _syncPeriod();
+      Future.wait([
+        _moveTo(_hours, _nearest(_hours.selectedItem, _hour, 24)),
+        _moveTo(_minutes, _nearest(_minutes.selectedItem, _minute, 60)),
+      ]).whenComplete(() {
+        _following--;
+        if (mounted && _following == 0) _settle();
+      });
+    });
+  }
+
+  /// After following: a finger may have caught a wheel on the way, so
+  /// what the wheels show wins.
+  void _settle() {
+    if (!_hours.hasClients || !_minutes.hasClients) return;
+    final hour = _hours.selectedItem % 24;
+    final minute = _minutes.selectedItem % 60;
+    if (hour == _hour && minute == _minute) return;
+    _hour = hour;
+    _minute = minute;
+    _syncPeriod();
+    _changed();
+  }
 
   @override
   void dispose() {
@@ -190,6 +243,7 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
   }
 
   void _onHour(int item) {
+    if (_following > 0) return;
     final hour = item % 24;
     if (hour == _hour) return;
     _hour = hour;
@@ -199,6 +253,7 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
   }
 
   void _onMinute(int item) {
+    if (_following > 0) return;
     final minute = item % 60;
     if (minute == _minute) return;
     _minute = minute;
@@ -522,7 +577,10 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
   }
 }
 
-class _Wheel extends StatelessWidget {
+/// One wheel. Touch, trackpad and mouse all drag it (a mouse drag lands on
+/// the nearest item; a flick spins on). With a mouse, hovering shows step
+/// arrows that repeat while held. Only the primary button acts.
+class _Wheel extends StatefulWidget {
   const _Wheel({
     super.key,
     required this.controller,
@@ -570,47 +628,76 @@ class _Wheel extends StatelessWidget {
   final String? decreasedValue;
 
   @override
+  State<_Wheel> createState() => _WheelState();
+}
+
+class _WheelState extends State<_Wheel> {
+  bool _hovered = false;
+  bool _grabbed = false;
+
+  bool _onScroll(ScrollNotification notification) {
+    final grabbed = switch (notification) {
+      ScrollStartNotification(:final dragDetails?) =>
+        dragDetails.kind == PointerDeviceKind.mouse,
+      ScrollEndNotification() => false,
+      _ => _grabbed,
+    };
+    if (grabbed != _grabbed) setState(() => _grabbed = grabbed);
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scheme = Theme.of(context).colorScheme;
-    final height = extent * visible;
+    final height = widget.extent * widget.visible;
+    final count = widget.count;
 
     Widget? item(BuildContext context, int index) {
-      if (count != null && (index < 0 || index >= count!)) return null;
+      if (count != null && (index < 0 || index >= count)) return null;
       return _WheelItem(
-        controller: controller,
+        controller: widget.controller,
         index: index,
-        extent: extent,
-        text: label(index),
-        style: style,
-        scaler: scaler,
+        extent: widget.extent,
+        text: widget.label(index),
+        style: widget.style,
+        scaler: widget.scaler,
         inside: tokens.onChrome,
         outside: scheme.onSurfaceVariant,
-        onTap: () => onTapItem(index),
-        onStep: onStep,
+        onTap: () => widget.onTapItem(index),
+        onStep: widget.onStep,
       );
     }
 
-    final list = ListWheelScrollView.useDelegate(
-      controller: controller,
-      itemExtent: extent,
-      physics: const FixedExtentScrollPhysics(),
-      diameterRatio: 1.8,
-      perspective: 0.002,
-      onSelectedItemChanged: onSelected,
-      childDelegate: ListWheelChildBuilderDelegate(
-        childCount: count,
-        builder: item,
+    final list = ScrollConfiguration(
+      behavior: ScrollConfiguration.of(context).copyWith(
+        dragDevices: PointerDeviceKind.values.toSet(),
+        scrollbars: false,
+      ),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: ListWheelScrollView.useDelegate(
+          controller: widget.controller,
+          itemExtent: widget.extent,
+          physics: const FixedExtentScrollPhysics(),
+          diameterRatio: 1.8,
+          perspective: 0.002,
+          onSelectedItemChanged: widget.onSelected,
+          childDelegate: ListWheelChildBuilderDelegate(
+            childCount: count,
+            builder: item,
+          ),
+        ),
       ),
     );
 
     final ring = IgnorePointer(
       child: AnimatedOpacity(
-        opacity: highlighted ? 1 : 0,
+        opacity: widget.highlighted ? 1 : 0,
         duration: tokens.motion.of(context, tokens.motion.short),
         child: Center(
           child: Container(
-            height: extent - 8,
+            height: widget.extent - 8,
             margin: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(tokens.radius.sm),
@@ -624,42 +711,148 @@ class _Wheel extends StatelessWidget {
       ),
     );
 
+    Widget arrow(int delta) => Align(
+      alignment: delta < 0 ? Alignment.topCenter : Alignment.bottomCenter,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: IgnorePointer(
+          ignoring: !_hovered,
+          child: AnimatedOpacity(
+            opacity: _hovered ? 1 : 0,
+            duration: tokens.motion.of(context, tokens.motion.short),
+            child: _StepArrow(
+              up: delta < 0,
+              onStep: () => widget.onStep(delta),
+            ),
+          ),
+        ),
+      ),
+    );
+
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
-      onKeyEvent: (_, event) => onKey(event),
+      onKeyEvent: (_, event) => widget.onKey(event),
       child: FocusableActionDetector(
-        focusNode: focusNode,
-        autofocus: autofocus,
-        onShowFocusHighlight: onHighlight,
-        mouseCursor: SystemMouseCursors.resizeUpDown,
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
+        onShowFocusHighlight: widget.onHighlight,
+        onShowHoverHighlight: (on) {
+          if (on != _hovered) setState(() => _hovered = on);
+        },
+        mouseCursor: _grabbed
+            ? SystemMouseCursors.grabbing
+            : SystemMouseCursors.grab,
         child: Semantics(
-          label: semanticsLabel,
-          value: semanticsValue,
-          increasedValue: increasedValue,
-          decreasedValue: decreasedValue,
-          onIncrease: increasedValue == null ? null : () => onStep(1),
-          onDecrease: decreasedValue == null ? null : () => onStep(-1),
+          label: widget.semanticsLabel,
+          value: widget.semanticsValue,
+          increasedValue: widget.increasedValue,
+          decreasedValue: widget.decreasedValue,
+          onIncrease: widget.increasedValue == null
+              ? null
+              : () => widget.onStep(1),
+          onDecrease: widget.decreasedValue == null
+              ? null
+              : () => widget.onStep(-1),
           child: ExcludeSemantics(
             child: SizedBox(
-              width: width,
+              width: widget.width,
               height: height,
-              child: ShaderMask(
-                shaderCallback: (rect) => const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0x00000000),
-                    Color(0xFF000000),
-                    Color(0xFF000000),
-                    Color(0x00000000),
-                  ],
-                  stops: [0, 0.28, 0.72, 1],
-                ).createShader(rect),
-                blendMode: BlendMode.dstIn,
-                child: Stack(children: [list, ring]),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ShaderMask(
+                      shaderCallback: (rect) => const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0x00000000),
+                          Color(0xFF000000),
+                          Color(0xFF000000),
+                          Color(0x00000000),
+                        ],
+                        stops: [0, 0.28, 0.72, 1],
+                      ).createShader(rect),
+                      blendMode: BlendMode.dstIn,
+                      child: Stack(children: [list, ring]),
+                    ),
+                  ),
+                  if (widget.visible > 3) ...[arrow(-1), arrow(1)],
+                ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A mouse step arrow on a hovered wheel: one step on press, then
+/// repeating, quicker and quicker, while held.
+class _StepArrow extends StatefulWidget {
+  const _StepArrow({required this.up, required this.onStep});
+
+  final bool up;
+  final VoidCallback onStep;
+
+  @override
+  State<_StepArrow> createState() => _StepArrowState();
+}
+
+class _StepArrowState extends State<_StepArrow> {
+  Timer? _repeat;
+
+  void _press() {
+    widget.onStep();
+    var wait = 380;
+    void again() {
+      _repeat = Timer(Duration(milliseconds: wait), () {
+        widget.onStep();
+        wait = math.max(70, (wait * 0.8).round());
+        again();
+      });
+    }
+
+    again();
+  }
+
+  void _release() {
+    _repeat?.cancel();
+    _repeat = null;
+  }
+
+  @override
+  void dispose() {
+    _release();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Listener(
+      onPointerDown: (event) {
+        if (event.buttons == kPrimaryButton) _press();
+      },
+      onPointerUp: (_) => _release(),
+      onPointerCancel: (_) => _release(),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onExit: (_) => _release(),
+        child: Container(
+          width: 34,
+          height: 26,
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(
+            widget.up
+                ? Icons.keyboard_arrow_up_rounded
+                : Icons.keyboard_arrow_down_rounded,
+            size: 20,
+            color: scheme.onSurface,
           ),
         ),
       ),
@@ -750,156 +943,297 @@ class _WheelItemState extends State<_WheelItem> {
   }
 }
 
+// The day: an even one, sunrise at 6:00 and sunset at 18:00.
+const _sunrise = 360.0;
+const _sunset = 1080.0;
+
+/// The sun's height at [minute]: 1 at noon, 0 at sunrise and sunset, -1 at
+/// midnight.
+double _sunHeight(double minute) {
+  final m = minute % 1440;
+  if (m >= _sunrise && m <= _sunset) {
+    return math.sin(math.pi * (m - _sunrise) / (_sunset - _sunrise));
+  }
+  final night = (m - _sunset) % 1440;
+  return -math.sin(math.pi * night / (1440 - (_sunset - _sunrise)));
+}
+
+/// How much of each light [minute] has, adding up to 1: day, dawn or dusk
+/// (within about an hour and a half of the sun on the horizon), and night.
+({double day, double dusk, double night}) _phase(double minute) {
+  final m = minute % 1440;
+  final height = _sunHeight(m);
+  final edge = math.min(
+    math.min((m - _sunrise).abs(), (m - _sunset).abs()),
+    (m - _sunrise - 1440).abs(),
+  );
+  final dusk = (1 - edge / 85).clamp(0.0, 1.0);
+  final day = (height * 1.5).clamp(0.0, 1.0) * (1 - dusk);
+  final night = (-height * 1.8).clamp(0.0, 1.0) * (1 - dusk * 0.6);
+  final sum = math.max(day + dusk + night, 1e-6);
+  return (day: day / sum, dusk: dusk / sum, night: night / sum);
+}
+
+/// The day as the sun walks it, above the horizon from 6:00 to 18:00. With
+/// [onChanged] it is a control: drag the sun for big jumps (5-minute
+/// steps), or tap the path to go there. Under a [showHudaTimePicker] sky it
+/// takes the sky's light and glides with it.
 class HudaDayPath extends StatefulWidget {
-  const HudaDayPath({super.key, required this.time, this.height = 56});
+  const HudaDayPath({
+    super.key,
+    required this.time,
+    this.height = 56,
+    this.onChanged,
+  });
 
   final TimeOfDay time;
   final double height;
+  final ValueChanged<TimeOfDay>? onChanged;
 
   @override
   State<HudaDayPath> createState() => _HudaDayPathState();
 }
 
 class _HudaDayPathState extends State<HudaDayPath> {
-  late double _target = _minutes(widget.time).toDouble();
+  bool _dragging = false;
 
   static int _minutes(TimeOfDay time) => time.hour * 60 + time.minute;
 
-  @override
-  void didUpdateWidget(HudaDayPath old) {
-    super.didUpdateWidget(old);
-    if (old.time == widget.time) return;
-    final now = _target % 1440;
-    var delta = _minutes(widget.time) - now;
-    if (delta > 720) delta -= 1440;
-    if (delta < -720) delta += 1440;
-    _target += delta;
+  void _pick(_DayGeometry day, double dx) {
+    final minute = math.min((day.minuteAt(dx) / 5).round() * 5, 1435);
+    final now = _minutes(widget.time);
+    if (minute == now) return;
+    if (minute ~/ 60 != now ~/ 60) HudaHaptics.selection(context);
+    widget.onChanged!(TimeOfDay(hour: minute ~/ 60, minute: minute % 60));
+  }
+
+  void _drag(bool on) {
+    setState(() => _dragging = on);
+    _SkyScope.of(context, listen: false)?.dragging = on;
   }
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scheme = Theme.of(context).colorScheme;
+    final sky = _SkyScope.of(context);
+    final colors = (
+      path: tokens.ornament,
+      quiet: tokens.ornamentQuiet,
+      horizon: scheme.outlineVariant,
+      sun: scheme.tertiary,
+      moon: scheme.onSurfaceVariant,
+      stroke: tokens.stroke.fine,
+    );
     return ExcludeSemantics(
-      child: RepaintBoundary(
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: _target),
-          duration: tokens.motion.of(context, tokens.motion.medium),
-          curve: tokens.motion.standard,
-          builder: (context, minutes, _) => CustomPaint(
-            size: Size.fromHeight(widget.height),
-            painter: _DayPathPainter(
-              day: (minutes % 1440) / 1440,
-              rtl: Directionality.of(context) == TextDirection.rtl,
-              path: tokens.ornament,
-              quiet: tokens.ornamentQuiet,
-              horizon: scheme.outlineVariant,
-              sun: scheme.tertiary,
-              moon: scheme.onSurfaceVariant,
-              stroke: tokens.stroke.fine,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final day = _DayGeometry(
+            Size(constraints.maxWidth, widget.height),
+            rtl: Directionality.of(context) == TextDirection.rtl,
+          );
+          final size = Size.fromHeight(widget.height);
+          Widget path = RepaintBoundary(
+            child: sky != null
+                ? CustomPaint(
+                    key: sky.pathKey,
+                    size: size,
+                    painter: _DayPathPainter(
+                      day: day,
+                      colors: colors,
+                      sky: sky,
+                    ),
+                  )
+                : TweenAnimationBuilder<double>(
+                    tween: Tween(end: _minutes(widget.time).toDouble()),
+                    duration: _dragging
+                        ? Duration.zero
+                        : tokens.motion.of(context, tokens.motion.medium),
+                    curve: tokens.motion.standard,
+                    builder: (context, minutes, _) => CustomPaint(
+                      size: size,
+                      painter: _DayPathPainter(
+                        day: day,
+                        colors: colors,
+                        at: minutes,
+                      ),
+                    ),
+                  ),
+          );
+          if (widget.onChanged == null) return path;
+          return MouseRegion(
+            cursor: _dragging
+                ? SystemMouseCursors.grabbing
+                : SystemMouseCursors.grab,
+            child: GestureDetector(
+              key: const ValueKey('huda-time-picker-day'),
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (details) => _pick(day, details.localPosition.dx),
+              onHorizontalDragStart: (details) {
+                _drag(true);
+                _pick(day, details.localPosition.dx);
+              },
+              onHorizontalDragUpdate: (details) =>
+                  _pick(day, details.localPosition.dx),
+              onHorizontalDragEnd: (_) => _drag(false),
+              onHorizontalDragCancel: () => _drag(false),
+              child: path,
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
 }
 
+class _DayGeometry {
+  const _DayGeometry(this.size, {required this.rtl});
+
+  final Size size;
+  final bool rtl;
+
+  double get mark => math.max(5.0, size.height * 0.11);
+  double get _left => mark * 2;
+  double get _width => size.width - _left * 2;
+  double get mid => size.height * 0.6;
+  double get _rise => mid - mark * 1.6;
+  double get _fall => (size.height - mid) - mark * 1.2;
+
+  double x(double minute) =>
+      _left + (rtl ? 1 - minute / 1440 : minute / 1440) * _width;
+
+  double y(double minute) {
+    final s = _sunHeight(minute);
+    return mid - s * (s > 0 ? _rise : _fall);
+  }
+
+  Offset at(double minute) => Offset(x(minute), y(minute));
+
+  double minuteAt(double dx) {
+    final f = ((dx - _left) / _width).clamp(0.0, 1.0);
+    return (rtl ? 1 - f : f) * 1440;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _DayGeometry && other.size == size && other.rtl == rtl;
+
+  @override
+  int get hashCode => Object.hash(size, rtl);
+}
+
+typedef _PathColors = ({
+  Color path,
+  Color quiet,
+  Color horizon,
+  Color sun,
+  Color moon,
+  double stroke,
+});
+
 class _DayPathPainter extends CustomPainter {
   _DayPathPainter({
     required this.day,
-    required this.rtl,
-    required this.path,
-    required this.quiet,
-    required this.horizon,
-    required this.sun,
-    required this.moon,
-    required this.stroke,
-  });
+    required this.colors,
+    this.at = 0,
+    this.sky,
+  }) : super(repaint: sky);
 
-  final double day;
-  final bool rtl;
-  final Color path;
-  final Color quiet;
-  final Color horizon;
-  final Color sun;
-  final Color moon;
-  final double stroke;
+  final _DayGeometry day;
+  final _PathColors colors;
+
+  /// The time drawn, without a [sky]; under one, the sky's gliding time.
+  final double at;
+  final _SkyClock? sky;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final h = size.height;
-    final mark = math.max(5.0, h * 0.11);
-    final left = mark * 2;
-    final width = size.width - left * 2;
-    final mid = h * 0.6;
-    final rise = mid - mark * 1.6;
-    final fall = (h - mid) - mark * 1.2;
-
-    double x(double t) => left + (rtl ? 1 - t : t) * width;
-    double height(double t) => -math.cos(2 * math.pi * t);
-    double y(double t) {
-      final s = height(t);
-      return mid - s * (s > 0 ? rise : fall);
+    final sky = this.sky;
+    final at = (sky?.shown ?? this.at) % 1440;
+    final mark = day.mark;
+    var (path, quiet, horizon, sun, moon) = (
+      colors.path,
+      colors.quiet,
+      colors.horizon,
+      colors.sun,
+      colors.moon,
+    );
+    var breathe = 1.0, turn = 0.0;
+    if (sky != null) {
+      // Over a dark sky the line work turns to the gilt and the light ink.
+      final p = sky.palette, ink = sky.ink;
+      path = Color.lerp(path, p.gilt, ink)!;
+      quiet = Color.lerp(quiet, p.onChrome.withValues(alpha: 0.32), ink)!;
+      // The sheet's outline reads as a white streak across a lit sky.
+      horizon = Color.lerp(
+        colors.path.withValues(alpha: 0.3),
+        p.onChrome.withValues(alpha: 0.26),
+        ink,
+      )!;
+      sun = Color.lerp(p.light ? sun : p.gilt, p.dusk, _phase(at).dusk)!;
+      moon = Color.lerp(moon, p.onChrome, p.light ? ink : 1)!;
+      breathe = 1 + sky.amp * 0.07 * math.sin(sky.t * 1.25);
+      turn = sky.amp * sky.t * 0.1;
     }
 
     canvas.saveLayer(Offset.zero & size, Paint());
     canvas.drawLine(
-      Offset(0, mid),
-      Offset(size.width, mid),
+      Offset(0, day.mid),
+      Offset(size.width, day.mid),
       Paint()
         ..color = horizon
         ..strokeWidth = 1,
     );
 
     Path curve(double from, double to) {
-      final curve = Path()..moveTo(x(from), y(from));
-      const steps = 96;
+      final curve = Path()..moveTo(day.x(from), day.y(from));
+      final steps = math.max(2, ((to - from) / 8).ceil());
       for (var i = 1; i <= steps; i++) {
         final t = from + (to - from) * i / steps;
-        curve.lineTo(x(t), y(t));
+        curve.lineTo(day.x(t), day.y(t));
       }
       return curve;
     }
 
     final line = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
+      ..strokeWidth = colors.stroke
       ..strokeCap = StrokeCap.round;
-    canvas.drawPath(curve(0, 1), line..color = quiet);
-    canvas.drawPath(curve(0.25, 0.75), line..color = path);
+    canvas.drawPath(curve(0, _sunrise), line..color = quiet);
+    canvas.drawPath(curve(_sunset, 1440), line..color = quiet);
+    canvas.drawPath(curve(_sunrise, _sunset), line..color = path);
 
-    final stud = Paint()..color = path;
-    for (final t in const [0.25, 0.5, 0.75]) {
-      canvas.drawCircle(Offset(x(t), y(t)), stroke * 1.4, stud);
-    }
-
-    final at = Offset(x(day), y(day));
-    canvas.drawCircle(at, mark * 1.9, Paint()..blendMode = BlendMode.clear);
+    final centre = day.at(at);
+    canvas.drawCircle(centre, mark * 1.9, Paint()..blendMode = BlendMode.clear);
     canvas.restore();
-    if (height(day) >= 0) {
+    if (_sunHeight(at) >= 0) {
       canvas.drawCircle(
-        at,
-        mark * 2.1,
-        Paint()..color = sun.withValues(alpha: 0.14),
+        centre,
+        mark * 2.1 * breathe,
+        Paint()..color = sun.withValues(alpha: 0.16),
       );
       final rays = Paint()
         ..color = sun
-        ..strokeWidth = stroke
+        ..strokeWidth = colors.stroke
         ..strokeCap = StrokeCap.round;
       for (var i = 0; i < 8; i++) {
-        final a = i * math.pi / 4;
+        final a = i * math.pi / 4 + turn;
         final d = Offset(math.cos(a), math.sin(a));
-        canvas.drawLine(at + d * mark * 1.35, at + d * mark * 1.75, rays);
+        canvas.drawLine(
+          centre + d * mark * 1.35,
+          centre + d * mark * 1.75,
+          rays,
+        );
       }
-      canvas.drawCircle(at, mark, Paint()..color = sun);
+      canvas.drawCircle(centre, mark, Paint()..color = sun);
     } else {
-      final shift = Offset((rtl ? -1 : 1) * mark * 0.55, -mark * 0.25);
+      final shift = Offset((day.rtl ? -1 : 1) * mark * 0.55, -mark * 0.25);
       final crescent = Path.combine(
         PathOperation.difference,
-        Path()..addOval(Rect.fromCircle(center: at, radius: mark)),
-        Path()
-          ..addOval(Rect.fromCircle(center: at + shift, radius: mark * 0.85)),
+        Path()..addOval(Rect.fromCircle(center: centre, radius: mark)),
+        Path()..addOval(
+          Rect.fromCircle(center: centre + shift, radius: mark * 0.85),
+        ),
       );
       canvas.drawPath(crescent, Paint()..color = moon);
     }
@@ -907,14 +1241,466 @@ class _DayPathPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DayPathPainter old) =>
-      old.day != day ||
-      old.rtl != rtl ||
-      old.path != path ||
-      old.quiet != quiet ||
-      old.horizon != horizon ||
-      old.sun != sun ||
-      old.moon != moon ||
-      old.stroke != stroke;
+      old.day != day || old.colors != colors || old.at != at || old.sky != sky;
+}
+
+// ---------------------------------------------------------------- the sky
+
+/// The colours the sky is made of, all from the theme: the gilt by day, the
+/// gilt turned warmer at dawn and dusk, the chrome at night.
+@immutable
+class _SkyPalette {
+  const _SkyPalette({
+    required this.surface,
+    required this.gilt,
+    required this.dusk,
+    required this.chrome,
+    required this.chromeEnd,
+    required this.onChrome,
+    required this.light,
+    required this.black,
+  });
+
+  factory _SkyPalette.of(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    final gilt = HSLColor.fromColor(tokens.gilt);
+    return _SkyPalette(
+      surface: theme.colorScheme.surfaceContainerLow,
+      gilt: tokens.gilt,
+      dusk: gilt
+          .withHue((gilt.hue - 22) % 360)
+          .withSaturation((gilt.saturation * 1.15).clamp(0.0, 1.0))
+          .withLightness(gilt.lightness * 0.9)
+          .toColor(),
+      chrome: tokens.pureBlack ? theme.colorScheme.surface : tokens.chrome,
+      chromeEnd: tokens.chromeEnd,
+      onChrome: tokens.onChrome,
+      light: theme.brightness == Brightness.light,
+      black: tokens.pureBlack,
+    );
+  }
+
+  final Color surface;
+  final Color gilt;
+  final Color dusk;
+  final Color chrome;
+  final Color chromeEnd;
+  final Color onChrome;
+  final bool light;
+  final bool black;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _SkyPalette &&
+      other.surface == surface &&
+      other.gilt == gilt &&
+      other.chrome == chrome &&
+      other.chromeEnd == chromeEnd &&
+      other.onChrome == onChrome &&
+      other.light == light &&
+      other.black == black;
+
+  @override
+  int get hashCode =>
+      Object.hash(surface, gilt, chrome, chromeEnd, onChrome, light, black);
+}
+
+/// The sky at one time: its colour at the top and at the horizon.
+class _SkyLook {
+  factory _SkyLook(double minute, _SkyPalette p) {
+    final phase = _phase(minute);
+    final light = p.light;
+    Color blend(Color day, Color dusk, Color night) =>
+        _Oklab.blend(day, phase.day, dusk, phase.dusk, night, phase.night);
+    // At night in light themes the horizon is a pale mist of the chrome,
+    // so the sky fades into the sheet without a dark band across it.
+    final nightHorizon = p.black
+        ? _Oklab.mix(p.chrome, p.chromeEnd, 0.55)
+        : light
+        ? _Oklab.mix(p.chromeEnd, p.surface, 0.55)
+        : p.chromeEnd;
+    return _SkyLook._(
+      phase: phase,
+      top: blend(
+        _Oklab.mix(p.surface, p.gilt, light ? 0.34 : 0.18),
+        _Oklab.mix(p.chrome, p.surface, light ? 0.4 : 0.15),
+        p.chrome,
+      ),
+      horizon: blend(
+        _Oklab.mix(p.surface, p.gilt, light ? 0.14 : 0.08),
+        _Oklab.mix(p.surface, p.dusk, light ? 0.6 : 0.42),
+        nightHorizon,
+      ),
+    );
+  }
+
+  const _SkyLook._({
+    required this.phase,
+    required this.top,
+    required this.horizon,
+  });
+
+  final ({double day, double dusk, double night}) phase;
+  final Color top;
+  final Color horizon;
+}
+
+/// Colour mixing in OKLab, so a deep teal fading into a pale sheet stays
+/// teal on the way instead of passing through grey.
+abstract final class _Oklab {
+  static List<double> _lab(Color c) {
+    double linear(double v) => v <= 0.04045
+        ? v / 12.92
+        : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+    final r = linear(c.r), g = linear(c.g), b = linear(c.b);
+    double cbrt(double v) => math.pow(v, 1 / 3).toDouble();
+    final l = cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    final m = cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    final s = cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+      0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+    ];
+  }
+
+  static Color _color(List<double> lab) {
+    double cube(double v) => v * v * v;
+    final l = cube(lab[0] + 0.3963377774 * lab[1] + 0.2158037573 * lab[2]);
+    final m = cube(lab[0] - 0.1055613458 * lab[1] - 0.0638541728 * lab[2]);
+    final s = cube(lab[0] - 0.0894841775 * lab[1] - 1.2914855480 * lab[2]);
+    double gamma(double v) {
+      v = v.clamp(0.0, 1.0);
+      return v <= 0.0031308
+          ? v * 12.92
+          : 1.055 * math.pow(v, 1 / 2.4).toDouble() - 0.055;
+    }
+
+    return Color.from(
+      alpha: 1,
+      red: gamma(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+      green: gamma(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+      blue: gamma(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s),
+    );
+  }
+
+  static Color mix(Color a, Color b, double t) {
+    final x = _lab(a), y = _lab(b);
+    return _color([for (var i = 0; i < 3; i++) x[i] + (y[i] - x[i]) * t]);
+  }
+
+  static Color blend(
+    Color a,
+    double wa,
+    Color b,
+    double wb,
+    Color c,
+    double wc,
+  ) {
+    final x = _lab(a), y = _lab(b), z = _lab(c);
+    return _color([
+      for (var i = 0; i < 3; i++) x[i] * wa + y[i] * wb + z[i] * wc,
+    ]);
+  }
+}
+
+final _stars = List.generate(
+  18,
+  (i) => (
+    x: ((i * 0.618034) % 1) * 0.9 + 0.05,
+    y: ((i * 0.7548) % 1) * 0.8 + 0.06,
+    radius: i % 5 == 0 ? 1.5 : 1.0,
+    phase: i * 1.7,
+    speed: 0.7 + (i % 4) * 0.35,
+  ),
+);
+
+/// The sky while the picker is open: the time it shows, gliding to the
+/// chosen one the short way round; its ambient clock, for the twinkle and
+/// the breathing; and whether its top is dark enough for light ink.
+class _SkyClock extends ChangeNotifier {
+  _SkyClock(this._target) : shown = _target.toDouble();
+
+  final pathKey = GlobalKey();
+  final skyKey = GlobalKey();
+
+  late _SkyPalette palette;
+  bool rtl = false;
+
+  /// Reduce motion: no ambient movement, and changes are instant.
+  bool calm = false;
+  bool dragging = false;
+
+  int _target;
+  double shown;
+  double t = 0;
+
+  /// How far the line work has turned to the light ink, 0 to 1.
+  double ink = 0;
+  bool inked = false;
+
+  double get amp => calm ? 0 : 1;
+
+  void show(TimeOfDay time) {
+    _target = time.hour * 60 + time.minute;
+    if (calm) settle();
+  }
+
+  void settle() {
+    shown = _target.toDouble();
+    _judge();
+    ink = inked ? 1 : 0;
+    notifyListeners();
+  }
+
+  void advance(double dt) {
+    t += dt;
+    var d = (_target - shown) % 1440;
+    if (d > 720) d -= 1440;
+    final tau = dragging ? 0.05 : 0.16;
+    shown = d.abs() < 0.02
+        ? _target.toDouble()
+        : (shown + d * (1 - math.exp(-dt / tau))) % 1440;
+    _judge();
+    ink += ((inked ? 1 : 0) - ink) * (1 - math.exp(-dt / 0.12));
+    notifyListeners();
+  }
+
+  // A little hysteresis, so the ink never flickers at the edge.
+  void _judge() {
+    final top = _SkyLook(shown, palette).top.computeLuminance();
+    if (inked ? top > 0.2 : top < 0.18) inked = !inked;
+  }
+}
+
+class _SkyScope extends InheritedWidget {
+  const _SkyScope({required this.clock, required super.child});
+
+  final _SkyClock clock;
+
+  static _SkyClock? of(BuildContext context, {bool listen = true}) => listen
+      ? context.dependOnInheritedWidgetOfExactType<_SkyScope>()?.clock
+      : context.getInheritedWidgetOfExactType<_SkyScope>()?.clock;
+
+  @override
+  bool updateShouldNotify(_SkyScope oldWidget) => oldWidget.clock != clock;
+}
+
+/// The sheet takes the light of the time being chosen: pale gold by day,
+/// amber at dawn and dusk, the deep chrome with stars at night. The sky
+/// runs down to the day path's horizon, then fades through the whole sheet.
+/// It is alive while open (the stars twinkle, the sun's glow breathes, the
+/// light drifts), and still with reduce motion.
+class _HudaSky extends StatefulWidget {
+  const _HudaSky({required this.initialTime, required this.child});
+
+  final TimeOfDay initialTime;
+  final Widget child;
+
+  @override
+  State<_HudaSky> createState() => _HudaSkyState();
+}
+
+class _HudaSkyState extends State<_HudaSky>
+    with SingleTickerProviderStateMixin {
+  late final _clock = _SkyClock(
+    widget.initialTime.hour * 60 + widget.initialTime.minute,
+  )..addListener(_inkChanged);
+  late final Ticker _ticker = createTicker(_tick);
+  Duration _last = Duration.zero;
+  bool _ready = false;
+  bool _inked = false;
+
+  void _tick(Duration elapsed) {
+    final dt = ((elapsed - _last).inMicroseconds / 1e6).clamp(0.0, 0.1);
+    _last = elapsed;
+    _clock.advance(dt);
+  }
+
+  void _inkChanged() {
+    if (_clock.inked != _inked) setState(() => _inked = _clock.inked);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _clock
+      ..palette = _SkyPalette.of(context)
+      ..rtl = Directionality.of(context) == TextDirection.rtl
+      ..calm = MediaQuery.disableAnimationsOf(context);
+    if (!_ready || _clock.calm) {
+      _ready = true;
+      _clock.settle();
+      _inked = _clock.inked;
+    }
+    if (_clock.calm) {
+      _ticker.stop();
+    } else if (!_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _SkyScope(
+      clock: _clock,
+      child: HudaSheetInk(
+        color: _inked ? context.tokens.onChrome : null,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  key: _clock.skyKey,
+                  painter: _SkyPainter(_clock),
+                ),
+              ),
+            ),
+            widget.child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SkyPainter extends CustomPainter {
+  _SkyPainter(this.sky) : super(repaint: sky);
+
+  final _SkyClock sky;
+
+  /// The day path's box in this painter's space, so the horizon and the
+  /// sun line up with it.
+  Rect? _path() {
+    final own = sky.skyKey.currentContext?.findRenderObject();
+    final path = sky.pathKey.currentContext?.findRenderObject();
+    if (own is! RenderBox || path is! RenderBox) return null;
+    if (!own.attached || !path.attached || !path.hasSize) return null;
+    return own.globalToLocal(path.localToGlobal(Offset.zero)) & path.size;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final p = sky.palette;
+    final minute = sky.shown % 1440;
+    final look = _SkyLook(minute, p);
+    final phase = look.phase;
+    final box =
+        _path() ??
+        Rect.fromLTWH(0, size.height * 0.1, size.width, size.height * 0.14);
+    final sun = box.topLeft + _DayGeometry(box.size, rtl: sky.rtl).at(minute);
+    final horizon = box.bottom.clamp(1.0, size.height - 1);
+    final h = size.height;
+
+    // The sky down to the horizon, then easing into the sheet over a long
+    // way; a whisper of its light stays to the bottom.
+    final hz = horizon / h;
+    final span = p.light ? 0.46 : 0.42;
+    final rest = p.light ? 0.04 : 0.07;
+    final colors = [look.top, _Oklab.mix(look.top, look.horizon, 0.5)];
+    final stops = [0.0, hz * 0.55];
+    for (var i = 0; i <= 8; i++) {
+      final k = i / 8;
+      final stop = hz + span * k;
+      if (stop >= 1) break;
+      final eased = k * k * (3 - 2 * k);
+      colors.add(_Oklab.mix(look.horizon, p.surface, eased * (1 - rest)));
+      stops.add(stop);
+    }
+    colors.add(_Oklab.mix(look.horizon, p.surface, 1 - rest));
+    stops.add(1);
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: colors,
+          stops: stops,
+        ).createShader(rect),
+    );
+
+    final up = _sunHeight(minute);
+    final glow = Color.lerp(p.gilt, p.dusk, phase.dusk)!;
+    final breathe = 1 + sky.amp * 0.07 * math.sin(sky.t * 1.25);
+    void radial(Offset centre, double radius, Color color, double alpha) {
+      if (alpha <= 0.002 || radius <= 0) return;
+      canvas.drawCircle(
+        centre,
+        radius,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              color.withValues(alpha: alpha),
+              color.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: centre, radius: radius)),
+      );
+    }
+
+    // The light falling across the whole sheet from where the sun is, as a
+    // wide ellipse drifting a little.
+    final drift = sky.amp * size.width * 0.025 * math.sin(sky.t * 0.23);
+    final rx = size.width * 1.2;
+    canvas
+      ..save()
+      ..translate(sun.dx + drift, sun.dy)
+      ..scale(1, h * 0.95 / rx);
+    radial(
+      Offset.zero,
+      rx,
+      up > 0 ? glow : p.chromeEnd,
+      up > 0
+          ? (p.light ? 0.13 : 0.1) * (phase.day + phase.dusk * 1.4)
+          : (p.light ? 0.06 : 0.16) * phase.night,
+    );
+    canvas.restore();
+
+    // The sun's halo, breathing; at night a faint one round the moon.
+    if (up > -0.1) {
+      radial(
+        sun,
+        110 * breathe,
+        glow,
+        ((up + 0.1) / 0.25).clamp(0.0, 1.0) *
+            (p.light ? 0.5 : 0.42) *
+            (1 + phase.dusk * 0.3),
+      );
+    } else {
+      radial(sun, 60 * breathe, p.onChrome, 0.14 * sky.ink);
+    }
+
+    // Stars, at night, twinkling.
+    final stars = ((phase.night - 0.3) * 1.7).clamp(0.0, 1.0);
+    if (stars > 0) {
+      final paint = Paint();
+      for (final star in _stars) {
+        final twinkle = sky.calm
+            ? 0.8
+            : 0.5 + 0.5 * math.sin(sky.t * star.speed + star.phase);
+        paint.color = p.onChrome.withValues(alpha: stars * twinkle);
+        canvas.drawCircle(
+          Offset(star.x * size.width, star.y * horizon * 0.82),
+          star.radius,
+          paint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SkyPainter old) => old.sky != sky;
 }
 
 String hudaTimeUntil(BuildContext context, int minutes) {
