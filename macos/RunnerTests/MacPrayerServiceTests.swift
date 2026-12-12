@@ -435,8 +435,16 @@ final class MacPrayerServiceTests: XCTestCase {
     XCTAssertEqual(saved.playback, "suppressed")
     XCTAssertEqual(saved.overlay, "notRequested")
     XCTAssertFalse(try MacPrayerLedger(directory: directory).claim("2026-10-10/fajr", at: now))
+    // A damaged ledger is set aside: prayers that could already have run are
+    // refused, later ones are delivered and recorded again.
     try Data("corrupt".utf8).write(to: directory.appendingPathComponent("occurrences.json"))
-    XCTAssertThrowsError(try MacPrayerLedger(directory: directory).claim("2026-10-10/dhuhr", at: now))
+    let recovered = MacPrayerLedger(directory: directory, now: now)
+    XCTAssertNil(recovered.error)
+    XCTAssertFalse(try recovered.claim("2026-10-10/dhuhr", at: now.addingTimeInterval(30)))
+    XCTAssertTrue(try recovered.claim("2026-10-10/asr", at: now.addingTimeInterval(120)))
+    XCTAssertNotNil(MacPrayerLedger(directory: directory).claims["2026-10-10/asr"])
+    let aside = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+    XCTAssertTrue(aside.contains { $0.hasPrefix("occurrences.damaged-") })
   }
   func testColdWakeExpiryAndGracePolicy() {
     let now = Date()

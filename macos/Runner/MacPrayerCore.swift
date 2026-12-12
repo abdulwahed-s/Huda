@@ -370,11 +370,21 @@ struct MacPrayerClaim: Codable {
   var overlay: String
 }
 
+/// Which prayers already had their live effects, so none replays after a
+/// relaunch. A damaged ledger is set aside and a new one started; only the
+/// prayers it might have recorded (due up to the delivery grace before the
+/// recovery) are refused, so one bad write never silences later prayers.
 final class MacPrayerLedger {
   private let file: URL
   private(set) var claims: [String: MacPrayerClaim] = [:]
+  /// Kept for status compatibility; recovery no longer leaves an error.
   private(set) var error: String?
-  init(directory: URL) {
+  /// When a damaged ledger was replaced; claims are refused until the
+  /// delivery grace since then has passed.
+  private(set) var recoveredAt: Date?
+  static let recoveryGrace: TimeInterval = 61
+
+  init(directory: URL, now: Date = Date()) {
     file = directory.appendingPathComponent("occurrences.json")
     do {
       if FileManager.default.fileExists(atPath: file.path) {
@@ -382,12 +392,20 @@ final class MacPrayerLedger {
         guard data.count <= 4_194_304 else { throw MacPrayerError.invalid("Occurrence ledger too large.") }
         claims = try JSONDecoder().decode([String: MacPrayerClaim].self, from: data)
       }
-    } catch { self.error = "Prayer occurrence ledger needs recovery: \(error.localizedDescription)"; HudaDiagnostics.shared.recordHandled("mac_prayer_ledger_failed", error) }
+    } catch {
+      HudaDiagnostics.shared.recordHandled("mac_prayer_ledger_failed", error)
+      claims = [:]
+      recoveredAt = now
+      let aside = directory.appendingPathComponent("occurrences.damaged-\(Int(now.timeIntervalSince1970)).json")
+      try? FileManager.default.removeItem(at: aside)
+      if (try? FileManager.default.moveItem(at: file, to: aside)) == nil { try? FileManager.default.removeItem(at: file) }
+    }
   }
   func contains(_ key: String) -> Bool { claims[key] != nil }
   func claim(_ key: String, at now: Date, notification: String = "notObserved") throws -> Bool {
-    // Fail closed if the ledger is damaged; guessing would replay prayers.
-    guard error == nil else { throw MacPrayerError.invalid(error!) }
+    // A recovered ledger can't tell which recent prayers already ran; refuse
+    // anything that could have been delivered before the recovery.
+    if let recoveredAt, now.timeIntervalSince(recoveredAt) < Self.recoveryGrace { return false }
     guard claims[key] == nil else { return false }
     claims = claims.filter { now.timeIntervalSince1970 * 1000 - $0.value.claimedMillis < 400 * 86400 * 1000 }
     claims[key] = MacPrayerClaim(claimedMillis: now.timeIntervalSince1970 * 1000, notification: notification,
@@ -398,12 +416,13 @@ final class MacPrayerLedger {
   func outcome(_ key: String, playback: String, overlay: String) {
     guard var claim = claims[key] else { return }
     claim.playback = playback; claim.overlay = overlay; claims[key] = claim
-    do { try persist() } catch { self.error = error.localizedDescription }
+    // The claim itself is already durable; a lost outcome is only reporting.
+    do { try persist() } catch { HudaDiagnostics.shared.recordHandled("mac_prayer_ledger_outcome_failed", error) }
   }
   func notificationOutcome(_ key: String, _ outcome: String) {
     guard var claim = claims[key] else { return }
     claim.notification = outcome; claims[key] = claim
-    do { try persist() } catch { self.error = error.localizedDescription }
+    do { try persist() } catch { HudaDiagnostics.shared.recordHandled("mac_prayer_ledger_outcome_failed", error) }
   }
   private func persist() throws {
     try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
