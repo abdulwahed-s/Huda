@@ -15,6 +15,9 @@ final class MacPrayerAudio: NSObject, AVAudioPlayerDelegate {
   private var activity: NSObjectProtocol?
   private(set) var session: String?
   private(set) var error: String?
+  /// Readiness by reciter, valid while its files' sizes and dates are
+  /// unchanged. Status checks run often; playing still verifies every byte.
+  private var readiness: [String: (stamp: String, ready: Bool)] = [:]
   var onChanged: ((Bool) -> Void)?
   #if DEBUG
   var deviceVerificationState: [String: Any] {
@@ -73,14 +76,29 @@ final class MacPrayerAudio: NSObject, AVAudioPlayerDelegate {
     return url
   }
   func isReady(_ policy: MacPrayerExperience) -> Bool {
-    (try? checked(policy, full: true)) != nil && (try? bundledNotificationSound(policy)) != nil
+    guard (try? policy.validate()) != nil else { return false }
+    let key = "\(policy.audioVersion)/\(policy.reciterId)"
+    let stamp = fingerprint(policy)
+    if let cached = readiness[key], cached.stamp == stamp { return cached.ready }
+    let ready = (try? checked(policy, full: true)) != nil && (try? bundledNotificationSound(policy)) != nil
+    readiness[key] = (stamp, ready)
+    return ready
+  }
+  /// Sizes and modification dates of the files a readiness check reads.
+  private func fingerprint(_ policy: MacPrayerExperience) -> String {
+    let folder = directory(policy)
+    return ["manifest.json", "full.mp3", "notification.wav"].map { name in
+      let values = try? folder.appendingPathComponent(name).resolvingSymlinksInPath()
+        .resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+      return "\(values?.fileSize ?? -1):\(values?.contentModificationDate?.timeIntervalSince1970 ?? 0)"
+    }.joined(separator: "|")
   }
   func paths() throws -> [String: Any] {
     try FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
     let bundled = directory(MacPrayerExperience())
     let raw = try Data(contentsOf: bundled.appendingPathComponent("manifest.json"))
-    let manifest = try JSONSerialization.jsonObject(with: raw) as! [String: Any]
-    guard manifest["reciter"] is [String: Any] else { throw MacPrayerError.invalid("Adhan metadata is invalid.") }
+    guard let manifest = try JSONSerialization.jsonObject(with: raw) as? [String: Any],
+      manifest["reciter"] is [String: Any] else { throw MacPrayerError.invalid("Adhan metadata is invalid.") }
     return ["cache": cacheDirectory.path, "bundled": bundledDirectory.path]
   }
   private func resolved(_ policy: MacPrayerExperience, full: Bool) throws -> URL {
@@ -156,7 +174,7 @@ final class MacPrayerAudio: NSObject, AVAudioPlayerDelegate {
       player.prepareToPlay()
       guard player.play() else { throw MacPrayerError.invalid("The Adhan player could not start.") }
       self.player = player; self.session = session
-      activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical], reason: "Playing prayer Adhan")
+      activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated], reason: "Playing prayer Adhan")
       if let seconds = policy.stopAfterSeconds {
         let timer = Timer(timeInterval: Double(seconds), repeats: false) { [weak self] _ in self?.stop() }
         RunLoop.main.add(timer, forMode: .common); cutoff = timer
