@@ -19,7 +19,13 @@ class HudaAudioDock extends StatelessWidget {
   Widget build(BuildContext context) {
     final motion = context.tokens.motion;
     final duration = motion.of(context, motion.medium);
-    final shown = visible
+    // The dock sits outside the page's Scaffold, so while the keyboard is up
+    // the Scaffold shrinks above it and leaves an empty (black) gap the
+    // keyboard's height over the bar. Step the bar aside while typing; the
+    // page then resizes for the keyboard on its own.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final docked = visible && !typing;
+    final shown = docked
         ? AnnotatedRegion<SystemUiOverlayStyle>(
             value: HudaSystemUi.over(
               top: Theme.of(context).brightness,
@@ -33,7 +39,7 @@ class HudaAudioDock extends StatelessWidget {
         Expanded(
           child: MediaQuery.removePadding(
             context: context,
-            removeBottom: visible,
+            removeBottom: docked,
             child: child,
           ),
         ),
