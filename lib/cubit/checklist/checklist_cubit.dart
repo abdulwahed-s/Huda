@@ -88,9 +88,20 @@ class ChecklistCubit extends Cubit<ChecklistState>
         completedItems: updatedCompletions,
       );
 
+      // Today counts toward the streak once it's complete. Step the streak
+      // with the check itself, so the day card never sees today complete
+      // with yesterday's count; the repository's value below confirms it.
+      final wasComplete = currentState.dailyChecklist.isCompleted;
+      final nowComplete = updatedDailyChecklist.isCompleted;
+      final optimisticStreak = nowComplete && !wasComplete
+          ? currentState.streakCount + 1
+          : !nowComplete && wasComplete && currentState.streakCount > 0
+              ? currentState.streakCount - 1
+              : currentState.streakCount;
+
       emit(ChecklistLoaded(
         dailyChecklist: updatedDailyChecklist,
-        streakCount: currentState.streakCount,
+        streakCount: optimisticStreak,
         currentDate: currentState.currentDate,
       ));
 

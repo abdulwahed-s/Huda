@@ -6508,6 +6508,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checklistStreakStart => 'أتمّ كل البنود اليوم لتبدأ سلسلة أيامك';
 
   @override
+  String checklistStreakWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أسبوع',
+      many: '$count أسبوعًا',
+      few: '$count أسابيع',
+      two: 'أسبوعان',
+      one: 'أسبوع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checklistStreakMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شهر',
+      many: '$count شهرًا',
+      few: '$count أشهر',
+      two: 'شهران',
+      one: 'شهر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checklistStreakMonthsWeeks(String months, String weeks) {
+    return '$months و$weeks';
+  }
+
+  @override
+  String get checklistWeekSealed => 'اكتمل أسبوعٌ كامل';
+
+  @override
+  String get checklistMonthSealed => 'اكتمل شهرٌ كامل';
+
+  @override
   String get checklistPastNote => 'الأيام الماضية تبقى كما كانت';
 
   @override

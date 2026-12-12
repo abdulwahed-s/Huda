@@ -6518,6 +6518,37 @@ class AppLocalizationsTr extends AppLocalizations {
   String get checklistStreakStart => 'Seri başlatmak için bugün her işi bitir';
 
   @override
+  String checklistStreakWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hafta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checklistStreakMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checklistStreakMonthsWeeks(String months, String weeks) {
+    return '$months, $weeks';
+  }
+
+  @override
+  String get checklistWeekSealed => 'Tam bir hafta, mühürlendi';
+
+  @override
+  String get checklistMonthSealed => 'Tam bir ay, mühürlendi';
+
+  @override
   String get checklistPastNote => 'Geçmiş günler olduğu gibi kalır';
 
   @override

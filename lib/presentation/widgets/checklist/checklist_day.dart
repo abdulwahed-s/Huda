@@ -5,6 +5,7 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/core/utils/hijri_date_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/checklist/checklist_identity.dart';
+import 'package:huda/presentation/widgets/checklist/checklist_streak.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/hijri_calendar/calendar_format.dart';
@@ -327,10 +328,11 @@ class ChecklistDayCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: space.sm),
-          _Path(
+          _Streak(
             streak: streak,
             complete: complete,
             progress: progress,
+            active: today,
             align: align,
             alignment: at,
           ),
@@ -460,11 +462,15 @@ class ChecklistDayCard extends StatelessWidget {
   }
 }
 
-class _Path extends StatelessWidget {
-  const _Path({
+/// The run under the day's headline: this week's stars over the lattice of
+/// weeks and months, and the words for it (or the merge's caption while one
+/// lands).
+class _Streak extends StatefulWidget {
+  const _Streak({
     required this.streak,
     required this.complete,
     required this.progress,
+    required this.active,
     required this.align,
     required this.alignment,
   });
@@ -472,19 +478,35 @@ class _Path extends StatelessWidget {
   final int streak;
   final bool complete;
   final double progress;
+  final bool active;
   final TextAlign align;
   final AlignmentGeometry alignment;
+
+  @override
+  State<_Streak> createState() => _StreakState();
+}
+
+class _StreakState extends State<_Streak> {
+  ChecklistMerge _caption = ChecklistMerge.none;
+
+  void _onCaption(ChecklistMerge caption) {
+    if (mounted && caption != _caption) setState(() => _caption = caption);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final space = context.tokens.space;
-    final past = complete ? math.max(0, streak - 1) : streak;
-    final label = streak > 0
-        ? l10n.checklistStreak(streak)
-        : l10n.checklistStreakStart;
-    final centered = align == TextAlign.center;
+    final tokens = context.tokens;
+    final label = checklistRunLabel(l10n, widget.streak);
+    final centered = widget.align == TextAlign.center;
+    final style = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final sealed = style?.copyWith(
+      color: tokens.ornament,
+      fontWeight: FontWeight.w700,
+    );
     return Semantics(
       label: label,
       excludeSemantics: true,
@@ -493,50 +515,34 @@ class _Path extends StatelessWidget {
             ? CrossAxisAlignment.center
             : CrossAxisAlignment.start,
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const pitch = 26.0;
-              final slots = math.min(
-                7,
-                math.max(1, (constraints.maxWidth / pitch).floor()),
-              );
-              final shown = math.min(past + 1, slots);
-              return TweenAnimationBuilder<double>(
-                tween: Tween(end: progress),
-                duration: context.tokens.motion.of(
-                  context,
-                  const Duration(milliseconds: 500),
-                ),
-                curve: Curves.easeOutCubic,
-                builder: (context, today, _) => CustomPaint(
-                  size: Size(shown * pitch, 20),
-                  painter: ChecklistPathPainter(
-                    inlay: ChecklistInlay.of(context),
-                    past: past,
-                    today: complete ? 1 : today,
-                    slots: shown,
-                    textDirection: Directionality.of(context),
-                  ),
-                ),
-              );
-            },
+          ChecklistStreakRecord(
+            streak: widget.streak,
+            complete: widget.complete,
+            progress: widget.progress,
+            active: widget.active,
+            centered: centered,
+            onCaption: _onCaption,
           ),
-          SizedBox(height: space.xxs),
+          SizedBox(height: tokens.space.xxs),
           _Slot(
-            alignment: alignment,
-            shown: 0,
+            alignment: widget.alignment,
+            shown: switch (_caption) {
+              ChecklistMerge.none => 0,
+              ChecklistMerge.week => 3,
+              ChecklistMerge.month => 4,
+            },
             variants: [
               for (final text in [
                 label,
                 l10n.checklistStreakStart,
-                l10n.checklistStreak(streak + 1),
+                checklistRunLabel(l10n, widget.streak + 1),
               ])
+                Text(text, textAlign: widget.align, style: style),
+              for (final merge in [ChecklistMerge.week, ChecklistMerge.month])
                 Text(
-                  text,
-                  textAlign: align,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                  checklistMergeCaption(l10n, merge)!,
+                  textAlign: widget.align,
+                  style: sealed,
                 ),
             ],
           ),

@@ -6592,6 +6592,43 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выполните сегодня всё, чтобы начать серию';
 
   @override
+  String checklistStreakWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count недели',
+      many: '$count недель',
+      few: '$count недели',
+      one: '$count неделя',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checklistStreakMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count месяца',
+      many: '$count месяцев',
+      few: '$count месяца',
+      one: '$count месяц',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checklistStreakMonthsWeeks(String months, String weeks) {
+    return '$months, $weeks';
+  }
+
+  @override
+  String get checklistWeekSealed => 'Полная неделя — скреплена';
+
+  @override
+  String get checklistMonthSealed => 'Полный месяц — скреплён';
+
+  @override
   String get checklistPastNote => 'Прошедшие дни остаются как были';
 
   @override

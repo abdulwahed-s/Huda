@@ -6552,6 +6552,39 @@
     }
   },
   "checklistStreakStart": "Finish every item today to start a streak",
+  "checklistStreakWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@checklistStreakWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checklistStreakMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@checklistStreakMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checklistStreakMonthsWeeks": "{months}, {weeks}",
+  "@checklistStreakMonthsWeeks": {
+    "description": "Joins the month and week counts of a checklist streak, e.g. \"2 months, 3 weeks\".",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      },
+      "weeks": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistWeekSealed": "A full week, sealed",
+  "@checklistWeekSealed": {
+    "description": "Caption that rises when seven checklist days merge into one week of the streak."
+  },
+  "checklistMonthSealed": "A full month, sealed",
   "checklistPastNote": "Past days stay as they were",
   "checklistFutureNote": "You can check this day off when it comes",
   "checklistGroupPrayers": "Prayers",

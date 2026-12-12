@@ -11442,6 +11442,36 @@ abstract class AppLocalizations {
   /// **'Finish every item today to start a streak'**
   String get checklistStreakStart;
 
+  /// No description provided for @checklistStreakWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String checklistStreakWeeks(int count);
+
+  /// No description provided for @checklistStreakMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String checklistStreakMonths(int count);
+
+  /// Joins the month and week counts of a checklist streak, e.g. "2 months, 3 weeks".
+  ///
+  /// In en, this message translates to:
+  /// **'{months}, {weeks}'**
+  String checklistStreakMonthsWeeks(String months, String weeks);
+
+  /// Caption that rises when seven checklist days merge into one week of the streak.
+  ///
+  /// In en, this message translates to:
+  /// **'A full week, sealed'**
+  String get checklistWeekSealed;
+
+  /// No description provided for @checklistMonthSealed.
+  ///
+  /// In en, this message translates to:
+  /// **'A full month, sealed'**
+  String get checklistMonthSealed;
+
   /// No description provided for @checklistPastNote.
   ///
   /// In en, this message translates to:

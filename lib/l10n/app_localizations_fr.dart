@@ -6636,6 +6636,39 @@ class AppLocalizationsFr extends AppLocalizations {
       'Terminez tout aujourd’hui pour lancer une série';
 
   @override
+  String checklistStreakWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semaines',
+      one: '1 semaine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checklistStreakMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mois',
+      one: '1 mois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checklistStreakMonthsWeeks(String months, String weeks) {
+    return '$months, $weeks';
+  }
+
+  @override
+  String get checklistWeekSealed => 'Une semaine entière, scellée';
+
+  @override
+  String get checklistMonthSealed => 'Un mois entier, scellé';
+
+  @override
   String get checklistPastNote => 'Les jours passés restent tels quels';
 
   @override
