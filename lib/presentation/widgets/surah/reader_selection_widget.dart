@@ -73,6 +73,11 @@ class ReaderSelectionWidget extends StatelessWidget {
                   key: const ValueKey('quran-reader-language'),
                   value: selectedLanguage,
                   isExpanded: true,
+                  borderRadius: BorderRadius.circular(context.tokens.radius.md),
+                  dropdownColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerLow,
+                  elevation: 3,
                   hint: Text(l10n.filterByLanguage),
                   items: [
                     DropdownMenuItem<String?>(

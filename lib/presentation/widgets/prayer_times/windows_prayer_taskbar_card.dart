@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_attention_strip.dart';
 import 'package:huda/core/services/windows_prayer_taskbar_bridge.dart';
@@ -394,6 +395,9 @@ class _WindowsPrayerTaskbarCardState extends State<WindowsPrayerTaskbarCard>
         key: Key(key),
         value: value,
         isExpanded: true,
+        borderRadius: BorderRadius.circular(context.tokens.radius.md),
+        dropdownColor: Theme.of(context).colorScheme.surfaceContainerLow,
+        elevation: 3,
         onChanged: _busy
             ? null
             : (next) {

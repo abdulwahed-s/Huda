@@ -82,6 +82,11 @@ class TafsirWidget extends StatelessWidget {
                 key: const ValueKey('quran-tafsir-source'),
                 value: selectedTafsirId,
                 isExpanded: true,
+                borderRadius: BorderRadius.circular(context.tokens.radius.md),
+                dropdownColor: Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerLow,
+                elevation: 3,
                 hint: Text(l10n.selectTafsirSource),
                 items: [
                   DropdownMenuItem<String?>(
