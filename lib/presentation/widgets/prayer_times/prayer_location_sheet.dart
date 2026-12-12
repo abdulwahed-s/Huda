@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_attention_strip.dart';
 import 'package:huda/core/services/geolocator.dart';
 import 'package:huda/core/services/get_current_location.dart';
@@ -253,7 +254,7 @@ class _PrayerLocationSheetState extends State<PrayerLocationSheet>
     final systemLabel = await monitor.backgroundPermissionOptionLabel();
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    final open = await showDialog<bool>(
+    final open = await showHudaDialog<bool>(
       context: context,
       routeSettings: const RouteSettings(name: '/travelPermission'),
       builder: (dialogContext) => AlertDialog(

@@ -11,6 +11,7 @@ import 'package:huda/core/services/app_store_target.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/utils/version_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/home/update_dialog.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -68,7 +69,7 @@ class UpdateService {
       }
 
       if (!context.mounted) return false;
-      await showDialog<void>(
+      await showHudaDialog<void>(
         context: context,
         barrierDismissible: true,
         barrierColor: Colors.black.withValues(alpha: 0.6),
@@ -260,30 +261,31 @@ class UpdateService {
       context: context,
       showDragHandle: true,
       routeSettings: const RouteSettings(name: '/updateSource'),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Text(
-                  l10n.chooseUpdateSource,
-                  style: Theme.of(
-                    sheetContext,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+      builder: (sheetContext) => HudaSurfaceScope(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: Text(
+                    l10n.chooseUpdateSource,
+                    style: Theme.of(sheetContext).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
                 ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.store_rounded),
-                title: Text(l10n.fdroidStore),
-                subtitle: Text(l10n.fdroidUpdateSourceDescription),
-                trailing: const Icon(Icons.open_in_new_rounded),
-                onTap: () => Navigator.of(sheetContext).pop(fdroidUrl),
-              ),
-            ],
+                ListTile(
+                  leading: const Icon(Icons.store_rounded),
+                  title: Text(l10n.fdroidStore),
+                  subtitle: Text(l10n.fdroidUpdateSourceDescription),
+                  trailing: const Icon(Icons.open_in_new_rounded),
+                  onTap: () => Navigator.of(sheetContext).pop(fdroidUrl),
+                ),
+              ],
+            ),
           ),
         ),
       ),

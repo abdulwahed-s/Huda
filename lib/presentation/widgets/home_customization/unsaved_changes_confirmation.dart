@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 
 enum HomeCustomizationCloseOutcome { discard, keepEditing }
 
 Future<HomeCustomizationCloseOutcome> showDiscardChangesConfirmation(
   BuildContext context,
 ) async {
-  final outcome = await showDialog<HomeCustomizationCloseOutcome>(
+  final outcome = await showHudaDialog<HomeCustomizationCloseOutcome>(
     context: context,
     builder: (context) => const _DiscardChangesDialog(),
   );
@@ -14,7 +15,7 @@ Future<HomeCustomizationCloseOutcome> showDiscardChangesConfirmation(
 }
 
 Future<bool> showRestoreDefaultLayoutConfirmation(BuildContext context) async {
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showHudaDialog<bool>(
     context: context,
     builder: (context) => const _RestoreDefaultLayoutDialog(),
   );

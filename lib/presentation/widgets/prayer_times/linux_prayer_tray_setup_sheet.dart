@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/prayer_times/linux_prayer_panel_setup.dart';
 
 /// Panel setup from Prayer Times, for people who skipped it in onboarding.
@@ -12,7 +13,7 @@ Future<bool?> showLinuxPrayerTraySetup(BuildContext context) {
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
-    builder: (_) => const LinuxPrayerTraySetupSheet(),
+    builder: (_) => const HudaSurfaceScope(child: LinuxPrayerTraySetupSheet()),
   );
 }
 

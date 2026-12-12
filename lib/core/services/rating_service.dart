@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/services/app_review_service.dart';
 import 'package:huda/cubit/rating/rating_cubit.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/rating/app_rating_dialog.dart';
 
 class RatingService {
@@ -57,7 +58,7 @@ class RatingService {
     if (!context.mounted) return;
 
     final ratingCubit = context.read<RatingCubit>();
-    await showDialog<void>(
+    await showHudaDialog<void>(
       context: context,
       barrierDismissible: !showDismissActions,
       routeSettings: const RouteSettings(name: '/appRating'),

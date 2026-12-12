@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/whats_new_content.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -21,6 +22,8 @@ class WhatsNewDialog extends StatelessWidget {
         final scheme = theme.colorScheme;
         return HudaRevealScope(
           child: AlertDialog(
+            // A moment: good news, so the engraving opens wider.
+            shape: HudaTheme.momentShape(theme),
             scrollable: true,
             icon: HudaLamp(
               size: 56,

@@ -5,6 +5,7 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/chat/chat_cubit.dart';
 import 'package:huda/data/models/chat_session_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_search_field.dart';
@@ -320,7 +321,7 @@ Future<bool> _confirm(
 }) async {
   final l10n = AppLocalizations.of(context)!;
   final scheme = Theme.of(context).colorScheme;
-  final result = await showDialog<bool>(
+  final result = await showHudaDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(title),

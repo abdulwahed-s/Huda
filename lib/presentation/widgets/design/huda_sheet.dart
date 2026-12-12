@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/window_class.dart';
+import 'package:huda/core/theme/huda_engraving.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 
 Future<T?> showHudaSheet<T>({
   required BuildContext context,
@@ -16,6 +18,7 @@ Future<T?> showHudaSheet<T>({
   bool sideSheet = false,
   bool expand = false,
   WidgetBuilder? footer,
+  Widget Function(BuildContext context, Widget frame)? backdrop,
 }) {
   final tokens = context.tokens;
   final size = MediaQuery.sizeOf(context);
@@ -67,23 +70,35 @@ Future<T?> showHudaSheet<T>({
               height: double.infinity,
               child: Material(
                 color: Theme.of(context).colorScheme.surfaceContainerLow,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadiusDirectional.horizontal(
-                    start: Radius.circular(context.tokens.radius.xl),
+                // Engraved like the dialog it stands in for.
+                shape: switch (Theme.of(context).dialogTheme.shape) {
+                  final HudaSurfaceBorder dialog => dialog.copyWith(
+                    borderRadius: BorderRadiusDirectional.horizontal(
+                      start: Radius.circular(context.tokens.radius.xl),
+                    ),
+                    reach: 80,
                   ),
-                ),
+                  _ => RoundedRectangleBorder(
+                    borderRadius: BorderRadiusDirectional.horizontal(
+                      start: Radius.circular(context.tokens.radius.xl),
+                    ),
+                  ),
+                },
                 clipBehavior: Clip.antiAlias,
-                child: SafeArea(
-                  left: !rtl,
-                  right: rtl,
-                  bottom: false,
-                  child: HudaSheetFrame(
-                    title: title,
-                    dialog: true,
-                    reachesBottom: true,
-                    expand: expand,
-                    footer: footer?.call(context),
-                    child: builder(context),
+                child: _AboveKeyboard(
+                  child: SafeArea(
+                    left: !rtl,
+                    right: rtl,
+                    bottom: false,
+                    child: HudaSheetFrame(
+                      title: title,
+                      dialog: true,
+                      reachesBottom: true,
+                      expand: expand,
+                      footer: footer?.call(context),
+                      backdrop: backdrop,
+                      child: builder(context),
+                    ),
                   ),
                 ),
               ),
@@ -117,7 +132,8 @@ Future<T?> showHudaSheet<T>({
             MediaQuery.viewPaddingOf(context).top,
             SideChrome.freeTop(context, column),
           );
-    final ownHandle = column != null;
+    // A backdrop paints behind the handle too, so the frame draws it.
+    final ownHandle = column != null || backdrop != null;
     return showModalBottomSheet<T>(
       context: context,
       barrierColor: scrim,
@@ -131,14 +147,17 @@ Future<T?> showHudaSheet<T>({
       anchorPoint: anchor,
       builder: (context) => onSide(
         context,
-        Builder(
-          builder: (context) => HudaSheetFrame(
-            title: title,
-            dialog: false,
-            dragHandle: ownHandle,
-            expand: expand,
-            footer: footer?.call(context),
-            child: builder(context),
+        _AboveKeyboard(
+          child: Builder(
+            builder: (context) => HudaSheetFrame(
+              title: title,
+              dialog: false,
+              dragHandle: ownHandle,
+              expand: expand,
+              footer: footer?.call(context),
+              backdrop: backdrop,
+              child: builder(context),
+            ),
           ),
         ),
       ),
@@ -163,6 +182,7 @@ Future<T?> showHudaSheet<T>({
                 dialog: true,
                 expand: expand,
                 footer: footer?.call(context),
+                backdrop: backdrop,
                 child: builder(context),
               ),
             ),
@@ -183,9 +203,16 @@ class HudaSheetFrame extends StatelessWidget {
     this.dragHandle = false,
     this.expand = false,
     this.footer,
+    this.backdrop,
   });
 
   final String title;
+
+  /// Paints behind the whole sheet, handle and title included: it wraps
+  /// the frame and is clipped to the sheet's shape. Where it is dark, put a
+  /// [HudaSheetInk] above the frame so the handle, title and close button
+  /// stay readable. Not used by [expand] sheets.
+  final Widget Function(BuildContext context, Widget frame)? backdrop;
 
   final Widget? footer;
 
@@ -197,8 +224,13 @@ class HudaSheetFrame extends StatelessWidget {
 
   final bool? reachesBottom;
 
+  // The sheet's corner carries the engraving, so its lit buttons show the
+  // pattern alone.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      HudaSurfaceScope(child: Builder(builder: _frame));
+
+  Widget _frame(BuildContext context) {
     final tokens = context.tokens;
     final space = tokens.space;
     final edge = reachesBottom ?? !dialog;
@@ -263,12 +295,17 @@ class HudaSheetFrame extends StatelessWidget {
             child: SizedBox(
               height: kMinInteractiveDimension,
               child: Center(
-                child: Container(
-                  width: 32,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).bottomSheetTheme.dragHandleColor,
-                    borderRadius: BorderRadius.circular(2),
+                child: _Inked(
+                  color: Theme.of(context).bottomSheetTheme.dragHandleColor ??
+                      Theme.of(context).colorScheme.onSurfaceVariant,
+                  alpha: 0.5,
+                  builder: (color) => Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
               ),
@@ -291,17 +328,29 @@ class HudaSheetFrame extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleLarge,
+                  child: _Inked(
+                    color: Theme.of(context).textTheme.titleLarge?.color ??
+                        Theme.of(context).colorScheme.onSurface,
+                    builder: (color) => Text(
+                      title,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(color: color),
+                    ),
                   ),
                 ),
               ),
               if (dialog)
-                IconButton(
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: () => Navigator.maybePop(context),
-                  icon: const Icon(Icons.close_rounded),
+                _Inked(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  builder: (color) => IconButton(
+                    tooltip:
+                        MaterialLocalizations.of(context).closeButtonTooltip,
+                    onPressed: () => Navigator.maybePop(context),
+                    color: color,
+                    icon: const Icon(Icons.close_rounded),
+                  ),
                 ),
             ],
           ),
@@ -340,10 +389,96 @@ class HudaSheetFrame extends StatelessWidget {
           ),
       ],
     );
-    if (!edge) return frame;
+    Widget sheet = frame;
+    if (backdrop case final backdrop?) {
+      sheet = ClipPath(
+        clipper: ShapeBorderClipper(
+          shape: _shape(context),
+          textDirection: Directionality.of(context),
+        ),
+        child: backdrop(context, frame),
+      );
+    }
+    if (!edge) return sheet;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: HudaSystemUi.over(top: surface, bottom: surface),
-      child: frame,
+      child: sheet,
+    );
+  }
+
+  /// The shape [showHudaSheet] gives this frame's sheet, for the backdrop.
+  ShapeBorder _shape(BuildContext context) {
+    final theme = Theme.of(context);
+    final radius = Radius.circular(context.tokens.radius.xl);
+    if (!dialog) {
+      return theme.bottomSheetTheme.shape ??
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: radius),
+          );
+    }
+    if (reachesBottom ?? false) {
+      return RoundedRectangleBorder(
+        borderRadius: BorderRadiusDirectional.horizontal(start: radius),
+      );
+    }
+    return theme.dialogTheme.shape ??
+        RoundedRectangleBorder(borderRadius: BorderRadius.all(radius));
+  }
+}
+
+/// Lifts a sheet's content above the on-screen keyboard. The modal bottom
+/// sheet (scroll-controlled) and the side sheet don't do this themselves, so
+/// a search field or form inside them would sit under the keyboard. The
+/// inset is consumed here, so content that reads `viewInsets` doesn't pad
+/// for it twice.
+class _AboveKeyboard extends StatelessWidget {
+  const _AboveKeyboard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: child,
+    ),
+  );
+}
+
+/// The colour a sheet's handle, title and close button take over a dark
+/// [HudaSheetFrame.backdrop] (a night sky), where the theme's own would not
+/// read. Null keeps the theme's colours.
+class HudaSheetInk extends InheritedWidget {
+  const HudaSheetInk({super.key, required this.color, required super.child});
+
+  final Color? color;
+
+  static Color? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HudaSheetInk>()?.color;
+
+  @override
+  bool updateShouldNotify(HudaSheetInk oldWidget) => oldWidget.color != color;
+}
+
+/// [color], or the [HudaSheetInk] above (at [alpha]), crossfading as the
+/// ink comes and goes.
+class _Inked extends StatelessWidget {
+  const _Inked({required this.color, required this.builder, this.alpha = 1});
+
+  final Color color;
+  final double alpha;
+  final Widget Function(Color color) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = HudaSheetInk.maybeOf(context);
+    final motion = context.tokens.motion;
+    return TweenAnimationBuilder<Color?>(
+      tween: ColorTween(end: ink?.withValues(alpha: alpha) ?? color),
+      duration: motion.of(context, motion.short),
+      builder: (context, color, _) => builder(color ?? this.color),
     );
   }
 }

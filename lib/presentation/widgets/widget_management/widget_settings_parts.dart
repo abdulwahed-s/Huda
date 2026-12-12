@@ -8,6 +8,7 @@ import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
@@ -670,7 +671,7 @@ class WidgetAdvancedSection extends StatelessWidget {
 
 Future<bool> confirmWidgetReset(BuildContext context) async {
   final l10n = AppLocalizations.of(context)!;
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showHudaDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(l10n.resetWidgetCustomization),

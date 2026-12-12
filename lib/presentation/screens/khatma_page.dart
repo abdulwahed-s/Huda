@@ -9,6 +9,7 @@ import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/quran_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/khatma/khatma_identity.dart';
@@ -136,7 +137,7 @@ class _KhatmaPageState extends State<KhatmaPage> {
   Future<void> _confirmDelete() async {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
-    final confirm = await showDialog<bool>(
+    final confirm = await showHudaDialog<bool>(
       context: context,
       anchorPoint: _anchor,
       builder: (dialog) => AlertDialog(

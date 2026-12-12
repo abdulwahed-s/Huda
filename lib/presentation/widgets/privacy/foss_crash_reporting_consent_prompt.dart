@@ -3,6 +3,7 @@ import 'package:huda/core/services/crash_reporter.dart';
 import 'package:huda/core/services/crash_reporting_consent.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 
 abstract final class FossCrashReportingConsentPrompt {
@@ -13,7 +14,7 @@ abstract final class FossCrashReportingConsentPrompt {
       return false;
     }
 
-    final allowed = await showDialog<bool>(
+    final allowed = await showHudaDialog<bool>(
       context: context,
       barrierDismissible: false,
       routeSettings: const RouteSettings(name: '/crashReportingConsent'),

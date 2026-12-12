@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 
 Future<bool> showPermissionExplainer(
@@ -20,11 +21,13 @@ Future<bool> showPermissionExplainer(
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 520),
     routeSettings: const RouteSettings(name: '/permissionExplainer'),
-    builder: (context) => _PermissionExplainer(
-      icon: icon,
-      title: title,
-      message: message,
-      continueLabel: continueLabel,
+    builder: (context) => HudaSurfaceScope(
+      child: _PermissionExplainer(
+        icon: icon,
+        title: title,
+        message: message,
+        continueLabel: continueLabel,
+      ),
     ),
   );
   return result ?? false;

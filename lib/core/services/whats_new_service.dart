@@ -3,6 +3,7 @@ import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/utils/version_utils.dart';
 import 'package:huda/data/models/whats_new_content.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/home/whats_new_dialog.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -47,7 +48,7 @@ class WhatsNewService {
 
     if (!context.mounted) return;
 
-    await showDialog(
+    await showHudaDialog(
       context: context,
       barrierDismissible: true,
       barrierColor: Colors.black.withValues(alpha: 0.6),

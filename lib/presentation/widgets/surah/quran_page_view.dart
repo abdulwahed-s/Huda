@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/services/get_fonts.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:huda/cubit/surah/surah_cubit.dart';
 import 'package:huda/cubit/audio/audio_cubit.dart';
@@ -435,7 +436,7 @@ class _QuranPageViewState extends State<QuranPageView>
         BlocListener<MemorizationCubit, MemorizationState>(
           listener: (context, state) {
             if (state is MemorizationCompleted) {
-              showDialog(
+              showHudaDialog(
                 context: context,
                 routeSettings: const RouteSettings(
                   name: '/memorizationCompleted',

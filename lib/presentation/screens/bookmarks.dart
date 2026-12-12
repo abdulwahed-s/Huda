@@ -17,6 +17,7 @@ import 'package:huda/data/models/bookmark_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/bookmarks/quran_bookmark_card.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_search_field.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
@@ -160,7 +161,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
   Future<void> _clearAll() async {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<BookmarksCubit>();
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showHudaDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.clearAllBookmarks),

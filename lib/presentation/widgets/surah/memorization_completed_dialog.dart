@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
@@ -33,6 +34,8 @@ class _MemorizationCompletedDialogState
     final theme = Theme.of(context);
     return AlertDialog(
       key: const ValueKey('quran-memorized'),
+      // A moment: good news, so the engraving opens wider.
+      shape: HudaTheme.momentShape(theme),
       icon: Semantics(
         excludeSemantics: true,
         child: SizedBox.square(

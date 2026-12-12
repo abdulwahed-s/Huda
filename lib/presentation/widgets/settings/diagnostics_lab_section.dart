@@ -8,6 +8,7 @@ import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/diagnostics/diagnostics_lab.dart';
 import 'package:huda/core/diagnostics/diagnostics_reporter.dart'
     show TestQueueSnapshot;
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -67,7 +68,7 @@ class _LabPageState extends State<_LabPage> {
 
   Future<void> _send() async {
     final target = DiagnosticsLabConfig.stubEndpoint;
-    final approved = await showDialog<bool>(
+    final approved = await showHudaDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Send queued lab data?'),
@@ -140,7 +141,7 @@ class _LabPageState extends State<_LabPage> {
   });
 
   Future<void> _allocate() async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showHudaDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Allocate until killed by the OS?'),
@@ -188,7 +189,7 @@ class _LabPageState extends State<_LabPage> {
   }
 
   void _instructions(String title, String content) {
-    showDialog<void>(
+    showHudaDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),

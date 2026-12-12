@@ -7,6 +7,7 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/tasbih/tasbih_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/tasbih/tasbih_dhikr_row.dart';
 
@@ -16,7 +17,7 @@ void showTasbihResetDialog(BuildContext context) {
   if (state is! TasbihLoaded || state.notes.isEmpty) return;
   final size = MediaQuery.sizeOf(context);
   final rtl = Directionality.of(context) == TextDirection.rtl;
-  showDialog<void>(
+  showHudaDialog<void>(
     context: context,
     barrierColor: context.tokens.chrome.withValues(alpha: 0.6),
     anchorPoint: Offset(rtl ? 0 : size.width, size.height),

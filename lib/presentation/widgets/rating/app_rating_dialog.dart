@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/rating/rating_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -145,6 +146,8 @@ class _AppRatingDialogState extends State<_AppRatingDialog>
         child: ScaleTransition(
           scale: Tween<double>(begin: 0.96, end: 1).animate(curve),
           child: Dialog(
+            // A moment, so the engraving opens wider.
+            shape: HudaTheme.momentShape(Theme.of(context)),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(

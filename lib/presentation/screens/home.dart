@@ -22,6 +22,7 @@ import 'package:huda/data/models/radio_station_model.dart';
 import 'package:huda/data/models/reciter_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/screens/reciter_surahs_screen.dart';
+import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/home/exit_confirmation_dialog.dart';
@@ -246,7 +247,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   Future<bool> _confirmExit() async {
     final size = MediaQuery.sizeOf(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    return await showDialog<bool>(
+    return await showHudaDialog<bool>(
           context: context,
           barrierDismissible: false,
           routeSettings: const RouteSettings(name: '/exitConfirmation'),
