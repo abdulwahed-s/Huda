@@ -120,7 +120,6 @@
   "saveEvent": "حفظ الحدث",
   "saveChanges": "حفظ التغييرات",
   "select": "اختر",
-  "error": "خطأ",
   "fajr": "الفجر",
   "dhuhr": "الظهر",
   "asr": "العصر",
@@ -697,9 +696,6 @@
   "contains": "يحتوي على",
   "comingSoon": "قريباً",
   "hadithCollections": "مجموعات الأحاديث",
-  "success": "نجاح",
-  "warning": "تحذير",
-  "info": "معلومة",
   "notification": "إشعار",
   "sampleTextPreview": "أَسْتَغْفِرُ اللّٰهَ وَأَتُوْبُ إِلَيْهِ",
   "small": "صغير",
@@ -806,9 +802,6 @@
   },
   "@description": {
     "description": "Generic description label"
-  },
-  "@error": {
-    "description": "Generic error label"
   },
   "eveningTime": "وقت المساء",
   "@eveningTime": {
@@ -1699,7 +1692,6 @@
   "eventSpecialOccasion": "مناسبة مباركة",
   "eventSpecialOccasionSubtitle": "يوم ذو معنى في التقويم الهجري",
   "eventSpecialOccasionGuidance": "أحيوا هذا اليوم بالذكر والشكر، واتبعوا ما ثبت من الهدي الخاص بهذه المناسبة.",
-  "snackbarNeutral": "تنبيه",
   "enableNotifications": "تفعيل التنبيهات",
   "batteryOptimizationDescription": "قد يؤدي تحسين البطارية في أندرويد إلى تأخير التذكيرات. اسمح لتطبيق هدى بالعمل دون تحسين البطارية لتنبيهات أكثر موثوقية.",
   "batteryOptimizationExactAlarmDescription": "قد يؤدي تحسين البطارية في أندرويد إلى تأخير التذكيرات. اسمح لتطبيق هدى بالعمل دون تحسين البطارية لتنبيهات أكثر موثوقية؛ وعلى أندرويد 12 والإصدارات الأحدث، يتيح ذلك أيضًا الجدولة في الوقت الدقيق.",

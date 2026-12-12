@@ -375,9 +375,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get select => 'Pilih';
 
   @override
-  String get error => 'Ralat';
-
-  @override
   String get fajr => 'Subuh';
 
   @override
@@ -1071,15 +1068,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get hadithCollections => 'Koleksi Hadis';
-
-  @override
-  String get success => 'berjaya';
-
-  @override
-  String get warning => 'amaran';
-
-  @override
-  String get info => 'maklumat';
 
   @override
   String get notification => 'pemberitahuan';
@@ -3492,9 +3480,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get eventSpecialOccasionGuidance =>
       'Hayati hari ini dengan berzikir, bersyukur dan panduan yang sahih untuk peristiwa ini.';
-
-  @override
-  String get snackbarNeutral => 'Makluman';
 
   @override
   String get enableNotifications => 'Aktifkan pemberitahuan';

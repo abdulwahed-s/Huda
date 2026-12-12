@@ -375,9 +375,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get select => 'Seç';
 
   @override
-  String get error => 'Hata';
-
-  @override
   String get fajr => 'Sabah';
 
   @override
@@ -1071,15 +1068,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get hadithCollections => 'Hadis Koleksiyonları';
-
-  @override
-  String get success => 'başarı';
-
-  @override
-  String get warning => 'uyarı';
-
-  @override
-  String get info => 'bilgi';
 
   @override
   String get notification => 'bildirim';
@@ -3490,9 +3478,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get eventSpecialOccasionGuidance =>
       'Bu günü zikir, şükür ve bu güne ilişkin güvenilir rehberlikle değerlendirin.';
-
-  @override
-  String get snackbarNeutral => 'Bildirim';
 
   @override
   String get enableNotifications => 'Bildirimleri aç';

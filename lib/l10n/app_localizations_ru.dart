@@ -375,9 +375,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get select => 'Выбрать';
 
   @override
-  String get error => 'Ошибка';
-
-  @override
   String get fajr => 'Фаджр';
 
   @override
@@ -1073,15 +1070,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get hadithCollections => 'Коллекции хадисов';
-
-  @override
-  String get success => 'успех';
-
-  @override
-  String get warning => 'предупреждение';
-
-  @override
-  String get info => 'информация';
 
   @override
   String get notification => 'уведомление';
@@ -3496,9 +3484,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get eventSpecialOccasionGuidance =>
       'Проведите этот день в поминании, благодарности и следовании достоверным наставлениям, относящимся к этому событию.';
-
-  @override
-  String get snackbarNeutral => 'Уведомление';
 
   @override
   String get enableNotifications => 'Включить уведомления';

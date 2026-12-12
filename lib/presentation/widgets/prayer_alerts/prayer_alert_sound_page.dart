@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/core/services/prayer_audio_library.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:huda/presentation/widgets/feedback/huda_snack_bar.dart';
+import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_labels.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_sheet.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_widgets.dart';
@@ -68,8 +68,9 @@ class _PrayerAlertSoundPageState extends State<PrayerAlertSoundPage> {
       await library.preview(id, volume: settings?.volume);
     } catch (_) {
       if (mounted) {
-        HudaSnackBar.error(
+        showHudaToast(
           context,
+          kind: HudaToastKind.failed,
           message: AppLocalizations.of(context)!.prayerAlertDownloadNetwork,
         );
       }
@@ -79,14 +80,13 @@ class _PrayerAlertSoundPageState extends State<PrayerAlertSoundPage> {
   Future<void> _remove(PrayerAudioReciter reciter, Set<String> users) async {
     final l10n = AppLocalizations.of(context)!;
     if (users.isNotEmpty) {
-      HudaSnackBar.show(
+      showHudaToast(
         context,
         message: l10n.prayerAlertSoundInUse(
           users.join(
             Directionality.of(context) == TextDirection.rtl ? '، ' : ', ',
           ),
         ),
-        kind: HudaSnackBarKind.warning,
       );
       return;
     }

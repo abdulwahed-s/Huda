@@ -373,9 +373,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get select => 'নির্বাচন করুন';
 
   @override
-  String get error => 'ত্রুটি';
-
-  @override
   String get fajr => 'ফজর';
 
   @override
@@ -1070,15 +1067,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get hadithCollections => 'হাদিস সংগ্রহ';
-
-  @override
-  String get success => 'সফলতা';
-
-  @override
-  String get warning => 'সতর্কতা';
-
-  @override
-  String get info => 'তথ্য';
 
   @override
   String get notification => 'বিজ্ঞপ্তি';
@@ -3491,9 +3479,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get eventSpecialOccasionGuidance =>
       'স্মরণ, কৃতজ্ঞতা এবং এই উপলক্ষের নির্ভরযোগ্য নির্দেশনার মাধ্যমে দিনটিকে অর্থবহ করে তুলুন।';
-
-  @override
-  String get snackbarNeutral => 'বিজ্ঞপ্তি';
 
   @override
   String get enableNotifications => 'বিজ্ঞপ্তি চালু করুন';

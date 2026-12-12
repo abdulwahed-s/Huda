@@ -23,7 +23,7 @@ import 'package:huda/presentation/widgets/surah/quran_mushaf_page_view.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/core/utils/ui_performance_utils.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
-import 'package:huda/presentation/widgets/feedback/huda_snack_bar.dart';
+import 'package:huda/presentation/widgets/design/huda_toast.dart';
 
 import 'package:huda/core/mixins/surah/audio_manager_mixin.dart';
 import 'package:huda/core/mixins/surah/download_manager_mixin.dart';
@@ -901,7 +901,7 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
         isDownloadingAllTafsir = false;
       });
       safeModalSetState();
-      HudaSnackBar.success(
+      showHudaToast(
         context,
         message: AppLocalizations.of(context)!.tafsirDownloadSuccess,
       );
@@ -909,8 +909,9 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
     } else if (state is TafsirError) {
       setState(() => isLoadingTafsir = false);
       safeModalSetState();
-      HudaSnackBar.error(
+      showHudaToast(
         context,
+        kind: HudaToastKind.failed,
         message: AppLocalizations.of(context)!.tafsirError(state.message),
       );
     }
@@ -949,7 +950,7 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
         isDownloadingAllTranslation = false;
       });
       safeModalSetState();
-      HudaSnackBar.success(
+      showHudaToast(
         context,
         message: AppLocalizations.of(context)!.translationDownloadSuccess,
       );
@@ -957,8 +958,9 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
     } else if (state is TranslationError) {
       setState(() => isLoadingTranslation = false);
       safeModalSetState();
-      HudaSnackBar.error(
+      showHudaToast(
         context,
+        kind: HudaToastKind.failed,
         message: AppLocalizations.of(context)!.translationError(state.message),
       );
     }

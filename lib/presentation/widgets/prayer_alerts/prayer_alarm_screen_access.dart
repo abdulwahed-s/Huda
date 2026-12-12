@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:huda/core/services/prayer_alerts/android_prayer_alert_platform.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_sheet.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_widgets.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_palette.dart';
@@ -76,10 +77,10 @@ class _AccessRowState extends State<_AccessRow> {
       await widget.host.openSettings('fullScreen');
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.somethingWentWrong),
-        ),
+      showHudaToast(
+        context,
+        kind: HudaToastKind.failed,
+        message: AppLocalizations.of(context)!.somethingWentWrong,
       );
     }
   }

@@ -373,9 +373,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get select => 'منتخب کریں';
 
   @override
-  String get error => 'خرابی';
-
-  @override
   String get fajr => 'فجر';
 
   @override
@@ -1070,15 +1067,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get hadithCollections => 'حدیث کے مجموعے';
-
-  @override
-  String get success => 'کامیابی';
-
-  @override
-  String get warning => 'انتباہ';
-
-  @override
-  String get info => 'معلومات';
 
   @override
   String get notification => 'نوٹیفیکیشن';
@@ -3480,9 +3468,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get eventSpecialOccasionGuidance =>
       'اس دن کو ذکر، شکر اور اس موقع سے متعلق معتبر رہنمائی کے ساتھ بامعنی بنائیں۔';
-
-  @override
-  String get snackbarNeutral => 'اطلاع';
 
   @override
   String get enableNotifications => 'نوٹیفیکیشنز فعال کریں';

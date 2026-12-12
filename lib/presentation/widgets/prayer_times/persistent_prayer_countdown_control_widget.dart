@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/core/services/android_prayer_countdown.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:huda/presentation/widgets/feedback/huda_snack_bar.dart';
+import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/notifications/permission_handlers.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_palette.dart';
 
@@ -75,8 +75,9 @@ class _PersistentPrayerCountdownControlWidgetState
       debugPrint('Prayer countdown save failed: $error');
       if (!mounted) return;
       setState(() => _settings = previous);
-      HudaSnackBar.error(
+      showHudaToast(
         context,
+        kind: HudaToastKind.failed,
         message: AppLocalizations.of(context)!.prayerCountdownSaveFailed,
       );
     } finally {

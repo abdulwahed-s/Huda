@@ -39,7 +39,7 @@ import '../../../core/mixins/surah/state_validators_mixin.dart';
 import '../../../core/mixins/surah/reading_position_tracker_mixin.dart';
 
 import 'package:huda/core/utils/ui_performance_utils.dart';
-import 'package:huda/presentation/widgets/feedback/huda_snack_bar.dart';
+import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/surah/quran_ayah_flash.dart';
 
 class QuranPageView extends StatefulWidget {
@@ -849,7 +849,7 @@ class _QuranPageViewState extends State<QuranPageView>
         isDownloadingAllTafsir = false;
       });
       safeModalSetState();
-      HudaSnackBar.success(
+      showHudaToast(
         context,
         message: AppLocalizations.of(context)!.tafsirDownloadSuccess,
       );
@@ -862,8 +862,9 @@ class _QuranPageViewState extends State<QuranPageView>
         isLoadingTafsir = false;
       });
       safeModalSetState();
-      HudaSnackBar.error(
+      showHudaToast(
         context,
+        kind: HudaToastKind.failed,
         message: AppLocalizations.of(context)!.tafsirError(state.message),
       );
     }
@@ -909,7 +910,7 @@ class _QuranPageViewState extends State<QuranPageView>
         isDownloadingAllTranslation = false;
       });
       safeModalSetState();
-      HudaSnackBar.success(
+      showHudaToast(
         context,
         message: AppLocalizations.of(context)!.translationDownloadSuccess,
       );
@@ -922,8 +923,9 @@ class _QuranPageViewState extends State<QuranPageView>
         isLoadingTranslation = false;
       });
       safeModalSetState();
-      HudaSnackBar.error(
+      showHudaToast(
         context,
+        kind: HudaToastKind.failed,
         message: AppLocalizations.of(context)!.translationError(state.message),
       );
     }

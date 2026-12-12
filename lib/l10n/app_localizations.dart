@@ -822,12 +822,6 @@ abstract class AppLocalizations {
   /// **'Select'**
   String get select;
 
-  /// Error message prefix
-  ///
-  /// In en, this message translates to:
-  /// **'Error'**
-  String get error;
-
   /// Fajr prayer name
   ///
   /// In en, this message translates to:
@@ -2111,24 +2105,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hadith Collections'**
   String get hadithCollections;
-
-  /// No description provided for @success.
-  ///
-  /// In en, this message translates to:
-  /// **'success'**
-  String get success;
-
-  /// No description provided for @warning.
-  ///
-  /// In en, this message translates to:
-  /// **'warning'**
-  String get warning;
-
-  /// No description provided for @info.
-  ///
-  /// In en, this message translates to:
-  /// **'info'**
-  String get info;
 
   /// No description provided for @notification.
   ///
@@ -6419,12 +6395,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark this day with remembrance, gratitude, and reliable guidance specific to the occasion.'**
   String get eventSpecialOccasionGuidance;
-
-  /// Accessible status label for routine neutral feedback
-  ///
-  /// In en, this message translates to:
-  /// **'Notice'**
-  String get snackbarNeutral;
 
   /// No description provided for @enableNotifications.
   ///

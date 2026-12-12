@@ -12,7 +12,7 @@ import 'package:huda/cubit/audio/audio_cubit.dart';
 import 'package:huda/data/models/surah_audio_model.dart' as audio;
 import 'package:huda/data/models/surah_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:huda/presentation/widgets/feedback/huda_snack_bar.dart';
+import 'package:huda/presentation/widgets/design/huda_toast.dart';
 
 mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
   final AudioPlayer audioPlayer = getIt<AudioPlayer>();
@@ -191,8 +191,9 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
         isAudioPlaying = false;
       });
       safeModalSetState();
-      HudaSnackBar.error(
+      showHudaToast(
         context,
+        kind: HudaToastKind.failed,
         message: AppLocalizations.of(context)!.unexpectedError,
       );
       return;

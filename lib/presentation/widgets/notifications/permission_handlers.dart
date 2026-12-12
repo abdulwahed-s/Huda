@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/notifications/notification_permissions.dart';
 import 'package:huda/cubit/notifications/notifications_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:huda/presentation/widgets/feedback/huda_snack_bar.dart';
+import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/notifications/permission_explainer_sheet.dart';
 
 class PermissionHandlers {
@@ -13,24 +13,21 @@ class PermissionHandlers {
     accessSettingsChanges.value++;
   }
 
-  static void _showSnackBar(
+  static void _showToast(
     BuildContext context, {
     required String message,
-    required HudaSnackBarKind kind,
+    required HudaToastKind kind,
     String? actionLabel,
     VoidCallback? onAction,
   }) {
-    HudaSnackBar.show(
+    showHudaToast(
       context,
       message: message,
       kind: kind,
-      action: actionLabel == null
-          ? null
-          : HudaSnackBarAction(
-              label: actionLabel,
-              onPressed: onAction ?? () {},
-            ),
-      dismissible: kind == HudaSnackBarKind.warning,
+      actionLabel: actionLabel,
+      onAction: actionLabel == null ? null : (onAction ?? () {}),
+      // Time to read the way to Settings and reach it.
+      duration: Duration(seconds: actionLabel == null ? 4 : 6),
     );
   }
 
@@ -61,10 +58,10 @@ class PermissionHandlers {
       _notifyAccessSettingsChanged();
       if (!context.mounted) return granted;
       if (granted) {
-        _showSnackBar(
+        _showToast(
           context,
           message: l10n.notificationsEnabled,
-          kind: HudaSnackBarKind.success,
+          kind: HudaToastKind.done,
         );
         return true;
       }
@@ -72,10 +69,10 @@ class PermissionHandlers {
       if (!context.mounted) return false;
     }
 
-    _showSnackBar(
+    _showToast(
       context,
       message: l10n.enableNotificationsSettings,
-      kind: HudaSnackBarKind.warning,
+      kind: HudaToastKind.failed,
       actionLabel: state == NotificationPermissionState.settingsOnly
           ? l10n.openSettings
           : null,
@@ -93,12 +90,12 @@ class PermissionHandlers {
     _notifyAccessSettingsChanged();
 
     if (context.mounted) {
-      _showSnackBar(
+      _showToast(
         context,
         message: granted
             ? AppLocalizations.of(context)!.batteryOptimizationExemptionGranted
             : AppLocalizations.of(context)!.batteryOptimizationExemptionDenied,
-        kind: granted ? HudaSnackBarKind.success : HudaSnackBarKind.warning,
+        kind: granted ? HudaToastKind.done : HudaToastKind.failed,
       );
     }
     return granted;
