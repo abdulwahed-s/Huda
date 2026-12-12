@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:huda/core/services/linux_prayer_tray_bridge.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 
 /// Installs the panel when Huda has no bundled installer (builds outside
@@ -164,10 +165,7 @@ class LinuxPrayerPanelSetupView extends StatelessWidget {
             );
           case LinuxPrayerPanelPhase.loading:
             return const Center(
-              child: SizedBox.square(
-                dimension: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+              child: HudaLampSpinner(size: 24),
             );
           case LinuxPrayerPanelPhase.install:
           case LinuxPrayerPanelPhase.waiting:
@@ -258,10 +256,7 @@ class LinuxPrayerPanelSetupView extends StatelessWidget {
                 Row(
                   key: const ValueKey('linux-panel-waiting'),
                   children: [
-                    const SizedBox.square(
-                      dimension: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+                    const HudaLampSpinner(size: 16),
                     SizedBox(width: space.sm),
                     Expanded(child: Text(l10n.linuxPanelWaiting, style: muted)),
                   ],

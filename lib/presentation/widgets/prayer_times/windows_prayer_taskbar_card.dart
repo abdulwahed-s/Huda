@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_attention_strip.dart';
 import 'package:huda/core/services/windows_prayer_taskbar_bridge.dart';
@@ -115,10 +116,7 @@ class _WindowsPrayerTaskbarCardState extends State<WindowsPrayerTaskbarCard>
                     ),
                   ),
                   if (preferences == null && !_failed)
-                    const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+                    const HudaLampSpinner(size: 18),
                 ],
               ),
               const SizedBox(height: 8),

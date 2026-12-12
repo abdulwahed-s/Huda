@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_attention_strip.dart';
 import 'package:huda/core/services/mac_prayer_menu_bridge.dart';
@@ -104,10 +105,7 @@ class _MacPrayerMenuCardState extends State<MacPrayerMenuCard> {
                 ),
               ),
               if (preferences == null && _error == null)
-                const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
+                const HudaLampSpinner(size: 18)
               else if (preferences != null)
                 Switch.adaptive(
                   value: preferences.enabled,

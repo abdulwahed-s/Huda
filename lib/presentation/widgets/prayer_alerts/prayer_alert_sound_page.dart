@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/core/services/prayer_audio_library.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_labels.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_sheet.dart';
@@ -125,7 +126,7 @@ class _PrayerAlertSoundPageState extends State<PrayerAlertSoundPage> {
               padding: const EdgeInsets.all(32),
               child: Center(
                 child: library.loading
-                    ? const CircularProgressIndicator()
+                    ? const HudaLampSpinner(size: 28)
                     : Column(
                         children: [
                           Text(

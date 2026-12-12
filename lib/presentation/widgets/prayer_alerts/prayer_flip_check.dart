@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:huda/core/services/android_prayer_notification_state_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_palette.dart';
 
 class PrayerFlipCheck extends StatefulWidget {
@@ -114,10 +115,7 @@ class _PrayerFlipCheckState extends State<PrayerFlipCheck> {
           ),
           const SizedBox(width: 8),
           if (busy)
-            const SizedBox.square(
-              dimension: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+            const HudaLampSpinner(size: 18)
           else if (_step != _Step.unavailable)
             TextButton(
               key: const ValueKey('prayer-alert-flip-try'),

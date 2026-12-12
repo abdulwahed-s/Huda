@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 
 class DownloadActionButton extends StatelessWidget {
   final String label;
@@ -39,11 +40,7 @@ class DownloadActionButton extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       icon: downloading
-          ? SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2, color: accent),
-            )
+          ? HudaLampSpinner(size: 18, color: accent)
           : Icon(
               downloaded ? Icons.check_circle_outline_rounded : icon,
               size: 20,

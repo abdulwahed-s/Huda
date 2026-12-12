@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -465,18 +466,12 @@ class PrayerSaveStatus extends StatelessWidget {
       PrayerAlertSaveState.updating => (
         l10n.prayerAlertSaving,
         palette.muted,
-        const SizedBox.square(
-          dimension: 12,
-          child: CircularProgressIndicator(strokeWidth: 1.6),
-        ),
+        HudaLampSpinner(size: 12, color: palette.muted),
       ),
       PrayerAlertSaveState.retrying => (
         l10n.prayerAlertRetrying,
         palette.muted,
-        const SizedBox.square(
-          dimension: 12,
-          child: CircularProgressIndicator(strokeWidth: 1.6),
-        ),
+        HudaLampSpinner(size: 12, color: palette.muted),
       ),
       PrayerAlertSaveState.saved => (
         l10n.prayerAlertSaved,
