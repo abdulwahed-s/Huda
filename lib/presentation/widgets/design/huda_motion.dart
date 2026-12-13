@@ -4,7 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/theme/huda_haptics_setting.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
 import 'package:vibration/vibration.dart';
 
 
@@ -317,6 +320,9 @@ class _SliverHudaStateSwitcherState extends State<SliverHudaStateSwitcher>
 }
 
 
+/// A counter whose changed digits roll (motion B, shared with countdowns):
+/// up when it grows, down when it shrinks. Digits follow the Numerals
+/// setting; [format] may add text around the number (`42%`).
 class HudaNumberRoll extends StatefulWidget {
   const HudaNumberRoll({
     super.key,
@@ -337,58 +343,30 @@ class HudaNumberRoll extends StatefulWidget {
 }
 
 class _HudaNumberRollState extends State<HudaNumberRoll> {
-  int _direction = 1;
+  bool _down = false;
 
   @override
   void didUpdateWidget(HudaNumberRoll oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
-      _direction = widget.value >= oldWidget.value ? 1 : -1;
+      _down = widget.value < oldWidget.value;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final motion = const HudaMotion();
-    final text = widget.format?.call(widget.value) ?? '${widget.value}';
-    final style = (widget.style ?? DefaultTextStyle.of(context).style).copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
+    final digits = DigitSystem.of(context);
+    final text = digits.digits(
+      widget.format?.call(widget.value) ?? '${widget.value}',
     );
-    final chars = text.characters.toList();
-    final direction = _direction;
     return Semantics(
       label: widget.semanticsLabel ?? text,
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        textDirection: TextDirection.ltr,
-        children: [
-          for (var i = 0; i < chars.length; i++)
-            ClipRect(
-              child: AnimatedSwitcher(
-                key: ValueKey(chars.length - i),
-                duration: motion.of(context, motion.short),
-                switchInCurve: motion.standard,
-                switchOutCurve: motion.standard,
-                transitionBuilder: (child, animation) {
-                  final incoming = child.key == ValueKey('${chars[i]}$i');
-                  final offset = Tween(
-                    begin: Offset(0, (incoming ? 1.0 : -1.0) * direction),
-                    end: Offset.zero,
-                  ).animate(animation);
-                  return FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(position: offset, child: child),
-                  );
-                },
-                child: Text(
-                  chars[i],
-                  key: ValueKey('${chars[i]}$i'),
-                  style: style,
-                ),
-              ),
-            ),
-        ],
+      child: HudaRollingText(
+        pieces: [CountdownPiece(CountdownRole.clock, text)],
+        style: widget.style ?? DefaultTextStyle.of(context).style,
+        countsDown: _down,
+        spring: HudaSpring.counter,
       ),
     );
   }
