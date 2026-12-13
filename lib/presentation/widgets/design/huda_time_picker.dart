@@ -5,12 +5,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_lantern_border.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
-import 'package:intl/intl.dart' as intl;
 
 /// Picks a time in a sheet that takes the light of the time being chosen:
 /// a sky drawn behind the whole sheet, gliding as the wheels turn.
@@ -213,11 +214,10 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
     super.dispose();
   }
 
-  bool get _twelveHour {
-    final format = _format(context);
-    return format == TimeOfDayFormat.h_colon_mm_space_a ||
-        format == TimeOfDayFormat.a_space_h_colon_mm;
-  }
+  /// The app's Time format, not the locale's own pattern (Material's
+  /// German, Turkish or Bengali patterns are 24-hour even when the person
+  /// chose 12-hour).
+  bool get _twelveHour => !HudaNumeralsScope.use24HourOf(context);
 
   static TimeOfDayFormat _format(BuildContext context) =>
       MaterialLocalizations.of(context).timeOfDayFormat(
@@ -369,15 +369,15 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
       _type(part, digit);
       return KeyEventResult.handled;
     }
-    final localizations = MaterialLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final lower = char.toLowerCase();
     bool starts(String label) =>
         label.isNotEmpty && label.toLowerCase().startsWith(lower);
-    if (_twelveHour && starts(localizations.anteMeridiemAbbreviation)) {
+    if (_twelveHour && starts(l10n.timeAm)) {
       _setPeriod(false);
       return KeyEventResult.handled;
     }
-    if (_twelveHour && starts(localizations.postMeridiemAbbreviation)) {
+    if (_twelveHour && starts(l10n.timePm)) {
       _setPeriod(true);
       return KeyEventResult.handled;
     }
@@ -389,26 +389,29 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
     final tokens = context.tokens;
     final theme = Theme.of(context);
     final localizations = MaterialLocalizations.of(context);
-    final use24 = MediaQuery.alwaysUse24HourFormatOf(context);
+    final l10n = AppLocalizations.of(context)!;
+    // The app's Time format, Numerals and day-period words.
+    final huda = context.hudaFormat;
     final format = _format(context);
     final twelve = _twelveHour;
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6);
-    final digits = theme.textTheme.displaySmall!.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-      height: 1.1,
+    final digits = huda.style(
+      theme.textTheme.displaySmall!.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+        height: 1.1,
+      ),
     );
     final words = theme.textTheme.titleLarge!;
     final extent = math.max(48.0, scaler.scale(digits.fontSize!) * 1.5);
 
-    String hourLabel(int item) => localizations.formatHour(
-      TimeOfDay(hour: item % 24, minute: 0),
-      alwaysUse24HourFormat: use24,
-    );
-    String minuteLabel(int item) =>
-        localizations.formatMinute(TimeOfDay(hour: 0, minute: item % 60));
-    String periodLabel(int item) => item == 0
-        ? localizations.anteMeridiemAbbreviation
-        : localizations.postMeridiemAbbreviation;
+    String hourLabel(int item) {
+      final hour = item % 24;
+      if (!twelve) return huda.twoDigits(hour);
+      return huda.number(hour % 12 == 0 ? 12 : hour % 12);
+    }
+
+    String minuteLabel(int item) => huda.twoDigits(item % 60);
+    String periodLabel(int item) => item == 0 ? l10n.timeAm : l10n.timePm;
 
     double widest(Iterable<String> labels, TextStyle style) {
       var width = 0.0;
@@ -522,12 +525,11 @@ class _HudaTimePickerState extends State<HudaTimePicker> {
             style: words,
             onChanged: _onPeriod,
             semanticsLabel:
-                '${localizations.anteMeridiemAbbreviation} / '
-                '${localizations.postMeridiemAbbreviation}',
+                '${l10n.timeAm} / ${l10n.timePm}',
             count: 2,
           )
         : null;
-    final periodFirst = format == TimeOfDayFormat.a_space_h_colon_mm;
+    final periodFirst = huda.clock.periodFirst;
 
     final row = Row(
       mainAxisSize: MainAxisSize.min,
@@ -1705,10 +1707,8 @@ class _SkyPainter extends CustomPainter {
 
 String hudaTimeUntil(BuildContext context, int minutes) {
   final l10n = AppLocalizations.of(context)!;
-  final digits = intl.NumberFormat.decimalPattern(
-    Localizations.localeOf(context).toLanguageTag(),
-  );
-  String n(int value) => digits.format(value);
+  final format = context.hudaFormat;
+  String n(int value) => format.number(value);
   if (minutes < 60) return l10n.remindersInMinutes(n(minutes));
   if (minutes % 60 == 0) return l10n.remindersInHours(n(minutes ~/ 60));
   return l10n.remindersInHoursMinutes(n(minutes ~/ 60), n(minutes % 60));
@@ -1721,15 +1721,13 @@ String hudaNextTimeLabel(BuildContext context, TimeOfDay time, DateTime now) {
   if (!today) {
     next = DateTime(now.year, now.month, now.day + 1, time.hour, time.minute);
   }
-  final spoken = MaterialLocalizations.of(context).formatTimeOfDay(
-    time,
-    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-  );
+  final format = context.hudaFormat;
+  final spoken = format.timeOfDay(time);
   final when = today
       ? l10n.remindersNextToday(spoken)
       : l10n.remindersNextTomorrow(spoken);
   final left = (next.difference(now).inSeconds + 59) ~/ 60;
-  return '$when\u00A0· ${hudaTimeUntil(context, left)}';
+  return '$when\u00A0${format.separator.trimLeft()}${hudaTimeUntil(context, left)}';
 }
 
 class HudaNextTime extends StatefulWidget {
