@@ -582,7 +582,9 @@ abstract final class HudaTheme {
 
   /// Arabic text inside a Latin UI face falls back to Amiri, never to
   /// whatever the platform picks.
-  static const _arabicFallback = ['Amiri'];
+  /// Amiri for Arabic script; then the bundled digits-only face, so Bengali
+  /// digits (Numerals setting) look the same on every platform and font.
+  static const _arabicFallback = ['Amiri', 'HudaBengaliDigits'];
 
   /// Every UI role follows the font setting (owner, 2026-10-30). Amiri has
   /// only regular and bold, so emphasis is w700, never w500/w600: no faux

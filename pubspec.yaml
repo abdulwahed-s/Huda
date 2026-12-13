@@ -196,6 +196,12 @@ flutter:
         - asset: assets/fonts/Amiri-BoldItalic.ttf
           style: italic
           weight: 700
+    - family: HudaBengaliDigits
+      fonts:
+        - asset: assets/fonts/HudaBengaliDigits-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/HudaBengaliDigits-Bold.ttf
+          weight: 700
     - family: IndoPak
       fonts:
         - asset: assets/fonts/Indopak.ttf
