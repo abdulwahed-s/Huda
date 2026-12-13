@@ -6971,4 +6971,86 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get macPrayerQuitAskHint =>
       'Huda memberitahu apa yang akan berhenti, seperti azan, mod Fokus, audio atau muat turun.';
+
+  @override
+  String get numeralsDescription =>
+      'Digit untuk waktu dan kiraan detik di seluruh aplikasi';
+
+  @override
+  String get numeralsAutomatic => 'Automatik';
+
+  @override
+  String get numeralsAutomaticDescription => 'Mengikut bahasa aplikasi';
+
+  @override
+  String get numeralsWestern => 'Barat';
+
+  @override
+  String get numeralsArabicIndic => 'Arab';
+
+  @override
+  String get numeralsUrdu => 'Urdu';
+
+  @override
+  String get numeralsBengali => 'Benggali';
+
+  @override
+  String get countdownSecondShort => 's';
+
+  @override
+  String countdownSpokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jam',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeFormat => 'Format masa';
+
+  @override
+  String get timeFormatDescription =>
+      'Cara waktu dipaparkan di seluruh aplikasi';
+
+  @override
+  String get timeFormatAutomaticDescription => 'Mengikut peranti';
+
+  @override
+  String get timeAm => 'PG';
+
+  @override
+  String get timePm => 'PTG';
+
+  @override
+  String timeWithPeriod(String time, String period) {
+    return '$time $period';
+  }
+
+  @override
+  String get jumuah => 'Jumaat';
+
+  @override
+  String get jumuahPrayer => 'Solat Jumaat';
 }

@@ -6854,5 +6854,80 @@
   "macPrayerQuitDownloads": "Downloads in progress will stop.",
   "macPrayerQuitDontAsk": "Don't ask again",
   "macPrayerQuitAsk": "Ask before quitting",
-  "macPrayerQuitAskHint": "Huda says what would stop, like the adhan, Focus, audio or downloads."
+  "macPrayerQuitAskHint": "Huda says what would stop, like the adhan, Focus, audio or downloads.",
+  "numeralsDescription": "Digits for times and countdowns across the app",
+  "@numeralsDescription": {
+    "description": "Settings › Appearance: note under the Numerals picker"
+  },
+  "numeralsAutomatic": "Automatic",
+  "@numeralsAutomatic": {
+    "description": "Numerals choice: digits follow the app language"
+  },
+  "numeralsAutomaticDescription": "Follows the app language",
+  "@numeralsAutomaticDescription": {
+    "description": "Subtitle of the Automatic numerals choice"
+  },
+  "numeralsWestern": "Western",
+  "@numeralsWestern": {
+    "description": "Numerals choice: 0123456789"
+  },
+  "numeralsArabicIndic": "Arabic",
+  "@numeralsArabicIndic": {
+    "description": "Numerals choice: Arabic-Indic digits ٠١٢٣"
+  },
+  "numeralsUrdu": "Urdu",
+  "@numeralsUrdu": {
+    "description": "Numerals choice: Urdu digits ۰۱۲۳"
+  },
+  "numeralsBengali": "Bengali",
+  "@numeralsBengali": {
+    "description": "Numerals choice: Bengali digits ০১২৩"
+  },
+  "countdownSecondShort": "s",
+  "@countdownSecondShort": {
+    "description": "Short seconds unit in countdowns (like h / m)"
+  },
+  "countdownSpokenHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@countdownSpokenHours": {
+    "description": "Screen reader: hours left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownSpokenMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@countdownSpokenMinutes": {
+    "description": "Screen reader: minutes left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownSpokenSeconds": "{count, plural, =1{1 second} other{{count} seconds}}",
+  "@countdownSpokenSeconds": {
+    "description": "Screen reader: seconds left",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeFormat": "Time format",
+  "@timeFormat": {"description": "Settings › Appearance: label of the app-wide 12/24-hour choice"},
+  "timeFormatDescription": "How times are shown across the app",
+  "@timeFormatDescription": {"description": "Note under the Time format label"},
+  "timeFormatAutomaticDescription": "Follows the device",
+  "@timeFormatAutomaticDescription": {"description": "Subtitle of the Automatic time format: uses the device's 12/24-hour setting"},
+  "timeAm": "AM",
+  "@timeAm": {"description": "Short day-period word shown after a 12-hour time before noon (like AM)"},
+  "timePm": "PM",
+  "@timePm": {"description": "Short day-period word shown after a 12-hour time from noon on (like PM)"},
+  "timeWithPeriod": "{time} {period}",
+  "@timeWithPeriod": {"description": "A 12-hour time with its day period; keep the no-break space", "placeholders": {"time": {"type": "String", "example": "5:10"}, "period": {"type": "String", "example": "AM"}}},
+  "jumuah": "Jumu'ah",
+  "@jumuah": {"description": "Name of the Friday congregational prayer, shown in place of Dhuhr on Fridays"},
+  "jumuahPrayer": "Jumu'ah Prayer",
+  "@jumuahPrayer": {"description": "Checklist item for Friday's congregational prayer, shown in place of 'Dhuhr Prayer' on Fridays"}
 }

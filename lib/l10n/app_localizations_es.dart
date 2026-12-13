@@ -7035,4 +7035,89 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get macPrayerQuitAskHint =>
       'Huda indica lo que se detendría, como el adhan, el modo Enfoque, el audio o las descargas.';
+
+  @override
+  String get numeralsDescription =>
+      'Cifras para horas y cuentas atrás en toda la app';
+
+  @override
+  String get numeralsAutomatic => 'Automático';
+
+  @override
+  String get numeralsAutomaticDescription => 'Sigue el idioma de la app';
+
+  @override
+  String get numeralsWestern => 'Occidentales';
+
+  @override
+  String get numeralsArabicIndic => 'Árabes';
+
+  @override
+  String get numeralsUrdu => 'Urdu';
+
+  @override
+  String get numeralsBengali => 'Bengalíes';
+
+  @override
+  String get countdownSecondShort => 's';
+
+  @override
+  String countdownSpokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas',
+      one: '1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count segundos',
+      one: '1 segundo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeFormat => 'Formato de hora';
+
+  @override
+  String get timeFormatDescription =>
+      'Cómo se muestran las horas en toda la app';
+
+  @override
+  String get timeFormatAutomaticDescription => 'Sigue el dispositivo';
+
+  @override
+  String get timeAm => 'a. m.';
+
+  @override
+  String get timePm => 'p. m.';
+
+  @override
+  String timeWithPeriod(String time, String period) {
+    return '$time $period';
+  }
+
+  @override
+  String get jumuah => 'Yumu\'a';
+
+  @override
+  String get jumuahPrayer => 'Oración de Yumu\'a';
 }

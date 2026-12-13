@@ -6931,4 +6931,85 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get macPrayerQuitAskHint =>
       'Huda neyin duracağını söyler: ezan, Odak modu, ses veya indirmeler.';
+
+  @override
+  String get numeralsDescription =>
+      'Uygulama genelinde saat ve geri sayım rakamları';
+
+  @override
+  String get numeralsAutomatic => 'Otomatik';
+
+  @override
+  String get numeralsAutomaticDescription => 'Uygulama dilini izler';
+
+  @override
+  String get numeralsWestern => 'Batı';
+
+  @override
+  String get numeralsArabicIndic => 'Arapça';
+
+  @override
+  String get numeralsUrdu => 'Urduca';
+
+  @override
+  String get numeralsBengali => 'Bengalce';
+
+  @override
+  String get countdownSecondShort => 'sn';
+
+  @override
+  String countdownSpokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dakika',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saniye',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeFormat => 'Saat biçimi';
+
+  @override
+  String get timeFormatDescription => 'Saatlerin uygulama genelinde gösterimi';
+
+  @override
+  String get timeFormatAutomaticDescription => 'Cihaz ayarını izler';
+
+  @override
+  String get timeAm => 'ÖÖ';
+
+  @override
+  String get timePm => 'ÖS';
+
+  @override
+  String timeWithPeriod(String time, String period) {
+    return '$period $time';
+  }
+
+  @override
+  String get jumuah => 'Cuma';
+
+  @override
+  String get jumuahPrayer => 'Cuma Namazı';
 }

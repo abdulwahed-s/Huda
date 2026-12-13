@@ -7015,4 +7015,95 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get macPrayerQuitAskHint =>
       'Huda сообщит, что остановится: азан, режим фокусировки, аудио или загрузки.';
+
+  @override
+  String get numeralsDescription =>
+      'Цифры для времени и обратного отсчёта во всём приложении';
+
+  @override
+  String get numeralsAutomatic => 'Автоматически';
+
+  @override
+  String get numeralsAutomaticDescription => 'Как в языке приложения';
+
+  @override
+  String get numeralsWestern => 'Западные';
+
+  @override
+  String get numeralsArabicIndic => 'Арабские';
+
+  @override
+  String get numeralsUrdu => 'Урду';
+
+  @override
+  String get numeralsBengali => 'Бенгальские';
+
+  @override
+  String get countdownSecondShort => 'с';
+
+  @override
+  String countdownSpokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count часа',
+      many: '$count часов',
+      few: '$count часа',
+      one: '$count час',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count минуты',
+      many: '$count минут',
+      few: '$count минуты',
+      one: '$count минута',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count секунды',
+      many: '$count секунд',
+      few: '$count секунды',
+      one: '$count секунда',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeFormat => 'Формат времени';
+
+  @override
+  String get timeFormatDescription =>
+      'Как показывается время во всём приложении';
+
+  @override
+  String get timeFormatAutomaticDescription => 'Как на устройстве';
+
+  @override
+  String get timeAm => 'ДП';
+
+  @override
+  String get timePm => 'ПП';
+
+  @override
+  String timeWithPeriod(String time, String period) {
+    return '$time $period';
+  }
+
+  @override
+  String get jumuah => 'Джума';
+
+  @override
+  String get jumuahPrayer => 'Намаз Джума';
 }

@@ -6956,4 +6956,88 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get macPrayerQuitAskHint =>
       'Huda says what would stop, like the adhan, Focus, audio or downloads.';
+
+  @override
+  String get numeralsDescription =>
+      'Digits for times and countdowns across the app';
+
+  @override
+  String get numeralsAutomatic => 'Automatic';
+
+  @override
+  String get numeralsAutomaticDescription => 'Follows the app language';
+
+  @override
+  String get numeralsWestern => 'Western';
+
+  @override
+  String get numeralsArabicIndic => 'Arabic';
+
+  @override
+  String get numeralsUrdu => 'Urdu';
+
+  @override
+  String get numeralsBengali => 'Bengali';
+
+  @override
+  String get countdownSecondShort => 's';
+
+  @override
+  String countdownSpokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeFormat => 'Time format';
+
+  @override
+  String get timeFormatDescription => 'How times are shown across the app';
+
+  @override
+  String get timeFormatAutomaticDescription => 'Follows the device';
+
+  @override
+  String get timeAm => 'AM';
+
+  @override
+  String get timePm => 'PM';
+
+  @override
+  String timeWithPeriod(String time, String period) {
+    return '$time $period';
+  }
+
+  @override
+  String get jumuah => 'Jumu\'ah';
+
+  @override
+  String get jumuahPrayer => 'Jumu\'ah Prayer';
 }

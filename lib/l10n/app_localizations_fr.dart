@@ -7061,4 +7061,88 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get macPrayerQuitAskHint =>
       'Huda indique ce qui s’arrêterait : l’adhan, le mode Concentration, l’audio ou les téléchargements.';
+
+  @override
+  String get numeralsDescription =>
+      'Chiffres des heures et comptes à rebours dans toute l’app';
+
+  @override
+  String get numeralsAutomatic => 'Automatique';
+
+  @override
+  String get numeralsAutomaticDescription => 'Suit la langue de l’app';
+
+  @override
+  String get numeralsWestern => 'Occidentaux';
+
+  @override
+  String get numeralsArabicIndic => 'Arabes';
+
+  @override
+  String get numeralsUrdu => 'Ourdou';
+
+  @override
+  String get numeralsBengali => 'Bengalis';
+
+  @override
+  String get countdownSecondShort => 's';
+
+  @override
+  String countdownSpokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count heures',
+      one: '1 heure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count secondes',
+      one: '1 seconde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeFormat => 'Format de l’heure';
+
+  @override
+  String get timeFormatDescription => 'Affichage des heures dans toute l’app';
+
+  @override
+  String get timeFormatAutomaticDescription => 'Suit l’appareil';
+
+  @override
+  String get timeAm => 'AM';
+
+  @override
+  String get timePm => 'PM';
+
+  @override
+  String timeWithPeriod(String time, String period) {
+    return '$time $period';
+  }
+
+  @override
+  String get jumuah => 'Joumou’a';
+
+  @override
+  String get jumuahPrayer => 'Prière de Joumou’a';
 }

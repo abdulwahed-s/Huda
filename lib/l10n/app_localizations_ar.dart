@@ -6929,4 +6929,97 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get macPrayerQuitAskHint =>
       'يوضح هدى ما سيتوقف، مثل الأذان أو وضع التركيز أو الصوت أو التنزيلات.';
+
+  @override
+  String get numeralsDescription =>
+      'الأرقام المستخدمة للأوقات والعدّ التنازلي في التطبيق';
+
+  @override
+  String get numeralsAutomatic => 'تلقائي';
+
+  @override
+  String get numeralsAutomaticDescription => 'تتبع لغة التطبيق';
+
+  @override
+  String get numeralsWestern => 'غربية';
+
+  @override
+  String get numeralsArabicIndic => 'عربية مشرقية';
+
+  @override
+  String get numeralsUrdu => 'أردية';
+
+  @override
+  String get numeralsBengali => 'بنغالية';
+
+  @override
+  String get countdownSecondShort => 'ث';
+
+  @override
+  String countdownSpokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعة',
+      many: '$count ساعة',
+      few: '$count ساعات',
+      two: 'ساعتان',
+      one: 'ساعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ثانية',
+      many: '$count ثانية',
+      few: '$count ثوانٍ',
+      two: 'ثانيتان',
+      one: 'ثانية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeFormat => 'تنسيق الوقت';
+
+  @override
+  String get timeFormatDescription => 'طريقة عرض الأوقات في التطبيق كله';
+
+  @override
+  String get timeFormatAutomaticDescription => 'تتبع إعداد الجهاز';
+
+  @override
+  String get timeAm => 'ص';
+
+  @override
+  String get timePm => 'م';
+
+  @override
+  String timeWithPeriod(String time, String period) {
+    return '$time $period';
+  }
+
+  @override
+  String get jumuah => 'الجمعة';
+
+  @override
+  String get jumuahPrayer => 'صلاة الجمعة';
 }

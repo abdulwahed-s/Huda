@@ -6939,4 +6939,87 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get macPrayerQuitAskHint =>
       'ہدیٰ بتاتا ہے کہ کیا رک جائے گا، جیسے اذان، فوکس موڈ، آڈیو یا ڈاؤن لوڈز۔';
+
+  @override
+  String get numeralsDescription => 'ایپ میں اوقات اور الٹی گنتی کے ہندسے';
+
+  @override
+  String get numeralsAutomatic => 'خودکار';
+
+  @override
+  String get numeralsAutomaticDescription => 'ایپ کی زبان کے مطابق';
+
+  @override
+  String get numeralsWestern => 'مغربی';
+
+  @override
+  String get numeralsArabicIndic => 'عربی';
+
+  @override
+  String get numeralsUrdu => 'اردو';
+
+  @override
+  String get numeralsBengali => 'بنگلہ';
+
+  @override
+  String get countdownSecondShort => 'س';
+
+  @override
+  String countdownSpokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count گھنٹے',
+      one: '1 گھنٹہ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منٹ',
+      one: '1 منٹ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سیکنڈ',
+      one: '1 سیکنڈ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeFormat => 'وقت کا فارمیٹ';
+
+  @override
+  String get timeFormatDescription => 'پوری ایپ میں وقت کیسے دکھایا جائے';
+
+  @override
+  String get timeFormatAutomaticDescription => 'آلے کی ترتیب کے مطابق';
+
+  @override
+  String get timeAm => 'ق.د.';
+
+  @override
+  String get timePm => 'ب.د.';
+
+  @override
+  String timeWithPeriod(String time, String period) {
+    return '$time $period';
+  }
+
+  @override
+  String get jumuah => 'جمعہ';
+
+  @override
+  String get jumuahPrayer => 'جمعہ کی نماز';
 }

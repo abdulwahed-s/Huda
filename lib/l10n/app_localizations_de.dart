@@ -7049,4 +7049,89 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get macPrayerQuitAskHint =>
       'Huda nennt, was dann aufhört, etwa Adhan, Fokus, Wiedergabe oder Downloads.';
+
+  @override
+  String get numeralsDescription =>
+      'Ziffern für Zeiten und Countdowns in der ganzen App';
+
+  @override
+  String get numeralsAutomatic => 'Automatisch';
+
+  @override
+  String get numeralsAutomaticDescription => 'Folgt der App-Sprache';
+
+  @override
+  String get numeralsWestern => 'Westlich';
+
+  @override
+  String get numeralsArabicIndic => 'Arabisch';
+
+  @override
+  String get numeralsUrdu => 'Urdu';
+
+  @override
+  String get numeralsBengali => 'Bengalisch';
+
+  @override
+  String get countdownSecondShort => 'Sek.';
+
+  @override
+  String countdownSpokenHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Stunden',
+      one: '1 Stunde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Minuten',
+      one: '1 Minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownSpokenSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Sekunden',
+      one: '1 Sekunde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeFormat => 'Zeitformat';
+
+  @override
+  String get timeFormatDescription =>
+      'So werden Uhrzeiten in der ganzen App angezeigt';
+
+  @override
+  String get timeFormatAutomaticDescription => 'Folgt dem Gerät';
+
+  @override
+  String get timeAm => 'AM';
+
+  @override
+  String get timePm => 'PM';
+
+  @override
+  String timeWithPeriod(String time, String period) {
+    return '$time $period';
+  }
+
+  @override
+  String get jumuah => 'Dschumu\'a';
+
+  @override
+  String get jumuahPrayer => 'Dschumu\'a-Gebet';
 }

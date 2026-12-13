@@ -12137,6 +12137,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Huda says what would stop, like the adhan, Focus, audio or downloads.'**
   String get macPrayerQuitAskHint;
+
+  /// Settings › Appearance: note under the Numerals picker
+  ///
+  /// In en, this message translates to:
+  /// **'Digits for times and countdowns across the app'**
+  String get numeralsDescription;
+
+  /// Numerals choice: digits follow the app language
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get numeralsAutomatic;
+
+  /// Subtitle of the Automatic numerals choice
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the app language'**
+  String get numeralsAutomaticDescription;
+
+  /// Numerals choice: 0123456789
+  ///
+  /// In en, this message translates to:
+  /// **'Western'**
+  String get numeralsWestern;
+
+  /// Numerals choice: Arabic-Indic digits ٠١٢٣
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get numeralsArabicIndic;
+
+  /// Numerals choice: Urdu digits ۰۱۲۳
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get numeralsUrdu;
+
+  /// Numerals choice: Bengali digits ০১২৩
+  ///
+  /// In en, this message translates to:
+  /// **'Bengali'**
+  String get numeralsBengali;
+
+  /// Short seconds unit in countdowns (like h / m)
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get countdownSecondShort;
+
+  /// Screen reader: hours left
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String countdownSpokenHours(int count);
+
+  /// Screen reader: minutes left
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String countdownSpokenMinutes(int count);
+
+  /// Screen reader: seconds left
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 second} other{{count} seconds}}'**
+  String countdownSpokenSeconds(int count);
+
+  /// Settings › Appearance: label of the app-wide 12/24-hour choice
+  ///
+  /// In en, this message translates to:
+  /// **'Time format'**
+  String get timeFormat;
+
+  /// Note under the Time format label
+  ///
+  /// In en, this message translates to:
+  /// **'How times are shown across the app'**
+  String get timeFormatDescription;
+
+  /// Subtitle of the Automatic time format: uses the device's 12/24-hour setting
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the device'**
+  String get timeFormatAutomaticDescription;
+
+  /// Short day-period word shown after a 12-hour time before noon (like AM)
+  ///
+  /// In en, this message translates to:
+  /// **'AM'**
+  String get timeAm;
+
+  /// Short day-period word shown after a 12-hour time from noon on (like PM)
+  ///
+  /// In en, this message translates to:
+  /// **'PM'**
+  String get timePm;
+
+  /// A 12-hour time with its day period; keep the no-break space
+  ///
+  /// In en, this message translates to:
+  /// **'{time} {period}'**
+  String timeWithPeriod(String time, String period);
+
+  /// Name of the Friday congregational prayer, shown in place of Dhuhr on Fridays
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah'**
+  String get jumuah;
+
+  /// Checklist item for Friday's congregational prayer, shown in place of 'Dhuhr Prayer' on Fridays
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah Prayer'**
+  String get jumuahPrayer;
 }
 
 class _AppLocalizationsDelegate
