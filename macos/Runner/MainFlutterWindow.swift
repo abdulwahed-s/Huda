@@ -397,8 +397,25 @@ enum ReminderNotificationsChannel {
           result(FlutterError(code: "invalid_reminder", message: "Invalid or past reminder.", details: nil))
           return
         }
-        center.add(request) { error in
-          reply(error.map { FlutterError(code: "schedule_failed", message: $0.localizedDescription, details: nil) })
+        // macOS keeps 64 pending requests. Huda's prayer queue refills itself,
+        // so a reminder takes the room of its farthest prayer request, and the
+        // prayer queue is then re-planned around the reminders.
+        center.getPendingNotificationRequests { pending in
+          if pending.count >= notificationCapacity, !pending.contains(where: { $0.identifier == request.identifier }) {
+            let farthest = pending.filter(MacPrayerService.isPrayerRequest).max {
+              ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() ?? .distantPast <
+                ($1.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() ?? .distantPast
+            }
+            guard let farthest else {
+              reply(FlutterError(code: "schedule_failed", message: "macOS allows \(notificationCapacity) scheduled notifications.", details: nil))
+              return
+            }
+            center.removePendingNotificationRequests(withIdentifiers: [farthest.identifier])
+          }
+          center.add(request) { error in
+            reply(error.map { FlutterError(code: "schedule_failed", message: $0.localizedDescription, details: nil) })
+            replanPrayers()
+          }
         }
       case "pending":
         center.getPendingNotificationRequests { requests in reply(requests.compactMap(describe)) }
@@ -411,6 +428,7 @@ enum ReminderNotificationsChannel {
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
         center.removeDeliveredNotifications(withIdentifiers: identifiers)
         result(nil)
+        replanPrayers()
       case "authorization":
         center.getNotificationSettings { settings in
           let status: String =
@@ -441,7 +459,15 @@ enum ReminderNotificationsChannel {
     return channel
   }
 
-  /// A tapped notification with a payload: Flutter opens its page.
+  private static let notificationCapacity = 64
+
+  /// The prayer queue sizes itself around other requests; re-plan it.
+  private static func replanPrayers() {
+    DispatchQueue.main.async { (NSApp.delegate as? AppDelegate)?.prayerService.reconcile() }
+  }
+
+  /// A tapped notification with a payload: Huda's window comes forward (it
+  /// may be running in the menu bar only) and Flutter opens its page.
   static func tapped(_ payload: String) {
     DispatchQueue.main.async {
       (NSApp.delegate as? AppDelegate)?.revealMainWindow()
