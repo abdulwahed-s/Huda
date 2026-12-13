@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:huda/core/services/prayer_display_name.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/services/prayer_location_generation.dart';
 import 'package:huda/core/services/prayer_notification_models.dart';
@@ -174,9 +175,8 @@ class PrayerNotificationPlanner {
         final windowsSettings = configuration.windowsExperience;
         var body = localizations.notificationPrayerTimeBody(prayerName);
         if (windowsSettings?.configured == true) {
-          final clock =
-              '${scheduledTime.hour.toString().padLeft(2, '0')}:${scheduledTime.minute.toString().padLeft(2, '0')}';
-          body = '$body · $clock';
+          final format = HudaFormat.fromSettings(localizations, cacheHelper);
+          body = '$body${format.separator}${format.time(scheduledTime)}';
         }
         final event = PrayerNotificationEvent(
           id: PrayerNotificationEvent.idFor(scheduledTime, prayer),
