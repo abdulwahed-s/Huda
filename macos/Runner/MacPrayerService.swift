@@ -87,6 +87,8 @@ final class MacPrayerService {
   }
 
   var backgroundEnabled: Bool { configuration.experience.backgroundEnabled }
+  /// The last prayer the system notification queue covers.
+  var coverageEnd: Date? { coverage }
   static var supportsTimeSensitive: Bool {
     guard #available(macOS 12.0, *), let task = SecTaskCreateFromSelf(nil) else { return false }
     return SecTaskCopyValueForEntitlement(task, "com.apple.developer.usernotifications.time-sensitive" as CFString, nil) as? Bool == true
@@ -515,7 +517,8 @@ final class MacPrayerService {
     }
     let location = [schedule.location.locality, schedule.location.countryName].compactMap { $0 }.joined(separator: ", ")
     return PrayerMenuSnapshot(timeZone: schedule.location.zone, location: location.isEmpty ? schedule.location.timeZoneId : location,
-      method: configuration.strings["method:\(schedule.methodToken)"] ?? "", provisional: false, days: days, iqamahMinutes: PrayerMenuSnapshot.storedIqamahMinutes())
+      method: configuration.strings["method:\(schedule.methodToken)"] ?? "", provisional: false, days: days, iqamahMinutes: PrayerMenuSnapshot.storedIqamahMinutes(),
+      countryCode: schedule.location.countryCode?.uppercased() ?? "")
   }
   private func emit() { onChanged?(); channel?.invokeMethod("statusChanged", arguments: status()) }
 

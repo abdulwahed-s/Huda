@@ -11795,6 +11795,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show tray icon'**
   String get windowsPrayerShowTray;
+
+  /// No description provided for @macPrayerMenuNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get macPrayerMenuNow;
+
+  /// No description provided for @macPrayerMenuUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {prayer} at {time}'**
+  String macPrayerMenuUntil(String prayer, String time);
+
+  /// No description provided for @macPrayerMenuSince.
+  ///
+  /// In en, this message translates to:
+  /// **'since {prayer} at {time}'**
+  String macPrayerMenuSince(String prayer, String time);
+
+  /// No description provided for @macPrayerMenuUntilIqamah.
+  ///
+  /// In en, this message translates to:
+  /// **'until iqamah · {prayer} began {time} ago'**
+  String macPrayerMenuUntilIqamah(String prayer, String time);
+
+  /// No description provided for @macPrayerMenuArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'It’s time for {prayer} · iqamah in {time}'**
+  String macPrayerMenuArrived(String prayer, String time);
+
+  /// No description provided for @macPrayerMenuAdhanPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan for {prayer}'**
+  String macPrayerMenuAdhanPlaying(String prayer);
+
+  /// No description provided for @macPrayerMenuStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get macPrayerMenuStop;
+
+  /// No description provided for @macPrayerMenuOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get macPrayerMenuOpenSettings;
+
+  /// No description provided for @macPrayerMenuAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer reminders need attention'**
+  String get macPrayerMenuAttention;
+
+  /// No description provided for @macPrayerMenuSecondShort.
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get macPrayerMenuSecondShort;
+
+  /// No description provided for @macPrayerMenuLineWudu.
+  ///
+  /// In en, this message translates to:
+  /// **'“The key to prayer is purification.”'**
+  String get macPrayerMenuLineWudu;
+
+  /// No description provided for @macPrayerMenuSourceWudu.
+  ///
+  /// In en, this message translates to:
+  /// **'Abu Dawud 61 · Tirmidhi 3'**
+  String get macPrayerMenuSourceWudu;
+
+  /// No description provided for @macPrayerMenuLineAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'“When you hear the call, say what the muezzin says.”'**
+  String get macPrayerMenuLineAdhan;
+
+  /// No description provided for @macPrayerMenuSourceAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Bukhari 611'**
+  String get macPrayerMenuSourceAdhan;
+
+  /// No description provided for @macPrayerMenuLineIqamah.
+  ///
+  /// In en, this message translates to:
+  /// **'“The supplication between the adhan and the iqamah is not rejected.”'**
+  String get macPrayerMenuLineIqamah;
+
+  /// No description provided for @macPrayerMenuSourceIqamah.
+  ///
+  /// In en, this message translates to:
+  /// **'Abu Dawud 521 · Tirmidhi 212'**
+  String get macPrayerMenuSourceIqamah;
+
+  /// No description provided for @macPrayerMenuLineFajrSunnah.
+  ///
+  /// In en, this message translates to:
+  /// **'“The two rakʿahs of Fajr are better than the world and all it contains.”'**
+  String get macPrayerMenuLineFajrSunnah;
+
+  /// No description provided for @macPrayerMenuSourceFajrSunnah.
+  ///
+  /// In en, this message translates to:
+  /// **'Muslim 725'**
+  String get macPrayerMenuSourceFajrSunnah;
+
+  /// No description provided for @macPrayerMenuLineMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'“And glorify the praise of your Lord before the rising of the sun.”'**
+  String get macPrayerMenuLineMorning;
+
+  /// No description provided for @macPrayerMenuSourceMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Qaf 50:39'**
+  String get macPrayerMenuSourceMorning;
+
+  /// No description provided for @macPrayerMenuLineDuha.
+  ///
+  /// In en, this message translates to:
+  /// **'Two rakʿahs of Duha suffice for the charity due on every joint.'**
+  String get macPrayerMenuLineDuha;
+
+  /// No description provided for @macPrayerMenuSourceDuha.
+  ///
+  /// In en, this message translates to:
+  /// **'Muslim 720'**
+  String get macPrayerMenuSourceDuha;
+
+  /// No description provided for @macPrayerMenuLineBeforeDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'The Prophet ﷺ never left the four rakʿahs before Dhuhr.'**
+  String get macPrayerMenuLineBeforeDhuhr;
+
+  /// No description provided for @macPrayerMenuSourceBeforeDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Bukhari 1182'**
+  String get macPrayerMenuSourceBeforeDhuhr;
+
+  /// No description provided for @macPrayerMenuLineMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'“Guard strictly the prayers, and the middle prayer.”'**
+  String get macPrayerMenuLineMiddle;
+
+  /// No description provided for @macPrayerMenuSourceMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Al-Baqarah 2:238'**
+  String get macPrayerMenuSourceMiddle;
+
+  /// No description provided for @macPrayerMenuLineBeforeAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'“May Allah have mercy on one who prays four before Asr.”'**
+  String get macPrayerMenuLineBeforeAsr;
+
+  /// No description provided for @macPrayerMenuSourceBeforeAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'Abu Dawud 1271 · Tirmidhi 430'**
+  String get macPrayerMenuSourceBeforeAsr;
+
+  /// No description provided for @macPrayerMenuLineEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'“So glorify Allah when you reach the evening and when you reach the morning.”'**
+  String get macPrayerMenuLineEvening;
+
+  /// No description provided for @macPrayerMenuSourceEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Ar-Rum 30:17'**
+  String get macPrayerMenuSourceEvening;
+
+  /// No description provided for @macPrayerMenuLineAfterMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'The Prophet ﷺ prayed two rakʿahs after Maghrib in his house.'**
+  String get macPrayerMenuLineAfterMaghrib;
+
+  /// No description provided for @macPrayerMenuSourceAfterMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Bukhari 1180'**
+  String get macPrayerMenuSourceAfterMaghrib;
+
+  /// No description provided for @macPrayerMenuLineWitr.
+  ///
+  /// In en, this message translates to:
+  /// **'“Make Witr the last of your prayer at night.”'**
+  String get macPrayerMenuLineWitr;
+
+  /// No description provided for @macPrayerMenuSourceWitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Bukhari 998'**
+  String get macPrayerMenuSourceWitr;
+
+  /// No description provided for @macPrayerMenuLineKursi.
+  ///
+  /// In en, this message translates to:
+  /// **'At bedtime, recite Ayat al-Kursi: a guard from Allah stays with you until morning.'**
+  String get macPrayerMenuLineKursi;
+
+  /// No description provided for @macPrayerMenuSourceKursi.
+  ///
+  /// In en, this message translates to:
+  /// **'Bukhari 5010'**
+  String get macPrayerMenuSourceKursi;
+
+  /// No description provided for @macPrayerMenuLineLastThird.
+  ///
+  /// In en, this message translates to:
+  /// **'The last third of the night: “Who calls upon Me, that I may answer him?”'**
+  String get macPrayerMenuLineLastThird;
+
+  /// No description provided for @macPrayerMenuSourceLastThird.
+  ///
+  /// In en, this message translates to:
+  /// **'Bukhari 1145 · Muslim 758'**
+  String get macPrayerMenuSourceLastThird;
+
+  /// No description provided for @macPrayerMenuLineKahf.
+  ///
+  /// In en, this message translates to:
+  /// **'“Whoever reads al-Kahf on Friday, light shines for him between the two Fridays.”'**
+  String get macPrayerMenuLineKahf;
+
+  /// No description provided for @macPrayerMenuSourceKahf.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Jamiʿ 6470'**
+  String get macPrayerMenuSourceKahf;
+
+  /// No description provided for @macPrayerMenuLineSalawat.
+  ///
+  /// In en, this message translates to:
+  /// **'On Friday: “Send abundant blessings upon me on it.”'**
+  String get macPrayerMenuLineSalawat;
+
+  /// No description provided for @macPrayerMenuSourceSalawat.
+  ///
+  /// In en, this message translates to:
+  /// **'Abu Dawud 1047'**
+  String get macPrayerMenuSourceSalawat;
+
+  /// No description provided for @macPrayerMenuLineFridayHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday’s hour of answered duʿa: “Seek it in the last hour after Asr.”'**
+  String get macPrayerMenuLineFridayHour;
+
+  /// No description provided for @macPrayerMenuSourceFridayHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Abu Dawud 1048'**
+  String get macPrayerMenuSourceFridayHour;
+
+  /// No description provided for @macPrayerQuitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit Huda?'**
+  String get macPrayerQuitTitle;
+
+  /// No description provided for @macPrayerQuitFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus won\'t appear at prayer time until you open Huda again.'**
+  String get macPrayerQuitFocus;
+
+  /// No description provided for @macPrayerQuitAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'The full adhan won\'t play until you open Huda again.'**
+  String get macPrayerQuitAdhan;
+
+  /// No description provided for @macPrayerQuitNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer notifications continue until {date}. Open Huda before then to extend them.'**
+  String macPrayerQuitNotifications(String date);
+
+  /// No description provided for @macPrayerQuitMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times leave the menu bar.'**
+  String get macPrayerQuitMenu;
+
+  /// No description provided for @macPrayerQuitQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'The Quran recitation that\'s playing will stop.'**
+  String get macPrayerQuitQuran;
+
+  /// No description provided for @macPrayerQuitRadio.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran radio will stop.'**
+  String get macPrayerQuitRadio;
+
+  /// No description provided for @macPrayerQuitAudiobook.
+  ///
+  /// In en, this message translates to:
+  /// **'The audiobook that\'s playing will stop.'**
+  String get macPrayerQuitAudiobook;
+
+  /// No description provided for @macPrayerQuitAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'The audio that\'s playing will stop.'**
+  String get macPrayerQuitAudio;
+
+  /// No description provided for @macPrayerQuitDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads in progress will stop.'**
+  String get macPrayerQuitDownloads;
+
+  /// No description provided for @macPrayerQuitDontAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again'**
+  String get macPrayerQuitDontAsk;
+
+  /// No description provided for @macPrayerQuitAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before quitting'**
+  String get macPrayerQuitAsk;
+
+  /// No description provided for @macPrayerQuitAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Huda says what would stop, like the adhan, Focus, audio or downloads.'**
+  String get macPrayerQuitAskHint;
 }
 
 class _AppLocalizationsDelegate

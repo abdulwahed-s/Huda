@@ -6730,4 +6730,205 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get windowsPrayerShowTray => 'Sistem tepsisi simgesini göster';
+
+  @override
+  String get macPrayerMenuNow => 'Şimdi';
+
+  @override
+  String macPrayerMenuUntil(String prayer, String time) {
+    return '$time $prayer vaktine kadar';
+  }
+
+  @override
+  String macPrayerMenuSince(String prayer, String time) {
+    return '$time $prayer vaktinden beri';
+  }
+
+  @override
+  String macPrayerMenuUntilIqamah(String prayer, String time) {
+    return 'kamete kadar · $prayer $time önce girdi';
+  }
+
+  @override
+  String macPrayerMenuArrived(String prayer, String time) {
+    return '$prayer vakti girdi · kamet $time sonra';
+  }
+
+  @override
+  String macPrayerMenuAdhanPlaying(String prayer) {
+    return '$prayer ezanı';
+  }
+
+  @override
+  String get macPrayerMenuStop => 'Durdur';
+
+  @override
+  String get macPrayerMenuOpenSettings => 'Ayarları aç';
+
+  @override
+  String get macPrayerMenuAttention => 'Namaz hatırlatıcıları ilgi bekliyor';
+
+  @override
+  String get macPrayerMenuSecondShort => 'sn';
+
+  @override
+  String get macPrayerMenuLineWudu => '“Namazın anahtarı temizliktir.”';
+
+  @override
+  String get macPrayerMenuSourceWudu => 'Ebû Dâvûd 61 · Tirmizî 3';
+
+  @override
+  String get macPrayerMenuLineAdhan =>
+      '“Ezanı işittiğinizde müezzinin söylediğini söyleyin.”';
+
+  @override
+  String get macPrayerMenuSourceAdhan => 'Buhârî 611';
+
+  @override
+  String get macPrayerMenuLineIqamah =>
+      '“Ezan ile kamet arasında yapılan dua reddedilmez.”';
+
+  @override
+  String get macPrayerMenuSourceIqamah => 'Ebû Dâvûd 521 · Tirmizî 212';
+
+  @override
+  String get macPrayerMenuLineFajrSunnah =>
+      '“Sabah namazının iki rekâtı dünyadan ve içindekilerden daha hayırlıdır.”';
+
+  @override
+  String get macPrayerMenuSourceFajrSunnah => 'Müslim 725';
+
+  @override
+  String get macPrayerMenuLineMorning =>
+      '“Güneşin doğuşundan önce Rabbini hamd ile tesbih et.”';
+
+  @override
+  String get macPrayerMenuSourceMorning => 'Kâf 50:39';
+
+  @override
+  String get macPrayerMenuLineDuha =>
+      'Kuşluk vaktinde kılınan iki rekât, her eklem için gereken sadakanın yerine geçer.';
+
+  @override
+  String get macPrayerMenuSourceDuha => 'Müslim 720';
+
+  @override
+  String get macPrayerMenuLineBeforeDhuhr =>
+      'Peygamber ﷺ öğleden önceki dört rekâtı asla bırakmazdı.';
+
+  @override
+  String get macPrayerMenuSourceBeforeDhuhr => 'Buhârî 1182';
+
+  @override
+  String get macPrayerMenuLineMiddle =>
+      '“Namazlara ve orta namaza devam edin.”';
+
+  @override
+  String get macPrayerMenuSourceMiddle => 'Bakara 2:238';
+
+  @override
+  String get macPrayerMenuLineBeforeAsr =>
+      '“İkindiden önce dört rekât kılana Allah rahmet etsin.”';
+
+  @override
+  String get macPrayerMenuSourceBeforeAsr => 'Ebû Dâvûd 1271 · Tirmizî 430';
+
+  @override
+  String get macPrayerMenuLineEvening =>
+      '“Akşama girdiğinizde ve sabaha erdiğinizde Allah’ı tesbih edin.”';
+
+  @override
+  String get macPrayerMenuSourceEvening => 'Rûm 30:17';
+
+  @override
+  String get macPrayerMenuLineAfterMaghrib =>
+      'Peygamber ﷺ akşamdan sonra evinde iki rekât kılardı.';
+
+  @override
+  String get macPrayerMenuSourceAfterMaghrib => 'Buhârî 1180';
+
+  @override
+  String get macPrayerMenuLineWitr => '“Gece namazınızın sonunu vitir yapın.”';
+
+  @override
+  String get macPrayerMenuSourceWitr => 'Buhârî 998';
+
+  @override
+  String get macPrayerMenuLineKursi =>
+      'Yatağına girdiğinde Âyetü’l-Kürsî’yi oku: sabaha kadar Allah’tan bir koruyucu seninle olur.';
+
+  @override
+  String get macPrayerMenuSourceKursi => 'Buhârî 5010';
+
+  @override
+  String get macPrayerMenuLineLastThird =>
+      'Gecenin son üçte biri: “Bana dua eden yok mu, ona icabet edeyim?”';
+
+  @override
+  String get macPrayerMenuSourceLastThird => 'Buhârî 1145 · Müslim 758';
+
+  @override
+  String get macPrayerMenuLineKahf =>
+      '“Cuma günü Kehf sûresini okuyana, iki Cuma arası nur saçılır.”';
+
+  @override
+  String get macPrayerMenuSourceKahf => 'Sahîhu’l-Câmi‘ 6470';
+
+  @override
+  String get macPrayerMenuLineSalawat =>
+      'Cuma günü: “O gün bana çokça salavat getirin.”';
+
+  @override
+  String get macPrayerMenuSourceSalawat => 'Ebû Dâvûd 1047';
+
+  @override
+  String get macPrayerMenuLineFridayHour =>
+      'Cuma günü duaların kabul saati: “Onu ikindiden sonraki son saatte arayın.”';
+
+  @override
+  String get macPrayerMenuSourceFridayHour => 'Ebû Dâvûd 1048';
+
+  @override
+  String get macPrayerQuitTitle => 'Huda\'dan çıkılsın mı?';
+
+  @override
+  String get macPrayerQuitFocus =>
+      'Huda\'yı yeniden açana kadar namaz vaktinde Odak modu görünmez.';
+
+  @override
+  String get macPrayerQuitAdhan =>
+      'Huda\'yı yeniden açana kadar tam ezan çalınmaz.';
+
+  @override
+  String macPrayerQuitNotifications(String date) {
+    return 'Namaz bildirimleri $date tarihine kadar devam eder. Uzatmak için o zamandan önce Huda\'yı açın.';
+  }
+
+  @override
+  String get macPrayerQuitMenu => 'Namaz vakitleri menü çubuğundan kalkar.';
+
+  @override
+  String get macPrayerQuitQuran => 'Çalan Kuran tilaveti durur.';
+
+  @override
+  String get macPrayerQuitRadio => 'Kuran radyosu durur.';
+
+  @override
+  String get macPrayerQuitAudiobook => 'Çalan sesli kitap durur.';
+
+  @override
+  String get macPrayerQuitAudio => 'Çalan ses durur.';
+
+  @override
+  String get macPrayerQuitDownloads => 'Devam eden indirmeler durur.';
+
+  @override
+  String get macPrayerQuitDontAsk => 'Bir daha sorma';
+
+  @override
+  String get macPrayerQuitAsk => 'Çıkmadan önce sor';
+
+  @override
+  String get macPrayerQuitAskHint =>
+      'Huda neyin duracağını söyler: ezan, Odak modu, ses veya indirmeler.';
 }

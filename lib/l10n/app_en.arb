@@ -6743,5 +6743,116 @@
   "@bootFailedMessage": {
     "description": "System screens (error screen / startup failure)."
   },
-  "windowsPrayerShowTray": "Show tray icon"
+  "windowsPrayerShowTray": "Show tray icon",
+  "macPrayerMenuNow": "Now",
+  "macPrayerMenuUntil": "until {prayer} at {time}",
+  "@macPrayerMenuUntil": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "macPrayerMenuSince": "since {prayer} at {time}",
+  "@macPrayerMenuSince": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "macPrayerMenuUntilIqamah": "until iqamah · {prayer} began {time} ago",
+  "@macPrayerMenuUntilIqamah": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "macPrayerMenuArrived": "It’s time for {prayer} · iqamah in {time}",
+  "@macPrayerMenuArrived": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "macPrayerMenuAdhanPlaying": "Adhan for {prayer}",
+  "@macPrayerMenuAdhanPlaying": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "macPrayerMenuStop": "Stop",
+  "macPrayerMenuOpenSettings": "Open Settings",
+  "macPrayerMenuAttention": "Prayer reminders need attention",
+  "macPrayerMenuSecondShort": "s",
+  "macPrayerMenuLineWudu": "“The key to prayer is purification.”",
+  "macPrayerMenuSourceWudu": "Abu Dawud 61 · Tirmidhi 3",
+  "macPrayerMenuLineAdhan": "“When you hear the call, say what the muezzin says.”",
+  "macPrayerMenuSourceAdhan": "Bukhari 611",
+  "macPrayerMenuLineIqamah": "“The supplication between the adhan and the iqamah is not rejected.”",
+  "macPrayerMenuSourceIqamah": "Abu Dawud 521 · Tirmidhi 212",
+  "macPrayerMenuLineFajrSunnah": "“The two rakʿahs of Fajr are better than the world and all it contains.”",
+  "macPrayerMenuSourceFajrSunnah": "Muslim 725",
+  "macPrayerMenuLineMorning": "“And glorify the praise of your Lord before the rising of the sun.”",
+  "macPrayerMenuSourceMorning": "Qaf 50:39",
+  "macPrayerMenuLineDuha": "Two rakʿahs of Duha suffice for the charity due on every joint.",
+  "macPrayerMenuSourceDuha": "Muslim 720",
+  "macPrayerMenuLineBeforeDhuhr": "The Prophet ﷺ never left the four rakʿahs before Dhuhr.",
+  "macPrayerMenuSourceBeforeDhuhr": "Bukhari 1182",
+  "macPrayerMenuLineMiddle": "“Guard strictly the prayers, and the middle prayer.”",
+  "macPrayerMenuSourceMiddle": "Al-Baqarah 2:238",
+  "macPrayerMenuLineBeforeAsr": "“May Allah have mercy on one who prays four before Asr.”",
+  "macPrayerMenuSourceBeforeAsr": "Abu Dawud 1271 · Tirmidhi 430",
+  "macPrayerMenuLineEvening": "“So glorify Allah when you reach the evening and when you reach the morning.”",
+  "macPrayerMenuSourceEvening": "Ar-Rum 30:17",
+  "macPrayerMenuLineAfterMaghrib": "The Prophet ﷺ prayed two rakʿahs after Maghrib in his house.",
+  "macPrayerMenuSourceAfterMaghrib": "Bukhari 1180",
+  "macPrayerMenuLineWitr": "“Make Witr the last of your prayer at night.”",
+  "macPrayerMenuSourceWitr": "Bukhari 998",
+  "macPrayerMenuLineKursi": "At bedtime, recite Ayat al-Kursi: a guard from Allah stays with you until morning.",
+  "macPrayerMenuSourceKursi": "Bukhari 5010",
+  "macPrayerMenuLineLastThird": "The last third of the night: “Who calls upon Me, that I may answer him?”",
+  "macPrayerMenuSourceLastThird": "Bukhari 1145 · Muslim 758",
+  "macPrayerMenuLineKahf": "“Whoever reads al-Kahf on Friday, light shines for him between the two Fridays.”",
+  "macPrayerMenuSourceKahf": "Sahih al-Jamiʿ 6470",
+  "macPrayerMenuLineSalawat": "On Friday: “Send abundant blessings upon me on it.”",
+  "macPrayerMenuSourceSalawat": "Abu Dawud 1047",
+  "macPrayerMenuLineFridayHour": "Friday’s hour of answered duʿa: “Seek it in the last hour after Asr.”",
+  "macPrayerMenuSourceFridayHour": "Abu Dawud 1048",
+  "macPrayerQuitTitle": "Quit Huda?",
+  "macPrayerQuitFocus": "Focus won't appear at prayer time until you open Huda again.",
+  "macPrayerQuitAdhan": "The full adhan won't play until you open Huda again.",
+  "macPrayerQuitNotifications": "Prayer notifications continue until {date}. Open Huda before then to extend them.",
+  "@macPrayerQuitNotifications": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "macPrayerQuitMenu": "Prayer times leave the menu bar.",
+  "macPrayerQuitQuran": "The Quran recitation that's playing will stop.",
+  "macPrayerQuitRadio": "Quran radio will stop.",
+  "macPrayerQuitAudiobook": "The audiobook that's playing will stop.",
+  "macPrayerQuitAudio": "The audio that's playing will stop.",
+  "macPrayerQuitDownloads": "Downloads in progress will stop.",
+  "macPrayerQuitDontAsk": "Don't ask again",
+  "macPrayerQuitAsk": "Ask before quitting",
+  "macPrayerQuitAskHint": "Huda says what would stop, like the adhan, Focus, audio or downloads."
 }

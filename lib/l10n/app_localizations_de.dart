@@ -6844,4 +6844,209 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get windowsPrayerShowTray => 'Infobereichsymbol anzeigen';
+
+  @override
+  String get macPrayerMenuNow => 'Jetzt';
+
+  @override
+  String macPrayerMenuUntil(String prayer, String time) {
+    return 'bis $prayer um $time';
+  }
+
+  @override
+  String macPrayerMenuSince(String prayer, String time) {
+    return 'seit $prayer um $time';
+  }
+
+  @override
+  String macPrayerMenuUntilIqamah(String prayer, String time) {
+    return 'bis zur Iqama · $prayer begann vor $time';
+  }
+
+  @override
+  String macPrayerMenuArrived(String prayer, String time) {
+    return 'Zeit für $prayer · Iqama in $time';
+  }
+
+  @override
+  String macPrayerMenuAdhanPlaying(String prayer) {
+    return 'Adhan für $prayer';
+  }
+
+  @override
+  String get macPrayerMenuStop => 'Stopp';
+
+  @override
+  String get macPrayerMenuOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get macPrayerMenuAttention =>
+      'Gebetserinnerungen brauchen Aufmerksamkeit';
+
+  @override
+  String get macPrayerMenuSecondShort => 's';
+
+  @override
+  String get macPrayerMenuLineWudu =>
+      '„Der Schlüssel zum Gebet ist die Reinheit.“';
+
+  @override
+  String get macPrayerMenuSourceWudu => 'Abu Dawud 61 · Tirmidhi 3';
+
+  @override
+  String get macPrayerMenuLineAdhan =>
+      '„Wenn ihr den Gebetsruf hört, sagt, was der Muezzin sagt.“';
+
+  @override
+  String get macPrayerMenuSourceAdhan => 'Buchari 611';
+
+  @override
+  String get macPrayerMenuLineIqamah =>
+      '„Das Bittgebet zwischen Adhan und Iqama wird nicht zurückgewiesen.“';
+
+  @override
+  String get macPrayerMenuSourceIqamah => 'Abu Dawud 521 · Tirmidhi 212';
+
+  @override
+  String get macPrayerMenuLineFajrSunnah =>
+      '„Die zwei Rakʿas des Fadschr sind besser als die Welt und alles, was in ihr ist.“';
+
+  @override
+  String get macPrayerMenuSourceFajrSunnah => 'Muslim 725';
+
+  @override
+  String get macPrayerMenuLineMorning =>
+      '„Und lobpreise deinen Herrn mit Seinem Lob vor dem Aufgang der Sonne.“';
+
+  @override
+  String get macPrayerMenuSourceMorning => 'Qaf 50:39';
+
+  @override
+  String get macPrayerMenuLineDuha =>
+      'Zwei Rakʿas Duha genügen für die Spende, die für jedes Gelenk fällig ist.';
+
+  @override
+  String get macPrayerMenuSourceDuha => 'Muslim 720';
+
+  @override
+  String get macPrayerMenuLineBeforeDhuhr =>
+      'Der Prophet ﷺ ließ die vier Rakʿas vor Dhuhr nie aus.';
+
+  @override
+  String get macPrayerMenuSourceBeforeDhuhr => 'Buchari 1182';
+
+  @override
+  String get macPrayerMenuLineMiddle =>
+      '„Haltet die Gebete ein, und das mittlere Gebet.“';
+
+  @override
+  String get macPrayerMenuSourceMiddle => 'Al-Baqara 2:238';
+
+  @override
+  String get macPrayerMenuLineBeforeAsr =>
+      '„Allah erbarme Sich dessen, der vor Asr vier Rakʿas betet.“';
+
+  @override
+  String get macPrayerMenuSourceBeforeAsr => 'Abu Dawud 1271 · Tirmidhi 430';
+
+  @override
+  String get macPrayerMenuLineEvening =>
+      '„So preist Allah, wenn ihr den Abend erreicht und wenn ihr den Morgen erreicht.“';
+
+  @override
+  String get macPrayerMenuSourceEvening => 'Ar-Rum 30:17';
+
+  @override
+  String get macPrayerMenuLineAfterMaghrib =>
+      'Der Prophet ﷺ betete nach Maghrib zwei Rakʿas in seinem Haus.';
+
+  @override
+  String get macPrayerMenuSourceAfterMaghrib => 'Buchari 1180';
+
+  @override
+  String get macPrayerMenuLineWitr =>
+      '„Macht das Witr zum letzten eurer Gebete in der Nacht.“';
+
+  @override
+  String get macPrayerMenuSourceWitr => 'Buchari 998';
+
+  @override
+  String get macPrayerMenuLineKursi =>
+      'Lies vor dem Schlafen Ayat al-Kursi: Ein Wächter von Allah bleibt bis zum Morgen bei dir.';
+
+  @override
+  String get macPrayerMenuSourceKursi => 'Buchari 5010';
+
+  @override
+  String get macPrayerMenuLineLastThird =>
+      'Das letzte Drittel der Nacht: „Wer ruft Mich an, damit Ich ihm antworte?“';
+
+  @override
+  String get macPrayerMenuSourceLastThird => 'Buchari 1145 · Muslim 758';
+
+  @override
+  String get macPrayerMenuLineKahf =>
+      '„Wer am Freitag al-Kahf liest, dem leuchtet ein Licht zwischen den zwei Freitagen.“';
+
+  @override
+  String get macPrayerMenuSourceKahf => 'Sahih al-Dschamiʿ 6470';
+
+  @override
+  String get macPrayerMenuLineSalawat =>
+      'Am Freitag: „Sprecht an ihm viele Segenswünsche über mich.“';
+
+  @override
+  String get macPrayerMenuSourceSalawat => 'Abu Dawud 1047';
+
+  @override
+  String get macPrayerMenuLineFridayHour =>
+      'Die Stunde der Erhörung am Freitag: „Sucht sie in der letzten Stunde nach Asr.“';
+
+  @override
+  String get macPrayerMenuSourceFridayHour => 'Abu Dawud 1048';
+
+  @override
+  String get macPrayerQuitTitle => 'Huda beenden?';
+
+  @override
+  String get macPrayerQuitFocus =>
+      'Der Fokus erscheint zur Gebetszeit erst wieder, wenn Sie Huda öffnen.';
+
+  @override
+  String get macPrayerQuitAdhan =>
+      'Der vollständige Adhan wird erst wieder abgespielt, wenn Sie Huda öffnen.';
+
+  @override
+  String macPrayerQuitNotifications(String date) {
+    return 'Gebetsbenachrichtigungen kommen weiter bis $date. Öffnen Sie Huda vorher, um sie zu verlängern.';
+  }
+
+  @override
+  String get macPrayerQuitMenu =>
+      'Die Gebetszeiten verschwinden aus der Menüleiste.';
+
+  @override
+  String get macPrayerQuitQuran => 'Die laufende Koranrezitation wird beendet.';
+
+  @override
+  String get macPrayerQuitRadio => 'Das Koran-Radio wird beendet.';
+
+  @override
+  String get macPrayerQuitAudiobook => 'Das laufende Hörbuch wird beendet.';
+
+  @override
+  String get macPrayerQuitAudio => 'Die laufende Wiedergabe wird beendet.';
+
+  @override
+  String get macPrayerQuitDownloads => 'Laufende Downloads werden abgebrochen.';
+
+  @override
+  String get macPrayerQuitDontAsk => 'Nicht mehr fragen';
+
+  @override
+  String get macPrayerQuitAsk => 'Vor dem Beenden fragen';
+
+  @override
+  String get macPrayerQuitAskHint =>
+      'Huda nennt, was dann aufhört, etwa Adhan, Fokus, Wiedergabe oder Downloads.';
 }

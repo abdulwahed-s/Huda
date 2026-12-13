@@ -302,7 +302,9 @@ struct MacPrayerConfiguration: Codable, Equatable {
   func validate() throws {
     guard schemaVersion == 1, revision >= 0, revision < 9_007_199_254_740_991,
       cutoverMillis.isFinite, ["system", "light", "dark"].contains(themeMode),
-      strings.count <= 100, strings.allSatisfy({ $0.key.count <= 64 && $0.value.count <= 4096 }),
+      // Prayer names, methods, notification text, the Focus page and the quit
+      // confirmation: about 90 today. Over the cap rejects the whole update.
+      strings.count <= 200, strings.allSatisfy({ $0.key.count <= 64 && $0.value.count <= 4096 }),
       configurationSignature.count <= 8192, !locale.isEmpty, locale.count <= 64
     else { throw MacPrayerError.invalid("Invalid prayer configuration.") }
     try experience.validate()

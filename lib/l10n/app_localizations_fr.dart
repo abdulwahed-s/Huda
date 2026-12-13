@@ -6854,4 +6854,211 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get windowsPrayerShowTray => 'Afficher l’icône de notification';
+
+  @override
+  String get macPrayerMenuNow => 'Maintenant';
+
+  @override
+  String macPrayerMenuUntil(String prayer, String time) {
+    return 'jusqu’à $prayer à $time';
+  }
+
+  @override
+  String macPrayerMenuSince(String prayer, String time) {
+    return 'depuis $prayer à $time';
+  }
+
+  @override
+  String macPrayerMenuUntilIqamah(String prayer, String time) {
+    return 'jusqu’à l’iqama · $prayer a commencé il y a $time';
+  }
+
+  @override
+  String macPrayerMenuArrived(String prayer, String time) {
+    return 'C’est l’heure de $prayer · iqama dans $time';
+  }
+
+  @override
+  String macPrayerMenuAdhanPlaying(String prayer) {
+    return 'Adhan de $prayer';
+  }
+
+  @override
+  String get macPrayerMenuStop => 'Arrêter';
+
+  @override
+  String get macPrayerMenuOpenSettings => 'Ouvrir les réglages';
+
+  @override
+  String get macPrayerMenuAttention =>
+      'Les rappels de prière demandent votre attention';
+
+  @override
+  String get macPrayerMenuSecondShort => 's';
+
+  @override
+  String get macPrayerMenuLineWudu =>
+      '« La clé de la prière est la purification. »';
+
+  @override
+  String get macPrayerMenuSourceWudu => 'Abou Dawoud 61 · Tirmidhi 3';
+
+  @override
+  String get macPrayerMenuLineAdhan =>
+      '« Lorsque vous entendez l’appel, répétez ce que dit le muezzin. »';
+
+  @override
+  String get macPrayerMenuSourceAdhan => 'Boukhari 611';
+
+  @override
+  String get macPrayerMenuLineIqamah =>
+      '« L’invocation entre l’adhan et l’iqama n’est pas rejetée. »';
+
+  @override
+  String get macPrayerMenuSourceIqamah => 'Abou Dawoud 521 · Tirmidhi 212';
+
+  @override
+  String get macPrayerMenuLineFajrSunnah =>
+      '« Les deux rakʿas du Fajr valent mieux que ce bas monde et ce qu’il contient. »';
+
+  @override
+  String get macPrayerMenuSourceFajrSunnah => 'Mouslim 725';
+
+  @override
+  String get macPrayerMenuLineMorning =>
+      '« Et célèbre la louange de ton Seigneur avant le lever du soleil. »';
+
+  @override
+  String get macPrayerMenuSourceMorning => 'Qâf 50:39';
+
+  @override
+  String get macPrayerMenuLineDuha =>
+      'Deux rakʿas de Duha suffisent pour l’aumône due pour chaque articulation.';
+
+  @override
+  String get macPrayerMenuSourceDuha => 'Mouslim 720';
+
+  @override
+  String get macPrayerMenuLineBeforeDhuhr =>
+      'Le Prophète ﷺ ne délaissait jamais les quatre rakʿas avant Dhuhr.';
+
+  @override
+  String get macPrayerMenuSourceBeforeDhuhr => 'Boukhari 1182';
+
+  @override
+  String get macPrayerMenuLineMiddle =>
+      '« Soyez assidus aux prières, et à la prière médiane. »';
+
+  @override
+  String get macPrayerMenuSourceMiddle => 'Al-Baqara 2:238';
+
+  @override
+  String get macPrayerMenuLineBeforeAsr =>
+      '« Qu’Allah fasse miséricorde à celui qui prie quatre rakʿas avant Asr. »';
+
+  @override
+  String get macPrayerMenuSourceBeforeAsr => 'Abou Dawoud 1271 · Tirmidhi 430';
+
+  @override
+  String get macPrayerMenuLineEvening =>
+      '« Gloire à Allah, quand vous êtes au soir et quand vous êtes au matin. »';
+
+  @override
+  String get macPrayerMenuSourceEvening => 'Ar-Roum 30:17';
+
+  @override
+  String get macPrayerMenuLineAfterMaghrib =>
+      'Le Prophète ﷺ priait deux rakʿas après Maghrib dans sa maison.';
+
+  @override
+  String get macPrayerMenuSourceAfterMaghrib => 'Boukhari 1180';
+
+  @override
+  String get macPrayerMenuLineWitr =>
+      '« Faites du witr la dernière de vos prières de la nuit. »';
+
+  @override
+  String get macPrayerMenuSourceWitr => 'Boukhari 998';
+
+  @override
+  String get macPrayerMenuLineKursi =>
+      'Au coucher, récite Ayat al-Kursi : un gardien d’Allah reste avec toi jusqu’au matin.';
+
+  @override
+  String get macPrayerMenuSourceKursi => 'Boukhari 5010';
+
+  @override
+  String get macPrayerMenuLineLastThird =>
+      'Le dernier tiers de la nuit : « Qui M’invoque, que Je lui réponde ? »';
+
+  @override
+  String get macPrayerMenuSourceLastThird => 'Boukhari 1145 · Mouslim 758';
+
+  @override
+  String get macPrayerMenuLineKahf =>
+      '« Quiconque lit al-Kahf le vendredi, une lumière brille pour lui entre les deux vendredis. »';
+
+  @override
+  String get macPrayerMenuSourceKahf => 'Sahih al-Jamiʿ 6470';
+
+  @override
+  String get macPrayerMenuLineSalawat =>
+      'Le vendredi : « Multipliez les prières sur moi ce jour-là. »';
+
+  @override
+  String get macPrayerMenuSourceSalawat => 'Abou Dawoud 1047';
+
+  @override
+  String get macPrayerMenuLineFridayHour =>
+      'L’heure exaucée du vendredi : « Cherchez-la dans la dernière heure après Asr. »';
+
+  @override
+  String get macPrayerMenuSourceFridayHour => 'Abou Dawoud 1048';
+
+  @override
+  String get macPrayerQuitTitle => 'Quitter Huda ?';
+
+  @override
+  String get macPrayerQuitFocus =>
+      'Le mode Concentration n\'apparaîtra plus à l\'heure de la prière tant que vous n\'aurez pas rouvert Huda.';
+
+  @override
+  String get macPrayerQuitAdhan =>
+      'L\'adhan complet ne sera plus diffusé tant que vous n\'aurez pas rouvert Huda.';
+
+  @override
+  String macPrayerQuitNotifications(String date) {
+    return 'Les notifications de prière continuent jusqu\'au $date. Ouvrez Huda avant pour les prolonger.';
+  }
+
+  @override
+  String get macPrayerQuitMenu =>
+      'Les horaires de prière disparaissent de la barre des menus.';
+
+  @override
+  String get macPrayerQuitQuran =>
+      'La récitation du Coran en cours va s’arrêter.';
+
+  @override
+  String get macPrayerQuitRadio => 'La radio du Coran va s’arrêter.';
+
+  @override
+  String get macPrayerQuitAudiobook => 'Le livre audio en cours va s’arrêter.';
+
+  @override
+  String get macPrayerQuitAudio => 'L’audio en cours va s’arrêter.';
+
+  @override
+  String get macPrayerQuitDownloads =>
+      'Les téléchargements en cours vont s’arrêter.';
+
+  @override
+  String get macPrayerQuitDontAsk => 'Ne plus demander';
+
+  @override
+  String get macPrayerQuitAsk => 'Demander avant de quitter';
+
+  @override
+  String get macPrayerQuitAskHint =>
+      'Huda indique ce qui s’arrêterait : l’adhan, le mode Concentration, l’audio ou les téléchargements.';
 }

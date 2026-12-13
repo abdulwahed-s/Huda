@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_attention_strip.dart';
@@ -129,42 +130,86 @@ class _MacPrayerMenuCardState extends State<MacPrayerMenuCard> {
               style: Theme.of(context).textTheme.labelLarge,
             ),
             const SizedBox(height: 5),
-            DropdownButton<MacPrayerMenuStyle>(
-              value: preferences.style,
-              isExpanded: true,
-              onChanged: _busy || !preferences.enabled
-                  ? null
-                  : (style) {
-                      if (style != null) {
-                        _save(preferences.copyWith(style: style));
-                      }
-                    },
-              items: [
-                for (final style in MacPrayerMenuStyle.values)
-                  DropdownMenuItem(
-                    value: style,
-                    child: Row(
-                      children: [
-                        Image.asset(
-                          'assets/images/huda.png',
-                          width: 22,
-                          height: 18,
-                          fit: BoxFit.contain,
-                          color: colors.primary,
-                          colorBlendMode: BlendMode.srcIn,
+            InputDecorator(
+              decoration: const InputDecoration(
+                contentPadding: EdgeInsets.symmetric(horizontal: 12),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<MacPrayerMenuStyle>(
+                  value: preferences.style,
+                  isExpanded: true,
+                  borderRadius: BorderRadius.circular(context.tokens.radius.md),
+                  dropdownColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerLow,
+                  elevation: 3,
+                  onChanged: _busy || !preferences.enabled
+                      ? null
+                      : (style) {
+                          if (style != null) {
+                            _save(preferences.copyWith(style: style));
+                          }
+                        },
+                  items: [
+                    for (final style in MacPrayerMenuStyle.values)
+                      DropdownMenuItem(
+                        value: style,
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              'assets/images/huda.png',
+                              width: 22,
+                              height: 18,
+                              fit: BoxFit.contain,
+                              color: colors.primary,
+                              colorBlendMode: BlendMode.srcIn,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                _preview(style, l10n).isEmpty
+                                    ? l10n.macPrayerMenuIconOnly
+                                    : _preview(style, l10n),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            _preview(style, l10n).isEmpty
-                                ? l10n.macPrayerMenuIconOnly
-                                : _preview(style, l10n),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Quitting stops the companion; the dialog says what would stop.
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.macPrayerQuitAsk,
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.macPrayerQuitAskHint,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.copyWith(color: palette.muted),
+                      ),
+                    ],
                   ),
+                ),
+                const SizedBox(width: 10),
+                Switch.adaptive(
+                  value: preferences.confirmQuit,
+                  onChanged: _busy
+                      ? null
+                      : (value) =>
+                            _save(preferences.copyWith(confirmQuit: value)),
+                ),
               ],
             ),
           ],

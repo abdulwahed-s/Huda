@@ -6727,4 +6727,206 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get windowsPrayerShowTray => 'إظهار أيقونة منطقة الإعلام';
+
+  @override
+  String get macPrayerMenuNow => 'الآن';
+
+  @override
+  String macPrayerMenuUntil(String prayer, String time) {
+    return 'حتى $prayer الساعة $time';
+  }
+
+  @override
+  String macPrayerMenuSince(String prayer, String time) {
+    return 'منذ $prayer الساعة $time';
+  }
+
+  @override
+  String macPrayerMenuUntilIqamah(String prayer, String time) {
+    return 'حتى الإقامة · دخل $prayer منذ $time';
+  }
+
+  @override
+  String macPrayerMenuArrived(String prayer, String time) {
+    return 'حان وقت $prayer · الإقامة بعد $time';
+  }
+
+  @override
+  String macPrayerMenuAdhanPlaying(String prayer) {
+    return 'أذان $prayer';
+  }
+
+  @override
+  String get macPrayerMenuStop => 'إيقاف';
+
+  @override
+  String get macPrayerMenuOpenSettings => 'افتح الإعدادات';
+
+  @override
+  String get macPrayerMenuAttention => 'تذكيرات الصلاة تحتاج إلى انتباه';
+
+  @override
+  String get macPrayerMenuSecondShort => 'ث';
+
+  @override
+  String get macPrayerMenuLineWudu => '«مِفْتَاحُ الصَّلَاةِ الطُّهُورُ»';
+
+  @override
+  String get macPrayerMenuSourceWudu => 'أبو داود ٦١، الترمذي ٣';
+
+  @override
+  String get macPrayerMenuLineAdhan =>
+      '«إِذَا سَمِعْتُمُ النِّدَاءَ فَقُولُوا مِثْلَ مَا يَقُولُ الْمُؤَذِّنُ»';
+
+  @override
+  String get macPrayerMenuSourceAdhan => 'البخاري ٦١١';
+
+  @override
+  String get macPrayerMenuLineIqamah =>
+      '«الدُّعَاءُ لَا يُرَدُّ بَيْنَ الْأَذَانِ وَالْإِقَامَةِ»';
+
+  @override
+  String get macPrayerMenuSourceIqamah => 'أبو داود ٥٢١، الترمذي ٢١٢';
+
+  @override
+  String get macPrayerMenuLineFajrSunnah =>
+      '«رَكْعَتَا الْفَجْرِ خَيْرٌ مِنَ الدُّنْيَا وَمَا فِيهَا»';
+
+  @override
+  String get macPrayerMenuSourceFajrSunnah => 'مسلم ٧٢٥';
+
+  @override
+  String get macPrayerMenuLineMorning =>
+      '﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ﴾';
+
+  @override
+  String get macPrayerMenuSourceMorning => 'ق ٣٩';
+
+  @override
+  String get macPrayerMenuLineDuha =>
+      '«وَيُجْزِئُ مِنْ ذَلِكَ رَكْعَتَانِ يَرْكَعُهُمَا مِنَ الضُّحَى»';
+
+  @override
+  String get macPrayerMenuSourceDuha => 'مسلم ٧٢٠';
+
+  @override
+  String get macPrayerMenuLineBeforeDhuhr =>
+      'كان النبي ﷺ «لَا يَدَعُ أَرْبَعًا قَبْلَ الظُّهْرِ»';
+
+  @override
+  String get macPrayerMenuSourceBeforeDhuhr => 'البخاري ١١٨٢';
+
+  @override
+  String get macPrayerMenuLineMiddle =>
+      '﴿حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ﴾';
+
+  @override
+  String get macPrayerMenuSourceMiddle => 'البقرة ٢٣٨';
+
+  @override
+  String get macPrayerMenuLineBeforeAsr =>
+      '«رَحِمَ اللَّهُ امْرَأً صَلَّى قَبْلَ الْعَصْرِ أَرْبَعًا»';
+
+  @override
+  String get macPrayerMenuSourceBeforeAsr => 'أبو داود ١٢٧١، الترمذي ٤٣٠';
+
+  @override
+  String get macPrayerMenuLineEvening =>
+      '﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾';
+
+  @override
+  String get macPrayerMenuSourceEvening => 'الروم ١٧';
+
+  @override
+  String get macPrayerMenuLineAfterMaghrib =>
+      'كان النبي ﷺ يصلي «رَكْعَتَيْنِ بَعْدَ الْمَغْرِبِ فِي بَيْتِهِ»';
+
+  @override
+  String get macPrayerMenuSourceAfterMaghrib => 'البخاري ١١٨٠';
+
+  @override
+  String get macPrayerMenuLineWitr =>
+      '«اجْعَلُوا آخِرَ صَلَاتِكُمْ بِاللَّيْلِ وِتْرًا»';
+
+  @override
+  String get macPrayerMenuSourceWitr => 'البخاري ٩٩٨';
+
+  @override
+  String get macPrayerMenuLineKursi =>
+      '«إِذَا أَوَيْتَ إِلَى فِرَاشِكَ فَاقْرَأْ آيَةَ الْكُرْسِيِّ»';
+
+  @override
+  String get macPrayerMenuSourceKursi => 'البخاري ٥٠١٠';
+
+  @override
+  String get macPrayerMenuLineLastThird =>
+      'الثلث الأخير من الليل: «مَنْ يَدْعُونِي فَأَسْتَجِيبَ لَهُ»';
+
+  @override
+  String get macPrayerMenuSourceLastThird => 'البخاري ١١٤٥، مسلم ٧٥٨';
+
+  @override
+  String get macPrayerMenuLineKahf =>
+      '«مَنْ قَرَأَ سُورَةَ الْكَهْفِ يَوْمَ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ»';
+
+  @override
+  String get macPrayerMenuSourceKahf => 'صحيح الجامع ٦٤٧٠';
+
+  @override
+  String get macPrayerMenuLineSalawat =>
+      'يوم الجمعة: «فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ»';
+
+  @override
+  String get macPrayerMenuSourceSalawat => 'أبو داود ١٠٤٧';
+
+  @override
+  String get macPrayerMenuLineFridayHour =>
+      'ساعة الإجابة يوم الجمعة: «فَالْتَمِسُوهَا آخِرَ سَاعَةٍ بَعْدَ الْعَصْرِ»';
+
+  @override
+  String get macPrayerMenuSourceFridayHour => 'أبو داود ١٠٤٨';
+
+  @override
+  String get macPrayerQuitTitle => 'إنهاء هدى؟';
+
+  @override
+  String get macPrayerQuitFocus =>
+      'لن يظهر وضع التركيز عند وقت الصلاة حتى تفتح هدى مرة أخرى.';
+
+  @override
+  String get macPrayerQuitAdhan =>
+      'لن يُرفع الأذان كاملًا حتى تفتح هدى مرة أخرى.';
+
+  @override
+  String macPrayerQuitNotifications(String date) {
+    return 'تستمر إشعارات الصلاة حتى $date. افتح هدى قبل ذلك لتمديدها.';
+  }
+
+  @override
+  String get macPrayerQuitMenu => 'تختفي مواقيت الصلاة من شريط القوائم.';
+
+  @override
+  String get macPrayerQuitQuran => 'ستتوقف تلاوة القرآن الجارية.';
+
+  @override
+  String get macPrayerQuitRadio => 'سيتوقف راديو القرآن.';
+
+  @override
+  String get macPrayerQuitAudiobook => 'سيتوقف الكتاب المسموع الجاري.';
+
+  @override
+  String get macPrayerQuitAudio => 'سيتوقف الصوت الجاري.';
+
+  @override
+  String get macPrayerQuitDownloads => 'ستتوقف التنزيلات الجارية.';
+
+  @override
+  String get macPrayerQuitDontAsk => 'لا تسألني مرة أخرى';
+
+  @override
+  String get macPrayerQuitAsk => 'السؤال قبل الإنهاء';
+
+  @override
+  String get macPrayerQuitAskHint =>
+      'يوضح هدى ما سيتوقف، مثل الأذان أو وضع التركيز أو الصوت أو التنزيلات.';
 }

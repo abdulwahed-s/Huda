@@ -6752,4 +6752,208 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get windowsPrayerShowTray => 'Show tray icon';
+
+  @override
+  String get macPrayerMenuNow => 'Now';
+
+  @override
+  String macPrayerMenuUntil(String prayer, String time) {
+    return 'until $prayer at $time';
+  }
+
+  @override
+  String macPrayerMenuSince(String prayer, String time) {
+    return 'since $prayer at $time';
+  }
+
+  @override
+  String macPrayerMenuUntilIqamah(String prayer, String time) {
+    return 'until iqamah · $prayer began $time ago';
+  }
+
+  @override
+  String macPrayerMenuArrived(String prayer, String time) {
+    return 'It’s time for $prayer · iqamah in $time';
+  }
+
+  @override
+  String macPrayerMenuAdhanPlaying(String prayer) {
+    return 'Adhan for $prayer';
+  }
+
+  @override
+  String get macPrayerMenuStop => 'Stop';
+
+  @override
+  String get macPrayerMenuOpenSettings => 'Open Settings';
+
+  @override
+  String get macPrayerMenuAttention => 'Prayer reminders need attention';
+
+  @override
+  String get macPrayerMenuSecondShort => 's';
+
+  @override
+  String get macPrayerMenuLineWudu => '“The key to prayer is purification.”';
+
+  @override
+  String get macPrayerMenuSourceWudu => 'Abu Dawud 61 · Tirmidhi 3';
+
+  @override
+  String get macPrayerMenuLineAdhan =>
+      '“When you hear the call, say what the muezzin says.”';
+
+  @override
+  String get macPrayerMenuSourceAdhan => 'Bukhari 611';
+
+  @override
+  String get macPrayerMenuLineIqamah =>
+      '“The supplication between the adhan and the iqamah is not rejected.”';
+
+  @override
+  String get macPrayerMenuSourceIqamah => 'Abu Dawud 521 · Tirmidhi 212';
+
+  @override
+  String get macPrayerMenuLineFajrSunnah =>
+      '“The two rakʿahs of Fajr are better than the world and all it contains.”';
+
+  @override
+  String get macPrayerMenuSourceFajrSunnah => 'Muslim 725';
+
+  @override
+  String get macPrayerMenuLineMorning =>
+      '“And glorify the praise of your Lord before the rising of the sun.”';
+
+  @override
+  String get macPrayerMenuSourceMorning => 'Qaf 50:39';
+
+  @override
+  String get macPrayerMenuLineDuha =>
+      'Two rakʿahs of Duha suffice for the charity due on every joint.';
+
+  @override
+  String get macPrayerMenuSourceDuha => 'Muslim 720';
+
+  @override
+  String get macPrayerMenuLineBeforeDhuhr =>
+      'The Prophet ﷺ never left the four rakʿahs before Dhuhr.';
+
+  @override
+  String get macPrayerMenuSourceBeforeDhuhr => 'Bukhari 1182';
+
+  @override
+  String get macPrayerMenuLineMiddle =>
+      '“Guard strictly the prayers, and the middle prayer.”';
+
+  @override
+  String get macPrayerMenuSourceMiddle => 'Al-Baqarah 2:238';
+
+  @override
+  String get macPrayerMenuLineBeforeAsr =>
+      '“May Allah have mercy on one who prays four before Asr.”';
+
+  @override
+  String get macPrayerMenuSourceBeforeAsr => 'Abu Dawud 1271 · Tirmidhi 430';
+
+  @override
+  String get macPrayerMenuLineEvening =>
+      '“So glorify Allah when you reach the evening and when you reach the morning.”';
+
+  @override
+  String get macPrayerMenuSourceEvening => 'Ar-Rum 30:17';
+
+  @override
+  String get macPrayerMenuLineAfterMaghrib =>
+      'The Prophet ﷺ prayed two rakʿahs after Maghrib in his house.';
+
+  @override
+  String get macPrayerMenuSourceAfterMaghrib => 'Bukhari 1180';
+
+  @override
+  String get macPrayerMenuLineWitr =>
+      '“Make Witr the last of your prayer at night.”';
+
+  @override
+  String get macPrayerMenuSourceWitr => 'Bukhari 998';
+
+  @override
+  String get macPrayerMenuLineKursi =>
+      'At bedtime, recite Ayat al-Kursi: a guard from Allah stays with you until morning.';
+
+  @override
+  String get macPrayerMenuSourceKursi => 'Bukhari 5010';
+
+  @override
+  String get macPrayerMenuLineLastThird =>
+      'The last third of the night: “Who calls upon Me, that I may answer him?”';
+
+  @override
+  String get macPrayerMenuSourceLastThird => 'Bukhari 1145 · Muslim 758';
+
+  @override
+  String get macPrayerMenuLineKahf =>
+      '“Whoever reads al-Kahf on Friday, light shines for him between the two Fridays.”';
+
+  @override
+  String get macPrayerMenuSourceKahf => 'Sahih al-Jamiʿ 6470';
+
+  @override
+  String get macPrayerMenuLineSalawat =>
+      'On Friday: “Send abundant blessings upon me on it.”';
+
+  @override
+  String get macPrayerMenuSourceSalawat => 'Abu Dawud 1047';
+
+  @override
+  String get macPrayerMenuLineFridayHour =>
+      'Friday’s hour of answered duʿa: “Seek it in the last hour after Asr.”';
+
+  @override
+  String get macPrayerMenuSourceFridayHour => 'Abu Dawud 1048';
+
+  @override
+  String get macPrayerQuitTitle => 'Quit Huda?';
+
+  @override
+  String get macPrayerQuitFocus =>
+      'Focus won\'t appear at prayer time until you open Huda again.';
+
+  @override
+  String get macPrayerQuitAdhan =>
+      'The full adhan won\'t play until you open Huda again.';
+
+  @override
+  String macPrayerQuitNotifications(String date) {
+    return 'Prayer notifications continue until $date. Open Huda before then to extend them.';
+  }
+
+  @override
+  String get macPrayerQuitMenu => 'Prayer times leave the menu bar.';
+
+  @override
+  String get macPrayerQuitQuran =>
+      'The Quran recitation that\'s playing will stop.';
+
+  @override
+  String get macPrayerQuitRadio => 'Quran radio will stop.';
+
+  @override
+  String get macPrayerQuitAudiobook =>
+      'The audiobook that\'s playing will stop.';
+
+  @override
+  String get macPrayerQuitAudio => 'The audio that\'s playing will stop.';
+
+  @override
+  String get macPrayerQuitDownloads => 'Downloads in progress will stop.';
+
+  @override
+  String get macPrayerQuitDontAsk => 'Don\'t ask again';
+
+  @override
+  String get macPrayerQuitAsk => 'Ask before quitting';
+
+  @override
+  String get macPrayerQuitAskHint =>
+      'Huda says what would stop, like the adhan, Focus, audio or downloads.';
 }

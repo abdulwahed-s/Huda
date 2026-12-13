@@ -309,6 +309,8 @@ class _AppState extends State<App> {
                         MacPrayerMenuBridge.syncPresentation(
                           menuL10n,
                           primaryColor: nativeTint,
+                          colorTheme: themeState.colorTheme,
+                          pureBlack: themeState.pureBlack,
                         ),
                       );
                       unawaited(

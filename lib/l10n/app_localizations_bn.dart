@@ -6736,4 +6736,205 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get windowsPrayerShowTray => 'ট্রে আইকন দেখান';
+
+  @override
+  String get macPrayerMenuNow => 'এখন';
+
+  @override
+  String macPrayerMenuUntil(String prayer, String time) {
+    return '$prayer পর্যন্ত, $time-এ';
+  }
+
+  @override
+  String macPrayerMenuSince(String prayer, String time) {
+    return '$time-এ $prayer থেকে';
+  }
+
+  @override
+  String macPrayerMenuUntilIqamah(String prayer, String time) {
+    return 'ইকামত পর্যন্ত · $prayer শুরু হয়েছে $time আগে';
+  }
+
+  @override
+  String macPrayerMenuArrived(String prayer, String time) {
+    return '$prayer-এর সময় হয়েছে · ইকামত $time পরে';
+  }
+
+  @override
+  String macPrayerMenuAdhanPlaying(String prayer) {
+    return '$prayer-এর আজান';
+  }
+
+  @override
+  String get macPrayerMenuStop => 'থামান';
+
+  @override
+  String get macPrayerMenuOpenSettings => 'সেটিংস খুলুন';
+
+  @override
+  String get macPrayerMenuAttention => 'নামাজের রিমাইন্ডারে মনোযোগ দরকার';
+
+  @override
+  String get macPrayerMenuSecondShort => 'সে';
+
+  @override
+  String get macPrayerMenuLineWudu => '“নামাজের চাবি হলো পবিত্রতা।”';
+
+  @override
+  String get macPrayerMenuSourceWudu => 'আবু দাউদ 61 · তিরমিজি 3';
+
+  @override
+  String get macPrayerMenuLineAdhan =>
+      '“যখন তোমরা আজান শোনো, মুয়াজ্জিন যা বলে তোমরাও তা-ই বলো।”';
+
+  @override
+  String get macPrayerMenuSourceAdhan => 'বুখারি 611';
+
+  @override
+  String get macPrayerMenuLineIqamah =>
+      '“আজান ও ইকামতের মাঝের দোয়া ফিরিয়ে দেওয়া হয় না।”';
+
+  @override
+  String get macPrayerMenuSourceIqamah => 'আবু দাউদ 521 · তিরমিজি 212';
+
+  @override
+  String get macPrayerMenuLineFajrSunnah =>
+      '“ফজরের দুই রাকাত দুনিয়া ও তার মধ্যে যা কিছু আছে তার চেয়ে উত্তম।”';
+
+  @override
+  String get macPrayerMenuSourceFajrSunnah => 'মুসলিম 725';
+
+  @override
+  String get macPrayerMenuLineMorning =>
+      '“আর সূর্যোদয়ের আগে তোমার রবের প্রশংসাসহ তাসবিহ পাঠ করো।”';
+
+  @override
+  String get macPrayerMenuSourceMorning => 'কাফ 50:39';
+
+  @override
+  String get macPrayerMenuLineDuha =>
+      'চাশতের দুই রাকাত প্রতিটি অস্থিসন্ধির সদকার জন্য যথেষ্ট।';
+
+  @override
+  String get macPrayerMenuSourceDuha => 'মুসলিম 720';
+
+  @override
+  String get macPrayerMenuLineBeforeDhuhr =>
+      'নবী ﷺ জোহরের আগের চার রাকাত কখনো ছাড়তেন না।';
+
+  @override
+  String get macPrayerMenuSourceBeforeDhuhr => 'বুখারি 1182';
+
+  @override
+  String get macPrayerMenuLineMiddle =>
+      '“তোমরা নামাজসমূহের প্রতি যত্নবান হও, বিশেষত মধ্যবর্তী নামাজের।”';
+
+  @override
+  String get macPrayerMenuSourceMiddle => 'আল-বাকারা 2:238';
+
+  @override
+  String get macPrayerMenuLineBeforeAsr =>
+      '“আল্লাহ সেই ব্যক্তির প্রতি রহম করুন, যে আসরের আগে চার রাকাত পড়ে।”';
+
+  @override
+  String get macPrayerMenuSourceBeforeAsr => 'আবু দাউদ 1271 · তিরমিজি 430';
+
+  @override
+  String get macPrayerMenuLineEvening =>
+      '“সুতরাং আল্লাহর পবিত্রতা ঘোষণা করো যখন তোমরা সন্ধ্যায় উপনীত হও এবং যখন সকালে উপনীত হও।”';
+
+  @override
+  String get macPrayerMenuSourceEvening => 'আর-রুম 30:17';
+
+  @override
+  String get macPrayerMenuLineAfterMaghrib =>
+      'নবী ﷺ মাগরিবের পর নিজ ঘরে দুই রাকাত পড়তেন।';
+
+  @override
+  String get macPrayerMenuSourceAfterMaghrib => 'বুখারি 1180';
+
+  @override
+  String get macPrayerMenuLineWitr => '“রাতে তোমাদের শেষ নামাজ বিতর করো।”';
+
+  @override
+  String get macPrayerMenuSourceWitr => 'বুখারি 998';
+
+  @override
+  String get macPrayerMenuLineKursi =>
+      'ঘুমানোর সময় আয়াতুল কুরসি পড়ো: সকাল পর্যন্ত আল্লাহর পক্ষ থেকে একজন রক্ষক তোমার সঙ্গে থাকে।';
+
+  @override
+  String get macPrayerMenuSourceKursi => 'বুখারি 5010';
+
+  @override
+  String get macPrayerMenuLineLastThird =>
+      'রাতের শেষ তৃতীয়াংশ: “কে আমাকে ডাকে, আমি তার ডাকে সাড়া দেব?”';
+
+  @override
+  String get macPrayerMenuSourceLastThird => 'বুখারি 1145 · মুসলিম 758';
+
+  @override
+  String get macPrayerMenuLineKahf =>
+      '“যে জুমার দিন সূরা কাহফ পড়ে, তার জন্য দুই জুমার মাঝে নূর আলোকিত থাকে।”';
+
+  @override
+  String get macPrayerMenuSourceKahf => 'সহিহ আল-জামে 6470';
+
+  @override
+  String get macPrayerMenuLineSalawat =>
+      'জুমার দিন: “সেদিন আমার ওপর বেশি বেশি দরুদ পাঠ করো।”';
+
+  @override
+  String get macPrayerMenuSourceSalawat => 'আবু দাউদ 1047';
+
+  @override
+  String get macPrayerMenuLineFridayHour =>
+      'জুমার দিনের দোয়া কবুলের সময়: “আসরের পর শেষ সময়ে তা খোঁজো।”';
+
+  @override
+  String get macPrayerMenuSourceFridayHour => 'আবু দাউদ 1048';
+
+  @override
+  String get macPrayerQuitTitle => 'হুদা বন্ধ করবেন?';
+
+  @override
+  String get macPrayerQuitFocus =>
+      'হুদা আবার না খোলা পর্যন্ত নামাজের সময় ফোকাস মোড দেখা যাবে না।';
+
+  @override
+  String get macPrayerQuitAdhan =>
+      'হুদা আবার না খোলা পর্যন্ত পূর্ণ আজান বাজবে না।';
+
+  @override
+  String macPrayerQuitNotifications(String date) {
+    return 'নামাজের বিজ্ঞপ্তি $date পর্যন্ত চলবে। বাড়াতে এর আগে হুদা খুলুন।';
+  }
+
+  @override
+  String get macPrayerQuitMenu => 'মেনু বার থেকে নামাজের সময় সরে যাবে।';
+
+  @override
+  String get macPrayerQuitQuran => 'চলমান কুরআন তিলাওয়াত বন্ধ হয়ে যাবে।';
+
+  @override
+  String get macPrayerQuitRadio => 'কুরআন রেডিও বন্ধ হয়ে যাবে।';
+
+  @override
+  String get macPrayerQuitAudiobook => 'চলমান অডিওবুক বন্ধ হয়ে যাবে।';
+
+  @override
+  String get macPrayerQuitAudio => 'চলমান অডিও বন্ধ হয়ে যাবে।';
+
+  @override
+  String get macPrayerQuitDownloads => 'চলমান ডাউনলোড বন্ধ হয়ে যাবে।';
+
+  @override
+  String get macPrayerQuitDontAsk => 'আর জিজ্ঞেস করবেন না';
+
+  @override
+  String get macPrayerQuitAsk => 'বন্ধ করার আগে জিজ্ঞেস করুন';
+
+  @override
+  String get macPrayerQuitAskHint =>
+      'হুদা জানাবে কী বন্ধ হবে, যেমন আজান, ফোকাস মোড, অডিও বা ডাউনলোড।';
 }

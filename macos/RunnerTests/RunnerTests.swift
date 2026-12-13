@@ -10,18 +10,18 @@ class RunnerTests: XCTestCase {
     XCTAssertNotNil(NSImage(named: NSImage.Name("HudaMenuIcon")))
   }
 
-  func testPrayerMenuLogoFollowsAppLanguage() {
+  func testPrayerMenuLogoSitsRightInEveryLanguage() {
     XCTAssertEqual(
       PrayerMenuBarController.imagePosition(for: "en", showsText: true), .imageRight
     )
     XCTAssertEqual(
-      PrayerMenuBarController.imagePosition(for: "ar", showsText: true), .imageLeft
+      PrayerMenuBarController.imagePosition(for: "ar", showsText: true), .imageRight
     )
     XCTAssertEqual(
-      PrayerMenuBarController.imagePosition(for: "ur", showsText: true), .imageLeft
+      PrayerMenuBarController.imagePosition(for: "ur", showsText: true), .imageRight
     )
     XCTAssertEqual(
-      PrayerMenuBarController.imagePosition(for: "ar_SA", showsText: true), .imageLeft
+      PrayerMenuBarController.imagePosition(for: "ar_SA", showsText: true), .imageRight
     )
     XCTAssertEqual(
       PrayerMenuBarController.imagePosition(for: "en", showsText: false), .imageOnly

@@ -99,7 +99,7 @@ final class MacPrayerDeviceVerification {
       finish(id, ["enabled": UserDefaults.standard.bool(forKey: "hudaPrayerDeviceVerificationEnabled")])
     case "panelStop": service.panels.stopAudio?(); finish(id, service.status())
     case "escape":
-      NSApp.windows.first(where: { $0 is NSPanel && $0.isVisible && $0.level == .screenSaver })?.cancelOperation(nil)
+      NSApp.windows.first(where: { $0 is NSPanel && $0.isVisible && $0.level == .statusBar })?.cancelOperation(nil)
       finish(id, service.status())
     case "render":
       var images: [String] = []

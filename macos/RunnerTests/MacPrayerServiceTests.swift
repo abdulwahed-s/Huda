@@ -363,7 +363,8 @@ final class MacPrayerServiceTests: XCTestCase {
     let visible = NSApp.windows.filter { String(describing: type(of: $0)) == "MacPrayerPanel" && $0.isVisible }
     XCTAssertEqual(visible.count, 1)
     XCTAssertEqual(visible.first?.frame.size, NSSize(width: 420, height: 480))
-    XCTAssertEqual(visible.first?.level, .screenSaver)
+    // Above the menu bar and full-screen apps, below system alerts.
+    XCTAssertEqual(visible.first?.level, .statusBar)
     visible.first?.contentView?.layoutSubtreeIfNeeded()
     XCTAssertEqual(visible.first?.frame.size, NSSize(width: 420, height: 480))
     let deadline = panels.deadline
@@ -372,6 +373,11 @@ final class MacPrayerServiceTests: XCTestCase {
     XCTAssertEqual(panels.session, "preview:panel-test")
     NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: nil)
     XCTAssertEqual(panels.deadline, deadline)
+    // A display change moves the same panel; it isn't rebuilt (no replayed
+    // opening, no second grab of the keyboard).
+    let after = NSApp.windows.filter { String(describing: type(of: $0)) == "MacPrayerPanel" && $0.isVisible }
+    XCTAssertEqual(after.count, 1)
+    XCTAssertTrue(after.first === visible.first)
     panels.dismiss(session: "preview:stale", force: true)
     XCTAssertNotNil(panels.session)
     panels.dismiss(force: true)

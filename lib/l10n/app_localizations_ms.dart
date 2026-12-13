@@ -6766,4 +6766,209 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get windowsPrayerShowTray => 'Tunjukkan ikon dulang';
+
+  @override
+  String get macPrayerMenuNow => 'Sekarang';
+
+  @override
+  String macPrayerMenuUntil(String prayer, String time) {
+    return 'hingga $prayer pada $time';
+  }
+
+  @override
+  String macPrayerMenuSince(String prayer, String time) {
+    return 'sejak $prayer pada $time';
+  }
+
+  @override
+  String macPrayerMenuUntilIqamah(String prayer, String time) {
+    return 'hingga iqamah · $prayer bermula $time lalu';
+  }
+
+  @override
+  String macPrayerMenuArrived(String prayer, String time) {
+    return 'Sudah masuk waktu $prayer · iqamah dalam $time';
+  }
+
+  @override
+  String macPrayerMenuAdhanPlaying(String prayer) {
+    return 'Azan $prayer';
+  }
+
+  @override
+  String get macPrayerMenuStop => 'Henti';
+
+  @override
+  String get macPrayerMenuOpenSettings => 'Buka Tetapan';
+
+  @override
+  String get macPrayerMenuAttention => 'Peringatan solat perlu perhatian';
+
+  @override
+  String get macPrayerMenuSecondShort => 's';
+
+  @override
+  String get macPrayerMenuLineWudu => '“Kunci solat ialah bersuci.”';
+
+  @override
+  String get macPrayerMenuSourceWudu => 'Abu Dawud 61 · Tirmizi 3';
+
+  @override
+  String get macPrayerMenuLineAdhan =>
+      '“Apabila kamu mendengar azan, ucapkanlah seperti yang diucapkan oleh muazin.”';
+
+  @override
+  String get macPrayerMenuSourceAdhan => 'Bukhari 611';
+
+  @override
+  String get macPrayerMenuLineIqamah =>
+      '“Doa antara azan dan iqamah tidak ditolak.”';
+
+  @override
+  String get macPrayerMenuSourceIqamah => 'Abu Dawud 521 · Tirmizi 212';
+
+  @override
+  String get macPrayerMenuLineFajrSunnah =>
+      '“Dua rakaat Subuh lebih baik daripada dunia dan segala isinya.”';
+
+  @override
+  String get macPrayerMenuSourceFajrSunnah => 'Muslim 725';
+
+  @override
+  String get macPrayerMenuLineMorning =>
+      '“Dan bertasbihlah dengan memuji Tuhanmu sebelum terbit matahari.”';
+
+  @override
+  String get macPrayerMenuSourceMorning => 'Qaf 50:39';
+
+  @override
+  String get macPrayerMenuLineDuha =>
+      'Dua rakaat Duha memadai bagi sedekah yang wajib atas setiap sendi.';
+
+  @override
+  String get macPrayerMenuSourceDuha => 'Muslim 720';
+
+  @override
+  String get macPrayerMenuLineBeforeDhuhr =>
+      'Nabi ﷺ tidak pernah meninggalkan empat rakaat sebelum Zohor.';
+
+  @override
+  String get macPrayerMenuSourceBeforeDhuhr => 'Bukhari 1182';
+
+  @override
+  String get macPrayerMenuLineMiddle =>
+      '“Peliharalah semua solat, dan solat wusta.”';
+
+  @override
+  String get macPrayerMenuSourceMiddle => 'Al-Baqarah 2:238';
+
+  @override
+  String get macPrayerMenuLineBeforeAsr =>
+      '“Semoga Allah merahmati orang yang solat empat rakaat sebelum Asar.”';
+
+  @override
+  String get macPrayerMenuSourceBeforeAsr => 'Abu Dawud 1271 · Tirmizi 430';
+
+  @override
+  String get macPrayerMenuLineEvening =>
+      '“Maka bertasbihlah kepada Allah ketika kamu berada di waktu petang dan waktu pagi.”';
+
+  @override
+  String get macPrayerMenuSourceEvening => 'Ar-Rum 30:17';
+
+  @override
+  String get macPrayerMenuLineAfterMaghrib =>
+      'Nabi ﷺ solat dua rakaat selepas Maghrib di rumahnya.';
+
+  @override
+  String get macPrayerMenuSourceAfterMaghrib => 'Bukhari 1180';
+
+  @override
+  String get macPrayerMenuLineWitr =>
+      '“Jadikanlah witir sebagai solat terakhir kamu pada waktu malam.”';
+
+  @override
+  String get macPrayerMenuSourceWitr => 'Bukhari 998';
+
+  @override
+  String get macPrayerMenuLineKursi =>
+      'Sebelum tidur, bacalah Ayat al-Kursi: penjaga daripada Allah bersamamu hingga pagi.';
+
+  @override
+  String get macPrayerMenuSourceKursi => 'Bukhari 5010';
+
+  @override
+  String get macPrayerMenuLineLastThird =>
+      'Sepertiga malam terakhir: “Siapa yang berdoa kepada-Ku, akan Aku kabulkan baginya?”';
+
+  @override
+  String get macPrayerMenuSourceLastThird => 'Bukhari 1145 · Muslim 758';
+
+  @override
+  String get macPrayerMenuLineKahf =>
+      '“Sesiapa membaca al-Kahf pada hari Jumaat, akan bersinar baginya cahaya antara dua Jumaat.”';
+
+  @override
+  String get macPrayerMenuSourceKahf => 'Sahih al-Jamiʿ 6470';
+
+  @override
+  String get macPrayerMenuLineSalawat =>
+      'Pada hari Jumaat: “Perbanyakkanlah selawat ke atasku pada hari itu.”';
+
+  @override
+  String get macPrayerMenuSourceSalawat => 'Abu Dawud 1047';
+
+  @override
+  String get macPrayerMenuLineFridayHour =>
+      'Saat mustajab hari Jumaat: “Carilah ia pada saat terakhir selepas Asar.”';
+
+  @override
+  String get macPrayerMenuSourceFridayHour => 'Abu Dawud 1048';
+
+  @override
+  String get macPrayerQuitTitle => 'Keluar dari Huda?';
+
+  @override
+  String get macPrayerQuitFocus =>
+      'Mod Fokus tidak akan muncul pada waktu solat sehingga anda membuka Huda semula.';
+
+  @override
+  String get macPrayerQuitAdhan =>
+      'Azan penuh tidak akan dimainkan sehingga anda membuka Huda semula.';
+
+  @override
+  String macPrayerQuitNotifications(String date) {
+    return 'Pemberitahuan solat diteruskan sehingga $date. Buka Huda sebelum itu untuk melanjutkannya.';
+  }
+
+  @override
+  String get macPrayerQuitMenu => 'Waktu solat hilang dari bar menu.';
+
+  @override
+  String get macPrayerQuitQuran =>
+      'Bacaan al-Quran yang sedang dimainkan akan berhenti.';
+
+  @override
+  String get macPrayerQuitRadio => 'Radio al-Quran akan berhenti.';
+
+  @override
+  String get macPrayerQuitAudiobook =>
+      'Buku audio yang sedang dimainkan akan berhenti.';
+
+  @override
+  String get macPrayerQuitAudio => 'Audio yang sedang dimainkan akan berhenti.';
+
+  @override
+  String get macPrayerQuitDownloads =>
+      'Muat turun yang sedang berjalan akan berhenti.';
+
+  @override
+  String get macPrayerQuitDontAsk => 'Jangan tanya lagi';
+
+  @override
+  String get macPrayerQuitAsk => 'Tanya sebelum keluar';
+
+  @override
+  String get macPrayerQuitAskHint =>
+      'Huda memberitahu apa yang akan berhenti, seperti azan, mod Fokus, audio atau muat turun.';
 }

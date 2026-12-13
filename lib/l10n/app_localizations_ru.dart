@@ -6813,4 +6813,206 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get windowsPrayerShowTray => 'Показывать значок в трее';
+
+  @override
+  String get macPrayerMenuNow => 'Сейчас';
+
+  @override
+  String macPrayerMenuUntil(String prayer, String time) {
+    return 'до $prayer в $time';
+  }
+
+  @override
+  String macPrayerMenuSince(String prayer, String time) {
+    return 'после $prayer в $time';
+  }
+
+  @override
+  String macPrayerMenuUntilIqamah(String prayer, String time) {
+    return 'до икамы · $prayer начался $time назад';
+  }
+
+  @override
+  String macPrayerMenuArrived(String prayer, String time) {
+    return 'Время $prayer · икама через $time';
+  }
+
+  @override
+  String macPrayerMenuAdhanPlaying(String prayer) {
+    return 'Азан на $prayer';
+  }
+
+  @override
+  String get macPrayerMenuStop => 'Остановить';
+
+  @override
+  String get macPrayerMenuOpenSettings => 'Открыть настройки';
+
+  @override
+  String get macPrayerMenuAttention => 'Напоминания о молитве требуют внимания';
+
+  @override
+  String get macPrayerMenuSecondShort => 'с';
+
+  @override
+  String get macPrayerMenuLineWudu => '«Ключ к молитве — очищение».';
+
+  @override
+  String get macPrayerMenuSourceWudu => 'Абу Дауд 61 · ат-Тирмизи 3';
+
+  @override
+  String get macPrayerMenuLineAdhan =>
+      '«Когда слышите призыв, повторяйте то, что говорит муэдзин».';
+
+  @override
+  String get macPrayerMenuSourceAdhan => 'аль-Бухари 611';
+
+  @override
+  String get macPrayerMenuLineIqamah =>
+      '«Мольба между азаном и икамой не отвергается».';
+
+  @override
+  String get macPrayerMenuSourceIqamah => 'Абу Дауд 521 · ат-Тирмизи 212';
+
+  @override
+  String get macPrayerMenuLineFajrSunnah =>
+      '«Два ракаата фаджра лучше этого мира и всего, что в нём».';
+
+  @override
+  String get macPrayerMenuSourceFajrSunnah => 'Муслим 725';
+
+  @override
+  String get macPrayerMenuLineMorning =>
+      '«И прославляй хвалой своего Господа до восхода солнца».';
+
+  @override
+  String get macPrayerMenuSourceMorning => 'Каф 50:39';
+
+  @override
+  String get macPrayerMenuLineDuha =>
+      'Двух ракаатов духа достаточно вместо милостыни за каждый сустав.';
+
+  @override
+  String get macPrayerMenuSourceDuha => 'Муслим 720';
+
+  @override
+  String get macPrayerMenuLineBeforeDhuhr =>
+      'Пророк ﷺ никогда не оставлял четыре ракаата перед зухром.';
+
+  @override
+  String get macPrayerMenuSourceBeforeDhuhr => 'аль-Бухари 1182';
+
+  @override
+  String get macPrayerMenuLineMiddle =>
+      '«Оберегайте молитвы, и среднюю молитву».';
+
+  @override
+  String get macPrayerMenuSourceMiddle => 'аль-Бакара 2:238';
+
+  @override
+  String get macPrayerMenuLineBeforeAsr =>
+      '«Да помилует Аллах того, кто молится четыре ракаата перед асром».';
+
+  @override
+  String get macPrayerMenuSourceBeforeAsr => 'Абу Дауд 1271 · ат-Тирмизи 430';
+
+  @override
+  String get macPrayerMenuLineEvening =>
+      '«Пречист Аллах, когда вы встречаете вечер и когда встречаете утро».';
+
+  @override
+  String get macPrayerMenuSourceEvening => 'ар-Рум 30:17';
+
+  @override
+  String get macPrayerMenuLineAfterMaghrib =>
+      'Пророк ﷺ совершал два ракаата после магриба у себя дома.';
+
+  @override
+  String get macPrayerMenuSourceAfterMaghrib => 'аль-Бухари 1180';
+
+  @override
+  String get macPrayerMenuLineWitr =>
+      '«Сделайте витр последней из ваших ночных молитв».';
+
+  @override
+  String get macPrayerMenuSourceWitr => 'аль-Бухари 998';
+
+  @override
+  String get macPrayerMenuLineKursi =>
+      'Ложась спать, читай аят аль-Курси: страж от Аллаха будет с тобой до утра.';
+
+  @override
+  String get macPrayerMenuSourceKursi => 'аль-Бухари 5010';
+
+  @override
+  String get macPrayerMenuLineLastThird =>
+      'Последняя треть ночи: «Кто взывает ко Мне, чтобы Я ответил ему?»';
+
+  @override
+  String get macPrayerMenuSourceLastThird => 'аль-Бухари 1145 · Муслим 758';
+
+  @override
+  String get macPrayerMenuLineKahf =>
+      '«Кто прочтёт аль-Кахф в пятницу, тому засияет свет между двумя пятницами».';
+
+  @override
+  String get macPrayerMenuSourceKahf => 'Сахих аль-Джами 6470';
+
+  @override
+  String get macPrayerMenuLineSalawat =>
+      'В пятницу: «Призывайте на меня побольше благословений в этот день».';
+
+  @override
+  String get macPrayerMenuSourceSalawat => 'Абу Дауд 1047';
+
+  @override
+  String get macPrayerMenuLineFridayHour =>
+      'Час ответа в пятницу: «Ищите его в последний час после асра».';
+
+  @override
+  String get macPrayerMenuSourceFridayHour => 'Абу Дауд 1048';
+
+  @override
+  String get macPrayerQuitTitle => 'Выйти из Huda?';
+
+  @override
+  String get macPrayerQuitFocus =>
+      'Режим фокусировки не появится во время намаза, пока вы снова не откроете Huda.';
+
+  @override
+  String get macPrayerQuitAdhan =>
+      'Полный азан не прозвучит, пока вы снова не откроете Huda.';
+
+  @override
+  String macPrayerQuitNotifications(String date) {
+    return 'Уведомления о намазе продолжатся до $date. Откройте Huda раньше, чтобы продлить их.';
+  }
+
+  @override
+  String get macPrayerQuitMenu => 'Время намаза исчезнет из строки меню.';
+
+  @override
+  String get macPrayerQuitQuran => 'Текущее чтение Корана остановится.';
+
+  @override
+  String get macPrayerQuitRadio => 'Радио Корана остановится.';
+
+  @override
+  String get macPrayerQuitAudiobook => 'Текущая аудиокнига остановится.';
+
+  @override
+  String get macPrayerQuitAudio => 'Текущее аудио остановится.';
+
+  @override
+  String get macPrayerQuitDownloads => 'Текущие загрузки остановятся.';
+
+  @override
+  String get macPrayerQuitDontAsk => 'Больше не спрашивать';
+
+  @override
+  String get macPrayerQuitAsk => 'Спрашивать перед выходом';
+
+  @override
+  String get macPrayerQuitAskHint =>
+      'Huda сообщит, что остановится: азан, режим фокусировки, аудио или загрузки.';
 }

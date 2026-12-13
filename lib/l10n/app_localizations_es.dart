@@ -6829,4 +6829,210 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get windowsPrayerShowTray => 'Mostrar icono en la bandeja';
+
+  @override
+  String get macPrayerMenuNow => 'Ahora';
+
+  @override
+  String macPrayerMenuUntil(String prayer, String time) {
+    return 'hasta $prayer a las $time';
+  }
+
+  @override
+  String macPrayerMenuSince(String prayer, String time) {
+    return 'desde $prayer a las $time';
+  }
+
+  @override
+  String macPrayerMenuUntilIqamah(String prayer, String time) {
+    return 'hasta la iqama · $prayer empezó hace $time';
+  }
+
+  @override
+  String macPrayerMenuArrived(String prayer, String time) {
+    return 'Es la hora de $prayer · iqama en $time';
+  }
+
+  @override
+  String macPrayerMenuAdhanPlaying(String prayer) {
+    return 'Adhan de $prayer';
+  }
+
+  @override
+  String get macPrayerMenuStop => 'Detener';
+
+  @override
+  String get macPrayerMenuOpenSettings => 'Abrir ajustes';
+
+  @override
+  String get macPrayerMenuAttention =>
+      'Los recordatorios de oración requieren atención';
+
+  @override
+  String get macPrayerMenuSecondShort => 's';
+
+  @override
+  String get macPrayerMenuLineWudu =>
+      '«La llave de la oración es la purificación».';
+
+  @override
+  String get macPrayerMenuSourceWudu => 'Abu Dawud 61 · Tirmidhi 3';
+
+  @override
+  String get macPrayerMenuLineAdhan =>
+      '«Cuando oigáis la llamada, decid lo mismo que dice el almuédano».';
+
+  @override
+  String get macPrayerMenuSourceAdhan => 'Bujari 611';
+
+  @override
+  String get macPrayerMenuLineIqamah =>
+      '«La súplica entre el adhan y la iqama no es rechazada».';
+
+  @override
+  String get macPrayerMenuSourceIqamah => 'Abu Dawud 521 · Tirmidhi 212';
+
+  @override
+  String get macPrayerMenuLineFajrSunnah =>
+      '«Las dos rakʿas del Fayr son mejores que el mundo y todo lo que contiene».';
+
+  @override
+  String get macPrayerMenuSourceFajrSunnah => 'Muslim 725';
+
+  @override
+  String get macPrayerMenuLineMorning =>
+      '«Y glorifica con alabanzas a tu Señor antes de la salida del sol».';
+
+  @override
+  String get macPrayerMenuSourceMorning => 'Qaf 50:39';
+
+  @override
+  String get macPrayerMenuLineDuha =>
+      'Dos rakʿas de Duha bastan por la caridad debida por cada articulación.';
+
+  @override
+  String get macPrayerMenuSourceDuha => 'Muslim 720';
+
+  @override
+  String get macPrayerMenuLineBeforeDhuhr =>
+      'El Profeta ﷺ nunca dejaba las cuatro rakʿas antes del Duhr.';
+
+  @override
+  String get macPrayerMenuSourceBeforeDhuhr => 'Bujari 1182';
+
+  @override
+  String get macPrayerMenuLineMiddle =>
+      '«Cumplid las oraciones, y la oración del medio».';
+
+  @override
+  String get macPrayerMenuSourceMiddle => 'Al-Baqara 2:238';
+
+  @override
+  String get macPrayerMenuLineBeforeAsr =>
+      '«Que Allah tenga misericordia de quien reza cuatro antes del Asr».';
+
+  @override
+  String get macPrayerMenuSourceBeforeAsr => 'Abu Dawud 1271 · Tirmidhi 430';
+
+  @override
+  String get macPrayerMenuLineEvening =>
+      '«Glorificad a Allah al llegar la tarde y al llegar la mañana».';
+
+  @override
+  String get macPrayerMenuSourceEvening => 'Ar-Rum 30:17';
+
+  @override
+  String get macPrayerMenuLineAfterMaghrib =>
+      'El Profeta ﷺ rezaba dos rakʿas después del Magrib en su casa.';
+
+  @override
+  String get macPrayerMenuSourceAfterMaghrib => 'Bujari 1180';
+
+  @override
+  String get macPrayerMenuLineWitr =>
+      '«Haced del witr la última de vuestras oraciones de la noche».';
+
+  @override
+  String get macPrayerMenuSourceWitr => 'Bujari 998';
+
+  @override
+  String get macPrayerMenuLineKursi =>
+      'Al acostarte, recita Ayat al-Kursi: un guardián de Allah permanece contigo hasta la mañana.';
+
+  @override
+  String get macPrayerMenuSourceKursi => 'Bujari 5010';
+
+  @override
+  String get macPrayerMenuLineLastThird =>
+      'El último tercio de la noche: «¿Quién Me invoca para que le responda?»';
+
+  @override
+  String get macPrayerMenuSourceLastThird => 'Bujari 1145 · Muslim 758';
+
+  @override
+  String get macPrayerMenuLineKahf =>
+      '«Quien lea al-Kahf el viernes, tendrá una luz que brilla entre los dos viernes».';
+
+  @override
+  String get macPrayerMenuSourceKahf => 'Sahih al-Yamiʿ 6470';
+
+  @override
+  String get macPrayerMenuLineSalawat =>
+      'El viernes: «Pedid abundantes bendiciones para mí en él».';
+
+  @override
+  String get macPrayerMenuSourceSalawat => 'Abu Dawud 1047';
+
+  @override
+  String get macPrayerMenuLineFridayHour =>
+      'La hora de respuesta del viernes: «Buscadla en la última hora después del Asr».';
+
+  @override
+  String get macPrayerMenuSourceFridayHour => 'Abu Dawud 1048';
+
+  @override
+  String get macPrayerQuitTitle => '¿Salir de Huda?';
+
+  @override
+  String get macPrayerQuitFocus =>
+      'El modo Enfoque no aparecerá a la hora de la oración hasta que vuelvas a abrir Huda.';
+
+  @override
+  String get macPrayerQuitAdhan =>
+      'El adhan completo no sonará hasta que vuelvas a abrir Huda.';
+
+  @override
+  String macPrayerQuitNotifications(String date) {
+    return 'Las notificaciones de oración seguirán hasta el $date. Abre Huda antes para ampliarlas.';
+  }
+
+  @override
+  String get macPrayerQuitMenu =>
+      'Los horarios de oración desaparecen de la barra de menús.';
+
+  @override
+  String get macPrayerQuitQuran =>
+      'La recitación del Corán en curso se detendrá.';
+
+  @override
+  String get macPrayerQuitRadio => 'La radio del Corán se detendrá.';
+
+  @override
+  String get macPrayerQuitAudiobook => 'El audiolibro en curso se detendrá.';
+
+  @override
+  String get macPrayerQuitAudio => 'El audio en curso se detendrá.';
+
+  @override
+  String get macPrayerQuitDownloads => 'Las descargas en curso se detendrán.';
+
+  @override
+  String get macPrayerQuitDontAsk => 'No volver a preguntar';
+
+  @override
+  String get macPrayerQuitAsk => 'Preguntar antes de salir';
+
+  @override
+  String get macPrayerQuitAskHint =>
+      'Huda indica lo que se detendría, como el adhan, el modo Enfoque, el audio o las descargas.';
 }

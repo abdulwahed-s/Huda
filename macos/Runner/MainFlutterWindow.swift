@@ -22,7 +22,12 @@ class MainFlutterWindow: NSWindow {
 
   override func close() {
     super.close()
-    if let delegate = NSApp.delegate as? AppDelegate, !delegate.prayerService.backgroundEnabled {
+    guard let delegate = NSApp.delegate as? AppDelegate else { return }
+    if delegate.prayerService.backgroundEnabled {
+      // Closed some other way than performClose (e.g. accessibility's close
+      // action): leave the Dock the same way, menu bar only.
+      NSApp.setActivationPolicy(.accessory)
+    } else {
       NSApp.terminate(nil)
     }
   }
@@ -126,6 +131,12 @@ class MainFlutterWindow: NSWindow {
       case "setPresentation":
         guard let arguments = call.arguments as? [String: Any], menu.setPresentation(arguments) else {
           result(FlutterError(code: "invalid_presentation", message: "Invalid prayer menu labels.", details: nil))
+          return
+        }
+        result(nil)
+      case "setEngravings":
+        guard let arguments = call.arguments as? [String: Any], menu.setEngravings(arguments) else {
+          result(FlutterError(code: "invalid_engravings", message: "Invalid prayer menu engravings.", details: nil))
           return
         }
         result(nil)
@@ -252,6 +263,10 @@ class MainFlutterWindow: NSWindow {
   override func performClose(_ sender: Any?) {
     if (NSApp.delegate as? AppDelegate)?.prayerService.backgroundEnabled == true {
       orderOut(sender)
+      // Huda stays in the menu bar only. The Dock presence follows the
+      // window, never the menu popover, so opening the popover can't move
+      // the user to another app or Space.
+      NSApp.setActivationPolicy(.accessory)
     } else {
       super.performClose(sender)
     }
@@ -429,6 +444,7 @@ enum ReminderNotificationsChannel {
   /// A tapped notification with a payload: Flutter opens its page.
   static func tapped(_ payload: String) {
     DispatchQueue.main.async {
+      (NSApp.delegate as? AppDelegate)?.revealMainWindow()
       pendingTap = payload
       channel?.invokeMethod("tapped", arguments: nil)
     }
