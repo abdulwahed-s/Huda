@@ -97,7 +97,10 @@ enum MacPrayerJSON {
     return try JSONDecoder().decode(type, from: data)
   }
   static func object<T: Encodable>(_ value: T) throws -> [String: Any] {
-    try JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as! [String: Any]
+    guard let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(value)) as? [String: Any] else {
+      throw MacPrayerError.invalid("Configuration did not encode as an object.")
+    }
+    return object
   }
   static func iso(_ date: Date) -> String {
     let formatter = ISO8601DateFormatter()

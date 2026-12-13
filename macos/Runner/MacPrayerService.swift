@@ -104,11 +104,12 @@ final class MacPrayerService {
     workspaceObservers.append(workspace.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
       self?.suspended = true; self?.stopLiveEffects(); self?.invalidateDueTimer()
     })
-    for name in [NSWorkspace.didWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
-      workspaceObservers.append(workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-        self?.resumeWithoutStaleEffects()
-      })
-    }
+    workspaceObservers.append(workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+      self?.resumeWithoutStaleEffects()
+    })
+    workspaceObservers.append(workspace.addObserver(forName: NSWorkspace.sessionDidBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+      self?.setLocked(false)
+    })
     workspaceObservers.append(workspace.addObserver(forName: NSWorkspace.sessionDidResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
       self?.setLocked(true)
     })
@@ -140,16 +141,23 @@ final class MacPrayerService {
   }
   private func stopLiveEffects() { audio.stop(); panels.dismiss(force: true) }
   private func setLocked(_ value: Bool) {
+    guard value != locked else { return }
     locked = value
     if value {
       panels.dismiss(force: true)
       if !configuration.experience.allowLockedAudio { audio.stop() }
-    } else { resumeWithoutStaleEffects() }
+    } else {
+      // An adhan allowed to play while locked keeps playing after unlock;
+      // Focus was already closed at lock and isn't shown late.
+      resumeWithoutStaleEffects(stoppingLiveEffects: false)
+    }
     emit()
   }
-  private func resumeWithoutStaleEffects() {
+  /// After sleep or a clock change, due effects may be stale: stop them and
+  /// re-arm from now. Unlocking only re-arms.
+  private func resumeWithoutStaleEffects(stoppingLiveEffects: Bool = true) {
     suspended = false
-    stopLiveEffects()
+    if stoppingLiveEffects { stopLiveEffects() }
     rebuildDue(preserveNearDue: false)
     reconcile()
   }
@@ -200,13 +208,25 @@ final class MacPrayerService {
     dueTimer?.invalidate(); dueTimer = nil
     if let dueActivity { ProcessInfo.processInfo.endActivity(dueActivity) }; dueActivity = nil
   }
+  /// How long before a live adhan/Focus effect App Nap is held off. App Nap
+  /// may delay a coarse timer by tens of seconds; this leaves room for that.
+  static let liveEffectLead: TimeInterval = 5 * 60
   private func armDueTimer() {
     invalidateDueTimer()
     guard started, !suspended, let next = due.first else { return }
     // An absolute wall-clock fire date is re-armed after clock/wake changes.
-    // Disable App Nap while waiting for an opted-in live media/panel effect.
     // Silent/short notifications are delivered by UNUserNotificationCenter.
-    if next.configuration.experience.playerAudio || next.configuration.experience.mode == .focus {
+    let live = next.configuration.experience.playerAudio || next.configuration.experience.mode == .focus
+    let lead = next.event.instant.timeIntervalSinceNow - Self.liveEffectLead
+    if live && lead > 0 {
+      // Far from the prayer: a coarse wake-up, letting App Nap save energy.
+      let timer = Timer(fire: Date().addingTimeInterval(lead), interval: 0, repeats: false) { [weak self] _ in self?.armDueTimer() }
+      timer.tolerance = 60
+      RunLoop.main.add(timer, forMode: .common); dueTimer = timer
+      return
+    }
+    if live {
+      // Close to an opted-in live effect: keep the exact timer out of App Nap.
       dueActivity = ProcessInfo.processInfo.beginActivity(options: [.userInitiatedAllowingIdleSystemSleep], reason: "Waiting for the next prayer reminder")
     }
     let timer = Timer(fire: next.event.instant, interval: 0, repeats: false) { [weak self] _ in self?.dispatchDue() }
@@ -278,10 +298,10 @@ final class MacPrayerService {
     let event = due.event, config = due.configuration
     let dictionary = event.dictionary(strings: config.strings)
     let content = UNMutableNotificationContent()
-    content.title = dictionary["title"] as! String
-    content.body = dictionary["body"] as! String
+    content.title = dictionary["title"] as? String ?? (config.strings[event.prayer] ?? event.prayer.capitalized)
+    content.body = dictionary["body"] as? String ?? ""
     let short = config.legacyNotifications || config.experience.mode == .adhan && config.experience.delivery == .short
-    content.sound = short && sound != nil ? UNNotificationSound(named: UNNotificationSoundName(sound!)) : nil
+    content.sound = short ? sound.map { UNNotificationSound(named: UNNotificationSoundName($0)) } : nil
     if #available(macOS 12.0, *) {
       content.interruptionLevel = config.experience.timeSensitive && Self.supportsTimeSensitive ? .timeSensitive : .active
     }
@@ -452,11 +472,14 @@ final class MacPrayerService {
   }
   private func finishReconcile(_ completion: (() -> Void)?) {
     reconciling = false; emit(); completion?()
-    if !deferredCommands.isEmpty {
+    // Run every queued command. One that reconciles again resumes the rest
+    // when it finishes; ones that don't (startup, stale revision, errors)
+    // must not leave the others waiting for the next maintenance pass.
+    while !deferredCommands.isEmpty && !reconciling {
       let (call, result) = deferredCommands.removeFirst()
       handle(call, result: result)
-      return
     }
+    if reconciling { return }
     if needsReconcile { needsReconcile = false; reconcile(); return }
     if queueError != nil && retryCount < 3 && started {
       retryCount += 1
