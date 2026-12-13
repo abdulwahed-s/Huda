@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:prayer_time_plus/prayer_time_plus.dart';
+import 'package:huda/core/services/prayer_display_name.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/checklist_item.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -44,12 +47,16 @@ class ChecklistGroups extends StatelessWidget {
     required this.editable,
     required this.onToggle,
     required this.onRemove,
+    required this.date,
     this.columns = 1,
     this.revealFrom = 0,
   });
 
   final List<ChecklistItem> items;
   final Map<String, bool> completed;
+
+  /// The day shown: on a Friday the default Dhuhr item reads Jumu'ah.
+  final DateTime date;
 
   final bool editable;
   final void Function(ChecklistItem item, bool done) onToggle;
@@ -79,7 +86,7 @@ class ChecklistGroups extends StatelessWidget {
               HudaSectionHeader(
                 checklistGroupName(l10n, type),
                 trailing: Text(
-                  '$done/${rows.length}',
+                  context.hudaFormat.digits('$done/${rows.length}'),
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -101,6 +108,7 @@ class ChecklistGroups extends StatelessWidget {
                       ChecklistRow(
                         key: ValueKey('checklist-row-${rows[i].id}'),
                         item: rows[i],
+                        date: date,
                         done: completed[rows[i].id] == true,
                         editable: editable,
                         onToggle: (done) => onToggle(rows[i], done),
@@ -154,9 +162,13 @@ class ChecklistRow extends StatelessWidget {
     required this.editable,
     required this.onToggle,
     this.onRemove,
+    this.date,
   });
 
   final ChecklistItem item;
+
+  /// The day shown, for Friday's Jumu'ah.
+  final DateTime? date;
   final bool done;
   final bool editable;
   final ValueChanged<bool> onToggle;
@@ -204,7 +216,13 @@ class ChecklistRow extends StatelessWidget {
                                 ? theme.colorScheme.onSurfaceVariant
                                 : theme.colorScheme.onSurface,
                           ),
-                          child: Text(item.title),
+                          child: Text(
+                            item.isDefault &&
+                                    item.id == 'dhuhr' &&
+                                    isJumuah(Prayer.dhuhr, date)
+                                ? l10n.jumuahPrayer
+                                : item.title,
+                          ),
                         ),
                         if (repeats)
                           Text(

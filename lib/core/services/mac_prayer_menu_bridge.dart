@@ -246,6 +246,8 @@ class MacPrayerMenuBridge {
       'asr': l10n.asr,
       'maghrib': l10n.maghrib,
       'isha': l10n.isha,
+      // Friday's Dhuhr; the native side picks it by date.
+      'jumuah': l10n.jumuah,
       'stopAdhan': l10n.windowsPrayerStopAdhan,
       'dismissFocus': l10n.windowsPrayerDismissFocus,
       'serviceError': l10n.macPrayerApplyError,

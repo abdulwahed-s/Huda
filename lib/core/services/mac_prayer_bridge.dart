@@ -209,6 +209,8 @@ class MacPrayerBridge {
       'asr': l10n.asr,
       'maghrib': l10n.maghrib,
       'isha': l10n.isha,
+      // Friday's Dhuhr; the native side picks it by date.
+      'jumuah': l10n.jumuah,
     };
     await _call('setPresentation', {
       'locale': l10n.localeName,

@@ -395,6 +395,7 @@ class _IslamicChecklistScreenState extends State<IslamicChecklistScreen> {
               revealFrom: revealFrom,
               onToggle: (item, done) => _toggle(state, item, done),
               onRemove: _remove,
+              date: state.currentDate,
             ),
           ),
         ),

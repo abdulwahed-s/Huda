@@ -479,6 +479,8 @@ abstract final class LinuxPrayerTrayBridge {
         'asr': l10n.asr,
         'maghrib': l10n.maghrib,
         'isha': l10n.isha,
+        // Friday's Dhuhr; the native side picks it by date.
+        'jumuah': l10n.jumuah,
         'prayerTimes': l10n.prayerTimes,
         'prayerSettings': l10n.macPrayerMenuSettings,
         'openHuda': l10n.windowsPrayerOpenHuda,
@@ -512,6 +514,8 @@ abstract final class LinuxPrayerTrayBridge {
           'asr': l10n.asr,
           'maghrib': l10n.maghrib,
           'isha': l10n.isha,
+          // Friday's Dhuhr; the native side picks it by date.
+          'jumuah': l10n.jumuah,
         }.entries) ...{
           '${entry.key}Title': l10n.notificationPrayerTimeTitle(entry.value),
           '${entry.key}Body': l10n.notificationPrayerTimeBody(entry.value),

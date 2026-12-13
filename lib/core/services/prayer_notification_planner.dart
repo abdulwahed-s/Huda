@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:huda/core/services/prayer_display_name.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/services/prayer_location_generation.dart';
 import 'package:huda/core/services/prayer_notification_models.dart';
@@ -163,7 +164,13 @@ class PrayerNotificationPlanner {
           scheduleTimeZoneName,
         );
 
-        final prayerName = _prayerName(prayer, localizations);
+        // Named from the prayer's own date in the prayer time zone, not
+        // today's: a Friday scheduled on Thursday reads Jumu'ah.
+        final prayerName = prayerDisplayName(
+          localizations,
+          prayer,
+          scheduledTime,
+        );
         final windowsSettings = configuration.windowsExperience;
         var body = localizations.notificationPrayerTimeBody(prayerName);
         if (windowsSettings?.configured == true) {
@@ -224,24 +231,6 @@ class PrayerNotificationPlanner {
       return lookupAppLocalizations(Locale(localeCode));
     } catch (_) {
       return lookupAppLocalizations(const Locale('en'));
-    }
-  }
-
-  String _prayerName(Prayer prayer, AppLocalizations localizations) {
-    switch (prayer) {
-      case Prayer.fajr:
-        return localizations.fajr;
-      case Prayer.dhuhr:
-        return localizations.dhuhr;
-      case Prayer.asr:
-        return localizations.asr;
-      case Prayer.maghrib:
-        return localizations.maghrib;
-      case Prayer.isha:
-        return localizations.isha;
-      case Prayer.sunrise:
-      case Prayer.none:
-        return prayer.name;
     }
   }
 }

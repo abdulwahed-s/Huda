@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'package:huda/core/services/prayer_display_name.dart';
 import 'package:huda/core/services/prayer_iqamah_settings.dart';
 import 'package:huda/core/services/prayer_iqamah_sync.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -786,33 +787,18 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
     );
   }
 
-  String _getLocalizedPrayerNameForCountdown(Prayer prayer) {
+  /// The countdown's name for that day's prayer: Jumu'ah on Friday, judged
+  /// in the prayer time zone.
+  String _getLocalizedPrayerNameForCountdown(Prayer prayer, DateTime instant) {
     final localizations = _localizations;
     if (localizations == null) {
       return _getPrayerDisplayName(prayer);
     }
-
-    return _getLocalizedPrayerName(prayer, localizations);
-  }
-
-  String _getLocalizedPrayerName(
-    Prayer prayer,
-    AppLocalizations localizations,
-  ) {
-    switch (prayer) {
-      case Prayer.fajr:
-        return localizations.fajr;
-      case Prayer.dhuhr:
-        return localizations.dhuhr;
-      case Prayer.asr:
-        return localizations.asr;
-      case Prayer.maghrib:
-        return localizations.maghrib;
-      case Prayer.isha:
-        return localizations.isha;
-      default:
-        return _getPrayerDisplayName(prayer);
-    }
+    final zone = prayerTimeZoneId;
+    final wall = zone == null
+        ? instant.toLocal()
+        : PrayerTimeZoneService.wallClockAtInstant(instant.toUtc(), zone);
+    return prayerDisplayName(localizations, prayer, wall);
   }
 
   Future<void> scheduleNotificationsForToday(
@@ -1778,7 +1764,10 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
       throw Exception('No upcoming prayer time available in the next 7 days');
     }
     return NextPrayerInfo(
-      name: _getLocalizedPrayerNameForCountdown(moment.prayer),
+      name: _getLocalizedPrayerNameForCountdown(
+        moment.prayer,
+        moment.prayerInstant,
+      ),
       time: moment.prayerInstant,
       isPastPrayer: moment.isElapsed,
       secondsPassed: moment.isElapsed

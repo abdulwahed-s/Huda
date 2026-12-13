@@ -667,6 +667,8 @@ abstract final class WindowsPrayerTaskbarBridge {
       'asr': l10n.asr,
       'maghrib': l10n.maghrib,
       'isha': l10n.isha,
+      // Friday's Dhuhr; the native side picks it by date.
+      'jumuah': l10n.jumuah,
       'prayerStopAdhan': l10n.windowsPrayerStopAdhan,
       'prayerDismissFocus': l10n.windowsPrayerDismissFocus,
       'prayerFocusMessage': l10n.windowsPrayerFocusMessage,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/core/services/prayer_audio_library.dart';
+import 'package:huda/core/services/prayer_display_name.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
 extension PrayerAlertLabels on AppLocalizations {
@@ -13,13 +14,11 @@ extension PrayerAlertLabels on AppLocalizations {
       ? prayerAlertDefaultAdhan
       : reciter.name(locale);
 
-  String prayerName(String prayer) => switch (prayer) {
-    'fajr' => fajr,
-    'dhuhr' => dhuhr,
-    'asr' => asr,
-    'maghrib' => maghrib,
-    _ => isha,
-  };
+  /// The prayer slot's name for settings (Dhuhr stays Dhuhr). Pass [date]
+  /// when the text is about that day's prayer, so Friday reads Jumu'ah.
+  String prayerName(String prayer, [DateTime? date]) =>
+      prayerDisplayNameForKey(this, prayer == 'fajr' || prayer == 'dhuhr' ||
+              prayer == 'asr' || prayer == 'maghrib' ? prayer : 'isha', date);
 
   String alertStyle(PrayerAlertStyle style) => switch (style) {
     PrayerAlertStyle.off => prayerAlertStyleOff,
