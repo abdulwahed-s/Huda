@@ -7,7 +7,9 @@ import 'package:huda/core/services/quran_widget_service.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/app_fonts.dart';
 import 'package:huda/core/theme/huda_haptics_setting.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/theme/huda_text_scale.dart';
+import 'package:huda/core/theme/huda_time_format.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:huda/core/mixins/safe_emit.dart';
 
@@ -24,6 +26,12 @@ class ThemeState {
   /// OLED screens. Light mode ignores it.
   final bool pureBlack;
 
+  /// "Numerals" (Settings, Appearance): the digits used across the app.
+  final HudaNumerals numerals;
+
+  /// "Time format" (Settings, Appearance): 12- or 24-hour times app-wide.
+  final HudaTimeFormat timeFormat;
+
   ThemeState({
     required this.themeMode,
     required this.textScaleFactor,
@@ -31,6 +39,8 @@ class ThemeState {
     required this.fontFamily,
     this.hapticsEnabled = true,
     this.pureBlack = false,
+    this.numerals = HudaNumerals.automatic,
+    this.timeFormat = HudaTimeFormat.automatic,
   });
 
   ThemeState copyWith({
@@ -40,6 +50,8 @@ class ThemeState {
     String? fontFamily,
     bool? hapticsEnabled,
     bool? pureBlack,
+    HudaNumerals? numerals,
+    HudaTimeFormat? timeFormat,
   }) {
     return ThemeState(
       themeMode: themeMode ?? this.themeMode,
@@ -48,6 +60,8 @@ class ThemeState {
       fontFamily: fontFamily ?? this.fontFamily,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       pureBlack: pureBlack ?? this.pureBlack,
+      numerals: numerals ?? this.numerals,
+      timeFormat: timeFormat ?? this.timeFormat,
     );
   }
 }
@@ -109,6 +123,14 @@ class ThemeCubit extends Cubit<ThemeState>
     final savedHaptics =
         prefs.getData(key: HudaHapticsSetting.storageKey) != false;
     final savedPureBlack = prefs.getData(key: _pureBlackKey) == true;
+    final savedNumerals = HudaNumerals.fromStorage(
+      prefs.getDataString(key: HudaNumerals.storageKey),
+      legacyWidget: prefs.getDataString(key: HudaNumerals.legacyWidgetKey),
+    );
+    final savedTimeFormat = HudaTimeFormat.fromStorage(
+      prefs.getDataString(key: HudaTimeFormat.storageKey),
+      legacyWidget: prefs.getDataString(key: HudaTimeFormat.legacyWidgetKey),
+    );
     HudaHapticsSetting.enabled = savedHaptics;
 
     ThemeMode themeMode;
@@ -133,6 +155,8 @@ class ThemeCubit extends Cubit<ThemeState>
       fontFamily: savedFont,
       hapticsEnabled: savedHaptics,
       pureBlack: savedPureBlack,
+      numerals: savedNumerals,
+      timeFormat: savedTimeFormat,
     ));
   }
 
@@ -187,6 +211,35 @@ class ThemeCubit extends Cubit<ThemeState>
     emit(state.copyWith(fontFamily: fontFamily));
 
     await QuranWidgetService.onThemeChanged();
+  }
+
+  /// The "Numerals" choice. The native widgets and companions still read
+  /// the old widget key, so it carries their closest equivalent.
+  Future<void> setNumerals(HudaNumerals numerals) async {
+    emit(state.copyWith(numerals: numerals));
+    final prefs = getIt<CacheHelper>();
+    await prefs.saveData(key: HudaNumerals.storageKey, value: numerals.name);
+    await prefs.saveData(
+      key: HudaNumerals.legacyWidgetKey,
+      value: numerals.legacyWidgetValue,
+    );
+    await _updateWidgetTheme();
+  }
+
+  /// The "Time format" choice. The native widgets and companions still read
+  /// the old widget key, so it carries the same value.
+  Future<void> setTimeFormat(HudaTimeFormat timeFormat) async {
+    emit(state.copyWith(timeFormat: timeFormat));
+    final prefs = getIt<CacheHelper>();
+    await prefs.saveData(
+      key: HudaTimeFormat.storageKey,
+      value: timeFormat.name,
+    );
+    await prefs.saveData(
+      key: HudaTimeFormat.legacyWidgetKey,
+      value: timeFormat.legacyWidgetValue,
+    );
+    await _updateWidgetTheme();
   }
 
   /// The "Pure black" switch. Home-screen widgets don't follow it.

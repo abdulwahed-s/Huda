@@ -17,6 +17,8 @@ import 'package:huda/presentation/widgets/settings/color_theme_picker.dart';
 import 'package:huda/presentation/widgets/settings/crash_reporting_settings_section.dart';
 import 'package:huda/presentation/widgets/settings/diagnostics_lab_section.dart';
 import 'package:huda/presentation/widgets/settings/font_picker.dart';
+import 'package:huda/presentation/widgets/settings/numerals_picker.dart';
+import 'package:huda/presentation/widgets/settings/time_format_picker.dart';
 import 'package:huda/presentation/widgets/settings/language_picker.dart';
 import 'package:huda/presentation/widgets/settings/settings_layout.dart';
 import 'package:huda/presentation/widgets/settings/text_size_slider.dart';
@@ -135,6 +137,18 @@ class SettingsAppearanceSection extends StatelessWidget {
               FontPicker(
                 selectedFont: state.fontFamily,
                 onFontSelected: themes.setFontFamily,
+              ),
+              gap(),
+              label(l10n.numerals, note: l10n.numeralsDescription),
+              NumeralsPicker(
+                selected: state.numerals,
+                onSelected: themes.setNumerals,
+              ),
+              gap(),
+              label(l10n.timeFormat, note: l10n.timeFormatDescription),
+              TimeFormatPicker(
+                selected: state.timeFormat,
+                onSelected: themes.setTimeFormat,
               ),
             ],
           ),

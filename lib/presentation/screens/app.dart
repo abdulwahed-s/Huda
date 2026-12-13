@@ -27,6 +27,7 @@ import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/widget_deep_link_handler.dart';
 import 'package:huda/core/services/gemini_service.dart';
 import 'package:huda/core/theme/app_colors.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/cubit/theme/theme_cubit.dart';
 import 'package:huda/cubit/localization/localization_cubit.dart';
@@ -260,12 +261,14 @@ class _AppState extends State<App> {
                         ? palette.accent
                         : palette.primary;
                     final menuL10n = AppLocalizations.of(context);
+                    // Time format (Settings): resolved here once, and the
+                    // MediaQuery below carries it to Material widgets.
+                    final use24HourClock = themeState.timeFormat.use24Hour(
+                      device: MediaQuery.alwaysUse24HourFormatOf(context),
+                    );
                     if (menuL10n != null) {
                       final numerals = getIt<CacheHelper>().getDataString(
                         key: 'prayerWidgetNumerals',
-                      );
-                      final clockMode = getIt<CacheHelper>().getDataString(
-                        key: 'prayer_widget_time_format',
                       );
                       unawaited(
                         LinuxPrayerTrayBridge.syncPresentation(
@@ -274,10 +277,7 @@ class _AppState extends State<App> {
                           colorTheme: themeState.colorTheme,
                           fontFamily: themeState.fontFamily,
                           textScale: effectiveTextScale,
-                          use24HourClock:
-                              clockMode == '24h' ||
-                              (clockMode != '12h' &&
-                                  MediaQuery.of(context).alwaysUse24HourFormat),
+                          use24HourClock: use24HourClock,
                           numerals:
                               numerals == 'arabic' ||
                                   (numerals == 'auto' &&
@@ -300,9 +300,7 @@ class _AppState extends State<App> {
                           primaryColor: nativeTint,
                           themeMode: themeState.themeMode,
                           fontFamily: themeState.fontFamily,
-                          use24HourClock: MediaQuery.of(
-                            context,
-                          ).alwaysUse24HourFormat,
+                          use24HourClock: use24HourClock,
                         ),
                       );
                       unawaited(
@@ -318,16 +316,14 @@ class _AppState extends State<App> {
                           menuL10n,
                           primaryColor: nativeTint.toARGB32(),
                           themeMode: themeState.themeMode.name,
-                          use24HourClock: MediaQuery.of(
-                            context,
-                          ).alwaysUse24HourFormat,
+                          use24HourClock: use24HourClock,
                           fontFamily: themeState.fontFamily,
                           textScale: effectiveTextScale,
                           numerals:
-                              getIt<CacheHelper>().getDataString(
-                                    key: 'prayerWidgetNumerals',
-                                  ) ==
-                                  'arabic'
+                              themeState.numerals.resolve(
+                                        menuL10n.localeName.split('_').first,
+                                      ) ==
+                                      DigitSystem.arabicIndic
                               ? 'eastern'
                               : 'western',
                         ).catchError((Object error) {
@@ -337,8 +333,13 @@ class _AppState extends State<App> {
                         }),
                       );
                     }
-                    return MediaQuery(
+                    return HudaNumeralsScope(
+                      numerals: themeState.numerals,
+                      timeFormat: themeState.timeFormat,
+                      use24HourClock: use24HourClock,
+                      child: MediaQuery(
                       data: MediaQuery.of(context).copyWith(
+                        alwaysUse24HourFormat: use24HourClock,
                         textScaler: CombinedTextScaler(
                           device: MediaQuery.textScalerOf(context),
                           factor: themeState.textScaleFactor.isFinite
@@ -349,6 +350,7 @@ class _AppState extends State<App> {
                       child: IOSFoldDisplayFeatures(
                         child: child ?? const SizedBox.shrink(),
                       ),
+                    ),
                     );
                   },
                 );
