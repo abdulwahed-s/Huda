@@ -1,5 +1,6 @@
 import 'package:dart_pdf_editor/dart_pdf_editor.dart';
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 
@@ -145,9 +146,9 @@ class _ScrubberTrack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pageNumber = metrics.currentPage + 1;
-    final pageLabel = AppLocalizations.of(
-      context,
-    )!.booksPageOf(pageNumber, metrics.pageCount);
+    final pageLabel = context.hudaFormat.localize(
+      AppLocalizations.of(context)!.booksPageOf(pageNumber, metrics.pageCount),
+    );
     final horizontalBubbleLimit = (trackMain - 136)
         .clamp(0.0, double.infinity)
         .toDouble();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/book_languages/book_languages_cubit.dart';
 import 'package:huda/data/models/books_detail_model.dart' as detail;
@@ -10,7 +11,7 @@ import 'package:huda/presentation/widgets/books/book_cover.dart';
 import 'package:huda/presentation/widgets/books/books_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
-import 'package:intl/intl.dart' show Bidi, DateFormat;
+import 'package:intl/intl.dart' show Bidi;
 
 typedef BookPerson = ({String role, String name});
 
@@ -234,7 +235,7 @@ class BookActions extends StatelessWidget {
       final percent = (progress * 100).clamp(0, 100).round();
       second = Semantics(
         liveRegion: true,
-        label: l10n.booksDownloading(percent),
+        label: context.hudaFormat.localize(l10n.booksDownloading(percent)),
         excludeSemantics: true,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
@@ -267,7 +268,7 @@ class BookActions extends StatelessWidget {
                   vertical: space.sm,
                 ),
                 child: Text(
-                  l10n.booksDownloading(percent),
+                  context.hudaFormat.localize(l10n.booksDownloading(percent)),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelLarge,
                 ),
@@ -307,9 +308,7 @@ class BookActions extends StatelessWidget {
                     book.savedOn == null
                         ? l10n.booksDownloadedNote
                         : l10n.booksDownloadedOn(
-                            DateFormat.yMMMd(
-                              Localizations.localeOf(context).toLanguageTag(),
-                            ).format(book.savedOn!),
+                            context.hudaFormat.date(book.savedOn!, 'yMMMd'),
                           ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

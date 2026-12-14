@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/book_progress_service.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/books/languages_cubit.dart';
@@ -274,8 +275,8 @@ class BooksContinueCard extends StatelessWidget {
     final total = progress.totalPages;
     final page = progress.pageNumber;
     final where = total > 0
-        ? l10n.booksPageOf(page, total)
-        : l10n.resumePage(page);
+        ? context.hudaFormat.localize(l10n.booksPageOf(page, total))
+        : context.hudaFormat.localize(l10n.resumePage(page));
     return Semantics(
       button: true,
       label: '${l10n.continueBook}: ${progress.title ?? ''}, $where',
@@ -355,7 +356,7 @@ class BooksOfflineNotice extends StatelessWidget {
         Text(l10n.noInternetConnection, style: theme.textTheme.titleSmall),
         SizedBox(height: space.xxs),
         Text(
-          l10n.showingDownloadedBooks(count),
+          context.hudaFormat.localize(l10n.showingDownloadedBooks(count)),
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -496,7 +497,7 @@ class BooksPager extends StatelessWidget {
                           }
                         : null,
                     child: Text(
-                      l10n.booksPageOf(page, pages),
+                      context.hudaFormat.localize(l10n.booksPageOf(page, pages)),
                       textAlign: TextAlign.center,
                     ),
                   ),

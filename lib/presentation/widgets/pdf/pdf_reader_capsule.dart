@@ -1,5 +1,6 @@
 import 'package:dart_pdf_editor/dart_pdf_editor.dart';
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
@@ -51,7 +52,7 @@ class PdfReaderCapsule extends StatelessWidget {
             ),
             Semantics(
               button: true,
-              label: '${l10n.booksPageOf(page, count)}. ${l10n.goToPage}',
+              label: '${context.hudaFormat.localize(l10n.booksPageOf(page, count))}. ${l10n.goToPage}',
               excludeSemantics: true,
               child: Tooltip(
                 message: l10n.goToPage,
@@ -64,7 +65,7 @@ class PdfReaderCapsule extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    '$page / $count',
+                    context.hudaFormat.digits('$page / $count'),
                     textDirection: TextDirection.ltr,
                   ),
                 ),

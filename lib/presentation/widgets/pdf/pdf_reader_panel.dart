@@ -1,5 +1,6 @@
 import 'package:dart_pdf_editor/dart_pdf_editor.dart';
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_search_field.dart';
@@ -316,8 +317,8 @@ class _SearchState extends State<_Search> {
                 Expanded(
                   child: Text(
                     l10n.matchesCount(
-                      (search.currentIndex + 1).toString(),
-                      matches.length.toString(),
+                      context.hudaFormat.number(search.currentIndex + 1),
+                      context.hudaFormat.number(matches.length),
                     ),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
@@ -455,7 +456,7 @@ class _Pages extends StatelessWidget {
           return Semantics(
             button: true,
             selected: current,
-            label: l10n.pageLabel('${index + 1}'),
+            label: l10n.pageLabel(context.hudaFormat.number(index + 1)),
             excludeSemantics: true,
             child: InkWell(
               onTap: () => onTap(index),
@@ -485,7 +486,7 @@ class _Pages extends StatelessWidget {
                   ),
                   SizedBox(height: space.xs),
                   Text(
-                    '${index + 1}',
+                    context.hudaFormat.number(index + 1),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: current
                           ? theme.colorScheme.primary

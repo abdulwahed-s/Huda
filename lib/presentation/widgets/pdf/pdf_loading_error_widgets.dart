@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/books/books_identity.dart';
@@ -54,7 +55,7 @@ class PdfLoadingWidget extends StatelessWidget {
                 if (progress != null) ...[
                   SizedBox(height: space.xs),
                   Text(
-                    '${(progress * 100).round()}%',
+                    context.hudaFormat.percent(progress),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontFeatures: const [FontFeature.tabularFigures()],
