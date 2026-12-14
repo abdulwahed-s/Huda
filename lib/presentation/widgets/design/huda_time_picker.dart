@@ -10,6 +10,7 @@ import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_lantern_border.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 
@@ -1747,32 +1748,57 @@ class HudaNextTime extends StatefulWidget {
 }
 
 class _HudaNextTimeState extends State<HudaNextTime> {
-  late final Timer _timer = Timer.periodic(
-    const Duration(seconds: 20),
-    (_) => setState(() {}),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _timer;
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    return Text(
-      hudaNextTimeLabel(context, widget.time, widget.clock()),
-      key: const ValueKey('huda-time-picker-next'),
-      textAlign: widget.textAlign,
-      style: theme.textTheme.bodyMedium?.copyWith(
+    final now = widget.clock();
+    final time = widget.time;
+    var next = DateTime(now.year, now.month, now.day, time.hour, time.minute);
+    final today = next.isAfter(now);
+    if (!today) {
+      next = DateTime(now.year, now.month, now.day + 1, time.hour, time.minute);
+    }
+    final format = context.hudaFormat;
+    final spoken = format.timeOfDay(time);
+    final when = today
+        ? l10n.remindersNextToday(spoken)
+        : l10n.remindersNextTomorrow(spoken);
+    final style = format.style(
+      theme.textTheme.bodyMedium!.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+    // "Today at 05:10 · 3h 2m", the countdown rolling as the wheel turns.
+    return Semantics(
+      label: hudaNextTimeLabel(context, time, now),
+      excludeSemantics: true,
+      child: Text.rich(
+        key: const ValueKey('huda-time-picker-next'),
+        TextSpan(
+          children: [
+            TextSpan(
+              text: '$when${format.separator}',
+            ),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: HudaCountdown(
+                target: next,
+                clock: widget.clock,
+                style: style.copyWith(color: theme.colorScheme.onSurface),
+                unitColor: style.color,
+                unitScale: 0.82,
+                smallUnitScale: 0.76,
+                spring: HudaSpring.focus,
+                // At the moment itself the next one is tomorrow.
+                onArrived: () => setState(() {}),
+              ),
+            ),
+          ],
+        ),
+        textAlign: widget.textAlign,
+        style: style,
       ),
     );
   }
