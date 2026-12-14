@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:hijri_plus/hijri_plus.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+/// Calendar words and numbers, on top of the app's [HudaFormat] (Numerals,
+/// Time format, app language).
 class CalendarFormat {
   CalendarFormat.of(BuildContext context)
     : l10n = AppLocalizations.of(context)!,
+      format = HudaFormat.of(context),
       _locale = Localizations.localeOf(context).toLanguageTag(),
-      _material = MaterialLocalizations.of(context),
-      _always24 = MediaQuery.alwaysUse24HourFormatOf(context);
+      _material = MaterialLocalizations.of(context);
 
   final AppLocalizations l10n;
+  final HudaFormat format;
   final String _locale;
   final MaterialLocalizations _material;
-  final bool _always24;
 
-  String number(int value) => (intl.NumberFormat.decimalPattern(
-    _locale,
-  )..turnOffGrouping()).format(value);
+  String number(int value) => format.number(value);
 
   String hijriMonth(int month) => [
     l10n.muharram,
@@ -40,34 +41,35 @@ class CalendarFormat {
   String hijriDate(HijriDate date) =>
       '${number(date.day)} ${hijriMonthYear(date)}';
 
-  String gregorianDate(DateTime date) =>
-      intl.DateFormat.yMMMMd(_locale).format(date);
+  String gregorianDate(DateTime date) => format.gregorianDate(date);
 
-  String weekday(DateTime date) => intl.DateFormat.EEEE(_locale).format(date);
+  String weekday(DateTime date) => format.weekday(date);
 
-  String weekdayShort(DateTime date) => intl.DateFormat.E(_locale).format(date);
+  String weekdayShort(DateTime date) => format.weekdayShort(date);
 
-  String dayMonthShort(DateTime date) =>
-      intl.DateFormat.MMMd(_locale).format(date);
+  String dayMonthShort(DateTime date) => format.dayMonthShort(date);
 
   String gregorianSpan(DateTime first, DateTime last) {
     final month = intl.DateFormat.MMMM(_locale);
     final year = intl.DateFormat.y(_locale);
     if (first.month == last.month && first.year == last.year) {
-      return intl.DateFormat.yMMMM(_locale).format(first);
+      return format.date(first, 'yMMMM');
     }
     if (first.year == last.year) {
-      return '${month.format(first)} – ${month.format(last)} '
-          '${year.format(last)}';
+      return format.localize(
+        '${month.format(first)} – ${month.format(last)} '
+        '${year.format(last)}',
+      );
     }
-    return '${intl.DateFormat.yMMM(_locale).format(first)} – '
-        '${intl.DateFormat.yMMM(_locale).format(last)}';
+    return '${format.date(first, 'yMMM')} – ${format.date(last, 'yMMM')}';
   }
 
-  String time(TimeOfDay time) =>
-      _material.formatTimeOfDay(time, alwaysUse24HourFormat: _always24);
+  String time(TimeOfDay time) => format.timeOfDay(time);
 
-  String timeOf(DateTime date) => time(TimeOfDay.fromDateTime(date));
+  String timeOf(DateTime date) => format.time(date);
+
+  /// Urdu shaping and the Bengali digits font for numbers in calendar text.
+  TextStyle style(TextStyle base) => format.style(base);
 
   int get firstDayOfWeek => _material.firstDayOfWeekIndex;
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hijri_plus/hijri_plus.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/hijri_calendar_service.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/hijri_event.dart';
@@ -456,7 +457,7 @@ class CalendarDayCell extends StatelessWidget {
       '${format.weekday(gregorian)} ${format.gregorianDate(gregorian)}',
       if (today) l10n.today,
       for (final occasion in occasions) occasionTitle(l10n, occasion.eventKey),
-      if (events.isNotEmpty) l10n.calendarEventsCount(events.length),
+      if (events.isNotEmpty) context.hudaFormat.localize(l10n.calendarEventsCount(events.length)),
     ].join(', ');
 
     final markSize = MediaQuery.textScalerOf(context).scale(12);

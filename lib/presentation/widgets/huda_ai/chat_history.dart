@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/insets.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/chat/chat_cubit.dart';
@@ -15,7 +16,6 @@ import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/huda_ai/huda_ai_identity.dart';
 import 'package:huda/presentation/widgets/huda_ai/huda_ai_text.dart';
 import 'package:huda/presentation/widgets/huda_ai/mode_switcher.dart';
-import 'package:intl/intl.dart';
 import 'package:huda/core/utils/text_utils.dart';
 
 Future<void> showHudaAiHistory(
@@ -580,14 +580,14 @@ class _HistoryEmpty extends StatelessWidget {
 }
 
 String _when(BuildContext context, DateTime at, AppLocalizations l10n) {
-  final locale = Localizations.localeOf(context).toLanguageTag();
+  final format = context.hudaFormat;
   final local = at.toLocal();
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(local.year, local.month, local.day);
   final days = today.difference(day).inDays;
-  if (days == 0) return '${l10n.today} ${DateFormat.jm(locale).format(local)}';
-  if (days > 0 && days < 7) return DateFormat.EEEE(locale).format(local);
-  if (local.year == now.year) return DateFormat.MMMd(locale).format(local);
-  return DateFormat.yMMMd(locale).format(local);
+  if (days == 0) return '${l10n.today} ${format.time(local)}';
+  if (days > 0 && days < 7) return format.weekday(local);
+  if (local.year == now.year) return format.date(local, 'MMMd');
+  return format.date(local, 'yMMMd');
 }

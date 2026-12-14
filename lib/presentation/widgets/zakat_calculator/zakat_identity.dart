@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/zakat_calculator/zakat_calculator_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -34,6 +35,14 @@ abstract final class ZakatAmounts {
   static String digits(double value) => _format.format(value);
 
   static int cents(double value) => (value * 100).round();
+
+  /// [format] in the app's Numerals, for display (fields stay Western).
+  static String shown(BuildContext context, String currency, double value) =>
+      context.hudaFormat.localize(format(currency, value));
+
+  /// [digits] in the app's Numerals, for display.
+  static String shownDigits(BuildContext context, double value) =>
+      context.hudaFormat.localize(digits(value));
 
   static String field(double value) {
     if (value <= 0) return '';
@@ -302,7 +311,7 @@ class ZakatCountUp extends StatelessWidget {
   Widget build(BuildContext context) {
     final motion = context.tokens.motion;
     final duration = motion.of(context, count);
-    final text = ZakatAmounts.format(currency, value);
+    final text = ZakatAmounts.shown(context, currency, value);
     // The status beside this figure changes at once. When nothing is due, show
     // zero immediately instead of counting down through stale amounts.
     final animate = value != 0 && duration != Duration.zero;
@@ -314,7 +323,7 @@ class ZakatCountUp extends StatelessWidget {
         duration: animate ? duration : Duration.zero,
         curve: motion.standard,
         builder: (context, shown, _) => Text(
-          ZakatAmounts.format(currency, shown),
+          ZakatAmounts.shown(context, currency, shown),
           maxLines: 1,
           textDirection: TextDirection.ltr,
           style: (style ?? DefaultTextStyle.of(context).style).copyWith(

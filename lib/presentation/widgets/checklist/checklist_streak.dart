@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/checklist/checklist_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
@@ -233,6 +235,7 @@ class _ChecklistStreakRecordState extends State<ChecklistStreakRecord>
                   centered: widget.centered,
                   textDirection: direction,
                   counterStyle: counter,
+                  digits: context.hudaFormat.digitSystem,
                 ),
               ),
             ),
@@ -252,18 +255,21 @@ String? checklistMergeCaption(AppLocalizations l10n, ChecklistMerge merge) =>
     };
 
 /// How the run reads in words: "23 days in a row · 3 weeks".
-String checklistRunLabel(AppLocalizations l10n, int days) {
+String checklistRunLabel(HudaFormat format, int days) {
+  final l10n = format.l10n;
   if (days <= 0) return l10n.checklistStreakStart;
   final run = ChecklistRun(days);
-  final months = run.months > 0 ? l10n.checklistStreakMonths(run.months) : null;
+  final months = run.months > 0
+      ? format.localize(l10n.checklistStreakMonths(run.months))
+      : null;
   final weeks = run.looseWeeks > 0
-      ? l10n.checklistStreakWeeks(run.looseWeeks)
+      ? format.localize(l10n.checklistStreakWeeks(run.looseWeeks))
       : null;
   final record = months != null && weeks != null
       ? l10n.checklistStreakMonthsWeeks(months, weeks)
       : months ?? weeks;
-  final count = l10n.checklistStreak(days);
-  return record == null ? count : '$count · $record';
+  final count = format.localize(l10n.checklistStreak(days));
+  return record == null ? count : '$count${format.separator}$record';
 }
 
 /// Beats of the merge, in milliseconds from the moment today completes.
@@ -448,6 +454,7 @@ class _RecordPainter extends CustomPainter {
     this.centered = false,
     this.textDirection = TextDirection.ltr,
     this.counterStyle,
+    this.digits = DigitSystem.western,
   });
 
   final ChecklistInlay inlay;
@@ -461,6 +468,9 @@ class _RecordPainter extends CustomPainter {
   final bool centered;
   final TextDirection textDirection;
   final TextStyle? counterStyle;
+
+  /// The Numerals setting, for the "×9" months counter.
+  final DigitSystem digits;
 
   bool get _rtl => textDirection == TextDirection.rtl;
 
@@ -488,6 +498,7 @@ class _RecordPainter extends CustomPainter {
       old.elapsed != elapsed ||
       old.centered != centered ||
       old.textDirection != textDirection ||
+      old.digits != digits ||
       old.inlay.deep != inlay.deep ||
       old.inlay.fillet != inlay.fillet ||
       old.surface != surface;
@@ -1245,8 +1256,8 @@ class _Frame {
       if (a <= 0) return;
       final painter = TextPainter(
         text: TextSpan(
-          text: '×$n',
-          style: style.copyWith(
+          text: '×${p.digits.number(n)}',
+          style: p.digits.style(style).copyWith(
             color: style.color?.withValues(
               alpha: (style.color?.a ?? 1) * a * alpha,
             ),

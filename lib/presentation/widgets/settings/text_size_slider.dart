@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/theme/theme_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 
 class TextSizeControl extends StatelessWidget {
   const TextSizeControl({super.key});
@@ -22,10 +22,7 @@ class TextSizeControl extends StatelessWidget {
     final scale = context.select<ThemeCubit, double>(
       (cubit) => cubit.state.textScaleFactor,
     );
-    final percent = NumberFormat.percentPattern(
-      Localizations.localeOf(context).toString(),
-    );
-    final value = percent.format(scale);
+    final value = context.hudaFormat.percent(scale);
     final isDefault = (scale - 1).abs() < 0.001;
     final muted = scheme.onSurfaceVariant;
 
@@ -78,7 +75,7 @@ class TextSizeControl extends StatelessWidget {
                 max: _max,
                 divisions: 30,
                 label: value,
-                semanticFormatterCallback: (v) => percent.format(v),
+                semanticFormatterCallback: context.hudaFormat.percent,
                 onChanged: (next) {
                   HudaHaptics.selection(context);
                   context.read<ThemeCubit>().setTextScaleFactor(next);

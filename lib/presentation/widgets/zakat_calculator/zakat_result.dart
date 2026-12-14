@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/zakat_calculator/zakat_calculator_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -27,8 +28,8 @@ class ZakatResultCard extends StatelessWidget {
     final balanceLabel = empty
         ? l10n.zakatEmptyTitle
         : '${calc.isZakatDue ? l10n.zakatIsDue : l10n.noZakatDue}. '
-              '${l10n.netAssets}: ${ZakatAmounts.format(currency, calc.netAssets)}. '
-              '${l10n.zakatNisab}: ${ZakatAmounts.format(currency, calc.nisabValue)}.';
+              '${l10n.netAssets}: ${ZakatAmounts.shown(context, currency, calc.netAssets)}. '
+              '${l10n.zakatNisab}: ${ZakatAmounts.shown(context, currency, calc.nisabValue)}.';
     if (!calc.hasKnownNisab) {
       return HudaCard(
         padding: EdgeInsets.all(space.lg),
@@ -183,7 +184,7 @@ class _PanLabel extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              ZakatAmounts.digits(amount),
+              ZakatAmounts.shownDigits(context, amount),
               maxLines: 1,
               style: amountStyle,
             ),
@@ -192,7 +193,7 @@ class _PanLabel extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              ZakatAmounts.format(currency, amount),
+              ZakatAmounts.shown(context, currency, amount),
               maxLines: 1,
               textDirection: TextDirection.ltr,
               style: amountStyle,
@@ -226,12 +227,12 @@ class _Summary extends StatelessWidget {
     } else if (due) {
       headline = l10n.zakatIsDue;
       detail =
-          '${l10n.zakatRateOf(ZakatAmounts.format(currency, calc.netAssets))}\n'
-          '${l10n.zakatAboveNisab(ZakatAmounts.format(currency, calc.netAssets - calc.nisabValue))}';
+          '${l10n.zakatRateOf(ZakatAmounts.shown(context, currency, calc.netAssets))}\n'
+          '${l10n.zakatAboveNisab(ZakatAmounts.shown(context, currency, calc.netAssets - calc.nisabValue))}';
     } else {
       headline = l10n.noZakatDue;
       detail = l10n.zakatBelowNisab(
-        ZakatAmounts.format(currency, calc.nisabValue - calc.netAssets),
+        ZakatAmounts.shown(context, currency, calc.nisabValue - calc.netAssets),
       );
     }
     final amountStyle = theme.textTheme.displaySmall?.copyWith(
@@ -280,7 +281,7 @@ class _Summary extends StatelessWidget {
         ZakatPriceSource(
           state: state,
           prefix:
-              '${state.nisabType.metal(l10n)} · ${l10n.zakatPerGram(ZakatAmounts.format(currency, state.nisabType == NisabType.gold ? state.goldPricePerGram : state.silverPricePerGram))}',
+              '${state.nisabType.metal(l10n)} · ${l10n.zakatPerGram(ZakatAmounts.shown(context, currency, state.nisabType == NisabType.gold ? state.goldPricePerGram : state.silverPricePerGram))}',
         ),
       ],
     );
@@ -326,7 +327,7 @@ class ZakatLedgerCard extends StatelessWidget {
     final space = context.tokens.space;
     final calc = state.calculation;
     final currency = state.selectedCurrency;
-    String money(double v) => ZakatAmounts.format(currency, v);
+    String money(double v) => ZakatAmounts.shown(context, currency, v);
     final parts = [
       for (final category in zakatAssetCategories)
         if ((calc.assets[category] ?? 0) > 0) category,
@@ -512,8 +513,8 @@ class _Breakdown extends StatelessWidget {
                   ),
                   SizedBox(width: space.xs),
                   Text(
-                    '${((calc.assets[parts[i]] ?? 0) / total * 100).toStringAsFixed(1)}%'
-                    ' · ${ZakatAmounts.format(state.selectedCurrency, calc.assets[parts[i]] ?? 0)}',
+                    '${context.hudaFormat.percent((calc.assets[parts[i]] ?? 0) / total, decimals: 1)}'
+                    '${context.hudaFormat.separator}${ZakatAmounts.shown(context, state.selectedCurrency, calc.assets[parts[i]] ?? 0)}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                       fontFeatures: const [FontFeature.tabularFigures()],

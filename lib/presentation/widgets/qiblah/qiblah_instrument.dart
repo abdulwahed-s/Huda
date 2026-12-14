@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:precise_compass/precise_compass.dart' show CompassAccuracy;
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
@@ -450,7 +450,7 @@ class QiblahHeader extends StatelessWidget {
             final degrees = off.abs().round();
             final label = right ? l10n.qiblahTurnRight : l10n.qiblahTurnLeft;
             return Semantics(
-              label: '$label, $degrees°',
+              label: '$label, ${context.hudaFormat.number(degrees)}°',
               excludeSemantics: true,
               child: Column(
                 crossAxisAlignment: cross,
@@ -458,7 +458,10 @@ class QiblahHeader extends StatelessWidget {
                 children: [
                   MediaQuery.withClampedTextScaling(
                     maxScaleFactor: 1.3,
-                    child: Text('$degrees°', style: numeral),
+                    child: Text(
+                      '${context.hudaFormat.number(degrees)}°',
+                      style: context.hudaFormat.style(numeral!),
+                    ),
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -775,11 +778,8 @@ class QiblahLocationLine extends StatelessWidget {
     final style =
         (large ? theme.textTheme.labelLarge : theme.textTheme.labelMedium)
             ?.copyWith(color: tokens.onChromeMuted);
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final km = reading.distanceKm;
-    final distance = km == null
-        ? null
-        : NumberFormat.decimalPattern(locale).format(km.round());
+    final distance = km == null ? null : context.hudaFormat.grouped(km.round());
     final place = reading.place;
 
     final Object key;

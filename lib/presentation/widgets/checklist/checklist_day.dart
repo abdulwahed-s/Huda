@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/core/utils/hijri_date_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -291,7 +292,7 @@ class ChecklistDayCard extends StatelessWidget {
     ];
     final headline = complete
         ? l10n.checklistAllDone
-        : l10n.checklistDoneOf(done, total);
+        : context.hudaFormat.localize(l10n.checklistDoneOf(done, total));
 
     Widget text(TextAlign align, CrossAxisAlignment cross) {
       final at = cross == CrossAxisAlignment.center
@@ -370,7 +371,7 @@ class ChecklistDayCard extends StatelessWidget {
             shown: complete ? 1 : 0,
             variants: [
               Text(
-                l10n.checklistDoneOf(done, total),
+                context.hudaFormat.localize(l10n.checklistDoneOf(done, total)),
                 textAlign: align,
                 style: headlineStyle,
               ),
@@ -380,7 +381,7 @@ class ChecklistDayCard extends StatelessWidget {
                 style: headlineStyle,
               ),
               Text(
-                l10n.checklistDoneOf(total, total),
+                context.hudaFormat.localize(l10n.checklistDoneOf(total, total)),
                 textAlign: align,
                 style: headlineStyle,
               ),
@@ -498,7 +499,7 @@ class _StreakState extends State<_Streak> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final tokens = context.tokens;
-    final label = checklistRunLabel(l10n, widget.streak);
+    final label = checklistRunLabel(context.hudaFormat, widget.streak);
     final centered = widget.align == TextAlign.center;
     final style = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
@@ -535,7 +536,7 @@ class _StreakState extends State<_Streak> {
               for (final text in [
                 label,
                 l10n.checklistStreakStart,
-                checklistRunLabel(l10n, widget.streak + 1),
+                checklistRunLabel(context.hudaFormat, widget.streak + 1),
               ])
                 Text(text, textAlign: widget.align, style: style),
               for (final merge in [ChecklistMerge.week, ChecklistMerge.month])
