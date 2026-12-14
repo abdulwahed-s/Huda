@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
 
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
@@ -510,9 +511,9 @@ class _RecitationPlateState extends State<RecitationPlate>
     final short = MediaQuery.sizeOf(context).height < 480;
 
     final meta = [
-      l10n.quranAudioSurahCount(total),
+      context.hudaFormat.localize(l10n.quranAudioSurahCount(total)),
       if (downloadedCount > 0 && downloadedCount < total)
-        l10n.quranAudioDownloadedCount(downloadedCount),
+        context.hudaFormat.localize(l10n.quranAudioDownloadedCount(downloadedCount)),
     ].join(' · ');
 
     return DecoratedBox(
@@ -571,10 +572,10 @@ class _RecitationPlateState extends State<RecitationPlate>
                 final all = downloadedCount >= total && total > 0;
                 final metaText = Text(
                   running
-                      ? l10n.quranAudioDownloadingCount(
+                      ? context.hudaFormat.localize(l10n.quranAudioDownloadingCount(
                           batch.completed,
                           batch.total,
-                        )
+                        ))
                       : meta,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: tokens.onChromeMuted,
@@ -680,7 +681,7 @@ class RecitationSurahRow extends StatelessWidget {
         : playing
         ? QuranVoiceGlyph(key: const ValueKey('voice'), playing: sounding)
         : Text(
-            '${surah.number}',
+            context.hudaFormat.number(surah.number),
             key: const ValueKey('number'),
             style: theme.textTheme.labelLarge?.copyWith(
               color: scheme.onSurfaceVariant,
@@ -786,9 +787,9 @@ class RecitationSurahRow extends StatelessWidget {
                           busy
                               ? l10n.quranAudioPreparing
                               : surah.number > 0
-                              ? l10n.verseCountLabel(
+                              ? context.hudaFormat.localize(l10n.verseCountLabel(
                                   quran.getVerseCount(surah.number),
-                                )
+                                ))
                               : '',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,

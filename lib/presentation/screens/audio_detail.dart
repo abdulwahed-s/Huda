@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart' show PlayerState;
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
@@ -404,7 +405,7 @@ class _Layout extends StatelessWidget {
           )
         : progress != null
         ? (
-            l10n.resumeChapter(progress.trackIndex + 1),
+            context.hudaFormat.localize(l10n.resumeChapter(progress.trackIndex + 1)),
             Icons.play_arrow_rounded,
             () => onPlay(progress.trackIndex, progress.position),
           )

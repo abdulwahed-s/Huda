@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/audiobook_download/audiobook_download_cubit.dart';
 import 'package:huda/data/models/audio_detail_model.dart';
@@ -42,7 +43,7 @@ class AudioDetailHero extends StatelessWidget {
     final scheme = theme.colorScheme;
     final space = context.tokens.space;
     final meta = [
-      if (chapters > 0) l10n.audiobooksChapterCount(chapters),
+      if (chapters > 0) context.hudaFormat.localize(l10n.audiobooksChapterCount(chapters)),
       if (language != null && language!.isNotEmpty) language!,
       if (downloaded) l10n.audiobookDownloaded,
     ].join(' · ');
@@ -59,7 +60,7 @@ class AudioDetailHero extends StatelessWidget {
               fraction: fraction,
               weaveIn: true,
               semanticLabel: current != null && chapters > 0
-                  ? l10n.chapterProgress(current! + 1, chapters)
+                  ? context.hudaFormat.localize(l10n.chapterProgress(current! + 1, chapters))
                   : null,
             ),
           ),
@@ -346,7 +347,7 @@ class AudioDetailChapters extends StatelessWidget {
           trailing: tracks.isEmpty
               ? null
               : Text(
-                  l10n.audiobooksChapterCount(tracks.length),
+                  context.hudaFormat.localize(l10n.audiobooksChapterCount(tracks.length)),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                     fontWeight: FontWeight.w400,
@@ -407,12 +408,12 @@ class AudiobookChapterRow extends StatelessWidget {
     final space = tokens.space;
     final title = track.description.trim().isNotEmpty
         ? track.description.trim()
-        : l10n.chapter(index + 1);
+        : context.hudaFormat.localize(l10n.chapter(index + 1));
     final accent = scheme.primary;
     return Semantics(
       button: true,
       selected: current,
-      label: '${l10n.chapter(index + 1)}: $title',
+      label: '${context.hudaFormat.localize(l10n.chapter(index + 1))}: $title',
       excludeSemantics: true,
       child: Material(
         type: MaterialType.transparency,
@@ -442,7 +443,7 @@ class AudiobookChapterRow extends StatelessWidget {
                       : resume
                       ? Icon(Icons.bookmark_rounded, size: 20, color: accent)
                       : Text(
-                          '${index + 1}',
+                          context.hudaFormat.number(index + 1),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.labelLarge?.copyWith(
                             color: scheme.onSurfaceVariant,

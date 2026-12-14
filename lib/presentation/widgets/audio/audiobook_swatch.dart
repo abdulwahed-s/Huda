@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/audio/audiobooks_identity.dart';
@@ -104,7 +105,7 @@ class _AudiobookSwatchState extends State<AudiobookSwatch>
     final label =
         widget.semanticLabel ??
         (chapters != null && chapters > 0 && widget.current != null
-            ? l10n.chapterProgress(widget.current! + 1, chapters)
+            ? context.hudaFormat.localize(l10n.chapterProgress(widget.current! + 1, chapters))
             : null);
     final eyesHint = 5 + widget.seed.abs() % 3;
     final total = chapters ?? eyesHint;

@@ -1,8 +1,8 @@
-String formatAudioDuration(Duration d) {
-  final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-  final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-  if (d.inHours > 0) {
-    return '${d.inHours}:$minutes:$seconds';
-  }
-  return '$minutes:$seconds';
-}
+import 'package:huda/core/theme/huda_numerals.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
+
+/// `12:04` / `1:02:09`, in [digits] (the Numerals setting).
+String formatAudioDuration(
+  Duration d, [
+  DigitSystem digits = DigitSystem.western,
+]) => CountdownFormat.mediaText(d, digits: digits);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_theme_scope.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/audiobook_player/audiobook_bar_cubit.dart';
@@ -256,7 +257,7 @@ String chapterTitle(
   if (index >= 0 && index < state.tracks.length) {
     final name = state.tracks[index].description.trim();
     if (name.isNotEmpty) return name;
-    return AppLocalizations.of(context)!.chapter(index + 1);
+    return context.hudaFormat.localize(AppLocalizations.of(context)!.chapter(index + 1));
   }
   return state.title;
 }

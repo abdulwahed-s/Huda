@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' as intl;
 import 'package:just_audio/just_audio.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/audiobook_player/audiobook_player_cubit.dart';
 import 'package:huda/cubit/audiobook_player/audiobook_player_state.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/audio/audio_detail_parts.dart';
 import 'package:huda/presentation/widgets/audio/audio_format.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/presentation/widgets/audio/audiobook_bar.dart';
 import 'package:huda/presentation/widgets/audio/audiobook_swatch.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
@@ -70,7 +73,7 @@ class AudiobookPlayerTitles extends StatelessWidget {
     final tokens = context.tokens;
     final space = tokens.space;
     final line = [
-      l10n.chapterProgress(index + 1, state.tracks.length),
+      context.hudaFormat.localize(l10n.chapterProgress(index + 1, state.tracks.length)),
       if (state.author.isNotEmpty) state.author,
       if (state.isOffline) l10n.audiobookDownloaded,
     ].join(' · ');
@@ -159,8 +162,10 @@ class _AudiobookSeekState extends State<AudiobookSeek> {
                 max: total > 0 ? total : 1,
                 value: total > 0 ? value : 0,
                 secondaryTrackValue: total > 0 ? ahead : null,
-                semanticFormatterCallback: (v) =>
-                    formatAudioDuration(Duration(milliseconds: v.round())),
+                semanticFormatterCallback: (v) => formatAudioDuration(
+                  Duration(milliseconds: v.round()),
+                  DigitSystem.of(context),
+                ),
                 onChanged: total > 0 ? (v) => setState(() => _drag = v) : null,
                 onChangeEnd: total > 0
                     ? (v) {
@@ -173,19 +178,30 @@ class _AudiobookSeekState extends State<AudiobookSeek> {
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: tokens.space.lg),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text(
-                      formatAudioDuration(
-                        Duration(milliseconds: value.round()),
+                    // Elapsed rolls up a second at a time; a drag swaps
+                    // digits instantly so the label tracks the thumb.
+                    ExcludeSemantics(
+                      child: HudaRollingText(
+                        pieces: CountdownFormat.media(
+                          Duration(milliseconds: value.round()),
+                          digits: DigitSystem.of(context),
+                        ),
+                        style: DigitSystem.of(context).style(style!),
+                        countsDown: false,
+                        spring: HudaSpring.focus,
+                        animate: _drag == null,
                       ),
-                      style: style,
                     ),
                     const Spacer(),
                     Text(
                       formatAudioDuration(
                         Duration(milliseconds: total.round()),
+                        DigitSystem.of(context),
                       ),
-                      style: style,
+                      style: DigitSystem.of(context).style(style),
                     ),
                   ],
                 ),
@@ -289,9 +305,7 @@ class _Skip extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final theme = Theme.of(context);
     final flip = forward != rtl;
-    final digits = intl.NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(15);
+    final digits = context.hudaFormat.number(15);
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
@@ -374,7 +388,7 @@ class AudiobookPlayerOptions extends StatelessWidget {
                 ? l10n.sleepTimer
                 : remaining.isNegative
                 ? l10n.endOfChapter
-                : formatAudioDuration(remaining);
+                : formatAudioDuration(remaining, DigitSystem.of(context));
             void open() => showAudiobookSleepSheet(opener, cubit);
             if (remaining == null) {
               return OutlinedButton.icon(
@@ -394,12 +408,20 @@ class AudiobookPlayerOptions extends StatelessWidget {
                 key: const ValueKey('audiobook-sleep'),
                 onPressed: open,
                 icon: const Icon(Icons.bedtime_rounded, size: 20),
-                label: Text(
-                  label,
-                  style: const TextStyle(
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
+                label: remaining.isNegative
+                    ? Text(label)
+                    : Builder(
+                        builder: (context) => HudaRollingText(
+                          pieces: CountdownFormat.media(
+                            remaining,
+                            digits: DigitSystem.of(context),
+                          ),
+                          style: DigitSystem.of(
+                            context,
+                          ).style(DefaultTextStyle.of(context).style),
+                          spring: HudaSpring.focus,
+                        ),
+                      ),
               ),
             );
           },
@@ -410,11 +432,7 @@ class AudiobookPlayerOptions extends StatelessWidget {
 }
 
 String speedLabel(BuildContext context, double speed) {
-  final format = intl.NumberFormat(
-    '0.##',
-    Localizations.localeOf(context).toLanguageTag(),
-  );
-  return '${format.format(speed)}×';
+  return '${context.hudaFormat.decimal(speed)}×';
 }
 
 const List<double> audiobookSpeeds = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
@@ -487,7 +505,10 @@ Future<void> showAudiobookSleepSheet(
                   endOfChapter
                       ? l10n.audiobooksSleepEndOfChapter
                       : l10n.audiobooksSleepPausesIn(
-                          formatAudioDuration(remaining),
+                          formatAudioDuration(
+                            remaining,
+                            DigitSystem.of(context),
+                          ),
                         ),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -502,7 +523,7 @@ Future<void> showAudiobookSleepSheet(
                 children: [
                   for (final m in minutes)
                     ChoiceChip(
-                      label: Text(l10n.sleepTimerMinutes(m)),
+                      label: Text(context.hudaFormat.localize(l10n.sleepTimerMinutes(m))),
                       selected:
                           remaining != null && !endOfChapter && chosen == m,
                       showCheckmark: false,
@@ -578,7 +599,7 @@ class AudiobookPlayerChapters extends StatelessWidget {
             HudaSectionHeader(
               l10n.chapters,
               trailing: Text(
-                l10n.audiobooksChapterCount(state.tracks.length),
+                context.hudaFormat.localize(l10n.audiobooksChapterCount(state.tracks.length)),
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: context.tokens.onChromeMuted,
                   fontWeight: FontWeight.w400,

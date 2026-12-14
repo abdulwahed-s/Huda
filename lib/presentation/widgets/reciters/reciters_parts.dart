@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/quran_player/download_progress_cubit.dart';
 import 'package:huda/cubit/quran_player/player_bar_cubit.dart';
@@ -197,18 +198,18 @@ class RiwayaRow extends StatelessWidget {
                           );
                           final running = batch != null && !batch.isDone;
                           final meta = running
-                              ? l10n.quranAudioDownloadingCount(
+                              ? context.hudaFormat.localize(l10n.quranAudioDownloadingCount(
                                   batch.completed,
                                   batch.total,
-                                )
+                                ))
                               : [
-                                  l10n.quranAudioSurahCount(total),
+                                  context.hudaFormat.localize(l10n.quranAudioSurahCount(total)),
                                   if (downloaded > 0)
                                     downloaded >= total
                                         ? l10n.quranAudioAllDownloaded
-                                        : l10n.quranAudioDownloadedCount(
+                                        : context.hudaFormat.localize(l10n.quranAudioDownloadedCount(
                                             downloaded,
-                                          ),
+                                          )),
                                 ].join(' · ');
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:just_audio/just_audio.dart';
@@ -33,10 +34,11 @@ class AudioControlsWidget extends StatelessWidget {
     this.isPlayButtonEnabled = true,
   });
 
-  String _formatDuration(Duration duration) {
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-    final minutes = twoDigits(duration.inMinutes.remainder(60));
-    final seconds = twoDigits(duration.inSeconds.remainder(60));
+  // A clock, not a Quran number: it follows the Numerals setting.
+  String _formatDuration(BuildContext context, Duration duration) {
+    final format = context.hudaFormat;
+    final minutes = format.twoDigits(duration.inMinutes.remainder(60));
+    final seconds = format.twoDigits(duration.inSeconds.remainder(60));
     return '$minutes:$seconds';
   }
 
@@ -70,8 +72,8 @@ class AudioControlsWidget extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(_formatDuration(currentPosition), style: times),
-                Text(_formatDuration(totalDuration), style: times),
+                Text(_formatDuration(context, currentPosition), style: times),
+                Text(_formatDuration(context, totalDuration), style: times),
               ],
             ),
           ),

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/audio_progress_service.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/audios/audio_languages_cubit.dart';
 import 'package:huda/data/models/audio_languages_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/audio/audio_format.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/presentation/widgets/audio/audiobook_swatch.dart';
 import 'package:huda/presentation/widgets/books/book_cover.dart'
     show bookLanguageName;
@@ -47,7 +49,7 @@ class AudiobookTile extends StatelessWidget {
     final chapters = this.chapters;
     final meta = [
       if (chapters != null && chapters > 0)
-        l10n.audiobooksChapterCount(chapters),
+        context.hudaFormat.localize(l10n.audiobooksChapterCount(chapters)),
       if (downloaded) l10n.audiobookDownloaded,
     ].join(' · ');
     return Semantics(
@@ -145,9 +147,9 @@ class AudiobookContinueCard extends StatelessWidget {
     final count = progress.trackCount;
     final where = [
       count != null && count > 0
-          ? l10n.chapterProgress(progress.trackIndex + 1, count)
-          : l10n.chapter(progress.trackIndex + 1),
-      formatAudioDuration(progress.position),
+          ? context.hudaFormat.localize(l10n.chapterProgress(progress.trackIndex + 1, count))
+          : context.hudaFormat.localize(l10n.chapter(progress.trackIndex + 1)),
+      formatAudioDuration(progress.position, DigitSystem.of(context)),
     ].join(' · ');
     return Semantics(
       button: true,
@@ -225,7 +227,7 @@ class AudiobooksOfflineNotice extends StatelessWidget {
         Text(l10n.noInternetConnection, style: theme.textTheme.titleSmall),
         SizedBox(height: space.xxs),
         Text(
-          l10n.audiobooksShowingDownloaded(count),
+          context.hudaFormat.localize(l10n.audiobooksShowingDownloaded(count)),
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),

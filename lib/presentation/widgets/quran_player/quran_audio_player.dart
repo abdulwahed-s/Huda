@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:just_audio/just_audio.dart';
 
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
 import 'package:huda/core/theme/huda_theme_scope.dart';
@@ -19,6 +19,10 @@ import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_index_widgets.dart';
 import 'package:huda/presentation/widgets/quran_player/player_bar_widget.dart';
 import 'package:huda/presentation/widgets/quran_player/quran_audio_identity.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown.dart';
+import 'package:huda/presentation/widgets/audio/audio_format.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 
 Future<void> showQuranAudioPlayer(BuildContext context) {
   final player = context.read<QuranPlayerCubit>();
@@ -349,10 +353,10 @@ class _PlayerArt extends StatelessWidget {
               ),
               SizedBox(height: space.lg),
               HudaEyebrow(
-                l10n.quranAudioSurahOfTotal(
+                context.hudaFormat.localize(l10n.quranAudioSurahOfTotal(
                   index + 1,
                   state.surahNumbers.length,
-                ),
+                )),
                 color: tokens.gilt,
               ),
               SizedBox(height: space.xs),
@@ -600,11 +604,8 @@ class _SpeedButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final tokens = context.tokens;
     final theme = Theme.of(context);
-    final format = NumberFormat(
-      '0.##',
-      Localizations.localeOf(context).toString(),
-    );
-    String label(double s) => '${format.format(s)}×';
+    final format = context.hudaFormat;
+    String label(double s) => '${format.decimal(s)}×';
     final custom = speed != 1.0;
     return PopupMenuButton<double>(
       tooltip: l10n.playbackSpeed,
@@ -661,15 +662,10 @@ class QuranSeekBand extends StatefulWidget {
 class _QuranSeekBandState extends State<QuranSeekBand> {
   double? _dragging;
 
-  static String _time(Duration d) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    final m = two(d.inMinutes.remainder(60));
-    final s = two(d.inSeconds.remainder(60));
-    return d.inHours > 0 ? '${d.inHours}:$m:$s' : '$m:$s';
-  }
-
   @override
   Widget build(BuildContext context) {
+    final digits = DigitSystem.of(context);
+    String time(Duration d) => formatAudioDuration(d, digits);
     final l10n = AppLocalizations.of(context)!;
     final tokens = context.tokens;
     final theme = Theme.of(context);
@@ -710,7 +706,7 @@ class _QuranSeekBandState extends State<QuranSeekBand> {
                   value: value,
                   max: ms > 0 ? ms.toDouble() : 1,
                   semanticFormatterCallback: (v) =>
-                      '${_time(Duration(milliseconds: v.round()))} / ${_time(duration)}',
+                      '${time(Duration(milliseconds: v.round()))} / ${time(duration)}',
                   onChanged: ms > 0
                       ? (v) => setState(() => _dragging = v)
                       : null,
@@ -725,10 +721,18 @@ class _QuranSeekBandState extends State<QuranSeekBand> {
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: tokens.space.lg),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text(_time(shown), style: timeStyle),
+                    HudaRollingText(
+                      pieces: CountdownFormat.media(shown, digits: digits),
+                      style: digits.style(timeStyle!),
+                      countsDown: false,
+                      spring: HudaSpring.focus,
+                      animate: _dragging == null,
+                    ),
                     const Spacer(),
-                    Text(_time(duration), style: timeStyle),
+                    Text(time(duration), style: digits.style(timeStyle)),
                   ],
                 ),
               ),
