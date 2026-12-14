@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/get_fonts.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
@@ -94,7 +95,7 @@ class _QuranShareSheetState extends State<QuranShareSheet> {
     final l10n = AppLocalizations.of(context)!;
     final language = Localizations.localeOf(context).languageCode;
     final surah = QuranSurahRef.number(widget.surah, language);
-    return '${surah.title} · ${l10n.ayahNumber(widget.ayah)}';
+    return '${surah.title} · ${context.hudaFormat.localize(l10n.ayahNumber(widget.ayah))}';
   }
 
   QuranShareCard get _card => QuranShareCard(

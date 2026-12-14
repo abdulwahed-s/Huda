@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/insets.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
@@ -352,7 +353,11 @@ class _BookmarksPageState extends State<BookmarksPage> {
                 size: 18,
                 color: _filter == type ? context.tokens.onChrome : null,
               ),
-              label: Text(searched == null ? label : '$label ${count(type)}'),
+              label: Text(
+                searched == null
+                    ? label
+                    : '$label ${context.hudaFormat.number(count(type))}',
+              ),
               selected: _filter == type,
               showCheckmark: false,
               onSelected: (_) => setState(() => _filter = type),

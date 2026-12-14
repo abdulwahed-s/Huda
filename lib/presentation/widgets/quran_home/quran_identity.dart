@@ -3,6 +3,7 @@ import 'dart:ui' show PathMetric;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/feature_identity.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
@@ -160,6 +161,7 @@ class QuranAyahRosette extends StatelessWidget {
     this.color,
     this.background,
     this.mushafDigits = false,
+    this.followNumerals = false,
   });
 
   final int number;
@@ -167,6 +169,10 @@ class QuranAyahRosette extends StatelessWidget {
   final bool lit;
 
   final bool mushafDigits;
+
+  /// A surah's number outside the reader (index, lists): it follows the
+  /// Numerals setting. Verse markers leave it off and stay as they are.
+  final bool followNumerals;
 
   final Color? color;
   final Color? background;
@@ -181,6 +187,8 @@ class QuranAyahRosette extends StatelessWidget {
         ? String.fromCharCodes(
             '$number'.codeUnits.map((c) => c - 0x30 + 0x0660),
           )
+        : followNumerals
+        ? context.hudaFormat.number(number)
         : quranNumber(context, number);
     final duration = tokens.motion.of(context, tokens.motion.medium);
     return TweenAnimationBuilder<double>(
@@ -362,6 +370,6 @@ class QuranSurahMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: QuranAyahRosette(number: number, size: size),
+    child: QuranAyahRosette(number: number, size: size, followNumerals: true),
   );
 }

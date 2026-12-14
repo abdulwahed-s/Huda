@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/home/home_dashboard_data.dart';
@@ -13,7 +14,6 @@ import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/home/home_gallery.dart';
 import 'package:huda/presentation/widgets/home/home_identity.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_identity.dart';
-import 'package:intl/intl.dart' as intl;
 
 typedef HomeReadingPlace = ({
   int surah,
@@ -65,18 +65,16 @@ HomeReadingPlace homeReadingPlace(
 
 String homeReadingWhere(BuildContext context, int surah, int ayah) {
   final l10n = AppLocalizations.of(context)!;
-  final digits = intl.NumberFormat.decimalPattern(
-    Localizations.localeOf(context).toString(),
-  );
-  String keep(String part) => part.replaceAll(' ', '\u00A0');
+  final format = context.hudaFormat;
+  String keep(String part) => format.localize(part).replaceAll(' ', '\u00A0');
   try {
     return [
-      l10n.ayahNumber(ayah),
-      l10n.pageLabel(digits.format(quran.getPageNumber(surah, ayah))),
-      l10n.mushafJuzHeader(digits.format(quran.getJuzNumber(surah, ayah))),
-    ].map(keep).join(' · ');
+      context.hudaFormat.localize(l10n.ayahNumber(ayah)),
+      l10n.pageLabel(format.number(quran.getPageNumber(surah, ayah))),
+      l10n.mushafJuzHeader(format.number(quran.getJuzNumber(surah, ayah))),
+    ].map(keep).join(format.separator);
   } catch (_) {
-    return keep(l10n.ayahNumber(ayah));
+    return keep(context.hudaFormat.localize(l10n.ayahNumber(ayah)));
   }
 }
 
@@ -404,7 +402,8 @@ class HomeAyahCard extends StatelessWidget {
     );
     return Semantics(
       button: true,
-      label: '${l10n.todaysAyah}, $surah, ${l10n.ayahNumber(ayah.ayahNumber)}',
+      label: '${l10n.todaysAyah}, $surah, '
+          '${context.hudaFormat.localize(l10n.ayahNumber(ayah.ayahNumber))}',
       excludeSemantics: true,
       child: HudaPressable(
         child: Material(
@@ -611,13 +610,13 @@ class HomeKhatmaRibbon extends StatelessWidget {
     final days = khatma.totalDays;
     final day = khatma.currentDay.clamp(0, days - 1);
     final percent = (khatma.progress * 100).round();
-    final dayOf = l10n.khatmaDayOf(day + 1, days);
+    final dayOf = context.hudaFormat.localize(l10n.khatmaDayOf(day + 1, days));
     final start =
         showStart && khatma.startSurah != null && khatma.startAyah != null
-        ? l10n.khatmaFromSurah(
+        ? context.hudaFormat.localize(l10n.khatmaFromSurah(
             quran.getSurahNameLocalized(khatma.startSurah!, locale),
             khatma.startAyah!,
-          )
+          ))
         : null;
     void open() {
       if (khatma.startSurah != null && khatma.startAyah != null) {
@@ -629,7 +628,12 @@ class HomeKhatmaRibbon extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: [l10n.khatmaProgress, dayOf, '$percent%', ?start].join(', '),
+      label: [
+        l10n.khatmaProgress,
+        dayOf,
+        context.hudaFormat.percent(percent / 100),
+        ?start,
+      ].join(', '),
       excludeSemantics: true,
       child: _frame(
         context,
@@ -649,7 +653,7 @@ class HomeKhatmaRibbon extends StatelessWidget {
                     children: [
                       HudaEyebrow(l10n.khatmaProgress),
                       Text(
-                        [dayOf, ?start].join(' · '),
+                        [dayOf, ?start].join(context.hudaFormat.separator),
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: scheme.onSurface,
                         ),
@@ -659,7 +663,7 @@ class HomeKhatmaRibbon extends StatelessWidget {
                 ),
                 SizedBox(width: space.sm),
                 Text(
-                  '$percent%',
+                  context.hudaFormat.percent(percent / 100),
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: tokens.ornament,
                     height: 1.1,

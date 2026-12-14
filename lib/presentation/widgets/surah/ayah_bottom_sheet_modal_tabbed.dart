@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/data/models/ayah_audio_range.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -691,7 +692,7 @@ class _AyahBottomSheetModalTabbedState
       key: const ValueKey('quran-similar'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _quiet(l10n.similarAyahsCountLabel(ayahKey, matches.length)),
+        _quiet(context.hudaFormat.localize(l10n.similarAyahsCountLabel(ayahKey, matches.length))),
         SizedBox(height: space.sm),
         for (final match in matches)
           Builder(
@@ -730,7 +731,7 @@ class _AyahBottomSheetModalTabbedState
                           SizedBox(width: space.sm),
                           Expanded(
                             child: Text(
-                              '${ref.title} · ${l10n.ayahNumber(ayahNum)}',
+                              '${ref.title} · ${context.hudaFormat.localize(l10n.ayahNumber(ayahNum))}',
                               style: theme.textTheme.labelLarge,
                             ),
                           ),
@@ -742,11 +743,11 @@ class _AyahBottomSheetModalTabbedState
                       ],
                       SizedBox(height: space.xs),
                       Text(
-                        l10n.similarAyahsMatchStats(
+                        context.hudaFormat.localize(l10n.similarAyahsMatchStats(
                           match['matched_words_count'] as int,
                           match['coverage'] as int,
                           match['score'] as int,
-                        ),
+                        )),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),

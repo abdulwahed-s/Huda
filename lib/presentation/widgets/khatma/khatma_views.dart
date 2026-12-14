@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' show DateFormat;
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/services/khatma_service.dart';
@@ -18,29 +18,29 @@ const khatmaPaces = [3, 6, 7, 10, 15, 20, 29, 30, 40, 60, 80, 120, 240];
 
 const khatmaSuggestedPace = 29;
 
-String khatmaPortionLabel(AppLocalizations l10n, int days, int pagesPerDay) =>
-    switch (days) {
-      3 => l10n.khatmaDailyWird10Juz,
-      6 => l10n.khatmaDailyWird5Juz,
-      10 => l10n.khatmaDailyWird3Juz,
-      15 => l10n.khatmaDailyWirdTwoJuz,
-      20 => l10n.khatmaDailyWirdJuzAndHalf,
-      30 => l10n.khatmaDailyWirdJuz,
-      40 => l10n.khatmaDailyWirdHizbAndHalf,
-      60 => l10n.khatmaDailyWirdHizb,
-      80 => l10n.khatmaDailyWird3Rubu,
-      120 => l10n.khatmaDailyWirdTwoRubu,
-      240 => l10n.khatmaDailyWirdRubu,
-      _ => l10n.khatmaDailyWirdPages(pagesPerDay),
-    };
+String khatmaPortionLabel(HudaFormat format, int days, int pagesPerDay) =>
+    format.localize(switch (days) {
+      3 => format.l10n.khatmaDailyWird10Juz,
+      6 => format.l10n.khatmaDailyWird5Juz,
+      10 => format.l10n.khatmaDailyWird3Juz,
+      15 => format.l10n.khatmaDailyWirdTwoJuz,
+      20 => format.l10n.khatmaDailyWirdJuzAndHalf,
+      30 => format.l10n.khatmaDailyWirdJuz,
+      40 => format.l10n.khatmaDailyWirdHizbAndHalf,
+      60 => format.l10n.khatmaDailyWirdHizb,
+      80 => format.l10n.khatmaDailyWird3Rubu,
+      120 => format.l10n.khatmaDailyWirdTwoRubu,
+      240 => format.l10n.khatmaDailyWirdRubu,
+      _ => format.l10n.khatmaDailyWirdPages(pagesPerDay),
+    });
 
 String khatmaFrom(BuildContext context, int surah, int verse) =>
-    AppLocalizations.of(
-      context,
-    )!.khatmaFromSurah(_surah(context, surah), verse);
+    context.hudaFormat.localize(
+      AppLocalizations.of(context)!.khatmaFromSurah(_surah(context, surah), verse),
+    );
 
 String khatmaTo(BuildContext context, int surah, int verse) =>
-    AppLocalizations.of(context)!.khatmaToSurah(_surah(context, surah), verse);
+    context.hudaFormat.localize(AppLocalizations.of(context)!.khatmaToSurah(_surah(context, surah), verse));
 
 String _surah(BuildContext context, int surah) => quran.getSurahNameLocalized(
   surah,
@@ -209,9 +209,10 @@ class KhatmaSetupView extends StatelessWidget {
     final onBack = this.onBack;
     final suggested = days == khatmaSuggestedPace;
     final roomy = MediaQuery.sizeOf(context).height >= 700;
-    final finish = DateFormat.MMMEd(
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(DateTime.now().add(Duration(days: days - 1)));
+    final finish = context.hudaFormat.date(
+      DateTime.now().add(Duration(days: days - 1)),
+      'MMMEd',
+    );
     final plate = KhatmaPlate(
       child: Row(
         children: [
@@ -261,7 +262,7 @@ class KhatmaSetupView extends StatelessWidget {
                         ),
                       ),
                       TextSpan(
-                        text: ' ${l10n.khatmaPaceUnit(days)}',
+                        text: ' ${context.hudaFormat.localize(l10n.khatmaPaceUnit(days))}',
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: tokens.onChrome,
                         ),
@@ -279,7 +280,7 @@ class KhatmaSetupView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        khatmaPortionLabel(l10n, days, pagesPerDay(days)),
+                        khatmaPortionLabel(context.hudaFormat, days, pagesPerDay(days)),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: tokens.onChromeMuted,
                         ),
@@ -543,7 +544,7 @@ class _PaceTile extends StatelessWidget {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: '$days',
+                                  text: context.hudaFormat.number(days),
                                   style: theme.textTheme.titleLarge?.copyWith(
                                     color: ink,
                                     fontFeatures: const [
@@ -553,7 +554,7 @@ class _PaceTile extends StatelessWidget {
                                 ),
                                 const TextSpan(text: ' '),
                                 TextSpan(
-                                  text: l10n.khatmaPaceUnit(days),
+                                  text: context.hudaFormat.localize(l10n.khatmaPaceUnit(days)),
                                   style: theme.textTheme.labelMedium?.copyWith(
                                     color: ink,
                                   ),
@@ -563,7 +564,7 @@ class _PaceTile extends StatelessWidget {
                             textAlign: TextAlign.center,
                           ),
                           Text(
-                            l10n.khatmaPagesADay(pages),
+                            context.hudaFormat.localize(l10n.khatmaPagesADay(pages)),
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: muted,
@@ -717,7 +718,7 @@ class _ScheduleRow extends StatelessWidget {
       child: done
           ? Icon(Icons.check_rounded, size: 18, color: scheme.primary)
           : Text(
-              '${day + 1}',
+              context.hudaFormat.number(day + 1),
               style: theme.textTheme.labelMedium?.copyWith(
                 color: current ? tokens.onChrome : scheme.onSurfaceVariant,
               ),
@@ -745,7 +746,7 @@ class _ScheduleRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.khatmaDailyWirdOf(day + 1),
+                        context.hudaFormat.localize(l10n.khatmaDailyWirdOf(day + 1)),
                         style: theme.textTheme.titleSmall,
                       ),
                       Text(
@@ -809,7 +810,7 @@ class KhatmaActiveView extends StatelessWidget {
     final percent = (service.percentTotal * 100).toInt();
     final walked = KhatmaJourney.position(service.totalPagesRead);
     final todayEnd = KhatmaJourney.position(range.endPage);
-    final dayOf = l10n.khatmaDayOf(day, days);
+    final dayOf = context.hudaFormat.localize(l10n.khatmaDayOf(day, days));
 
     final plate = KhatmaPlate(
       child: Column(
@@ -822,7 +823,7 @@ class KhatmaActiveView extends StatelessWidget {
               SizedBox(width: space.sm),
               HudaNumberRoll(
                 value: percent,
-                format: (v) => '$v%',
+                format: (v) => context.hudaFormat.percent(v / 100),
                 style: theme.textTheme.headlineSmall?.copyWith(
                   color: tokens.onChrome,
                 ),
@@ -835,7 +836,7 @@ class KhatmaActiveView extends StatelessWidget {
             walked: walked,
             todayEnd: todayEnd,
             from: trailFrom,
-            semanticLabel: '$dayOf, $percent%',
+            semanticLabel: '$dayOf, ${context.hudaFormat.percent(percent / 100)}',
           ),
         ],
       ),
@@ -858,7 +859,7 @@ class KhatmaActiveView extends StatelessWidget {
               spacing: space.sm,
               runSpacing: space.xxs,
               children: [
-                HudaEyebrow(l10n.khatmaDailyWirdOf(day), header: true),
+                HudaEyebrow(context.hudaFormat.localize(l10n.khatmaDailyWirdOf(day)), header: true),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1069,7 +1070,7 @@ class _Stat extends StatelessWidget {
     final space = context.tokens.space;
     return Semantics(
       container: true,
-      label: '$label: $value$suffix',
+      label: '$label: ${context.hudaFormat.number(value)}$suffix',
       child: ExcludeSemantics(
         child: Padding(
           padding: EdgeInsets.symmetric(
@@ -1212,12 +1213,12 @@ class _CompletionHeroState extends State<_CompletionHero>
       ),
     );
     final stats = [
-      (KhatmaJourney.juzCount, l10n.khatmaStatJuz(KhatmaJourney.juzCount)),
+      (KhatmaJourney.juzCount, context.hudaFormat.localize(l10n.khatmaStatJuz(KhatmaJourney.juzCount))),
       (
         KhatmaJourney.totalPages,
-        l10n.khatmaStatPages(KhatmaJourney.totalPages),
+        context.hudaFormat.localize(l10n.khatmaStatPages(KhatmaJourney.totalPages)),
       ),
-      (widget.days, l10n.khatmaPaceUnit(widget.days)),
+      (widget.days, context.hudaFormat.localize(l10n.khatmaPaceUnit(widget.days))),
     ];
     return KhatmaPlate(
       child: Column(
@@ -1270,14 +1271,16 @@ class _CompletionHeroState extends State<_CompletionHero>
                       ),
                     Expanded(
                       child: Semantics(
-                        label: '$value $label',
+                        label: '${context.hudaFormat.number(value)} $label',
                         child: ExcludeSemantics(
                           child: Column(
                             children: [
                               AnimatedBuilder(
                                 animation: count,
                                 builder: (context, _) => Text(
-                                  '${(value * count.value).round()}',
+                                  context.hudaFormat.number(
+                                    (value * count.value).round(),
+                                  ),
                                   style: theme.textTheme.titleLarge?.copyWith(
                                     color: tokens.gilt,
                                     fontFeatures: const [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/bookmark_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -36,7 +37,7 @@ class QuranBookmarkCard extends StatelessWidget {
     final language = Localizations.localeOf(context).languageCode;
     final surah = QuranSurahRef.number(bookmark.surahNumber, language);
     final reference =
-        '${surah.title} · ${l10n.ayahNumber(bookmark.ayahNumber)}';
+        '${surah.title} · ${context.hudaFormat.localize(l10n.ayahNumber(bookmark.ayahNumber))}';
     final note = bookmark.note;
     final kindColor = switch (bookmark.type) {
       BookmarkType.bookmark => bookmark.color ?? scheme.primary,

@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/quran/surah_builder.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -87,8 +88,13 @@ class QuranSurahRef {
     ]);
   }
 
-  String meta(AppLocalizations l10n) =>
-      '${meccan ? l10n.meccan : l10n.medinan} · ${l10n.verseCountLabel(ayat)}';
+  /// "Meccan · 286 verses". Pass [format] to follow the Numerals setting;
+  /// the Quran reader leaves it out (its numbers stay as they are).
+  String meta(AppLocalizations l10n, [HudaFormat? format]) {
+    final count = l10n.verseCountLabel(ayat);
+    return '${meccan ? l10n.meccan : l10n.medinan} · '
+        '${format == null ? count : format.localize(count)}';
+  }
 }
 
 class QuranSurahCalligraphy extends StatelessWidget {
@@ -166,7 +172,7 @@ class QuranSurahTile extends StatelessWidget {
           ),
         SizedBox(height: space.xxs),
         Text(
-          surah.meta(l10n),
+          surah.meta(l10n, context.hudaFormat),
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -193,10 +199,10 @@ class QuranSurahTile extends StatelessWidget {
       ),
     );
     final semantics = [
-      l10n.surahNumberBadge(surah.number),
+      context.hudaFormat.localize(l10n.surahNumberBadge(surah.number)),
       surah.title,
       if (showTranslation) translation,
-      surah.meta(l10n),
+      surah.meta(l10n, context.hudaFormat),
     ].join(', ');
     return Semantics(
       key: ValueKey('quran-surah-${surah.number}'),
@@ -324,7 +330,7 @@ class QuranAyahHitTile extends StatelessWidget {
     final space = context.tokens.space;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final reference = '${surah.title} · ${l10n.ayahNumber(ayah)}';
+    final reference = '${surah.title} · ${context.hudaFormat.localize(l10n.ayahNumber(ayah))}';
     return Semantics(
       key: ValueKey('quran-hit-${surah.number}-$ayah'),
       button: true,
@@ -397,7 +403,7 @@ class QuranContinueCard extends StatelessWidget {
       key: const ValueKey('quran-continue'),
       button: true,
       label:
-          '${l10n.sectionContinueReading}: ${surah.title}, ${l10n.ayahNumber(ayah)}',
+          '${l10n.sectionContinueReading}: ${surah.title}, ${context.hudaFormat.localize(l10n.ayahNumber(ayah))}',
       excludeSemantics: true,
       child: Builder(
         builder: (cardContext) => HudaCard(
@@ -427,7 +433,7 @@ class QuranContinueCard extends StatelessWidget {
                         SizedBox(height: space.xxs),
                         Text(surah.title, style: theme.textTheme.titleLarge),
                         Text(
-                          l10n.ayahNumber(ayah),
+                          context.hudaFormat.localize(l10n.ayahNumber(ayah)),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),

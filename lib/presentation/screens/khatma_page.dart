@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/window_class.dart';
 import 'package:huda/core/notifications/notification_orchestrator.dart';
 import 'package:huda/core/notifications/reminder_model.dart';
@@ -247,13 +248,13 @@ class _KhatmaPageState extends State<KhatmaPage> {
     if (diff == 0) return l10n.today;
     if (diff == 1) return l10n.khatmaTomorrow;
     if (diff == 2) return l10n.khatmaInTwoDays;
-    if (diff > 2 && diff <= 10) return l10n.khatmaInDays(diff);
-    if (diff > 10) return l10n.khatmaInManyDays(diff);
+    if (diff > 2 && diff <= 10) return context.hudaFormat.localize(l10n.khatmaInDays(diff));
+    if (diff > 10) return context.hudaFormat.localize(l10n.khatmaInManyDays(diff));
     if (diff == -1) return l10n.khatmaYesterday;
     if (diff == -2) return l10n.khatmaTwoDaysAgo;
     final ago = diff.abs();
-    if (ago <= 10) return l10n.khatmaDaysAgo(ago);
-    return l10n.khatmaManyDaysAgo(ago);
+    if (ago <= 10) return context.hudaFormat.localize(l10n.khatmaDaysAgo(ago));
+    return context.hudaFormat.localize(l10n.khatmaManyDaysAgo(ago));
   }
 
   int _journeyDays() {
@@ -267,10 +268,7 @@ class _KhatmaPageState extends State<KhatmaPage> {
 
   Widget _reminder() => KhatmaReminderSection(
     enabled: _reminderEnabled,
-    time: MaterialLocalizations.of(context).formatTimeOfDay(
-      _reminderTime,
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    ),
+    time: context.hudaFormat.timeOfDay(_reminderTime),
     requirements: NotificationRequirementsSection(
       feature: NotificationFeature.khatma,
       onNotificationEnabled: _restoreReminder,
