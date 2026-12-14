@@ -1,25 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/data/models/miqaat_lock/miqaat_lock.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:intl/intl.dart';
 
 String miqaatTime(BuildContext context, TimeOfDay time) =>
-    MaterialLocalizations.of(context).formatTimeOfDay(
-      time,
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
+    context.hudaFormat.timeOfDay(time);
 
 String miqaatRange(BuildContext context, TimeSlot slot) =>
     '${miqaatTime(context, slot.startTime)} – ${miqaatTime(context, slot.endTime)}';
 
 String miqaatWeekday(BuildContext context, int weekday) {
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  final day = DateTime(2024, 1, weekday);
-  try {
-    return DateFormat.E(locale).format(day);
-  } catch (_) {
-    return DateFormat.E().format(day);
-  }
+  return context.hudaFormat.weekdayShort(DateTime(2024, 1, weekday));
 }
 
 String miqaatDays(BuildContext context, List<int> weekdays) {
@@ -27,7 +18,9 @@ String miqaatDays(BuildContext context, List<int> weekdays) {
     return AppLocalizations.of(context)!.everyday;
   }
   final sorted = [...weekdays]..sort();
-  return sorted.map((d) => miqaatWeekday(context, d)).join(' · ');
+  return sorted
+      .map((d) => miqaatWeekday(context, d))
+      .join(context.hudaFormat.separator);
 }
 
 DateTime? miqaatNextWindow(List<TimeSlot> slots, DateTime now) {

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_theme_scope.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
 import 'package:huda/cubit/miqaat_lock/miqaat_lock_platform.dart';
 import 'package:huda/cubit/miqaat_lock/miqaat_lock_state.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -165,8 +169,10 @@ class _GateBody extends StatelessWidget {
       ),
       MiqaatGateStatus.locked => (
         l10n.miqaatStatusLocked,
-        l10n.miqaatGateLocked(
-          l10n.miqaatMinutesShort((gate.remainingSeconds / 60).ceil()),
+        context.hudaFormat.localize(
+          l10n.miqaatGateLocked(
+            l10n.miqaatMinutesShort((gate.remainingSeconds / 60).ceil()),
+          ),
         ),
       ),
       MiqaatGateStatus.done => (l10n.miqaatStatusOpen, l10n.miqaatGateDone),
@@ -207,6 +213,23 @@ class _GateBody extends StatelessWidget {
       children: [
         HudaEyebrow(eyebrow, color: tokens.gilt),
         SizedBox(height: space.xs),
+        if (gate.status == MiqaatGateStatus.locked) ...[
+          // The Focus clock: driven by the cubit's per-second session state
+          // (time only counts while Huda is open). The sentence below speaks
+          // the minutes, so the ticking clock stays out of the live region.
+          ExcludeSemantics(
+            child: HudaRollingText(
+              pieces: CountdownFormat.focus(
+                Duration(seconds: gate.remainingSeconds),
+                digits: DigitSystem.of(context),
+              ),
+              style: (large ? text.displaySmall : text.headlineMedium)!
+                  .copyWith(color: tokens.onChrome),
+              spring: HudaSpring.focus,
+            ),
+          ),
+          SizedBox(height: space.xs),
+        ],
         Text(
           title,
           textAlign: large ? TextAlign.center : TextAlign.start,
@@ -217,11 +240,15 @@ class _GateBody extends StatelessWidget {
         if (gate.status == MiqaatGateStatus.locked) ...[
           SizedBox(height: space.xs),
           Text(
-            l10n.miqaatProgress(
-              ((gate.goalMinutes * 60 - gate.remainingSeconds) / 60).floor(),
-              gate.goalMinutes,
+            context.hudaFormat.localize(
+              l10n.miqaatProgress(
+                ((gate.goalMinutes * 60 - gate.remainingSeconds) / 60).floor(),
+                gate.goalMinutes,
+              ),
             ),
-            style: text.bodySmall?.copyWith(color: tokens.onChromeMuted),
+            style: context.hudaFormat.style(
+              text.bodySmall!.copyWith(color: tokens.onChromeMuted),
+            ),
           ),
         ],
       ],

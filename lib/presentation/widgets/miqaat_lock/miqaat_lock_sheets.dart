@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/miqaat_lock/miqaat_lock_cubit.dart';
 import 'package:huda/cubit/miqaat_lock/miqaat_lock_state.dart';
@@ -411,7 +412,7 @@ Future<int?> showMiqaatGoalSheet(BuildContext context, {required int current}) {
               divisions:
                   MiqaatLockSettings.maxCustomDuration -
                   MiqaatLockSettings.minCustomDuration,
-              label: l10n.miqaatMinutesShort(minutes),
+              label: context.hudaFormat.localize(l10n.miqaatMinutesShort(minutes)),
               onChanged: (v) {
                 if (v.round() != value.value) HudaHaptics.selection(context);
                 value.value = v.round();
@@ -421,11 +422,11 @@ Future<int?> showMiqaatGoalSheet(BuildContext context, {required int current}) {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  l10n.miqaatMinutesShort(MiqaatLockSettings.minCustomDuration),
+                  context.hudaFormat.localize(l10n.miqaatMinutesShort(MiqaatLockSettings.minCustomDuration)),
                   style: text.bodySmall,
                 ),
                 Text(
-                  l10n.miqaatMinutesShort(MiqaatLockSettings.maxCustomDuration),
+                  context.hudaFormat.localize(l10n.miqaatMinutesShort(MiqaatLockSettings.maxCustomDuration)),
                   style: text.bodySmall,
                 ),
               ],

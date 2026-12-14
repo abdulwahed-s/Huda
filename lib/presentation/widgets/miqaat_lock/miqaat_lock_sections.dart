@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/miqaat_lock/miqaat_lock_platform.dart';
 import 'package:huda/cubit/miqaat_lock/miqaat_lock_state.dart';
@@ -195,10 +196,10 @@ class MiqaatAppsSection extends StatelessWidget {
           subtitle: total == 0
               ? l10n.noAppsSelected
               : ios.categories > 0
-              ? l10n.iosAppsAndCategoriesSelected(ios.apps, ios.categories)
+              ? context.hudaFormat.localize(l10n.iosAppsAndCategoriesSelected(ios.apps, ios.categories))
               : ios.apps == 1
-              ? l10n.iosAppSelected(1)
-              : l10n.iosAppsSelected(ios.apps),
+              ? context.hudaFormat.localize(l10n.iosAppSelected(1))
+              : context.hudaFormat.localize(l10n.iosAppsSelected(ios.apps)),
         ),
       ];
     } else if (apps.isEmpty) {
@@ -266,10 +267,10 @@ class MiqaatWindowsSection extends StatelessWidget {
     final now = DateTime.now();
     return HudaSection(
       title: l10n.timeSlots,
-      footer: l10n.miqaatSlotCount(
+      footer: context.hudaFormat.localize(l10n.miqaatSlotCount(
         slots.length,
         MiqaatLockSettings.maxTimeSlots,
-      ),
+      )),
       children: [
         if (slots.isEmpty) _Empty(l10n.noTimeSlotsConfigured),
         for (final slot in slots)
@@ -339,7 +340,7 @@ class MiqaatGoalSection extends StatelessWidget {
               for (final m in presets)
                 ChoiceChip(
                   key: ValueKey('miqaat-goal-$m'),
-                  label: Text(l10n.miqaatMinutesShort(m)),
+                  label: Text(context.hudaFormat.localize(l10n.miqaatMinutesShort(m))),
                   selected: m == minutes,
                   showCheckmark: false,
                   onSelected: (_) => onSelect(m),
@@ -349,7 +350,7 @@ class MiqaatGoalSection extends StatelessWidget {
                 avatar: const Icon(Icons.tune_rounded, size: 18),
                 label: Text(
                   custom
-                      ? l10n.miqaatMinutesShort(minutes)
+                      ? context.hudaFormat.localize(l10n.miqaatMinutesShort(minutes))
                       : l10n.customDuration,
                 ),
                 selected: custom,
