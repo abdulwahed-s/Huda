@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
@@ -12,7 +13,6 @@ import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_time_adjustment_bottom_sheet.dart'
     show prayerMethodLabel;
-import 'package:intl/intl.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
 import 'package:huda/core/utils/text_utils.dart';
 
@@ -153,12 +153,12 @@ class _AsrStepState extends State<AsrStep> {
     final l10n = AppLocalizations.of(context)!;
     final space = context.tokens.space;
     context.watch<PrayerTimesCubit>();
-    final locale = Localizations.localeOf(context).toString();
+    final format = context.hudaFormat;
     String? today(Madhab madhab) {
       final time = _asr(madhab);
       return time == null
           ? null
-          : '${l10n.today} · ${DateFormat.jm(locale).format(time)}';
+          : '${l10n.today}${format.separator}${format.time(time)}';
     }
 
     final hanafi = _token == 'hanafi';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/linux_prayer_tray_bridge.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -129,9 +130,9 @@ class _SummaryRow extends StatelessWidget {
         ).localizedLabel(context);
       case OnboardingStep.reminders:
         final reminders = context.watch<NotificationsCubit>().state;
-        return l10n.setupRemindersOn(
+        return context.hudaFormat.localize(l10n.setupRemindersOn(
           OnboardingReminder.values.where((r) => r.isOn(reminders)).length,
-        );
+        ));
       case OnboardingStep.welcome:
         final code = context
             .watch<LocalizationCubit>()

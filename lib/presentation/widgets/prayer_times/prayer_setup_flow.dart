@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -148,7 +149,7 @@ class _PrayerSetupFlowState extends State<PrayerSetupFlow> {
               key: ValueKey('prayer-setup-$i-${step.status.name}'),
               child: Semantics(
                 container: true,
-                label: l10n.prayerSetupStepLabel(i + 1, total),
+                label: context.hudaFormat.localize(l10n.prayerSetupStepLabel(i + 1, total)),
                 child: step.status != PrayerSetupStepStatus.active
                     ? _CollapsedStep(number: i + 1, step: step)
                     : i == 0
@@ -253,7 +254,7 @@ class _Progress extends StatelessWidget {
     );
     final shown = current < 0 ? steps.length : current + 1;
     return Semantics(
-      label: l10n.prayerSetupStepLabel(shown, steps.length),
+      label: context.hudaFormat.localize(l10n.prayerSetupStepLabel(shown, steps.length)),
       excludeSemantics: true,
       child: Row(
         children: [
@@ -336,7 +337,7 @@ class _CollapsedStep extends StatelessWidget {
                 color: badge,
               ),
               _ => Text(
-                '$number',
+                context.hudaFormat.number(number),
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: palette.muted,
                 ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/services/prayer_display_name.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/geolocator.dart';
 import 'package:huda/core/services/get_current_location.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -11,8 +13,6 @@ import 'package:huda/presentation/widgets/onboarding/onboarding_identity.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
 import 'package:huda/presentation/widgets/prayer_times/manual_location_search_dialog.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_setup_checklist.dart';
-import 'package:huda/presentation/widgets/prayer_times/prayer_timeline_card.dart';
-import 'package:intl/intl.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
 
 ({Prayer prayer, DateTime time})? onboardingNextPrayer(
@@ -273,8 +273,7 @@ class _PrayerDay extends StatelessWidget {
     final space = tokens.space;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final locale = Localizations.localeOf(context).toString();
-    final format = DateFormat.jm(locale);
+    final format = context.hudaFormat;
     final next = onboardingNextPrayer(state, DateTime.now())?.prayer;
     final place = this.place;
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
@@ -282,7 +281,11 @@ class _PrayerDay extends StatelessWidget {
       for (final prayer in _prayers)
         (
           prayer: prayer,
-          name: localizedPrayerName(l10n, prayer),
+          name: prayerDisplayName(
+            l10n,
+            prayer,
+            state.prayerTimes.timeForPrayer(prayer),
+          ),
           time: state.prayerTimes.timeForPrayer(prayer),
         ),
     ];
@@ -355,10 +358,12 @@ class _PrayerDay extends StatelessWidget {
                                 Text(
                                   times[i].time == null
                                       ? '–'
-                                      : format.format(times[i].time!),
+                                      : format.time(times[i].time!),
                                   textAlign: TextAlign.center,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontFeatures: tabular,
+                                  style: format.style(
+                                    theme.textTheme.titleSmall!.copyWith(
+                                      fontFeatures: tabular,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -389,9 +394,11 @@ class _PrayerDay extends StatelessWidget {
                           Text(
                             times[i].time == null
                                 ? '–'
-                                : format.format(times[i].time!),
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontFeatures: tabular,
+                                : format.time(times[i].time!),
+                            style: format.style(
+                              theme.textTheme.titleSmall!.copyWith(
+                                fontFeatures: tabular,
+                              ),
                             ),
                           ),
                         ],
@@ -405,10 +412,13 @@ class _PrayerDay extends StatelessWidget {
           if (next != null) ...[
             SizedBox(height: space.sm),
             Text(
-              l10n.setupNextPrayer(localizedPrayerName(l10n, next), () {
+              () {
                 final time = onboardingNextPrayer(state, DateTime.now())?.time;
-                return time == null ? '' : format.format(time);
-              }()),
+                return l10n.setupNextPrayer(
+                  prayerDisplayName(l10n, next, time),
+                  time == null ? '' : format.time(time),
+                );
+              }(),
               style: theme.textTheme.labelLarge?.copyWith(
                 color: scheme.primary,
               ),

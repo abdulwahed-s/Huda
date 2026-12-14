@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -152,10 +153,10 @@ class _ReliabilityStepState extends State<ReliabilityStep> {
                             children: [
                               if (_seen.length > 1)
                                 HudaEyebrow(
-                                  l10n.setupReliableCount(
+                                  context.hudaFormat.localize(l10n.setupReliableCount(
                                     current,
                                     _seen.length,
-                                  ),
+                                  )),
                                 ),
                               Text(
                                 item.title,

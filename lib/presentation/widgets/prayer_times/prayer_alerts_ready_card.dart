@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/services/ios_prayer_bridge.dart';
 import 'package:huda/core/services/linux_prayer_tray_bridge.dart';
@@ -485,7 +486,7 @@ class _ReadyStep extends StatelessWidget {
         number: 1,
         total: remaining,
         heading: remaining > 1
-            ? l10n.prayerReadyStepsLeft(remaining)
+            ? context.hudaFormat.localize(l10n.prayerReadyStepsLeft(remaining))
             : l10n.prayerReadyTitle,
         busy: busy,
         step: PrayerSetupStep(

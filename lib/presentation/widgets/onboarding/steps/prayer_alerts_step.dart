@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/services/prayer_display_name.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -9,8 +11,6 @@ import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_identity.dart';
 import 'package:huda/presentation/widgets/onboarding/steps/location_step.dart';
-import 'package:huda/presentation/widgets/prayer_times/prayer_timeline_card.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:prayer_time_plus/prayer_time_plus.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
@@ -213,12 +213,8 @@ class _AdhanPreview extends StatelessWidget {
     final next = prayer is PrayerTimesLoaded
         ? onboardingNextPrayer(prayer, DateTime.now())
         : null;
-    final name = localizedPrayerName(l10n, next?.prayer ?? Prayer.dhuhr);
-    final time = next == null
-        ? null
-        : DateFormat.jm(
-            Localizations.localeOf(context).toString(),
-          ).format(next.time);
+    final name = prayerDisplayName(l10n, next?.prayer ?? Prayer.dhuhr, next?.time);
+    final time = next == null ? null : context.hudaFormat.time(next.time);
     final card = Container(
       padding: EdgeInsets.all(space.md),
       decoration: BoxDecoration(
@@ -275,7 +271,9 @@ class _AdhanPreview extends StatelessWidget {
                 ),
                 SizedBox(height: space.xxs),
                 Text(
-                  time == null ? name : '$name · $time',
+                  time == null
+                      ? name
+                      : '$name${context.hudaFormat.separator}$time',
                   style: theme.textTheme.titleSmall,
                 ),
                 SizedBox(height: space.xxs),

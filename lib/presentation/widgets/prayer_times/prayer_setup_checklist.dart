@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -360,7 +361,7 @@ class PrayerSetupActiveStep extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     HudaEyebrow(
-                      heading ?? l10n.prayerSetupStepLabel(number, total),
+                      heading ?? context.hudaFormat.localize(l10n.prayerSetupStepLabel(number, total)),
                     ),
                     Text(
                       step.title,

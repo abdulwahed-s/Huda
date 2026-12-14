@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
@@ -300,7 +301,7 @@ class _TopRow extends StatelessWidget {
       count: choices.length,
       lit: lit,
       semanticLabel: state.current.isChoice
-          ? l10n.prayerSetupStepLabel(number, choices.length)
+          ? context.hudaFormat.localize(l10n.prayerSetupStepLabel(number, choices.length))
           : null,
     );
     final Widget? pill = onSkip == null || inColumn

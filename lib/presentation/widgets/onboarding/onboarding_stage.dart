@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -46,7 +47,7 @@ class OnboardingStage extends StatelessWidget {
     final eyebrow = state.reviewing
         ? step.label(l10n)
         : step.isChoice
-        ? l10n.prayerSetupStepLabel(number, choices.length)
+        ? context.hudaFormat.localize(l10n.prayerSetupStepLabel(number, choices.length))
         : null;
     final subtitle = step == OnboardingStep.welcome
         ? l10n.setupWelcomeMessage
@@ -271,7 +272,7 @@ class OnboardingStepHeading extends StatelessWidget {
           Text(
             (state.reviewing
                     ? step.label(l10n)
-                    : l10n.prayerSetupStepLabel(number, choices.length))
+                    : context.hudaFormat.localize(l10n.prayerSetupStepLabel(number, choices.length)))
                 .toUpperCase(),
             style: context.type.eyebrow.copyWith(
               color: theme.colorScheme.tertiary,
