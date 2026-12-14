@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/notifications/test_notification.dart';
 import 'package:huda/core/notifications/windows_reminder_backend.dart';
 import 'package:huda/core/routes/app_route.dart';
@@ -10,7 +11,6 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
-import 'package:intl/intl.dart';
 
 typedef ReminderToast = void Function(String message, {HudaToastKind kind});
 
@@ -168,9 +168,10 @@ class _WindowsReminderStatus extends StatelessWidget {
           builder: (context, status, _) {
             final l10n = AppLocalizations.of(context)!;
             final ready = status.helperAvailable && status.startupEnabled;
-            final until = DateFormat.yMMMd(
-              Localizations.localeOf(context).toLanguageTag(),
-            ).format(coverage.toLocal());
+            final until = context.hudaFormat.date(
+              coverage.toLocal(),
+              'yMMMd',
+            );
             return _DeliveryCard(
               ready: ready,
               icon: ready

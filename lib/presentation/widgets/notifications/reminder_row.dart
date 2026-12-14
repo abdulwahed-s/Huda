@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
@@ -256,7 +257,4 @@ String formatReminderTime(TimeOfDay time) =>
     '${time.minute.toString().padLeft(2, '0')}';
 
 String localReminderTime(BuildContext context, String value) =>
-    MaterialLocalizations.of(context).formatTimeOfDay(
-      parseReminderTime(value),
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
+    context.hudaFormat.timeOfDay(parseReminderTime(value));

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/notification_delivery_check.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/notifications/notifications_cubit.dart';
@@ -13,7 +14,6 @@ import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/design/huda_time_picker.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/notifications/reminder_row.dart';
-import 'package:intl/intl.dart' as intl;
 
 Future<int?> showReminderFrequencySheet(BuildContext context, int current) {
   return showHudaSheet<int>(
@@ -66,9 +66,7 @@ class _FrequencySheetState extends State<_FrequencySheet> {
     final space = context.tokens.space;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final digits = intl.NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
+    final digits = context.hudaFormat;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -87,7 +85,7 @@ class _FrequencySheetState extends State<_FrequencySheet> {
             for (final minutes in _presets)
               ChoiceChip(
                 key: ValueKey('reminder-frequency-$minutes'),
-                label: Text('${digits.format(minutes)} ${l10n.minutesUnit}'),
+                label: Text('${digits.grouped(minutes)} ${l10n.minutesUnit}'),
                 selected: widget.current == minutes,
                 onSelected: (_) => _choose(minutes),
               ),
@@ -240,9 +238,7 @@ class _SahurSheetState extends State<_SahurSheet> {
     final exact = state.sahurAlarmType == 0;
     final minutes =
         _dragging ?? state.sahurMinutesBeforeFajr.clamp(10, 150).toInt();
-    final digits = intl.NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
+    final digits = context.hudaFormat;
     final saved = parseReminderTime(state.sahurExactTime);
     final short = MediaQuery.sizeOf(context).height < 560;
     return Column(
@@ -286,7 +282,7 @@ class _SahurSheetState extends State<_SahurSheet> {
           trailing: exact
               ? null
               : Text(
-                  '${digits.format(minutes)} ${l10n.minutesUnit}',
+                  '${digits.grouped(minutes)} ${l10n.minutesUnit}',
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: theme.colorScheme.primary,
                   ),
@@ -303,7 +299,7 @@ class _SahurSheetState extends State<_SahurSheet> {
                   min: 10,
                   max: 150,
                   divisions: 28,
-                  label: '${digits.format(minutes)} ${l10n.minutesUnit}',
+                  label: '${digits.grouped(minutes)} ${l10n.minutesUnit}',
                   onChanged: (value) {
                     if (value.round() != minutes) {
                       HudaHaptics.selection(context);

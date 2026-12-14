@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
@@ -16,6 +17,7 @@ import 'package:huda/core/utils/hijri_date_utils.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/cubit/notifications/notifications_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
@@ -29,7 +31,6 @@ import 'package:huda/presentation/widgets/notifications/reminder_row.dart';
 import 'package:huda/presentation/widgets/notifications/reminder_sheets.dart';
 import 'package:huda/presentation/widgets/notifications/reminders_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_time_picker.dart';
-import 'package:intl/intl.dart' as intl;
 
 extension NotificationContextExtension on BuildContext {
   Future<void> togglePreference(String key, bool value) async {
@@ -115,9 +116,7 @@ class _NotificationsState extends State<Notifications> {
     _access.addListener(_onAccess);
     _lifecycle;
     _initializeNotifications();
-    if (widget.debugClock == null) {
-      _minute = Timer.periodic(const Duration(minutes: 1), (_) => _onAccess());
-    }
+    if (widget.debugClock == null) _scheduleMinute();
   }
 
   @override
@@ -128,6 +127,20 @@ class _NotificationsState extends State<Notifications> {
       ..removeListener(_onAccess)
       ..dispose();
     super.dispose();
+  }
+
+  /// The page (which reminder is next, the day line) changes by the minute;
+  /// the chip's countdown ticks itself.
+  void _scheduleMinute() {
+    final now = DateTime.now();
+    _minute = Timer(
+      Duration(milliseconds: 60000 - now.second * 1000 - now.millisecond + 5),
+      () {
+        if (!mounted) return;
+        if (TickerMode.valuesOf(context).enabled) setState(() {});
+        _scheduleMinute();
+      },
+    );
   }
 
   void _onAccess() {
@@ -488,16 +501,14 @@ class _NotificationsState extends State<Notifications> {
   int _frequency(NotificationPreferencesLoaded state) =>
       state.randomAthkarScheduledFrequency ?? state.randomAthkarFrequency;
 
-  String _digits(int value) => intl.NumberFormat.decimalPattern(
-    Localizations.localeOf(context).toLanguageTag(),
-  ).format(value);
+  String _digits(int value) => context.hudaFormat.grouped(value);
 
   String _sahurSchedule(
     NotificationPreferencesLoaded state,
     AppLocalizations l10n,
   ) => state.sahurAlarmType == 0
       ? l10n.atExactTime(localReminderTime(context, state.sahurExactTime))
-      : l10n.minsBeforeFajr(state.sahurMinutesBeforeFajr);
+      : context.hudaFormat.localize(l10n.minsBeforeFajr(state.sahurMinutesBeforeFajr));
 
   List<(String, List<_Reminder>)> _groups(AppLocalizations l10n) => [
     (l10n.athkar, [_Reminder.athkar, _Reminder.random]),
@@ -585,10 +596,8 @@ class _NotificationsState extends State<Notifications> {
       for (final o in occurrences)
         if (!o.$4 || now.weekday == DateTime.friday) o,
     ]..sort((a, b) => hours(a.$3).compareTo(hours(b.$3)));
-    final format = MaterialLocalizations.of(context);
-    final h24 = MediaQuery.alwaysUse24HourFormatOf(context);
-    String spoken(TimeOfDay t) =>
-        format.formatTimeOfDay(t, alwaysUse24HourFormat: h24);
+    final format = context.hudaFormat;
+    String spoken(TimeOfDay t) => format.timeOfDay(t);
 
     final dial = RemindersDial(
       marks: [
@@ -617,20 +626,19 @@ class _NotificationsState extends State<Notifications> {
         0 => l10n.remindersNextToday(time),
         1 => l10n.remindersNextTomorrow(time),
         _ => l10n.remindersNextOnDay(
-          intl.DateFormat.EEEE(
-            Localizations.localeOf(context).toLanguageTag(),
-          ).format(next.$3),
+          format.weekday(next.$3),
           time,
         ),
       };
       final left = (next.$3.difference(now).inSeconds + 59) ~/ 60;
-      final until = left > 24 * 60 ? null : hudaTimeUntil(context, left);
+      final until = left > 24 * 60 ? null : next.$3;
       caption = _Caption(
         key: ValueKey('next-${next.$1}'),
         eyebrow: l10n.remindersNextReminder,
         title: next.$2,
         message: when,
         until: until,
+        clock: _now,
       );
     } else if (state.randomAthkar) {
       caption = _Caption(
@@ -885,13 +893,16 @@ class _Caption extends StatelessWidget {
     required this.message,
     this.eyebrow,
     this.until,
+    this.clock = DateTime.now,
   });
 
   final String? eyebrow;
   final String title;
   final String message;
 
-  final String? until;
+  /// The reminder's moment; a live countdown chip when within a day.
+  final DateTime? until;
+  final DateTime Function() clock;
 
   @override
   Widget build(BuildContext context) {
@@ -935,10 +946,23 @@ class _Caption extends StatelessWidget {
                       horizontal: space.xs,
                       vertical: 2,
                     ),
-                    child: Text(
-                      until,
-                      style: theme.textTheme.labelLarge?.copyWith(
+                    child: HudaCountdown(
+                      target: until,
+                      clock: clock,
+                      style: theme.textTheme.labelLarge!.copyWith(
                         color: theme.colorScheme.primary,
+                      ),
+                      unitColor: theme.colorScheme.primary.withValues(
+                        alpha: 0.75,
+                      ),
+                      unitScale: 0.8,
+                      smallUnitScale: 0.72,
+                      spring: HudaSpring.focus,
+                      arrival: Text(
+                        AppLocalizations.of(context)!.prayerTimelineNow,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
                     ),
                   ),
@@ -960,13 +984,12 @@ class _DayLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final digits = intl.NumberFormat('0', locale);
+    final format = context.hudaFormat;
     final hijri = hijriDateFromDateTime(now);
-    final day = intl.DateFormat.EEEE(locale).format(now);
+    final day = format.weekday(now);
     final date =
-        '${digits.format(hijri.day)} ${hijriMonthName(l10n, hijri.month)} '
-        '${digits.format(hijri.year)}';
+        '${format.number(hijri.day)} ${hijriMonthName(l10n, hijri.month)} '
+        '${format.number(hijri.year)}';
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );

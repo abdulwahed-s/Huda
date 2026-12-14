@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
-import 'package:intl/intl.dart' as intl;
 
 
 @immutable
@@ -148,9 +148,7 @@ class _RemindersDialState extends State<RemindersDial>
     final scheme = theme.colorScheme;
     final dark = theme.brightness == Brightness.dark;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final digits = intl.NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
+    final digits = context.hudaFormat;
     final numeralStyle = (theme.textTheme.labelMedium ?? const TextStyle())
         .copyWith(color: scheme.onSurfaceVariant, letterSpacing: 0);
     return Semantics(
@@ -189,7 +187,7 @@ class _RemindersDialState extends State<RemindersDial>
                 face: scheme.surface,
                 wash: scheme.primary.withValues(alpha: dark ? 0.08 : 0.05),
                 numerals: {
-                  for (var h = 3; h <= 21; h += 3) h: digits.format(h),
+                  for (var h = 3; h <= 21; h += 3) h: digits.grouped(h),
                 },
                 numeralStyle: numeralStyle,
                 textScaler: MediaQuery.textScalerOf(
