@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/services/prayer_widget_service.dart';
 import 'package:huda/core/theme/app_colors.dart';
@@ -107,15 +108,6 @@ class _PrayerWidgetTabState extends State<PrayerWidgetTab> {
     }
   }
 
-  PrayerWidgetTimeFormat _effectiveTimeFormat(BuildContext context) {
-    if (_settings.timeFormat != PrayerWidgetTimeFormat.system) {
-      return _settings.timeFormat;
-    }
-    return MediaQuery.alwaysUse24HourFormatOf(context)
-        ? PrayerWidgetTimeFormat.twentyFourHour
-        : PrayerWidgetTimeFormat.twelveHour;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -125,7 +117,6 @@ class _PrayerWidgetTabState extends State<PrayerWidgetTab> {
     );
     final scheme = Theme.of(context).colorScheme;
     final colors = prayerWidgetColors(context, _settings.visualTheme);
-    final timeFormat = _effectiveTimeFormat(context);
     final languageCode = _settings.language == PrayerWidgetLanguage.auto
         ? Localizations.localeOf(context).languageCode
         : _settings.language.code;
@@ -136,7 +127,8 @@ class _PrayerWidgetTabState extends State<PrayerWidgetTab> {
           design: _settings.design,
           colors: colors,
           contentSize: _settings.contentSize,
-          twentyFourHour: timeFormat == PrayerWidgetTimeFormat.twentyFourHour,
+          // The app-wide Time format (Settings › Appearance).
+          twentyFourHour: HudaNumeralsScope.use24HourOf(context),
           languageCode: languageCode,
         ),
       ),
@@ -266,48 +258,6 @@ class _PrayerWidgetTabState extends State<PrayerWidgetTab> {
                       color: scheme.onSurfaceVariant,
                     ),
                     onTap: _pickLanguage,
-                  ),
-                  const Divider(indent: 16, endIndent: 16),
-                  Padding(
-                    padding: EdgeInsets.all(space.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          l10n.prayerWidgetTimeFormat,
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        SizedBox(height: space.sm),
-                        SegmentedButton<PrayerWidgetTimeFormat>(
-                          key: const ValueKey('widgets-time-format'),
-                          showSelectedIcon: false,
-                          segments: [
-                            ButtonSegment(
-                              value: PrayerWidgetTimeFormat.twelveHour,
-                              label: Text(
-                                l10n.prayerWidgetTwelveHour,
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                            ButtonSegment(
-                              value: PrayerWidgetTimeFormat.twentyFourHour,
-                              label: Text(
-                                l10n.prayerWidgetTwentyFourHour,
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          ],
-                          selected: {timeFormat},
-                          onSelectionChanged: (selection) {
-                            if (selection.first == timeFormat) return;
-                            HudaHaptics.selection(context);
-                            _commit(
-                              _settings.copyWith(timeFormat: selection.first),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
                   ),
                 ],
               ),

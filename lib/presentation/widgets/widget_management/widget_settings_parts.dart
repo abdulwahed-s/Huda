@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
@@ -278,7 +279,7 @@ class _Steps extends StatelessWidget {
                     border: Border.all(color: scheme.outline),
                   ),
                   child: Text(
-                    '${i + 1}',
+                    context.hudaFormat.number(i + 1),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: scheme.primary,
                       height: 1,
@@ -553,8 +554,9 @@ class WidgetSizeControl extends StatelessWidget {
                 max: max.toDouble(),
                 divisions: (max - min) ~/ 5,
                 value: value.clamp(min, max).toDouble(),
-                label: '$value%',
-                semanticFormatterCallback: (v) => '${v.round()}%',
+                label: context.hudaFormat.percent(value / 100),
+                semanticFormatterCallback: (v) =>
+                    context.hudaFormat.percent(v.round() / 100),
                 onChanged: enabled
                     ? (next) {
                         HudaHaptics.selection(context);

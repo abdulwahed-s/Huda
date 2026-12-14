@@ -740,7 +740,8 @@ class PrayerWidgetService {
     final cache = getIt<CacheHelper>();
     await cache.removeData(key: _designKey);
     await cache.removeData(key: _languageKey);
-    await cache.removeData(key: _numeralsKey);
+    // Numerals and Time format are app-wide settings now (Settings ›
+    // Appearance); resetting the widget's look leaves them alone.
     await cache.removeData(key: _bgEnabledKey);
     await cache.removeData(key: _bgColorKey);
     await cache.removeData(key: _bgGlassifyKey);
@@ -749,7 +750,6 @@ class PrayerWidgetService {
     await cache.removeData(key: _highlightColorKey);
     await cache.removeData(key: _contentSizeKey);
     await cache.removeData(key: _visualThemeKey);
-    await cache.removeData(key: _timeFormatKey);
     await pushSettings();
   }
 
