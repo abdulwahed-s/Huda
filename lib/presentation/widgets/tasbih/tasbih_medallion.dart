@@ -1,6 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
@@ -122,7 +123,7 @@ class _TasbihMedallionState extends State<TasbihMedallion>
 
     return Semantics(
       button: true,
-      label: '$count',
+      label: context.hudaFormat.number(count),
       hint: tasbihUsesPointer(context)
           ? l10n.tasbihClickToCount
           : l10n.tasbihTapToCount,

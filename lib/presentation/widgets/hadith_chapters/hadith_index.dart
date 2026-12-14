@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
@@ -38,8 +39,8 @@ class _HadithCollectionHeaderState extends State<HadithCollectionHeader> {
     final count = collection.hadithCount;
     final books = widget.bookCount;
     final meta = [
-      if (books != null && books > 0) l10n.hadithBookCount(books),
-      if (count != null && count > 0) l10n.hadithCount(count),
+      if (books != null && books > 0) context.hudaFormat.localize(l10n.hadithBookCount(books)),
+      if (count != null && count > 0) context.hudaFormat.localize(l10n.hadithCount(count)),
     ].join('  ·  ');
     final intro = collection.intro;
     return Column(
@@ -264,8 +265,8 @@ class HadithTitlePage extends StatelessWidget {
     final count = collection.hadithCount;
     final books = bookCount;
     final meta = [
-      if (books != null && books > 0) l10n.hadithBookCount(books),
-      if (count != null && count > 0) l10n.hadithCount(count),
+      if (books != null && books > 0) context.hudaFormat.localize(l10n.hadithBookCount(books)),
+      if (count != null && count > 0) context.hudaFormat.localize(l10n.hadithCount(count)),
     ].join('  ·  ');
     final intro = collection.intro;
     final short = MediaQuery.sizeOf(context).height < 480;

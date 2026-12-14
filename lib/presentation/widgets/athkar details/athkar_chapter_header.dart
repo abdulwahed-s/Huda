@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/athkar/athkar_identity.dart';
@@ -36,7 +37,7 @@ class AthkarChapterHeader extends StatelessWidget {
     final count = Semantics(
       liveRegion: true,
       child: Text(
-        l10n.athkarProgress(done, total),
+        context.hudaFormat.localize(l10n.athkarProgress(done, total)),
         style: theme.textTheme.labelLarge?.copyWith(
           color: scheme.onSurfaceVariant,
         ),
@@ -228,7 +229,7 @@ class AthkarChapterPanel extends StatelessWidget {
             remaining: total - done,
             total: total,
             size: 128,
-            label: '$done/$total',
+            label: context.hudaFormat.digits('$done/$total'),
           ),
           SizedBox(width: space.xl),
           Expanded(
@@ -252,7 +253,7 @@ class AthkarChapterPanel extends StatelessWidget {
             remaining: total - done,
             total: total,
             size: 160,
-            label: '$done/$total',
+            label: context.hudaFormat.digits('$done/$total'),
           ),
         ),
         SizedBox(height: space.lg),

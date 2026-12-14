@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/data/models/athkar_detail_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/athkar%20details/athkar_share_card.dart';
@@ -118,7 +119,7 @@ class _AthkarShareSheetState extends State<AthkarShareSheet> {
     return [
       widget.dhikr.arabicText ?? '',
       if (_showTranslation) _translation,
-      l10n.athkarShareRepeatCount(widget.dhikr.repeat ?? 0),
+      context.hudaFormat.localize(l10n.athkarShareRepeatCount(widget.dhikr.repeat ?? 0)),
       l10n.sharedViaHuda,
     ].join('\n\n');
   }

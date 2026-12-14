@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/window_class.dart';
@@ -300,7 +301,7 @@ class _AthkarScreenState extends State<AthkarScreen> {
         label(
           Semantics(
             liveRegion: true,
-            child: HudaSectionHeader(l10n.searchResultsFound(results.length)),
+            child: HudaSectionHeader(context.hudaFormat.localize(l10n.searchResultsFound(results.length))),
           ),
           top: space.lg,
         ),

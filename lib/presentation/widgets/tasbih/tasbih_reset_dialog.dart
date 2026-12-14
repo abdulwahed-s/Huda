@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/window_class.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/tasbih/tasbih_cubit.dart';
@@ -56,7 +57,7 @@ class TasbihResetDialog extends StatelessWidget {
     final count = MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
       child: Text(
-        '${note.count}',
+        context.hudaFormat.number(note.count),
         textAlign: TextAlign.center,
         style: context.type.counter.copyWith(
           fontSize: 44,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/screens/hadith_chapters.dart';
@@ -36,7 +37,7 @@ class HadithCollectionTile extends StatelessWidget {
               ? l10n.comingSoon
               : count == null
               ? null
-              : l10n.hadithCount(count),
+              : context.hudaFormat.localize(l10n.hadithCount(count)),
           leading: HadithFolioMark(quiet: !available),
         ),
       ),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/insets.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -53,7 +54,8 @@ class TasbihDhikrPane extends StatelessWidget {
                         ? null
                         : Semantics(
                             container: true,
-                            label: '${l10n.total}: $total',
+                            label:
+                                '${l10n.total}: ${context.hudaFormat.number(total)}',
                             excludeSemantics: true,
                             child: Row(
                               mainAxisSize: MainAxisSize.min,

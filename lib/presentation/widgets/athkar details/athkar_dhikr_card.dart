@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/athkar_detail_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/athkar/athkar_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown.dart';
+import 'package:huda/presentation/widgets/audio/audio_format.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 
 @immutable
 class AthkarCardAudio {
@@ -129,8 +134,8 @@ class AthkarDhikrCard extends StatelessWidget {
     final status = done
         ? l10n.done
         : remaining == total
-        ? l10n.athkarRepeatTimes(total)
-        : l10n.athkarLeft(remaining);
+        ? context.hudaFormat.localize(l10n.athkarRepeatTimes(total))
+        : context.hudaFormat.localize(l10n.athkarLeft(remaining));
     final short = arabic.length <= 90;
     final onPlay = this.onPlay;
 
@@ -250,7 +255,15 @@ class _AudioRow extends StatelessWidget {
             ),
           )
         else ...[
-          Text(_time(audio.position), style: muted),
+          HudaRollingText(
+            pieces: CountdownFormat.media(
+              audio.position,
+              digits: DigitSystem.of(context),
+            ),
+            style: DigitSystem.of(context).style(muted!),
+            countsDown: false,
+            spring: HudaSpring.focus,
+          ),
           Expanded(
             child: Slider(
               max: total <= 0 ? 1 : total.toDouble(),
@@ -262,14 +275,12 @@ class _AudioRow extends StatelessWidget {
                   : (value) => onSeek!(Duration(milliseconds: value.round())),
             ),
           ),
-          Text(_time(audio.duration), style: muted),
+          Text(
+            formatAudioDuration(audio.duration, DigitSystem.of(context)),
+            style: DigitSystem.of(context).style(muted),
+          ),
         ],
       ],
     );
-  }
-
-  static String _time(Duration d) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${two(d.inMinutes.remainder(60))}:${two(d.inSeconds.remainder(60))}';
   }
 }

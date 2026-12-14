@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/tasbih/tasbih_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -93,7 +94,7 @@ class TasbihDhikrRow extends StatelessWidget {
                     ),
                     SizedBox(width: space.sm),
                     Text(
-                      '${note.count}',
+                      context.hudaFormat.number(note.count),
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: selected
                             ? tokens.onChrome

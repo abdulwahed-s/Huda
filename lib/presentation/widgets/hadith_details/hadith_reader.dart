@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/insets.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
@@ -336,7 +337,7 @@ class HadithBookHeader extends StatelessWidget {
     final last = book.lastHadith;
     final meta = [
       if (first != null && last != null) l10n.hadithRange('$first', '$last'),
-      if ((pages ?? 1) > 1) l10n.hadithPageOf(page, pages!),
+      if ((pages ?? 1) > 1) context.hudaFormat.localize(l10n.hadithPageOf(page, pages!)),
     ].join('  ·  ');
     final arabic = book.arabicTitle;
     final rule = HadithInk(
@@ -507,7 +508,7 @@ class HadithPager extends StatelessWidget {
           Padding(
             padding: EdgeInsets.symmetric(vertical: space.sm),
             child: Text(
-              l10n.hadithPageOf(page, pages),
+              context.hudaFormat.localize(l10n.hadithPageOf(page, pages)),
               textAlign: TextAlign.center,
               style: theme.textTheme.labelLarge?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
