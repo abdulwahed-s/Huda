@@ -916,6 +916,13 @@ class HomeNextPrayerBuilder extends StatefulWidget {
   final PrayerTimesLoaded state;
   final Widget Function(BuildContext context, HomeNextPrayer? next) builder;
 
+  /// How long "Now" stays after a prayer arrives before Home moves on.
+  static const arrivalHold = Duration(minutes: 5);
+
+  /// Call from a countdown's `onArrived` inside [builder].
+  static void arrived(BuildContext context) =>
+      context.findAncestorStateOfType<_HomeNextPrayerBuilderState>()?._arrived();
+
   @override
   State<HomeNextPrayerBuilder> createState() => _HomeNextPrayerBuilderState();
 }
@@ -923,6 +930,20 @@ class HomeNextPrayerBuilder extends StatefulWidget {
 class _HomeNextPrayerBuilderState extends State<HomeNextPrayerBuilder> {
   StreamSubscription<NextPrayerCountdown>? _subscription;
   NextPrayerCountdown? _later;
+  Timer? _moveOn;
+
+  /// A countdown under this builder reached zero: hold the arrival a few
+  /// minutes, then move on to the next prayer (nothing else rebuilds Home
+  /// at that moment, so without this the dial would sit at "Now").
+  void _arrived() {
+    _moveOn?.cancel();
+    _moveOn = Timer(HomeNextPrayerBuilder.arrivalHold, () {
+      if (!mounted) return;
+      // After Isha there is no "today" left: start following tomorrow.
+      _follow();
+      setState(() {});
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -965,6 +986,7 @@ class _HomeNextPrayerBuilderState extends State<HomeNextPrayerBuilder> {
   @override
   void dispose() {
     _subscription?.cancel();
+    _moveOn?.cancel();
     super.dispose();
   }
 

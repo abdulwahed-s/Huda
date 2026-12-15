@@ -9,6 +9,7 @@ import 'package:huda/core/services/prayer_times_calculator.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/home/home_actions.dart';
@@ -708,15 +709,29 @@ class _Inside extends StatelessWidget {
               children: [
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: PrayerCountdown(
-                      target: next.instant,
-                      clock: HomeClock.now,
+                  child: HudaCountdown(
+                    target: next.instant,
+                    clock: HomeClock.now,
+                    style: theme.textTheme.headlineSmall!.copyWith(
+                      color: tokens.onChrome,
+                    ),
+                    unitColor: Color.lerp(
+                      tokens.onChrome,
+                      tokens.onChromeMuted,
+                      0.4,
+                    ),
+                    unitScale: 0.5,
+                    smallUnitScale: 0.42,
+                    // Arrival: the numerals give way to "Now" with one gilt
+                    // shine; Home moves on to the next prayer a little later.
+                    arrival: Text(
+                      l10n.prayerTimelineNow,
                       style: theme.textTheme.headlineSmall?.copyWith(
-                        color: tokens.onChrome,
+                        color: tokens.gilt,
                       ),
                     ),
+                    shine: tokens.onChrome,
+                    onArrived: () => HomeNextPrayerBuilder.arrived(context),
                   ),
                 ),
                 Text(
