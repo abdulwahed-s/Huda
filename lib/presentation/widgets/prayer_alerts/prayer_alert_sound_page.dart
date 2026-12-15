@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/core/services/prayer_audio_library.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -294,9 +295,9 @@ class _ReciterRow extends StatelessWidget {
       PrayerSoundState.ready => (l10n.prayerAlertSoundReady, palette.success),
       PrayerSoundState.downloading => (
         [
-          l10n.prayerAlertSoundDownloading(
+          context.hudaFormat.localize(l10n.prayerAlertSoundDownloading(
             ((status.progress ?? 0) * 100).round(),
-          ),
+          )),
           if (pending) l10n.prayerAlertSoundSelectAfter,
         ].join(' · '),
         palette.primary,

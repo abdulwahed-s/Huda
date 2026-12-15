@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/core/services/prayer_audio_library.dart';
 import 'package:huda/core/services/prayer_display_name.dart';
@@ -147,38 +148,15 @@ IconData prayerAlertStyleIcon(PrayerAlertStyle style) => switch (style) {
   PrayerAlertStyle.focus => Icons.center_focus_strong_rounded,
 };
 
-String prayerAlertNumber(BuildContext context, int value) {
-  final language = Localizations.localeOf(context).languageCode;
-  final digits = switch (language) {
-    'ar' => '٠١٢٣٤٥٦٧٨٩',
-    'ur' => '۰۱۲۳۴۵۶۷۸۹',
-    'bn' => '০১২৩৪৫৬৭৮৯',
-    _ => null,
-  };
-  final text = '$value';
-  if (digits == null) return text;
-  return String.fromCharCodes(
-    text.codeUnits.map((unit) => digits.codeUnitAt(unit - 0x30)),
-  );
-}
+/// A number in the app's Numerals.
+String prayerAlertNumber(BuildContext context, int value) =>
+    context.hudaFormat.number(value);
 
 String prayerAlertSize(BuildContext context, int bytes) {
   final megabytes = bytes / (1024 * 1024);
+  final format = context.hudaFormat;
   final text = megabytes < 10
-      ? megabytes.toStringAsFixed(1)
-      : megabytes.round().toString();
-  final language = Localizations.localeOf(context).languageCode;
-  final digits = switch (language) {
-    'ar' => '٠١٢٣٤٥٦٧٨٩',
-    'ur' => '۰۱۲۳۴۵۶۷۸۹',
-    'bn' => '০১২৩৪৫৬৭৮৯',
-    _ => null,
-  };
-  final localized = digits == null
-      ? text
-      : text.replaceAllMapped(
-          RegExp(r'[0-9]'),
-          (match) => digits[int.parse(match[0]!)],
-        );
-  return '$localized MB';
+      ? format.fixed(megabytes, 1)
+      : format.number(megabytes.round());
+  return '$text MB';
 }

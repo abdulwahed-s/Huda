@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/ios_prayer_bridge.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/core/utils/platform_utils.dart';
@@ -39,7 +40,7 @@ class PrayerAlertHomePage extends StatelessWidget {
                     : Icons.notifications_off_outlined,
                 title: l10n.prayerAlertMasterTitle,
                 subtitle: settings.enabled
-                    ? '${l10n.prayerAlertPrayersOn(enabledCount)} · '
+                    ? '${context.hudaFormat.localize(l10n.prayerAlertPrayersOn(enabledCount))} · '
                           '${l10n.alertStyleSummary(settings.style, capabilities, opening: settings.openingOnly)}'
                     : l10n.prayerAlertMasterOff,
                 value: settings.enabled,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/core/services/prayer_audio_library.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -59,9 +60,9 @@ class PrayerSoundSection extends StatelessWidget {
             l10n.reciterName(reciter, locale) ?? '…',
             if (own != null && !own.ownReciter) l10n.prayerAlertSameAsAll,
             if (status.state == PrayerSoundState.downloading)
-              l10n.prayerAlertSoundDownloading(
+              context.hudaFormat.localize(l10n.prayerAlertSoundDownloading(
                 ((status.progress ?? 0) * 100).round(),
-              ),
+              )),
           ].join(' · '),
           subtitleColor: own?.ownReciter == true ? palette.primary : null,
           onTap: () => scope.push(PrayerAlertSoundPage(prayer: prayer)),
@@ -85,6 +86,7 @@ class PrayerSoundSection extends StatelessWidget {
             title: l10n.prayerAlertToggleFullVolume,
             subtitle: _fullVolumeHint(
               l10n,
+              context.hudaFormat,
               on: settings.toggles[key] ?? false,
               phone: capabilities.phoneVolume,
             ),
@@ -138,14 +140,15 @@ class PrayerSoundSection extends StatelessWidget {
 
 /// While off, says how the phone's own volume will change the adhan.
 String _fullVolumeHint(
-  AppLocalizations l10n, {
+  AppLocalizations l10n,
+  HudaFormat format, {
   required bool on,
   required double? phone,
 }) {
   final percent = phone == null ? 100 : (phone * 100).round();
   if (on || percent >= 100) return l10n.prayerAlertToggleFullVolumeHint;
   if (percent <= 0) return l10n.prayerAlertFullVolumeMuted;
-  return l10n.prayerAlertFullVolumeLow(percent);
+  return format.localize(l10n.prayerAlertFullVolumeLow(percent));
 }
 
 class _Inherit {
@@ -194,10 +197,10 @@ class _PrayerVolumeRowState extends State<PrayerVolumeRow> {
     final l10n = AppLocalizations.of(context)!;
     final library = PrayerAlertScope.of(context).library;
     final value = _dragging ?? widget.value;
-    final percent = prayerAlertNumber(context, (value * 100).round());
+    final percent = context.hudaFormat.percent((value * 100).round() / 100);
     return PrayerControlRow(
       title: l10n.prayerAlertVolume,
-      value: widget.inherited ? l10n.prayerAlertDefault : '$percent%',
+      value: widget.inherited ? l10n.prayerAlertDefault : percent,
       child: Row(
         children: [
           const Icon(Icons.volume_down_rounded, size: 20),
@@ -206,7 +209,7 @@ class _PrayerVolumeRowState extends State<PrayerVolumeRow> {
               key: const ValueKey('prayer-alert-volume'),
               value: value.clamp(0, 1),
               divisions: 20,
-              label: '$percent%',
+              label: percent,
               onChanged: (next) {
                 setState(() => _dragging = next);
                 library.setPreviewVolume(next);

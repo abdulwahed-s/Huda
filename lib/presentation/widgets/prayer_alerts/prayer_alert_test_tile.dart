@@ -1,9 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/services/prayer_time_zone_service.dart';
+import 'package:huda/core/services/prayer_times_calculator.dart';
+import 'package:huda/core/services/service_locator.dart';
+import 'package:huda/core/cache/cache_helper.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_labels.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_sheet.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_widgets.dart';
@@ -60,7 +67,16 @@ class _PrayerAlertTestTileState extends State<PrayerAlertTestTile> {
   Future<void> _send() async {
     final controller = _controller!;
     final l10n = AppLocalizations.of(context)!;
-    final name = l10n.prayerName(_prayer);
+    // The test reads like the real alert: on a Friday (prayer time zone)
+    // Dhuhr's is Jumu'ah.
+    final zone = PrayerTimesCalculator.timeZoneNameFromCache(
+      getIt<CacheHelper>(),
+    );
+    final nowUtc = DateTime.now().toUtc();
+    final today = zone == null
+        ? nowUtc.toLocal()
+        : PrayerTimeZoneService.wallClockAtInstant(nowUtc, zone);
+    final name = l10n.prayerName(_prayer, today);
     setState(() {
       _sending = true;
       _outcome = null;
@@ -136,12 +152,10 @@ class _PrayerAlertTestTileState extends State<PrayerAlertTestTile> {
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),
                       child: waiting
-                          ? Text(
-                              l10n.prayerAlertTestWaiting(
-                                prayerAlertNumber(context, _remaining),
-                              ),
+                          ? _Waiting(
                               key: const ValueKey('waiting'),
-                              style: theme.textTheme.bodyMedium?.copyWith(
+                              seconds: _remaining,
+                              style: theme.textTheme.bodyMedium!.copyWith(
                                 color: palette.primary,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -198,6 +212,47 @@ class _PrayerAlertTestTileState extends State<PrayerAlertTestTile> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "Arrives in 7 s" with the seconds rolling; the translated sentence is
+/// split around its number so word order stays the translator's.
+class _Waiting extends StatelessWidget {
+  const _Waiting({super.key, required this.seconds, required this.style});
+
+  final int seconds;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    const mark = '\u0000';
+    final parts = l10n.prayerAlertTestWaiting(mark).split(mark);
+    final format = context.hudaFormat;
+    return Semantics(
+      label: l10n.prayerAlertTestWaiting(prayerAlertNumber(context, seconds)),
+      excludeSemantics: true,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: parts.first),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: HudaRollingText(
+                pieces: [
+                  CountdownPiece(CountdownRole.clock, format.number(seconds)),
+                ],
+                style: style,
+                spring: HudaSpring.focus,
+              ),
+            ),
+            if (parts.length > 1) TextSpan(text: parts.sublist(1).join()),
+          ],
+        ),
+        style: style,
+      ),
     );
   }
 }
