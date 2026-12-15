@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/hijri_calendar/calendar_format.dart';
@@ -72,8 +73,8 @@ class RamadanPlate extends StatelessWidget {
                       SizedBox(height: space.xxs),
                       Text(
                         isRamadan
-                            ? l10n.ramadanDayLabel(currentDay)
-                            : l10n.daysUntilRamadan(daysUntilRamadan),
+                            ? context.hudaFormat.localize(l10n.ramadanDayLabel(currentDay))
+                            : context.hudaFormat.localize(l10n.daysUntilRamadan(daysUntilRamadan)),
                         style: theme.textTheme.headlineSmall?.copyWith(
                           color: tokens.onChrome,
                         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/ramadan/ramadan_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -193,7 +194,7 @@ class _RamadanNightsCardState extends State<RamadanNightsCard>
                   color: scheme.error,
                 ),
                 Text(
-                  l10n.ramadanToMakeUp(widget.missedCount),
+                  context.hudaFormat.localize(l10n.ramadanToMakeUp(widget.missedCount)),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -347,7 +348,7 @@ class _Night extends StatelessWidget {
       _ => l10n.ramadanNotMarked,
     };
     final label =
-        '${l10n.ramadanDayLabel(day.dayNumber)}, '
+        '${context.hudaFormat.localize(l10n.ramadanDayLabel(day.dayNumber))}, '
         '${format.weekday(day.gregorianDate)} '
         '${format.gregorianDate(day.gregorianDate)}, $statusLabel';
     final radius = BorderRadius.circular(tokens.radius.md);
