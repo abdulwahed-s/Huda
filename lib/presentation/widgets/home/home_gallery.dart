@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
+import 'package:huda/core/services/prayer_display_name.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/window_class.dart';
@@ -22,8 +24,6 @@ import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/home/catalog/home_feature_catalog.dart';
 import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/home/home_identity.dart';
-import 'package:huda/presentation/widgets/prayer_times/prayer_timeline_card.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 import 'package:prayer_time_plus/prayer_time_plus.dart' show Prayer;
 
 class HomeGallery extends StatefulWidget {
@@ -755,7 +755,7 @@ class HomeContinueRows extends StatelessWidget {
               title: l10n.continueHome,
               meta:
                   '${quran.getSurahNameLocalized(summary['surahNumber'] as int, locale)}'
-                  ' · ${l10n.ayahNumber(summary['ayahNumber'] as int? ?? 1)}',
+                  '${context.hudaFormat.separator}${context.hudaFormat.localize(l10n.ayahNumber(summary['ayahNumber'] as int? ?? 1))}',
               onTap: () => actions.openLastRead(summary),
             ),
           if (data?.hasLastQuranAudio == true && audio != null)
@@ -985,7 +985,7 @@ class _HomeNextPrayerBuilderState extends State<HomeNextPrayerBuilder> {
     final later = _later;
     if (later == null) return widget.builder(context, null);
     final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toString();
+    final format = context.hudaFormat;
     final instant = later.instant!;
     final zone = context.read<PrayerTimesCubit>().prayerTimeZoneId;
     DateTime clock(DateTime at) => zone == null
@@ -1000,8 +1000,8 @@ class _HomeNextPrayerBuilderState extends State<HomeNextPrayerBuilder> {
     ).isAfter(DateTime(now.year, now.month, now.day));
     return widget.builder(context, (
       prayer: later.prayer!,
-      name: localizedPrayerName(l10n, later.prayer!),
-      time: DateFormat.jm(locale).format(wall),
+      name: prayerDisplayName(l10n, later.prayer!, wall),
+      time: format.time(wall),
       instant: instant.toUtc(),
       started: later.isPastPrayer,
       minutesSince: later.secondsPassed ~/ 60,
@@ -1015,7 +1015,7 @@ class _HomeNextPrayerBuilderState extends State<HomeNextPrayerBuilder> {
   PrayerTimesLoaded state,
 ) {
   final l10n = AppLocalizations.of(context)!;
-  final locale = Localizations.localeOf(context).toString();
+  final format = context.hudaFormat;
   final now = HomeClock.now().toUtc();
   for (final prayer in const [
     Prayer.fajr,
@@ -1033,8 +1033,8 @@ class _HomeNextPrayerBuilderState extends State<HomeNextPrayerBuilder> {
     final time = homePrayerWallTime(context, state, prayer, instant);
     return (
       prayer: prayer,
-      name: localizedPrayerName(l10n, prayer),
-      time: DateFormat.jm(locale).format(time),
+      name: prayerDisplayName(l10n, prayer, time),
+      time: format.time(time),
       instant: instant,
     );
   }

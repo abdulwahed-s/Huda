@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
+import 'package:huda/core/services/prayer_display_name.dart';
 import 'package:huda/core/services/prayer_moment_resolver.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -13,8 +15,6 @@ import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/home/home_gallery.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_identity.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_setup_checklist.dart';
-import 'package:huda/presentation/widgets/prayer_times/prayer_timeline_card.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 import 'package:prayer_time_plus/prayer_time_plus.dart' show Prayer;
 
 (IconData, String) homePrayerUnavailable(
@@ -60,7 +60,7 @@ class HomePrayerDay {
 
   static HomePrayerDay? of(BuildContext context, PrayerTimesLoaded state) {
     final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toString();
+    final format = context.hudaFormat;
     final times = state.prayerTimes;
     final now = HomeClock.now().toUtc();
     final moment = PrayerMomentResolver.resolve(
@@ -92,8 +92,8 @@ class HomePrayerDay {
       }
       moments.add((
         prayer: prayer,
-        name: localizedPrayerName(l10n, prayer),
-        time: DateFormat.jm(locale).format(wall),
+        name: prayerDisplayName(l10n, prayer, wall),
+        time: format.time(wall),
         instant: instant.toUtc(),
         status: moment?.prayer == prayer
             ? HomeStation.lit
@@ -672,9 +672,11 @@ class _Inside extends StatelessWidget {
           Text(
             next.tomorrow ? l10n.remindersNextTomorrow(next.time) : next.time,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: tokens.gilt,
-              fontFeatures: const [FontFeature.tabularFigures()],
+            style: context.hudaFormat.style(
+              theme.textTheme.titleLarge!.copyWith(
+                color: tokens.gilt,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ],
@@ -686,10 +688,14 @@ class _Inside extends StatelessWidget {
             width: radius * 1.4,
             top: center.dy + 14,
             child: Text(
-              l10n.prayerHeroStartedAgo(next.minutesSince),
+              context.hudaFormat.localize(
+                l10n.prayerHeroStartedAgo(next.minutesSince),
+              ),
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: tokens.onChromeMuted,
+              style: context.hudaFormat.style(
+                theme.textTheme.titleSmall!.copyWith(
+                  color: tokens.onChromeMuted,
+                ),
               ),
             ),
           )
@@ -889,10 +895,12 @@ class HomePrayerTimesRow extends StatelessWidget {
                     child: Text(
                       moment.time,
                       maxLines: 1,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: color,
-                        fontWeight: lit ? FontWeight.w700 : FontWeight.w400,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                      style: context.hudaFormat.style(
+                        theme.textTheme.titleSmall!.copyWith(
+                          color: color,
+                          fontWeight: lit ? FontWeight.w700 : FontWeight.w400,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ),
