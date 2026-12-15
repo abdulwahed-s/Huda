@@ -672,7 +672,7 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
       button.setAccessibilityLabel(button.toolTip)
       return
     }
-    let name = strings[next.name] ?? next.name.capitalized
+    let name = prayerName(next.name, at: next.time)
     switch style {
     case .iconOnly:
       button.title = ""
@@ -695,58 +695,34 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
 
   func localized(_ key: String, fallback: String) -> String { strings[key] ?? fallback }
 
+  /// The app's Numerals and Time format settings and its AM/PM words, from
+  /// the prayer service's presentation; the language is this menu's.
+  var format: MacPrayerFormat {
+    let configuration = (NSApp.delegate as? AppDelegate)?.prayerService.configuration
+    return MacPrayerFormat(locale: localeCode, numerals: configuration?.numerals,
+                           use24HourClock: configuration?.use24HourClock ?? false,
+                           strings: configuration?.strings ?? [:])
+  }
+  private var zone: TimeZone { snapshot?.timeZone ?? .current }
+
   /// A time split into its digits and its AM/PM mark, so rows can set the
   /// mark small. The mark is nil on a 24-hour clock.
-  func clockParts(_ date: Date) -> (time: String, period: String?) {
-    let formatter = DateFormatter()
-    formatter.locale = presentationLocale
-    formatter.timeZone = snapshot?.timeZone ?? .current
-    let forced24 = (NSApp.delegate as? AppDelegate)?.prayerService.configuration.use24HourClock == true
-    let localeHour = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: presentationLocale) ?? "h a"
-    if forced24 || !localeHour.contains("a") {
-      formatter.dateFormat = "HH:mm"
-      return (formatter.string(from: date), nil)
-    }
-    formatter.dateFormat = "h:mm"
-    let time = formatter.string(from: date)
-    formatter.dateFormat = "a"
-    return (time, formatter.string(from: date))
-  }
+  func clockParts(_ date: Date) -> (time: String, period: String?) { format.clockParts(date, zone: zone) }
 
   /// "Tuesday 8 December", in the app's language.
-  func dayText(_ date: Date) -> String {
-    let formatter = DateFormatter()
-    formatter.locale = presentationLocale
-    formatter.timeZone = snapshot?.timeZone ?? .current
-    formatter.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
-    return formatter.string(from: date)
-  }
+  func dayText(_ date: Date) -> String { format.date(date, zone: zone, template: "EEEEdMMMM") }
 
-  /// A number in the app's numerals, at least [digits] long.
+  /// A number in the app's numerals, at least [digits] long, set on its own.
   func numeral(_ value: Int, digits: Int = 1) -> String {
-    let number = NumberFormatter()
-    number.locale = presentationLocale
-    number.usesGroupingSeparator = false
-    number.minimumIntegerDigits = digits
-    return number.string(from: NSNumber(value: value)) ?? String(value)
+    format.number(value, minimumDigits: digits, marked: false)
   }
 
-  func clockText(_ date: Date) -> String {
-    let formatter = DateFormatter()
-    formatter.locale = presentationLocale
-    formatter.timeZone = snapshot?.timeZone ?? .current
-    if (NSApp.delegate as? AppDelegate)?.prayerService.configuration.use24HourClock == true {
-      formatter.dateFormat = "HH:mm"
-    } else { formatter.timeStyle = .short }
-    return formatter.string(from: date)
-  }
+  func clockText(_ date: Date) -> String { format.clock(date, zone: zone) }
 
-  func dateText(_ date: Date) -> String {
-    let formatter = DateFormatter()
-    formatter.locale = presentationLocale
-    formatter.timeZone = snapshot?.timeZone ?? .current
-    formatter.dateStyle = .full
-    return formatter.string(from: date)
+  /// The prayer's name on [date]'s day: Jumu'ah for a Friday Dhuhr.
+  func prayerName(_ prayer: String, at date: Date? = nil) -> String {
+    let key = MacPrayerFormat.prayerKey(prayer, at: date ?? now, zone: zone)
+    return strings[key] ?? strings[prayer] ?? prayer.capitalized
   }
 
   func elapsedText(_ interval: TimeInterval) -> String {
@@ -756,12 +732,8 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
   func countdownText(_ interval: TimeInterval) -> String {
     let minutes = max(0, Int(ceil(interval / 60)))
     let hours = minutes / 60
-    let remainder = minutes % 60
-    let number = NumberFormatter()
-    number.numberStyle = .decimal
-    number.locale = presentationLocale
-    let hourText = number.string(from: NSNumber(value: hours)) ?? "\(hours)"
-    let minuteText = number.string(from: NSNumber(value: remainder)) ?? "\(remainder)"
+    let hourText = format.number(hours)
+    let minuteText = format.number(minutes % 60)
     let hourUnit = localized("hourUnit", fallback: "h")
     let minuteUnit = localized("minuteUnit", fallback: "m")
     return hours > 0
@@ -771,10 +743,7 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
 
   var isRightToLeft: Bool { Self.usesRightToLeftLayout(for: localeCode) }
 
-  private var presentationLocale: Locale {
-    let numerals = (NSApp.delegate as? AppDelegate)?.prayerService.configuration.numerals
-    return Locale(identifier: "\(localeCode)@numbers=\(numerals == "eastern" ? "arab" : "latn")")
-  }
+
 
   @objc private func togglePanel(_ sender: Any?) {
     guard let button = statusItem?.button, let panel else { return }
@@ -967,7 +936,7 @@ private struct PrayerMenuPopover: View {
   private var shineTone: PrayerMenuTokens.RGBA { dark ? tokens.gilt : tokens.ornament }
 
   private func text(_ key: String, _ fallback: String) -> String { controller.localized(key, fallback: fallback) }
-  private func prayerName(_ prayer: String) -> String { text(prayer, prayer.capitalized) }
+  private func prayerName(_ prayer: String, at date: Date? = nil) -> String { controller.prayerName(prayer, at: date) }
   private func amiri(_ size: CGFloat, bold: Bool = false, italic: Bool = false) -> Font {
     PrayerMenuFont.amiri(size, bold: bold, italic: italic && !rtl)
   }
@@ -1162,7 +1131,7 @@ private struct PrayerMenuPopover: View {
   ) -> some View {
     let now = controller.now
     let peekTime = peek.flatMap { today[$0] }
-    let label = peek.map(prayerName) ?? (moment.isElapsed ? text("now", "Now") : text("nextPrayer", "Next prayer"))
+    let label = peek.map { prayerName($0, at: peekTime) } ?? (moment.isElapsed ? text("now", "Now") : text("nextPrayer", "Next prayer"))
     let previous = snapshot.previousPrayer(before: now)?.time
     let progress: Double = moment.isElapsed ? 1 : previous.map { previous in
       let span = moment.time.timeIntervalSince(previous)
@@ -1292,18 +1261,18 @@ private struct PrayerMenuPopover: View {
   ) -> Text {
     if let peek, let peekTime {
       let template = peekTime > now ? text("until", "until {prayer} at {time}") : text("since", "since {prayer} at {time}")
-      return rich(template, prayer: prayerName(peek), time: controller.clockText(peekTime))
+      return rich(template, prayer: prayerName(peek, at: peekTime), time: controller.clockText(peekTime))
     }
     if moment.isElapsed {
       if arrivalName != nil {
-        return rich(text("arrived", "It’s time for {prayer} · iqamah in {time}"), prayer: prayerName(moment.name),
+        return rich(text("arrived", "It’s time for {prayer} · iqamah in {time}"), prayer: prayerName(moment.name, at: moment.time),
                     time: controller.countdownText(moment.stateEnd.timeIntervalSince(now)))
       }
       let began = floor(max(0, now.timeIntervalSince(moment.time)) / 60) * 60
-      return rich(text("untilIqamah", "until iqamah · {prayer} began {time} ago"), prayer: prayerName(moment.name),
+      return rich(text("untilIqamah", "until iqamah · {prayer} began {time} ago"), prayer: prayerName(moment.name, at: moment.time),
                   time: controller.countdownText(began))
     }
-    return rich(text("until", "until {prayer} at {time}"), prayer: prayerName(moment.name),
+    return rich(text("until", "until {prayer} at {time}"), prayer: prayerName(moment.name, at: moment.time),
                 time: controller.clockText(moment.time))
   }
 
@@ -1361,7 +1330,7 @@ private struct PrayerMenuPopover: View {
     let color = peek == prayer ? strong : isNext ? strong : sunrise || isPast ? soft : ink
     return HStack(alignment: .firstTextBaseline, spacing: 6) {
       Text("◆").font(.system(size: 7)).foregroundColor(ornament).opacity(isNext ? 1 : 0).frame(width: 10)
-      Text(prayerName(prayer)).font(amiri(size, bold: isNext, italic: sunrise)).opacity(isPast ? 0.55 : 1)
+      Text(prayerName(prayer, at: time)).font(amiri(size, bold: isNext, italic: sunrise)).opacity(isPast ? 0.55 : 1)
       PrayerLeader(
         progress: isNext ? progress : nil, revealed: opened, delay: 0.42 + Double(index) * 0.07,
         dots: peek == prayer ? strong : soft.opacity(0.45), gilt: ornament, beating: isNext && approaching, rtl: rtl

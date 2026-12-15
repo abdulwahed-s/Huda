@@ -167,28 +167,19 @@ final class MacPrayerPanelController: ObservableObject {
     return .custom(Self.registeredFonts[family] ?? family, size: size * textScale)
   }
   var textScale: Double { configuration.textScale ?? 1 }
-  private var presentationLocale: Locale {
-    Locale(identifier: "\(configuration.locale)@numbers=\(configuration.numerals == "eastern" ? "arab" : "latn")")
-  }
-  var prayerName: String { text(prayer, prayer.capitalized) }
-  var clock: String {
-    let f = DateFormatter(); f.locale = presentationLocale; f.timeZone = zone
-    if configuration.use24HourClock { f.dateFormat = "HH:mm" } else { f.timeStyle = .short }
-    return f.string(from: prayerTime)
-  }
+  private var format: MacPrayerFormat { MacPrayerFormat(configuration) }
+  /// Jumu'ah for a Friday Dhuhr.
+  var prayerName: String { format.prayerName(prayer, at: prayerTime, zone: zone) }
+  var clock: String { format.clock(prayerTime, zone: zone) }
   var countdown: String {
     let seconds = max(0, Int(ceil(remaining)))
-    let f = NumberFormatter(); f.locale = presentationLocale
-    func number(_ n: Int) -> String { f.minimumIntegerDigits = 2; return f.string(from: NSNumber(value: n)) ?? "\(n)" }
-    return "\(number(seconds / 60)):\(number(seconds % 60))"
+    return "\(format.number(seconds / 60, minimumDigits: 2)):\(format.number(seconds % 60, minimumDigits: 2))"
   }
   var progress: Double { min(1, max(0, 1 - remaining / total)) }
   var isRightToLeft: Bool { PrayerMenuBarController.usesRightToLeftLayout(for: configuration.locale) }
   /// "Tuesday 8 December", in the app's language.
   var dayText: String {
-    let f = DateFormatter(); f.locale = presentationLocale; f.timeZone = zone
-    f.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
-    return f.string(from: prayerTime)
+    format.date(prayerTime, zone: zone, template: "EEEEdMMMM")
   }
   /// The day's engraving, as in the menu bar.
   var pattern: String {

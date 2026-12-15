@@ -212,13 +212,10 @@ enum MacQuitConfirmation {
         }
       }
       if let coverage, !prayers.isEmpty {
-        let formatter = DateFormatter()
-        let numerals = configuration.numerals == "eastern" ? "arab" : "latn"
-        formatter.locale = Locale(identifier: "\(configuration.locale)@numbers=\(numerals)")
-        formatter.timeZone = configuration.schedule?.location.zone ?? .current
-        formatter.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
+        let day = MacPrayerFormat(configuration).date(
+          coverage, zone: configuration.schedule?.location.zone ?? .current, template: "EEEEdMMMM")
         lines.append((strings["quitNotifications"] ?? "Prayer notifications continue until {date}. Open Huda before then to extend them.")
-          .replacingOccurrences(of: "{date}", with: formatter.string(from: coverage)))
+          .replacingOccurrences(of: "{date}", with: day))
       }
       lines.append(strings["quitMenu"] ?? "Prayer times leave the menu bar.")
     }
