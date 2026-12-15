@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_attention_strip.dart';
 import 'package:huda/core/services/prayer_calendar_data.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
@@ -12,7 +13,6 @@ import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_palette.dart';
-import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
 Future<void> showPrayerCalendarShareSheet(BuildContext context) {
@@ -202,9 +202,9 @@ class _PrayerCalendarShareSheetState extends State<_PrayerCalendarShareSheet> {
               Expanded(
                 child: Text(
                   '${switch (_period) {
-                    PrayerCalendarPeriod.day => DateFormat.yMMMMEEEEd(locale).format(_selected),
-                    PrayerCalendarPeriod.month => DateFormat.yMMMM(locale).format(_selected),
-                    PrayerCalendarPeriod.year => DateFormat.y(locale).format(_selected),
+                    PrayerCalendarPeriod.day => context.hudaFormat.date(_selected, 'yMMMMEEEEd'),
+                    PrayerCalendarPeriod.month => context.hudaFormat.date(_selected, 'yMMMM'),
+                    PrayerCalendarPeriod.year => context.hudaFormat.date(_selected, 'y'),
                   }} · ${isImage ? l10n.prayerCalendarFormatImage : l10n.prayerCalendarFormatPdf}',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: palette.muted,

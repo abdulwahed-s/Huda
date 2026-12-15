@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_palette.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 
 const int prayerPickerFirstYear = 1900;
 const int prayerPickerLastYear = 2100;
@@ -35,7 +35,6 @@ class _PrayerDayPickerState extends State<PrayerDayPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
     return _PickerCard(
       child: AnimatedSize(
         duration: const Duration(milliseconds: 220),
@@ -54,7 +53,7 @@ class _PrayerDayPickerState extends State<PrayerDayPicker> {
             : Column(
                 children: [
                   _PickerHeader(
-                    title: DateFormat.yMMMM(locale).format(_month),
+                    title: context.hudaFormat.date(_month, 'yMMMM'),
                     onTitleTap: widget.enabled
                         ? () => setState(() => _choosingYear = true)
                         : null,
@@ -93,7 +92,6 @@ class _DayGrid extends StatelessWidget {
     final theme = Theme.of(context);
     final palette = PrayerPalette.of(context);
     final material = MaterialLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
     final firstWeekday = material.firstDayOfWeekIndex;
     final daysInMonth = DateUtils.getDaysInMonth(month.year, month.month);
     final leading =
@@ -138,7 +136,7 @@ class _DayGrid extends StatelessWidget {
                       final isSelected = DateUtils.isSameDay(date, selected);
                       final isToday = DateUtils.isSameDay(date, today);
                       return _Cell(
-                        label: NumberFormat.decimalPattern(locale).format(day),
+                        label: context.hudaFormat.grouped(day),
                         semanticsLabel: material.formatFullDate(date),
                         selected: isSelected,
                         outlined: isToday && !isSelected,
@@ -170,7 +168,6 @@ class PrayerMonthPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
     final year = selected.year;
     void setYear(int value) => onChanged(DateTime(value, selected.month));
 
@@ -178,7 +175,7 @@ class PrayerMonthPicker extends StatelessWidget {
       child: Column(
         children: [
           _PickerHeader(
-            title: DateFormat.y(locale).format(selected),
+            title: context.hudaFormat.date(selected, 'y'),
             onPrevious: enabled && year > prayerPickerFirstYear
                 ? () => setYear(year - 1)
                 : null,
@@ -192,10 +189,8 @@ class PrayerMonthPicker extends StatelessWidget {
             children: [
               for (var month = 1; month <= 12; month++)
                 _Cell(
-                  label: DateFormat.MMM(locale).format(DateTime(year, month)),
-                  semanticsLabel: DateFormat.yMMMM(
-                    locale,
-                  ).format(DateTime(year, month)),
+                  label: context.hudaFormat.date(DateTime(year, month), 'MMM'),
+                  semanticsLabel: context.hudaFormat.date(DateTime(year, month), 'yMMMM'),
                   selected: month == selected.month,
                   onTap: enabled
                       ? () => onChanged(DateTime(year, month))
@@ -245,8 +240,7 @@ class _PrayerYearGridState extends State<PrayerYearGrid> {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    final format = DateFormat.y(locale);
+    final format = context.hudaFormat;
     final end = (_start + _page - 1).clamp(
       prayerPickerFirstYear,
       prayerPickerLastYear,
@@ -255,7 +249,8 @@ class _PrayerYearGridState extends State<PrayerYearGrid> {
       children: [
         _PickerHeader(
           title:
-              '${format.format(DateTime(_start))} – ${format.format(DateTime(end))}',
+              '${format.date(DateTime(_start), 'y')} – '
+              '${format.date(DateTime(end), 'y')}',
           onPrevious: widget.enabled && _start > prayerPickerFirstYear
               ? () => setState(() => _start -= _page)
               : null,
@@ -269,7 +264,7 @@ class _PrayerYearGridState extends State<PrayerYearGrid> {
           children: [
             for (var year = _start; year <= end; year++)
               _Cell(
-                label: format.format(DateTime(year)),
+                label: format.date(DateTime(year), 'y'),
                 selected: year == widget.selectedYear,
                 outlined: year == DateTime.now().year,
                 onTap: widget.enabled ? () => widget.onChanged(year) : null,

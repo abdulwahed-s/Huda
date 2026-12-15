@@ -1,6 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:prayer_time_plus/prayer_time_plus.dart';
+import 'package:huda/core/services/prayer_display_name.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/prayer_calendar_data.dart';
 import 'package:huda/core/services/prayer_country_names.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -39,22 +42,23 @@ class PrayerCalendarExporter {
   }) async {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toString();
+    // The shared image/PDF reads like the app: Numerals and Time format.
+    final format = HudaFormat.of(context);
     final palette = ShareImagePalette.of(context);
     final location = locationLabel(data, l10n, locale);
     final title = switch (period) {
-      PrayerCalendarPeriod.day => DateFormat.yMMMMEEEEd(
-        locale,
-      ).format(selectedDate),
-      PrayerCalendarPeriod.month => DateFormat.yMMMM(
-        locale,
-      ).format(selectedDate),
-      PrayerCalendarPeriod.year => DateFormat.y(locale).format(selectedDate),
+      PrayerCalendarPeriod.day => format.date(selectedDate, 'yMMMMEEEEd'),
+      PrayerCalendarPeriod.month => format.date(selectedDate, 'yMMMM'),
+      PrayerCalendarPeriod.year => format.date(selectedDate, 'y'),
     };
     final slug = _safeFilePart(location);
     final dateSlug = switch (period) {
-      PrayerCalendarPeriod.day => DateFormat('yyyy-MM-dd').format(selectedDate),
-      PrayerCalendarPeriod.month => DateFormat('yyyy-MM').format(selectedDate),
-      PrayerCalendarPeriod.year => DateFormat('yyyy').format(selectedDate),
+      PrayerCalendarPeriod.day => DateFormat(
+        'yyyy-MM-dd',
+        'en',
+      ).format(selectedDate),
+      PrayerCalendarPeriod.month => DateFormat('yyyy-MM', 'en').format(selectedDate),
+      PrayerCalendarPeriod.year => DateFormat('yyyy', 'en').format(selectedDate),
     };
     final baseName = 'huda_prayer_times_${dateSlug}_$slug';
     if (period == PrayerCalendarPeriod.day) {
@@ -69,6 +73,7 @@ class PrayerCalendarExporter {
           date: selectedDate,
           palette: palette,
           locale: locale,
+          format: format,
           l10n: l10n,
           location: location,
         ),
@@ -104,6 +109,7 @@ class PrayerCalendarExporter {
               palette: palette,
               l10n: l10n,
               locale: locale,
+              format: format,
               location: location,
               title: title,
               generatedAt: data.localToday(DateTime.now()),
@@ -113,6 +119,7 @@ class PrayerCalendarExporter {
               palette: palette,
               l10n: l10n,
               locale: locale,
+              format: format,
               location: location,
               year: selectedDate.year,
               month: pages[index - 1].month,
@@ -181,6 +188,8 @@ TextStyle _style(
   bool bold = false,
 }) => TextStyle(
   fontFamily: _rtl(locale) ? 'Amiri' : null,
+  // Bengali digits (Numerals setting) from the bundled digits face.
+  fontFamilyFallback: const ['Amiri', 'HudaBengaliDigits'],
   fontSize: size,
   fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
   color: color,
@@ -189,17 +198,18 @@ TextStyle _style(
 
 const _keys = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
-List<String> _labels(AppLocalizations l10n) => [
+/// One day's names: that day's Dhuhr is Jumu'ah on a Friday.
+List<String> _labels(AppLocalizations l10n, DateTime date) => [
   l10n.fajr,
   l10n.sunrise,
-  l10n.dhuhr,
+  prayerDisplayName(l10n, Prayer.dhuhr, date),
   l10n.asr,
   l10n.maghrib,
   l10n.isha,
 ];
 
-String _formattedTime(DateTime? adjusted, DateFormat formatter) =>
-    adjusted == null ? '--:--' : formatter.format(adjusted);
+String _formattedTime(DateTime? adjusted, HudaFormat format) =>
+    adjusted == null ? format.digits('--:--') : format.time(adjusted);
 
 class _PrayerDayCard extends StatelessWidget {
   const _PrayerDayCard({
@@ -207,6 +217,7 @@ class _PrayerDayCard extends StatelessWidget {
     required this.date,
     required this.palette,
     required this.locale,
+    required this.format,
     required this.l10n,
     required this.location,
   });
@@ -214,19 +225,20 @@ class _PrayerDayCard extends StatelessWidget {
   final DateTime date;
   final ShareImagePalette palette;
   final String locale;
+  final HudaFormat format;
   final AppLocalizations l10n;
   final String location;
 
   @override
   Widget build(BuildContext context) {
     final times = data.calculate(date);
-    final labels = _labels(l10n);
+    final labels = _labels(l10n, date);
     return BrandedShareFrame(
       palette: palette,
       sectionLabel: l10n.prayerTimes,
       sectionIcon: Icons.calendar_month_rounded,
-      title: DateFormat.yMMMMd(locale).format(date),
-      subtitle: DateFormat.EEEE(locale).format(date),
+      title: format.date(date, 'yMMMMd'),
+      subtitle: format.weekday(date),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -254,11 +266,7 @@ class _PrayerDayCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    data.adjusted(times, _keys[index]) == null
-                        ? '--:--'
-                        : DateFormat.jm(
-                            locale,
-                          ).format(data.adjusted(times, _keys[index])!),
+                    _formattedTime(data.adjusted(times, _keys[index]), format),
                     style: _style(locale, 16, palette.accentInk, bold: true),
                   ),
                 ],
@@ -367,6 +375,7 @@ class _PrayerPdfCover extends StatelessWidget {
     required this.palette,
     required this.l10n,
     required this.locale,
+    required this.format,
     required this.location,
     required this.title,
     required this.generatedAt,
@@ -375,6 +384,7 @@ class _PrayerPdfCover extends StatelessWidget {
   final ShareImagePalette palette;
   final AppLocalizations l10n;
   final String locale;
+  final HudaFormat format;
   final String location;
   final String title;
   final DateTime generatedAt;
@@ -435,7 +445,7 @@ class _PrayerPdfCover extends StatelessWidget {
           const SizedBox(height: 9),
           Text(
             l10n.prayerCalendarGenerated(
-              DateFormat.yMMMd(locale).format(generatedAt),
+              format.date(generatedAt, 'yMMMd'),
             ),
             style: _style(locale, 10, palette.inkMuted),
           ),
@@ -451,6 +461,7 @@ class _PrayerPdfTablePage extends StatelessWidget {
     required this.palette,
     required this.l10n,
     required this.locale,
+    required this.format,
     required this.location,
     required this.year,
     required this.month,
@@ -462,6 +473,7 @@ class _PrayerPdfTablePage extends StatelessWidget {
   final ShareImagePalette palette;
   final AppLocalizations l10n;
   final String locale;
+  final HudaFormat format;
   final String location;
   final int year;
   final int month;
@@ -481,15 +493,14 @@ class _PrayerPdfTablePage extends StatelessWidget {
       l10n.maghrib,
       l10n.isha,
     ];
-    final timeFormat = DateFormat.jm(locale);
     final rows = dates
         .map((date) {
           final times = data.calculate(date);
           return <String>[
-            DateFormat.d(locale).format(date),
-            DateFormat.E(locale).format(date),
+            format.date(date, 'd'),
+            format.weekdayShort(date),
             for (final key in _keys)
-              _formattedTime(data.adjusted(times, key), timeFormat),
+              _formattedTime(data.adjusted(times, key), format),
           ];
         })
         .toList(growable: false);
@@ -522,7 +533,7 @@ class _PrayerPdfTablePage extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              DateFormat.yMMMM(locale).format(DateTime(year, month)),
+              format.date(DateTime(year, month), 'yMMMM'),
               style: _style(locale, 25, palette.accentInk, bold: true),
             ),
             const SizedBox(height: 3),
@@ -573,7 +584,7 @@ class _PrayerPdfTablePage extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  l10n.prayerCalendarPage(page, total),
+                  format.localize(l10n.prayerCalendarPage(page, total)),
                   style: _style(locale, 10, palette.inkMuted),
                 ),
               ],

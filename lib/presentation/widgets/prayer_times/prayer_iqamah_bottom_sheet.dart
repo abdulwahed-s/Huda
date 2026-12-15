@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/services/prayer_display_name.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_attention_strip.dart';
 import 'package:huda/core/services/prayer_iqamah_settings.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
@@ -9,23 +11,22 @@ import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_palette.dart';
-import 'package:huda/presentation/widgets/prayer_times/prayer_timeline_card.dart';
-import 'package:intl/intl.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
 
-String iqamahSummary(PrayerIqamahSettings settings, AppLocalizations l10n) {
-  final numbers = NumberFormat.decimalPattern(l10n.localeName);
+/// Iqamah is a setting about the prayer slot, so Dhuhr stays Dhuhr.
+String iqamahSummary(PrayerIqamahSettings settings, HudaFormat format) {
+  final l10n = format.l10n;
   return settings
       .toMap()
       .entries
       .map((entry) {
-        final name = localizedPrayerName(l10n, Prayer.values.byName(entry.key));
+        final name = prayerDisplayName(l10n, Prayer.values.byName(entry.key));
         final value = entry.value == 0
             ? l10n.prayerIqamahOff
-            : l10n.prayerIqamahMinutes(numbers.format(entry.value));
+            : l10n.prayerIqamahMinutes(format.number(entry.value));
         return '$name \u2068$value\u2069';
       })
-      .join(' · ');
+      .join(format.separator);
 }
 
 Future<void> showPrayerIqamahSheet(BuildContext context) async {
@@ -86,9 +87,8 @@ class _PrayerIqamahBottomSheetState extends State<PrayerIqamahBottomSheet> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final space = context.tokens.space;
-    final numbers = NumberFormat.decimalPattern(l10n.localeName);
-    String name(String key) =>
-        localizedPrayerName(l10n, Prayer.values.byName(key));
+    final format = context.hudaFormat;
+    String name(String key) => prayerDisplayName(l10n, Prayer.values.byName(key));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -131,7 +131,7 @@ class _PrayerIqamahBottomSheetState extends State<PrayerIqamahBottomSheet> {
                         child: Text(
                           entry.value == 0
                               ? l10n.prayerIqamahOff
-                              : '\u2068${l10n.prayerIqamahMinutes(numbers.format(entry.value))}\u2069',
+                              : '\u2068${l10n.prayerIqamahMinutes(format.number(entry.value))}\u2069',
                           key: ValueKey('${entry.key}-value'),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleSmall?.copyWith(

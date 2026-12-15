@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/android_prayer_countdown.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -13,7 +14,6 @@ import 'package:huda/presentation/widgets/design/huda_search_field.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 import 'package:vector_graphics/vector_graphics.dart';
 import 'package:huda/core/utils/text_utils.dart';
 
@@ -277,7 +277,6 @@ class _PrayerTimeAdjustmentBottomSheetState
     final tokens = context.tokens;
     final space = tokens.space;
     final state = context.read<PrayerTimesCubit>().state;
-    final locale = Localizations.localeOf(context).toString();
     final times = state is PrayerTimesLoaded ? state.prayerTimes : null;
     final adjusted = _offsets.values.where((offset) => offset != 0).length;
     final canApply = _methodToken != 'other' || _customAnglesAreValid;
@@ -426,7 +425,7 @@ class _PrayerTimeAdjustmentBottomSheetState
                           borderRadius: BorderRadius.circular(tokens.radius.sm),
                         ),
                         child: Text(
-                          NumberFormat.decimalPattern(locale).format(adjusted),
+                          context.hudaFormat.grouped(adjusted),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: theme.colorScheme.primary,
                           ),
@@ -443,11 +442,9 @@ class _PrayerTimeAdjustmentBottomSheetState
                         name: entry.$2,
                         time: entry.$3 == null
                             ? '--:--'
-                            : DateFormat.jm(locale).format(
-                                entry.$3!.add(
+                            : context.hudaFormat.time(entry.$3!.add(
                                   Duration(minutes: _offsets[entry.$1] ?? 0),
-                                ),
-                              ),
+                                )),
                         icon: entry.$4,
                         asset: entry.$5,
                         offset: _offsets[entry.$1] ?? 0,
@@ -968,7 +965,6 @@ class PrayerTimeSettingsCard extends StatelessWidget {
         ? l10n.prayerMadhabHanafi
         : l10n.prayerMadhabShafi;
     final adjusted = cubit.prayerOffsets.values.where((v) => v != 0).length;
-    final locale = Localizations.localeOf(context).toString();
     return Card(
       child: InkWell(
         key: const ValueKey('prayer-settings'),
@@ -1014,10 +1010,10 @@ class PrayerTimeSettingsCard extends StatelessWidget {
                   if (adjusted > 0)
                     _Fact(
                       icon: Icons.schedule_rounded,
-                      label: l10n.prayerSettingsAdjusted(
+                      label: context.hudaFormat.localize(l10n.prayerSettingsAdjusted(
                         adjusted,
-                        NumberFormat.decimalPattern(locale).format(adjusted),
-                      ),
+                        context.hudaFormat.grouped(adjusted),
+                      )),
                     ),
                 ],
               ),
