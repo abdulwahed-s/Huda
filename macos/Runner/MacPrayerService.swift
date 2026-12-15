@@ -277,11 +277,9 @@ final class MacPrayerService {
   /// A quiet notification some minutes before a prayer.
   private func advanceRequest(for due: Due, minutes: Int, at: Date) -> UNNotificationRequest {
     let event = due.event, config = due.configuration
-    let name = config.strings[event.prayer] ?? event.prayer.capitalized
-    let digits = Array("٠١٢٣٤٥٦٧٨٩")
-    let count = config.numerals == "eastern"
-      ? String(String(minutes).compactMap { $0.wholeNumberValue.map { digits[$0] } })
-      : String(minutes)
+    let format = MacPrayerFormat(config)
+    let name = format.prayerName(event.prayer, at: event.instant, zone: event.location.zone)
+    let count = format.number(minutes)
     let content = UNMutableNotificationContent()
     content.title = name
     content.body = (config.strings["advanceBody"] ?? "{prayer} in {minutes} minutes.")
@@ -620,8 +618,10 @@ final class MacPrayerService {
         let prayer = (args["prayer"] as? String).flatMap { ["fajr", "dhuhr", "asr", "maghrib", "isha"].contains($0) ? $0 : nil } ?? "fajr"
         if call.method == "previewNotification" {
           let content = UNMutableNotificationContent()
-          content.title = configuration.strings["\(prayer)Title"] ?? "Time for \(prayer.capitalized)"
-          content.body = configuration.strings["\(prayer)Body"] ?? "It is time to pray."
+          // A test sent on a Friday says Jumu'ah, as that day's real one would.
+          let key = MacPrayerFormat.prayerKey(prayer, at: Date(), zone: configuration.schedule?.location.zone ?? .current)
+          content.title = configuration.strings["\(key)Title"] ?? configuration.strings["\(prayer)Title"] ?? "Time for \(prayer.capitalized)"
+          content.body = configuration.strings["\(key)Body"] ?? configuration.strings["\(prayer)Body"] ?? "It is time to pray."
           if previewConfig.experience.mode == .adhan && previewConfig.experience.delivery == .short {
             content.sound = UNNotificationSound(named: UNNotificationSoundName(try audio.notificationSound(previewConfig.experience)))
           }

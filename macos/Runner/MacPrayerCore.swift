@@ -267,12 +267,14 @@ struct MacPrayerEvent {
     wall.locale = Locale(identifier: "en_US_POSIX")
     wall.timeZone = location.zone
     wall.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS"
+    let name = MacPrayerFormat.prayerKey(prayer, at: instant, zone: location.zone)
     return ["id": id, "occurrenceKey": key, "prayer": prayer, "scheduledTime": wall.string(from: instant),
       "scheduledUtc": MacPrayerJSON.iso(instant), "timeZone": location.timeZoneId,
       "locationRevision": location.revision, "scheduleRevision": revision,
       "configurationSignature": signature,
-      "title": strings["\(prayer)Title"] ?? "Time for \(strings[prayer] ?? prayer.capitalized)",
-      "body": strings["\(prayer)Body"] ?? "It is time to pray."]
+      // Friday's Dhuhr is Jumu'ah; older presentations have no Jumu'ah text.
+      "title": strings["\(name)Title"] ?? strings["\(prayer)Title"] ?? "Time for \(strings[name] ?? strings[prayer] ?? prayer.capitalized)",
+      "body": strings["\(name)Body"] ?? strings["\(prayer)Body"] ?? "It is time to pray."]
   }
   func payload() -> String {
     var value = dictionary(strings: [:])
