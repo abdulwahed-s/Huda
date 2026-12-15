@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
@@ -55,17 +56,21 @@ class _MacPrayerMenuCardState extends State<MacPrayerMenuCard> {
     }
   }
 
-  String _preview(MacPrayerMenuStyle style, AppLocalizations l10n) {
+  String _preview(
+    MacPrayerMenuStyle style,
+    AppLocalizations l10n,
+    HudaFormat format,
+  ) {
     final sample =
-        '1${l10n.macPrayerMenuHourShort} '
-        '20${l10n.macPrayerMenuMinuteShort}';
+        '${format.number(1)}${l10n.macPrayerMenuHourShort} '
+        '${format.number(20)}${l10n.macPrayerMenuMinuteShort}';
     return switch (style) {
       MacPrayerMenuStyle.iconOnly => '',
       MacPrayerMenuStyle.iconNameCountdown => l10n.macPrayerMenuNameCountdown(
         l10n.asr,
         sample,
       ),
-      MacPrayerMenuStyle.iconNameClock => '${l10n.asr} 16:42',
+      MacPrayerMenuStyle.iconNameClock => '${l10n.asr} ${format.hm(16, 42)}',
     };
   }
 
@@ -167,9 +172,9 @@ class _MacPrayerMenuCardState extends State<MacPrayerMenuCard> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                _preview(style, l10n).isEmpty
+                                _preview(style, l10n, context.hudaFormat).isEmpty
                                     ? l10n.macPrayerMenuIconOnly
-                                    : _preview(style, l10n),
+                                    : _preview(style, l10n, context.hudaFormat),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),

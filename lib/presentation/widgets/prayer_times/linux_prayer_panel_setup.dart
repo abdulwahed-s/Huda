@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/linux_prayer_tray_bridge.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -181,7 +182,7 @@ class LinuxPrayerPanelSetupView extends StatelessWidget {
                 radius: 13,
                 backgroundColor: scheme.primary,
                 child: Text(
-                  '$number',
+                  context.hudaFormat.number(number),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: scheme.onPrimary,
                     fontWeight: FontWeight.w700,

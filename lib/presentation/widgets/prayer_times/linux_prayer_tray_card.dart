@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_attention_strip.dart';
@@ -196,13 +197,16 @@ class _LinuxPrayerTrayCardState extends State<LinuxPrayerTrayCard> {
                             child: Text(
                               l10n.macPrayerMenuNameCountdown(
                                 l10n.asr,
-                                '1${l10n.macPrayerMenuHourShort} 20${l10n.macPrayerMenuMinuteShort}',
+                                '${context.hudaFormat.number(1)}${l10n.macPrayerMenuHourShort} '
+                                '${context.hudaFormat.number(20)}${l10n.macPrayerMenuMinuteShort}',
                               ),
                             ),
                           ),
                           DropdownMenuItem(
                             value: LinuxPrayerTrayStyle.iconNameClock,
-                            child: Text('${l10n.asr} 16:42'),
+                            child: Text(
+                              '${l10n.asr} ${context.hudaFormat.hm(16, 42)}',
+                            ),
                           ),
                         ],
                       ),
