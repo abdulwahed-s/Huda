@@ -310,7 +310,7 @@ struct MacPrayerConfiguration: Codable, Equatable {
     try experience.validate()
     try schedule?.validate()
     guard fontFamily == nil || fontFamily!.count <= 128,
-      numerals == nil || ["western", "eastern"].contains(numerals!),
+      numerals == nil || MacPrayerFormat.numeralSystems.contains(numerals!),
       textScale == nil || textScale!.isFinite && (0.5...2).contains(textScale!)
     else { throw MacPrayerError.invalid("Invalid prayer presentation settings.") }
   }
@@ -441,4 +441,103 @@ enum MacPrayerDuePolicy {
     return continuouslyRunning && late >= 0 && late <= 60
   }
   static func capacity(otherCount: Int) -> Int { max(0, min(50, 60 - max(0, otherCount))) }
+}
+
+/// Times, numbers, dates and prayer names the way the app shows them: the
+/// Numerals and Time format settings (Settings › Appearance) and Huda's own
+/// AM/PM words, all sent by Flutter. Mirrors `HudaFormat` in
+/// lib/core/theme/huda_format.dart; no surface should use the system's
+/// locale digits or its 12/24-hour choice.
+struct MacPrayerFormat {
+  var locale: String
+  var numerals: String?
+  var use24HourClock: Bool
+  var strings: [String: String]
+
+  init(locale: String, numerals: String?, use24HourClock: Bool, strings: [String: String]) {
+    self.locale = locale; self.numerals = numerals
+    self.use24HourClock = use24HourClock; self.strings = strings
+  }
+  init(_ configuration: MacPrayerConfiguration) {
+    self.init(locale: configuration.locale, numerals: configuration.numerals,
+              use24HourClock: configuration.use24HourClock, strings: configuration.strings)
+  }
+
+  /// The wire names from `MacPrayerBridge.syncPresentation`; "eastern" is
+  /// Arabic-Indic, kept from before Urdu and Bengali digits.
+  static let numeralSystems = ["western", "eastern", "urdu", "bengali"]
+  private static let digitSets: [String: [Character]] = [
+    "eastern": Array("٠١٢٣٤٥٦٧٨٩"), "urdu": Array("۰۱۲۳۴۵۶۷۸۹"), "bengali": Array("০১২৩৪৫৬৭৮৯"),
+  ]
+  private var language: String {
+    String(locale.split(whereSeparator: { $0 == "_" || $0 == "-" }).first ?? "en")
+  }
+  /// Arabic-script digits in a left-to-right language: bidi swaps two numbers
+  /// with only punctuation between them, so each number gets a
+  /// left-to-right mark after it (as `HudaFormat` does).
+  private var marksNumbers: Bool {
+    (numerals == "eastern" || numerals == "urdu") && !["ar", "ur", "fa", "he"].contains(language)
+  }
+  private static let arabicScriptNumber = try! NSRegularExpression(
+    pattern: "[\u{0660}-\u{0669}\u{06F0}-\u{06F9}]+(?:[:.,\u{066B}\u{066C}/][\u{0660}-\u{0669}\u{06F0}-\u{06F9}]+)*")
+
+  /// Western digits in [text] to the chosen digits; the rest passes through.
+  /// [marked] false leaves out the bidi marks, for a number set on its own
+  /// (the rolling headline digits).
+  func digits(_ text: String, marked: Bool = true) -> String {
+    guard let set = Self.digitSets[numerals ?? ""] else { return text }
+    let mapped = String(text.map { ch in ch.isASCII ? ch.wholeNumberValue.map { set[$0] } ?? ch : ch })
+    guard marked, marksNumbers else { return mapped }
+    let range = NSRange(mapped.startIndex..., in: mapped)
+    return Self.arabicScriptNumber.stringByReplacingMatches(
+      in: mapped, range: range, withTemplate: "$0\u{200E}")
+  }
+
+  /// An integer without grouping, at least [minimumDigits] long.
+  func number(_ value: Int, minimumDigits: Int = 1, marked: Bool = true) -> String {
+    let text = String(abs(value))
+    let padded = String(repeating: "0", count: max(0, minimumDigits - text.count)) + text
+    return digits(value < 0 ? "-" + padded : padded, marked: marked)
+  }
+
+  /// The clock and its day period: ("5:10", "PM") or ("17:10", nil).
+  func clockParts(_ date: Date, zone: TimeZone) -> (time: String, period: String?) {
+    var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
+    let hour = calendar.component(.hour, from: date), minute = calendar.component(.minute, from: date)
+    let mm = minute < 10 ? "0\(minute)" : "\(minute)"
+    if use24HourClock { return (digits("\(hour < 10 ? "0" : "")\(hour):\(mm)"), nil) }
+    let twelve = hour % 12 == 0 ? 12 : hour % 12
+    return (digits("\(twelve):\(mm)"), hour < 12 ? strings["am"] ?? "AM" : strings["pm"] ?? "PM")
+  }
+
+  /// "17:10", "5:10 PM", "٥:١٠ م", "ÖS 5:10".
+  func clock(_ date: Date, zone: TimeZone) -> String {
+    let parts = clockParts(date, zone: zone)
+    guard let period = parts.period else { return parts.time }
+    return (strings["timeWithPeriod"] ?? "{time} {period}")
+      .replacingOccurrences(of: "{time}", with: parts.time)
+      .replacingOccurrences(of: "{period}", with: period)
+  }
+
+  /// A date from a template ("EEEEdMMMM") in the app language, with the
+  /// chosen digits.
+  func date(_ date: Date, zone: TimeZone, template: String) -> String {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "\(locale)@numbers=latn")
+    formatter.timeZone = zone
+    formatter.setLocalizedDateFormatFromTemplate(template)
+    return digits(formatter.string(from: date))
+  }
+
+  /// Dhuhr is Jumu'ah on Fridays, judged in the prayer's own time zone.
+  static func prayerKey(_ prayer: String, at date: Date, zone: TimeZone) -> String {
+    guard prayer == "dhuhr" else { return prayer }
+    var calendar = Calendar(identifier: .gregorian); calendar.timeZone = zone
+    return calendar.component(.weekday, from: date) == 6 ? "jumuah" : prayer
+  }
+
+  /// The prayer's name on that day: "Jumu'ah" for a Friday Dhuhr.
+  func prayerName(_ prayer: String, at date: Date, zone: TimeZone) -> String {
+    strings[Self.prayerKey(prayer, at: date, zone: zone)] ?? strings[prayer] ?? prayer.capitalized
+  }
 }

@@ -6,6 +6,7 @@ import 'package:huda/core/services/audio_coordinator.dart';
 import 'package:huda/core/services/mac_prayer_experience.dart';
 import 'package:huda/core/services/prayer_schedule_configuration.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_calendar_method_label.dart';
@@ -189,6 +190,15 @@ class MacPrayerBridge {
   static Future<MacPrayerStatus> requestNotifications() =>
       _call('requestNotifications');
   static String? _presentationKey;
+
+  /// The Numerals setting on the wire. "eastern" is Arabic-Indic, the name
+  /// older native builds know.
+  static String numeralsToken(DigitSystem digits) => switch (digits) {
+    DigitSystem.western => 'western',
+    DigitSystem.arabicIndic => 'eastern',
+    DigitSystem.urdu => 'urdu',
+    DigitSystem.bengali => 'bengali',
+  };
   static Future<void> syncPresentation(
     AppLocalizations l10n, {
     required int primaryColor,
@@ -252,6 +262,11 @@ class MacPrayerBridge {
         'setup': l10n.macPrayerMenuNeedsSetup,
         'renewalTitle': l10n.iosPrayerRenewalTitle,
         'renewalBody': l10n.iosPrayerRenewalBody,
+        // Huda's own day-period words: the native clock never uses the
+        // system's AM/PM, which is English for most of our languages.
+        'am': l10n.timeAm,
+        'pm': l10n.timePm,
+        'timeWithPeriod': l10n.timeWithPeriod('{time}', '{period}'),
         for (final name in names.entries) ...{
           '${name.key}Title': l10n.notificationPrayerTimeTitle(name.value),
           '${name.key}Body': l10n.notificationPrayerTimeBody(name.value),

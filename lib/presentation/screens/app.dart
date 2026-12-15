@@ -319,13 +319,11 @@ class _AppState extends State<App> {
                           use24HourClock: use24HourClock,
                           fontFamily: themeState.fontFamily,
                           textScale: effectiveTextScale,
-                          numerals:
-                              themeState.numerals.resolve(
-                                        menuL10n.localeName.split('_').first,
-                                      ) ==
-                                      DigitSystem.arabicIndic
-                              ? 'eastern'
-                              : 'western',
+                          numerals: MacPrayerBridge.numeralsToken(
+                            themeState.numerals.resolve(
+                              menuL10n.localeName.split('_').first,
+                            ),
+                          ),
                         ).catchError((Object error) {
                           debugPrint(
                             'macOS prayer presentation failed: $error',
