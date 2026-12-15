@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/insets.dart';
@@ -412,9 +412,10 @@ class _PrayerLoadedViewState extends State<_PrayerLoadedView> {
       isIOS: PlatformUtils.isIOS,
       // Include the year: "Scheduled through Mon, Dec 6" reads as already past
       // when the schedule actually ends next year.
-      formatDate: (value) => DateFormat.yMMMEd(
-        Localizations.localeOf(context).toString(),
-      ).format(value.isUtc ? value.toLocal() : value),
+      formatDate: (value) => context.hudaFormat.date(
+        value.isUtc ? value.toLocal() : value,
+        'yMMMEd',
+      ),
       onEnableNotifications: () => access.requestNotifications(context),
       notificationsAskedElsewhere: PrayerAlertsReadyCard.showing(
         cubit.cacheHelper,
@@ -482,7 +483,7 @@ class _PrayerLoadedViewState extends State<_PrayerLoadedView> {
             key: const ValueKey('prayer-iqamah'),
             icon: Icons.timer_outlined,
             title: l10n.prayerIqamahTitle,
-            subtitle: iqamahSummary(cubit.iqamahSettings, l10n),
+            subtitle: iqamahSummary(cubit.iqamahSettings, context.hudaFormat),
             trailing: const _Chevron(),
             onTap: () => showPrayerIqamahSheet(context),
           ),

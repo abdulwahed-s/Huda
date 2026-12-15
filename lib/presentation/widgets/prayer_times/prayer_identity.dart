@@ -1,8 +1,10 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/services/prayer_display_name.dart';
+import 'package:huda/core/theme/huda_format.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown.dart';
+import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
-import 'package:huda/core/services/prayer_moment_resolver.dart';
 import 'package:huda/core/services/prayer_time_zone_service.dart';
 import 'package:huda/core/theme/huda_theme_scope.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -11,8 +13,6 @@ import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/data/models/countdown_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_sky.dart';
-import 'package:huda/presentation/widgets/prayer_times/prayer_timeline_card.dart';
-import 'package:intl/intl.dart' hide TextDirection;
 
 export 'package:huda/presentation/widgets/prayer_times/prayer_sky.dart';
 
@@ -283,21 +283,29 @@ class _Words extends StatelessWidget {
     final theme = Theme.of(context);
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toString();
+    final format = context.hudaFormat;
     final countdown = this.countdown;
     final ready = countdown?.prayer != null && countdown?.instant != null;
     final elapsed = ready && countdown!.isPastPrayer;
-    final name = ready ? localizedPrayerName(l10n, countdown!.prayer!) : '…';
-    final time = ready
-        ? DateFormat.jm(locale).format(wallClock(countdown!.instant!))
-        : null;
+    final at = ready ? wallClock(countdown!.instant!) : null;
+    final name = ready ? prayerDisplayName(l10n, countdown!.prayer!, at) : '…';
+    final time = at == null ? null : format.time(at);
     final startedAgo = elapsed
-        ? l10n.prayerHeroStartedAgo(countdown.secondsPassed ~/ 60)
+        ? format.localize(
+            l10n.prayerHeroStartedAgo(countdown.secondsPassed ~/ 60),
+          )
         : null;
     final left = ready && !elapsed ? countdown!.duration.inSeconds : null;
     final counter = left == null
         ? null
-        : PrayerCountdownFormatter.formatDuration(Duration(seconds: left));
+        : CountdownFormat.spoken(Duration(seconds: left), l10n);
+    final unitColor = Color.lerp(tokens.onChrome, tokens.onChromeMuted, 0.4);
+    // At zero the numerals give way to "Now" until the page switches to its
+    // "started" layout (within a second, from the prayer stream).
+    Widget arrival(TextStyle? style) => Text(
+      l10n.prayerTimelineNow,
+      style: style?.copyWith(color: tokens.gilt),
+    );
 
     final eyebrow = Text(
       (elapsed ? l10n.prayerHeroStarted : l10n.nextPrayer).toUpperCase(),
@@ -327,19 +335,23 @@ class _Words extends StatelessWidget {
         if (time != null)
           Text(
             time,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: tokens.onChrome,
-              shadows: prayerSkyTextShadows,
-              fontFeatures: const [FontFeature.tabularFigures()],
+            style: format.style(
+              theme.textTheme.titleMedium!.copyWith(
+                color: tokens.onChrome,
+                shadows: prayerSkyTextShadows,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         if (elapsed) _Chip(label: l10n.prayerTimelineNow, lit: true),
         if (startedAgo != null)
           Text(
             startedAgo,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: tokens.onChromeMuted,
-              shadows: prayerSkyTextShadows,
+            style: format.style(
+              theme.textTheme.bodyMedium!.copyWith(
+                color: tokens.onChromeMuted,
+                shadows: prayerSkyTextShadows,
+              ),
             ),
           ),
         if (provisional)
@@ -351,7 +363,7 @@ class _Words extends StatelessWidget {
     );
     final remaining = !ready
         ? Text(
-            '--:--',
+            format.digits('--:--'),
             textDirection: TextDirection.ltr,
             style: theme.textTheme.headlineMedium?.copyWith(
               color: tokens.onChromeMuted,
@@ -365,16 +377,17 @@ class _Words extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: PrayerCountdown(
-                  target: countdown!.instant!,
-                  clock: clock,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: tokens.onChrome,
-                    shadows: prayerSkyTextShadows,
-                  ),
+              HudaCountdown(
+                target: countdown!.instant!,
+                clock: clock,
+                style: theme.textTheme.headlineMedium!.copyWith(
+                  color: tokens.onChrome,
+                  shadows: prayerSkyTextShadows,
                 ),
+                unitColor: unitColor,
+                unitScale: 0.48,
+                smallUnitScale: 0.4,
+                arrival: arrival(theme.textTheme.headlineMedium),
               ),
               Text(
                 l10n.prayerHeroRemaining,
@@ -418,16 +431,18 @@ class _Words extends StatelessWidget {
                     spacing: tokens.space.xs,
                     crossAxisAlignment: WrapCrossAlignment.end,
                     children: [
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: PrayerCountdown(
-                          target: countdown!.instant!,
-                          clock: clock,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: tokens.onChrome,
-                            shadows: prayerSkyTextShadows,
-                          ),
+                      HudaCountdown(
+                        target: countdown!.instant!,
+                        clock: clock,
+                        spring: HudaSpring.focus,
+                        style: theme.textTheme.titleLarge!.copyWith(
+                          color: tokens.onChrome,
+                          shadows: prayerSkyTextShadows,
                         ),
+                        unitColor: unitColor,
+                        unitScale: 0.6,
+                        smallUnitScale: 0.52,
+                        arrival: arrival(theme.textTheme.titleLarge),
                       ),
                       Text(
                         l10n.prayerHeroRemaining,
@@ -538,136 +553,16 @@ class _DayLine extends StatelessWidget {
     final day = times.fajr ?? times.dhuhr;
     if (day == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toString();
+    final format = context.hudaFormat;
     final hijri = hijriDateFromDateTime(day);
     return Text(
-      '${DateFormat.MMMEd(locale).format(day)} · '
-      '${hijri.day} ${hijriMonthName(l10n, hijri.month)} ${hijri.year}',
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: context.tokens.onChromeMuted),
-    );
-  }
-}
-
-class PrayerCountdown extends StatefulWidget {
-  const PrayerCountdown({
-    super.key,
-    required this.target,
-    this.clock = DateTime.now,
-    this.style,
-  });
-
-  final DateTime target;
-  final DateTime Function() clock;
-  final TextStyle? style;
-
-  @override
-  State<PrayerCountdown> createState() => _PrayerCountdownState();
-}
-
-class _PrayerCountdownState extends State<PrayerCountdown> {
-  Timer? _timer;
-  late int _seconds = _left();
-  bool _active = true;
-
-  int _left() {
-    final ms = widget.target
-        .toUtc()
-        .difference(widget.clock().toUtc())
-        .inMilliseconds;
-    return ms <= 0 ? 0 : (ms / 1000).ceil();
-  }
-
-  void _schedule() {
-    _timer?.cancel();
-    if (!_active || _seconds <= 0) return;
-    final ms = widget.target
-        .toUtc()
-        .difference(widget.clock().toUtc())
-        .inMilliseconds;
-    final wait = ms % 1000 + 1;
-    _timer = Timer(Duration(milliseconds: wait), () {
-      if (!mounted) return;
-      final next = _left();
-      if (next != _seconds) setState(() => _seconds = next);
-      _schedule();
-    });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final active = TickerMode.valuesOf(context).enabled;
-    if (active != _active || _timer == null) {
-      _active = active;
-      if (active) _seconds = _left();
-      _schedule();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant PrayerCountdown oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.target != widget.target) {
-      _seconds = _left();
-      _schedule();
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final text = PrayerCountdownFormatter.formatDuration(
-      Duration(seconds: _seconds),
-    );
-    final style = (widget.style ?? DefaultTextStyle.of(context).style).copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    final motion = context.tokens.motion;
-    final duration = motion.of(context, const Duration(milliseconds: 420));
-    final chars = text.characters.toList();
-    return Semantics(
-      label: text,
-      excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        textDirection: TextDirection.ltr,
-        children: [
-          for (var i = 0; i < chars.length; i++)
-            ClipRect(
-              child: AnimatedSwitcher(
-                key: ValueKey(chars.length - i),
-                duration: duration,
-                switchInCurve: Curves.easeInOutCubic,
-                switchOutCurve: Curves.easeInOutCubic,
-                layoutBuilder: (current, previous) => Stack(
-                  alignment: Alignment.center,
-                  children: [...previous, ?current],
-                ),
-                transitionBuilder: (child, animation) {
-                  final incoming = child.key == ValueKey('${chars[i]}$i');
-                  return SlideTransition(
-                    position: Tween(
-                      begin: Offset(0, incoming ? -1 : 1),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
-                  );
-                },
-                child: Text(
-                  chars[i],
-                  key: ValueKey('${chars[i]}$i'),
-                  style: style,
-                ),
-              ),
-            ),
-        ],
+      '${format.date(day, 'MMMEd')}${format.separator}'
+      '${format.number(hijri.day)} ${hijriMonthName(l10n, hijri.month)} '
+      '${format.number(hijri.year)}',
+      style: format.style(
+        Theme.of(
+          context,
+        ).textTheme.bodySmall!.copyWith(color: context.tokens.onChromeMuted),
       ),
     );
   }

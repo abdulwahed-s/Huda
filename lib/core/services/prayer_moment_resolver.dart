@@ -80,20 +80,3 @@ abstract final class PrayerMomentResolver {
     return null;
   }
 }
-
-abstract final class PrayerCountdownFormatter {
-  static String formatDuration(Duration duration) {
-    final totalSeconds = duration.inSeconds < 0 ? 0 : duration.inSeconds;
-    final hours = totalSeconds ~/ 3600;
-    final minutes = (totalSeconds % 3600) ~/ 60;
-    final seconds = totalSeconds % 60;
-    final minuteText = minutes.toString().padLeft(2, '0');
-    final secondText = seconds.toString().padLeft(2, '0');
-    return hours > 0
-        ? '$hours:$minuteText:$secondText'
-        : '$minuteText:$secondText';
-  }
-
-  static String formatSigned(Duration duration, {required bool elapsed}) =>
-      '${elapsed ? '+' : '−'}${formatDuration(duration)}';
-}

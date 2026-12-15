@@ -1651,11 +1651,25 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
     emit(PrayerTimesNeedsPlace(problem: problem, detail: '$error'));
   }
 
-  Future<void> _waitForCountdownTick(int revision) {
+  /// Sleeps until the next wall-clock minute, or [until] (the next prayer's
+  /// instant) if that comes first. Listeners show minute precision and tick
+  /// seconds themselves (`HudaCountdown`), so polling every second only
+  /// burned work.
+  Future<void> _waitForCountdownTick(int revision, {DateTime? until}) {
     if (revision != _iqamahRevision || isClosed) return Future<void>.value();
     final changed = Completer<void>();
     _countdownWaiters.add(changed);
-    final timer = Timer(const Duration(seconds: 1), () {
+    final now = DateTime.now();
+    var wait = Duration(
+      milliseconds: 60000 - now.second * 1000 - now.millisecond + 5,
+    );
+    if (until != null) {
+      final toInstant =
+          until.toUtc().difference(now.toUtc()) +
+          const Duration(milliseconds: 5);
+      if (toInstant > Duration.zero && toInstant < wait) wait = toInstant;
+    }
+    final timer = Timer(wait, () {
       if (!changed.isCompleted) changed.complete();
     });
     return changed.future.whenComplete(() {
@@ -1676,6 +1690,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
         continue;
       }
 
+      DateTime? next;
       try {
         final now = DateTime.now();
         final currentPrayerInfo = await getCurrentOrNextPrayerTime(now);
@@ -1697,6 +1712,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
             continue;
           }
 
+          next = currentPrayerInfo.time;
           yield NextPrayerCountdown(
             prayerName: currentPrayerInfo.name,
             duration: duration,
@@ -1712,7 +1728,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
         );
       }
 
-      await _waitForCountdownTick(revision);
+      await _waitForCountdownTick(revision, until: next);
     }
   }
 

@@ -1,26 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
+import 'package:huda/core/services/prayer_display_name.dart';
 import 'package:huda/core/services/prayer_moment_resolver.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_labels.dart';
-import 'package:intl/intl.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
 import 'package:vector_graphics/vector_graphics.dart';
-
-String localizedPrayerName(AppLocalizations l10n, Prayer prayer) =>
-    switch (prayer) {
-      Prayer.fajr => l10n.fajr,
-      Prayer.sunrise => l10n.prayerSunriseLabel,
-      Prayer.dhuhr => l10n.dhuhr,
-      Prayer.asr => l10n.asr,
-      Prayer.maghrib => l10n.maghrib,
-      Prayer.isha => l10n.isha,
-      Prayer.none => '',
-    };
 
 class PrayerTimelineCard extends StatelessWidget {
   const PrayerTimelineCard({
@@ -60,7 +50,7 @@ class PrayerTimelineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toString();
+    final format = context.hudaFormat;
     final times = state.prayerTimes;
     final nowUtc = now.toUtc();
     final moment = PrayerMomentResolver.resolve(
@@ -99,8 +89,8 @@ class PrayerTimelineCard extends StatelessWidget {
           return _Entry(
             prayer: row.prayer,
             key: key,
-            name: localizedPrayerName(l10n, row.prayer),
-            time: time == null ? '--:--' : DateFormat.jm(locale).format(time),
+            name: prayerDisplayName(l10n, row.prayer, time ?? times.dhuhr),
+            time: time == null ? '--:--' : format.time(time),
             icon: row.icon,
             asset: row.asset,
             marker: row.prayer == Prayer.sunrise,
@@ -113,7 +103,7 @@ class PrayerTimelineCard extends StatelessWidget {
             offset: offset == 0
                 ? null
                 : l10n.prayerOffsetBadge(
-                    offset > 0 ? '+$offset' : '−${-offset}',
+                    format.digits(offset > 0 ? '+$offset' : '−${-offset}'),
                   ),
             alertStyle: row.prayer == Prayer.sunrise
                 ? null
@@ -267,8 +257,10 @@ class _Badge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: lit ? scheme.onPrimary : scheme.primary,
+        style: context.hudaFormat.style(
+          Theme.of(context).textTheme.labelMedium!.copyWith(
+            color: lit ? scheme.onPrimary : scheme.primary,
+          ),
         ),
       ),
     );
@@ -374,8 +366,10 @@ class _TimelineRow extends StatelessWidget {
                     child: Text(
                       entry.time,
                       textAlign: TextAlign.end,
-                      style: textStyle?.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                      style: context.hudaFormat.style(
+                        textStyle!.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ),
@@ -441,12 +435,14 @@ class _StationTile extends StatelessWidget {
                 Text(
                   entry.time,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: foreground,
-                    fontWeight: entry.marker
-                        ? FontWeight.w400
-                        : FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  style: context.hudaFormat.style(
+                    theme.textTheme.titleMedium!.copyWith(
+                      color: foreground,
+                      fontWeight: entry.marker
+                          ? FontWeight.w400
+                          : FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
                 if (entry.highlight != null || entry.offset != null) ...[
