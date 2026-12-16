@@ -11,6 +11,9 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+using Windows.Foundation;
+using Windows.UI.ViewManagement;
 using NodaTime;
 
 namespace Huda.PrayerTaskbar;
@@ -35,6 +38,9 @@ internal sealed class PrayerFocus : IDisposable
     public int WindowCount => _windows.Count;
     public IReadOnlyList<long> Handles => _windows.Select(window => window.Handle.ToInt64()).ToArray();
     public int RemainingSeconds => Math.Max(0, _duration - (int)_elapsed.Elapsed.TotalSeconds);
+    /// Focus takes the keyboard at prayer time, possibly mid-typing: Return
+    /// and Escape meant for the user's own app are ignored for 1.5 s.
+    public bool KeysReady => _elapsed.Elapsed.TotalSeconds >= 1.5;
     public event Action<string>? Ended;
     public event Action<string>? StopAudio;
 
@@ -76,8 +82,8 @@ internal sealed class PrayerFocus : IDisposable
         _windows.Clear();
         var sessionId = SessionId!;
         foreach (var rect in bounds) {
-            var window = new FocusWindow(rect, () => TryDismiss(sessionId), () => StopAudio?.Invoke(sessionId),
-                _elapsed, _duration, _config.Presentation);
+            var window = new FocusWindow(rect, () => TryDismiss(sessionId), () => EmergencyExit(sessionId),
+                () => StopAudio?.Invoke(sessionId), () => KeysReady, _elapsed, _duration);
             _windows.Add(window);
             window.Update(_config, _prayer, _time, RemainingSeconds, false, CanDismiss);
             window.Show();
@@ -90,6 +96,13 @@ internal sealed class PrayerFocus : IDisposable
     public bool TryDismiss(string? sessionId = null)
     {
         if (!CanDismiss || (sessionId is not null && sessionId != SessionId)) return false;
+        End(sessionId); return true;
+    }
+
+    /// Escape: always a way out, even when Focus can't be dismissed early (as on the Mac).
+    public bool EmergencyExit(string? sessionId = null)
+    {
+        if (!Visible || !KeysReady || (sessionId is not null && sessionId != SessionId)) return false;
         End(sessionId); return true;
     }
 
@@ -121,251 +134,392 @@ internal sealed class PrayerFocus : IDisposable
     public void Dispose() => End();
 }
 
+/// Focus, Deep (owner 2026-12-09): the almanac grown to the whole screen,
+/// in the palette's chrome with gilt. "Now · date", the prayer's name as the
+/// headline, An-Nisa 4:103, and the time left as a contents-page leader whose
+/// diamond travels toward a rolling timer (beating while Focus is committed).
+/// Engravings sit at two corners and the lantern glow breathes slowly.
 internal sealed class FocusWindow
 {
-    // The closing passage of An-Nisa 4:103, from Huda's bundled Quran text.
-    private const string PrayerVerse = "إِنَّ ٱلصَّلَوٰةَ كَانَتۡ عَلَى ٱلۡمُؤۡمِنِينَ كِتَٰبٗا مَّوۡقُوتٗا";
+    // The closing passage of An-Nisa 4:103, from Huda's bundled Quran text (older apps send none).
+    private const string PrayerVerse = "﴿ إِنَّ ٱلصَّلَوٰةَ كَانَتۡ عَلَى ٱلۡمُؤۡمِنِينَ كِتَٰبٗا مَّوۡقُوتٗا ﴾";
     private readonly Window _window = new();
-    private readonly Border _root = new();
-    private readonly Grid _shell = new() { Padding = new Thickness(48, 32, 48, 24) };
-    private readonly TextBlock _mode = Text("PrayerFocusAccentTextStyle");
-    private readonly FontIcon _modeIcon = new() { FontSize = 13, Glyph = "\uE708" };
-    private readonly TextBlock _prayer = Text("PrayerFocusTextStyle", semibold: true);
-    private readonly TextBlock _time = Text("PrayerFocusSecondaryTextStyle");
-    private readonly TextBlock _message = Text("PrayerFocusSecondaryTextStyle");
-    private readonly TextBlock _verse = Text("PrayerFocusAccentTextStyle");
-    private readonly TextBlock _reference = Text("PrayerFocusSecondaryTextStyle");
-    private readonly Border _verseCard = new() { Padding = new Thickness(40, 24, 40, 24),
-        CornerRadius = new CornerRadius(24), BorderThickness = new Thickness(1), Margin = new Thickness(0, 26, 0, 26) };
-    private readonly TextBlock _counter = Text("PrayerFocusTextStyle");
-    private readonly TextBlock _remaining = Text("PrayerFocusSecondaryTextStyle");
-    private readonly Border _progress = new() { Width = 180, Height = 6, CornerRadius = new CornerRadius(3),
-        HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 0) };
-    private readonly Border _progressFill = new() { Width = 180, Height = 6, CornerRadius = new CornerRadius(3),
-        HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly Grid _root = new();
+    private readonly Border _glow = new() { IsHitTestVisible = false }, _breath = new() { IsHitTestVisible = false };
+    private readonly Image _cornerStart = Corner(), _cornerEnd = Corner();
+    private readonly StackPanel _column = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _eyebrow = new() { TextTrimming = TextTrimming.CharacterEllipsis, MaxLines = 1 };
+    private readonly Grid _nameRow = new() { Margin = new Thickness(0, 4, 0, 0) };
+    private readonly TextBlock _name = new() { MaxLines = 1, TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly TextBlock _clock = new() { VerticalAlignment = VerticalAlignment.Bottom };
+    private readonly TextBlock _message = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly Border _verseBlock = new() { BorderThickness = new Thickness(0, 1, 0, 0), FlowDirection = FlowDirection.RightToLeft };
+    private readonly TextBlock _verse = new() { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Start, Language = "ar" };
+    private readonly TextBlock _reference = new() { HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly Grid _timer = new() { ColumnSpacing = 12 };
+    private readonly TextBlock _remainingLabel = new() { VerticalAlignment = VerticalAlignment.Bottom };
+    private readonly Leader _leader = new();
+    private readonly Odometer _counter = new();
+    private readonly StackPanel _status = new() { Orientation = Orientation.Horizontal, Spacing = 9, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Ellipse _lamp = new() { Width = 9, Height = 9, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _statusText = new() { VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
+    private readonly Button _stop = Quiet();
+    private readonly StackPanel _actions = new() { Orientation = Orientation.Horizontal, Spacing = 40, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Button _dismiss = Quiet(), _exit = Quiet();
+    private readonly TextBlock _dismissLabel = new() { TextDecorations = Windows.UI.Text.TextDecorations.Underline }, _exitLabel = new();
+    private readonly Border _dismissKey = Key("⏎"), _exitKey = Key("esc");
+    private readonly Func<bool> _keysReady;
     private readonly Stopwatch _sessionElapsed;
     private readonly int _sessionDuration;
-    private readonly FocusTheme _theme;
-    private Visual? _progressVisual;
-    private ScalarKeyFrameAnimation? _progressAnimation;
-    private readonly TextBlock _hint = Text("PrayerFocusSecondaryTextStyle");
-    private readonly StackPanel _actions = new() { Orientation = Orientation.Horizontal, Spacing = 12,
-        HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 22, 0, 0) };
-    private readonly Button _dismiss = new() { Width = 220, MinHeight = 48, CornerRadius = new CornerRadius(12),
-        Padding = new Thickness(20, 12, 20, 12) };
-    private readonly Button _stop = new() { Width = 220, MinHeight = 48, CornerRadius = new CornerRadius(12),
-        Padding = new Thickness(20, 12, 20, 12) };
-    private readonly TextBlock _dismissLabel = new() { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
-    private readonly TextBlock _stopLabel = new() { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
-    private Presentation? _presentation;
-    private bool _compact;
-    private bool _closing;
+    private readonly AccessibilitySettings _accessibility = new();
+    private readonly Dictionary<Windows.UI.Color, SolidColorBrush> _brushes = [];
+    private Microsoft.UI.Xaml.Media.Animation.Storyboard? _breathing, _pulse;
+    private bool _closing, _shone, _compact, _narrow;
+    private Size _size;
     public NativeMethods.Rect Bounds { get; }
     public nint Handle => WinRT.Interop.WindowNative.GetWindowHandle(_window);
 
-    public FocusWindow(NativeMethods.Rect bounds, Action dismiss, Action stop,
-        Stopwatch sessionElapsed, int sessionDuration, Presentation presentation)
+    public FocusWindow(NativeMethods.Rect bounds, Action dismiss, Action exit, Action stop, Func<bool> keysReady,
+        Stopwatch sessionElapsed, int sessionDuration)
     {
         Bounds = bounds;
+        _keysReady = keysReady;
         _sessionElapsed = sessionElapsed; _sessionDuration = sessionDuration;
-        _theme = new FocusTheme(_root, presentation.PrimaryColor);
-        _root.RequestedTheme = TaskbarSurface.Theme(presentation.ThemeMode);
-        _root.Style = Style("PrayerFocusSurfaceStyle");
-        var backdrop = new Grid();
-        backdrop.Children.Add(Motif(HorizontalAlignment.Right, VerticalAlignment.Top));
-        backdrop.Children.Add(Motif(HorizontalAlignment.Left, VerticalAlignment.Bottom));
-        _shell.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        _shell.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        var header = new Grid { ColumnSpacing = 16 };
-        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10,
-            VerticalAlignment = VerticalAlignment.Center };
-        var logo = PresentationAssets.Logo(28);
-        logo.Style = Style("PrayerFocusBrandStyle");
-        var brandName = Text("PrayerFocusTextStyle", semibold: true);
-        brandName.Text = "Huda"; brandName.FontFamily = new FontFamily("Segoe UI"); brandName.FontSize = 17;
-        brandName.VerticalAlignment = VerticalAlignment.Center;
-        brand.Children.Add(logo); brand.Children.Add(brandName);
-        _modeIcon.Style = Style("PrayerFocusIconStyle");
-        AutomationProperties.SetAccessibilityView(_modeIcon, AccessibilityView.Raw);
-        var modeContent = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        _mode.VerticalAlignment = VerticalAlignment.Center;
-        modeContent.Children.Add(_modeIcon); modeContent.Children.Add(_mode);
-        var modeBadge = new Border { Child = modeContent, CornerRadius = new CornerRadius(20),
-            Padding = new Thickness(14, 7, 14, 7), BorderThickness = new Thickness(1),
-            VerticalAlignment = VerticalAlignment.Center, Style = Style("PrayerFocusCardStyle") };
-        Grid.SetColumn(modeBadge, 1);
-        header.Children.Add(brand); header.Children.Add(modeBadge);
-        _shell.Children.Add(header);
+        _root.Children.Add(_glow); _root.Children.Add(_breath);
+        _root.Children.Add(_cornerStart); _root.Children.Add(_cornerEnd);
+        _cornerStart.HorizontalAlignment = HorizontalAlignment.Left; _cornerStart.VerticalAlignment = VerticalAlignment.Top;
+        _cornerEnd.HorizontalAlignment = HorizontalAlignment.Right; _cornerEnd.VerticalAlignment = VerticalAlignment.Bottom;
 
-        var stack = new StackPanel { MaxWidth = 900,
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        var heading = new StackPanel { Spacing = 6 };
-        heading.Children.Add(_prayer); heading.Children.Add(_time);
-        _message.Margin = new Thickness(0, 12, 0, 0); heading.Children.Add(_message);
-        stack.Children.Add(heading);
-        _verse.Text = "﴿ " + PrayerVerse + " ﴾";
-        _verse.FontFamily = PresentationAssets.Font("Amiri");
-        _verse.FlowDirection = FlowDirection.RightToLeft; _verse.Language = "ar-SA";
-        _verse.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
-        AutomationProperties.SetName(_verse, PrayerVerse);
-        var verseContent = new StackPanel { Spacing = 8 };
-        verseContent.Children.Add(Ornament()); verseContent.Children.Add(_verse); verseContent.Children.Add(_reference);
-        _verseCard.Style = Style("PrayerFocusCardStyle"); _verseCard.Child = verseContent;
-        stack.Children.Add(_verseCard);
-        _counter.FontFamily = new FontFamily("Segoe UI");
-        _counter.FlowDirection = FlowDirection.LeftToRight;
-        _progress.FlowDirection = FlowDirection.LeftToRight;
-        _progress.Style = Style("PrayerFocusProgressStyle");
-        _progressFill.Style = Style("PrayerFocusProgressFillStyle");
-        _progress.Child = _progressFill;
-        _progressFill.Loaded += (_, _) => StartCountdownAnimation();
-        AutomationProperties.SetAccessibilityView(_progress, AccessibilityView.Raw);
-        var timer = new StackPanel { Spacing = 4 };
-        timer.Children.Add(_counter); timer.Children.Add(_remaining); timer.Children.Add(_progress);
-        stack.Children.Add(timer);
-        _dismiss.Style = Style("PrayerFocusPrimaryButtonStyle");
-        _stop.Style = Style("PrayerFocusSecondaryButtonStyle");
-        _dismiss.Content = _dismissLabel; _stop.Content = _stopLabel;
-        _actions.Children.Add(_dismiss); _actions.Children.Add(_stop); stack.Children.Add(_actions);
-        _hint.MaxWidth = 650; _hint.Margin = new Thickness(0, 14, 0, 0); stack.Children.Add(_hint);
-        var scroll = new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(0, 28, 0, 12),
-            VerticalContentAlignment = VerticalAlignment.Center, HorizontalContentAlignment = HorizontalAlignment.Stretch };
-        Grid.SetRow(scroll, 1); _shell.Children.Add(scroll);
-        backdrop.Children.Add(_shell); _root.Child = backdrop;
-        _root.SizeChanged += (_, args) => {
-            // Keep decorative geometry inside the monitor and exported surface.
+        _nameRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _nameRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _nameRow.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _nameRow.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _nameRow.Children.Add(_name); _nameRow.Children.Add(_clock);
+        _clock.FlowDirection = FlowDirection.LeftToRight;
+        var verse = new StackPanel();
+        verse.Children.Add(_verse); verse.Children.Add(_reference);
+        _verseBlock.Child = verse;
+        _timer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _timer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _timer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _leader.Root.VerticalAlignment = VerticalAlignment.Bottom;
+        _counter.Panel.FlowDirection = FlowDirection.LeftToRight; // a clock reads mm:ss in every language
+        _counter.Panel.VerticalAlignment = VerticalAlignment.Bottom;
+        Grid.SetColumn(_leader.Root, 1); Grid.SetColumn(_counter.Panel, 2);
+        _timer.Children.Add(_remainingLabel); _timer.Children.Add(_leader.Root); _timer.Children.Add(_counter.Panel);
+        AutomationProperties.SetLiveSetting(_counter.Panel, AutomationLiveSetting.Off);
+        _status.Children.Add(_lamp); _status.Children.Add(_statusText); _status.Children.Add(_stop);
+        _stop.Content = new TextBlock { TextDecorations = Windows.UI.Text.TextDecorations.Underline };
+        AutomationProperties.SetAccessibilityView(_lamp, AccessibilityView.Raw);
+        var dismissContent = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        dismissContent.Children.Add(_dismissLabel); dismissContent.Children.Add(_dismissKey);
+        _dismiss.Content = dismissContent;
+        var exitContent = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        exitContent.Children.Add(_exitLabel); exitContent.Children.Add(_exitKey);
+        _exit.Content = exitContent;
+        _actions.Children.Add(_dismiss); _actions.Children.Add(_exit);
+        foreach (var child in new UIElement[] { _eyebrow, _nameRow, _message, _verseBlock, _timer, _status, _actions })
+            _column.Children.Add(child);
+        _root.Children.Add(_column);
+        _root.SizeChanged += (_, args) =>
+        {
+            // Keep the engravings inside the display (and the exported picture).
             _root.Clip = new RectangleGeometry { Rect = new Windows.Foundation.Rect(0, 0, args.NewSize.Width, args.NewSize.Height) };
-            _compact = args.NewSize.Width < 680 || args.NewSize.Height < 760;
-            _shell.Padding = _compact ? new Thickness(20, 18, 20, 16) : new Thickness(48, 32, 48, 24);
-            _actions.Orientation = args.NewSize.Width < 580 ? Orientation.Vertical : Orientation.Horizontal;
-            _verseCard.Padding = _compact ? new Thickness(22, 18, 22, 18) : new Thickness(40, 24, 40, 24);
-            _verseCard.Margin = _compact ? new Thickness(0, 18, 0, 18) : new Thickness(0, 26, 0, 26);
-            if (_presentation is { } presentation) ApplyTypography(presentation);
+            _size = args.NewSize;
+            Layout();
         };
+
         _window.Content = _root; _window.Title = "Huda";
-        var presenter = OverlappedPresenter.Create();
-        presenter.SetBorderAndTitleBar(false, false); presenter.IsAlwaysOnTop = true;
-        presenter.IsResizable = presenter.IsMinimizable = presenter.IsMaximizable = false;
-        _window.AppWindow.SetPresenter(presenter); _window.AppWindow.IsShownInSwitchers = false;
-        _dismiss.Click += (_, _) => dismiss(); _stop.Click += (_, _) => stop();
-        var escape = new Microsoft.UI.Xaml.Input.KeyboardAccelerator {
-            Key = Windows.System.VirtualKey.Escape, ScopeOwner = _root };
-        escape.Invoked += (_, args) => { args.Handled = true; dismiss(); };
-        _root.KeyboardAccelerators.Add(escape);
-        _root.KeyDown += (_, args) => {
-            if (args.Key == Windows.System.VirtualKey.Escape) { args.Handled = true; dismiss(); }
+        _window.AppWindow.IsShownInSwitchers = false;
+        _dismiss.Click += (_, _) => dismiss(); _exit.Click += (_, _) => exit(); _stop.Click += (_, _) => stop();
+        _root.KeyDown += (_, args) =>
+        {
+            if (args.Key is not (Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Escape)) return;
+            args.Handled = true;
+            if (!_keysReady()) return;
+            if (args.Key == Windows.System.VirtualKey.Escape) exit();
+            else dismiss(); // refused while Focus is committed
         };
         _window.AppWindow.Closing += (_, args) => { if (!_closing) { args.Cancel = true; dismiss(); } };
     }
+
     public void Show()
     {
         var handle = WinRT.Interop.WindowNative.GetWindowHandle(_window);
         _window.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(Bounds.Left, Bounds.Top, Bounds.Width, Bounds.Height));
+        // Full screen on the display it was moved to: edge to edge, no frame
+        // (a borderless overlapped window still keeps a thin sizing edge).
+        _window.AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+        // Set before the first frame, so nothing shows ahead of its entrance.
+        Open();
         _window.AppWindow.Show();
         NativeMethods.SetWindowPos(handle, -1, Bounds.Left, Bounds.Top, Bounds.Width, Bounds.Height, NativeMethods.SWP_SHOWWINDOW);
         _window.Activate();
-        if (_dismiss.Visibility == Visibility.Visible) _dismiss.Focus(FocusState.Programmatic);
+        TakeKeyboard(handle);
+        _root.Focus(FocusState.Programmatic);
+        (_dismiss.Visibility == Visibility.Visible ? _dismiss : _exit).Focus(FocusState.Programmatic);
     }
+
+    /// The moment is set as it opens: the lines rise in turn, the engravings
+    /// appear and the glow begins to breathe.
+    private void Open()
+    {
+        var delays = new[] { 0.1, 0.25, 0.25, 0.55, 0.8, 1.05, 1.3 };
+        for (var i = 0; i < _column.Children.Count; i++) Motion.Rise(_column.Children[i], delays[i], 0.6);
+        foreach (var corner in new[] { _cornerStart, _cornerEnd })
+        {
+            Motion.Stop(corner, "Opacity");
+            if (!Motion.Enabled) { corner.Opacity = 1; continue; }
+            corner.Opacity = 0;
+            Motion.Animate(corner, "Opacity", 1, 2, new Microsoft.UI.Xaml.Media.Animation.CubicEase(), 0.5, 0);
+        }
+        _leader.Reset();
+        if (!Motion.Enabled || _breathing is not null) return;
+        _breathing = new Microsoft.UI.Xaml.Media.Animation.Storyboard
+            { RepeatBehavior = Microsoft.UI.Xaml.Media.Animation.RepeatBehavior.Forever, AutoReverse = true };
+        var breathe = new Microsoft.UI.Xaml.Media.Animation.DoubleAnimation { From = 0.35, To = 1, Duration = TimeSpan.FromSeconds(6),
+            EasingFunction = new Microsoft.UI.Xaml.Media.Animation.SineEase { EasingMode = Microsoft.UI.Xaml.Media.Animation.EasingMode.EaseInOut } };
+        Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTarget(breathe, _breath);
+        Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTargetProperty(breathe, "Opacity");
+        _breathing.Children.Add(breathe);
+        _breathing.Begin();
+    }
+
     public void Update(TaskbarConfiguration config, string prayer, Instant time, int remaining, bool audioPlaying, bool canDismiss)
     {
         var p = config.Presentation;
-        _presentation = p;
-        _theme.Apply(p.PrimaryColor);
-        _root.RequestedTheme = TaskbarSurface.Theme(p.ThemeMode);
+        var format = new PrayerFormat(p);
+        var zone = config.Location?.TimeZoneId;
+        var dark = TaskbarSurface.Theme(p.ThemeMode) == ElementTheme.Dark;
+        var tokens = (dark ? p.Palette?.Dark : p.Palette?.Light) ?? (dark ? PaletteTokens.FallbackDark : PaletteTokens.FallbackLight);
+        var highContrast = _accessibility.HighContrast;
+        var system = new UISettings();
+        // Deep: the chrome field with gilt, whatever the theme; a contrast theme's own colours otherwise.
+        var text = highContrast ? system.UIElementColor(UIElementType.WindowText) : AlmanacColors.Argb(tokens.OnChrome);
+        var soft = highContrast ? text : AlmanacColors.WithAlpha(text, 0.68);
+        var gilt = highContrast ? system.UIElementColor(UIElementType.Highlight) : AlmanacColors.Argb(tokens.Gilt);
+        var link = highContrast ? system.UIElementColor(UIElementType.Hotlight) : text;
+        _root.RequestedTheme = dark ? ElementTheme.Dark : ElementTheme.Light;
         _root.FlowDirection = p.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-        _mode.Text = p.Label("prayerFocusMode");
-        _modeIcon.Glyph = canDismiss ? "\uE708" : "\uE72E";
-        _prayer.Text = p.Label(prayer);
-        _time.Text = config.Location is { } location ? CountdownFormatter.Clock(time, location.TimeZoneId, p) : "";
-        _message.Text = p.Label("prayerFocusMessage");
-        _reference.Text = p.Label("prayerFocusVerseReference");
-        _counter.Text = CountdownFormatter.Digits($"{remaining / 60:00}:{remaining % 60:00}", p.Numerals);
-        _remaining.Text = p.Label("prayerFocusTimeRemaining");
-        _hint.Text = p.Label(canDismiss ? "prayerFocusExitHint" : "prayerFocusLockedHint");
-        _dismiss.Visibility = canDismiss ? Visibility.Visible : Visibility.Collapsed;
-        _dismissLabel.Text = p.Label("prayerDismissFocus");
-        _stopLabel.Text = p.Label("prayerStopAdhan");
-        _stop.Visibility = audioPlaying ? Visibility.Visible : Visibility.Collapsed;
-        _actions.Visibility = canDismiss || audioPlaying ? Visibility.Visible : Visibility.Collapsed;
-        ApplyTypography(p);
-        AutomationProperties.SetName(_dismiss, p.Label("prayerDismissFocus"));
+        if (highContrast)
+        {
+            _root.Background = Brush(system.UIElementColor(UIElementType.Window));
+            _glow.Background = _breath.Background = null;
+            _cornerStart.Source = _cornerEnd.Source = null;
+        }
+        else
+        {
+            _root.Background = new LinearGradientBrush
+            {
+                StartPoint = new Windows.Foundation.Point(0.41, 0), EndPoint = new Windows.Foundation.Point(0.59, 1),
+                GradientStops = { new GradientStop { Color = AlmanacColors.Argb(tokens.ChromeEnd), Offset = 0 },
+                    new GradientStop { Color = AlmanacColors.Argb(tokens.Chrome), Offset = 0.75 } },
+            };
+            _glow.Background = Radial(AlmanacColors.WithAlpha(gilt, 0.16), 0.7, 0.55, -0.1);
+            _breath.Background = Radial(AlmanacColors.WithAlpha(gilt, 0.14), 0.4, 0.3, 0);
+            var day = zone is null ? IsoDayOfWeek.Friday : time.InZone(DateTimeZoneProviders.Tzdb[zone]).DayOfWeek;
+            var image = Engraving.Image(PrayerAlmanac.Pattern(day), 150, AlmanacColors.WithAlpha(gilt, 0.27));
+            _cornerStart.Source = _cornerEnd.Source = image;
+        }
+
+        var today = zone is null ? null : (LocalDate?)SystemClock.Instance.GetCurrentInstant().InZone(DateTimeZoneProviders.Tzdb[zone]).Date;
+        var now = p.Label("now");
+        Style(_eyebrow, p, p.Rtl ? 17 : 13, gilt, bold: true);
+        _eyebrow.CharacterSpacing = p.Rtl ? 0 : 240;
+        var eyebrow = today is { } date ? now + format.Separator + format.Date(date, "dddd d MMMM") : now;
+        Set(_eyebrow, p.Rtl ? eyebrow : eyebrow.ToUpper(format.Culture));
+
+        Style(_name, p, _compact || _narrow ? 96 : 132, text, line: 1.08);
+        Set(_name, zone is not null ? format.PrayerName(prayer, time, zone) : p.Label(prayer));
+        if (!_shone)
+        {
+            _shone = true;
+            if (!highContrast) Shine.Run(_name, text, gilt, p.Rtl, _window.DispatcherQueue);
+        }
+        else if (_name.Foreground is SolidColorBrush) _name.Foreground = Brush(text);
+        Style(_clock, p, 28, soft);
+        Set(_clock, zone is not null ? format.Clock(time, zone) : "");
+        Style(_message, p, 24, soft, line: 1.35);
+        Set(_message, p.Label("prayerFocusMessage"));
+
+        _verseBlock.BorderBrush = Brush(AlmanacColors.WithAlpha(text, highContrast ? 1 : 0.15));
+        _verse.FontFamily = PresentationAssets.Font("Amiri");
+        _verse.FontSize = _compact ? 28 : 34; _verse.LineHeight = Math.Ceiling(_verse.FontSize * 1.9);
+        _verse.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+        _verse.Foreground = Brush(gilt);
+        var verse = p.Strings.GetValueOrDefault("verse", PrayerVerse);
+        Set(_verse, verse);
+        AutomationProperties.SetName(_verse, verse.Trim('﴿', '﴾', ' '));
+        Style(_reference, p, 15, soft);
+        _reference.FlowDirection = p.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        _reference.CharacterSpacing = p.Rtl ? 0 : 50;
+        Set(_reference, format.Localize(p.Label("prayerFocusVerseReference")).Replace(" · ", format.Separator));
+
+        Style(_remainingLabel, p, 19, soft);
+        Set(_remainingLabel, p.Label("prayerFocusTimeRemaining"));
+        _remainingLabel.Margin = new Thickness(0, 0, 0, 8);
+        var amiri = p.FontFamily == "Amiri";
+        _counter.Font = PresentationAssets.AlmanacFont(p);
+        _counter.Size = _counter.UnitSize = _counter.SmallUnitSize = amiri ? 56 : 48;
+        _counter.UnitGap = 0;
+        _counter.Foreground = _counter.UnitForeground = Brush(text);
+        _counter.DigitSystem = format.DigitSystem;
+        var minutes = format.Number(remaining / 60, 2, false);
+        var seconds = format.Number(remaining % 60, 2, false);
+        _counter.Set([.. minutes.Select(digit => new AlmanacPiece(digit.ToString(), Digit: true)), new AlmanacPiece(":"),
+            .. seconds.Select(digit => new AlmanacPiece(digit.ToString(), Digit: true))], true);
+        AutomationProperties.SetName(_counter.Panel, _remainingLabel.Text + " " + minutes + ":" + seconds);
+        _leader.Root.Margin = new Thickness(0, 0, 0, Math.Round(_counter.Size * 0.3));
+        _leader.Colors(Brush(AlmanacColors.WithAlpha(text, highContrast ? 1 : 0.4)), Brush(gilt));
+        var elapsed = _sessionDuration == 0 ? 1 : Math.Clamp(1 - remaining / (double)_sessionDuration, 0, 1);
+        _leader.Set(elapsed, true, !canDismiss && remaining > 0, true);
+
+        // What holds the moment: the adhan, or a Focus that can't end early.
+        _status.Visibility = audioPlaying || !canDismiss ? Visibility.Visible : Visibility.Collapsed;
+        _lamp.Visibility = _stop.Visibility = audioPlaying ? Visibility.Visible : Visibility.Collapsed;
+        _lamp.Fill = Brush(gilt);
+        Pulse(audioPlaying && Motion.Enabled);
+        Style(_statusText, p, 19, AlmanacColors.WithAlpha(text, highContrast ? 1 : 0.75));
+        Set(_statusText, audioPlaying
+            ? p.Label("adhanPlaying").Replace("{prayer}", _name.Text)
+            : p.Label("prayerFocusLockedHint"));
+        var stopLabel = (TextBlock)_stop.Content;
+        Style(stopLabel, p, 19, link, bold: true);
+        Set(stopLabel, p.Label("stop"));
         AutomationProperties.SetName(_stop, p.Label("prayerStopAdhan"));
-        AutomationProperties.SetName(_counter, _remaining.Text + " " + _counter.Text);
+
+        _dismiss.Visibility = canDismiss ? Visibility.Visible : Visibility.Collapsed;
+        Style(_dismissLabel, p, 26, link, bold: true);
+        Set(_dismissLabel, p.Label("prayerDismissFocus"));
+        Style(_exitLabel, p, 17, soft);
+        Set(_exitLabel, p.Label("emergencyExit"));
+        foreach (var key in new[] { _dismissKey, _exitKey })
+        {
+            key.BorderBrush = Brush(AlmanacColors.WithAlpha(text, highContrast ? 1 : 0.4));
+            ((TextBlock)key.Child).Foreground = Brush(soft);
+        }
+        foreach (var button in new[] { _dismiss, _exit, _stop }) Tone(button, text, highContrast, system);
+        AutomationProperties.SetName(_dismiss, p.Label("prayerDismissFocus"));
+        AutomationProperties.SetAcceleratorKey(_dismiss, "Enter");
+        AutomationProperties.SetName(_exit, p.Label("emergencyExit"));
+        AutomationProperties.SetAcceleratorKey(_exit, "Escape");
+        Layout();
     }
-    private void ApplyTypography(Presentation p)
+
+    /// While the adhan plays, its lamp breathes.
+    private void Pulse(bool on)
     {
-        PresentationAssets.ApplyFont(_mode, p, 12);
-        PresentationAssets.ApplyFont(_prayer, p, _compact ? 34 : 44);
-        PresentationAssets.ApplyFont(_time, p, 17);
-        PresentationAssets.ApplyFont(_message, p, 17);
-        PresentationAssets.ApplyFont(_reference, p, 13);
-        PresentationAssets.ApplyFont(_remaining, p, 13);
-        PresentationAssets.ApplyFont(_hint, p, 12);
-        PresentationAssets.ApplyFont(_dismissLabel, p, 15);
-        PresentationAssets.ApplyFont(_stopLabel, p, 15);
-        _verse.FontSize = _compact ? 30 : 40;
-        _verse.LineHeight = _compact ? 54 : 72;
-        _counter.FontSize = _compact ? 44 : 52;
+        if (on == (_pulse is not null)) return;
+        if (!on) { _pulse!.Stop(); _pulse = null; return; }
+        var scale = new ScaleTransform();
+        _lamp.RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5);
+        _lamp.RenderTransform = scale;
+        _pulse = new Microsoft.UI.Xaml.Media.Animation.Storyboard
+            { RepeatBehavior = Microsoft.UI.Xaml.Media.Animation.RepeatBehavior.Forever, AutoReverse = true };
+        foreach (var axis in new[] { "ScaleX", "ScaleY" })
+        {
+            var grow = new Microsoft.UI.Xaml.Media.Animation.DoubleAnimation { From = 0.7, To = 1.3,
+                Duration = TimeSpan.FromSeconds(0.8), EasingFunction = new Microsoft.UI.Xaml.Media.Animation.SineEase() };
+            Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTarget(grow, scale);
+            Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTargetProperty(grow, axis);
+            _pulse.Children.Add(grow);
+        }
+        _pulse.Begin();
     }
-    private static Style Style(string key) => (Style)Application.Current.Resources[key];
-    private static TextBlock Text(string style, bool semibold = false) => new() {
-        Style = Style(style), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center,
-        HorizontalAlignment = HorizontalAlignment.Center,
-        FontWeight = semibold ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal };
-    private static Grid Motif(HorizontalAlignment horizontal, VerticalAlignment vertical)
+
+    /// A large display gets the full scale; a short or narrow one sets the name smaller and the clock below it.
+    private void Layout()
     {
-        var motif = new Grid { Width = 300, Height = 300, HorizontalAlignment = horizontal,
-            VerticalAlignment = vertical, Opacity = .32, IsHitTestVisible = false };
-        foreach (var size in new[] { 120d, 200d })
-            foreach (var angle in new[] { 0d, 45d })
-                motif.Children.Add(new Microsoft.UI.Xaml.Shapes.Rectangle { Width = size, Height = size,
-                    HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-                    RenderTransformOrigin = new Windows.Foundation.Point(.5, .5),
-                    RenderTransform = new RotateTransform { Angle = angle }, Style = Style("PrayerFocusMotifStyle") });
-        AutomationProperties.SetAccessibilityView(motif, AccessibilityView.Raw);
-        return motif;
+        if (_size.Width == 0) return;
+        _compact = _size.Height < 760; _narrow = _size.Width < 900;
+        _column.Width = Math.Min(700, _size.Width - 64);
+        Grid.SetRow(_clock, _narrow ? 1 : 0); Grid.SetColumn(_clock, _narrow ? 0 : 1);
+        _clock.HorizontalAlignment = HorizontalAlignment.Left;
+        _clock.Margin = _narrow ? new Thickness(0, 4, 0, 6) : new Thickness(12, 0, 0, _name.FontSize * 0.2);
+        _message.Margin = new Thickness(0, _narrow ? 0 : 2, 0, 0);
+        _verseBlock.Margin = new Thickness(0, _compact ? 22 : 34, 0, 0);
+        _verseBlock.Padding = new Thickness(0, _compact ? 20 : 30, 0, 0);
+        _timer.Margin = new Thickness(0, _compact ? 30 : 56, 0, 0);
+        _status.Margin = new Thickness(0, 24, 0, 0);
+        _actions.Margin = new Thickness(0, 30, 0, 0);
+        // Engravings centred 60 px in from two corners: the start's top and the end's bottom.
+        foreach (var corner in new[] { _cornerStart, _cornerEnd })
+        {
+            corner.Width = corner.Height = 304;
+            corner.Margin = new Thickness(60 - 152);
+        }
     }
-    private static Grid Ornament()
+
+    /// Focus takes the keyboard at prayer time, as the Mac panel does: a
+    /// background helper isn't granted the foreground, so join the input of
+    /// the window that has it for the moment of the switch. Without this,
+    /// typing would go on into the hidden app and Return wouldn't dismiss.
+    private static void TakeKeyboard(nint handle)
     {
-        var ornament = new Grid { Width = 132, Height = 16, Margin = new Thickness(0, 0, 0, 4), IsHitTestVisible = false };
-        foreach (var alignment in new[] { HorizontalAlignment.Left, HorizontalAlignment.Right })
-            ornament.Children.Add(new Border { Width = 48, Height = 1, HorizontalAlignment = alignment,
-                VerticalAlignment = VerticalAlignment.Center, Style = Style("PrayerFocusRuleStyle") });
-        ornament.Children.Add(new Microsoft.UI.Xaml.Shapes.Rectangle { Width = 7, Height = 7,
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-            RenderTransformOrigin = new Windows.Foundation.Point(.5, .5),
-            RenderTransform = new RotateTransform { Angle = 45 }, Style = Style("PrayerFocusMotifStyle") });
-        AutomationProperties.SetAccessibilityView(ornament, AccessibilityView.Raw);
-        return ornament;
+        var foreground = NativeMethods.GetForegroundWindow();
+        if (foreground == handle) return;
+        var theirs = foreground == 0 ? 0 : NativeMethods.GetWindowThreadProcessId(foreground, out _);
+        var ours = NativeMethods.GetCurrentThreadId();
+        var joined = theirs != 0 && theirs != ours && NativeMethods.AttachThreadInput(ours, theirs, true);
+        try { NativeMethods.BringWindowToTop(handle); NativeMethods.SetForegroundWindow(handle); }
+        finally { if (joined) NativeMethods.AttachThreadInput(ours, theirs, false); }
     }
-    private void StartCountdownAnimation()
+
+    private static Image Corner() => new() { IsHitTestVisible = false, Stretch = Stretch.Uniform };
+
+    private static RadialGradientBrush Radial(Windows.UI.Color color, double radiusX, double radiusY, double centerY) => new()
     {
-        if (_closing || _progressAnimation is not null) return;
-        var remaining = Math.Max(0, _sessionDuration - _sessionElapsed.Elapsed.TotalSeconds);
-        var fraction = (float)Math.Clamp(remaining / _sessionDuration, 0, 1);
-        _progressVisual = ElementCompositionPreview.GetElementVisual(_progressFill);
-        _progressVisual.CenterPoint = Vector3.Zero;
-        _progressVisual.Scale = new Vector3(fraction, 1, 1);
-        if (remaining <= 0) return;
-        var compositor = _progressVisual.Compositor;
-        _progressAnimation = compositor.CreateScalarKeyFrameAnimation();
-        _progressAnimation.InsertKeyFrame(0, fraction);
-        _progressAnimation.InsertKeyFrame(1, 0, compositor.CreateLinearEasingFunction());
-        _progressAnimation.Duration = TimeSpan.FromSeconds(remaining);
-        _progressAnimation.StopBehavior = AnimationStopBehavior.SetToFinalValue;
-        // Run once against the captured session deadline. Label/audio/theme
-        // updates never restart this continuous compositor animation.
-        _progressVisual.StartAnimation("Scale.X", _progressAnimation);
+        Center = new Windows.Foundation.Point(0.5, centerY), GradientOrigin = new Windows.Foundation.Point(0.5, centerY),
+        RadiusX = radiusX, RadiusY = radiusY,
+        GradientStops = { new GradientStop { Color = color, Offset = 0 },
+            new GradientStop { Color = AlmanacColors.WithAlpha(color, 0), Offset = 0.7 } },
+    };
+
+    private static Border Key(string text) => new()
+    {
+        BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 0, 5, 1),
+        VerticalAlignment = VerticalAlignment.Center, FlowDirection = FlowDirection.LeftToRight,
+        // Key hints are Windows' own type, whatever the app font.
+        Child = new TextBlock { Text = text, FontSize = 11, FontFamily = new FontFamily("Segoe UI Variable Small, Segoe UI") },
+    };
+
+    private static Button Quiet() => new()
+    {
+        Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), BorderThickness = new Thickness(0),
+        Padding = new Thickness(8, 4, 8, 4), CornerRadius = new CornerRadius(4), VerticalAlignment = VerticalAlignment.Center,
+    };
+
+    private void Tone(Button button, Windows.UI.Color text, bool highContrast, UISettings system)
+    {
+        var hover = highContrast ? system.UIElementColor(UIElementType.Highlight) : AlmanacColors.WithAlpha(text, 0.08);
+        button.Resources["ButtonBackground"] = Brush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
+        button.Resources["ButtonBackgroundPointerOver"] = Brush(hover);
+        button.Resources["ButtonBackgroundPressed"] = Brush(AlmanacColors.WithAlpha(hover, 1.5));
+        button.Resources["ButtonBorderBrushPointerOver"] = Brush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
+        button.Resources["ButtonBorderBrushPressed"] = Brush(Windows.UI.Color.FromArgb(0, 0, 0, 0));
+        button.Resources["ButtonForegroundPointerOver"] = Brush(highContrast ? system.UIElementColor(UIElementType.HighlightText) : text);
     }
+
+    private void Style(TextBlock block, Presentation p, double size, Windows.UI.Color color, double line = 1.3, bool bold = false)
+    {
+        PresentationAssets.Almanac(block, p, size, line, bold);
+        if (block != _name || block.Foreground is SolidColorBrush or null) block.Foreground = Brush(color);
+    }
+
+    private static void Set(TextBlock block, string text) { if (block.Text != text) block.Text = text; }
+
+    private SolidColorBrush Brush(Windows.UI.Color color)
+    {
+        if (!_brushes.TryGetValue(color, out var brush)) _brushes[color] = brush = new SolidColorBrush(color);
+        return brush;
+    }
+
     public void Close()
     {
         _closing = true;
-        _progressVisual?.StopAnimation("Scale.X");
-        _progressAnimation?.Dispose();
+        _breathing?.Stop(); _pulse?.Stop();
         _window.Close();
     }
+
     public Task Export(string path) => PrayerPopup.ExportElement(_root, path);
 }

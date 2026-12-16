@@ -243,8 +243,11 @@ class WindowsPrayerAlertPlatform
     try {
       // The companion only accepts a plain GUID as a session id.
       final session = _testSession = const Uuid().v4();
+      // "With this prayer's settings": a Focus prayer's test opens Focus.
       final result = await WindowsPrayerTaskbarBridge.experienceCommand(
-        'previewNotification',
+        effective.mode == WindowsPrayerReminderMode.focus
+            ? 'previewFocus'
+            : 'previewNotification',
         sessionId: session,
         prayer: prayer,
         settings: effective.copyWith(configured: true),

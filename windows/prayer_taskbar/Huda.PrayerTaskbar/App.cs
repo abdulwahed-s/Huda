@@ -72,7 +72,7 @@ public sealed partial class App : Application
         _taskbar = new TaskbarSurface(TogglePopup);
         _events.Message += message => {
             if (message == NativeMethods.WM_HOTKEY && _focus.SessionId is { } focusSession)
-                _dispatcher.TryEnqueue(() => _focus.TryDismiss(focusSession));
+                _dispatcher.TryEnqueue(() => _focus.EmergencyExit(focusSession));
             if (message is NativeMethods.WM_TIMECHANGE or NativeMethods.WM_POWERBROADCAST or
                 NativeMethods.WM_SETTINGCHANGE or NativeMethods.WM_DISPLAYCHANGE or NativeMethods.WM_DPICHANGED)
                 _dispatcher.TryEnqueue(() => { _focus.RebuildDisplays(); Tick(force: true); });
