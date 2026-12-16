@@ -12,6 +12,8 @@ internal static class PresentationAssets
     private static readonly FontFamily SystemFont = new("Segoe UI");
     private static readonly FontFamily AmiriRegular = new(AssetUri("Assets/Fonts/Amiri-Regular.ttf") + "#Amiri");
     private static readonly FontFamily AmiriBold = new(AssetUri("Assets/Fonts/Amiri-Bold.ttf") + "#Amiri");
+    private static readonly FontFamily AmiriItalic = new(AssetUri("Assets/Fonts/Amiri-Italic.ttf") + "#Amiri");
+    private static readonly FontFamily SegoeVariable = new("Segoe UI Variable Text, Segoe UI");
 
     private static Uri AssetUri(string path)
     {
@@ -26,6 +28,24 @@ internal static class PresentationAssets
         ? bold ? AmiriBold : AmiriRegular : SystemFont;
 
     public static double FontSize(string family, double size) => family == "Amiri" ? size * 1.2 : size;
+
+    /// The almanac's type: Amiri, as the app's font setting says, or Segoe UI
+    /// Variable. Sizes are Amiri's; Segoe sets a little smaller for the same look.
+    public static FontFamily AlmanacFont(Presentation presentation, bool bold = false, bool italic = false) =>
+        presentation.FontFamily != "Amiri" ? SegoeVariable : italic && !presentation.Rtl ? AmiriItalic
+            : bold ? AmiriBold : AmiriRegular;
+
+    public static void Almanac(TextBlock block, Presentation presentation, double size, double line = 1.3,
+        bool bold = false, bool italic = false)
+    {
+        var amiri = presentation.FontFamily == "Amiri";
+        block.FontFamily = AlmanacFont(presentation, bold, italic);
+        block.FontWeight = bold ? Microsoft.UI.Text.FontWeights.Bold : Microsoft.UI.Text.FontWeights.Normal;
+        block.FontStyle = italic && !amiri && !presentation.Rtl ? Windows.UI.Text.FontStyle.Italic : Windows.UI.Text.FontStyle.Normal;
+        block.FontSize = amiri ? size : Math.Round(size * 0.86 * 2) / 2;
+        block.LineHeight = Math.Ceiling(size * line);
+        block.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+    }
 
     public static void ApplyFont(TextBlock block, Presentation presentation, double size)
     {

@@ -301,6 +301,11 @@ class _AppState extends State<App> {
                           themeMode: themeState.themeMode,
                           fontFamily: themeState.fontFamily,
                           use24HourClock: use24HourClock,
+                          digits: themeState.numerals.resolve(
+                            menuL10n.localeName.split('_').first,
+                          ),
+                          colorTheme: themeState.colorTheme,
+                          pureBlack: themeState.pureBlack,
                         ),
                       );
                       unawaited(

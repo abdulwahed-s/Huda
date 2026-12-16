@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:huda/core/services/prayer_iqamah_settings.dart';
 
@@ -14,7 +16,12 @@ import 'package:huda/core/services/prayer_times_calculator.dart';
 import 'package:huda/core/services/prayer_notification_models.dart';
 import 'package:huda/core/services/windows_prayer_experience.dart';
 import 'package:huda/core/services/service_locator.dart';
+import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/app_fonts.dart';
+import 'package:huda/core/theme/huda_engraving.dart';
+import 'package:huda/core/theme/huda_theme.dart';
+import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:synchronized/synchronized.dart';
@@ -186,6 +193,9 @@ abstract final class WindowsPrayerTaskbarBridge {
   static DateTime? _experienceActiveFrom;
   static Map<String, Object?>? _notificationContract;
   static Future<void>? _installation;
+
+  /// The companion's own folder (`%LOCALAPPDATA%\Huda\PrayerTaskbar`).
+  static String? _storagePath;
   static CacheHelper? _cache;
   static PrayerDisplaySnapshot? _display;
   static Map<String, Object?>? _presentation;
@@ -250,6 +260,7 @@ abstract final class WindowsPrayerTaskbarBridge {
         'initialize',
       );
       final raw = bootstrap?['configuration'] as String?;
+      _storagePath = bootstrap?['storagePath'] as String?;
       status.value = WindowsPrayerTaskbarStatus(
         helperAvailable: bootstrap?['helperAvailable'] == true,
       );
@@ -609,23 +620,36 @@ abstract final class WindowsPrayerTaskbarBridge {
     required Color primaryColor,
     required ThemeMode themeMode,
     required bool use24HourClock,
+    required DigitSystem digits,
+    AppColorTheme? colorTheme,
+    bool pureBlack = false,
     String fontFamily = AppFonts.amiri,
   }) async {
     if (!PlatformUtils.isWindows) return;
     await _installation;
+    unawaited(
+      _publishEngravings().catchError((Object error) {
+        debugPrint('Windows prayer engravings failed: $error');
+      }),
+    );
     await _lock.synchronized(() async {
-      final numerals = _cache?.getDataString(key: 'prayerWidgetNumerals');
       _presentation = presentationPayload(
         l10n,
         primaryColor: primaryColor,
         themeMode: themeMode,
         use24HourClock: use24HourClock,
         fontFamily: fontFamily,
-        numerals:
-            numerals == 'arabic' ||
-                (numerals == 'auto' && l10n.localeName.startsWith('ar'))
-            ? 'arabic'
-            : 'western',
+        digits: digits,
+        palette: colorTheme == null
+            ? null
+            : {
+                'light': paletteTokens(colorTheme, Brightness.light),
+                'dark': paletteTokens(
+                  colorTheme,
+                  Brightness.dark,
+                  pureBlack: pureBlack,
+                ),
+              },
       );
       try {
         await _publish();
@@ -635,21 +659,125 @@ abstract final class WindowsPrayerTaskbarBridge {
     });
   }
 
+  /// The Numerals setting on the wire: "arabic" is Arabic-Indic and
+  /// "easternArabic" the Urdu digits, the names older companions know.
+  static String digitSystemToken(DigitSystem digits) => switch (digits) {
+    DigitSystem.western => 'western',
+    DigitSystem.arabicIndic => 'arabic',
+    DigitSystem.urdu => 'easternArabic',
+    DigitSystem.bengali => 'bengali',
+  };
+
+  /// The flyout and Focus engrave the day's pattern, as the app's surfaces
+  /// do. The lattices live in Dart, so each is rendered once per size as a
+  /// white mask (2x) into the companion's folder, `engravings/pattern@reach.png`,
+  /// and tinted there: 58 for the flyout, 150 for Focus. Files, not the pipe:
+  /// they're large and change only with this version.
+  static const _engravingVersion = 1;
+  static const _engravingReaches = [58, 150];
+  static bool _engravingsPublished = false;
+
+  static Future<void> _publishEngravings() async {
+    final root = _storagePath;
+    if (_engravingsPublished || root == null || root.isEmpty) return;
+    _engravingsPublished = true;
+    final folder = Directory('$root${Platform.pathSeparator}engravings');
+    final stamp = File('${folder.path}${Platform.pathSeparator}version');
+    if (await stamp.exists() &&
+        (await stamp.readAsString()).trim() == '$_engravingVersion') {
+      return;
+    }
+    await folder.create(recursive: true);
+    const scale = 2.0;
+    for (final reach in _engravingReaches) {
+      final size = reach * 2 + 4.0;
+      for (final pattern in HudaPattern.values) {
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(recorder)..scale(scale);
+        HudaEngraving.paint(
+          canvas,
+          pattern: pattern,
+          center: Offset(size / 2, size / 2),
+          reach: reach.toDouble(),
+          color: const Color(0xFFFFFFFF),
+        );
+        final picture = recorder.endRecording();
+        final image = await picture.toImage(
+          (size * scale).round(),
+          (size * scale).round(),
+        );
+        picture.dispose();
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        image.dispose();
+        if (bytes == null) continue;
+        final name = '${pattern.name}@$reach.png';
+        final temporary = File(
+          '${folder.path}${Platform.pathSeparator}$name.tmp',
+        );
+        await temporary.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
+        await temporary.rename('${folder.path}${Platform.pathSeparator}$name');
+      }
+    }
+    await stamp.writeAsString('$_engravingVersion', flush: true);
+  }
+
+  /// The Lantern tokens the flyout and Focus are drawn with.
+  static Map<String, Object> paletteTokens(
+    AppColorTheme colorTheme,
+    Brightness brightness, {
+    bool pureBlack = false,
+  }) {
+    final theme = HudaTheme.build(
+      colorTheme: colorTheme,
+      brightness: brightness,
+      pureBlack: pureBlack,
+    );
+    final scheme = theme.colorScheme;
+    final tokens = theme.extension<HudaTokens>()!;
+    int argb(Color color) => color.toARGB32();
+    return {
+      'chrome': argb(tokens.chrome),
+      'chromeEnd': argb(tokens.chromeEnd),
+      'onChrome': argb(tokens.onChrome),
+      'lit': argb(tokens.lit),
+      'gilt': argb(tokens.gilt),
+      'ornament': argb(tokens.ornament),
+      'primary': argb(scheme.primary),
+      'surfaceLow': argb(scheme.surfaceContainerLow),
+      'onSurface': argb(scheme.onSurface),
+      'onSurfaceVariant': argb(scheme.onSurfaceVariant),
+      'outlineVariant': argb(scheme.outlineVariant),
+      'error': argb(scheme.error),
+      'pureBlack': pureBlack && brightness == Brightness.dark,
+    };
+  }
+
   static Map<String, Object?> presentationPayload(
     AppLocalizations l10n, {
     required Color primaryColor,
     required ThemeMode themeMode,
     required bool use24HourClock,
-    String numerals = 'western',
+    DigitSystem digits = DigitSystem.western,
     String fontFamily = AppFonts.amiri,
+    Map<String, Object>? palette,
   }) => {
     'locale': l10n.localeName,
     'rtl': const ['ar', 'ur'].contains(l10n.localeName.split('_').first),
     'themeMode': themeMode.name,
     'primaryColor': primaryColor.toARGB32(),
-    'numerals': numerals,
+    // Names every companion accepts; one from an earlier launch may still be
+    // running and rejects a value it doesn't know.
+    'numerals': switch (digits) {
+      DigitSystem.arabicIndic => 'arabic',
+      DigitSystem.urdu => 'easternArabic',
+      DigitSystem.western || DigitSystem.bengali => 'western',
+    },
+    // The full choice, Bengali included; older companions ignore it.
+    'digitSystem': digitSystemToken(digits),
     'use24HourClock': use24HourClock,
     'fontFamily': AppFonts.sanitize(fontFamily),
+    // The user's palette, light and dark; older companions ignore it.
+    'palette': ?palette,
     'strings': {
       'prayerTimes': l10n.prayerTimes,
       'prayerSettings': l10n.macPrayerMenuSettings,
@@ -669,6 +797,65 @@ abstract final class WindowsPrayerTaskbarBridge {
       'isha': l10n.isha,
       // Friday's Dhuhr; the native side picks it by date.
       'jumuah': l10n.jumuah,
+      // Huda's own day periods, never the culture's.
+      'am': l10n.timeAm,
+      'pm': l10n.timePm,
+      'timeWithPeriod': l10n.timeWithPeriod('{time}', '{period}'),
+      // The almanac (flyout, taskbar text and Focus), as on the Mac.
+      'nextPrayer': l10n.nextPrayer,
+      'now': l10n.macPrayerMenuNow,
+      'nameCountdown': l10n.macPrayerMenuNameCountdown('{prayer}', '{time}'),
+      'nameElapsed': l10n.macPrayerMenuNameElapsed('{prayer}', '{time}'),
+      'hourUnit': l10n.macPrayerMenuHourShort,
+      'minuteUnit': l10n.macPrayerMenuMinuteShort,
+      'secondUnit': l10n.macPrayerMenuSecondShort,
+      'until': l10n.macPrayerMenuUntil('{prayer}', '{time}'),
+      'since': l10n.macPrayerMenuSince('{prayer}', '{time}'),
+      'untilIqamah': l10n.macPrayerMenuUntilIqamah('{prayer}', '{time}'),
+      'arrived': l10n.macPrayerMenuArrived('{prayer}', '{time}'),
+      'adhanPlaying': l10n.macPrayerMenuAdhanPlaying('{prayer}'),
+      'stop': l10n.macPrayerMenuStop,
+      'openSettings': l10n.macPrayerMenuOpenSettings,
+      'attention': l10n.macPrayerMenuAttention,
+      'emergencyExit': l10n.macPrayerEmergencyExit,
+      // An-Nisa 4:103, always in Arabic.
+      'verse': l10n.macPrayerVerse,
+      // One line from the Qur'an or an authentic hadith for each moment of
+      // the day, always shown with its reference.
+      'line.wudu': l10n.macPrayerMenuLineWudu,
+      'source.wudu': l10n.macPrayerMenuSourceWudu,
+      'line.adhan': l10n.macPrayerMenuLineAdhan,
+      'source.adhan': l10n.macPrayerMenuSourceAdhan,
+      'line.iqamah': l10n.macPrayerMenuLineIqamah,
+      'source.iqamah': l10n.macPrayerMenuSourceIqamah,
+      'line.fajrSunnah': l10n.macPrayerMenuLineFajrSunnah,
+      'source.fajrSunnah': l10n.macPrayerMenuSourceFajrSunnah,
+      'line.morning': l10n.macPrayerMenuLineMorning,
+      'source.morning': l10n.macPrayerMenuSourceMorning,
+      'line.duha': l10n.macPrayerMenuLineDuha,
+      'source.duha': l10n.macPrayerMenuSourceDuha,
+      'line.beforeDhuhr': l10n.macPrayerMenuLineBeforeDhuhr,
+      'source.beforeDhuhr': l10n.macPrayerMenuSourceBeforeDhuhr,
+      'line.middle': l10n.macPrayerMenuLineMiddle,
+      'source.middle': l10n.macPrayerMenuSourceMiddle,
+      'line.beforeAsr': l10n.macPrayerMenuLineBeforeAsr,
+      'source.beforeAsr': l10n.macPrayerMenuSourceBeforeAsr,
+      'line.evening': l10n.macPrayerMenuLineEvening,
+      'source.evening': l10n.macPrayerMenuSourceEvening,
+      'line.afterMaghrib': l10n.macPrayerMenuLineAfterMaghrib,
+      'source.afterMaghrib': l10n.macPrayerMenuSourceAfterMaghrib,
+      'line.witr': l10n.macPrayerMenuLineWitr,
+      'source.witr': l10n.macPrayerMenuSourceWitr,
+      'line.kursi': l10n.macPrayerMenuLineKursi,
+      'source.kursi': l10n.macPrayerMenuSourceKursi,
+      'line.lastThird': l10n.macPrayerMenuLineLastThird,
+      'source.lastThird': l10n.macPrayerMenuSourceLastThird,
+      'line.kahf': l10n.macPrayerMenuLineKahf,
+      'source.kahf': l10n.macPrayerMenuSourceKahf,
+      'line.salawat': l10n.macPrayerMenuLineSalawat,
+      'source.salawat': l10n.macPrayerMenuSourceSalawat,
+      'line.fridayHour': l10n.macPrayerMenuLineFridayHour,
+      'source.fridayHour': l10n.macPrayerMenuSourceFridayHour,
       'prayerStopAdhan': l10n.windowsPrayerStopAdhan,
       'prayerDismissFocus': l10n.windowsPrayerDismissFocus,
       'prayerFocusMessage': l10n.windowsPrayerFocusMessage,

@@ -30,6 +30,7 @@
     <Content Include="Assets/Adhan/**/*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../../assets/fonts/Amiri-Regular.ttf" Link="Assets/Fonts/Amiri-Regular.ttf" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../../assets/fonts/Amiri-Bold.ttf" Link="Assets/Fonts/Amiri-Bold.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../assets/fonts/Amiri-Italic.ttf" Link="Assets/Fonts/Amiri-Italic.ttf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- WinUI's unpackaged build copies these to bin, but dotnet publish does
        not include them automatically. Styles must travel with the helper. -->
