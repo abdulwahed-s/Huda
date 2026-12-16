@@ -2050,6 +2050,7 @@
   "setupPermissionAsking": "Demande en cours…",
   "setupTimesTitle": "Vos heures de prière",
   "setupTimesToday": "Les heures de prière d'aujourd'hui, calculées pour l'endroit où vous êtes.",
+  "setupTimesTodayChosen": "Les heures de prière d'aujourd'hui pour la ville que vous avez choisie.",
   "setupAdhanTitle": "L'appel à la prière",
   "setupAdhanMessage": "À chaque prière, Huda appelle l'adhan, même quand l'application est fermée.",
   "setupAsrShadowOnce": "Quand l'ombre égale l'objet",

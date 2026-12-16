@@ -183,6 +183,7 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
 
   Future<void> _chooseCity() async {
     if (_locating || _choosing) return;
+    var shown = false;
     try {
       await pickPrayerCity(
         context,
@@ -190,9 +191,15 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
         onPicked: () {
           if (mounted) setState(() => _choosing = true);
         },
+        // Show the city's times now; its alerts keep scheduling behind.
+        onShown: () {
+          shown = true;
+          if (mounted) setState(() => _choosing = false);
+        },
       );
     } finally {
-      if (mounted) setState(() => _choosing = false);
+      // Once shown, a newer action may own the busy state.
+      if (mounted && !shown) setState(() => _choosing = false);
     }
   }
 

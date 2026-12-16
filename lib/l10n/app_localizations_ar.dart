@@ -5431,6 +5431,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get setupTimesToday => 'مواقيت صلاة اليوم، محسوبة لموقعك.';
 
   @override
+  String get setupTimesTodayChosen => 'مواقيت صلاة اليوم للمدينة التي اخترتها.';
+
+  @override
   String get setupAdhanTitle => 'الأذان';
 
   @override

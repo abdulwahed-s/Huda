@@ -5469,6 +5469,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get setupTimesToday => 'آج کے نماز کے اوقات، آپ کے مقام کے مطابق۔';
 
   @override
+  String get setupTimesTodayChosen =>
+      'آج کے نماز کے اوقات، آپ کے منتخب کردہ شہر کے مطابق۔';
+
+  @override
   String get setupAdhanTitle => 'اذان';
 
   @override

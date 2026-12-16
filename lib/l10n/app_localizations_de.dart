@@ -5559,6 +5559,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die heutigen Gebetszeiten, berechnet für deinen Ort.';
 
   @override
+  String get setupTimesTodayChosen =>
+      'Die heutigen Gebetszeiten für die Stadt, die du gewählt hast.';
+
+  @override
   String get setupAdhanTitle => 'Der Gebetsruf';
 
   @override

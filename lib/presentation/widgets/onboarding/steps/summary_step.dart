@@ -91,7 +91,14 @@ class _SummaryRow extends StatelessWidget {
         String status(bool allowed) => allowed
             ? l10n.setupPermissionAllowed
             : l10n.setupPermissionNotAllowed;
-        return '${l10n.location}: ${status(location is PrayerTimesLoaded)} · '
+        // A city chosen by hand is not system location access.
+        final locationText =
+            location is PrayerTimesLoaded &&
+                context.read<PrayerTimesCubit>().locationMode ==
+                    PrayerLocationMode.manual
+            ? l10n.prayerLocationChosen
+            : status(location is PrayerTimesLoaded);
+        return '${l10n.location}: $locationText · '
             '${l10n.notifications}: '
             '${status(scope.access.access?.notificationsEnabled ?? false)}';
       case OnboardingStep.location:

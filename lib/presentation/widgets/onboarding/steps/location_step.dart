@@ -100,6 +100,7 @@ class _LocationStepState extends State<LocationStep> {
 
   Future<void> _searchCity() async {
     if (_working) return;
+    var shown = false;
     try {
       await pickPrayerCity(
         context,
@@ -107,9 +108,15 @@ class _LocationStepState extends State<LocationStep> {
         onPicked: () {
           if (mounted) setState(() => _working = true);
         },
+        // Show the city's times now; its alerts keep scheduling behind.
+        onShown: () {
+          shown = true;
+          if (mounted) setState(() => _working = false);
+        },
       );
     } finally {
-      if (mounted) setState(() => _working = false);
+      // Once shown, a newer action may own the busy state.
+      if (mounted && !shown) setState(() => _working = false);
     }
   }
 
@@ -211,6 +218,9 @@ class _LocationStepState extends State<LocationStep> {
         key: const ValueKey('found'),
         state: state,
         place: onboardingPlaceName(state),
+        chosen:
+            context.read<PrayerTimesCubit>().locationMode ==
+            PrayerLocationMode.manual,
       );
     } else if (issue != null) {
       status = OnboardingNotice(
@@ -253,10 +263,18 @@ class _LocationStepState extends State<LocationStep> {
 }
 
 class _PrayerDay extends StatelessWidget {
-  const _PrayerDay({super.key, required this.state, required this.place});
+  const _PrayerDay({
+    super.key,
+    required this.state,
+    required this.place,
+    required this.chosen,
+  });
 
   final PrayerTimesLoaded state;
   final String? place;
+
+  /// The user chose this city rather than using their location.
+  final bool chosen;
 
   static const _prayers = [
     Prayer.fajr,
@@ -322,7 +340,7 @@ class _PrayerDay extends StatelessWidget {
           ),
           SizedBox(height: space.xxs),
           Text(
-            l10n.setupTimesToday,
+            chosen ? l10n.setupTimesTodayChosen : l10n.setupTimesToday,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
             ),

@@ -2133,6 +2133,7 @@
   "setupPermissionAsking": "Sedang meminta…",
   "setupTimesTitle": "Waktu solat anda",
   "setupTimesToday": "Waktu solat hari ini, dikira untuk lokasi anda.",
+  "setupTimesTodayChosen": "Waktu solat hari ini untuk bandar yang anda pilih.",
   "setupAdhanTitle": "Azan",
   "setupAdhanMessage": "Pada setiap waktu solat Huda melaungkan azan, walaupun aplikasi ditutup.",
   "setupAsrShadowOnce": "Apabila bayang sama panjang dengan objek",

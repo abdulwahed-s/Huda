@@ -2062,6 +2062,7 @@
   "setupPermissionAsking": "Solicitando…",
   "setupTimesTitle": "Tus horarios de oración",
   "setupTimesToday": "Los horarios de oración de hoy, calculados para donde estás.",
+  "setupTimesTodayChosen": "Los horarios de oración de hoy para la ciudad que elegiste.",
   "setupAdhanTitle": "La llamada a la oración",
   "setupAdhanMessage": "En cada oración, Huda llama al adhan, incluso con la app cerrada.",
   "setupAsrShadowOnce": "Cuando la sombra iguala al objeto",

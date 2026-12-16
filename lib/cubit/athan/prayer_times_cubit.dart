@@ -196,6 +196,10 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
   PrayerLocationMode get locationMode => _locationMode;
   String? get prayerTimeZoneId => _prayerTimeZoneId;
 
+  /// The place whose times are on screen now. It changes as soon as a new
+  /// place is rendered, before its alerts finish scheduling.
+  PrayerLocationGeneration? get displayLocation => _display?.location;
+
   PrayerDisplaySnapshot? get verifiedExportSnapshot {
     final display = _display;
     final current = state;

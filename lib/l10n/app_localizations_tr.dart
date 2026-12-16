@@ -5475,6 +5475,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bulunduğunuz yere göre hesaplanmış bugünkü namaz vakitleri.';
 
   @override
+  String get setupTimesTodayChosen =>
+      'Seçtiğiniz şehre göre bugünkü namaz vakitleri.';
+
+  @override
   String get setupAdhanTitle => 'Ezan';
 
   @override

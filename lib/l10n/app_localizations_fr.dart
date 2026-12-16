@@ -5567,6 +5567,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les heures de prière d\'aujourd\'hui, calculées pour l\'endroit où vous êtes.';
 
   @override
+  String get setupTimesTodayChosen =>
+      'Les heures de prière d\'aujourd\'hui pour la ville que vous avez choisie.';
+
+  @override
   String get setupAdhanTitle => 'L\'appel à la prière';
 
   @override

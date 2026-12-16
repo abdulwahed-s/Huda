@@ -5548,6 +5548,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los horarios de oración de hoy, calculados para donde estás.';
 
   @override
+  String get setupTimesTodayChosen =>
+      'Los horarios de oración de hoy para la ciudad que elegiste.';
+
+  @override
   String get setupAdhanTitle => 'La llamada a la oración';
 
   @override

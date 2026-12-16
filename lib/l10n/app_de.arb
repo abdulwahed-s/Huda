@@ -2023,6 +2023,7 @@
   "setupPermissionAsking": "Wird gefragt…",
   "setupTimesTitle": "Deine Gebetszeiten",
   "setupTimesToday": "Die heutigen Gebetszeiten, berechnet für deinen Ort.",
+  "setupTimesTodayChosen": "Die heutigen Gebetszeiten für die Stadt, die du gewählt hast.",
   "setupAdhanTitle": "Der Gebetsruf",
   "setupAdhanMessage": "Zu jeder Gebetszeit ruft Huda den Adhan, auch wenn die App geschlossen ist.",
   "setupAsrShadowOnce": "Wenn der Schatten so lang ist wie der Gegenstand",

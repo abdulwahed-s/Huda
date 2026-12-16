@@ -2149,6 +2149,7 @@
   "setupPermissionAsking": "চাওয়া হচ্ছে…",
   "setupTimesTitle": "আপনার নামাজের সময়",
   "setupTimesToday": "আজকের নামাজের সময়, আপনার অবস্থান অনুযায়ী হিসাব করা।",
+  "setupTimesTodayChosen": "আজকের নামাজের সময়, আপনার বেছে নেওয়া শহর অনুযায়ী।",
   "setupAdhanTitle": "আজান",
   "setupAdhanMessage": "প্রতি নামাজের সময়ে হুদা আজান শোনায়, অ্যাপ বন্ধ থাকলেও।",
   "setupAsrShadowOnce": "যখন ছায়া বস্তুর সমান হয়",

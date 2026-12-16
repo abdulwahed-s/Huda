@@ -9774,6 +9774,12 @@ abstract class AppLocalizations {
   /// **'Today\'s prayer times, calculated for where you are.'**
   String get setupTimesToday;
 
+  /// Onboarding: line under the city with today's five prayer times when the user chose the city instead of using their location
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s prayer times for the city you chose.'**
+  String get setupTimesTodayChosen;
+
   /// Onboarding: title of the prayer alerts (adhan) step
   ///
   /// In en, this message translates to:

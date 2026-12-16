@@ -5504,6 +5504,10 @@ class AppLocalizationsMs extends AppLocalizations {
       'Waktu solat hari ini, dikira untuk lokasi anda.';
 
   @override
+  String get setupTimesTodayChosen =>
+      'Waktu solat hari ini untuk bandar yang anda pilih.';
+
+  @override
   String get setupAdhanTitle => 'Azan';
 
   @override

@@ -3,6 +3,7 @@ import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
 import 'package:huda/core/theme/huda_theme_scope.dart';
+import 'package:huda/core/services/prayer_location_generation.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
@@ -694,10 +695,46 @@ class _CitySkeleton extends StatelessWidget {
 
 typedef PrayerCityPick = ({bool picked, PrayerLocationProblem? problem});
 
+/// Calls [onShown] once, when [current] reports the city at [latitude],
+/// [longitude] on screen in manual mode, checking now and after each
+/// [changes] event. Cancel the result when the pick ends.
+StreamSubscription<Object?> watchPrayerCityShown({
+  required Stream<Object?> changes,
+  required PrayerLocationGeneration? Function() current,
+  required double latitude,
+  required double longitude,
+  required VoidCallback onShown,
+}) {
+  var done = false;
+  void check() {
+    final place = current();
+    if (done ||
+        place == null ||
+        place.mode != PrayerLocationMode.manual ||
+        place.latitude != latitude ||
+        place.longitude != longitude) {
+      return;
+    }
+    done = true;
+    onShown();
+  }
+
+  final subscription = changes.listen((_) => check());
+  check();
+  return subscription;
+}
+
+/// Lets the user choose a city and makes it the prayer location.
+///
+/// [onPicked] runs when a city is chosen. [onShown] runs as soon as its
+/// times are on screen. Saving goes on after that: on Windows, scheduling
+/// the alerts took about 20 seconds in testing. The returned future
+/// completes only when saving ends, with any problem that stopped it.
 Future<PrayerCityPick> pickPrayerCity(
   BuildContext context,
   PrayerTimesCubit cubit, {
   VoidCallback? onPicked,
+  VoidCallback? onShown,
   LocationService? service,
 }) async {
   final scope = PrayerSkyScope.maybeOf(context);
@@ -717,11 +754,25 @@ Future<PrayerCityPick> pickPrayerCity(
   final lon = result?['lon'];
   if (lat is! num || lon is! num) return (picked: false, problem: null);
   onPicked?.call();
-  final problem = await cubit.setManualLocation(
-    lat.toDouble(),
-    lon.toDouble(),
-    cityName: result!['name'] as String?,
-    countryCode: result['country_code'] as String?,
-  );
+  final shown = onShown == null
+      ? null
+      : watchPrayerCityShown(
+          changes: cubit.stream,
+          current: () => cubit.displayLocation,
+          latitude: lat.toDouble(),
+          longitude: lon.toDouble(),
+          onShown: onShown,
+        );
+  final PrayerLocationProblem? problem;
+  try {
+    problem = await cubit.setManualLocation(
+      lat.toDouble(),
+      lon.toDouble(),
+      cityName: result!['name'] as String?,
+      countryCode: result['country_code'] as String?,
+    );
+  } finally {
+    await shown?.cancel();
+  }
   return (picked: true, problem: problem);
 }

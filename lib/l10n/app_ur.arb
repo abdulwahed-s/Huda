@@ -2062,6 +2062,7 @@
   "setupPermissionAsking": "پوچھا جا رہا ہے…",
   "setupTimesTitle": "آپ کے نماز کے اوقات",
   "setupTimesToday": "آج کے نماز کے اوقات، آپ کے مقام کے مطابق۔",
+  "setupTimesTodayChosen": "آج کے نماز کے اوقات، آپ کے منتخب کردہ شہر کے مطابق۔",
   "setupAdhanTitle": "اذان",
   "setupAdhanMessage": "ہر نماز کے وقت ہدیٰ اذان سناتا ہے، چاہے ایپ بند ہو۔",
   "setupAsrShadowOnce": "جب سایہ چیز کے برابر ہو",

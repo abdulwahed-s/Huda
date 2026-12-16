@@ -5484,6 +5484,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Today\'s prayer times, calculated for where you are.';
 
   @override
+  String get setupTimesTodayChosen =>
+      'Today\'s prayer times for the city you chose.';
+
+  @override
   String get setupAdhanTitle => 'The call to prayer';
 
   @override

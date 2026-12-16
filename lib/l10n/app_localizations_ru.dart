@@ -5514,6 +5514,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Время намаза на сегодня, рассчитанное для вашего местоположения.';
 
   @override
+  String get setupTimesTodayChosen =>
+      'Время намаза на сегодня для выбранного вами города.';
+
+  @override
   String get setupAdhanTitle => 'Призыв к молитве';
 
   @override

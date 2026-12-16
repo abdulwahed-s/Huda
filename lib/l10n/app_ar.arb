@@ -2416,6 +2416,7 @@
   "setupPermissionAsking": "جارٍ الطلب…",
   "setupTimesTitle": "مواقيت صلاتك",
   "setupTimesToday": "مواقيت صلاة اليوم، محسوبة لموقعك.",
+  "setupTimesTodayChosen": "مواقيت صلاة اليوم للمدينة التي اخترتها.",
   "setupAdhanTitle": "الأذان",
   "setupAdhanMessage": "عند كل صلاة يرفع هدى الأذان، حتى والتطبيق مغلق.",
   "setupAsrShadowOnce": "حين يساوي الظلُّ طولَ الشيء",

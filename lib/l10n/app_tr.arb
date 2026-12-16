@@ -2046,6 +2046,7 @@
   "setupPermissionAsking": "Soruluyor…",
   "setupTimesTitle": "Namaz vakitleriniz",
   "setupTimesToday": "Bulunduğunuz yere göre hesaplanmış bugünkü namaz vakitleri.",
+  "setupTimesTodayChosen": "Seçtiğiniz şehre göre bugünkü namaz vakitleri.",
   "setupAdhanTitle": "Ezan",
   "setupAdhanMessage": "Huda her namaz vaktinde, uygulama kapalıyken bile ezanı okur.",
   "setupAsrShadowOnce": "Gölge, cismin boyuna eşit olunca",

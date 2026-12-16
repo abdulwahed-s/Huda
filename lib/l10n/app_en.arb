@@ -5263,6 +5263,10 @@
   "@setupTimesToday": {
     "description": "Onboarding: line under the city with today's five prayer times"
   },
+  "setupTimesTodayChosen": "Today's prayer times for the city you chose.",
+  "@setupTimesTodayChosen": {
+    "description": "Onboarding: line under the city with today's five prayer times when the user chose the city instead of using their location"
+  },
   "setupAdhanTitle": "The call to prayer",
   "@setupAdhanTitle": {
     "description": "Onboarding: title of the prayer alerts (adhan) step"

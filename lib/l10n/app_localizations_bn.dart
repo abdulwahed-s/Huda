@@ -5481,6 +5481,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'আজকের নামাজের সময়, আপনার অবস্থান অনুযায়ী হিসাব করা।';
 
   @override
+  String get setupTimesTodayChosen =>
+      'আজকের নামাজের সময়, আপনার বেছে নেওয়া শহর অনুযায়ী।';
+
+  @override
   String get setupAdhanTitle => 'আজান';
 
   @override

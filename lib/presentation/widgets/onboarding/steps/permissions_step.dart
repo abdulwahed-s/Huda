@@ -119,9 +119,14 @@ class _PermissionsStepState extends State<PermissionsStep> {
         } else if (found) {
           locationStatus = OnboardingPermissionStatus.allowed;
           final place = onboardingPlaceName(prayer);
-          locationDetail = place == null
-              ? l10n.setupPermissionAllowed
-              : '${l10n.setupPermissionAllowed} · $place';
+          // A city chosen by hand says so: it doesn't mean the system
+          // granted location access.
+          final how =
+              context.read<PrayerTimesCubit>().locationMode ==
+                  PrayerLocationMode.manual
+              ? l10n.prayerLocationChosen
+              : l10n.setupPermissionAllowed;
+          locationDetail = place == null ? how : '$how · $place';
         } else if (issue != null) {
           locationStatus = OnboardingPermissionStatus.problem;
           switch (issue) {
