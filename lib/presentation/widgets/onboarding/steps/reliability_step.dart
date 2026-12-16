@@ -24,19 +24,16 @@ List<PrayerReadinessItem> onboardingReliabilityItems(BuildContext context) {
       .toList();
 }
 
-/// True when the user skipped a step that alerts depend on, so the step must
-/// not promise delivery it cannot guarantee.
+/// True while something alerts depend on is still open, whether the user
+/// skipped it or just continued past it (Start with Windows still off), so
+/// nothing promises delivery it cannot guarantee.
 bool onboardingReliabilitySkipped(BuildContext context) {
   final scope = OnboardingScope.of(context);
   return buildPrayerReadinessItems(
     l10n: AppLocalizations.of(context)!,
     inputs: currentPrayerReadinessInputs(scope.access.access),
     actions: prayerReadinessActions(context, scope.access),
-  ).any(
-    (item) =>
-        item.kind != PrayerReadinessKind.notifications &&
-        PrayerAlertsReadyCard.snoozed(scope.environment.cache, item.kind),
-  );
+  ).any((item) => item.kind != PrayerReadinessKind.notifications);
 }
 
 class ReliabilityStep extends StatefulWidget {

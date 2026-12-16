@@ -65,8 +65,10 @@ class _PrayerAlertsStepState extends State<PrayerAlertsStep> {
     final space = context.tokens.space;
     final scope = OnboardingScope.of(context);
     final onboarding = context.read<OnboardingCubit>();
+    final alerts = scope.environment.alerts?.call();
+    // The headline describes the chosen style, so it follows the choice too.
     return ListenableBuilder(
-      listenable: scope.access,
+      listenable: Listenable.merge([scope.access, ?alerts]),
       builder: (context, _) {
         final access = scope.access.access;
         final granted = access?.notificationsEnabled ?? false;
