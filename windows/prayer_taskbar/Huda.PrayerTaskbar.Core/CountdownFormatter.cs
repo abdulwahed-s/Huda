@@ -1,4 +1,3 @@
-using System.Globalization;
 using NodaTime;
 
 namespace Huda.PrayerTaskbar.Core;
@@ -16,16 +15,8 @@ public static class CountdownFormatter
         ? "+" + Countdown(now, moment.Prayer.Time, seconds)
         : Countdown(moment.Prayer.Time, now, seconds);
 
-    public static string Clock(Instant? instant, string zoneId, Presentation presentation)
-    {
-        if (instant is null) return "—";
-        var wall = instant.Value.InZone(DateTimeZoneProviders.Tzdb[zoneId]);
-        CultureInfo culture;
-        try { culture = CultureInfo.GetCultureInfo(presentation.Locale.Replace('_', '-')); }
-        catch (CultureNotFoundException) { culture = CultureInfo.InvariantCulture; }
-        return Digits(wall.ToDateTimeUnspecified().ToString(
-            presentation.Use24HourClock ? "HH:mm" : "h:mm tt", culture), presentation.Numerals);
-    }
+    public static string Clock(Instant? instant, string zoneId, Presentation presentation) =>
+        instant is null ? "—" : new PrayerFormat(presentation).Clock(instant.Value, zoneId);
 
     public static string Text(TaskbarConfiguration config, ScheduleSnapshot? snapshot, Instant now)
     {
@@ -33,17 +24,16 @@ public static class CountdownFormatter
         if (config.Location is null) return p.Label("needsSetup");
         if (snapshot?.Error is { } error) return p.Label(error);
         if (snapshot?.Moment(now, config.Preferences.IqamahMinutes) is not { } moment) return p.Label("noNextPrayer");
+        var format = new PrayerFormat(p);
         var time = config.Preferences.Style == "iconNameClock"
-            ? Clock(moment.Prayer.Time, config.Location.TimeZoneId, p)
-            : Digits(Counter(moment, now, config.Preferences.ShowSeconds), p.Numerals);
+            ? format.Clock(moment.Prayer.Time, config.Location.TimeZoneId)
+            : format.Digits(Counter(moment, now, config.Preferences.ShowSeconds), false);
         // Direction isolates keep the timer's ordering in an RTL prayer label.
-        var caption = $"{p.Label(moment.Prayer.Key)} · \u2066{time}\u2069";
+        var caption = $"{format.PrayerName(moment.Prayer, config.Location.TimeZoneId)}{format.Separator}\u2066{time}\u2069";
         return config.Location.Verified ? caption : "⚠ " + caption;
     }
 
-    public static string Digits(string value, string numerals)
-    {
-        var digits = numerals switch { "arabic" => "٠١٢٣٤٥٦٧٨٩", "easternArabic" => "۰۱۲۳۴۵۶۷۸۹", _ => "0123456789" };
-        return string.Concat(value.Select(c => c is >= '0' and <= '9' ? digits[c - '0'] : c));
-    }
+    public static string Digits(string value, Presentation presentation) => new PrayerFormat(presentation).Digits(value);
+
+    public static string Digits(string value, string numerals) => PrayerFormat.MapDigits(value, numerals);
 }

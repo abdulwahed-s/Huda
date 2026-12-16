@@ -57,6 +57,7 @@ public sealed record TaskbarConfiguration
         if (Presentation.ThemeMode is not ("system" or "light" or "dark") ||
             Presentation.FontFamily is not ("system" or "Amiri") ||
             Presentation.Numerals is not ("western" or "arabic" or "easternArabic") ||
+            (Presentation.DigitSystem is { } digits && !PrayerFormat.DigitSystems.Contains(digits)) ||
             string.IsNullOrWhiteSpace(Presentation.Locale) || Presentation.Strings is null ||
             RequiredLabels.Any(key => !Presentation.Strings.TryGetValue(key, out var label) ||
                 string.IsNullOrWhiteSpace(label)))
@@ -146,6 +147,9 @@ public sealed record Presentation
     public required string ThemeMode { get; init; }
     public required uint PrimaryColor { get; init; }
     public required string Numerals { get; init; }
+    /// The full Numerals choice, Bengali included. `Numerals` keeps the names
+    /// older companions accept, so one still running never rejects an update.
+    public string? DigitSystem { get; init; }
     public required bool Use24HourClock { get; init; }
     // Schema 1 configurations from older Huda builds retain their native font.
     public string FontFamily { get; init; } = "system";
@@ -163,5 +167,6 @@ public sealed record Presentation
             "prayerNotificationBody" => "It is time for {prayer} prayer.",
             "prayerNextNotification" => "Next: {prayer} in {duration}",
             "prayerAdvanceBody" => "{prayer} in {minutes} minutes.",
+            "am" => "AM", "pm" => "PM", "timeWithPeriod" => "{time} {period}",
             _ => key });
 }
