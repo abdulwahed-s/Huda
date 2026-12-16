@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/services/geolocator.dart';
+import 'package:huda/core/services/get_current_location.dart';
 import 'package:huda/core/services/prayer_location_generation.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:permission_handler/permission_handler.dart' as permissions;
@@ -221,6 +222,15 @@ class PrayerLocationMonitor {
         !kIsWeb &&
         !PlatformUtils.isLinux;
     if (!shouldListen) {
+      await _positionSubscription?.cancel();
+      _positionSubscription = null;
+      return;
+    }
+    // On Windows, location calls can show the system prompt ("checkPermission"
+    // does; see get_current_location.dart), so touch nothing until the user
+    // has granted access through Huda: a fresh install would ask on Welcome.
+    if (PlatformUtils.isWindows &&
+        cacheHelper.getData(key: windowsLocationAccessGrantedKey) != true) {
       await _positionSubscription?.cancel();
       _positionSubscription = null;
       return;

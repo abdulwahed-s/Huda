@@ -21,12 +21,12 @@ bool get deviceLocationSupported => !PlatformUtils.isLinux;
 /// Windows' geolocator answers "checkPermission" by calling the WinRT
 /// RequestAccessAsync, which shows the system prompt (even on the Welcome
 /// screen). Until the user has granted access through Huda, don't probe.
-const _windowsGrantedKey = 'windows_location_access_granted';
+const windowsLocationAccessGrantedKey = 'windows_location_access_granted';
 
 bool _windowsAccessKnownGranted() {
   if (!PlatformUtils.isWindows) return true;
   try {
-    return getIt<CacheHelper>().getData(key: _windowsGrantedKey) == true;
+    return getIt<CacheHelper>().getData(key: windowsLocationAccessGrantedKey) == true;
   } catch (_) {
     return false;
   }
@@ -35,7 +35,7 @@ bool _windowsAccessKnownGranted() {
 Future<void> _rememberWindowsAccessGranted() async {
   if (!PlatformUtils.isWindows) return;
   try {
-    await getIt<CacheHelper>().saveData(key: _windowsGrantedKey, value: true);
+    await getIt<CacheHelper>().saveData(key: windowsLocationAccessGrantedKey, value: true);
   } catch (_) {}
 }
 
