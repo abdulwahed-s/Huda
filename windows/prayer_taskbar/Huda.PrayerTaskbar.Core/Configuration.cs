@@ -58,6 +58,8 @@ public sealed record TaskbarConfiguration
             Presentation.FontFamily is not ("system" or "Amiri") ||
             Presentation.Numerals is not ("western" or "arabic" or "easternArabic") ||
             (Presentation.DigitSystem is { } digits && !PrayerFormat.DigitSystems.Contains(digits)) ||
+            (Presentation.Palette is { } palette && (palette.Light is null || palette.Dark is null ||
+                !palette.Light.Opaque || !palette.Dark.Opaque)) ||
             string.IsNullOrWhiteSpace(Presentation.Locale) || Presentation.Strings is null ||
             RequiredLabels.Any(key => !Presentation.Strings.TryGetValue(key, out var label) ||
                 string.IsNullOrWhiteSpace(label)))
@@ -153,6 +155,8 @@ public sealed record Presentation
     public required bool Use24HourClock { get; init; }
     // Schema 1 configurations from older Huda builds retain their native font.
     public string FontFamily { get; init; } = "system";
+    /// The user's Lantern palette; teal until an app that sends it.
+    public PresentationPalette? Palette { get; init; }
     public required Dictionary<string, string> Strings { get; init; }
     public string Label(string key) => Strings.GetValueOrDefault(key,
         key switch { "quran" => "Quran", "athkar" => "Athkar",
@@ -168,5 +172,56 @@ public sealed record Presentation
             "prayerNextNotification" => "Next: {prayer} in {duration}",
             "prayerAdvanceBody" => "{prayer} in {minutes} minutes.",
             "am" => "AM", "pm" => "PM", "timeWithPeriod" => "{time} {period}",
+            // The almanac's words, for a newer companion beside an older app.
+            "hourUnit" => "h", "minuteUnit" => "m", "secondUnit" => "s",
+            "nameCountdown" => "{prayer} in {time}", "nameElapsed" => "{prayer} {time}",
+            "nextPrayer" => "Next prayer", "now" => "Now",
+            "until" => "until {prayer} at {time}", "since" => "since {prayer} at {time}",
+            "untilIqamah" => "until iqamah · {prayer} began {time} ago",
+            "arrived" => "It’s time for {prayer} · iqamah in {time}",
+            "adhanPlaying" => "Adhan for {prayer}", "stop" => "Stop", "openSettings" => "Open Settings",
+            "attention" => "Prayer reminders need attention",
+            "emergencyExit" => "Emergency exit",
             _ => key });
+}
+
+public sealed record PresentationPalette
+{
+    public required PaletteTokens Light { get; init; }
+    public required PaletteTokens Dark { get; init; }
+}
+
+/// ARGB colours from the app's theme (`HudaTokens` and the colour scheme).
+public sealed record PaletteTokens
+{
+    public required uint Chrome { get; init; }
+    public required uint ChromeEnd { get; init; }
+    public required uint OnChrome { get; init; }
+    public required uint Lit { get; init; }
+    public required uint Gilt { get; init; }
+    public required uint Ornament { get; init; }
+    public required uint Primary { get; init; }
+    public required uint SurfaceLow { get; init; }
+    public required uint OnSurface { get; init; }
+    public required uint OnSurfaceVariant { get; init; }
+    public required uint OutlineVariant { get; init; }
+    public required uint Error { get; init; }
+    public bool PureBlack { get; init; }
+
+    internal bool Opaque => new[] { Chrome, ChromeEnd, OnChrome, Lit, Gilt, Ornament, Primary, SurfaceLow,
+        OnSurface, OnSurfaceVariant, OutlineVariant, Error }.All(value => value >> 24 == 0xFF);
+
+    /// Teal, until the app has sent the user's palette (the Mac's fallback).
+    public static PaletteTokens FallbackLight { get; } = new()
+    {
+        Chrome = 0xFF0E3936, ChromeEnd = 0xFF165A56, OnChrome = 0xFFF7F3EA, Lit = 0xFF165A56, Gilt = 0xFFDECB7C,
+        Ornament = 0xFF806C1E, Primary = 0xFF003633, SurfaceLow = 0xFFF4F3F2, OnSurface = 0xFF1A1C1B,
+        OnSurfaceVariant = 0xFF464746, OutlineVariant = 0xFFE1E5E4, Error = 0xFFBA1A1A,
+    };
+    public static PaletteTokens FallbackDark { get; } = new()
+    {
+        Chrome = 0xFF0B2D2B, ChromeEnd = 0xFF114642, OnChrome = 0xFFF7F3EA, Lit = 0xFF1A6B65, Gilt = 0xFFDECB7C,
+        Ornament = 0xFFDECB7C, Primary = 0xFF9AD1CB, SurfaceLow = 0xFF1A1C1B, OnSurface = 0xFFE3E2E1,
+        OnSurfaceVariant = 0xFFC7C6C5, OutlineVariant = 0xFF283230, Error = 0xFFFFB4AB,
+    };
 }
