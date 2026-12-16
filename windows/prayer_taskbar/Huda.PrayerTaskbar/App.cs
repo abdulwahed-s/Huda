@@ -78,7 +78,7 @@ public sealed partial class App : Application
                 _dispatcher.TryEnqueue(() => { _focus.RebuildDisplays(); Tick(force: true); });
         };
         _systemTheme.ColorValuesChanged += (_, _) => _dispatcher.TryEnqueue(() => Tick(force: true));
-        _inspector = new TaskbarInspector(() => _taskbar.Width, layout =>
+        _inspector = new TaskbarInspector(() => _taskbar.Width, () => _taskbar.Height, layout =>
             _dispatcher.TryEnqueue(() => { if (!_stopping) _taskbar.Place(layout); }));
         _pipe = new PipeServer(_dispatcher, Command);
         _timer = _dispatcher.CreateTimer();
@@ -189,8 +189,10 @@ public sealed partial class App : Application
                 { _schedule = null; _runtimeError = error.Message; }
             }
         }
-        var text = CountdownFormatter.Text(_configuration, _schedule, now);
-        _taskbar.Update(_configuration, text);
+        // The app's wording ("Asr in 1h 51m"); the old caption when there's no prayer to count to.
+        var caption = _schedule is not null ? PrayerAlmanac.Caption(_configuration, _schedule, now) : null;
+        var text = caption?.Text ?? CountdownFormatter.Text(_configuration, _schedule, now);
+        _taskbar.Update(_configuration, text, caption);
         var tooltip = _configuration.Location is { Verified: false }
             ? text + "\n" + _configuration.Presentation.Label("verifyLocation") : text;
         if (_tray is not null && _tray.ToolTipText != tooltip) _tray.ToolTipText = tooltip;

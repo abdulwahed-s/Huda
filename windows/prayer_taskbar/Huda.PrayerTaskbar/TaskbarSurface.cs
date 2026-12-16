@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
 using Microsoft.Win32;
 using Windows.Foundation;
 using Windows.Graphics;
@@ -18,8 +19,14 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
     private NativeWindow? _host;
     private DesktopWindowXamlSource? _source;
     private Button? _button;
-    private TextBlock? _label;
     private BitmapIcon? _logo;
+    private StackPanel? _content, _caption;
+    private Ellipse? _lamp;
+    private readonly Odometer _line = new(), _time = new();
+    private readonly Leader _leader = new(5);
+    private AlmanacCaption? _almanac;
+    private string? _arrived;
+    private readonly Microsoft.UI.Dispatching.DispatcherQueue _dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
     private readonly SolidColorBrush _background = new(), _foreground = new(), _hover = new(), _pressed = new();
     private readonly UISettings _systemColors = new();
     private readonly AccessibilitySettings _accessibility = new();
@@ -28,45 +35,111 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
     private bool _highContrast;
     private uint _primary;
     private readonly TextBlock _measurement = new() { FontSize = 13 };
-    private int _width = 160;
+    private int _width = 160, _height = 64;
     public int Width => Volatile.Read(ref _width);
+    /// The stacked caption's height on a side taskbar, in DIPs.
+    public int Height => Volatile.Read(ref _height);
+    private bool _vertical;
     public string Placement { get; private set; } = "hidden";
     public NativeMethods.Rect? Anchor { get; private set; }
     private bool _enabled;
     private string? _text;
     private TaskbarConfiguration? _config;
 
-    public void Update(TaskbarConfiguration config, string text)
+    public void Update(TaskbarConfiguration config, string text, AlmanacCaption? caption = null)
     {
         _config = config;
+        _almanac = caption;
         _enabled = LifecyclePolicy.ShowTaskbar(config.Preferences);
         if (!_enabled) { Volatile.Write(ref _width, 0); Hide(); Placement = "hidden"; return; }
         var iconOnly = config.Preferences.Style == "iconOnly";
         var showIcon = iconOnly || config.Preferences.ShowIcon;
-        var fontSize = config.Preferences.TextSize switch { "small" => 11, "large" => 15, _ => 13 };
+        var amiri = config.Presentation.FontFamily == "Amiri";
+        // Amiri sizes; Segoe sets a little smaller for the same look.
+        var fontSize = config.Preferences.TextSize switch { "small" => 13, "large" => 16.5, _ => 14.5 } * (amiri ? 1 : 0.86);
         // Measure the complete translated text at the native font size in DIPs.
-        PresentationAssets.ApplyFont(_measurement, config.Presentation, fontSize);
+        _measurement.FontFamily = PresentationAssets.AlmanacFont(config.Presentation);
+        _measurement.FontSize = fontSize;
         if (_measurement.Text != text) _measurement.Text = text;
         _measurement.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        Volatile.Write(ref _width, iconOnly ? 40 : Math.Clamp((int)Math.Ceiling(_measurement.DesiredSize.Width) + (showIcon ? 48 : 20), 56, 360));
-        if (_label is not null && _text != text) _label.Text = text;
-        if (_label is not null)
-        {
-            PresentationAssets.ApplyFont(_label, config.Presentation, fontSize);
-            _label.MaxWidth = Math.Max(0, Width - (showIcon ? 45 : 16));
-        }
-        if (_label is not null) _label.Visibility = iconOnly ? Visibility.Collapsed : Visibility.Visible;
-        if (_logo is not null) _logo.Visibility = showIcon ? Visibility.Visible : Visibility.Collapsed;
+        // Digits are set in equal cells as they roll: allow a little more than the text.
+        var lamp = config.Location is { Verified: false } ? 12 : 0;
+        Volatile.Write(ref _width, iconOnly ? 40 : Math.Clamp((int)Math.Ceiling(_measurement.DesiredSize.Width * 1.06) +
+            (showIcon ? 50 : 22) + lamp, 56, 380));
+        Volatile.Write(ref _height, iconOnly ? 40 : (int)Math.Ceiling(fontSize * 1.12 * 2 + (showIcon ? 30 : 8) + 14));
         if (_button is not null)
         {
             ApplyAppearance(config);
-            _button.FlowDirection = config.Presentation.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            ApplyCaption(config, text, caption, fontSize, iconOnly, showIcon);
+            // The logo keeps its place on the right in every language; only the words run right to left.
+            _button.FlowDirection = FlowDirection.LeftToRight;
+            _caption!.FlowDirection = config.Presentation.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             var tooltip = config.Location is { Verified: false }
                 ? text + "\n" + config.Presentation.Label("verifyLocation") : text;
-            AutomationProperties.SetName(_button, tooltip);
+            AutomationProperties.SetName(_button, config.Presentation.Label("prayerTimes") + ", " + tooltip);
             ToolTipService.SetToolTip(_button, tooltip);
         }
         _text = text;
+    }
+
+    /// The almanac in miniature: the app's wording with rolling digits, a fine
+    /// rule under it with a gilt diamond travelling toward the prayer (beating
+    /// in the last ten minutes), and the name catching the light as it comes in.
+    private void ApplyCaption(TaskbarConfiguration config, string text, AlmanacCaption? caption, double size,
+        bool iconOnly, bool showIcon)
+    {
+        var p = config.Presentation;
+        var format = new PrayerFormat(p);
+        _content!.Orientation = _vertical ? Orientation.Vertical : Orientation.Horizontal;
+        // Beside the text, the logo is on the right; above it on a side taskbar.
+        UIElement[] order = _vertical ? [_logo!, _lamp!, _caption!] : [_lamp!, _caption!, _logo!];
+        if (!order.SequenceEqual(_content.Children))
+        {
+            _content.Children.Clear();
+            foreach (var child in order) _content.Children.Add(child);
+        }
+        _content.Spacing = _vertical ? 3 : 7;
+        _logo!.Visibility = showIcon ? Visibility.Visible : Visibility.Collapsed;
+        _caption!.Visibility = iconOnly ? Visibility.Collapsed : Visibility.Visible;
+        _lamp!.Visibility = config.Location is { Verified: false } ? Visibility.Visible : Visibility.Collapsed;
+        var ornament = Ornament(config);
+        _lamp.Fill = new SolidColorBrush(ornament);
+        foreach (var odometer in new[] { _line, _time })
+        {
+            odometer.Font = PresentationAssets.AlmanacFont(p);
+            odometer.Size = odometer.UnitSize = odometer.SmallUnitSize = size;
+            odometer.UnitGap = 0;
+            odometer.Foreground = odometer.UnitForeground = _foreground;
+            odometer.DigitSystem = format.DigitSystem;
+            odometer.Panel.HorizontalAlignment = _vertical ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        }
+        var pieces = caption is null ? [new AlmanacPiece(text)] : _vertical ? caption.Stacked : caption.Pieces;
+        var split = pieces.ToList().FindIndex(piece => piece.Break);
+        _line.Set(split < 0 ? pieces : pieces.Take(split).ToArray(), true);
+        _time.Set(split < 0 ? [] : pieces.Skip(split + 1).ToArray(), true);
+        _time.Panel.Visibility = split < 0 ? Visibility.Collapsed : Visibility.Visible;
+        var dots = _foreground.Color;
+        _leader.Colors(new SolidColorBrush(Windows.UI.Color.FromArgb(97, dots.R, dots.G, dots.B)), new SolidColorBrush(ornament));
+        _leader.Root.Visibility = caption is null ? Visibility.Collapsed : Visibility.Visible;
+        _leader.Root.Margin = _vertical ? new Thickness(8, 3, 8, 0) : new Thickness(0, 3, 0, 0);
+        if (caption is not null) _leader.Set(caption.Progress, true, caption.Approaching, true);
+        var arrival = caption is { Arriving: true } ? caption.Name : null;
+        if (arrival != _arrived)
+        {
+            _arrived = arrival;
+            if (arrival is not null && _line.NameBlock is { } name && !_accessibility.HighContrast)
+                Shine.Run(name, _foreground.Color, ornament, p.Rtl, _dispatcher);
+        }
+    }
+
+    /// The caption's gilt: the palette's ornament on a light taskbar, its gilt on a dark one.
+    private Windows.UI.Color Ornament(TaskbarConfiguration config)
+    {
+        if (_accessibility.HighContrast) return _systemColors.UIElementColor(UIElementType.Highlight);
+        var dark = _button?.RequestedTheme == ElementTheme.Dark;
+        var tokens = (dark ? config.Presentation.Palette?.Dark : config.Presentation.Palette?.Light)
+            ?? (dark ? PaletteTokens.FallbackDark : PaletteTokens.FallbackLight);
+        return AlmanacColors.Argb(dark ? tokens.Gilt : tokens.Ornament);
     }
 
     public void Place(TaskbarLayout? layout)
@@ -91,13 +164,25 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
                 // Explorer ancestor owned by another process.
                 _source = new DesktopWindowXamlSource();
                 _source.Initialize(Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_host.Handle));
-                _label = new TextBlock { Text = _text ?? "", FontSize = 13,
-                    VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
                 var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7,
-                    VerticalAlignment = VerticalAlignment.Center };
+                    VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
                 _logo = PresentationAssets.Logo(18);
+                _logo.HorizontalAlignment = HorizontalAlignment.Center;
+                _lamp = new Ellipse { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Center, Visibility = Visibility.Collapsed };
+                _caption = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                foreach (var odometer in new[] { _line, _time })
+                {
+                    if (odometer.Panel.Parent is Panel old) old.Children.Remove(odometer.Panel);
+                    odometer.Reset();
+                    _caption.Children.Add(odometer.Panel);
+                }
+                if (_leader.Root.Parent is Panel previous) previous.Children.Remove(_leader.Root);
+                _caption.Children.Add(_leader.Root);
+                _content = content;
+                content.Children.Add(_lamp);
+                content.Children.Add(_caption);
                 content.Children.Add(_logo);
-                content.Children.Add(_label);
                 _button = new Button { Content = content, Padding = new Thickness(8, 0, 8, 0),
                     BorderThickness = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Stretch,
                     VerticalAlignment = VerticalAlignment.Stretch, CornerRadius = new CornerRadius(6),
@@ -109,7 +194,6 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
                     _button.Resources["ButtonForeground" + state] = _foreground;
                     _button.Resources["ButtonBorderBrush" + state] = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
                 }
-                _label.Foreground = _foreground;
                 _logo.Foreground = _foreground;
                 _button.Click += (_, _) => click();
                 _source.Content = _button;
@@ -119,16 +203,20 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
                 NativeMethods.SetParent(_host.Handle, layout.Handle);
                 if (NativeMethods.GetParent(_host.Handle) != layout.Handle)
                     throw new InvalidOperationException("Explorer attachment failed.");
-                Update(_config!, _text!);
+                Update(_config!, _text!, _almanac);
             }
-            var x = layout.X - layout.Bounds.Left;
-            NativeMethods.SetWindowPos(_host.Handle, 0, x, 0, layout.Width, layout.Bounds.Height,
-                NativeMethods.SWP_NOACTIVATE);
-            _source!.SiteBridge.MoveAndResize(new RectInt32(0, 0, layout.Width, layout.Bounds.Height));
+            if (_vertical != layout.Vertical) { _vertical = layout.Vertical; Update(_config!, _text!, _almanac); }
+            // Horizontal taskbars give the caption a run of their width; side
+            // taskbars a run of their height, the full width across.
+            var (x, y, width, height) = layout.Vertical
+                ? (0, layout.Y - layout.Bounds.Top, layout.Bounds.Width, layout.Height)
+                : (layout.X - layout.Bounds.Left, 0, layout.Width, layout.Bounds.Height);
+            NativeMethods.SetWindowPos(_host.Handle, 0, x, y, width, height, NativeMethods.SWP_NOACTIVATE);
+            _source!.SiteBridge.MoveAndResize(new RectInt32(0, 0, width, height));
             _source.SiteBridge.Show();
             NativeMethods.ShowWindow(_host.Handle, layout.Visible ? 4 : 0);
-            Anchor = new NativeMethods.Rect { Left = layout.X, Top = layout.Bounds.Top,
-                Right = layout.X + layout.Width, Bottom = layout.Bounds.Bottom };
+            Anchor = new NativeMethods.Rect { Left = layout.Bounds.Left + x, Top = layout.Bounds.Top + y,
+                Right = layout.Bounds.Left + x + width, Bottom = layout.Bounds.Top + y + height };
             Placement = "attached";
         }
         catch (Exception error) when (error is COMException or InvalidOperationException or System.ComponentModel.Win32Exception)
@@ -192,7 +280,8 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
     private void DisposeHost()
     {
         if (_source is not null) _source.SystemBackdrop = null;
-        _source?.Dispose(); _source = null; _button = null; _label = null; _logo = null; _appearance = null;
+        _source?.Dispose(); _source = null; _button = null; _logo = null; _appearance = null;
+        _content = null; _caption = null; _lamp = null; _arrived = null;
         _host?.Dispose(); _host = null; Anchor = null;
     }
     public async Task Export(string path)

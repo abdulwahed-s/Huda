@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
@@ -318,11 +319,22 @@ class _WindowsPrayerTaskbarCardState extends State<WindowsPrayerTaskbarCard>
         context,
       ).colorScheme.primary,
     };
+    // Composed the way the companion composes it ("Asr in 42m 18s",
+    // "Asr 3:42 PM"), in the app's digits and time format.
+    final format = HudaFormat.of(context);
+    final minutes =
+        '${format.number(42)}${l10n.macPrayerMenuMinuteShort}';
     final caption = switch (preferences.style) {
       WindowsPrayerTaskbarStyle.iconOnly => '',
       WindowsPrayerTaskbarStyle.iconNameCountdown =>
-        '${l10n.asr} · ${preferences.showSeconds ? '00:42:18' : '00:42'}',
-      WindowsPrayerTaskbarStyle.iconNameClock => '${l10n.asr} · 16:42',
+        l10n.macPrayerMenuNameCountdown(
+          l10n.asr,
+          preferences.showSeconds
+              ? '$minutes ${format.digits('18')}${l10n.macPrayerMenuSecondShort}'
+              : minutes,
+        ),
+      WindowsPrayerTaskbarStyle.iconNameClock =>
+        '${l10n.asr} ${format.clock.hm(15, 42)}',
     };
     final fontSize = switch (preferences.textSize) {
       WindowsPrayerTaskbarTextSize.small => 11.0,
@@ -346,11 +358,25 @@ class _WindowsPrayerTaskbarCardState extends State<WindowsPrayerTaskbarCard>
               : const Color(0xFFF0F0F0),
           borderRadius: BorderRadius.circular(6),
         ),
+        // The logo sits to the right of the text in every language, as on
+        // the taskbar; only the text itself follows the language.
         child: Row(
+          textDirection: TextDirection.ltr,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            if (caption.isNotEmpty)
+              Flexible(
+                child: Text(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: Directionality.of(context),
+                  style: TextStyle(color: foreground, fontSize: fontSize),
+                ),
+              ),
             if (preferences.showIcon ||
                 preferences.style == WindowsPrayerTaskbarStyle.iconOnly) ...[
+              if (caption.isNotEmpty) const SizedBox(width: 7),
               Image.asset(
                 'assets/images/huda.png',
                 width: 18,
@@ -358,17 +384,7 @@ class _WindowsPrayerTaskbarCardState extends State<WindowsPrayerTaskbarCard>
                 color: foreground,
                 excludeFromSemantics: true,
               ),
-              if (caption.isNotEmpty) const SizedBox(width: 7),
             ],
-            if (caption.isNotEmpty)
-              Flexible(
-                child: Text(
-                  caption,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: foreground, fontSize: fontSize),
-                ),
-              ),
           ],
         ),
       ),
