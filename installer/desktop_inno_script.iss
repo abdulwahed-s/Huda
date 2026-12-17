@@ -89,7 +89,7 @@ Root: HKLM; Subkey: "Software\Classes\CLSID\{{a8c22b55-049e-422f-b30f-863694de08
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-Filename: "{app}\prayer_taskbar\Huda.PrayerTaskbar.exe"; Parameters: "--uninstall"; Flags: runhidden skipifdoesntexist
+Filename: "{app}\prayer_taskbar\Huda.PrayerTaskbar.exe"; Parameters: "--uninstall"; Flags: runhidden skipifdoesntexist; RunOnceId: "HudaPrayerCompanionUninstall"
 
 [Code]
 var
