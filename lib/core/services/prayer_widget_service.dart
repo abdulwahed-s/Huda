@@ -8,6 +8,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:hijri_plus/hijri_plus.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
@@ -16,8 +17,11 @@ import 'package:huda/core/services/prayer_location_generation.dart';
 import 'package:huda/core/services/prayer_location_repository.dart';
 import 'package:huda/core/services/prayer_country_names.dart';
 import 'package:huda/core/services/prayer_times_calculator.dart';
+import 'package:huda/core/services/hijri_calendar_service.dart';
+import 'package:huda/core/services/prayer_widget_style.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/theme/app_colors.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_calendar_method_label.dart';
@@ -62,11 +66,15 @@ class PrayerWidgetService {
   static const String _languageKey = 'prayerWidgetLanguage';
   static const String _numeralsKey = 'prayerWidgetNumerals';
   static const String _bgEnabledKey = 'prayerWidgetBgEnabled';
-  static const String _bgColorKey = 'prayerWidgetBgColor';
-  static const String _bgGlassifyKey = 'prayerWidgetBgGlassify';
-  static const String _bgRoundedKey = 'prayerWidgetBgRounded';
-  static const String _contentColorKey = 'prayerWidgetContentColor';
-  static const String _highlightColorKey = 'prayerWidgetHighlightColor';
+  // Custom colours, glass and rounded corners belonged to the pre-garland
+  // widget; they're cleared from the widget's storage on the next push.
+  static const List<String> _retiredKeys = [
+    'prayerWidgetBgColor',
+    'prayerWidgetBgGlassify',
+    'prayerWidgetBgRounded',
+    'prayerWidgetContentColor',
+    'prayerWidgetHighlightColor',
+  ];
   static const String _contentSizeKey = 'prayerWidgetContentSize';
   static const String _visualThemeKey = 'prayerWidgetVisualTheme';
   static const String _lastUpdateKey = 'prayerWidgetLastUpdate';
@@ -88,11 +96,6 @@ class PrayerWidgetService {
         cache.getDataString(key: _numeralsKey),
       ),
       backgroundEnabled: (cache.getData(key: _bgEnabledKey) as bool?) ?? true,
-      backgroundColor: cache.getDataString(key: _bgColorKey),
-      glassify: (cache.getData(key: _bgGlassifyKey) as bool?) ?? false,
-      rounded: (cache.getData(key: _bgRoundedKey) as bool?) ?? false,
-      contentColor: cache.getDataString(key: _contentColorKey),
-      highlightColor: cache.getDataString(key: _highlightColorKey),
       contentSize: (cache.getData(key: _contentSizeKey) as int?) ?? 100,
       visualTheme: PrayerWidgetVisualTheme.fromStorage(
         cache.getDataString(key: _visualThemeKey),
@@ -263,22 +266,78 @@ class PrayerWidgetService {
       'provisional': display.provisional,
       'verificationReasons': location.verificationReasons,
       'precomputedDays': days,
-      'appearance': {
-        'themeName': cacheHelper.getDataString(key: 'themeName') ?? 'teal',
-        'themeMode': cacheHelper.getDataString(key: 'themeMode') ?? 'light',
-        'locale': language,
-        'design': settings.design.storage,
-        'language': settings.language.storage,
-        'numerals': settings.numerals.storage,
-        'backgroundEnabled': settings.backgroundEnabled,
-        'backgroundColor': settings.backgroundColor,
-        'glassify': settings.glassify,
-        'rounded': settings.rounded,
-        'contentColor': settings.contentColor,
-        'highlightColor': settings.highlightColor,
-        'contentSize': settings.contentSize,
-      },
+      'appearance': appearance(
+        cache: cacheHelper,
+        settings: settings,
+        themeName: cacheHelper.getDataString(key: 'themeName') ?? 'teal',
+        themeMode: cacheHelper.getDataString(key: 'themeMode') ?? 'light',
+        locale: language,
+        today: civil,
+      ),
     };
+  }
+
+  /// What the widget looks like and says: the design, the garland's colours
+  /// for both appearances ([PrayerWidgetColors]) and every word it writes,
+  /// formatted the app's way ([PrayerWidgetText]).
+  @visibleForTesting
+  static Map<String, Object?> appearance({
+    required CacheHelper cache,
+    required PrayerWidgetSettings settings,
+    required String? themeName,
+    required String? themeMode,
+    required String locale,
+    required DateTime today,
+  }) {
+    final palette =
+        settings.visualTheme.palette ?? AppColors.fromStorage(themeName);
+    final language = locale.split(RegExp('[_-]')).first;
+    final l10n = lookupAppLocalizations(
+      Locale(AppLocalizations.supportedLocales
+              .any((l) => l.languageCode == language)
+          ? language
+          : 'en'),
+    );
+    HijriDate Function(DateTime)? toHijri;
+    if (getIt.isRegistered<HijriCalendarService>()) {
+      toHijri = getIt<HijriCalendarService>().toHijri;
+    }
+    return {
+      'themeName': themeName,
+      'themeMode': themeMode,
+      // The app's own choice: 'system' follows the device's light/dark switch
+      // live, which [themeMode] (resolved when the app last pushed) can't.
+      'appearanceMode': switch (cache.getDataString(key: 'theme_mode')) {
+        'light' => 'light',
+        'dark' => 'dark',
+        _ => 'system',
+      },
+      'locale': locale,
+      'design': settings.design.storage,
+      'language': settings.language.storage,
+      'numerals': settings.numerals.storage,
+      'backgroundEnabled': settings.backgroundEnabled,
+      'contentSize': settings.contentSize,
+      'visualTheme': settings.visualTheme.storage,
+      'colors': PrayerWidgetColors.payload(palette),
+      'text': PrayerWidgetText.payload(
+        l10n: l10n,
+        format: HudaFormat.fromSettings(l10n, cache),
+        today: today,
+        toHijri: toHijri,
+      ),
+    };
+  }
+
+  /// Today in the prayer location's calendar (the device's when unknown).
+  static DateTime _locationToday(String? timeZoneId) {
+    final now = DateTime.now();
+    if (timeZoneId == null || timeZoneId.isEmpty) return now;
+    try {
+      return PrayerTimeZoneService.wallClockAtInstant(now, timeZoneId);
+    } catch (_) {
+      return now;
+    }
   }
 
   static Future<void> publishIqamah(PrayerIqamahSettings settings) async {
@@ -495,11 +554,9 @@ class PrayerWidgetService {
     await _writeString(prefs, _languageKey, settings.language.storage);
     await _writeString(prefs, _numeralsKey, settings.numerals.storage);
     await _setBool(prefs, _bgEnabledKey, settings.backgroundEnabled);
-    await _writeString(prefs, _bgColorKey, settings.backgroundColor);
-    await _setBool(prefs, _bgGlassifyKey, settings.glassify);
-    await _setBool(prefs, _bgRoundedKey, settings.rounded);
-    await _writeString(prefs, _contentColorKey, settings.contentColor);
-    await _writeString(prefs, _highlightColorKey, settings.highlightColor);
+    for (final key in _retiredKeys) {
+      await _writeString(prefs, key, null);
+    }
     await _setInt(prefs, _contentSizeKey, settings.contentSize);
     await _writeString(prefs, _visualThemeKey, settings.visualTheme.storage);
     await _writeString(prefs, _timeFormatKey, settings.timeFormat.storage);
@@ -548,21 +605,14 @@ class PrayerWidgetService {
       'offsets': offsets,
       'timeFormat': settings.timeFormat.storage,
       'iqamahMinutes': PrayerIqamahSettings.fromCache(cache).toMap(),
-      'appearance': <String, Object?>{
-        'themeName': theme['themeName'],
-        'themeMode': theme['themeMode'],
-        'locale': effectiveLocale,
-        'design': settings.design.storage,
-        'language': settings.language.storage,
-        'numerals': settings.numerals.storage,
-        'backgroundEnabled': settings.backgroundEnabled,
-        'backgroundColor': settings.backgroundColor,
-        'glassify': settings.glassify,
-        'rounded': settings.rounded,
-        'contentColor': settings.contentColor,
-        'highlightColor': settings.highlightColor,
-        'contentSize': settings.contentSize,
-      },
+      'appearance': appearance(
+        cache: cache,
+        settings: settings,
+        themeName: theme['themeName'],
+        themeMode: theme['themeMode'],
+        locale: effectiveLocale,
+        today: _locationToday(timeZoneId),
+      ),
     };
     if (writesVersion3) {
       payloadValues.addAll(<String, Object?>{
@@ -640,36 +690,6 @@ class PrayerWidgetService {
         previous.backgroundEnabled != next.backgroundEnabled) {
       await cache.saveData(key: _bgEnabledKey, value: next.backgroundEnabled);
     }
-    if (previous == null || previous.backgroundColor != next.backgroundColor) {
-      if (next.backgroundColor != null) {
-        await cache.saveData(key: _bgColorKey, value: next.backgroundColor);
-      } else {
-        await cache.removeData(key: _bgColorKey);
-      }
-    }
-    if (previous == null || previous.glassify != next.glassify) {
-      await cache.saveData(key: _bgGlassifyKey, value: next.glassify);
-    }
-    if (previous == null || previous.rounded != next.rounded) {
-      await cache.saveData(key: _bgRoundedKey, value: next.rounded);
-    }
-    if (previous == null || previous.contentColor != next.contentColor) {
-      if (next.contentColor != null) {
-        await cache.saveData(key: _contentColorKey, value: next.contentColor);
-      } else {
-        await cache.removeData(key: _contentColorKey);
-      }
-    }
-    if (previous == null || previous.highlightColor != next.highlightColor) {
-      if (next.highlightColor != null) {
-        await cache.saveData(
-          key: _highlightColorKey,
-          value: next.highlightColor,
-        );
-      } else {
-        await cache.removeData(key: _highlightColorKey);
-      }
-    }
     if (previous == null || previous.contentSize != next.contentSize) {
       await cache.saveData(key: _contentSizeKey, value: next.contentSize);
     }
@@ -703,21 +723,16 @@ class PrayerWidgetService {
       final locale = settings.language == PrayerWidgetLanguage.auto
           ? (prefs.getString(_localeKey) ?? 'en')
           : settings.language.code;
-      final appearance = <String, Object?>{
-        'themeName': theme['themeName'],
-        'themeMode': theme['themeMode'],
-        'locale': locale,
-        'design': settings.design.storage,
-        'language': settings.language.storage,
-        'numerals': settings.numerals.storage,
-        'backgroundEnabled': settings.backgroundEnabled,
-        'backgroundColor': settings.backgroundColor,
-        'glassify': settings.glassify,
-        'rounded': settings.rounded,
-        'contentColor': settings.contentColor,
-        'highlightColor': settings.highlightColor,
-        'contentSize': settings.contentSize,
-      };
+      final appearance = PrayerWidgetService.appearance(
+        cache: cache,
+        settings: settings,
+        themeName: theme['themeName'],
+        themeMode: theme['themeMode'],
+        locale: locale,
+        today: _locationToday(
+          (display ?? committed)?['timeZoneId'] as String?,
+        ),
+      );
       final values = <String, Object?>{};
       for (final entry in <String, Map<String, Object?>?>{
         _settingsPayloadKey: committed,
@@ -743,11 +758,9 @@ class PrayerWidgetService {
     // Numerals and Time format are app-wide settings now (Settings ›
     // Appearance); resetting the widget's look leaves them alone.
     await cache.removeData(key: _bgEnabledKey);
-    await cache.removeData(key: _bgColorKey);
-    await cache.removeData(key: _bgGlassifyKey);
-    await cache.removeData(key: _bgRoundedKey);
-    await cache.removeData(key: _contentColorKey);
-    await cache.removeData(key: _highlightColorKey);
+    for (final key in _retiredKeys) {
+      await cache.removeData(key: key);
+    }
     await cache.removeData(key: _contentSizeKey);
     await cache.removeData(key: _visualThemeKey);
     await pushSettings();
@@ -1004,19 +1017,15 @@ class PrayerWidgetUpdateReport {
 
 @immutable
 class PrayerWidgetSettings {
+  /// "Next prayer" (`hero`) or "The day" (`compact`).
   final PrayerWidgetDesign design;
   final PrayerWidgetLanguage language;
   final PrayerWidgetNumerals numerals;
+
+  /// The plate; off draws the garland straight on the wallpaper.
   final bool backgroundEnabled;
 
-  final String? backgroundColor;
-  final bool glassify;
-  final bool rounded;
-
-  final String? contentColor;
-
-  final String? highlightColor;
-
+  /// The text and garland scale, 60–140 %.
   final int contentSize;
 
   final PrayerWidgetVisualTheme visualTheme;
@@ -1027,11 +1036,6 @@ class PrayerWidgetSettings {
     this.language = PrayerWidgetLanguage.auto,
     this.numerals = PrayerWidgetNumerals.latin,
     this.backgroundEnabled = true,
-    this.backgroundColor,
-    this.glassify = false,
-    this.rounded = false,
-    this.contentColor,
-    this.highlightColor,
     this.contentSize = 100,
     this.visualTheme = PrayerWidgetVisualTheme.auto,
     this.timeFormat = PrayerWidgetTimeFormat.system,
@@ -1042,45 +1046,18 @@ class PrayerWidgetSettings {
     PrayerWidgetLanguage? language,
     PrayerWidgetNumerals? numerals,
     bool? backgroundEnabled,
-    Object? backgroundColor = _unset,
-    bool? glassify,
-    bool? rounded,
-    Object? contentColor = _unset,
-    Object? highlightColor = _unset,
     int? contentSize,
     PrayerWidgetVisualTheme? visualTheme,
     PrayerWidgetTimeFormat? timeFormat,
-  }) {
-    final newTheme = visualTheme ?? this.visualTheme;
-    return PrayerWidgetSettings(
-      design: design ?? this.design,
-      language: language ?? this.language,
-      numerals: numerals ?? this.numerals,
-      backgroundEnabled: backgroundEnabled ?? this.backgroundEnabled,
-      backgroundColor: visualTheme != null
-          ? newTheme.backgroundColor
-          : (backgroundColor == _unset
-                ? this.backgroundColor
-                : backgroundColor as String?),
-      glassify: glassify ?? this.glassify,
-      rounded: rounded ?? this.rounded,
-      contentColor: visualTheme != null
-          ? newTheme.contentColor
-          : (contentColor == _unset
-                ? this.contentColor
-                : contentColor as String?),
-      highlightColor: visualTheme != null
-          ? newTheme.highlightColor
-          : (highlightColor == _unset
-                ? this.highlightColor
-                : highlightColor as String?),
-      contentSize: contentSize ?? this.contentSize,
-      visualTheme: newTheme,
-      timeFormat: timeFormat ?? this.timeFormat,
-    );
-  }
-
-  static const _unset = Object();
+  }) => PrayerWidgetSettings(
+    design: design ?? this.design,
+    language: language ?? this.language,
+    numerals: numerals ?? this.numerals,
+    backgroundEnabled: backgroundEnabled ?? this.backgroundEnabled,
+    contentSize: contentSize ?? this.contentSize,
+    visualTheme: visualTheme ?? this.visualTheme,
+    timeFormat: timeFormat ?? this.timeFormat,
+  );
 }
 
 enum PrayerWidgetTimeFormat {
@@ -1159,86 +1136,47 @@ enum PrayerWidgetNumerals {
   }
 }
 
+/// Automatic (the app's palette) or one of the app's ten palettes.
 enum PrayerWidgetVisualTheme {
-  auto(backgroundColor: null, contentColor: null, highlightColor: null),
-  ocean(
-    backgroundColor: '#FF1A3A5C',
-    contentColor: '#FFF0F4F8',
-    highlightColor: '#FF4DD0E1',
-  ),
-  sunset(
-    backgroundColor: '#FF5C2A0E',
-    contentColor: '#FFFFF5EB',
-    highlightColor: '#FFFFD54F',
-  ),
-  forest(
-    backgroundColor: '#FF1B3A2A',
-    contentColor: '#FFE8F5E9',
-    highlightColor: '#FF66BB6A',
-  ),
-  midnight(
-    backgroundColor: '#FF121218',
-    contentColor: '#FFE0E0E8',
-    highlightColor: '#FF7986CB',
-  ),
-  sandstone(
-    backgroundColor: '#FFF5E6D3',
-    contentColor: '#FF3E2C1A',
-    highlightColor: '#FFD84315',
-  ),
-  rose(
-    backgroundColor: '#FF3D1A2E',
-    contentColor: '#FFFCE4EC',
-    highlightColor: '#FFF06292',
-  ),
-  lavender(
-    backgroundColor: '#FF2E2450',
-    contentColor: '#FFEDE7F6',
-    highlightColor: '#FFBA68C8',
-  ),
-  charcoal(
-    backgroundColor: '#FF2C2C2C',
-    contentColor: '#FFF5F5F5',
-    highlightColor: '#FFFFB74D',
-  ),
-  amber(
-    backgroundColor: '#FF4A3000',
-    contentColor: '#FFFFF8E1',
-    highlightColor: '#FFFFD740',
-  ),
-  arctic(
-    backgroundColor: '#FFE3F2FD',
-    contentColor: '#FF0D2137',
-    highlightColor: '#FF1976D2',
-  ),
-  burgundy(
-    backgroundColor: '#FF4A0E1E',
-    contentColor: '#FFFDE8EF',
-    highlightColor: '#FFEF5350',
-  ),
-  sage(
-    backgroundColor: '#FF3B4A3A',
-    contentColor: '#FFF1F5E8',
-    highlightColor: '#FF81C784',
-  );
-
-  const PrayerWidgetVisualTheme({
-    required this.backgroundColor,
-    required this.contentColor,
-    required this.highlightColor,
-  });
-
-  final String? backgroundColor;
-  final String? contentColor;
-  final String? highlightColor;
+  auto,
+  teal,
+  green,
+  blue,
+  indigo,
+  purple,
+  pink,
+  red,
+  orange,
+  gold,
+  brown;
 
   String get storage => name;
 
+  /// The palette this choice paints with; null follows the app's.
+  AppColorTheme? get palette => this == auto
+      ? null
+      : AppColorTheme.values.firstWhere((theme) => theme.name == name);
+
+  /// The twelve pre-garland themes move to the nearest palette; Charcoal had
+  /// no colour of its own, so it follows the app.
+  static const _legacy = {
+    'ocean': blue,
+    'arctic': blue,
+    'sunset': orange,
+    'forest': green,
+    'sage': green,
+    'midnight': indigo,
+    'lavender': purple,
+    'sandstone': gold,
+    'amber': gold,
+    'rose': pink,
+    'burgundy': red,
+    'charcoal': auto,
+  };
+
   static PrayerWidgetVisualTheme fromStorage(String? raw) {
-    if (raw == null) return PrayerWidgetVisualTheme.auto;
-    return PrayerWidgetVisualTheme.values.firstWhere(
-      (t) => t.name == raw,
-      orElse: () => PrayerWidgetVisualTheme.auto,
-    );
+    final legacy = _legacy[raw];
+    if (legacy != null) return legacy;
+    return values.firstWhere((value) => value.name == raw, orElse: () => auto);
   }
 }
