@@ -222,6 +222,7 @@ abstract final class WindowsPrayerTaskbarBridge {
     required Future<void> Function() openQuran,
     required Future<void> Function() openAthkar,
     required Future<void> Function() openHuda,
+    Future<void> Function(bool exit)? requestExit,
     CacheHelper? cacheHelper,
     Future<PrayerDisplaySnapshot?> Function()? loadDisplay,
   }) {
@@ -232,6 +233,7 @@ abstract final class WindowsPrayerTaskbarBridge {
       openQuran,
       openAthkar,
       openHuda,
+      requestExit,
       cacheHelper ?? getIt<CacheHelper>(),
       loadDisplay,
     );
@@ -243,6 +245,7 @@ abstract final class WindowsPrayerTaskbarBridge {
     Future<void> Function() openQuran,
     Future<void> Function() openAthkar,
     Future<void> Function() openHuda,
+    Future<void> Function(bool exit)? requestExit,
     CacheHelper cache,
     Future<PrayerDisplaySnapshot?> Function()? loadDisplay,
   ) async {
@@ -263,6 +266,11 @@ abstract final class WindowsPrayerTaskbarBridge {
           await openAthkar();
         case 'openHuda':
           await openHuda();
+        case 'requestExit':
+          // Without a handler the native side closes at once.
+          if (requestExit == null) throw MissingPluginException();
+          // The question stays open after this call returns.
+          unawaited(requestExit(call.arguments == true));
       }
     });
     Map<String, dynamic>? persisted;
@@ -395,6 +403,9 @@ abstract final class WindowsPrayerTaskbarBridge {
     }
   }
 
+  /// The companion's folder, once installed; null elsewhere.
+  static String? get storagePath => _storagePath;
+
   static Future<WindowsPrayerTaskbarPreferences> getPreferences() async {
     await _installation;
     return _preferences;
@@ -405,7 +416,9 @@ abstract final class WindowsPrayerTaskbarBridge {
   ) async {
     await _installation;
     next = next.copyWith(
-      iqamahMinutes: PrayerIqamahSettings.fromCache(_cache ?? getIt<CacheHelper>()).toMap(),
+      iqamahMinutes: PrayerIqamahSettings.fromCache(
+        _cache ?? getIt<CacheHelper>(),
+      ).toMap(),
     );
     await _lock.synchronized(() async {
       final saved = await (_cache ?? getIt<CacheHelper>()).saveData(
@@ -414,9 +427,6 @@ abstract final class WindowsPrayerTaskbarBridge {
       );
       if (!saved) {
         throw StateError('Windows prayer preferences could not be saved.');
-  /// The companion's folder, once installed; null elsewhere.
-  static String? get storagePath => _storagePath;
-
       }
       final previous = _preferences;
       _preferences = next;
@@ -1046,6 +1056,14 @@ abstract final class WindowsPrayerTaskbarBridge {
       _recordError(error);
     }
   }
+
+  /// Stops the companion (taskbar, tray, Focus and the adhan) until Huda
+  /// opens again. Scheduled prayer notifications stay.
+  static Future<void> stopCompanion() =>
+      channel.invokeMethod<void>('stopCompanion');
+
+  /// Closes Huda without asking again.
+  static Future<void> closeWindow() => channel.invokeMethod<void>('close');
 
   static Future<void> openStartupSettings() =>
       channel.invokeMethod<void>('openStartupSettings');

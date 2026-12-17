@@ -47,6 +47,7 @@ import 'package:huda/cubit/quran_radio/quran_radio_cubit.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/chat/chat_cubit.dart';
 import 'package:huda/core/cache/cache_helper.dart';
+import 'package:huda/presentation/widgets/windows_exit/windows_exit_dialog.dart';
 import 'package:huda/presentation/widgets/home/windows_tray_glyphs.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/data/api/radio_services.dart';
@@ -120,11 +121,10 @@ class _AppState extends State<App> {
       openQuran: () => _openDesktopPage(AppRoute.homeQuran),
       openAthkar: () => _openDesktopPage(AppRoute.athkar),
       openHuda: () => _openDesktopPage(AppRoute.home),
+      requestExit: (exit) =>
+          WindowsExitConfirmation.request(exit, navigatorKey: App.navigatorKey),
     );
     unawaited(windowsTaskbar);
-    unawaited(
-      Future.wait([linuxTray, windowsTaskbar]).then((_) {
-        return PrayerIqamahSync.publish(
     if (PlatformUtils.isWindows) {
       unawaited(
         windowsTaskbar
@@ -138,11 +138,16 @@ class _AppState extends State<App> {
             }),
       );
     }
-          PrayerIqamahSettings.fromCache(getIt<CacheHelper>()),
-        );
-      }).catchError((Object error) {
-        debugPrint('Iqamah display sync failed: $error');
-      }),
+    unawaited(
+      Future.wait([linuxTray, windowsTaskbar])
+          .then((_) {
+            return PrayerIqamahSync.publish(
+              PrayerIqamahSettings.fromCache(getIt<CacheHelper>()),
+            );
+          })
+          .catchError((Object error) {
+            debugPrint('Iqamah display sync failed: $error');
+          }),
     );
   }
 
@@ -356,19 +361,19 @@ class _AppState extends State<App> {
                       timeFormat: themeState.timeFormat,
                       use24HourClock: use24HourClock,
                       child: MediaQuery(
-                      data: MediaQuery.of(context).copyWith(
-                        alwaysUse24HourFormat: use24HourClock,
-                        textScaler: CombinedTextScaler(
-                          device: MediaQuery.textScalerOf(context),
-                          factor: themeState.textScaleFactor.isFinite
-                              ? themeState.textScaleFactor.clamp(0.5, 2.0)
-                              : 1.0,
+                        data: MediaQuery.of(context).copyWith(
+                          alwaysUse24HourFormat: use24HourClock,
+                          textScaler: CombinedTextScaler(
+                            device: MediaQuery.textScalerOf(context),
+                            factor: themeState.textScaleFactor.isFinite
+                                ? themeState.textScaleFactor.clamp(0.5, 2.0)
+                                : 1.0,
+                          ),
+                        ),
+                        child: IOSFoldDisplayFeatures(
+                          child: child ?? const SizedBox.shrink(),
                         ),
                       ),
-                      child: IOSFoldDisplayFeatures(
-                        child: child ?? const SizedBox.shrink(),
-                      ),
-                    ),
                     );
                   },
                 );

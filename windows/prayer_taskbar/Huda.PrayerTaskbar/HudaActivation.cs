@@ -15,10 +15,21 @@ internal static class HudaActivation
             _ => throw new ArgumentException("Unknown Huda page.", nameof(page)),
         };
         if (Send(page)) return;
-        if (File.Exists(Paths.HudaExecutable)) Process.Start(new ProcessStartInfo(Paths.HudaExecutable) {
-            Arguments = argument,
-            WorkingDirectory = Path.GetDirectoryName(Paths.HudaExecutable), UseShellExecute = true,
-        });
+        Launch(argument);
+    }
+
+    /// Starts Huda with [argument]; false if it could not be started.
+    public static bool Launch(string argument)
+    {
+        if (!File.Exists(Paths.HudaExecutable)) return false;
+        try
+        {
+            return Process.Start(new ProcessStartInfo(Paths.HudaExecutable) {
+                Arguments = argument,
+                WorkingDirectory = Path.GetDirectoryName(Paths.HudaExecutable), UseShellExecute = true,
+            }) is not null;
+        }
+        catch (System.ComponentModel.Win32Exception) { return false; }
     }
 
     public static bool Send(string command)

@@ -1,5 +1,6 @@
 #include "prayer_taskbar_bridge.h"
 
+#include <flutter/method_result_functions.h>
 #include <flutter/standard_method_codec.h>
 #include <sddl.h>
 #include <shlobj.h>
@@ -216,6 +217,7 @@ std::string PrayerTaskbarBridge::ActivationAction(const std::vector<std::string>
     else if (argument == "--quran") action = "quran";
     else if (argument == "--athkar") action = "athkar";
     else if (argument == "--open-huda") action = "home";
+    else if (argument == "--exit-huda") action = "quit";
   }
   return action;
 }
@@ -269,13 +271,18 @@ PrayerTaskbarBridge::PrayerTaskbarBridge(flutter::BinaryMessenger* messenger, HW
           {Value("bundled"), Value(Utf8FromUtf16(bundled.c_str()))}}));
       return;
     }
+    if (call.method_name() == "close") {
+      result->Success();
+      CloseNow();
+      return;
+    }
     if (call.method_name() == "openStartupSettings") {
       ShellExecuteW(window_, L"open", L"ms-settings:startupapps", nullptr, nullptr, SW_SHOWNORMAL);
       result->Success();
       return;
     }
     if (call.method_name() != "getStatus" && call.method_name() != "publishConfiguration" &&
-        call.method_name() != "experienceCommand") {
+        call.method_name() != "experienceCommand" && call.method_name() != "stopCompanion") {
       result->NotImplemented(); return;
     }
     const auto* args = call.arguments() ? std::get_if<Map>(call.arguments()) : nullptr;
@@ -363,19 +370,35 @@ void PrayerTaskbarBridge::Navigate(const std::string& action) {
     if (dart_ready_) channel_->InvokeMethod("prayerAudioStarted", nullptr);
     return;
   }
-  if (action == "quit") {
-    stopping_ = true;
-    wake_.notify_all();
-    PostMessageW(window_, WM_CLOSE, 0, 0);
-    return;
-  }
   ShowWindow(window_, SW_RESTORE);
   SetForegroundWindow(window_);
   if (!dart_ready_) { pending_action_ = action; return; }
+  if (action == "quit") { RequestExit(true); return; }
   const char* method = action == "settings" ? "openPrayerSettings"
       : action == "quran" ? "openQuran" : action == "athkar" ? "openAthkar"
       : action == "home" ? "openHuda" : "openPrayerPage";
   channel_->InvokeMethod(method, nullptr);
+}
+
+bool PrayerTaskbarBridge::InterceptClose() {
+  if (close_confirmed_ || !dart_ready_) return false;
+  RequestExit(false);
+  return true;
+}
+
+// exit: the tray's Exit, which also stops the companion. Otherwise the window's
+// close button: the companion keeps the prayers going.
+void PrayerTaskbarBridge::RequestExit(bool exit) {
+  // If Dart cannot answer, close rather than leave a window that won't close.
+  channel_->InvokeMethod("requestExit", std::make_unique<Value>(exit),
+      std::make_unique<flutter::MethodResultFunctions<Value>>(nullptr,
+          [this](const std::string&, const std::string&, const Value*) { CloseNow(); },
+          [this]() { CloseNow(); }));
+}
+
+void PrayerTaskbarBridge::CloseNow() {
+  close_confirmed_ = true;
+  PostMessageW(window_, WM_CLOSE, 0, 0);
 }
 
 void PrayerTaskbarBridge::ActivationServer() {
@@ -494,6 +517,20 @@ std::string PrayerTaskbarBridge::Status() {
 PrayerTaskbarBridge::Reply PrayerTaskbarBridge::Execute(const Job& job) {
   Reply reply{job.id, {}, {}};
   if (job.method == "getStatus") { reply.json = Status(); return reply; }
+  if (job.method == "stopCompanion") {
+    // Exit was confirmed: the companion stops with Huda until Huda opens again.
+    auto stopped = CompanionRunning() ? Request(CompanionPipe(), "{\"command\":\"shutdown\"}") : "";
+    for (int attempt = 0; stopped.empty() && CompanionRunning() && attempt < 10; ++attempt) {
+      Sleep(100);
+      stopped = Request(CompanionPipe(), "{\"command\":\"shutdown\"}");
+    }
+    if (!stopped.empty() && stopped.find("\"stopped\":true") == std::string::npos)
+      reply.error = "The Windows prayer companion did not stop.";
+    else if (stopped.empty() && CompanionRunning())
+      reply.error = "The Windows prayer companion did not acknowledge shutdown.";
+    else reply.json = "{\"stopped\":true}";
+    return reply;
+  }
   if (job.method == "experienceCommand") {
     reply.json = Request(CompanionPipe(), job.json, true, false);
     if (reply.json.empty() && !CompanionRunning() && LaunchHelper()) {

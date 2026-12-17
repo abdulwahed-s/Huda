@@ -98,6 +98,14 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   if (prayer_taskbar_bridge_ && prayer_taskbar_bridge_->HandleMessage(message)) {
     return 0;
   }
+  if (prayer_taskbar_bridge_) {
+    // Sign-out, restart and installers never wait on the exit question.
+    if (message == WM_QUERYENDSESSION || message == WM_ENDSESSION) {
+      prayer_taskbar_bridge_->AllowClose();
+    } else if (message == WM_CLOSE && prayer_taskbar_bridge_->InterceptClose()) {
+      return 0;
+    }
+  }
   if (message == WindowsNotificationActivator::kMessage) {
     // A toast was clicked: bring Huda forward, then Flutter takes the payload.
     ShowWindow(hwnd, SW_RESTORE);

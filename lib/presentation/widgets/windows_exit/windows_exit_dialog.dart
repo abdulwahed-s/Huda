@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:huda/core/services/desktop_quit_state.dart';
 import 'package:huda/core/services/windows_prayer_experience.dart';
+import 'package:huda/core/services/windows_prayer_taskbar_bridge.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -56,6 +59,93 @@ List<WindowsExitLoss> windowsExitLosses({
   }
   if (state.downloads) losses.add(WindowsExitLoss.downloads);
   return losses;
+}
+
+/// Windows has no quit confirmation of its own, so Huda asks in Flutter, as
+/// macOS does natively: the native side holds the close until this answers.
+abstract final class WindowsExitConfirmation {
+  static bool _asking = false;
+
+  static Future<void> request(
+    bool exit, {
+    required GlobalKey<NavigatorState> navigatorKey,
+  }) async {
+    // A second Exit or close while the question is open: it's already in front.
+    if (_asking) return;
+    _asking = true;
+    try {
+      final preferences = await WindowsPrayerTaskbarBridge.getPreferences();
+      var notificationsUntil =
+          WindowsPrayerTaskbarBridge.status.value.prayerToastCoverageUntilUtc;
+      if (exit && preferences.confirmExit) {
+        await WindowsPrayerTaskbarBridge.refreshStatus().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () {},
+        );
+        notificationsUntil =
+            WindowsPrayerTaskbarBridge.status.value.prayerToastCoverageUntilUtc;
+      }
+      if (notificationsUntil != null &&
+          !notificationsUntil.isAfter(DateTime.now())) {
+        notificationsUntil = null;
+      }
+      final losses = windowsExitLosses(
+        exit: exit,
+        experience: WindowsPrayerTaskbarBridge.experience.value,
+        state: DesktopQuitState.read(),
+        notificationsUntil: notificationsUntil,
+      );
+      if (preferences.confirmExit && losses.isNotEmpty) {
+        final context = await _context(navigatorKey);
+        if (context == null || !context.mounted) return;
+        final answer = await showHudaDialog<WindowsExitAnswer>(
+          context: context,
+          barrierDismissible: false,
+          barrierColor: Colors.black.withValues(alpha: 0.6),
+          routeSettings: const RouteSettings(name: '/windowsExit'),
+          builder: (_) => WindowsExitDialog(
+            exit: exit,
+            losses: losses,
+            notificationsUntil: notificationsUntil,
+          ),
+        );
+        if (answer == null) return;
+        if (answer.dontAskAgain) {
+          try {
+            await WindowsPrayerTaskbarBridge.setPreferences(
+              preferences.copyWith(confirmExit: false),
+            );
+          } catch (error) {
+            debugPrint('Windows exit preference was not saved: $error');
+          }
+        }
+      }
+      if (exit) {
+        try {
+          await WindowsPrayerTaskbarBridge.stopCompanion();
+        } catch (error) {
+          // Still exit: the user asked to, and the next launch restarts it.
+          debugPrint('Windows prayer companion did not stop: $error');
+        }
+      }
+      await WindowsPrayerTaskbarBridge.closeWindow();
+    } finally {
+      _asking = false;
+    }
+  }
+
+  /// Exit can start Huda, so the first screen may not be built yet.
+  static Future<BuildContext?> _context(
+    GlobalKey<NavigatorState> navigatorKey,
+  ) async {
+    for (var frame = 0; frame < 600; frame++) {
+      final context = navigatorKey.currentState?.overlay?.context;
+      if (context != null) return context;
+      await WidgetsBinding.instance.endOfFrame;
+      await Future<void>.delayed(const Duration(milliseconds: 16));
+    }
+    return null;
+  }
 }
 
 class WindowsExitAnswer {

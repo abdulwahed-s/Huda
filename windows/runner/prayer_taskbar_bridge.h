@@ -21,6 +21,12 @@ class PrayerTaskbarBridge {
   PrayerTaskbarBridge(flutter::BinaryMessenger* messenger, HWND window);
   ~PrayerTaskbarBridge();
   bool HandleMessage(UINT message);
+  // The window's close button and the tray's Exit both ask Huda first: Dart
+  // shows what would stop and calls back "close" once the user agrees. Returns
+  // false when the close should go ahead now (confirmed, or Dart not ready).
+  bool InterceptClose();
+  // Windows is ending the session: never hold the window open.
+  void AllowClose() { close_confirmed_ = true; }
   static std::wstring UserSid();
   static bool ActivateExisting(const std::string& action);
   static std::string ActivationAction(const std::vector<std::string>& arguments);
@@ -41,6 +47,8 @@ class PrayerTaskbarBridge {
   void Worker();
   void ActivationServer();
   void Navigate(const std::string& action);
+  void RequestExit(bool exit);
+  void CloseNow();
   std::string Status();
   Reply Execute(const Job& job);
   std::string HelperCommand(const std::wstring& arguments);
@@ -65,6 +73,7 @@ class PrayerTaskbarBridge {
   uint64_t next_id_ = 0;
   int64_t revision_ = 0;
   bool dart_ready_ = false;
+  bool close_confirmed_ = false;
   std::string pending_action_;
 };
 

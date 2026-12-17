@@ -443,7 +443,16 @@ public sealed partial class App : Application
         return session!;
     }
 
-    private void Quit() { if (!_focus.CanDismiss) return; HudaActivation.Send("quit"); Stop(); }
+    /// Huda asks first, naming what would stop, and stops this companion
+    /// itself once the user agrees. Cancelling leaves everything running.
+    private void Quit()
+    {
+        if (!_focus.CanDismiss) return;
+        _popup.Hide();
+        if (HudaActivation.Send("quit")) return;
+        if (_configuration.Preferences.ConfirmExit && HudaActivation.Launch("--exit-huda")) return;
+        Stop();
+    }
     private void Stop()
     {
         if (_stopping) return;
