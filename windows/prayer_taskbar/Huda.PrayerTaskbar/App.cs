@@ -40,7 +40,7 @@ public sealed partial class App : Application
     private readonly PrayerDueEvents _due = new();
     private readonly PrayerToastQueue _toastQueue = new();
     private PrayerOccurrenceLedger _ledger = null!;
-    private MenuFlyoutItem? _stopAdhanItem, _dismissFocusItem, _quitItem;
+    private TrayMenu _menu = null!;
     private PrayerEvent? _testPrayer;
 
     public App(ConfigurationStore store, bool prototype, bool smokeTest = false, string? previewOutput = null)
@@ -64,6 +64,7 @@ public sealed partial class App : Application
             ? Path.Combine(Paths.PrototypeDirectory ?? AppContext.BaseDirectory, "prototype-prayer-history.json")
             : Path.Combine(Paths.DirectoryPath, "prayer-occurrences.json"));
         _popup = new PrayerPopup(PointerOverTrigger);
+        _menu = new TrayMenu();
         _popup.StopAdhan += () => _playback.Stop(_playback.SessionId);
         _popup.DismissFocus += () => _focus.TryDismiss(_focus.SessionId);
         _playback.Changed += UpdatePlaybackControls;
@@ -128,33 +129,12 @@ public sealed partial class App : Application
                 _icon = new System.Drawing.Icon(Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico"));
                 _tray = new TaskbarIcon { Icon = _icon, LeftClickCommand = new ActionCommand(TogglePopup),
                     DoubleClickCommand = new ActionCommand(() => _popup.Hide()),
-                    RightClickCommand = new ActionCommand(() => _popup.Hide()),
+                    RightClickCommand = new ActionCommand(ShowMenu),
                     NoLeftClickDelay = true, MenuActivation = PopupActivationMode.RightClick };
                 if (_prototype && Paths.InstanceSuffix.Length > 0)
                     _tray.Id = Guid.Parse(Paths.InstanceSuffix[1..]);
                 _tray.ForceCreate(enablesEfficiencyMode: false);
             }
-            var menu = new MenuFlyout();
-            // The tray menu is H.NotifyIcon's PopupMenu emulation, which runs each
-            // item's Command and never raises MenuFlyoutItem.Click.
-            MenuFlyoutItem Item(string key, Action action)
-            {
-                var item = new MenuFlyoutItem {
-                    Text = _configuration.Presentation.Label(key), Command = new ActionCommand(action),
-                    FontFamily = PresentationAssets.Font(_configuration.Presentation.FontFamily),
-                    FontSize = PresentationAssets.FontSize(_configuration.Presentation.FontFamily, 14) };
-                menu.Items.Add(item);
-                return item;
-            }
-            Item("prayerTimes", ShowPopup);
-            Item("quran", () => OpenPage("quran"));
-            Item("athkar", () => OpenPage("athkar"));
-            Item("openHuda", () => OpenPage("home"));
-            _stopAdhanItem = Item("prayerStopAdhan", () => _playback.Stop(_playback.SessionId));
-            _dismissFocusItem = Item("prayerDismissFocus", () => _focus.TryDismiss(_focus.SessionId));
-            menu.Items.Add(new MenuFlyoutSeparator());
-            _quitItem = Item("quitHuda", Quit);
-            _tray.ContextFlyout = menu;
             _tray.FlowDirection = _configuration.Presentation.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             _tray.RequestedTheme = TaskbarSurface.Theme(_configuration.Presentation.ThemeMode);
         }
@@ -269,9 +249,8 @@ public sealed partial class App : Application
 
     private void UpdatePlaybackControls()
     {
-        if (_stopAdhanItem is not null) _stopAdhanItem.Visibility = _playback.Playing ? Visibility.Visible : Visibility.Collapsed;
-        if (_dismissFocusItem is not null) _dismissFocusItem.Visibility = _focus.Visible && _focus.CanDismiss ? Visibility.Visible : Visibility.Collapsed;
-        if (_quitItem is not null) _quitItem.IsEnabled = _focus.CanDismiss;
+        // The menu decides what it shows when it opens; close one that no longer matches.
+        _menu.Hide();
         _popup.UpdatePlayback(_configuration, _playback.Playing, _focus.Visible && _focus.CanDismiss);
         _focus.Update(_configuration, _playback.Playing);
     }
@@ -280,6 +259,33 @@ public sealed partial class App : Application
     {
         Tick(); _popup.Update(_configuration, _schedule, SystemClock.Instance.GetCurrentInstant());
         _popup.Show(_taskbar.Anchor);
+    }
+
+    /// The places first, with the home plates' glyphs; then what's happening
+    /// now, only while it is; then Exit, unavailable while Focus can't be left.
+    private void ShowMenu()
+    {
+        _popup.Hide();
+        TrayMenu.Entry[][] groups = [
+            [
+                new("prayerTimes", "prayers", "\uE823", ShowPopup),
+                new("quran", "quran", "\uE736", () => OpenPage("quran")),
+                new("athkar", "athkar", "\uE734", () => OpenPage("athkar")),
+                new("openHuda", null, "\uE80F", () => OpenPage("home"), Logo: true),
+            ],
+            [
+                new("prayerStopAdhan", null, "\uE71A", () => _playback.Stop(_playback.SessionId)),
+                new("prayerDismissFocus", null, "\uE711", () => _focus.TryDismiss(_focus.SessionId)),
+            ],
+            [new("quitHuda", null, "\uE7E8", Quit)],
+        ];
+        _menu.Show(_configuration, groups,
+            key => key switch {
+                "prayerStopAdhan" => _playback.Playing,
+                "prayerDismissFocus" => _focus.Visible && _focus.CanDismiss,
+                _ => true,
+            },
+            key => key != "quitHuda" || _focus.CanDismiss);
     }
 
     private void TogglePopup()
@@ -445,7 +451,7 @@ public sealed partial class App : Application
         _stopping = true; _timer.Stop(); _pipe.Dispose(); _inspector.Dispose();
         _focus.Dispose(); _playback.Dispose();
         _notificationPreview.Dispose();
-        DisposeTray(); _taskbar.Dispose(); _popup.Close();
+        DisposeTray(); _taskbar.Dispose(); _popup.Close(); _menu.Close();
         _events.Dispose(); Exit();
     }
     private void DisposeTray() { _tray?.Dispose(); _tray = null; _icon?.Dispose(); _icon = null; }
