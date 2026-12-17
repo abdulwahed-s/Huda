@@ -6943,6 +6943,28 @@ class AppLocalizationsBn extends AppLocalizations {
       'হুদা জানাবে কী বন্ধ হবে, যেমন আজান, ফোকাস মোড, অডিও বা ডাউনলোড।';
 
   @override
+  String get windowsExitTitle => 'হুদা বন্ধ করবেন?';
+
+  @override
+  String get windowsExitConfirm => 'হুদা বন্ধ করুন';
+
+  @override
+  String get windowsExitIntro => 'হুদা বন্ধ হলে:';
+
+  @override
+  String get windowsExitTaskbar => 'টাস্কবার থেকে নামাজের কাউন্টডাউন সরে যাবে।';
+
+  @override
+  String get windowsCloseTitle => 'হুদার উইন্ডো বন্ধ করবেন?';
+
+  @override
+  String get windowsCloseConfirm => 'বন্ধ করুন';
+
+  @override
+  String get windowsCloseKeepsPrayers =>
+      'নামাজের সময় ও সতর্কবার্তা টাস্কবার থেকে চলতে থাকবে।';
+
+  @override
   String get windowsExitAsk => 'বন্ধ করার আগে জিজ্ঞেস করুন';
 
   @override

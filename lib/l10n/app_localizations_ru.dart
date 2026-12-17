@@ -7021,6 +7021,29 @@ class AppLocalizationsRu extends AppLocalizations {
       'Huda сообщит, что остановится: азан, режим фокусировки, аудио или загрузки.';
 
   @override
+  String get windowsExitTitle => 'Выйти из Huda?';
+
+  @override
+  String get windowsExitConfirm => 'Выйти из Huda';
+
+  @override
+  String get windowsExitIntro => 'После выхода из Huda:';
+
+  @override
+  String get windowsExitTaskbar =>
+      'Обратный отсчёт до намаза исчезнет с панели задач.';
+
+  @override
+  String get windowsCloseTitle => 'Закрыть Huda?';
+
+  @override
+  String get windowsCloseConfirm => 'Закрыть';
+
+  @override
+  String get windowsCloseKeepsPrayers =>
+      'Время и напоминания о намазе продолжат работать с панели задач.';
+
+  @override
   String get windowsExitAsk => 'Спрашивать перед выходом';
 
   @override

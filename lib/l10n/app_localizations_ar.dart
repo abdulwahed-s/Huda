@@ -6934,6 +6934,29 @@ class AppLocalizationsAr extends AppLocalizations {
       'يوضح هدى ما سيتوقف، مثل الأذان أو وضع التركيز أو الصوت أو التنزيلات.';
 
   @override
+  String get windowsExitTitle => 'إنهاء هدى؟';
+
+  @override
+  String get windowsExitConfirm => 'إنهاء هدى';
+
+  @override
+  String get windowsExitIntro => 'عند إنهاء هدى:';
+
+  @override
+  String get windowsExitTaskbar =>
+      'يختفي العدّ التنازلي للصلاة من شريط المهام.';
+
+  @override
+  String get windowsCloseTitle => 'إغلاق هدى؟';
+
+  @override
+  String get windowsCloseConfirm => 'إغلاق';
+
+  @override
+  String get windowsCloseKeepsPrayers =>
+      'تستمر مواقيت الصلاة وتنبيهاتها من شريط المهام.';
+
+  @override
   String get windowsExitAsk => 'السؤال قبل الإنهاء';
 
   @override

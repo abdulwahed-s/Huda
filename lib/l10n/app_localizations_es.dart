@@ -7041,6 +7041,29 @@ class AppLocalizationsEs extends AppLocalizations {
       'Huda indica lo que se detendría, como el adhan, el modo Enfoque, el audio o las descargas.';
 
   @override
+  String get windowsExitTitle => '¿Salir de Huda?';
+
+  @override
+  String get windowsExitConfirm => 'Salir de Huda';
+
+  @override
+  String get windowsExitIntro => 'Al salir de Huda:';
+
+  @override
+  String get windowsExitTaskbar =>
+      'La cuenta atrás de la oración desaparece de la barra de tareas.';
+
+  @override
+  String get windowsCloseTitle => '¿Cerrar Huda?';
+
+  @override
+  String get windowsCloseConfirm => 'Cerrar';
+
+  @override
+  String get windowsCloseKeepsPrayers =>
+      'Los horarios y avisos de oración siguen desde la barra de tareas.';
+
+  @override
   String get windowsExitAsk => 'Preguntar antes de salir';
 
   @override

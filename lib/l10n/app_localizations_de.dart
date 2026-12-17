@@ -7055,6 +7055,29 @@ class AppLocalizationsDe extends AppLocalizations {
       'Huda nennt, was dann aufhört, etwa Adhan, Fokus, Wiedergabe oder Downloads.';
 
   @override
+  String get windowsExitTitle => 'Huda beenden?';
+
+  @override
+  String get windowsExitConfirm => 'Huda beenden';
+
+  @override
+  String get windowsExitIntro => 'Wenn Huda beendet wird:';
+
+  @override
+  String get windowsExitTaskbar =>
+      'Der Gebets-Countdown verschwindet aus der Taskleiste.';
+
+  @override
+  String get windowsCloseTitle => 'Huda schließen?';
+
+  @override
+  String get windowsCloseConfirm => 'Schließen';
+
+  @override
+  String get windowsCloseKeepsPrayers =>
+      'Gebetszeiten und Erinnerungen laufen über die Taskleiste weiter.';
+
+  @override
   String get windowsExitAsk => 'Vor dem Beenden fragen';
 
   @override

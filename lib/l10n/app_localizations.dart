@@ -12144,6 +12144,48 @@ abstract class AppLocalizations {
   /// **'Huda says what would stop, like the adhan, Focus, audio or downloads.'**
   String get macPrayerQuitAskHint;
 
+  /// Title of the Windows dialog shown when the user chooses Exit from the tray
+  ///
+  /// In en, this message translates to:
+  /// **'Exit Huda?'**
+  String get windowsExitTitle;
+
+  /// No description provided for @windowsExitConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit Huda'**
+  String get windowsExitConfirm;
+
+  /// Lead-in above the list of things that stop when Huda exits on Windows
+  ///
+  /// In en, this message translates to:
+  /// **'When Huda exits:'**
+  String get windowsExitIntro;
+
+  /// No description provided for @windowsExitTaskbar.
+  ///
+  /// In en, this message translates to:
+  /// **'The prayer countdown leaves the taskbar.'**
+  String get windowsExitTaskbar;
+
+  /// Title of the Windows dialog shown when the window's close button would stop audio or downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Close Huda?'**
+  String get windowsCloseTitle;
+
+  /// No description provided for @windowsCloseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get windowsCloseConfirm;
+
+  /// Reassurance in the Windows close dialog: the taskbar companion keeps running
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times and alerts carry on from the taskbar.'**
+  String get windowsCloseKeepsPrayers;
+
   /// No description provided for @windowsExitAsk.
   ///
   /// In en, this message translates to:

@@ -7067,6 +7067,29 @@ class AppLocalizationsFr extends AppLocalizations {
       'Huda indique ce qui s’arrêterait : l’adhan, le mode Concentration, l’audio ou les téléchargements.';
 
   @override
+  String get windowsExitTitle => 'Quitter Huda ?';
+
+  @override
+  String get windowsExitConfirm => 'Quitter Huda';
+
+  @override
+  String get windowsExitIntro => 'En quittant Huda :';
+
+  @override
+  String get windowsExitTaskbar =>
+      'Le compte à rebours de la prière disparaît de la barre des tâches.';
+
+  @override
+  String get windowsCloseTitle => 'Fermer Huda ?';
+
+  @override
+  String get windowsCloseConfirm => 'Fermer';
+
+  @override
+  String get windowsCloseKeepsPrayers =>
+      'Les horaires et alertes de prière continuent depuis la barre des tâches.';
+
+  @override
   String get windowsExitAsk => 'Demander avant de quitter';
 
   @override

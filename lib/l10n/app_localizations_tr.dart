@@ -6937,6 +6937,28 @@ class AppLocalizationsTr extends AppLocalizations {
       'Huda neyin duracağını söyler: ezan, Odak modu, ses veya indirmeler.';
 
   @override
+  String get windowsExitTitle => 'Huda\'dan çıkılsın mı?';
+
+  @override
+  String get windowsExitConfirm => 'Huda’dan Çık';
+
+  @override
+  String get windowsExitIntro => 'Huda\'dan çıkınca:';
+
+  @override
+  String get windowsExitTaskbar => 'Namaz geri sayımı görev çubuğundan kalkar.';
+
+  @override
+  String get windowsCloseTitle => 'Huda kapatılsın mı?';
+
+  @override
+  String get windowsCloseConfirm => 'Kapat';
+
+  @override
+  String get windowsCloseKeepsPrayers =>
+      'Namaz vakitleri ve uyarıları görev çubuğundan devam eder.';
+
+  @override
   String get windowsExitAsk => 'Çıkmadan önce sor';
 
   @override

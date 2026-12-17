@@ -6945,6 +6945,28 @@ class AppLocalizationsUr extends AppLocalizations {
       'ہدیٰ بتاتا ہے کہ کیا رک جائے گا، جیسے اذان، فوکس موڈ، آڈیو یا ڈاؤن لوڈز۔';
 
   @override
+  String get windowsExitTitle => 'ہدیٰ بند کریں؟';
+
+  @override
+  String get windowsExitConfirm => 'ہدیٰ بند کریں';
+
+  @override
+  String get windowsExitIntro => 'ہدیٰ بند ہونے پر:';
+
+  @override
+  String get windowsExitTaskbar => 'نماز کی الٹی گنتی ٹاسک بار سے ہٹ جائے گی۔';
+
+  @override
+  String get windowsCloseTitle => 'ہدیٰ کی ونڈو بند کریں؟';
+
+  @override
+  String get windowsCloseConfirm => 'بند کریں';
+
+  @override
+  String get windowsCloseKeepsPrayers =>
+      'نماز کے اوقات اور یاددہانیاں ٹاسک بار سے جاری رہیں گی۔';
+
+  @override
   String get windowsExitAsk => 'بند کرنے سے پہلے پوچھیں';
 
   @override

@@ -6977,6 +6977,28 @@ class AppLocalizationsMs extends AppLocalizations {
       'Huda memberitahu apa yang akan berhenti, seperti azan, mod Fokus, audio atau muat turun.';
 
   @override
+  String get windowsExitTitle => 'Keluar dari Huda?';
+
+  @override
+  String get windowsExitConfirm => 'Keluar Huda';
+
+  @override
+  String get windowsExitIntro => 'Apabila Huda ditutup:';
+
+  @override
+  String get windowsExitTaskbar => 'Kiraan detik solat hilang dari bar tugas.';
+
+  @override
+  String get windowsCloseTitle => 'Tutup Huda?';
+
+  @override
+  String get windowsCloseConfirm => 'Tutup';
+
+  @override
+  String get windowsCloseKeepsPrayers =>
+      'Waktu dan peringatan solat terus berjalan dari bar tugas.';
+
+  @override
   String get windowsExitAsk => 'Tanya sebelum keluar';
 
   @override

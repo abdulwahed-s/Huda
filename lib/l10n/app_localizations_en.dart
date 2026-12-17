@@ -6962,6 +6962,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Huda says what would stop, like the adhan, Focus, audio or downloads.';
 
   @override
+  String get windowsExitTitle => 'Exit Huda?';
+
+  @override
+  String get windowsExitConfirm => 'Exit Huda';
+
+  @override
+  String get windowsExitIntro => 'When Huda exits:';
+
+  @override
+  String get windowsExitTaskbar => 'The prayer countdown leaves the taskbar.';
+
+  @override
+  String get windowsCloseTitle => 'Close Huda?';
+
+  @override
+  String get windowsCloseConfirm => 'Close';
+
+  @override
+  String get windowsCloseKeepsPrayers =>
+      'Prayer times and alerts carry on from the taskbar.';
+
+  @override
   String get windowsExitAsk => 'Ask before exiting';
 
   @override
