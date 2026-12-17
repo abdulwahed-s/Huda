@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'package:huda/core/theme/app_colors.dart';
+import 'package:huda/core/theme/huda_theme.dart';
+import 'package:huda/core/theme/huda_tokens.dart';
+
+/// Lantern's colour tokens for one palette and brightness, taken from the
+/// app's own theme so native surfaces (home-screen widgets, companions) paint
+/// from the same source as the app instead of keeping their own hex tables.
+///
+/// Shared by every native surface that needs the palette: compute it here
+/// and send it over as hex (see [toJson]), keeping a small fallback table on
+/// the native side for before the first sync.
+@immutable
+class WidgetLanternTokens {
+  const WidgetLanternTokens({
+    required this.chrome,
+    required this.chromeEnd,
+    required this.lit,
+    required this.gilt,
+    required this.ornament,
+    required this.onChrome,
+    required this.surface,
+    required this.onSurface,
+    required this.onSurfaceVariant,
+  });
+
+  /// The deep palette tone (chrome bands, plates) and its gradient end.
+  final Color chrome;
+  final Color chromeEnd;
+
+  /// The lit tone (selected, primary action).
+  final Color lit;
+
+  /// Gilt on the chrome (luminous gold).
+  final Color gilt;
+
+  /// Gilt on the page (engraved gold, AA on the surface).
+  final Color ornament;
+
+  /// Warm off-white text on the chrome.
+  final Color onChrome;
+
+  final Color surface;
+  final Color onSurface;
+  final Color onSurfaceVariant;
+
+  factory WidgetLanternTokens.of(
+    AppColorTheme colorTheme,
+    Brightness brightness,
+  ) {
+    final theme = HudaTheme.build(
+      colorTheme: colorTheme,
+      brightness: brightness,
+    );
+    final tokens = theme.extension<HudaTokens>()!;
+    final scheme = theme.colorScheme;
+    return WidgetLanternTokens(
+      chrome: tokens.chrome,
+      chromeEnd: tokens.chromeEnd,
+      lit: tokens.lit,
+      gilt: tokens.gilt,
+      ornament: tokens.ornament,
+      onChrome: tokens.onChrome,
+      surface: scheme.surface,
+      onSurface: scheme.onSurface,
+      onSurfaceVariant: scheme.onSurfaceVariant,
+    );
+  }
+
+  Map<String, String> toJson() => {
+    'chrome': hex(chrome),
+    'chromeEnd': hex(chromeEnd),
+    'lit': hex(lit),
+    'gilt': hex(gilt),
+    'ornament': hex(ornament),
+    'onChrome': hex(onChrome),
+    'surface': hex(surface),
+    'onSurface': hex(onSurface),
+    'onSurfaceVariant': hex(onSurfaceVariant),
+  };
+
+  /// `#AARRGGBB`, the form the native widgets parse.
+  static String hex(Color color) =>
+      '#${color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}';
+}
