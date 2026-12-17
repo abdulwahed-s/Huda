@@ -49,11 +49,6 @@ internal object PrayerWidgetRepository {
     private const val K_NUMERALS = "${PREFIX}prayerWidgetNumerals"
     private const val K_TIME_FORMAT = "${PREFIX}prayer_widget_time_format"
     private const val K_BG_ENABLED = "${PREFIX}prayerWidgetBgEnabled"
-    private const val K_BG_COLOR = "${PREFIX}prayerWidgetBgColor"
-    private const val K_BG_GLASSIFY = "${PREFIX}prayerWidgetBgGlassify"
-    private const val K_BG_ROUNDED = "${PREFIX}prayerWidgetBgRounded"
-    private const val K_CONTENT_COLOR = "${PREFIX}prayerWidgetContentColor"
-    private const val K_HIGHLIGHT_COLOR = "${PREFIX}prayerWidgetHighlightColor"
     private const val K_CONTENT_SIZE = "${PREFIX}prayerWidgetContentSize"
 
     private val OFFSET_KEYS = listOf(
@@ -183,11 +178,6 @@ internal object PrayerWidgetRepository {
             numerals = PrayerWidgetNumerals.fromStorage(p.getString(K_NUMERALS, null)),
             timeFormat = PrayerWidgetTimeFormat.fromStorage(p.getString(K_TIME_FORMAT, null)),
             backgroundEnabled = p.readBoolCompat(K_BG_ENABLED, true),
-            backgroundColor = p.getString(K_BG_COLOR, null),
-            glassify = p.readBoolCompat(K_BG_GLASSIFY, false),
-            rounded = p.readBoolCompat(K_BG_ROUNDED, false),
-            contentColor = p.getString(K_CONTENT_COLOR, null),
-            highlightColor = p.getString(K_HIGHLIGHT_COLOR, null),
             contentSize = p.readIntCompat(K_CONTENT_SIZE, 100),
         )
     }
@@ -314,12 +304,10 @@ internal object PrayerWidgetRepository {
         val language: PrayerWidgetLanguage,
         val numerals: PrayerWidgetNumerals,
         val backgroundEnabled: Boolean,
-        val backgroundColor: String?,
-        val glassify: Boolean,
-        val rounded: Boolean,
-        val contentColor: String?,
-        val highlightColor: String?,
         val contentSize: Int,
+        val appearanceMode: String = "system",
+        val look: PrayerWidgetLook = PrayerWidgetLook.NONE,
+        val needsVerification: Boolean = false,
         val iqamahMinutes: Map<String, Int> = PrayerIqamahWindows.defaults,
         val precomputedDays: Map<String, Map<String, Long>> = emptyMap(),
     ) {
@@ -343,12 +331,10 @@ internal object PrayerWidgetRepository {
             language = language,
             numerals = numerals,
             backgroundEnabled = backgroundEnabled,
-            backgroundColor = backgroundColor,
-            glassify = glassify,
-            rounded = rounded,
-            contentColor = contentColor,
-            highlightColor = highlightColor,
             contentSize = contentSize,
+            appearanceMode = appearanceMode,
+            look = look,
+            needsVerification = needsVerification,
             timeZoneId = timeZoneId,
             locationMode = locationMode,
             timeFormat = timeFormat,
@@ -399,12 +385,10 @@ internal object PrayerWidgetRepository {
                 addProperty("language", language.code)
                 addProperty("numerals", numerals.storage)
                 addProperty("backgroundEnabled", backgroundEnabled)
-                backgroundColor?.let { addProperty("backgroundColor", it) }
-                addProperty("glassify", glassify)
-                addProperty("rounded", rounded)
-                contentColor?.let { addProperty("contentColor", it) }
-                highlightColor?.let { addProperty("highlightColor", it) }
                 addProperty("contentSize", contentSize)
+                addProperty("appearanceMode", appearanceMode)
+                look.colors?.let { add("colors", it) }
+                look.text?.let { add("text", it) }
             })
         }
 
@@ -507,12 +491,16 @@ internal object PrayerWidgetRepository {
                         appearance.requiredString("numerals"),
                     ),
                     backgroundEnabled = appearance.requiredBoolean("backgroundEnabled"),
-                    backgroundColor = appearance.optionalString("backgroundColor"),
-                    glassify = appearance.requiredBoolean("glassify"),
-                    rounded = appearance.requiredBoolean("rounded"),
-                    contentColor = appearance.optionalString("contentColor"),
-                    highlightColor = appearance.optionalString("highlightColor"),
                     contentSize = appearance.requiredInt("contentSize"),
+                    appearanceMode = appearance.optionalString("appearanceMode") ?: "system",
+                    // The garland's colours and words; a bad block only costs
+                    // the fallback, never the prayer times.
+                    look = PrayerWidgetLook(
+                        colors = appearance.get("colors")?.takeIf { it.isJsonObject }?.asJsonObject,
+                        text = appearance.get("text")?.takeIf { it.isJsonObject }?.asJsonObject,
+                    ),
+                    needsVerification = root.get("verificationReasons")
+                        ?.takeIf { it.isJsonArray }?.asJsonArray?.size()?.let { it > 0 } ?: false,
                 )
             }.getOrNull()
 
@@ -546,12 +534,10 @@ internal object PrayerWidgetRepository {
                     language = snapshot.language,
                     numerals = snapshot.numerals,
                     backgroundEnabled = snapshot.backgroundEnabled,
-                    backgroundColor = snapshot.backgroundColor,
-                    glassify = snapshot.glassify,
-                    rounded = snapshot.rounded,
-                    contentColor = snapshot.contentColor,
-                    highlightColor = snapshot.highlightColor,
                     contentSize = snapshot.contentSize,
+                    appearanceMode = snapshot.appearanceMode,
+                    look = snapshot.look,
+                    needsVerification = snapshot.needsVerification,
                 )
         }
     }
@@ -606,6 +592,20 @@ internal data class PrayerNativeLocationCandidate(
     val nonce: String,
 )
 
+/**
+ * The garland's colours (`PrayerWidgetColors.payload` in Dart) and words
+ * (`PrayerWidgetText.payload`), kept as sent and read by
+ * [PrayerGarlandColors] and [PrayerGarlandFormat].
+ */
+internal data class PrayerWidgetLook(
+    val colors: JsonObject?,
+    val text: JsonObject?,
+) {
+    companion object {
+        val NONE = PrayerWidgetLook(null, null)
+    }
+}
+
 internal enum class PrayerWidgetSettingsSource { COMMITTED_PAYLOAD, LEGACY }
 
 internal enum class PrayerLocationMode(val storage: String) {
@@ -647,12 +647,11 @@ internal data class PrayerWidgetSnapshot(
     val language: PrayerWidgetLanguage,
     val numerals: PrayerWidgetNumerals,
     val backgroundEnabled: Boolean,
-    val backgroundColor: String?,
-    val glassify: Boolean,
-    val rounded: Boolean,
-    val contentColor: String?,
-    val highlightColor: String?,
     val contentSize: Int,
+    /** The app's light/dark choice: "light", "dark" or "system". */
+    val appearanceMode: String = "system",
+    val look: PrayerWidgetLook = PrayerWidgetLook.NONE,
+    val needsVerification: Boolean = false,
     val timeZoneId: String? = null,
     val locationMode: PrayerLocationMode = PrayerLocationMode.MANUAL,
     val timeFormat: PrayerWidgetTimeFormat = PrayerWidgetTimeFormat.SYSTEM,
