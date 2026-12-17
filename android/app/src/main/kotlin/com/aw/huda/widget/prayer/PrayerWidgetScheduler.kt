@@ -24,6 +24,7 @@ internal object PrayerWidgetScheduler {
     private const val TAG = "PrayerWidgetScheduler"
     private const val REQUEST_CODE = 0xA01
     private const val LEGACY_REQUEST_CODE_MINUTE_TICK = 0xA02
+    private const val REDRAW_REQUEST_CODE = 0xA03
     internal const val EXTRA_EXPECTED_TRIGGER = "expectedTriggerAtMillis"
     internal const val EXTRA_SETTINGS_REVISION = "settingsRevision"
 
@@ -66,8 +67,22 @@ internal object PrayerWidgetScheduler {
             val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             am.cancel(buildPendingIntent(context, 0L, 0L))
             am.cancel(buildLegacyMinutePendingIntent(context))
+            am.cancel(buildPendingIntent(context, 0L, 0L, REDRAW_REQUEST_CODE))
         }.onFailure { Log.w(TAG, "Alarm cancellation failed", it) }
         PrayerWidgetReliabilityManager.cancelTransitionSafetyNet(context)
+    }
+
+    /**
+     * The garland's next bloom step or line change: cosmetic, so it waits
+     * for the device to wake rather than waking it. [atMillis] null clears it.
+     */
+    fun scheduleRedraw(context: Context, atMillis: Long?) {
+        runCatching {
+            val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val pi = buildPendingIntent(context, atMillis ?: 0L, 0L, REDRAW_REQUEST_CODE)
+            am.cancel(pi)
+            if (atMillis != null) am.set(AlarmManager.RTC, atMillis, pi)
+        }.onFailure { Log.w(TAG, "Redraw alarm failed", it) }
     }
 
     fun ensureAlarmsActive(context: Context): PrayerAlarmScheduleResult = scheduleNext(context)
@@ -161,6 +176,7 @@ internal object PrayerWidgetScheduler {
         context: Context,
         expectedTrigger: Long,
         revision: Long,
+        requestCode: Int = REQUEST_CODE,
     ): PendingIntent {
         val intent = Intent(ACTION_PRAYER_WIDGET_UPDATE).apply {
             component = ComponentName(context, PrayerWidgetReceiver::class.java)
@@ -171,7 +187,7 @@ internal object PrayerWidgetScheduler {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     PendingIntent.FLAG_IMMUTABLE
                 } else 0
-        return PendingIntent.getBroadcast(context, REQUEST_CODE, intent, flags)
+        return PendingIntent.getBroadcast(context, requestCode, intent, flags)
     }
 
     private fun buildLegacyMinutePendingIntent(context: Context): PendingIntent {
