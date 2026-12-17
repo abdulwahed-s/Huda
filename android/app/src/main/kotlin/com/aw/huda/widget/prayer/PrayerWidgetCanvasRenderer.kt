@@ -3,37 +3,48 @@ package com.aw.huda.widget.prayer
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RadialGradient
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.Layout
-import android.text.SpannableString
+import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.text.TextUtils
-import android.text.style.MetricAffectingSpan
-import androidx.core.content.ContextCompat
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.format.DateUtils
 import androidx.core.content.res.ResourcesCompat
 import com.aw.huda.R
+import java.util.Calendar
 import java.util.Date
-import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
+/**
+ * The prayer widget's home-screen faces: "the garland" (owner pick,
+ * 2026-12-10). "Next prayer" holds the countdown in a wreath of roses that
+ * open as the prayer nears; "The day" threads the five prayers on a vine.
+ *
+ * Everything is drawn into one bitmap except the countdown, which stays a
+ * native Chronometer laid over it ([CountdownOverlay]) so it ticks without
+ * redraws. Layouts follow the iOS faces (`PrayerWidgetCelestialViews.swift`)
+ * in the mockup's points: small 170, medium 364×170, large 364×382, and
+ * Android's own 1×1 (100) and 4×1 strip (330×96).
+ */
 internal object PrayerWidgetCanvasRenderer {
     enum class CountdownAlignment { START, CENTER, END }
 
+    /** Where the live countdown sits, in dp of the widget. */
     data class CountdownOverlay(
         val leftDp: Float,
         val topDp: Float,
@@ -43,17 +54,20 @@ internal object PrayerWidgetCanvasRenderer {
         val canvasHeightDp: Float,
         val textSizeDp: Float,
         val color: Int,
+        /** Physical alignment inside the rectangle (START is left). */
         val alignment: CountdownAlignment,
-        val rtl: Boolean,
-        val counterMode: PrayerWidgetCounterMode,
-        val anchorEpochMillis: Long,
-        val stateEndEpochMillis: Long,
+        /** The Chronometer's format, `%s` standing for the time. */
+        val format: String,
+        /** The moment it counts down to: the prayer, or the iqamah's end. */
+        val targetEpochMillis: Long,
     )
 
     data class Rendered(
         val bitmap: Bitmap,
         val accessibilityLabel: String,
         val countdownOverlay: CountdownOverlay?,
+        /** The plate colour, for the container's own background. */
+        val plateColor: Int?,
     )
 
     fun render(
@@ -77,2044 +91,770 @@ internal object PrayerWidgetCanvasRenderer {
             (safeHeight * rasterScale).roundToInt().coerceAtLeast(1),
             Bitmap.Config.ARGB_8888,
         )
-        val state = PrayerWidgetRenderState.build(context, snapshot, now)
-        val theme = PrayerWidgetTheme.resolve(context, snapshot)
-        val palette = PrayerWidgetPaletteResolver.resolve(theme)
-        val drawing = Drawing(
-            context = context,
-            canvas = Canvas(bitmap),
-            widthDp = safeWidth,
-            heightDp = safeHeight,
-            scale = rasterScale,
-            family = family,
-            state = state,
-            palette = palette,
-            glassify = theme.glassify,
-            includeStaticCountdown = includeStaticCountdown,
+        val colors = PrayerGarlandColors.resolve(context, snapshot)
+        val format = PrayerGarlandFormat(context, snapshot)
+        val moment = PrayerGarlandMoment.resolve(snapshot, format, now)
+        val face = Face(
+            context, Canvas(bitmap), safeWidth, safeHeight, rasterScale, family, snapshot,
+            colors, format, moment, includeStaticCountdown,
         )
-        drawing.draw()
-        return Rendered(bitmap, state.accessibilityLabel, drawing.countdownOverlay)
+        face.draw()
+        val label = moment?.let {
+            "${it.targetName}, ${format.time(it.targetDate)}"
+        } ?: format.string("setTitle")
+        return Rendered(
+            bitmap = bitmap,
+            accessibilityLabel = label,
+            countdownOverlay = face.overlay,
+            plateColor = colors.plate.takeIf { snapshot.backgroundEnabled },
+        )
     }
 
-    private class Drawing(
+    private enum class Align { START, CENTER, END }
+
+    private class Face(
         private val context: Context,
         private val canvas: Canvas,
         private val widthDp: Float,
         private val heightDp: Float,
-        private val scale: Float,
+        private val density: Float,
         private val family: WidgetFamily,
-        private val state: PrayerWidgetRenderState,
-        private val palette: PrayerWidgetPalette,
-        private val glassify: Boolean,
+        private val snapshot: PrayerWidgetSnapshot,
+        private val c: PrayerGarlandColors,
+        private val f: PrayerGarlandFormat,
+        private val m: PrayerGarlandMoment?,
         private val includeStaticCountdown: Boolean,
     ) {
-        private val width = dp(widthDp)
-        private val height = dp(heightDp)
-        private val sans = Typeface.create("sans-serif", Typeface.NORMAL)
-        private val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        private val bold = Typeface.create("sans-serif", Typeface.BOLD)
-        private val mono = Typeface.create("monospace", Typeface.BOLD)
-        private val numericTypeface = runCatching {
-            ResourcesCompat.getFont(context, R.font.amiri_bold)
-        }.getOrNull() ?: mono
-        private val amiri = ResourcesCompat.getFont(context, R.font.amiri) ?: Typeface.SERIF
-        private val amiriBold = ResourcesCompat.getFont(context, R.font.amiri_bold)
+        private val width = widthDp * density
+        private val height = heightDp * density
+        private val design: Pair<Float, Float> = when (family) {
+            WidgetFamily.SMALL -> 170f to 170f
+            WidgetFamily.LARGE -> 364f to 382f
+            WidgetFamily.CIRCULAR -> 100f to 100f
+            WidgetFamily.RECTANGULAR -> 330f to 96f
+            WidgetFamily.MEDIUM -> 364f to 170f
+        }
+
+        /** One design point in pixels; the design box is centred in the widget. */
+        private val u = min(width / design.first, height / design.second)
+        private val ox = (width - design.first * u) / 2f
+        private val oy = (height - design.second * u) / 2f
+        private val dw = design.first
+
+        /** The Content size setting, for text. */
+        private val ts = snapshot.contentSize.coerceIn(60, 140) / 100f
+        private val rtl = f.rtl
+        private val draw = PrayerGarlandDraw(canvas, c)
+        private val regular: Typeface =
+            ResourcesCompat.getFont(context, R.font.amiri) ?: Typeface.SERIF
+        private val bold: Typeface = ResourcesCompat.getFont(context, R.font.amiri_bold)
             ?: Typeface.create(Typeface.SERIF, Typeface.BOLD)
-        private val contentScale = state.contentScale
-        private val outerCornerRadiusDp = (
-                context.resources.getDimension(R.dimen.prayer_widget_outer_corner_radius) /
-                        context.resources.displayMetrics.density.coerceAtLeast(0.1f)
-                )
-        var countdownOverlay: CountdownOverlay? = null
+
+        var overlay: CountdownOverlay? = null
             private set
 
+        /** Design x to pixels, mirrored in right-to-left languages. */
+        private fun x(value: Float) = ox + (if (rtl) dw - value else value) * u
+        private fun y(value: Float) = oy + value * u
+
+        private val cornerRadius = context.resources.getDimension(R.dimen.prayer_widget_outer_corner_radius) /
+                context.resources.displayMetrics.density * density
+
         fun draw() {
-            drawAtmosphere()
-            if (widthDp < 56f || heightDp < 48f) {
-                drawEmergency()
-                return
-            }
-            if (state.empty) {
-                drawEmpty()
-                return
-            }
-            when (state.design) {
-                PrayerWidgetDesign.HERO -> drawSpotlight()
-                PrayerWidgetDesign.COMPACT -> drawAlmanac()
-            }
-        }
-
-        private fun drawAtmosphere() {
-            val radius = dp(min(outerCornerRadiusDp, min(widthDp, heightDp) / 2f))
-            val bounds = RectF(0f, 0f, width, height)
-            val clip = Path().apply { addRoundRect(bounds, radius, radius, Path.Direction.CW) }
+            // Everything stays inside the widget's rounded corners.
             canvas.save()
-            canvas.clipPath(clip)
-
-            if (!palette.transparent) {
-                val base = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    shader = LinearGradient(
-                        0f,
-                        0f,
-                        width,
-                        height,
-                        if (state.design == PrayerWidgetDesign.HERO) {
-                            intArrayOf(palette.surface, palette.gradientEnd, palette.gradientEnd)
-                        } else {
-                            intArrayOf(palette.raised, palette.surface, palette.gradientEnd)
-                        },
-                        floatArrayOf(0f, 0.55f, 1f),
-                        Shader.TileMode.CLAMP,
-                    )
-                }
-                canvas.drawRect(bounds, base)
-            }
-
-            val accentCenterX =
-                if (state.design == PrayerWidgetDesign.HERO) width * 0.78f else width * 0.12f
-            val accentCenterY =
-                if (state.design == PrayerWidgetDesign.HERO) height * 0.30f else height * 0.04f
-            val atmosphereAlpha =
-                if (palette.transparent) 0.08f else if (palette.isLight) 0.16f else 0.24f
-            canvas.drawRect(bounds, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = RadialGradient(
-                    accentCenterX,
-                    accentCenterY,
-                    maxOf(width, height) * 0.72f,
-                    PrayerWidgetPaletteResolver.withAlpha(palette.accent, atmosphereAlpha),
-                    Color.TRANSPARENT,
-                    Shader.TileMode.CLAMP,
-                )
+            canvas.clipPath(android.graphics.Path().apply {
+                addRoundRect(RectF(0f, 0f, width, height), cornerRadius, cornerRadius, android.graphics.Path.Direction.CW)
             })
-            canvas.drawRect(bounds, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = RadialGradient(
-                    width * 0.92f,
-                    0f,
-                    maxOf(width, height) * 0.42f,
-                    PrayerWidgetPaletteResolver.withAlpha(
-                        palette.gold,
-                        if (palette.transparent) 0.05f else 0.15f
-                    ),
-                    Color.TRANSPARENT,
-                    Shader.TileMode.CLAMP,
-                )
-            })
-
-            if (glassify && !palette.transparent) {
-                canvas.drawRect(bounds, Paint().apply {
-                    shader = LinearGradient(
-                        0f,
-                        0f,
-                        0f,
-                        height,
-                        PrayerWidgetPaletteResolver.withAlpha(Color.WHITE, 0.09f),
-                        Color.TRANSPARENT,
-                        Shader.TileMode.CLAMP,
-                    )
-                })
-            }
-            drawGeometry()
+            drawFace()
             canvas.restore()
+        }
 
-            val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        private fun drawFace() {
+            plate()
+            val moment = m
+            when {
+                moment == null -> empty()
+                snapshot.design == PrayerWidgetDesign.HERO -> when (family) {
+                    WidgetFamily.SMALL -> nextSmall(moment)
+                    WidgetFamily.MEDIUM -> nextMedium(moment)
+                    WidgetFamily.LARGE -> nextLarge(moment)
+                    WidgetFamily.CIRCULAR -> nextTiny(moment)
+                    WidgetFamily.RECTANGULAR -> nextStrip(moment)
+                }
+                else -> when (family) {
+                    WidgetFamily.SMALL -> dayColumn(moment, large = false)
+                    WidgetFamily.LARGE -> dayColumn(moment, large = true)
+                    WidgetFamily.MEDIUM -> dayRow(moment, strip = false)
+                    WidgetFamily.RECTANGULAR -> dayRow(moment, strip = true)
+                    WidgetFamily.CIRCULAR -> dayTiny(moment)
+                }
+            }
+        }
+
+        // MARK: plate
+
+        private fun plate() {
+            if (!snapshot.backgroundEnabled) return
+            val light = lightPoint()
+            draw.plate(width, height, light?.first, light?.second, m?.progress ?: 0.25f)
+            val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE
-                strokeWidth = dp(1f)
-                shader = LinearGradient(
-                    0f,
-                    0f,
-                    width,
-                    height,
-                    intArrayOf(
-                        PrayerWidgetPaletteResolver.withAlpha(palette.accent, 0.58f),
-                        PrayerWidgetPaletteResolver.withAlpha(palette.text, 0.10f),
-                        PrayerWidgetPaletteResolver.withAlpha(palette.gold, 0.34f),
-                    ),
-                    null,
-                    Shader.TileMode.CLAMP,
-                )
+                strokeWidth = density
+                color = c.rim
             }
-            val borderInset = dp(1f)
-            canvas.drawRoundRect(
-                RectF(borderInset, borderInset, width - borderInset, height - borderInset),
-                (radius - borderInset).coerceAtLeast(0f),
-                (radius - borderInset).coerceAtLeast(0f),
-                stroke,
-            )
-            val inner = dp(2f)
-            canvas.drawRoundRect(
-                RectF(inner, inner, width - inner, height - inner),
-                (radius - inner).coerceAtLeast(0f),
-                (radius - inner).coerceAtLeast(0f),
-                Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.STROKE
-                    strokeWidth = dp(0.7f)
-                    color = PrayerWidgetPaletteResolver.withAlpha(
-                        palette.text,
-                        if (palette.isLight) 0.12f else 0.075f,
-                    )
-                },
-            )
+            val rect = RectF(0f, 0f, width, height)
+            rect.inset(density / 2f, density / 2f)
+            canvas.drawRoundRect(rect, cornerRadius, cornerRadius, rim)
         }
 
-        private fun drawGeometry() {
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = dp(0.8f)
-                strokeCap = Paint.Cap.ROUND
+        /**
+         * Where the plate's light comes from, in pixels: the wreath's head,
+         * the next prayer's rose on the vine, or the lone rose with no
+         * location. Mirrors the faces' geometry below.
+         */
+        private fun lightPoint(): Pair<Float, Float>? {
+            val moment = m ?: return emptyRose().let { (cx, cy, _) -> x(cx) to y(cy) }
+            fun head(cx: Float, cy: Float, r: Float): Pair<Float, Float> {
+                val a = PrayerGarlandDraw.angle(moment.progress, rtl)
+                return x(cx) + r * u * cos(a) to y(cy) + r * u * sin(a)
             }
-            if (state.design == PrayerWidgetDesign.HERO) {
-                paint.color = PrayerWidgetPaletteResolver.withAlpha(
-                    palette.accent,
-                    if (palette.isLight) 0.16f else 0.12f,
-                )
-                val horizon = Path().apply {
-                    moveTo(-width * 0.08f, height * 0.73f)
-                    cubicTo(
-                        width * 0.24f,
-                        height * 0.54f,
-                        width * 0.67f,
-                        height * 0.56f,
-                        width * 1.08f,
-                        height * 0.78f
-                    )
-                }
-                canvas.drawPath(horizon, paint)
-                if (family != WidgetFamily.CIRCULAR && family != WidgetFamily.SMALL) {
-                    paint.color = PrayerWidgetPaletteResolver.withAlpha(palette.gold, 0.075f)
-                    canvas.drawOval(
-                        RectF(width * 0.47f, -height * 0.38f, width * 1.21f, height * 0.72f),
-                        paint,
-                    )
-                }
-            } else {
-                paint.color = PrayerWidgetPaletteResolver.withAlpha(
-                    palette.gold,
-                    if (palette.isLight) 0.13f else 0.075f,
-                )
-                canvas.drawLine(width * 0.18f, 0f, width * 0.18f, height, paint)
-                if (family != WidgetFamily.CIRCULAR && family != WidgetFamily.SMALL) {
-                    repeat(4) { index ->
-                        val y = height * (0.20f + index * 0.19f)
-                        canvas.drawLine(0f, y, width, y, paint)
-                    }
-                    drawStar(width * 0.96f, height * 0.03f, min(width, height) * 0.20f, paint)
-                }
+            if (snapshot.design == PrayerWidgetDesign.HERO) return when (family) {
+                WidgetFamily.SMALL -> head(85f, 85f, 60f)
+                WidgetFamily.MEDIUM -> head(86f, 85f, 60f)
+                WidgetFamily.LARGE -> head(dw / 2f, 162f, 102f)
+                WidgetFamily.CIRCULAR -> head(50f, 50f, 36f)
+                WidgetFamily.RECTANGULAR -> head(50f, 48f, 31f)
+            }
+            val i = moment.five.indexOfFirst { (kind, date) -> moment.state(kind, date) == PrayerRoseState.NEXT }
+            if (i < 0) return null
+            return when (family) {
+                WidgetFamily.SMALL -> x(22f) to y(32f + i * 26f + 13f)
+                WidgetFamily.LARGE -> x(30f) to y(92f + i * 40f + 20f)
+                WidgetFamily.MEDIUM -> x(22f + (i + 0.5f) * (dw - 44f) / 5f) to y(78f)
+                WidgetFamily.RECTANGULAR -> x(12f + (i + 0.5f) * (dw - 24f) / 5f) to y(30f)
+                WidgetFamily.CIRCULAR -> x(50f) to y(36f)
             }
         }
 
-        private fun drawStar(cx: Float, cy: Float, radius: Float, paint: Paint) {
-            val path = Path()
-            repeat(16) { index ->
-                val angle = -PI / 2 + index * PI / 8
-                val r = if (index % 2 == 0) radius else radius * 0.46f
-                val x = cx + cos(angle).toFloat() * r
-                val y = cy + sin(angle).toFloat() * r
-                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
-            }
-            path.close()
-            canvas.drawPath(path, paint)
-        }
+        // MARK: Next prayer
 
-        private fun verticalFrame(
-            referenceHeight: Float,
-            minScale: Float = 0.50f,
-            maxScale: Float = 1.16f,
-        ): VerticalFrame {
-            val scale = (heightDp / referenceHeight).coerceIn(minScale, maxScale)
-            return VerticalFrame(
-                top = (heightDp - referenceHeight * scale) / 2f,
-                scale = scale,
-            )
-        }
+        /** The name, countdown and line under it, centred on ([cx], [cy]) in design points. */
+        /** The saved location needs checking in the app. */
+        private val verify = snapshot.needsVerification
 
-        // Tall full-page widgets (e.g. 304x584dp) would otherwise leave ~80dp empty
-        // above and below the 360dp reference layout. Text keeps its base size; only
-        // boxes and spacing grow.
-        private val LARGE_MAX_SCALE = 1.40f
-
-        private data class VerticalFrame(
-            val top: Float,
-            val scale: Float,
-        ) {
-            fun y(value: Float): Float = top + value * scale
-            fun h(value: Float): Float = value * scale
-        }
-
-        private fun drawSpotlight() = when (family) {
-            WidgetFamily.CIRCULAR -> drawSpotlightOneByOne()
-            WidgetFamily.RECTANGULAR -> drawSpotlightWidth()
-            WidgetFamily.SMALL -> drawSpotlightSmall()
-            WidgetFamily.MEDIUM -> drawSpotlightMedium()
-            WidgetFamily.LARGE -> drawSpotlightLarge()
-        }
-
-        private fun drawAlmanac() = when (family) {
-            WidgetFamily.CIRCULAR -> drawAlmanacOneByOne()
-            WidgetFamily.RECTANGULAR -> drawAlmanacWidth()
-            WidgetFamily.SMALL -> drawAlmanacSmall()
-            WidgetFamily.MEDIUM -> drawAlmanacMedium()
-            WidgetFamily.LARGE -> drawAlmanacLarge()
-        }
-
-        private fun drawSpotlightOneByOne() {
-            val next = state.next ?: return
-            val frame = verticalFrame(
-                referenceHeight = 96f,
-                maxScale = (widthDp / 96f).coerceIn(0.55f, 1.12f),
-            )
-            drawCelestial(next.kind, widthDp / 2f - 8.5f, frame.y(9f), 17f)
-            text(
-                next.name.uppercase(locale()),
-                8f,
-                frame.y(31f),
-                widthDp - 16f,
-                frame.h(12f),
-                9.5f,
-                palette.text,
-                medium,
-                Align.CENTER
-            )
-            formattedNumericText(
-                next.formattedTime,
-                7f,
-                frame.y(46f),
-                widthDp - 14f,
-                frame.h(22f),
-                20f,
-                palette.text,
-                Align.CENTER
-            )
-            pill(17f, frame.y(75f), widthDp - 34f, frame.h(16f), palette.accent, 0.10f, 8f)
-            countdownText(
-                state.compactCountdown,
-                18f,
-                frame.y(76f),
-                widthDp - 36f,
-                frame.h(14f),
-                9f,
-                Align.CENTER,
-            )
-        }
-
-        private fun drawSpotlightWidth() {
-            val next = state.next ?: return
-            val frame = verticalFrame(96f, minScale = 0.50f, maxScale = 1.16f)
-            if (widthDp < 320f) {
-                drawSpotlightNarrowWidth(next, frame)
-                return
-            }
-            val padding = 12f
-            val contentStart = padding + 60f
-            val countdownWidth = (widthDp * 0.30f).coerceIn(96f, 112f)
-            val countdownX = widthDp - padding - countdownWidth
-            val prayerWidth = (countdownX - contentStart - 10f).coerceAtLeast(42f)
-            drawCelestial(next.kind, padding, frame.y(28f), 40f)
-            line(padding + 48f, frame.y(18f), padding + 48f, frame.y(78f), palette.text, 0.12f)
-            label(
-                PrayerWidgetLocalization.string(state.primaryLabelKey, state.locale),
-                contentStart,
-                frame.y(20f),
-                prayerWidth,
-                frame.h(10f),
-                7f
-            )
-            text(
-                next.name,
-                contentStart,
-                frame.y(33f),
-                prayerWidth,
-                frame.h(18f),
-                15f,
-                palette.text,
-                bold,
-                Align.START
-            )
-            formattedNumericText(
-                next.formattedTime,
-                contentStart,
-                frame.y(53f),
-                prayerWidth,
-                frame.h(23f),
-                17f,
-                palette.text,
-                Align.START
-            )
-            label(
-                PrayerWidgetLocalization.string(state.counterLabelKey, state.locale),
-                countdownX,
-                frame.y(25f),
-                countdownWidth,
-                frame.h(10f),
-                6.5f,
-                Align.END
-            )
-            countdownText(
-                state.countdown,
-                countdownX,
-                frame.y(39f),
-                countdownWidth,
-                frame.h(29f),
-                18f,
-                Align.END,
-            )
-        }
-
-        private fun drawSpotlightNarrowWidth(
-            next: PrayerWidgetRenderItem,
-            frame: VerticalFrame,
-        ) {
-            val padding = 9f
-            val showMark = widthDp >= 200f
-            val contentX = if (showMark) 54f else padding
-            if (showMark) {
-                drawCelestial(next.kind, padding, frame.y(32f), 32f)
-                line(47f, frame.y(24f), 47f, frame.y(72f), palette.text, 0.12f)
-            }
-
-            val countdownWidth = if (showMark) {
-                (widthDp * 0.34f).coerceIn(76f, 96f)
-            } else {
-                (widthDp * 0.45f).coerceIn(60f, 76f)
-            }
-            val countdownX = widthDp - padding - countdownWidth
-            val primaryWidth = (countdownX - contentX - 5f).coerceAtLeast(24f)
-
-            label(
-                PrayerWidgetLocalization.string(state.primaryLabelKey, state.locale),
-                contentX,
-                frame.y(23f),
-                primaryWidth,
-                frame.h(10f),
-                6.3f,
-            )
-            text(
-                next.name,
-                contentX,
-                frame.y(35f),
-                primaryWidth,
-                frame.h(18f),
-                13f,
-                palette.text,
-                bold,
-                Align.START,
-            )
-            formattedNumericText(
-                next.formattedTime,
-                contentX,
-                frame.y(54f),
-                primaryWidth,
-                frame.h(21f),
-                14f,
-                palette.text,
-                Align.START,
-            )
-            label(
-                PrayerWidgetLocalization.string(state.counterLabelKey, state.locale),
-                countdownX,
-                frame.y(27f),
-                countdownWidth,
-                frame.h(10f),
-                5.7f,
-                Align.END,
-            )
-            countdownText(
-                state.countdown,
-                countdownX,
-                frame.y(39f),
-                countdownWidth,
-                frame.h(27f),
-                if (showMark) 13.5f else 12.5f,
-                Align.END,
-            )
-        }
-
-        private fun drawSpotlightSmall() {
-            val next = state.next ?: return
-            val frame = verticalFrame(170f, minScale = 0.82f, maxScale = 1.16f)
-            drawSpotlightHeader(12f, frame.y(10f), compact = true)
-            label(
-                PrayerWidgetLocalization.string(state.primaryLabelKey, state.locale),
-                12f,
-                frame.y(39f),
-                widthDp - 24f,
-                frame.h(13f),
-                8f
-            )
-            text(
-                next.name,
-                12f,
-                frame.y(51f),
-                widthDp - 24f,
-                frame.h(28f),
-                22f,
-                palette.text,
-                headlineTypeface(),
-                Align.START
-            )
-            formattedNumericText(
-                next.formattedTime,
-                12f,
-                frame.y(78f),
-                widthDp - 24f,
-                frame.h(32f),
-                27f,
-                palette.text,
-                Align.START
-            )
-            drawCountdownBand(12f, frame.y(115f), widthDp - 24f, frame.h(29f), compact = true)
-            state.afterNext?.let { after ->
-                drawPhaseDot(after.kind, 13f, frame.y(150f), 11f, false)
-                text(
-                    after.name,
-                    29f,
-                    frame.y(148f),
-                    widthDp * 0.44f,
-                    frame.h(16f),
-                    9f,
-                    palette.secondary,
-                    medium,
-                    Align.START
-                )
-                formattedNumericText(
-                    after.formattedTime,
-                    widthDp * 0.61f,
-                    frame.y(148f),
-                    widthDp * 0.31f,
-                    frame.h(16f),
-                    9f,
-                    palette.secondary,
-                    Align.END
-                )
-            }
-        }
-
-        private fun drawSpotlightMedium() {
-            val next = state.next ?: return
-            val frame = verticalFrame(170f, minScale = 0.82f, maxScale = 1.16f)
-            val dividerX = widthDp * if (widthDp < 320f) 0.50f else 0.55f
-            drawSpotlightHeader(14f, frame.y(11f), compact = true, maxWidth = dividerX - 28f)
-            label(
-                PrayerWidgetLocalization.string(state.primaryLabelKey, state.locale),
-                14f,
-                frame.y(43f),
-                dividerX - 28f,
-                frame.h(13f),
-                8f
-            )
-            text(
-                next.name,
-                14f,
-                frame.y(55f),
-                dividerX - 28f,
-                frame.h(31f),
-                25f,
-                palette.text,
-                headlineTypeface(),
-                Align.START
-            )
-            formattedNumericText(
-                next.formattedTime,
-                14f,
-                frame.y(84f),
-                dividerX - 28f,
-                frame.h(37f),
-                29f,
-                palette.text,
-                Align.START
-            )
-            drawCountdownBand(14f, frame.y(131f), dividerX - 28f, frame.h(28f), compact = true)
-            line(dividerX, frame.y(12f), dividerX, frame.y(158f), palette.text, 0.11f)
-            val rows = listOfNotNull(state.current, state.next, state.afterNext)
-            val rowHeight = 38f
-            val startY = (170f - rows.size * rowHeight) / 2f
-            rows.forEachIndexed { index, item ->
-                drawTimelineRow(
-                    item,
-                    dividerX + 11f,
-                    frame.y(startY + index * rowHeight),
-                    widthDp - dividerX - 23f,
-                    frame.h(31f),
-                    item.kind == state.next.kind,
-                    when (item.kind) {
-                        state.current?.kind -> PrayerWidgetLocalization.string(
-                            "current",
-                            state.locale
-                        )
-
-                        state.next.kind -> PrayerWidgetLocalization.string(
-                            state.primaryLabelKey,
-                            state.locale
-                        )
-
-                        else -> null
-                    },
-                )
-                if (index < rows.lastIndex) {
-                    line(
-                        dividerX + 18f,
-                        frame.y(startY + index * rowHeight + 32f),
-                        dividerX + 18f,
-                        frame.y(startY + index * rowHeight + 38f),
-                        palette.line,
-                        0.28f,
-                    )
-                }
-            }
-        }
-
-        private fun drawSpotlightLarge() {
-            val next = state.next ?: return
-            val frame = verticalFrame(360f, minScale = 0.90f, maxScale = LARGE_MAX_SCALE)
-            drawSpotlightHeader(16f, frame.y(14f), compact = false)
-            label(
-                PrayerWidgetLocalization.string(state.primaryLabelKey, state.locale),
-                16f,
-                frame.y(59f),
-                widthDp * 0.55f,
-                frame.h(15f),
-                9f
-            )
-            text(
-                next.name,
-                16f,
-                frame.y(73f),
-                widthDp * 0.60f,
-                frame.h(45f),
-                36f,
-                palette.text,
-                headlineTypeface(),
-                Align.START
-            )
-            formattedNumericText(
-                next.formattedTime,
-                16f,
-                frame.y(115f),
-                widthDp * 0.62f,
-                frame.h(46f),
-                35f,
-                palette.text,
-                Align.START
-            )
-            drawCelestial(next.kind, widthDp - 100f, frame.y(78f), 72f)
-            drawCountdownBand(16f, frame.y(166f), widthDp - 32f, frame.h(44f), compact = false)
-            label(
-                PrayerWidgetLocalization.string("schedule", state.locale),
-                16f,
-                frame.y(214f),
-                widthDp - 32f,
-                frame.h(11f),
-                8f
-            )
-            val gap = 8f
-            val cellW = (widthDp - 32f - gap) / 2f
-            val gridY = 228f
-            val rowGap = 4f
-            val cellH = (360f - gridY - 14f - rowGap * 2f) / 3f
-            state.schedule.forEachIndexed { index, item ->
-                val col = index % 2
-                val row = index / 2
-                drawScheduleCell(
-                    item,
-                    16f + col * (cellW + gap),
-                    frame.y(gridY + row * (cellH + rowGap)),
-                    cellW,
-                    frame.h(cellH),
-                    item.kind == next.kind,
-                    compact = true,
-                    prominent = true,
-                )
-            }
-        }
-
-        private fun drawAlmanacOneByOne() {
-            val next = state.next ?: return
-            val frame = verticalFrame(
-                referenceHeight = 96f,
-                maxScale = (widthDp / 96f).coerceIn(0.55f, 1.12f),
-            )
-            label(
-                state.weekday,
-                9f,
-                frame.y(13f),
-                widthDp * 0.45f,
-                frame.h(13f),
-                7f,
-                Align.START,
-                palette.gold
-            )
-            text(
-                state.dateBadge,
-                widthDp - 35f,
-                frame.y(10f),
-                27f,
-                frame.h(18f),
-                16f,
-                palette.text,
-                amiriBold,
-                Align.END
-            )
-            line(9f, frame.y(31f), widthDp - 9f, frame.y(31f), palette.gold, 0.34f)
-            drawPhaseDot(next.kind, 9f, frame.y(39f), 9f, true)
-            text(
-                next.name,
-                22f,
-                frame.y(36f),
-                widthDp - 30f,
-                frame.h(23f),
-                12f,
-                palette.text,
-                amiriBold,
-                Align.START
-            )
-            formattedNumericText(
-                next.formattedTime,
-                8f,
-                frame.y(60f),
-                widthDp - 16f,
-                frame.h(27f),
-                18f,
-                palette.text,
-                Align.START
-            )
-        }
-
-        private fun drawAlmanacWidth() {
-            val next = state.next ?: return
-            val frame = verticalFrame(96f, minScale = 0.50f, maxScale = 1.16f)
-            if (widthDp < 320f) {
-                drawAlmanacNarrowWidth(next, frame)
-                return
-            }
-            val countdownWidth = (widthDp * 0.30f).coerceIn(98f, 112f)
-            val countdownX = widthDp - 12f - countdownWidth
-            val contentX = 76f
-            val prayerWidth = (countdownX - contentX - 8f).coerceAtLeast(42f)
-            label(
-                state.weekday,
-                13f,
-                frame.y(22f),
-                42f,
-                frame.h(11f),
-                7f,
-                Align.CENTER,
-                palette.gold
-            )
-            text(
-                state.dateBadge,
-                13f,
-                frame.y(34f),
-                42f,
-                frame.h(34f),
-                27f,
-                palette.text,
-                amiriBold,
-                Align.CENTER
-            )
-            line(64f, frame.y(18f), 64f, frame.y(78f), palette.gold, 0.34f)
-            label(
-                PrayerWidgetLocalization.string(state.primaryLabelKey, state.locale),
-                contentX,
-                frame.y(20f),
-                prayerWidth,
-                frame.h(10f),
-                7f
-            )
-            text(
-                next.name,
-                contentX,
-                frame.y(33f),
-                prayerWidth,
-                frame.h(18f),
-                14.5f,
-                palette.text,
-                amiriBold,
-                Align.START
-            )
-            formattedNumericText(
-                next.formattedTime,
-                contentX,
-                frame.y(53f),
-                prayerWidth,
-                frame.h(23f),
-                15.5f,
-                palette.text,
-                Align.START
-            )
-            label(
-                PrayerWidgetLocalization.string(state.counterLabelKey, state.locale),
-                countdownX,
-                frame.y(25f),
-                countdownWidth,
-                frame.h(10f),
-                6.5f,
-                Align.END
-            )
-            countdownText(
-                state.countdown,
-                countdownX,
-                frame.y(39f),
-                countdownWidth,
-                frame.h(29f),
-                18f,
-                Align.END,
-            )
-        }
-
-        private fun drawAlmanacNarrowWidth(
-            next: PrayerWidgetRenderItem,
-            frame: VerticalFrame,
-        ) {
-            val padding = 9f
-            val showDate = widthDp >= 200f
-            val contentX = if (showDate) 57f else padding
-            if (showDate) {
-                label(
-                    state.weekday,
-                    padding,
-                    frame.y(23f),
-                    36f,
-                    frame.h(10f),
-                    6.2f,
-                    Align.CENTER,
-                    palette.gold,
-                )
-                text(
-                    state.dateBadge,
-                    padding,
-                    frame.y(35f),
-                    36f,
-                    frame.h(30f),
-                    23f,
-                    palette.text,
-                    amiriBold,
-                    Align.CENTER,
-                )
-                line(49f, frame.y(22f), 49f, frame.y(74f), palette.gold, 0.34f)
-            }
-
-            val countdownWidth = if (showDate) {
-                (widthDp * 0.34f).coerceIn(76f, 96f)
-            } else {
-                (widthDp * 0.45f).coerceIn(60f, 76f)
-            }
-            val countdownX = widthDp - padding - countdownWidth
-            val primaryWidth = (countdownX - contentX - 5f).coerceAtLeast(24f)
-            label(
-                PrayerWidgetLocalization.string(state.primaryLabelKey, state.locale),
-                contentX,
-                frame.y(25f),
-                primaryWidth,
-                frame.h(10f),
-                6.2f,
-            )
-            text(
-                next.name,
-                contentX,
-                frame.y(37f),
-                primaryWidth,
-                frame.h(18f),
-                13f,
-                palette.text,
-                amiriBold,
-                Align.START,
-            )
-            formattedNumericText(
-                next.formattedTime,
-                contentX,
-                frame.y(56f),
-                primaryWidth,
-                frame.h(19f),
-                13f,
-                palette.text,
-                Align.START,
-            )
-            label(
-                PrayerWidgetLocalization.string(state.counterLabelKey, state.locale),
-                countdownX,
-                frame.y(27f),
-                countdownWidth,
-                frame.h(10f),
-                5.7f,
-                Align.END,
-            )
-            countdownText(
-                state.countdown,
-                countdownX,
-                frame.y(39f),
-                countdownWidth,
-                frame.h(27f),
-                12.5f,
-                Align.END,
-            )
-        }
-
-        private fun drawAlmanacSmall() {
-            val frame = verticalFrame(170f, minScale = 0.82f, maxScale = 1.16f)
-            drawDateHeader(11f, frame.y(10f), compact = true)
-            drawNextBand(11f, frame.y(62f), widthDp - 22f, frame.h(39f), compact = true)
-            val contextRows = listOfNotNull(state.current, state.next, state.afterNext)
-            contextRows.forEachIndexed { index, item ->
-                drawRuleRow(
-                    item,
-                    12f,
-                    frame.y(108f + index * 18f),
-                    widthDp - 24f,
-                    frame.h(17f),
-                    item.kind == state.next?.kind,
-                )
-            }
-        }
-
-        private fun drawAlmanacMedium() {
-            val frame = verticalFrame(170f, minScale = 0.82f, maxScale = 1.16f)
-            drawDateHeader(12f, frame.y(8f), compact = true)
+        /**
+         * "Location to verify" with its hollow rose, in gilt, in place of a
+         * line the face already has (owner pick "V1", 2026-12-10). Returns
+         * the width it took.
+         */
+        private fun note(key: String, left: Float, baseline: Float, w: Float, size: Float, align: Align = Align.START): Float {
+            val glyph = size * 0.85f * ts
             val gap = 4f
-            val cellW = (widthDp - 24f - gap * 2f) / 3f
-            val cellH = 34f
-            state.schedule.forEachIndexed { index, item ->
-                val col = index % 3
-                val row = index / 3
-                drawScheduleCell(
-                    item,
-                    12f + col * (cellW + gap),
-                    frame.y(55f + row * (cellH + gap)),
-                    cellW,
-                    frame.h(cellH),
-                    item.kind == state.next?.kind,
-                    compact = true,
-                    inline = widthDp >= 320f,
-                )
+            val words = f.string(key)
+            val wordsWidth = min(measure(words, size, false), w - glyph - gap)
+            val total = glyph + gap + wordsWidth
+            val start = when (align) {
+                Align.START -> left
+                Align.CENTER -> left + (w - total) / 2f
+                Align.END -> left + w - total
             }
-            drawNextBand(12f, frame.y(131f), widthDp - 24f, frame.h(31f), compact = true)
+            draw.hollowRose(x(start + glyph / 2f), y(baseline - size * ts * 0.32f), glyph / 2f * u, c.gilt, 0.9f * u)
+            text(words, start + glyph + gap, baseline, wordsWidth + 1f, size, c.gilt)
+            return total
         }
 
-        private fun drawAlmanacLarge() {
-            val frame = verticalFrame(360f, minScale = 0.90f, maxScale = LARGE_MAX_SCALE)
-            drawDateHeader(16f, frame.y(16f), compact = false)
-            drawNextBand(16f, frame.y(91f), widthDp - 32f, frame.h(59f), compact = false)
-            label(
-                PrayerWidgetLocalization.string("prayer_table", state.locale),
-                16f,
-                frame.y(166f),
-                widthDp - 32f,
-                frame.h(12f),
-                8f
-            )
-            val gap = 7f
-            val cellW = (widthDp - 32f - gap * 2f) / 3f
-            val gridY = 182f
-            val rowGap = 7f
-            val nightY = 307f
-            val cellH = (nightY - 16f - gridY - rowGap) / 2f
-            state.schedule.forEachIndexed { index, item ->
-                val col = index % 3
-                val row = index / 3
-                drawScheduleCell(
-                    item,
-                    16f + col * (cellW + gap),
-                    frame.y(gridY + row * (cellH + rowGap)),
-                    cellW,
-                    frame.h(cellH),
-                    item.kind == state.next?.kind,
-                    compact = frame.h(cellH) < 47f,
-                )
+        private fun heart(moment: PrayerGarlandMoment, cx: Float, cy: Float, w: Float, name: Float, count: Float, sub: Float, noteInSub: Boolean = true) {
+            val hName = name * 1.25f * ts
+            val hCount = count * 1.12f * ts
+            val hSub = if (sub > 0f) sub * 1.25f * ts + 3f else 0f
+            var top = cy - (hName + hCount + hSub) / 2f
+            text(moment.targetName, cx - w / 2f, top + hName * 0.74f, w, name, c.accent, bold = true, align = Align.CENTER)
+            top += hName
+            countdown(moment, cx - w / 2f, top + hCount * 0.78f, w, count, c.ink, Align.CENTER)
+            top += hCount
+            if (sub > 0f && verify && noteInSub) {
+                note("verifyShort", cx - w / 2f, top + 3f + sub * 1.25f * ts * 0.74f, w, sub * 0.92f, Align.CENTER)
+            } else if (sub > 0f) {
+                text(moment.sub, cx - w / 2f, top + 3f + sub * 1.25f * ts * 0.74f, w, sub, c.muted, align = Align.CENTER)
             }
-            line(
-                16f,
-                frame.y(nightY - 11f),
-                widthDp - 16f,
-                frame.y(nightY - 11f),
-                palette.gold,
-                0.24f
-            )
-            val nightGap = 10f
-            val nightW = (widthDp - 32f - nightGap) / 2f
-            drawNightCell(
-                PrayerWidgetLocalization.string("middle_of_night", state.locale),
-                state.middleOfNight ?: "--:--",
-                PrayerKind.ISHA,
-                16f,
-                frame.y(nightY),
-                nightW,
-                frame.h(45f),
-            )
-            drawNightCell(
-                PrayerWidgetLocalization.string("last_third_night", state.locale),
-                state.lastThirdOfNight ?: "--:--",
-                PrayerKind.FAJR,
-                16f + nightW + nightGap,
-                frame.y(nightY),
-                nightW,
-                frame.h(45f),
-            )
         }
 
-        private fun drawSpotlightHeader(
-            x: Float,
-            y: Float,
-            compact: Boolean,
-            maxWidth: Float = widthDp - x * 2f
-        ) {
-            val mark = if (compact) 17f else 20f
-            drawHudaMark(x, y, mark)
-            if (compact) {
-                text(
-                    PrayerWidgetLocalization.string("huda", state.locale).uppercase(locale()),
-                    x + mark + 6f,
-                    y,
-                    maxWidth * 0.58f,
-                    mark,
-                    8f,
-                    palette.secondary,
-                    medium,
-                    Align.START,
+        private fun nextSmall(moment: PrayerGarlandMoment) {
+            draw.garland(x(85f), y(85f), 60f * u, PrayerGarlandDraw.ROSES_SMALL, moment.progress, rtl, u)
+            heart(moment, 85f, 85f, 104f, 12.5f, 30f, 10.5f)
+        }
+
+        private fun nextMedium(moment: PrayerGarlandMoment) {
+            draw.garland(x(86f), y(85f), 60f * u, PrayerGarlandDraw.ROSES_SMALL, moment.progress, rtl, u)
+            heart(moment, 86f, 85f, 104f, 13f, 32f, 0f)
+            val rows = moment.nextRows()
+            val left = 180f
+            val right = dw - 22f
+            val rowH = 13f * 1.25f * ts + 6f
+            val subH = 11.5f * 1.25f * ts + 6f
+            var top = 85f - (rows.size * rowH - 6f + subH) / 2f
+            for ((kind, date) in rows) {
+                val state = moment.state(kind, date)
+                leaderRow(
+                    f.prayerName(kind, date), date, left, right, top + 13f * ts * 0.95f, 13f,
+                    color(state), state == PrayerRoseState.NEXT,
                 )
+                top += rowH
+            }
+            if (verify) {
+                note("verifyShort", left, top + 4f + 11.5f * ts * 0.95f, right - left, 11.5f)
             } else {
-                mixedNumericText(
-                    state.dateLong,
-                    x + mark + 6f,
-                    y,
-                    maxWidth * 0.58f,
-                    mark,
-                    9f,
-                    palette.secondary,
-                    medium,
-                    Align.START,
-                )
-            }
-            state.current?.let { current ->
-                val pillWidth = (maxWidth * 0.36f).coerceAtLeast(62f)
-                val px = x + maxWidth - pillWidth
-                pill(px, y + 1f, pillWidth, mark - 2f, palette.text, 0.065f, mark / 2f)
-                text(
-                    "${current.name.uppercase(locale())} · ${
-                        PrayerWidgetLocalization.string(
-                            "current",
-                            state.locale
-                        ).uppercase(locale())
-                    }",
-                    px + 5f,
-                    y + 1f,
-                    pillWidth - 10f,
-                    mark - 2f,
-                    if (compact) 6.6f else 7.5f,
-                    palette.gold,
-                    bold,
-                    Align.CENTER,
-                )
+                text(moment.sub, left, top + 4f + 11.5f * ts * 0.95f, right - left, 11.5f, c.muted)
             }
         }
 
-        private fun drawDateHeader(x: Float, y: Float, compact: Boolean) {
-            val headerH = if (compact) 42f else 60f
-            val dateW = if (compact) 46f else 58f
-            label(
-                state.weekday,
-                x,
-                y,
-                dateW,
-                if (compact) 11f else 13f,
-                if (compact) 7f else 9f,
-                Align.CENTER,
-                palette.gold
-            )
-            text(
-                state.dateBadge,
-                x,
-                y + if (compact) 10f else 13f,
-                dateW,
-                if (compact) 29f else 42f,
-                if (compact) 21f else 34f,
-                palette.text,
-                amiriBold,
-                Align.CENTER
-            )
-            line(x + dateW + 5f, y + 3f, x + dateW + 5f, y + headerH - 4f, palette.gold, 0.34f)
-            val infoX = x + dateW + 16f
-            mixedNumericText(
-                state.monthYear,
-                infoX,
-                y + 5f,
-                widthDp - infoX - 42f,
-                if (compact) 16f else 20f,
-                if (compact) 9f else 11f,
-                palette.text,
-                bold,
-                Align.START,
-            )
-            val current = state.current
-            if (current != null) {
-                text(
-                    "${current.name} · ${
-                        PrayerWidgetLocalization.string("current", state.locale).uppercase(locale())
-                    }",
-                    infoX,
-                    y + if (compact) 21f else 28f,
-                    widthDp - infoX - 42f,
-                    if (compact) 15f else 19f,
-                    if (compact) 8f else 10f,
-                    palette.secondary,
-                    medium,
-                    Align.START,
-                )
-            }
-            drawHudaMark(
-                widthDp - x - if (compact) 18f else 22f,
-                y + if (compact) 7f else 13f,
-                if (compact) 18f else 22f
-            )
-        }
-
-        private fun drawCountdownBand(x: Float, y: Float, w: Float, h: Float, compact: Boolean) {
-            pill(
-                x,
-                y,
-                w,
-                h,
-                palette.accent,
-                if (palette.isLight) 0.12f else 0.11f,
-                if (compact) 12f else 16f,
-                strokeAlpha = 0.25f
-            )
-            val counterLabel = PrayerWidgetLocalization.string(state.counterLabelKey, state.locale)
-            // The live Chronometer grows from its gravity edge between bitmap renders
-            // (e.g. "−1:00:00" -> "−59:59"), and pre-S launchers may stretch the bitmap
-            // wider than the size they report while the Chronometer padding stays fixed.
-            // Anchoring the counter to the band edge nearest the widget edge keeps
-            // both effects small, so bands on the leading half flow label -> counter.
-            val leadingBand = x + w <= widthDp * 0.7f
-            if (compact && w < 112f) {
-                label(counterLabel, x + 8f, y + 1f, w - 16f, h * 0.38f, 6.5f)
-                countdownText(
-                    state.countdown, x + 8f, y + h * 0.38f,
-                    w - 16f, h * 0.62f, 13f, Align.START,
-                )
+        private fun nextLarge(moment: PrayerGarlandMoment) {
+            val day = f.day(moment.now)
+            val cy = 162f
+            draw.garland(x(dw / 2f), y(cy), 102f * u, PrayerGarlandDraw.ROSES_LARGE, moment.progress, rtl, u)
+            heart(moment, dw / 2f, cy, 170f, 17f, 56f, 13.5f, noteInSub = false)
+            eyebrow(listOfNotNull(day["weekday"], day["hijri"]).joinToString(" · "), 24f, 16f + 10f * ts, dw - 48f, Align.CENTER)
+            if (verify) {
+                note("verify", 24f, 382f - 16f - 13f * ts * 0.3f, dw - 48f, 13f, Align.CENTER)
                 return
             }
-            if (compact && (w < 132f || leadingBand)) {
-                val showDot = w >= 132f
-                if (showDot) circle(x + 13f, y + h / 2f, 2.4f, palette.gold)
-                val labelX = x + if (showDot) 21f else 8f
-                val labelWidth = min(
-                    labelWidth(counterLabel, 6.5f) + 1f,
-                    w * if (showDot) 0.42f else 0.38f,
-                )
-                val countdownX = labelX + labelWidth + 7f
-                label(counterLabel, labelX, y, labelWidth, h, 6.5f)
-                countdownText(
-                    state.countdown, countdownX, y,
-                    x + w - 8f - countdownX, h, if (showDot) 14f else 13f, Align.START,
-                )
-                return
-            }
-            circle(x + 13f, y + h / 2f, if (compact) 2.4f else 3f, palette.gold)
-            val rightInset = if (compact) 8f else 12f
-            val countdownWidth = if (compact) {
-                (w * 0.48f).coerceIn(68f, 92f)
-            } else {
-                (w * 0.42f).coerceIn(120f, 170f)
-            }
-            val countdownX = x + w - rightInset - countdownWidth
-            val labelX = x + 21f
-            val labelWidth = (countdownX - labelX - 7f).coerceAtLeast(24f)
-            label(
-                PrayerWidgetLocalization.string(state.counterLabelKey, state.locale),
-                labelX,
-                y,
-                labelWidth,
-                h,
-                if (compact) 6.5f else 9f,
-            )
-            countdownText(
-                state.countdown,
-                countdownX,
-                y,
-                countdownWidth,
-                h,
-                if (compact) 14f else 21f,
-                Align.END,
+            val key = moment.lineKey ?: return
+            if (!f.has("line.$key")) return
+            val bottom = 382f - 16f
+            val sourceBaseline = bottom - 10f * ts * 0.3f
+            text(f.string("source.$key"), 24f, sourceBaseline, dw - 48f, 10f, c.muted, align = Align.CENTER)
+            paragraph(
+                f.string("line.$key"), 24f, sourceBaseline - 10f * ts - 4f, dw - 48f, 13f, c.gilt,
+                italic = true, maxLines = 2,
             )
         }
 
-        private fun drawNextBand(x: Float, y: Float, w: Float, h: Float, compact: Boolean) {
-            val next = state.next ?: return
-            pill(
-                x,
-                y,
-                w,
-                h,
-                palette.accent,
-                if (palette.isLight) 0.11f else 0.10f,
-                if (compact) 10f else 14f,
-                strokeAlpha = 0.22f
-            )
-            val dot = if (compact) 13f else 18f
-            drawPhaseDot(next.kind, x + if (compact) 8f else 11f, y + (h - dot) / 2f, dot, true)
-            val infoX = x + if (compact) 27f else 39f
-            val rightInset = if (compact) 8f else 12f
-            val countdownWidth = when {
-                compact && w < 190f -> (w * 0.42f).coerceIn(56f, 68f)
-                compact -> (w * 0.29f).coerceIn(76f, 94f)
-                else -> (w * 0.30f).coerceIn(96f, 116f)
-            }
-            val countdownX = x + w - rightInset - countdownWidth
-            val infoWidth = (countdownX - infoX - if (compact) 5f else 8f).coerceAtLeast(28f)
-            val nextValue =
-                if (compact && w < 190f) next.name else "${next.name}  ${next.formattedTime}"
-            label(
-                PrayerWidgetLocalization.string(state.primaryLabelKey, state.locale),
-                infoX,
-                y + if (compact) 4f else 7f,
-                w * 0.42f,
-                if (compact) 11f else 13f,
-                if (compact) 6.4f else 8f
-            )
-            text(
-                nextValue,
-                infoX,
-                y + if (compact) 15f else 21f,
-                infoWidth,
-                h - if (compact) 17f else 24f,
-                if (compact) 11f else 17f,
-                palette.text,
-                amiriBold,
-                Align.START
-            )
-            val labelHeight = if (compact) 10f else 12f
-            val valueHeight = if (compact) 17f else 26f
-            val blockGap = if (compact) 1f else 2f
-            val blockTop = y + (h - labelHeight - blockGap - valueHeight) / 2f
-            label(
-                PrayerWidgetLocalization.string(state.counterLabelKey, state.locale),
-                countdownX,
-                blockTop,
-                countdownWidth,
-                labelHeight,
-                if (compact) 5.7f else 7f,
-                Align.END
-            )
-            countdownText(
-                state.countdown,
-                countdownX,
-                blockTop + labelHeight + blockGap,
-                countdownWidth,
-                valueHeight,
-                if (compact) 11.5f else 18f,
-                Align.END,
-            )
+        private fun nextTiny(moment: PrayerGarlandMoment) {
+            draw.garland(x(50f), y(50f), 36f * u, PrayerGarlandDraw.ROSES_TINY, moment.progress, rtl, u, roseScale = 1.2f)
+            heart(moment, 50f, 50f, 62f, 9.5f, 17f, 0f)
         }
 
-        private fun drawTimelineRow(
-            item: PrayerWidgetRenderItem,
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-            highlighted: Boolean,
-            stateLabel: String?
-        ) {
-            if (highlighted) pill(x, y, w, h, palette.accent, 0.12f, 10f)
-            val narrow = w < 118f
-            val dot = if (narrow) 11f else 13f
-            val dotX = x + if (narrow) 4f else 6f
-            val contentX = x + if (narrow) 20f else 25f
-            val timeWidth = (w * if (narrow) 0.40f else 0.34f).coerceIn(36f, 52f)
-            val timeX = x + w - timeWidth - 4f
-            val nameWidth = (timeX - contentX - 4f).coerceAtLeast(18f)
-            drawPhaseDot(item.kind, dotX, y + (h - dot) / 2f, dot, highlighted)
-            text(
-                item.name,
-                contentX,
-                y + 4f,
-                nameWidth,
-                if (stateLabel == null) h - 8f else 14f,
-                if (narrow) 9.5f else 10f,
-                if (highlighted) palette.text else palette.secondary,
-                if (highlighted) bold else medium,
-                Align.START
-            )
-            if (stateLabel != null) label(
-                stateLabel,
-                contentX,
-                y + 17f,
-                nameWidth,
-                9f,
-                5.8f,
-                Align.START,
-                if (highlighted) palette.accent else palette.secondary
-            )
-            formattedNumericText(
-                item.formattedTime,
-                timeX,
-                y + 5f,
-                timeWidth,
-                h - 10f,
-                9f,
-                if (highlighted) palette.accent else palette.secondary,
-                Align.END
-            )
-        }
-
-        private fun drawScheduleCell(
-            item: PrayerWidgetRenderItem,
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-            highlighted: Boolean,
-            compact: Boolean,
-            inline: Boolean = false,
-            prominent: Boolean = false,
-        ) {
-            val background = if (highlighted) palette.accent else palette.text
-            pill(
-                x,
-                y,
-                w,
-                h,
-                background,
-                if (highlighted) 0.11f else if (palette.isLight) 0.04f else 0.05f,
-                if (compact) 8f else 11f
-            )
-            if (inline) {
-                val dot = 10f
-                val nameX = x + 20f
-                val timeWidth = (w * 0.42f).coerceIn(42f, 52f)
-                val timeX = x + w - timeWidth - 6f
-                val nameWidth = (timeX - nameX - 4f).coerceAtLeast(18f)
-                drawPhaseDot(item.kind, x + 6f, y + (h - dot) / 2f, dot, highlighted)
-                text(
-                    item.name,
-                    nameX,
-                    y + 4f,
-                    nameWidth,
-                    h - 8f,
-                    10f,
-                    if (highlighted) palette.text else if (item.kind == PrayerKind.SUNRISE) palette.gold else palette.secondary,
-                    if (highlighted) bold else medium,
-                    Align.START,
-                )
-                formattedNumericText(
-                    item.formattedTime,
-                    timeX,
-                    y + 4f,
-                    timeWidth,
-                    h - 8f,
-                    10f,
-                    if (highlighted) palette.accent else palette.text,
-                    Align.END,
-                )
-                return
-            }
-            val dot = when {
-                prominent -> 12f
-                compact -> 9f
-                else -> 11f
-            }
-            val dotX = x + when {
-                prominent -> 7f
-                compact -> 6f
-                else -> 8f
-            }
-            val dotY = y + when {
-                prominent -> (h - dot) / 2f
-                compact -> 5f
-                else -> 8f
-            }
-            drawPhaseDot(item.kind, dotX, dotY, dot, highlighted)
-            if (prominent) {
-                val nameX = x + 21f
-                val timeWidth = (w * 0.38f).coerceIn(48f, 62f)
-                val timeX = x + w - 8f - timeWidth
-                val nameWidth = (timeX - nameX - 3f).coerceAtLeast(18f)
-                text(
-                    item.name,
-                    nameX,
-                    y,
-                    nameWidth,
-                    h,
-                    11f,
-                    if (highlighted) palette.text else palette.secondary,
-                    if (highlighted) bold else medium,
-                    Align.START
-                )
-                formattedNumericText(
-                    item.formattedTime,
-                    timeX,
-                    y,
-                    timeWidth,
-                    h,
-                    11.5f,
-                    if (highlighted) palette.accent else palette.text,
-                    Align.END
-                )
-                return
-            }
-            text(
-                item.name,
-                x + if (compact) 19f else 24f,
-                y + if (compact) 3f else 6f,
-                w - if (compact) 24f else 30f,
-                if (compact) 14f else 19f,
-                if (compact) 7.5f else 10.5f,
-                if (highlighted) palette.text else if (item.kind == PrayerKind.SUNRISE) palette.gold else palette.secondary,
-                if (highlighted) bold else medium,
-                Align.START
-            )
-            formattedNumericText(
-                item.formattedTime,
-                x + if (compact) 7f else 9f,
-                y + if (compact) 16f else 27f,
-                w - if (compact) 14f else 18f,
-                if (compact) 14f else 20f,
-                if (compact) 8.5f else 12.5f,
-                if (highlighted) palette.accent else palette.text,
-                Align.START
-            )
-        }
-
-        private fun drawRuleRow(
-            item: PrayerWidgetRenderItem,
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-            highlighted: Boolean
-        ) {
-            drawPhaseDot(item.kind, x, y + 4f, 9f, highlighted)
-            text(
-                item.name,
-                x + 14f,
-                y,
-                w * 0.56f,
-                h,
-                8.5f,
-                if (highlighted) palette.accent else palette.secondary,
-                if (highlighted) bold else medium,
-                Align.START
-            )
-            formattedNumericText(
-                item.formattedTime,
-                x + w * 0.66f,
-                y,
-                w * 0.34f,
-                h,
-                8.5f,
-                if (highlighted) palette.accent else palette.text,
-                Align.END
-            )
-        }
-
-        private fun drawNightCell(
-            label: String,
-            time: String,
-            iconKind: PrayerKind,
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-        ) {
-            pill(x, y, w, h, palette.text, if (palette.isLight) 0.04f else 0.05f, 11f)
-            drawLegacyPrayerIcon(iconKind, x + 8f, y + 11f, 22f, palette.gold)
-            text(label, x + 38f, y + 7f, w - 44f, 14f, 7.5f, palette.secondary, medium, Align.START)
-            formattedNumericText(
-                time,
-                x + 38f,
-                y + 20f,
-                w - 44f,
-                20f,
-                12f,
-                palette.text,
-                Align.START
-            )
-        }
-
-        private fun drawEmpty() {
-            val tiny = family == WidgetFamily.CIRCULAR || widthDp < 120f || heightDp < 72f
-            if (tiny) {
-                drawHudaMark(widthDp / 2f - 12f, heightDp * 0.20f, 24f)
-                numericText(
-                    "--:--",
-                    8f,
-                    heightDp * 0.48f,
-                    widthDp - 16f,
-                    24f,
-                    17f,
-                    palette.text,
-                    Align.CENTER
-                )
-                return
-            }
-            drawHudaMark(widthDp / 2f - 17f, heightDp * 0.18f, 34f)
-            val message = PrayerWidgetLocalization.string("empty_message", state.locale)
-            multiline(
-                message,
-                18f,
-                heightDp * 0.45f,
-                widthDp - 36f,
-                heightDp * 0.38f,
-                if (family == WidgetFamily.LARGE) 15f else 12f,
-                palette.text,
-                medium,
-                3
-            )
-        }
-
-        private fun drawEmergency() {
-            drawHudaMark(
-                widthDp / 2f - min(widthDp, heightDp) * 0.18f,
-                heightDp / 2f - min(widthDp, heightDp) * 0.18f,
-                min(widthDp, heightDp) * 0.36f
-            )
-        }
-
-        private fun drawHudaMark(x: Float, y: Float, diameter: Float) {
-            val rect = logicalRect(x, y, diameter, diameter)
-            val radius = rect.width() / 2f
-            circlePx(
-                rect.centerX(),
-                rect.centerY(),
-                radius,
-                PrayerWidgetPaletteResolver.withAlpha(palette.accent, 0.12f)
-            )
-            canvas.drawCircle(
-                rect.centerX(),
-                rect.centerY(),
-                radius - dp(0.4f),
-                Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.STROKE
-                    strokeWidth = dp(0.65f)
-                    color = PrayerWidgetPaletteResolver.withAlpha(palette.accent, 0.30f)
-                })
-            ContextCompat.getDrawable(context, R.drawable.huda_icon)?.mutate()?.let { logo ->
-                logo.setTint(PrayerWidgetPaletteResolver.withAlpha(palette.text, 0.95f))
-                val inset = rect.width() * 0.17f
-                logo.bounds = Rect(
-                    (rect.left + inset).roundToInt(),
-                    (rect.top + inset).roundToInt(),
-                    (rect.right - inset).roundToInt(),
-                    (rect.bottom - inset).roundToInt(),
-                )
-                logo.draw(canvas)
-            }
-        }
-
-        private fun drawPhaseDot(
-            kind: PrayerKind,
-            x: Float,
-            y: Float,
-            diameter: Float,
-            highlighted: Boolean,
-            physical: Boolean = false
-        ) {
-            val color =
-                if (highlighted) palette.accent else if (kind == PrayerKind.SUNRISE) palette.gold else palette.secondary
-            drawLegacyPrayerIcon(kind, x, y, diameter, color, physical)
-        }
-
-        private fun drawCelestial(
-            kind: PrayerKind,
-            x: Float,
-            y: Float,
-            diameter: Float,
-            physical: Boolean = false
-        ) {
-            drawLegacyPrayerIcon(
-                kind,
-                x,
-                y,
-                diameter,
-                palette.gold,
-                physical,
-                insetFraction = 0.08f
-            )
-        }
-
-        private fun drawLegacyPrayerIcon(
-            kind: PrayerKind,
-            x: Float,
-            y: Float,
-            diameter: Float,
-            color: Int,
-            physical: Boolean = false,
-            insetFraction: Float = 0f,
-        ) {
-            val rect = if (physical) RectF(
-                dp(x),
-                dp(y),
-                dp(x + diameter),
-                dp(y + diameter)
-            ) else logicalRect(x, y, diameter, diameter)
-            val inset = rect.width() * insetFraction
-            ContextCompat.getDrawable(context, prayerIconRes(kind))?.mutate()?.let { icon ->
-                icon.setTint(color)
-                icon.bounds = Rect(
-                    (rect.left + inset).roundToInt(),
-                    (rect.top + inset).roundToInt(),
-                    (rect.right - inset).roundToInt(),
-                    (rect.bottom - inset).roundToInt(),
-                )
-                icon.draw(canvas)
-            }
-        }
-
-        private fun prayerIconRes(kind: PrayerKind): Int = when (kind) {
-            PrayerKind.FAJR -> R.drawable.ic_prayer_fajr
-            PrayerKind.SUNRISE -> R.drawable.ic_prayer_sunrise
-            PrayerKind.DHUHR -> R.drawable.ic_prayer_dhuhr
-            PrayerKind.ASR -> R.drawable.ic_prayer_asr
-            PrayerKind.MAGHRIB -> R.drawable.ic_prayer_maghrib
-            PrayerKind.ISHA -> R.drawable.ic_prayer_isha
-        }
-
-        private fun numericText(
-            value: String,
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-            baseSize: Float,
-            color: Int,
-            align: Align,
-            fakeBold: Boolean = false,
-            drawText: Boolean = true,
-        ): Float = text(
-            value = value,
-            x = x,
-            y = y,
-            w = w,
-            h = h,
-            baseSize = baseSize,
-            color = color,
-            typeface = numericTypeface,
-            align = align,
-            fakeBold = fakeBold,
-            fitUsingGlyphBounds = true,
-            drawText = drawText,
-        )
-
-        private fun formattedNumericText(
-            value: String,
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-            baseSize: Float,
-            color: Int,
-            align: Align,
-        ): Float = mixedNumericText(
-            value = value,
-            x = x,
-            y = y,
-            w = w,
-            h = h,
-            baseSize = baseSize,
-            color = color,
-            baseTypeface = mono,
-            align = align,
-            includeTimeSeparators = true,
-        )
-
-        private fun mixedNumericText(
-            value: String,
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-            baseSize: Float,
-            color: Int,
-            baseTypeface: Typeface,
-            align: Align,
-            includeTimeSeparators: Boolean = false,
-        ): Float {
-            val numericRanges = mutableListOf<IntRange>()
-            var rangeStart = -1
-            value.forEachIndexed { index, char ->
-                val isTimeSeparator = includeTimeSeparators &&
-                        char in charArrayOf(':', '∶', '﹕', '：') &&
-                        index > 0 &&
-                        index < value.lastIndex &&
-                        Character.isDigit(value[index - 1]) &&
-                        Character.isDigit(value[index + 1])
-                if (Character.isDigit(char) || isTimeSeparator) {
-                    if (rangeStart < 0) rangeStart = index
-                } else if (rangeStart >= 0) {
-                    numericRanges += rangeStart until index
-                    rangeStart = -1
+        private fun nextStrip(moment: PrayerGarlandMoment) {
+            draw.garland(x(50f), y(48f), 31f * u, PrayerGarlandDraw.ROSES_TINY, moment.progress, rtl, u, roseScale = 1.2f)
+            text(moment.targetName, 20f, 48f + 11.5f * ts * 0.35f, 60f, 11.5f, c.accent, bold = true, align = Align.CENTER)
+            val start = 104f
+            val end = dw - 18f
+            val used = countdown(moment, start, 48f + 40f * ts * 0.36f, end - start, 40f, c.ink, Align.START)
+            val subStart = start + used + 12f
+            if (end - subStart > 30f) {
+                if (verify) {
+                    note("verifyShort", subStart, 48f + 11f * ts * 0.35f, end - subStart, 10.5f)
+                } else {
+                    text(moment.sub, subStart, 48f + 12.5f * ts * 0.35f, end - subStart, 12.5f, c.muted)
                 }
             }
-            if (rangeStart >= 0) numericRanges += rangeStart until value.length
-            if (numericRanges.isEmpty()) {
-                return text(value, x, y, w, h, baseSize, color, baseTypeface, align)
-            }
+        }
 
-            val rect = logicalRect(x, y, w, h)
-            if (rect.width() <= 0f || rect.height() <= 0f) return 0f
-            val preferred = baseSize * contentScale
-            val floor = min(baseSize * 0.50f, preferred)
-            var size = preferred
-            val styled = SpannableString(value).apply {
-                numericRanges.forEach { range ->
-                    setSpan(
-                        WidgetTypefaceSpan(numericTypeface),
-                        range.first,
-                        range.last + 1,
-                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-                    )
-                }
-                if (includeTimeSeparators) {
-                    // A monospace space is ~0.6em, which splits "4:27 AM" into two words.
-                    value.forEachIndexed { index, char ->
-                        if (Character.isWhitespace(char) || Character.isSpaceChar(char)) {
-                            setSpan(
-                                WidgetTypefaceSpan(sans),
-                                index,
-                                index + 1,
-                                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-                            )
-                        }
+        // MARK: The day
+
+        private fun dayColumn(moment: PrayerGarlandMoment, large: Boolean) {
+            val top = if (large) 92f else 32f
+            val rowH = if (large) 40f else 26f
+            val fs = if (large) 16f else 12.5f
+            val mx = if (large) 30f else 22f
+            val five = moment.five
+            val slots = five.mapIndexed { i, (kind, date) ->
+                Triple(x(mx), y(top + i * rowH + rowH / 2f), moment.state(kind, date))
+            }
+            val seeds = five.indices.map { i -> mx * 7f + (top + i * rowH + rowH / 2f) * 3f }
+            draw.vine(slots, seeds, rowH * (if (large) 0.34f else 0.36f) * u, vertical = true, unit = u)
+            five.forEachIndexed { i, (kind, date) ->
+                val state = slots[i].third
+                val baseline = top + i * rowH + rowH / 2f + fs * ts * 0.36f
+                leaderRow(
+                    f.prayerName(kind, date), date, mx * 2f - 2f, dw - 16f, baseline, fs,
+                    color(state), state == PrayerRoseState.NEXT,
+                    countdownFor = if (large && state == PrayerRoseState.NEXT) moment else null,
+                )
+            }
+            val day = f.day(moment.timetableDay)
+            if (large) {
+                eyebrow(day["weekday"].orEmpty(), 22f, 18f + 10f * ts, dw - 44f, Align.START)
+                val dateText = day["date"].orEmpty()
+                val used = text(dateText, 22f, 18f + 14f * ts + 22f * ts * 0.95f, dw - 44f, 22f, c.ink)
+                day["hijri"]?.let { hijri ->
+                    val at = 22f + used + 10f
+                    if (dw - 22f - at > 40f) {
+                        text(hijri, at, 18f + 14f * ts + 22f * ts * 0.95f, dw - 22f - at, 12.5f, c.muted)
                     }
                 }
+                if (verify) note("verify", 22f, 74f + 12f * ts * 0.95f, dw - 44f, 12f)
+                val night = listOfNotNull(
+                    moment.sunrise?.let { Triple(f.prayerName(PrayerKind.SUNRISE, it), it, true) },
+                    moment.middleOfNight?.let { Triple(f.string("middleOfNight"), it, false) },
+                    moment.lastThird?.let { Triple(f.string("lastThird"), it, false) },
+                )
+                val lineH = 12f * 1.25f * ts + 2f
+                var baseline = 382f - 16f - (night.size - 1) * lineH - 12f * ts * 0.3f
+                for ((name, date, italic) in night) {
+                    val color = if (italic) c.muted else c.body
+                    leaderRow(name, date, 22f, dw - 22f, baseline, 12f, color, false, italic = italic)
+                    baseline += lineH
+                }
+            } else if (verify) {
+                note("verifyShort", 15f, 11f + 10.5f * ts, dw - 30f, 10.5f)
+            } else {
+                eyebrow(
+                    listOfNotNull(day["weekday"], day["dateShort"]).joinToString(" · "),
+                    15f, 12f + 10f * ts, dw - 30f, Align.START,
+                )
             }
-            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-                this.color = color
-                typeface = baseTypeface
-            }
-            val numericPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-                typeface = numericTypeface
-            }
+        }
 
-            fun fits(): Boolean {
-                paint.textSize = dp(size)
-                numericPaint.textSize = paint.textSize
-                if (Layout.getDesiredWidth(styled, paint) > rect.width()) return false
-                val fm = paint.fontMetrics
-                if (fm.descent - fm.ascent > rect.height()) return false
-                val baseline = rect.centerY() - (fm.ascent + fm.descent) / 2f
-                val safety = dp(0.5f)
-                return numericRanges.all { range ->
-                    val bounds = Rect()
-                    numericPaint.getTextBounds(value, range.first, range.last + 1, bounds)
-                    baseline + bounds.top >= rect.top + safety &&
-                            baseline + bounds.bottom <= rect.bottom - safety
+        /** Five roses across on a vine, names and times beneath; medium and the 4×1 strip. */
+        private fun dayRow(moment: PrayerGarlandMoment, strip: Boolean) {
+            val pad = if (strip) 12f else 22f
+            val cy = if (strip) 30f else 78f
+            val r = if (strip) 12f else 17f
+            val nameSize = if (strip) 11.5f else 13f
+            val timeSize = if (strip) 11.5f else 12.5f
+            val five = moment.five
+            val step = (dw - pad * 2f) / 5f
+            val slots = five.mapIndexed { i, (kind, date) ->
+                Triple(x(pad + (i + 0.5f) * step), y(cy), moment.state(kind, date))
+            }
+            val seeds = five.indices.map { i -> (pad + (i + 0.5f) * step) * 7f + cy * 3f }
+            draw.vine(slots, seeds, r * u, vertical = false, unit = u)
+            five.forEachIndexed { i, (kind, date) ->
+                val state = slots[i].third
+                val color = color(state)
+                val next = state == PrayerRoseState.NEXT
+                val left = pad + i * step
+                val nameBaseline = cy + r + 5f + nameSize * ts * 0.95f
+                text(f.prayerName(kind, date), left, nameBaseline, step, nameSize, color, bold = next, align = Align.CENTER)
+                text(
+                    f.clockParts(date).first, left, nameBaseline + timeSize * ts * 1.15f, step, timeSize, color,
+                    bold = next, align = Align.CENTER,
+                )
+            }
+            if (verify) {
+                val size = if (strip) 10f else 11f
+                note("verify", 16f, design.second - (if (strip) 4f else 10f) - size * ts * 0.3f, dw - 32f, size, Align.CENTER)
+            }
+            if (strip) return
+            val day = f.day(moment.timetableDay)
+            val baseline = 14f + 13f * ts * 0.95f
+            val used = eyebrow(day["weekday"].orEmpty(), 22f, baseline, 140f, Align.START)
+            val dateUsed = text(day["date"].orEmpty(), 22f + used + 8f, baseline, 150f, 13f, c.ink)
+            val start = 22f + used + 8f + dateUsed + 10f
+            val template = f.string("prayerInTime", prayer = moment.targetName)
+            countdown(moment, start, baseline, dw - 22f - start, 12.5f, c.muted, Align.END, template)
+        }
+
+        private fun dayTiny(moment: PrayerGarlandMoment) {
+            draw.mark(x(50f), y(36f), 20f * u, PrayerRoseState.NEXT, 50f * 7f + 36f * 3f)
+            text(moment.targetName, 4f, 100f - 9f - 12f * ts * 1.2f, 92f, 12f, c.accent, bold = true, align = Align.CENTER)
+            text(f.time(moment.targetDate), 4f, 100f - 9f - 12f * ts * 0.2f, 92f, 12f, c.ink, align = Align.CENTER)
+        }
+
+        // MARK: No location yet
+
+        /** The lone rose with no location (owner pick "N2"): centre and radius, in design points. */
+        private fun emptyRose(): Triple<Float, Float, Float> = when (family) {
+            WidgetFamily.SMALL -> Triple(85f, 60f, 24f)
+            WidgetFamily.MEDIUM -> Triple(86f, 85f, 34f)
+            WidgetFamily.LARGE -> Triple(dw / 2f, 150f, 52f)
+            WidgetFamily.CIRCULAR -> Triple(50f, 38f, 18f)
+            WidgetFamily.RECTANGULAR -> Triple(50f, 48f, 22f)
+        }
+
+        /** One rose, a soft light, and the words; the same for both designs. */
+        private fun empty() {
+            val (cx, cy, r) = emptyRose()
+            draw.rose(x(cx), y(cy), r * u, alpha = 0.85f, bloom = 0.3f, rotation = 8f, glowAlpha = 0.45f)
+            val title = f.string("setTitle")
+            val body = f.string("setBody")
+            when (family) {
+                WidgetFamily.CIRCULAR -> text(title, 6f, 100f - 10f - 10f * ts * 0.3f, 88f, 10f, c.ink, bold = true, align = Align.CENTER)
+                WidgetFamily.MEDIUM, WidgetFamily.RECTANGULAR -> {
+                    val strip = family == WidgetFamily.RECTANGULAR
+                    val left = if (strip) 96f else 170f
+                    val (ts1, ts2) = if (strip) 17f to 12f else 20f to 13f
+                    val w = dw - left - (if (strip) 18f else 22f)
+                    val titleH = ts1 * 1.2f * ts
+                    val probe = StaticLayout.Builder.obtain(body, 0, body.length, paint(ts2, false), (w * u).toInt().coerceAtLeast(1))
+                        .setMaxLines(if (strip) 2 else 3).setIncludePad(false).build()
+                    val bodyH = probe.height / u
+                    val top = design.second / 2f - (titleH + 4f + bodyH) / 2f
+                    text(title, left, top + ts1 * ts * 0.95f, w, ts1, c.ink, bold = true)
+                    paragraph(body, left, top + titleH + 4f + bodyH - ts2 * ts * 0.3f, w, ts2, c.muted,
+                        maxLines = if (strip) 2 else 3, anchorBottom = true)
+                }
+                else -> {
+                    val large = family == WidgetFamily.LARGE
+                    val side = if (large) 40f else 14f
+                    val (ts1, ts2) = if (large) 24f to 14f else 15f to 11f
+                    val bottom = design.second - (if (large) 46f else 16f)
+                    val bodyH = paragraph(body, side, bottom - ts2 * ts * 0.3f, dw - side * 2f, ts2, c.muted, maxLines = 3)
+                    text(title, side, bottom - bodyH - 4f - ts1 * ts * 0.25f, dw - side * 2f, ts1, c.ink, bold = true, align = Align.CENTER)
                 }
             }
-            while (!fits() && size > floor) size = (size - 0.4f).coerceAtLeast(floor)
-
-            paint.textSize = dp(size)
-            val rendered = TextUtils.ellipsize(
-                styled,
-                paint,
-                rect.width(),
-                TextUtils.TruncateAt.END,
-            )
-            val layoutWidth = rect.width().roundToInt().coerceAtLeast(1)
-            val layout = StaticLayout.Builder.obtain(
-                rendered,
-                0,
-                rendered.length,
-                paint,
-                layoutWidth,
-            )
-                .setAlignment(
-                    when (align) {
-                        Align.CENTER -> Layout.Alignment.ALIGN_CENTER
-                        Align.START -> Layout.Alignment.ALIGN_NORMAL
-                        Align.END -> Layout.Alignment.ALIGN_OPPOSITE
-                    },
-                )
-                .setIncludePad(false)
-                .setTextDirection(if (state.rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
-                .setEllipsize(TextUtils.TruncateAt.END)
-                .setEllipsizedWidth(layoutWidth)
-                .setMaxLines(1)
-                .build()
-            val fm = paint.fontMetrics
-            val baseline = rect.centerY() - (fm.ascent + fm.descent) / 2f
-            canvas.save()
-            canvas.clipRect(rect)
-            canvas.translate(rect.left, baseline - layout.getLineBaseline(0))
-            layout.draw(canvas)
-            canvas.restore()
-            return size
         }
 
-        private class WidgetTypefaceSpan(
-            private val typeface: Typeface,
-        ) : MetricAffectingSpan() {
-            override fun updateDrawState(paint: TextPaint) {
-                paint.typeface = typeface
-            }
+        // MARK: pieces
 
-            override fun updateMeasureState(paint: TextPaint) {
-                paint.typeface = typeface
-            }
+        private fun color(state: PrayerRoseState) = when (state) {
+            PrayerRoseState.NEXT -> c.accent
+            PrayerRoseState.PASSED -> c.faint
+            PrayerRoseState.FUTURE -> c.body
         }
 
-        private fun countdownText(
-            value: String,
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-            baseSize: Float,
-            align: Align,
+        /** A date's eyebrow: small capitals in Latin scripts. Returns its width in design points. */
+        private fun eyebrow(value: String, left: Float, baseline: Float, w: Float, align: Align): Float =
+            text(
+                if (f.latin) value.uppercase(java.util.Locale.forLanguageTag(f.language)) else value,
+                left, baseline, w, if (f.latin) 10f else 12f, c.gilt, bold = true, align = align,
+                tracking = if (f.latin) 0.17f else 0f,
+            )
+
+        /** Name · dotted leaders · time (and, on the large day, the countdown before it). */
+        private fun leaderRow(
+            name: String, date: Date, left: Float, right: Float, baseline: Float, size: Float,
+            color: Int, strong: Boolean, italic: Boolean = false,
+            countdownFor: PrayerGarlandMoment? = null,
         ) {
-            val resolvedSize = numericText(
-                value = value,
-                x = x,
-                y = y,
-                w = w,
-                h = h,
-                baseSize = baseSize,
-                color = palette.countdownAccent,
-                align = align,
-                fakeBold = true,
-                drawText = includeStaticCountdown,
-            )
-            val counter = state.counter ?: return
-            if (countdownOverlay == null && resolvedSize > 0f) {
-                val physicalLeft = if (state.rtl) widthDp - x - w else x
-                countdownOverlay = CountdownOverlay(
-                    leftDp = physicalLeft,
-                    topDp = y,
-                    widthDp = w,
-                    heightDp = h,
+            val time = timeRun(date, color)
+            val timeWidth = measure(time, size, strong)
+            text(time, right - timeWidth, baseline, timeWidth + 1f, size, color, bold = strong)
+            var end = right - timeWidth - 6f
+            if (countdownFor != null) {
+                // The dot is drawn here, not in the Chronometer, so it stays
+                // between the countdown and the time in either direction.
+                val dotWidth = text("·", end - 8f, baseline, 8f, size, PrayerGarlandDraw.alphaOf(color, 0.4f), align = Align.CENTER)
+                end -= max(dotWidth, 8f) + 4f
+                val w = countdownWidth(countdownFor, size, "{time}")
+                countdown(countdownFor, end - w, baseline, w, size, c.ink, Align.END)
+                end -= w + 6f
+            }
+            val nameWidth = text(name, left, baseline, max(0f, end - left - 8f), size, color, bold = strong, italic = italic)
+            val from = left + nameWidth + 6f
+            if (end - from > 4f) {
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = u
+                    this.color = PrayerGarlandDraw.alphaOf(color, 0.35f)
+                    pathEffect = DashPathEffect(floatArrayOf(u, 2f * u), 0f)
+                }
+                val ly = y(baseline - size * ts * 0.08f)
+                canvas.drawLine(x(from), ly, x(end), ly, paint)
+            }
+        }
+
+        /** A time with its day period a little smaller and quieter. */
+        private fun timeRun(date: Date, color: Int): CharSequence {
+            val (clock, period) = f.clockParts(date)
+            period ?: return clock
+            val out = SpannableStringBuilder()
+            fun small() {
+                val start = out.length
+                out.append(period)
+                out.setSpan(RelativeSizeSpan(0.78f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                out.setSpan(
+                    ForegroundColorSpan(PrayerGarlandDraw.alphaOf(color, 0.8f)),
+                    start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                )
+            }
+            if (f.periodFirst) {
+                small(); out.append(' ').append(clock)
+            } else {
+                out.append(clock).append(' '); small()
+            }
+            return out
+        }
+
+        /**
+         * The live countdown in a box starting at [left] (design points,
+         * logical), [w] wide, on [baseline]. The bitmap only carries it when
+         * the launcher can't run a countdown Chronometer. Returns the width
+         * it takes now.
+         */
+        private fun countdown(
+            moment: PrayerGarlandMoment, left: Float, baseline: Float, w: Float, size: Float,
+            color: Int, align: Align, template: String = "{time}",
+        ): Float {
+            val remaining = moment.countdownTarget.time - moment.now.time
+            val shown = template.replace("{time}", elapsedText(remaining))
+            val paint = paint(size, bold = false)
+            val natural = chronometerWidth(shown, size)
+            // Launchers' text views want a little room past the measured width.
+            val room = w * 0.88f
+            val fit = if (natural > room && natural > 0f) room / natural else 1f
+            val px = size * ts * u * fit
+            val used = natural * fit
+            if (includeStaticCountdown) {
+                text(shown, left, baseline, w, size * fit, color, align = align)
+            }
+            if (overlay == null && remaining > 0) {
+                paint.textSize = px
+                val fm = paint.fontMetrics
+                val lineHeight = fm.descent - fm.ascent
+                val baselinePx = y(baseline)
+                val topPx = baselinePx + fm.ascent
+                val leftPx = if (rtl) x(left + w) else x(left)
+                val alignment = when (align) {
+                    Align.CENTER -> CountdownAlignment.CENTER
+                    Align.START -> if (rtl) CountdownAlignment.END else CountdownAlignment.START
+                    Align.END -> if (rtl) CountdownAlignment.START else CountdownAlignment.END
+                }
+                // Chronometer lays its line out left to right; words in a
+                // right-to-left language are embedded so they read in order.
+                val words = rtl && template.any { it.isLetter() }
+                val chronometerFormat = (if (words) "\u202B" else "") +
+                        PrayerWidgetUpdater.liveCountdownFormat(template) +
+                        (if (words) "\u202C" else "")
+                overlay = CountdownOverlay(
+                    leftDp = leftPx / density,
+                    topDp = topPx / density,
+                    widthDp = w * u / density,
+                    heightDp = lineHeight / density,
                     canvasWidthDp = widthDp,
                     canvasHeightDp = heightDp,
-                    textSizeDp = resolvedSize,
-                    color = palette.countdownAccent,
-                    alignment = when (align) {
-                        Align.START -> CountdownAlignment.START
-                        Align.CENTER -> CountdownAlignment.CENTER
-                        Align.END -> CountdownAlignment.END
-                    },
-                    rtl = state.rtl,
-                    counterMode = counter.mode,
-                    anchorEpochMillis = counter.anchorEpochMillis,
-                    stateEndEpochMillis = state.stateTransitionAt!!.time,
+                    textSizeDp = px / density,
+                    color = color,
+                    alignment = alignment,
+                    format = chronometerFormat,
+                    targetEpochMillis = moment.countdownTarget.time,
                 )
             }
+            return used
         }
 
-        private fun label(
-            text: String,
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-            size: Float,
-            align: Align = Align.START,
-            color: Int = palette.secondary
-        ) {
-            this.text(
-                text.uppercase(locale()),
-                x,
-                y,
-                w,
-                h,
-                size,
-                color,
-                medium,
-                align,
-                letterSpacing = 0.09f
-            )
+        private fun countdownWidth(moment: PrayerGarlandMoment, size: Float, template: String): Float {
+            val shown = template.replace("{time}", elapsedText(moment.countdownTarget.time - moment.now.time))
+            return chronometerWidth(shown, size) + 2f
         }
 
-        private fun labelWidth(text: String, size: Float): Float {
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                typeface = medium
-                letterSpacing = 0.09f
-                textSize = dp(size * contentScale)
+        /**
+         * The countdown's width in design points in the widest face it may
+         * get: launchers like One UI draw the Chronometer in their own font,
+         * not the layout's Amiri, so it's sized to fit any of them.
+         */
+        private fun chronometerWidth(value: String, size: Float): Float {
+            val paint = paint(size, bold = false)
+            return listOf(regular, Typeface.SERIF, Typeface.DEFAULT).maxOf {
+                paint.typeface = it
+                paint.measureText(value)
+            } / u
+        }
+
+        /** What the Chronometer shows: "9:22:00", "44:20". */
+        private fun elapsedText(millis: Long): String =
+            DateUtils.formatElapsedTime(max(0L, ceil(millis / 1000.0).toLong()))
+
+        private fun paint(size: Float, bold: Boolean, italic: Boolean = false, tracking: Float = 0f) =
+            TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+                typeface = if (bold) this@Face.bold else regular
+                textSize = size * ts * u
+                letterSpacing = tracking
+                textSkewX = if (italic) -0.2f else 0f
             }
-            return paint.measureText(text.uppercase(locale())) / scale
+
+        private fun measure(value: CharSequence, size: Float, bold: Boolean): Float {
+            val paint = paint(size, bold)
+            return StaticLayout.getDesiredWidth(value, paint) / u
         }
 
+        /**
+         * One line of text from [left] (logical, design points) on
+         * [baseline], [w] wide: shrunk to 70% before it's cut short. Returns
+         * the width it took, in design points.
+         */
         private fun text(
-            value: String,
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-            baseSize: Float,
-            color: Int,
-            typeface: Typeface,
-            align: Align,
-            letterSpacing: Float = 0f,
-            fakeBold: Boolean = false,
-            fitUsingGlyphBounds: Boolean = false,
-            drawText: Boolean = true,
+            value: CharSequence, left: Float, baseline: Float, w: Float, size: Float, color: Int,
+            bold: Boolean = false, italic: Boolean = false, align: Align = Align.START,
+            tracking: Float = 0f,
         ): Float {
-            if (w <= 0f || h <= 0f || value.isEmpty()) return 0f
-            val rect = logicalRect(x, y, w, h)
-            val preferred = baseSize * contentScale
-            val floor = min(baseSize * 0.50f, preferred)
-            var size = preferred
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-                this.color = color
-                this.typeface = typeface
-                this.letterSpacing = letterSpacing
-                isFakeBoldText = fakeBold
+            if (value.isEmpty() || w <= 0f) return 0f
+            val paint = paint(size, bold, italic, tracking).apply { this.color = color }
+            val box = w * u
+            var natural = StaticLayout.getDesiredWidth(value, paint)
+            if (natural > box) {
+                paint.textSize = max(paint.textSize * 0.7f, paint.textSize * box / natural)
+                natural = StaticLayout.getDesiredWidth(value, paint)
             }
-
-            fun fits(): Boolean {
-                paint.textSize = dp(size)
-                val fm = paint.fontMetrics
-                if (paint.measureText(value) > rect.width()) return false
-                if (!fitUsingGlyphBounds) {
-                    return fm.descent - fm.ascent <= rect.height()
-                }
-
-                val bounds = Rect()
-                paint.getTextBounds(value, 0, value.length, bounds)
-                val baseline = rect.centerY() - (fm.ascent + fm.descent) / 2f
-                val safety = dp(0.5f)
-                return baseline + bounds.top >= rect.top + safety &&
-                        baseline + bounds.bottom <= rect.bottom - safety
+            val shown = if (natural > box) TextUtils.ellipsize(value, paint, box, TextUtils.TruncateAt.END) else value
+            val lineWidth = min(box, ceil(StaticLayout.getDesiredWidth(shown, paint))).toInt().coerceAtLeast(1)
+            val layout = StaticLayout.Builder.obtain(shown, 0, shown.length, paint, lineWidth)
+                .setMaxLines(1)
+                .setIncludePad(false)
+                .setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
+                .build()
+            val logicalStart = when (align) {
+                Align.START -> left
+                Align.CENTER -> left + (w - lineWidth / u) / 2f
+                Align.END -> left + w - lineWidth / u
             }
-            while (!fits() && size > floor) size = (size - 0.4f).coerceAtLeast(floor)
-            paint.textSize = dp(size)
-            val rendered = TextUtils.ellipsize(
-                value,
-                android.text.TextPaint(paint),
-                rect.width(),
-                TextUtils.TruncateAt.END
-            ).toString()
-            val physicalAlign = when (align) {
-                Align.CENTER -> Paint.Align.CENTER
-                Align.START -> if (state.rtl) Paint.Align.RIGHT else Paint.Align.LEFT
-                Align.END -> if (state.rtl) Paint.Align.LEFT else Paint.Align.RIGHT
-            }
-            paint.textAlign = physicalAlign
-            val drawX = when (physicalAlign) {
-                Paint.Align.CENTER -> rect.centerX()
-                Paint.Align.RIGHT -> rect.right
-                else -> rect.left
-            }
-            val fm = paint.fontMetrics
-            val baseline = rect.centerY() - (fm.ascent + fm.descent) / 2f
-            if (drawText) {
-                canvas.save()
-                canvas.clipRect(rect)
-                canvas.drawText(rendered, drawX, baseline, paint)
-                canvas.restore()
-            }
-            return size
-        }
-
-        private fun multiline(
-            value: String,
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-            baseSize: Float,
-            color: Int,
-            typeface: Typeface,
-            maxLines: Int
-        ) {
-            val rect = logicalRect(x, y, w, h)
-            var size = baseSize * contentScale
-            var layout: StaticLayout
-            do {
-                val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-                    this.color = color
-                    textSize = dp(size)
-                    this.typeface = typeface
-                }
-                layout = StaticLayout.Builder.obtain(
-                    value,
-                    0,
-                    value.length,
-                    paint,
-                    rect.width().roundToInt().coerceAtLeast(1)
-                )
-                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                    .setIncludePad(false)
-                    .setTextDirection(if (state.rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
-                    .setEllipsize(TextUtils.TruncateAt.END)
-                    .setMaxLines(maxLines)
-                    .build()
-                if (layout.height <= rect.height() || size <= baseSize * 0.60f) break
-                size -= 0.5f
-            } while (true)
+            val physicalLeft = if (rtl) x(logicalStart + lineWidth / u) else x(logicalStart)
             canvas.save()
-            canvas.translate(
-                rect.left,
-                rect.top + ((rect.height() - layout.height) / 2f).coerceAtLeast(0f)
-            )
+            canvas.translate(physicalLeft, y(baseline) - layout.getLineBaseline(0))
             layout.draw(canvas)
             canvas.restore()
+            return lineWidth / u
         }
 
-        private fun pill(
-            x: Float,
-            y: Float,
-            w: Float,
-            h: Float,
-            color: Int,
-            alpha: Float,
-            radius: Float,
-            strokeAlpha: Float = 0f
-        ) {
-            val rect = logicalRect(x, y, w, h)
-            canvas.drawRoundRect(rect, dp(radius), dp(radius), Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                this.color = PrayerWidgetPaletteResolver.withAlpha(color, alpha)
-            })
-            if (strokeAlpha > 0f) {
-                canvas.drawRoundRect(
-                    rect,
-                    dp(radius),
-                    dp(radius),
-                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        style = Paint.Style.STROKE
-                        strokeWidth = dp(0.7f)
-                        this.color = PrayerWidgetPaletteResolver.withAlpha(color, strokeAlpha)
-                    })
-            }
+        /**
+         * Wrapped text, centred, up to [maxLines], its last line on
+         * [baseline] (or, with [anchorBottom], starting at the start edge
+         * and ending there). Returns its height in design points.
+         */
+        private fun paragraph(
+            value: String, left: Float, baseline: Float, w: Float, size: Float, color: Int,
+            italic: Boolean = false, maxLines: Int, anchorBottom: Boolean = false,
+        ): Float {
+            val paint = paint(size, bold = false, italic = italic).apply { this.color = color }
+            val box = (w * u).toInt().coerceAtLeast(1)
+            val layout = StaticLayout.Builder.obtain(value, 0, value.length, paint, box)
+                .setMaxLines(maxLines)
+                .setEllipsize(TextUtils.TruncateAt.END)
+                .setIncludePad(false)
+                .setAlignment(if (anchorBottom) Layout.Alignment.ALIGN_NORMAL else Layout.Alignment.ALIGN_CENTER)
+                .setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
+                .build()
+            val last = layout.lineCount - 1
+            val physicalLeft = if (rtl) x(left + w) else x(left)
+            canvas.save()
+            canvas.translate(physicalLeft, y(baseline) - layout.getLineBaseline(last))
+            layout.draw(canvas)
+            canvas.restore()
+            return layout.height / u
         }
+    }
+}
 
-        private fun line(x1: Float, y1: Float, x2: Float, y2: Float, color: Int, alpha: Float) {
-            val start = logicalPoint(x1, y1)
-            val end = logicalPoint(x2, y2)
-            canvas.drawLine(
-                start.first,
-                start.second,
-                end.first,
-                end.second,
-                Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    strokeWidth = dp(0.8f)
-                    this.color = PrayerWidgetPaletteResolver.withAlpha(color, alpha)
-                })
-        }
+/** What the faces show at one moment. */
+internal class PrayerGarlandMoment(
+    val now: Date,
+    val target: PrayerKind,
+    val targetDate: Date,
+    val targetName: String,
+    /** The prayer, or the iqamah's end while it counts to it. */
+    val countdownTarget: Date,
+    val elapsed: Boolean,
+    /** How far the wait has come, 0 to 1. */
+    val progress: Float,
+    /** The five prayers of the target's day. */
+    val five: List<Pair<PrayerKind, Date>>,
+    val sunrise: Date?,
+    val middleOfNight: Date?,
+    val lastThird: Date?,
+    val following: List<Pair<PrayerKind, Date>>,
+    val lineKey: String?,
+    /** "at 3:05 PM", or "until iqamah". */
+    val sub: String,
+) {
+    /** The day the timetable shows: after Isha, tomorrow's. */
+    val timetableDay: Date get() = five.firstOrNull()?.second ?: now
 
-        private fun circle(x: Float, y: Float, radius: Float, color: Int) {
-            val point = logicalPoint(x, y)
-            circlePx(point.first, point.second, dp(radius), color)
-        }
-
-        private fun circlePx(x: Float, y: Float, radius: Float, color: Int) {
-            canvas.drawCircle(
-                x,
-                y,
-                radius,
-                Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
-        }
-
-        private fun logicalRect(x: Float, y: Float, w: Float, h: Float): RectF {
-            val left = if (state.rtl) width - dp(x + w) else dp(x)
-            return RectF(left, dp(y), left + dp(w), dp(y + h))
-        }
-
-        private fun logicalPoint(x: Float, y: Float): Pair<Float, Float> = Pair(
-            if (state.rtl) width - dp(x) else dp(x),
-            dp(y),
-        )
-
-        private fun headlineTypeface(): Typeface = if (state.rtl) amiriBold else bold
-        private fun locale() = java.util.Locale.forLanguageTag(state.locale)
-        private fun dp(value: Float): Float = value * scale
+    fun state(kind: PrayerKind, date: Date): PrayerRoseState = when {
+        kind == target && kotlin.math.abs(date.time - targetDate.time) < 1_000L -> PrayerRoseState.NEXT
+        !date.after(now) -> PrayerRoseState.PASSED
+        else -> PrayerRoseState.FUTURE
     }
 
-    private enum class Align { START, CENTER, END }
+    /** The coming prayer and the two after it; earlier ones fill in late in the day. */
+    fun nextRows(): List<Pair<PrayerKind, Date>> {
+        val index = five.indexOfFirst { state(it.first, it.second) == PrayerRoseState.NEXT }
+        if (index < 0) return following.take(3)
+        val start = max(0, min(index, five.size - 3))
+        return five.subList(start, min(five.size, start + 3))
+    }
+
+    companion object {
+        fun resolve(snapshot: PrayerWidgetSnapshot, format: PrayerGarlandFormat, now: Date): PrayerGarlandMoment? {
+            if (!snapshot.hasCoordinates) return null
+            val events = PrayerWidgetCalculator.eventTimeline(snapshot, now)
+            val moment = PrayerWidgetMomentResolver.resolve(now, events, snapshot.iqamahMinutes) ?: return null
+            val event = moment.event
+            val elapsed = moment is PrayerWidgetMoment.Elapsed
+            val start = if (elapsed) event.time else events.lastOrNull {
+                it.kind != PrayerKind.SUNRISE && it.time.before(event.time)
+            }?.time ?: Date(event.time.time - 6L * 3_600_000L)
+            val end = moment.stateEnd
+            val span = (end.time - start.time).toFloat()
+            val progress = if (span <= 0f) 1f else ((now.time - start.time) / span).coerceIn(0f, 1f)
+            val five = event.day.ordered
+            val zone = snapshot.displayTimeZone
+            fun day(offset: Int): PrayerWidgetCalculator.DayTimes? = PrayerWidgetCalculator.computeDay(
+                snapshot,
+                Calendar.getInstance(zone).apply { time = now; add(Calendar.DATE, offset) },
+            )
+            val today = day(0)
+            val nightAnchor = Calendar.getInstance(zone).apply {
+                time = now
+                val fajr = today?.fajr
+                if (fajr != null && now.before(fajr)) add(Calendar.DATE, -1)
+            }
+            val night = PrayerWidgetCalculator.computeSunnah(snapshot, nightAnchor)
+            val lineKey = PrayerWidgetVoice.lineKey(
+                now = now,
+                today = today,
+                yesterdayMaghrib = day(-1)?.maghrib,
+                tomorrowFajr = day(1)?.fajr,
+                iqamahMinutes = snapshot.iqamahMinutes,
+                elapsed = elapsed,
+                current = if (elapsed) event.kind to event.time else null,
+                upcoming = if (elapsed) null else event.time,
+                friday = Calendar.getInstance(zone).apply { time = now }
+                    .get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY,
+            )
+            return PrayerGarlandMoment(
+                now = now,
+                target = event.kind,
+                targetDate = event.time,
+                targetName = format.prayerName(event.kind, event.time),
+                countdownTarget = end,
+                elapsed = elapsed,
+                progress = progress,
+                five = five,
+                sunrise = event.day.sunrise,
+                middleOfNight = night?.middleOfNight,
+                lastThird = night?.lastThirdOfNight,
+                following = events.filter { it.kind != PrayerKind.SUNRISE && !it.time.before(event.time) }
+                    .take(3).map { it.kind to it.time },
+                lineKey = lineKey,
+                sub = if (elapsed) format.string("untilIqamah")
+                else format.string("atTime", time = format.time(event.time)),
+            )
+        }
+
+        /**
+         * When the face next changes without a prayer passing: the next
+         * step of the garland's bloom (six per wait) or of the large
+         * widget's line. Null when nothing is due in the next half day.
+         */
+        fun nextRedraw(snapshot: PrayerWidgetSnapshot, now: Date): Long? {
+            if (!snapshot.hasCoordinates) return null
+            val events = PrayerWidgetCalculator.eventTimeline(snapshot, now)
+            val moment = PrayerWidgetMomentResolver.resolve(now, events, snapshot.iqamahMinutes) ?: return null
+            val event = moment.event
+            val start = if (moment is PrayerWidgetMoment.Elapsed) event.time.time else events.lastOrNull {
+                it.kind != PrayerKind.SUNRISE && it.time.before(event.time)
+            }?.time?.time ?: (event.time.time - 6L * 3_600_000L)
+            val end = moment.stateEnd.time
+            val steps = if (moment is PrayerWidgetMoment.Elapsed) 2 else 6
+            val bloom = (1 until steps).map { start + (end - start) * it / steps }
+            val zone = snapshot.displayTimeZone
+            fun day(offset: Int) = PrayerWidgetCalculator.computeDay(
+                snapshot,
+                Calendar.getInstance(zone).apply { time = now; add(Calendar.DATE, offset) },
+            )
+            val voice = PrayerWidgetVoice.boundaries(day(0), day(-1)?.maghrib, day(1)?.fajr, snapshot.iqamahMinutes)
+            val midnight = Calendar.getInstance(zone).apply {
+                time = now
+                add(Calendar.DATE, 1)
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            val horizon = now.time + 13L * 3_600_000L
+            return (bloom + voice + midnight)
+                .filter { it > now.time + 30_000L && it < end && it < horizon }
+                .minOrNull()
+        }
+    }
 }

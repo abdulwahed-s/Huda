@@ -13,48 +13,48 @@
         android:scaleType="fitXY" />
 
     <!--
-      The Celestial layout is rendered as one stable bitmap, but the countdown
-      stays native so Android can advance its seconds without redrawing the
-      whole widget. Production code constrains this full-size Chronometer to
-      the countdown rectangle by applying family-specific padding.
+      The garland is drawn as one bitmap, but the countdown stays native so
+      Android advances its seconds without redrawing the widget. The renderer
+      fits this full-size Chronometer to the countdown's box with padding;
+      the left and right copies are pre-aligned because gravity can't be set
+      through RemoteViews on every supported Android version. The family is
+      the system serif: launchers such as One UI don't load an app's font
+      resources into RemoteViews, so @font/amiri fell back to sans.
     -->
     <Chronometer
         android:id="@+id/prayer_widget_live_countdown"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fontFamily="monospace"
+        android:fontFamily="serif"
         android:gravity="center_vertical|center_horizontal"
         android:includeFontPadding="false"
         android:importantForAccessibility="no"
         android:singleLine="true"
         android:textDirection="ltr"
-        android:textStyle="bold"
         android:visibility="gone" />
 
     <Chronometer
         android:id="@+id/prayer_widget_live_countdown_left"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fontFamily="monospace"
+        android:fontFamily="serif"
         android:gravity="center_vertical|left"
         android:includeFontPadding="false"
         android:importantForAccessibility="no"
         android:singleLine="true"
         android:textDirection="ltr"
-        android:textStyle="bold"
         android:visibility="gone" />
 
     <Chronometer
         android:id="@+id/prayer_widget_live_countdown_right"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fontFamily="monospace"
+        android:fontFamily="serif"
         android:gravity="center_vertical|right"
         android:includeFontPadding="false"
         android:importantForAccessibility="no"
         android:singleLine="true"
         android:textDirection="ltr"
-        android:textStyle="bold"
         android:visibility="gone" />
 
 </FrameLayout>

@@ -27,7 +27,7 @@
     android:maxResizeWidth="2048dp"
     android:maxResizeHeight="2048dp"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/prayer_widget_hero_medium"
+    android:initialLayout="@layout/prayer_widget_fallback"
     android:description="@string/prayer_widget_description"
     android:previewImage="@drawable/prayer_preview"
     android:resizeMode="horizontal|vertical"
