@@ -520,14 +520,22 @@ internal static class Engraving
         System.IO.Path.Combine(Paths.DirectoryPath, "engravings") }.FirstOrDefault(path => path is not null && Directory.Exists(path));
 
     /// The mask tinted [color], or null until the app has written it.
-    public static WriteableBitmap? Image(string pattern, int reach, Color color)
+    public static WriteableBitmap? Image(string pattern, int reach, Color color) =>
+        Mask(Folder is { } folder ? System.IO.Path.Combine(folder, $"{pattern}@{reach}.png") : null, color);
+
+    /// The tray menu's glyphs: the home plates' art, rendered by the app.
+    public static WriteableBitmap? MenuGlyph(string name, Color color) =>
+        Mask(System.IO.Path.Combine(Paths.PrototypeDirectory ?? Paths.DirectoryPath, "menu", $"{name}.png"), color);
+
+    /// The white mask at [file] tinted [color], or null until the app has written it.
+    private static WriteableBitmap? Mask(string? file, Color color)
     {
-        var key = $"{pattern}@{reach}#{color}";
+        var key = $"{file}#{color}";
+        if (file is null) return null;
         if (Cache.TryGetValue(key, out var cached)) return cached;
         WriteableBitmap? result = null;
         try
         {
-            var file = Folder is { } folder ? System.IO.Path.Combine(folder, $"{pattern}@{reach}.png") : null;
             if (file is not null && File.Exists(file))
             {
                 using var source = new System.Drawing.Bitmap(file);

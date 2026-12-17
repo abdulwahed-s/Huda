@@ -47,6 +47,8 @@ import 'package:huda/cubit/quran_radio/quran_radio_cubit.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/chat/chat_cubit.dart';
 import 'package:huda/core/cache/cache_helper.dart';
+import 'package:huda/presentation/widgets/home/windows_tray_glyphs.dart';
+import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/data/api/radio_services.dart';
 import 'package:huda/data/repository/radio_repository.dart';
 import 'package:huda/data/repository/chat_history_repository.dart';
@@ -123,6 +125,19 @@ class _AppState extends State<App> {
     unawaited(
       Future.wait([linuxTray, windowsTaskbar]).then((_) {
         return PrayerIqamahSync.publish(
+    if (PlatformUtils.isWindows) {
+      unawaited(
+        windowsTaskbar
+            .then(
+              (_) => WindowsTrayGlyphs.publish(
+                WindowsPrayerTaskbarBridge.storagePath,
+              ),
+            )
+            .catchError((Object error) {
+              debugPrint('Windows tray glyphs failed: $error');
+            }),
+      );
+    }
           PrayerIqamahSettings.fromCache(getIt<CacheHelper>()),
         );
       }).catchError((Object error) {

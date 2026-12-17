@@ -403,6 +403,9 @@ abstract final class WindowsPrayerTaskbarBridge {
       );
       if (!saved) {
         throw StateError('Windows prayer preferences could not be saved.');
+  /// The companion's folder, once installed; null elsewhere.
+  static String? get storagePath => _storagePath;
+
       }
       final previous = _preferences;
       _preferences = next;
