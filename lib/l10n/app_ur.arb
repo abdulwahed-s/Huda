@@ -2481,6 +2481,7 @@
   "macPrayerQuitDontAsk": "دوبارہ نہ پوچھیں",
   "macPrayerQuitAsk": "بند کرنے سے پہلے پوچھیں",
   "macPrayerQuitAskHint": "ہدیٰ بتاتا ہے کہ کیا رک جائے گا، جیسے اذان، فوکس موڈ، آڈیو یا ڈاؤن لوڈز۔",
+  "windowsExitAsk": "بند کرنے سے پہلے پوچھیں",
   "numeralsDescription": "ایپ میں اوقات اور الٹی گنتی کے ہندسے",
   "numeralsAutomatic": "خودکار",
   "numeralsAutomaticDescription": "ایپ کی زبان کے مطابق",

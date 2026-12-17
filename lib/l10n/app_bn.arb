@@ -2568,6 +2568,7 @@
   "macPrayerQuitDontAsk": "আর জিজ্ঞেস করবেন না",
   "macPrayerQuitAsk": "বন্ধ করার আগে জিজ্ঞেস করুন",
   "macPrayerQuitAskHint": "হুদা জানাবে কী বন্ধ হবে, যেমন আজান, ফোকাস মোড, অডিও বা ডাউনলোড।",
+  "windowsExitAsk": "বন্ধ করার আগে জিজ্ঞেস করুন",
   "numeralsDescription": "অ্যাপ জুড়ে সময় ও কাউন্টডাউনের অঙ্ক",
   "numeralsAutomatic": "স্বয়ংক্রিয়",
   "numeralsAutomaticDescription": "অ্যাপের ভাষা অনুসরণ করে",

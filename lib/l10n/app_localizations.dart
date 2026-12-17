@@ -12144,6 +12144,12 @@ abstract class AppLocalizations {
   /// **'Huda says what would stop, like the adhan, Focus, audio or downloads.'**
   String get macPrayerQuitAskHint;
 
+  /// No description provided for @windowsExitAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before exiting'**
+  String get windowsExitAsk;
+
   /// Settings › Appearance: note under the Numerals picker
   ///
   /// In en, this message translates to:

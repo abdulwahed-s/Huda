@@ -6859,6 +6859,7 @@
   "macPrayerQuitDontAsk": "Don't ask again",
   "macPrayerQuitAsk": "Ask before quitting",
   "macPrayerQuitAskHint": "Huda says what would stop, like the adhan, Focus, audio or downloads.",
+  "windowsExitAsk": "Ask before exiting",
   "numeralsDescription": "Digits for times and countdowns across the app",
   "@numeralsDescription": {
     "description": "Settings › Appearance: note under the Numerals picker"

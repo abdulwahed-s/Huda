@@ -6934,6 +6934,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'يوضح هدى ما سيتوقف، مثل الأذان أو وضع التركيز أو الصوت أو التنزيلات.';
 
   @override
+  String get windowsExitAsk => 'السؤال قبل الإنهاء';
+
+  @override
   String get numeralsDescription =>
       'الأرقام المستخدمة للأوقات والعدّ التنازلي في التطبيق';
 

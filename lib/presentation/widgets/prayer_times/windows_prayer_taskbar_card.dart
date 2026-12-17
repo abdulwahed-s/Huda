@@ -164,6 +164,25 @@ class _WindowsPrayerTaskbarCardState extends State<WindowsPrayerTaskbarCard>
                     onPressed: WindowsPrayerTaskbarBridge.openStartupSettings,
                     child: Text(l10n.windowsPrayerOpenStartupSettings),
                   ),
+                // Exit stops the companion; the dialog says what would stop.
+                _switch(
+                  'windowsExitConfirm',
+                  l10n.windowsExitAsk,
+                  preferences.confirmExit,
+                  (value) => _save(preferences.copyWith(confirmExit: value)),
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: 4,
+                    bottom: 8,
+                  ),
+                  child: Text(
+                    l10n.macPrayerQuitAskHint,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: palette.muted),
+                  ),
+                ),
                 if (preferences.showTaskbarCountdown)
                   _appearance(preferences, l10n),
                 if (!status.helperAvailable)
@@ -322,8 +341,7 @@ class _WindowsPrayerTaskbarCardState extends State<WindowsPrayerTaskbarCard>
     // Composed the way the companion composes it ("Asr in 42m 18s",
     // "Asr 3:42 PM"), in the app's digits and time format.
     final format = HudaFormat.of(context);
-    final minutes =
-        '${format.number(42)}${l10n.macPrayerMenuMinuteShort}';
+    final minutes = '${format.number(42)}${l10n.macPrayerMenuMinuteShort}';
     final caption = switch (preferences.style) {
       WindowsPrayerTaskbarStyle.iconOnly => '',
       WindowsPrayerTaskbarStyle.iconNameCountdown =>

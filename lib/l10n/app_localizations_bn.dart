@@ -6943,6 +6943,9 @@ class AppLocalizationsBn extends AppLocalizations {
       'হুদা জানাবে কী বন্ধ হবে, যেমন আজান, ফোকাস মোড, অডিও বা ডাউনলোড।';
 
   @override
+  String get windowsExitAsk => 'বন্ধ করার আগে জিজ্ঞেস করুন';
+
+  @override
   String get numeralsDescription => 'অ্যাপ জুড়ে সময় ও কাউন্টডাউনের অঙ্ক';
 
   @override

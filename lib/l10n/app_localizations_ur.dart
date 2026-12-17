@@ -6945,6 +6945,9 @@ class AppLocalizationsUr extends AppLocalizations {
       'ہدیٰ بتاتا ہے کہ کیا رک جائے گا، جیسے اذان، فوکس موڈ، آڈیو یا ڈاؤن لوڈز۔';
 
   @override
+  String get windowsExitAsk => 'بند کرنے سے پہلے پوچھیں';
+
+  @override
   String get numeralsDescription => 'ایپ میں اوقات اور الٹی گنتی کے ہندسے';
 
   @override

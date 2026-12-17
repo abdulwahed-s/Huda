@@ -2552,6 +2552,7 @@
   "macPrayerQuitDontAsk": "Jangan tanya lagi",
   "macPrayerQuitAsk": "Tanya sebelum keluar",
   "macPrayerQuitAskHint": "Huda memberitahu apa yang akan berhenti, seperti azan, mod Fokus, audio atau muat turun.",
+  "windowsExitAsk": "Tanya sebelum keluar",
   "numeralsDescription": "Digit untuk waktu dan kiraan detik di seluruh aplikasi",
   "numeralsAutomatic": "Automatik",
   "numeralsAutomaticDescription": "Mengikut bahasa aplikasi",

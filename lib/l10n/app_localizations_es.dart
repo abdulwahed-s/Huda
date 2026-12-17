@@ -7041,6 +7041,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Huda indica lo que se detendría, como el adhan, el modo Enfoque, el audio o las descargas.';
 
   @override
+  String get windowsExitAsk => 'Preguntar antes de salir';
+
+  @override
   String get numeralsDescription =>
       'Cifras para horas y cuentas atrás en toda la app';
 

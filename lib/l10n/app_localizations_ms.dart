@@ -6977,6 +6977,9 @@ class AppLocalizationsMs extends AppLocalizations {
       'Huda memberitahu apa yang akan berhenti, seperti azan, mod Fokus, audio atau muat turun.';
 
   @override
+  String get windowsExitAsk => 'Tanya sebelum keluar';
+
+  @override
   String get numeralsDescription =>
       'Digit untuk waktu dan kiraan detik di seluruh aplikasi';
 

@@ -7055,6 +7055,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Huda nennt, was dann aufhört, etwa Adhan, Fokus, Wiedergabe oder Downloads.';
 
   @override
+  String get windowsExitAsk => 'Vor dem Beenden fragen';
+
+  @override
   String get numeralsDescription =>
       'Ziffern für Zeiten und Countdowns in der ganzen App';
 

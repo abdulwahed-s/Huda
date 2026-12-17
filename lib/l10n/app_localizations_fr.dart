@@ -7067,6 +7067,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Huda indique ce qui s’arrêterait : l’adhan, le mode Concentration, l’audio ou les téléchargements.';
 
   @override
+  String get windowsExitAsk => 'Demander avant de quitter';
+
+  @override
   String get numeralsDescription =>
       'Chiffres des heures et comptes à rebours dans toute l’app';
 

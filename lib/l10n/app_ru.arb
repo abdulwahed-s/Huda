@@ -2465,6 +2465,7 @@
   "macPrayerQuitDontAsk": "Больше не спрашивать",
   "macPrayerQuitAsk": "Спрашивать перед выходом",
   "macPrayerQuitAskHint": "Huda сообщит, что остановится: азан, режим фокусировки, аудио или загрузки.",
+  "windowsExitAsk": "Спрашивать перед выходом",
   "numeralsDescription": "Цифры для времени и обратного отсчёта во всём приложении",
   "numeralsAutomatic": "Автоматически",
   "numeralsAutomaticDescription": "Как в языке приложения",

@@ -7021,6 +7021,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Huda сообщит, что остановится: азан, режим фокусировки, аудио или загрузки.';
 
   @override
+  String get windowsExitAsk => 'Спрашивать перед выходом';
+
+  @override
   String get numeralsDescription =>
       'Цифры для времени и обратного отсчёта во всём приложении';
 

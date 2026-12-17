@@ -2469,6 +2469,7 @@
   "macPrayerQuitDontAsk": "Ne plus demander",
   "macPrayerQuitAsk": "Demander avant de quitter",
   "macPrayerQuitAskHint": "Huda indique ce qui s’arrêterait : l’adhan, le mode Concentration, l’audio ou les téléchargements.",
+  "windowsExitAsk": "Demander avant de quitter",
   "numeralsDescription": "Chiffres des heures et comptes à rebours dans toute l’app",
   "numeralsAutomatic": "Automatique",
   "numeralsAutomaticDescription": "Suit la langue de l’app",

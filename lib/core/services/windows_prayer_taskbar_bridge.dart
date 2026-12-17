@@ -45,9 +45,14 @@ class WindowsPrayerTaskbarPreferences {
     this.textColor = WindowsPrayerTaskbarTextColor.automatic,
     this.textSize = WindowsPrayerTaskbarTextSize.medium,
     this.showIcon = true,
+    this.confirmExit = true,
   });
 
   final Map<String, int> iqamahMinutes;
+
+  /// Exit asks first, naming what would stop. Turned off here or by the
+  /// dialog's "Don't ask again".
+  final bool confirmExit;
   final bool showTaskbarCountdown, startWithWindows;
   final WindowsPrayerTaskbarStyle style;
   final bool showSeconds;
@@ -69,6 +74,7 @@ class WindowsPrayerTaskbarPreferences {
     WindowsPrayerTaskbarTextColor? textColor,
     WindowsPrayerTaskbarTextSize? textSize,
     bool? showIcon,
+    bool? confirmExit,
   }) => WindowsPrayerTaskbarPreferences(
     iqamahMinutes: iqamahMinutes ?? this.iqamahMinutes,
     showTaskbarCountdown: showTaskbarCountdown ?? this.showTaskbarCountdown,
@@ -79,6 +85,7 @@ class WindowsPrayerTaskbarPreferences {
     textColor: textColor ?? this.textColor,
     textSize: textSize ?? this.textSize,
     showIcon: showIcon ?? this.showIcon,
+    confirmExit: confirmExit ?? this.confirmExit,
   );
 
   Map<String, Object> toMap() => {
@@ -93,11 +100,14 @@ class WindowsPrayerTaskbarPreferences {
     'textColor': textColor.name,
     'textSize': textSize.name,
     'showIcon': showIcon,
+    'confirmExit': confirmExit,
   };
 
   factory WindowsPrayerTaskbarPreferences.fromMap(Map<Object?, Object?> map) =>
       WindowsPrayerTaskbarPreferences(
-        iqamahMinutes: PrayerIqamahSettings.sanitize(map['iqamahMinutes']).toMap(),
+        iqamahMinutes: PrayerIqamahSettings.sanitize(
+          map['iqamahMinutes'],
+        ).toMap(),
         showTaskbarCountdown: map['showTaskbarCountdown'] != false,
         startWithWindows: map['startWithWindows'] == true,
         style: WindowsPrayerTaskbarStyle.values.firstWhere(
@@ -115,6 +125,7 @@ class WindowsPrayerTaskbarPreferences {
           orElse: () => WindowsPrayerTaskbarTextSize.medium,
         ),
         showIcon: map['showIcon'] != false,
+        confirmExit: map['confirmExit'] != false,
       );
 }
 

@@ -2442,6 +2442,7 @@
   "macPrayerQuitDontAsk": "Nicht mehr fragen",
   "macPrayerQuitAsk": "Vor dem Beenden fragen",
   "macPrayerQuitAskHint": "Huda nennt, was dann aufhört, etwa Adhan, Fokus, Wiedergabe oder Downloads.",
+  "windowsExitAsk": "Vor dem Beenden fragen",
   "numeralsDescription": "Ziffern für Zeiten und Countdowns in der ganzen App",
   "numeralsAutomatic": "Automatisch",
   "numeralsAutomaticDescription": "Folgt der App-Sprache",

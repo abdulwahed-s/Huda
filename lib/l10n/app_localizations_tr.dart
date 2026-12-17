@@ -6937,6 +6937,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Huda neyin duracağını söyler: ezan, Odak modu, ses veya indirmeler.';
 
   @override
+  String get windowsExitAsk => 'Çıkmadan önce sor';
+
+  @override
   String get numeralsDescription =>
       'Uygulama genelinde saat ve geri sayım rakamları';
 

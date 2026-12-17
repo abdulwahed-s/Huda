@@ -111,6 +111,8 @@ public sealed record TaskbarPreferences
     public string TextColor { get; init; } = "automatic";
     public string TextSize { get; init; } = "medium";
     public bool ShowIcon { get; init; } = true;
+    /// Exit opens Huda to ask first; off after "Don't ask again".
+    public bool ConfirmExit { get; init; } = true;
 }
 
 public sealed record PrayerLocation

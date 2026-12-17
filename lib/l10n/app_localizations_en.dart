@@ -6962,6 +6962,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Huda says what would stop, like the adhan, Focus, audio or downloads.';
 
   @override
+  String get windowsExitAsk => 'Ask before exiting';
+
+  @override
   String get numeralsDescription =>
       'Digits for times and countdowns across the app';
 
