@@ -2586,5 +2586,21 @@
   "timePm": "অপরাহ্ণ",
   "timeWithPeriod": "{time} {period}",
   "jumuah": "জুমা",
-  "jumuahPrayer": "জুমার নামাজ"
+  "jumuahPrayer": "জুমার নামাজ",
+  "prayerWidgetAtTime": "{time}-এ",
+  "prayerWidgetInTime": "{time} পরে",
+  "prayerWidgetPrayerInTime": "{prayer} {time} পরে",
+  "prayerWidgetUntilIqamah": "ইকামত পর্যন্ত",
+  "prayerWidgetIqamahInTime": "ইকামত {time} পরে",
+  "prayerWidgetMiddleOfNight": "মধ্যরাত",
+  "prayerWidgetLastThird": "শেষ তৃতীয়াংশ",
+  "prayerWidgetSetTitle": "আপনার অবস্থান সেট করুন",
+  "prayerWidgetSetBody": "আজকের নামাজের সময় দেখতে হুদা খুলুন।",
+  "prayerWidgetVerify": "অবস্থান যাচাই করুন · হুদা খুলুন",
+  "prayerWidgetVerifyShort": "অবস্থান যাচাই করুন",
+  "prayerWidgetDesignNext": "পরবর্তী নামাজ",
+  "prayerWidgetDesignNextDescription": "নামাজ যত কাছে আসে, কাউন্টডাউনের চারপাশে গোলাপের মালা তত ফুটে ওঠে।",
+  "prayerWidgetDesignDay": "দিন",
+  "prayerWidgetDesignDayDescription": "পাঁচ ওয়াক্ত নামাজ একটি লতায়, খ্রিস্টাব্দ ও হিজরি তারিখসহ।",
+  "prayerWidgetTransparent": "স্বচ্ছ পটভূমি"
 }

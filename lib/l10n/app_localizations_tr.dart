@@ -7016,4 +7016,63 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'Cuma Namazı';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return 'saat $time';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return '$time sonra';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer $time sonra';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'kamete kadar';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'kamet $time sonra';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'Gecenin ortası';
+
+  @override
+  String get prayerWidgetLastThird => 'Son üçte bir';
+
+  @override
+  String get prayerWidgetSetTitle => 'Konumunuzu ayarlayın';
+
+  @override
+  String get prayerWidgetSetBody =>
+      'Bugünün namaz vakitlerini görmek için Huda’yı açın.';
+
+  @override
+  String get prayerWidgetVerify => 'Konum doğrulanmalı · Huda’yı açın';
+
+  @override
+  String get prayerWidgetVerifyShort => 'Konum doğrulanmalı';
+
+  @override
+  String get prayerWidgetDesignNext => 'Sonraki namaz';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'Namaz yaklaştıkça geri sayımın çevresinde güllerden bir çelenk açılır.';
+
+  @override
+  String get prayerWidgetDesignDay => 'Gün';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'Beş vakit namaz bir sarmaşık üzerinde, miladi ve hicri tarihle.';
+
+  @override
+  String get prayerWidgetTransparent => 'Şeffaf arka plan';
 }

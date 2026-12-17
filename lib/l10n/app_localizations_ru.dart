@@ -7110,4 +7110,63 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'Намаз Джума';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return 'в $time';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return 'через $time';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer через $time';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'до икамы';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'икама через $time';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'Середина ночи';
+
+  @override
+  String get prayerWidgetLastThird => 'Последняя треть';
+
+  @override
+  String get prayerWidgetSetTitle => 'Укажите местоположение';
+
+  @override
+  String get prayerWidgetSetBody =>
+      'Откройте Huda, чтобы увидеть время намазов на сегодня.';
+
+  @override
+  String get prayerWidgetVerify => 'Проверьте местоположение · откройте Huda';
+
+  @override
+  String get prayerWidgetVerifyShort => 'Проверьте местоположение';
+
+  @override
+  String get prayerWidgetDesignNext => 'Следующий намаз';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'Гирлянда из роз раскрывается вокруг обратного отсчёта по мере приближения намаза.';
+
+  @override
+  String get prayerWidgetDesignDay => 'День';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'Пять намазов на цветущей лозе, с григорианской датой и датой по хиджре.';
+
+  @override
+  String get prayerWidgetTransparent => 'Прозрачный фон';
 }

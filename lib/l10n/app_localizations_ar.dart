@@ -7025,4 +7025,62 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'صلاة الجمعة';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return 'الساعة $time';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return 'بعد $time';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer بعد $time';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'حتى الإقامة';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'الإقامة بعد $time';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'منتصف الليل';
+
+  @override
+  String get prayerWidgetLastThird => 'الثلث الأخير';
+
+  @override
+  String get prayerWidgetSetTitle => 'حدد موقعك';
+
+  @override
+  String get prayerWidgetSetBody => 'افتح هدى لعرض مواقيت اليوم.';
+
+  @override
+  String get prayerWidgetVerify => 'تحقق من الموقع · افتح هدى';
+
+  @override
+  String get prayerWidgetVerifyShort => 'تحقق من الموقع';
+
+  @override
+  String get prayerWidgetDesignNext => 'الصلاة القادمة';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'إكليل من الورد يتفتح حول العدّ التنازلي كلما اقتربت الصلاة.';
+
+  @override
+  String get prayerWidgetDesignDay => 'اليوم';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'الصلوات الخمس على غصن مزهر، مع التاريخ الميلادي والهجري.';
+
+  @override
+  String get prayerWidgetTransparent => 'خلفية شفافة';
 }

@@ -7044,4 +7044,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'Jumu\'ah Prayer';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return 'at $time';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return 'in $time';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer in $time';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'until iqamah';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'iqamah in $time';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'Middle of the night';
+
+  @override
+  String get prayerWidgetLastThird => 'Last third';
+
+  @override
+  String get prayerWidgetSetTitle => 'Set your location';
+
+  @override
+  String get prayerWidgetSetBody => 'Open Huda to show today’s prayer times.';
+
+  @override
+  String get prayerWidgetVerify => 'Location to verify · open Huda';
+
+  @override
+  String get prayerWidgetVerifyShort => 'Location to verify';
+
+  @override
+  String get prayerWidgetDesignNext => 'Next prayer';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'A garland of roses opens around the countdown as the prayer comes near.';
+
+  @override
+  String get prayerWidgetDesignDay => 'The day';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'The five prayers on a vine, with today’s date and the Hijri date.';
+
+  @override
+  String get prayerWidgetTransparent => 'Transparent background';
 }

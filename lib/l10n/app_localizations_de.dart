@@ -7138,4 +7138,63 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'Dschumu\'a-Gebet';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return 'um $time';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return 'in $time';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer in $time';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'bis zur Iqama';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'Iqama in $time';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'Mitte der Nacht';
+
+  @override
+  String get prayerWidgetLastThird => 'Letztes Drittel';
+
+  @override
+  String get prayerWidgetSetTitle => 'Standort festlegen';
+
+  @override
+  String get prayerWidgetSetBody =>
+      'Öffne Huda, um die heutigen Gebetszeiten zu sehen.';
+
+  @override
+  String get prayerWidgetVerify => 'Standort prüfen · Huda öffnen';
+
+  @override
+  String get prayerWidgetVerifyShort => 'Standort prüfen';
+
+  @override
+  String get prayerWidgetDesignNext => 'Nächstes Gebet';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'Eine Girlande aus Rosen erblüht um den Countdown, je näher das Gebet rückt.';
+
+  @override
+  String get prayerWidgetDesignDay => 'Der Tag';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'Die fünf Gebete an einer Ranke, mit gregorianischem und Hidschri-Datum.';
+
+  @override
+  String get prayerWidgetTransparent => 'Transparenter Hintergrund';
 }

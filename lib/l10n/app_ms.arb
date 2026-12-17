@@ -2570,5 +2570,21 @@
   "timePm": "PTG",
   "timeWithPeriod": "{time} {period}",
   "jumuah": "Jumaat",
-  "jumuahPrayer": "Solat Jumaat"
+  "jumuahPrayer": "Solat Jumaat",
+  "prayerWidgetAtTime": "pada {time}",
+  "prayerWidgetInTime": "dalam {time}",
+  "prayerWidgetPrayerInTime": "{prayer} dalam {time}",
+  "prayerWidgetUntilIqamah": "hingga iqamah",
+  "prayerWidgetIqamahInTime": "iqamah dalam {time}",
+  "prayerWidgetMiddleOfNight": "Tengah malam",
+  "prayerWidgetLastThird": "Sepertiga terakhir",
+  "prayerWidgetSetTitle": "Tetapkan lokasi anda",
+  "prayerWidgetSetBody": "Buka Huda untuk melihat waktu solat hari ini.",
+  "prayerWidgetVerify": "Lokasi perlu disahkan · buka Huda",
+  "prayerWidgetVerifyShort": "Lokasi perlu disahkan",
+  "prayerWidgetDesignNext": "Solat seterusnya",
+  "prayerWidgetDesignNextDescription": "Kalungan mawar berkembang di sekeliling kiraan detik apabila waktu solat semakin hampir.",
+  "prayerWidgetDesignDay": "Hari ini",
+  "prayerWidgetDesignDayDescription": "Lima waktu solat pada sulur bunga, dengan tarikh Masihi dan Hijrah.",
+  "prayerWidgetTransparent": "Latar belakang lutsinar"
 }

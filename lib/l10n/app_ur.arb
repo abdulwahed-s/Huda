@@ -2499,5 +2499,21 @@
   "timePm": "ب.د.",
   "timeWithPeriod": "{time} {period}",
   "jumuah": "جمعہ",
-  "jumuahPrayer": "جمعہ کی نماز"
+  "jumuahPrayer": "جمعہ کی نماز",
+  "prayerWidgetAtTime": "{time} بجے",
+  "prayerWidgetInTime": "{time} میں",
+  "prayerWidgetPrayerInTime": "{prayer} {time} میں",
+  "prayerWidgetUntilIqamah": "اقامت تک",
+  "prayerWidgetIqamahInTime": "اقامت {time} میں",
+  "prayerWidgetMiddleOfNight": "نصف شب",
+  "prayerWidgetLastThird": "آخری تہائی",
+  "prayerWidgetSetTitle": "اپنا مقام مقرر کریں",
+  "prayerWidgetSetBody": "آج کے نماز کے اوقات دیکھنے کے لیے ہدیٰ کھولیں۔",
+  "prayerWidgetVerify": "مقام کی تصدیق کریں · ہدیٰ کھولیں",
+  "prayerWidgetVerifyShort": "مقام کی تصدیق کریں",
+  "prayerWidgetDesignNext": "اگلی نماز",
+  "prayerWidgetDesignNextDescription": "نماز قریب آتے ہی الٹی گنتی کے گرد گلابوں کا ہار کھلتا جاتا ہے۔",
+  "prayerWidgetDesignDay": "دن",
+  "prayerWidgetDesignDayDescription": "پانچوں نمازیں ایک بیل پر، عیسوی اور ہجری تاریخ کے ساتھ۔",
+  "prayerWidgetTransparent": "شفاف پس منظر"
 }

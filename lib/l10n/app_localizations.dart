@@ -12257,6 +12257,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Jumu\'ah Prayer'**
   String get jumuahPrayer;
+
+  /// Prayer widget: when the coming prayer begins, e.g. "at 3:05 PM"
+  ///
+  /// In en, this message translates to:
+  /// **'at {time}'**
+  String prayerWidgetAtTime(String time);
+
+  /// Prayer widget: time left, e.g. "in 1:11"
+  ///
+  /// In en, this message translates to:
+  /// **'in {time}'**
+  String prayerWidgetInTime(String time);
+
+  /// Prayer widget header: the coming prayer and time left, e.g. "Asr in 1:11"
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} in {time}'**
+  String prayerWidgetPrayerInTime(String prayer, String time);
+
+  /// Prayer widget: under the countdown while it counts to the iqamah
+  ///
+  /// In en, this message translates to:
+  /// **'until iqamah'**
+  String get prayerWidgetUntilIqamah;
+
+  /// Prayer widget: time left until the iqamah
+  ///
+  /// In en, this message translates to:
+  /// **'iqamah in {time}'**
+  String prayerWidgetIqamahInTime(String time);
+
+  /// Prayer widget large "The day": the middle of the night
+  ///
+  /// In en, this message translates to:
+  /// **'Middle of the night'**
+  String get prayerWidgetMiddleOfNight;
+
+  /// Prayer widget large "The day": start of the last third of the night (short)
+  ///
+  /// In en, this message translates to:
+  /// **'Last third'**
+  String get prayerWidgetLastThird;
+
+  /// Prayer widget before a location is set: title
+  ///
+  /// In en, this message translates to:
+  /// **'Set your location'**
+  String get prayerWidgetSetTitle;
+
+  /// Prayer widget before a location is set: body
+  ///
+  /// In en, this message translates to:
+  /// **'Open Huda to show today’s prayer times.'**
+  String get prayerWidgetSetBody;
+
+  /// Prayer widget footer when the saved location needs to be verified in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Location to verify · open Huda'**
+  String get prayerWidgetVerify;
+
+  /// Prayer widget note, in place of a line it already shows, when the saved location needs to be verified in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Location to verify'**
+  String get prayerWidgetVerifyShort;
+
+  /// Prayer widget design: the countdown to the next prayer leads
+  ///
+  /// In en, this message translates to:
+  /// **'Next prayer'**
+  String get prayerWidgetDesignNext;
+
+  /// Prayer widget design description
+  ///
+  /// In en, this message translates to:
+  /// **'A garland of roses opens around the countdown as the prayer comes near.'**
+  String get prayerWidgetDesignNextDescription;
+
+  /// Prayer widget design: the whole day's timetable leads
+  ///
+  /// In en, this message translates to:
+  /// **'The day'**
+  String get prayerWidgetDesignDay;
+
+  /// Prayer widget design description
+  ///
+  /// In en, this message translates to:
+  /// **'The five prayers on a vine, with today’s date and the Hijri date.'**
+  String get prayerWidgetDesignDayDescription;
+
+  /// Prayer widget setting: draw without the plate
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent background'**
+  String get prayerWidgetTransparent;
 }
 
 class _AppLocalizationsDelegate

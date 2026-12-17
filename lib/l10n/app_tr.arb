@@ -2483,5 +2483,21 @@
   "timePm": "ÖS",
   "timeWithPeriod": "{period} {time}",
   "jumuah": "Cuma",
-  "jumuahPrayer": "Cuma Namazı"
+  "jumuahPrayer": "Cuma Namazı",
+  "prayerWidgetAtTime": "saat {time}",
+  "prayerWidgetInTime": "{time} sonra",
+  "prayerWidgetPrayerInTime": "{prayer} {time} sonra",
+  "prayerWidgetUntilIqamah": "kamete kadar",
+  "prayerWidgetIqamahInTime": "kamet {time} sonra",
+  "prayerWidgetMiddleOfNight": "Gecenin ortası",
+  "prayerWidgetLastThird": "Son üçte bir",
+  "prayerWidgetSetTitle": "Konumunuzu ayarlayın",
+  "prayerWidgetSetBody": "Bugünün namaz vakitlerini görmek için Huda’yı açın.",
+  "prayerWidgetVerify": "Konum doğrulanmalı · Huda’yı açın",
+  "prayerWidgetVerifyShort": "Konum doğrulanmalı",
+  "prayerWidgetDesignNext": "Sonraki namaz",
+  "prayerWidgetDesignNextDescription": "Namaz yaklaştıkça geri sayımın çevresinde güllerden bir çelenk açılır.",
+  "prayerWidgetDesignDay": "Gün",
+  "prayerWidgetDesignDayDescription": "Beş vakit namaz bir sarmaşık üzerinde, miladi ve hicri tarihle.",
+  "prayerWidgetTransparent": "Şeffaf arka plan"
 }

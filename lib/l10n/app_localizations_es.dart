@@ -7124,4 +7124,62 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'Oración de Yumu\'a';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return 'a las $time';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return 'en $time';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer en $time';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'hasta la iqama';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'iqama en $time';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'Mitad de la noche';
+
+  @override
+  String get prayerWidgetLastThird => 'Último tercio';
+
+  @override
+  String get prayerWidgetSetTitle => 'Configura tu ubicación';
+
+  @override
+  String get prayerWidgetSetBody => 'Abre Huda para ver los horarios de hoy.';
+
+  @override
+  String get prayerWidgetVerify => 'Ubicación por verificar · abre Huda';
+
+  @override
+  String get prayerWidgetVerifyShort => 'Ubicación por verificar';
+
+  @override
+  String get prayerWidgetDesignNext => 'Próxima oración';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'Una guirnalda de rosas se abre alrededor de la cuenta atrás a medida que se acerca la oración.';
+
+  @override
+  String get prayerWidgetDesignDay => 'El día';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'Las cinco oraciones en una enredadera, con la fecha gregoriana y la de la hégira.';
+
+  @override
+  String get prayerWidgetTransparent => 'Fondo transparente';
 }

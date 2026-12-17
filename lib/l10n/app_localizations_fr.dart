@@ -7149,4 +7149,63 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'Prière de Joumou’a';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return 'à $time';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return 'dans $time';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer dans $time';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'jusqu’à l’iqama';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'iqama dans $time';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'Milieu de la nuit';
+
+  @override
+  String get prayerWidgetLastThird => 'Dernier tiers';
+
+  @override
+  String get prayerWidgetSetTitle => 'Définissez votre position';
+
+  @override
+  String get prayerWidgetSetBody =>
+      'Ouvrez Huda pour afficher les horaires du jour.';
+
+  @override
+  String get prayerWidgetVerify => 'Position à vérifier · ouvrez Huda';
+
+  @override
+  String get prayerWidgetVerifyShort => 'Position à vérifier';
+
+  @override
+  String get prayerWidgetDesignNext => 'Prochaine prière';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'Une guirlande de roses s’ouvre autour du compte à rebours à l’approche de la prière.';
+
+  @override
+  String get prayerWidgetDesignDay => 'La journée';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'Les cinq prières le long d’une liane, avec la date grégorienne et la date de l’hégire.';
+
+  @override
+  String get prayerWidgetTransparent => 'Arrière-plan transparent';
 }

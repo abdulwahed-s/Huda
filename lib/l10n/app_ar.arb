@@ -2853,5 +2853,21 @@
   "timePm": "م",
   "timeWithPeriod": "{time} {period}",
   "jumuah": "الجمعة",
-  "jumuahPrayer": "صلاة الجمعة"
+  "jumuahPrayer": "صلاة الجمعة",
+  "prayerWidgetAtTime": "الساعة {time}",
+  "prayerWidgetInTime": "بعد {time}",
+  "prayerWidgetPrayerInTime": "{prayer} بعد {time}",
+  "prayerWidgetUntilIqamah": "حتى الإقامة",
+  "prayerWidgetIqamahInTime": "الإقامة بعد {time}",
+  "prayerWidgetMiddleOfNight": "منتصف الليل",
+  "prayerWidgetLastThird": "الثلث الأخير",
+  "prayerWidgetSetTitle": "حدد موقعك",
+  "prayerWidgetSetBody": "افتح هدى لعرض مواقيت اليوم.",
+  "prayerWidgetVerify": "تحقق من الموقع · افتح هدى",
+  "prayerWidgetVerifyShort": "تحقق من الموقع",
+  "prayerWidgetDesignNext": "الصلاة القادمة",
+  "prayerWidgetDesignNextDescription": "إكليل من الورد يتفتح حول العدّ التنازلي كلما اقتربت الصلاة.",
+  "prayerWidgetDesignDay": "اليوم",
+  "prayerWidgetDesignDayDescription": "الصلوات الخمس على غصن مزهر، مع التاريخ الميلادي والهجري.",
+  "prayerWidgetTransparent": "خلفية شفافة"
 }

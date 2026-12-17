@@ -2499,5 +2499,21 @@
   "timePm": "p. m.",
   "timeWithPeriod": "{time} {period}",
   "jumuah": "Yumu'a",
-  "jumuahPrayer": "Oración de Yumu'a"
+  "jumuahPrayer": "Oración de Yumu'a",
+  "prayerWidgetAtTime": "a las {time}",
+  "prayerWidgetInTime": "en {time}",
+  "prayerWidgetPrayerInTime": "{prayer} en {time}",
+  "prayerWidgetUntilIqamah": "hasta la iqama",
+  "prayerWidgetIqamahInTime": "iqama en {time}",
+  "prayerWidgetMiddleOfNight": "Mitad de la noche",
+  "prayerWidgetLastThird": "Último tercio",
+  "prayerWidgetSetTitle": "Configura tu ubicación",
+  "prayerWidgetSetBody": "Abre Huda para ver los horarios de hoy.",
+  "prayerWidgetVerify": "Ubicación por verificar · abre Huda",
+  "prayerWidgetVerifyShort": "Ubicación por verificar",
+  "prayerWidgetDesignNext": "Próxima oración",
+  "prayerWidgetDesignNextDescription": "Una guirnalda de rosas se abre alrededor de la cuenta atrás a medida que se acerca la oración.",
+  "prayerWidgetDesignDay": "El día",
+  "prayerWidgetDesignDayDescription": "Las cinco oraciones en una enredadera, con la fecha gregoriana y la de la hégira.",
+  "prayerWidgetTransparent": "Fondo transparente"
 }

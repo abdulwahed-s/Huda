@@ -2483,5 +2483,21 @@
   "timePm": "ПП",
   "timeWithPeriod": "{time} {period}",
   "jumuah": "Джума",
-  "jumuahPrayer": "Намаз Джума"
+  "jumuahPrayer": "Намаз Джума",
+  "prayerWidgetAtTime": "в {time}",
+  "prayerWidgetInTime": "через {time}",
+  "prayerWidgetPrayerInTime": "{prayer} через {time}",
+  "prayerWidgetUntilIqamah": "до икамы",
+  "prayerWidgetIqamahInTime": "икама через {time}",
+  "prayerWidgetMiddleOfNight": "Середина ночи",
+  "prayerWidgetLastThird": "Последняя треть",
+  "prayerWidgetSetTitle": "Укажите местоположение",
+  "prayerWidgetSetBody": "Откройте Huda, чтобы увидеть время намазов на сегодня.",
+  "prayerWidgetVerify": "Проверьте местоположение · откройте Huda",
+  "prayerWidgetVerifyShort": "Проверьте местоположение",
+  "prayerWidgetDesignNext": "Следующий намаз",
+  "prayerWidgetDesignNextDescription": "Гирлянда из роз раскрывается вокруг обратного отсчёта по мере приближения намаза.",
+  "prayerWidgetDesignDay": "День",
+  "prayerWidgetDesignDayDescription": "Пять намазов на цветущей лозе, с григорианской датой и датой по хиджре.",
+  "prayerWidgetTransparent": "Прозрачный фон"
 }

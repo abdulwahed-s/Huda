@@ -2460,5 +2460,21 @@
   "timePm": "PM",
   "timeWithPeriod": "{time} {period}",
   "jumuah": "Dschumu'a",
-  "jumuahPrayer": "Dschumu'a-Gebet"
+  "jumuahPrayer": "Dschumu'a-Gebet",
+  "prayerWidgetAtTime": "um {time}",
+  "prayerWidgetInTime": "in {time}",
+  "prayerWidgetPrayerInTime": "{prayer} in {time}",
+  "prayerWidgetUntilIqamah": "bis zur Iqama",
+  "prayerWidgetIqamahInTime": "Iqama in {time}",
+  "prayerWidgetMiddleOfNight": "Mitte der Nacht",
+  "prayerWidgetLastThird": "Letztes Drittel",
+  "prayerWidgetSetTitle": "Standort festlegen",
+  "prayerWidgetSetBody": "Öffne Huda, um die heutigen Gebetszeiten zu sehen.",
+  "prayerWidgetVerify": "Standort prüfen · Huda öffnen",
+  "prayerWidgetVerifyShort": "Standort prüfen",
+  "prayerWidgetDesignNext": "Nächstes Gebet",
+  "prayerWidgetDesignNextDescription": "Eine Girlande aus Rosen erblüht um den Countdown, je näher das Gebet rückt.",
+  "prayerWidgetDesignDay": "Der Tag",
+  "prayerWidgetDesignDayDescription": "Die fünf Gebete an einer Ranke, mit gregorianischem und Hidschri-Datum.",
+  "prayerWidgetTransparent": "Transparenter Hintergrund"
 }

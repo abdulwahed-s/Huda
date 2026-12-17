@@ -7057,4 +7057,63 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'Solat Jumaat';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return 'pada $time';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return 'dalam $time';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer dalam $time';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'hingga iqamah';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'iqamah dalam $time';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'Tengah malam';
+
+  @override
+  String get prayerWidgetLastThird => 'Sepertiga terakhir';
+
+  @override
+  String get prayerWidgetSetTitle => 'Tetapkan lokasi anda';
+
+  @override
+  String get prayerWidgetSetBody =>
+      'Buka Huda untuk melihat waktu solat hari ini.';
+
+  @override
+  String get prayerWidgetVerify => 'Lokasi perlu disahkan · buka Huda';
+
+  @override
+  String get prayerWidgetVerifyShort => 'Lokasi perlu disahkan';
+
+  @override
+  String get prayerWidgetDesignNext => 'Solat seterusnya';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'Kalungan mawar berkembang di sekeliling kiraan detik apabila waktu solat semakin hampir.';
+
+  @override
+  String get prayerWidgetDesignDay => 'Hari ini';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'Lima waktu solat pada sulur bunga, dengan tarikh Masihi dan Hijrah.';
+
+  @override
+  String get prayerWidgetTransparent => 'Latar belakang lutsinar';
 }

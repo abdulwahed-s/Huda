@@ -7021,4 +7021,62 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'জুমার নামাজ';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return '$time-এ';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return '$time পরে';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer $time পরে';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'ইকামত পর্যন্ত';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'ইকামত $time পরে';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'মধ্যরাত';
+
+  @override
+  String get prayerWidgetLastThird => 'শেষ তৃতীয়াংশ';
+
+  @override
+  String get prayerWidgetSetTitle => 'আপনার অবস্থান সেট করুন';
+
+  @override
+  String get prayerWidgetSetBody => 'আজকের নামাজের সময় দেখতে হুদা খুলুন।';
+
+  @override
+  String get prayerWidgetVerify => 'অবস্থান যাচাই করুন · হুদা খুলুন';
+
+  @override
+  String get prayerWidgetVerifyShort => 'অবস্থান যাচাই করুন';
+
+  @override
+  String get prayerWidgetDesignNext => 'পরবর্তী নামাজ';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'নামাজ যত কাছে আসে, কাউন্টডাউনের চারপাশে গোলাপের মালা তত ফুটে ওঠে।';
+
+  @override
+  String get prayerWidgetDesignDay => 'দিন';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'পাঁচ ওয়াক্ত নামাজ একটি লতায়, খ্রিস্টাব্দ ও হিজরি তারিখসহ।';
+
+  @override
+  String get prayerWidgetTransparent => 'স্বচ্ছ পটভূমি';
 }

@@ -2487,5 +2487,21 @@
   "timePm": "PM",
   "timeWithPeriod": "{time} {period}",
   "jumuah": "Joumou’a",
-  "jumuahPrayer": "Prière de Joumou’a"
+  "jumuahPrayer": "Prière de Joumou’a",
+  "prayerWidgetAtTime": "à {time}",
+  "prayerWidgetInTime": "dans {time}",
+  "prayerWidgetPrayerInTime": "{prayer} dans {time}",
+  "prayerWidgetUntilIqamah": "jusqu’à l’iqama",
+  "prayerWidgetIqamahInTime": "iqama dans {time}",
+  "prayerWidgetMiddleOfNight": "Milieu de la nuit",
+  "prayerWidgetLastThird": "Dernier tiers",
+  "prayerWidgetSetTitle": "Définissez votre position",
+  "prayerWidgetSetBody": "Ouvrez Huda pour afficher les horaires du jour.",
+  "prayerWidgetVerify": "Position à vérifier · ouvrez Huda",
+  "prayerWidgetVerifyShort": "Position à vérifier",
+  "prayerWidgetDesignNext": "Prochaine prière",
+  "prayerWidgetDesignNextDescription": "Une guirlande de roses s’ouvre autour du compte à rebours à l’approche de la prière.",
+  "prayerWidgetDesignDay": "La journée",
+  "prayerWidgetDesignDayDescription": "Les cinq prières le long d’une liane, avec la date grégorienne et la date de l’hégire.",
+  "prayerWidgetTransparent": "Arrière-plan transparent"
 }

@@ -7026,4 +7026,63 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'جمعہ کی نماز';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return '$time بجے';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return '$time میں';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer $time میں';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'اقامت تک';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'اقامت $time میں';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'نصف شب';
+
+  @override
+  String get prayerWidgetLastThird => 'آخری تہائی';
+
+  @override
+  String get prayerWidgetSetTitle => 'اپنا مقام مقرر کریں';
+
+  @override
+  String get prayerWidgetSetBody =>
+      'آج کے نماز کے اوقات دیکھنے کے لیے ہدیٰ کھولیں۔';
+
+  @override
+  String get prayerWidgetVerify => 'مقام کی تصدیق کریں · ہدیٰ کھولیں';
+
+  @override
+  String get prayerWidgetVerifyShort => 'مقام کی تصدیق کریں';
+
+  @override
+  String get prayerWidgetDesignNext => 'اگلی نماز';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'نماز قریب آتے ہی الٹی گنتی کے گرد گلابوں کا ہار کھلتا جاتا ہے۔';
+
+  @override
+  String get prayerWidgetDesignDay => 'دن';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'پانچوں نمازیں ایک بیل پر، عیسوی اور ہجری تاریخ کے ساتھ۔';
+
+  @override
+  String get prayerWidgetTransparent => 'شفاف پس منظر';
 }
