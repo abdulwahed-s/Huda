@@ -7,11 +7,8 @@ import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_engraving.dart';
 import 'package:huda/core/theme/huda_theme.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
-import 'package:huda/core/services/active_downloads.dart';
-import 'package:huda/core/services/audio_coordinator.dart';
-import 'package:huda/core/services/service_locator.dart';
+import 'package:huda/core/services/desktop_quit_state.dart';
 import 'package:huda/core/utils/platform_utils.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/core/services/desktop_prayer_settings_navigation.dart';
 
@@ -122,21 +119,7 @@ class MacPrayerMenuBridge {
   /// What quitting would cut off, beyond prayers: the audio that's playing
   /// (by kind) and downloads in progress. macOS asks before it quits.
   @visibleForTesting
-  static Map<String, Object?> quitState() {
-    String? audio;
-    if (getIt.isRegistered<AudioPlayer>() &&
-        getIt.isRegistered<AudioCoordinator>() &&
-        getIt<AudioPlayer>().playing) {
-      audio = switch (getIt<AudioCoordinator>().currentOwner) {
-        AudioCoordinator.quranPlayer || AudioCoordinator.surahAyah => 'quran',
-        AudioCoordinator.quranRadio => 'radio',
-        AudioCoordinator.audiobook => 'audiobook',
-        AudioCoordinator.adhanPreview || AudioCoordinator.adhan => null,
-        _ => 'other',
-      };
-    }
-    return {'audio': audio, 'downloads': ActiveDownloads.any};
-  }
+  static Map<String, Object?> quitState() => DesktopQuitState.read().toMap();
 
   static Future<void> _publishEngravings() async {
     const scale = 2.0;
