@@ -41,6 +41,8 @@ internal object WidgetDataRepository {
     private const val KEY_LOCALE = "flutter.locale"
     private const val KEY_THEME_NAME = "flutter.themeName"
     private const val KEY_THEME_MODE = "flutter.themeMode"
+    private const val KEY_COLORS = "flutter.quranWidgetColors"
+    private const val KEY_APPEARANCE = "flutter.quranWidgetAppearance"
 
     private val supportedLanguages = setOf("en", "tr", "fr", "de", "es", "ur", "ru", "ms", "bn")
 
@@ -63,9 +65,14 @@ internal object WidgetDataRepository {
         val translation: String?,
         val translationLanguage: String?,
         val translationSource: String?,
+        /** "Name • ayah", for the Samsung lock-screen verse. */
         val displayReference: String,
+        /** The surah's name in the app language, shown once in the cartouche. */
+        val surahName: String?,
+        /** The ayah's pattern (`QuranStrapGeometry`), from its place in the rotation. */
+        val pattern: Int,
         val appLanguage: String,
-        val palette: QuranWidgetPalette,
+        val colors: QuranWidgetColorSet,
         val ayahTextSize: Int,
         val translationTextSize: Int,
         val ayahAutoFit: Boolean,
@@ -93,8 +100,14 @@ internal object WidgetDataRepository {
         val verses = eligibleVerses.ifEmpty {
             listOf(data.verses.firstOrNull { it.id == "94:6" } ?: data.verses.first())
         }
-        val verse = verses[floorMod(hour + offset, verses.size.toLong()).toInt()]
-        return snapshotForVerse(context, data, verse, configuration)
+        val index = floorMod(hour + offset, verses.size.toLong()).toInt()
+        return snapshotForVerse(
+            context,
+            data,
+            verses[index],
+            configuration,
+            QuranPatternCycle.index(index, verses.size),
+        )
     }
 
     /** Catalog order is retained so compact-host fitting has stable hourly rotation. */
@@ -104,8 +117,16 @@ internal object WidgetDataRepository {
         configuration: QuranWidgetConfiguration,
     ): List<Snapshot> {
         val data = loadCatalog(context)
-        return data.verses.filter { size in it.widgetSizes }
-            .map { snapshotForVerse(context, data, it, configuration) }
+        val verses = data.verses.filter { size in it.widgetSizes }
+        return verses.mapIndexed { index, verse ->
+            snapshotForVerse(
+                context,
+                data,
+                verse,
+                configuration,
+                QuranPatternCycle.index(index, verses.size),
+            )
+        }
     }
 
     private fun snapshotForVerse(
@@ -113,6 +134,7 @@ internal object WidgetDataRepository {
         data: Catalog,
         verse: Verse,
         configuration: QuranWidgetConfiguration,
+        pattern: Int,
     ): Snapshot {
         val language = resolveLanguage(configuration)
         val appLanguage = resolveAppLanguage(configuration)
@@ -127,8 +149,13 @@ internal object WidgetDataRepository {
             translationSource = language?.let(data.sources::get),
             displayReference = surahName?.let { "$it • ${verse.ayah}" }
                 ?: "${verse.surah}:${verse.ayah}",
+            surahName = surahName,
+            pattern = pattern,
             appLanguage = appLanguage,
-            palette = resolvePalette(context, configuration),
+            colors = QuranWidgetColors.resolve(
+                configuration.colors.takeIf(String::isNotBlank),
+                isDarkMode(context, configuration),
+            ),
             ayahTextSize = configuration.ayahTextSize,
             translationTextSize = configuration.translationTextSize,
             ayahAutoFit = configuration.ayahAutoFit,
@@ -158,13 +185,15 @@ internal object WidgetDataRepository {
             locale = values.stringValue(KEY_LOCALE, "en"),
             appThemeName = values.stringValue(KEY_THEME_NAME, "teal"),
             appThemeMode = values.stringValue(KEY_THEME_MODE, "light"),
+            colors = values.stringValue(KEY_COLORS, ""),
+            appearance = values.stringValue(KEY_APPEARANCE, "system"),
         )
 
     private fun isDarkMode(
         context: Context,
         configuration: QuranWidgetConfiguration,
     ): Boolean {
-        return when (configuration.appThemeMode) {
+        return when (configuration.appearance) {
             "dark" -> true
             "light" -> false
             else -> {
@@ -190,16 +219,6 @@ internal object WidgetDataRepository {
             .lowercase()
         return locale.takeIf { it in supportedLanguages || it == "ar" } ?: "en"
     }
-
-    private fun resolvePalette(
-        context: Context,
-        configuration: QuranWidgetConfiguration,
-    ): QuranWidgetPalette =
-        QuranWidgetPaletteResolver.resolve(
-            visualTheme = configuration.visualTheme,
-            appThemeName = configuration.appThemeName,
-            isDarkMode = isDarkMode(context, configuration),
-        )
 
     private fun loadCatalog(context: Context): Catalog {
         catalog?.let { return it }

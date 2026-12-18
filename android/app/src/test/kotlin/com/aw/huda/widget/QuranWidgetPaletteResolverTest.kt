@@ -1,31 +1,30 @@
 package com.aw.huda.widget
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class QuranWidgetPaletteResolverTest {
     @Test
-    fun `every named Quran palette uses the prayer widget theme colors`() {
-        val expectedColors = mapOf(
-            "ocean" to Triple(0xFF1A3A5C.toInt(), 0xFFF0F4F8.toInt(), 0xFF4DD0E1.toInt()),
-            "sunset" to Triple(0xFF5C2A0E.toInt(), 0xFFFFF5EB.toInt(), 0xFFFFD54F.toInt()),
-            "forest" to Triple(0xFF1B3A2A.toInt(), 0xFFE8F5E9.toInt(), 0xFF66BB6A.toInt()),
-            "midnight" to Triple(0xFF121218.toInt(), 0xFFE0E0E8.toInt(), 0xFF7986CB.toInt()),
-            "sandstone" to Triple(0xFFF5E6D3.toInt(), 0xFF3E2C1A.toInt(), 0xFFD84315.toInt()),
-            "rose" to Triple(0xFF3D1A2E.toInt(), 0xFFFCE4EC.toInt(), 0xFFF06292.toInt()),
-            "lavender" to Triple(0xFF2E2450.toInt(), 0xFFEDE7F6.toInt(), 0xFFBA68C8.toInt()),
-            "charcoal" to Triple(0xFF2C2C2C.toInt(), 0xFFF5F5F5.toInt(), 0xFFFFB74D.toInt()),
-            "amber" to Triple(0xFF4A3000.toInt(), 0xFFFFF8E1.toInt(), 0xFFFFD740.toInt()),
-            "arctic" to Triple(0xFFE3F2FD.toInt(), 0xFF0D2137.toInt(), 0xFF1976D2.toInt()),
-            "burgundy" to Triple(0xFF4A0E1E.toInt(), 0xFFFDE8EF.toInt(), 0xFFEF5350.toInt()),
-            "sage" to Triple(0xFF3B4A3A.toInt(), 0xFFF1F5E8.toInt(), 0xFF81C784.toInt()),
-        )
+    fun `synced colours resolve per appearance`() {
+        val payload = QuranWidgetColors.FALLBACK.replace("#FF0B2D2B", "#FF123456")
+        val dark = QuranWidgetColors.resolve(payload, dark = true)
+        val light = QuranWidgetColors.resolve(payload, dark = false)
 
-        expectedColors.forEach { (theme, expected) ->
-            val actual = QuranWidgetPaletteResolver.resolve(theme, "teal", false)
-            assertEquals("$theme background", expected.first, actual.background)
-            assertEquals("$theme ayah", expected.second, actual.ayah)
-            assertEquals("$theme accent", expected.third, actual.accent)
-        }
+        assertEquals(0xFF123456.toInt(), dark.field)
+        assertEquals(0xFFDECB7C.toInt(), dark.rim)
+        assertEquals(0x9EDECB7C.toInt(), dark.strapEdge)
+        assertEquals(0xFFD1DCDB.toInt(), light.field)
+        assertEquals(0xFF0E3936.toInt(), light.ayah)
+    }
+
+    @Test
+    fun `missing or broken payloads fall back to teal`() {
+        val teal = QuranWidgetColors.resolve(null, dark = true)
+
+        assertEquals(0xFF0B2D2B.toInt(), teal.field)
+        assertEquals(teal, QuranWidgetColors.resolve("not json", dark = true))
+        assertEquals(teal, QuranWidgetColors.resolve("""{"dark":{"field":"#FF000000"}}""", dark = true))
+        assertNull(QuranWidgetColors.parse("""{"light":{}}""", dark = false))
     }
 }
