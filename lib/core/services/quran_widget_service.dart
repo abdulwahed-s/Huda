@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/services/mac_widget_bridge.dart';
+import 'package:huda/core/services/quran_widget_style.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/utils/platform_utils.dart';
@@ -22,8 +23,6 @@ class QuranWidgetService {
   static const _themeKey = 'quranWidgetVisualTheme';
   static const _ayahTextSizeKey = 'quranWidgetAyahTextSize';
   static const _translationTextSizeKey = 'quranWidgetTranslationTextSize';
-  static const _ayahAutoFitKey = 'quranWidgetAyahAutoFit';
-  static const _translationAutoFitKey = 'quranWidgetTranslationAutoFit';
   static const _ayahBoldKey = 'quranWidgetAyahBold';
   static const _translationBoldKey = 'quranWidgetTranslationBold';
   static const _legacyColorKeys = [
@@ -31,7 +30,18 @@ class QuranWidgetService {
     'quranWidgetAyahColor',
     'quranWidgetTranslationColor',
     'quranWidgetAccentColor',
+    // Fitting is always on since the gilt-strapwork redesign.
+    'quranWidgetAyahAutoFit',
+    'quranWidgetTranslationAutoFit',
   ];
+
+  /// The widget's colours for the effective palette, both appearances
+  /// ([QuranWidgetColors.payload]).
+  static const _colorsKey = 'quranWidgetColors';
+
+  /// The app's appearance setting as the widget should follow it: `light`,
+  /// `dark` or `system` (the widget then follows the device).
+  static const _appearanceKey = 'quranWidgetAppearance';
   static const _rotationOffsetKey = 'quranWidgetRotationOffset';
   static const _migrationKey = 'quran_widget_standalone_migrated_v1';
   static const _localeKey = 'locale';
@@ -52,9 +62,6 @@ class QuranWidgetService {
           ((cache.getData(key: _translationTextSizeKey) as int?) ?? 100)
               .clamp(70, 140)
               .toInt(),
-      ayahAutoFit: (cache.getData(key: _ayahAutoFitKey) as bool?) ?? true,
-      translationAutoFit:
-          (cache.getData(key: _translationAutoFitKey) as bool?) ?? true,
       ayahBold: (cache.getData(key: _ayahBoldKey) as bool?) ?? false,
       translationBold:
           (cache.getData(key: _translationBoldKey) as bool?) ?? false,
@@ -95,16 +102,6 @@ class QuranWidgetService {
           value: next.translationTextSize,
         );
       }
-      if (previous == null || previous.ayahAutoFit != next.ayahAutoFit) {
-        await cache.saveData(key: _ayahAutoFitKey, value: next.ayahAutoFit);
-      }
-      if (previous == null ||
-          previous.translationAutoFit != next.translationAutoFit) {
-        await cache.saveData(
-          key: _translationAutoFitKey,
-          value: next.translationAutoFit,
-        );
-      }
       if (previous == null || previous.ayahBold != next.ayahBold) {
         await cache.saveData(key: _ayahBoldKey, value: next.ayahBold);
       }
@@ -133,8 +130,6 @@ class QuranWidgetService {
         _themeKey,
         _ayahTextSizeKey,
         _translationTextSizeKey,
-        _ayahAutoFitKey,
-        _translationAutoFitKey,
         _ayahBoldKey,
         _translationBoldKey,
         ..._legacyColorKeys,
@@ -184,6 +179,11 @@ class QuranWidgetService {
 
       final settings = readSettings();
       final theme = _resolveAppTheme(prefs);
+      final palette =
+          settings.visualTheme.palette ??
+          AppColors.fromStorage(prefs.getString('color_theme'));
+      final colors = QuranWidgetColors.payload(palette);
+      final appearance = _appearance(prefs);
       if (PlatformUtils.isMacOS) {
         if (prefs.getString('themeName') != theme.themeName) {
           await prefs.setString('themeName', theme.themeName);
@@ -197,10 +197,10 @@ class QuranWidgetService {
           _localeKey: prefs.getString(_localeKey) ?? 'en',
           _languageKey: settings.language.storage,
           _themeKey: settings.visualTheme.storage,
+          _colorsKey: colors,
+          _appearanceKey: appearance,
           _ayahTextSizeKey: settings.ayahTextSize,
           _translationTextSizeKey: settings.translationTextSize,
-          _ayahAutoFitKey: settings.ayahAutoFit,
-          _translationAutoFitKey: settings.translationAutoFit,
           _ayahBoldKey: settings.ayahBold,
           _translationBoldKey: settings.translationBold,
           _rotationOffsetKey: settings.rotationOffset,
@@ -217,10 +217,10 @@ class QuranWidgetService {
       );
       await _writeString(prefs, _languageKey, settings.language.storage);
       await _writeString(prefs, _themeKey, settings.visualTheme.storage);
+      await _writeString(prefs, _colorsKey, colors);
+      await _writeString(prefs, _appearanceKey, appearance);
       await prefs.setInt(_ayahTextSizeKey, settings.ayahTextSize);
       await prefs.setInt(_translationTextSizeKey, settings.translationTextSize);
-      await prefs.setBool(_ayahAutoFitKey, settings.ayahAutoFit);
-      await prefs.setBool(_translationAutoFitKey, settings.translationAutoFit);
       await prefs.setBool(_ayahBoldKey, settings.ayahBold);
       await prefs.setBool(_translationBoldKey, settings.translationBold);
       if (PlatformUtils.isIOS) {
@@ -231,14 +231,6 @@ class QuranWidgetService {
         await HomeWidget.saveWidgetData<int>(
           _translationTextSizeKey,
           settings.translationTextSize,
-        );
-        await HomeWidget.saveWidgetData<bool>(
-          _ayahAutoFitKey,
-          settings.ayahAutoFit,
-        );
-        await HomeWidget.saveWidgetData<bool>(
-          _translationAutoFitKey,
-          settings.translationAutoFit,
         );
         await HomeWidget.saveWidgetData<bool>(_ayahBoldKey, settings.ayahBold);
         await HomeWidget.saveWidgetData<bool>(
@@ -340,6 +332,11 @@ class QuranWidgetService {
     }
   }
 
+  static String _appearance(SharedPreferences prefs) {
+    final raw = prefs.getString('theme_mode');
+    return raw == 'dark' || raw == 'light' ? raw! : 'system';
+  }
+
   static _AppThemeSnapshot _resolveAppTheme(SharedPreferences prefs) {
     final colorTheme = AppColors.fromStorage(prefs.getString('color_theme'));
     final rawMode = prefs.getString('theme_mode');
@@ -370,8 +367,6 @@ class QuranWidgetSettings {
     this.visualTheme = QuranWidgetVisualTheme.auto,
     this.ayahTextSize = 100,
     this.translationTextSize = 100,
-    this.ayahAutoFit = true,
-    this.translationAutoFit = true,
     this.ayahBold = false,
     this.translationBold = false,
     this.rotationOffset = 0,
@@ -381,8 +376,6 @@ class QuranWidgetSettings {
   final QuranWidgetVisualTheme visualTheme;
   final int ayahTextSize;
   final int translationTextSize;
-  final bool ayahAutoFit;
-  final bool translationAutoFit;
   final bool ayahBold;
   final bool translationBold;
   final int rotationOffset;
@@ -402,8 +395,6 @@ class QuranWidgetSettings {
     QuranWidgetVisualTheme? visualTheme,
     int? ayahTextSize,
     int? translationTextSize,
-    bool? ayahAutoFit,
-    bool? translationAutoFit,
     bool? ayahBold,
     bool? translationBold,
     int? rotationOffset,
@@ -413,8 +404,6 @@ class QuranWidgetSettings {
       visualTheme: visualTheme ?? this.visualTheme,
       ayahTextSize: ayahTextSize ?? this.ayahTextSize,
       translationTextSize: translationTextSize ?? this.translationTextSize,
-      ayahAutoFit: ayahAutoFit ?? this.ayahAutoFit,
-      translationAutoFit: translationAutoFit ?? this.translationAutoFit,
       ayahBold: ayahBold ?? this.ayahBold,
       translationBold: translationBold ?? this.translationBold,
       rotationOffset: rotationOffset ?? this.rotationOffset,
@@ -454,24 +443,46 @@ enum QuranWidgetTranslationLanguage {
   }
 }
 
+/// The widget's palette: the app's own (automatic) or one of the app's ten.
 enum QuranWidgetVisualTheme {
   auto,
-  ocean,
-  sunset,
-  forest,
-  midnight,
-  sandstone,
-  rose,
-  lavender,
-  charcoal,
-  amber,
-  arctic,
-  burgundy,
-  sage;
+  teal,
+  green,
+  blue,
+  indigo,
+  purple,
+  pink,
+  red,
+  orange,
+  gold,
+  brown;
 
   String get storage => name;
 
+  /// The palette this choice paints with; null follows the app's.
+  AppColorTheme? get palette => this == auto
+      ? null
+      : AppColorTheme.values.firstWhere((theme) => theme.name == name);
+
+  /// The twelve pre-Lantern widget themes move to the nearest palette.
+  static const _legacy = {
+    'ocean': blue,
+    'sunset': orange,
+    'forest': green,
+    'sage': green,
+    'midnight': indigo,
+    'rose': pink,
+    'lavender': purple,
+    'burgundy': red,
+    'amber': gold,
+    'charcoal': brown,
+    'sandstone': gold,
+    'arctic': blue,
+  };
+
   static QuranWidgetVisualTheme fromStorage(String? raw) {
+    final legacy = _legacy[raw];
+    if (legacy != null) return legacy;
     return values.firstWhere((value) => value.name == raw, orElse: () => auto);
   }
 }
