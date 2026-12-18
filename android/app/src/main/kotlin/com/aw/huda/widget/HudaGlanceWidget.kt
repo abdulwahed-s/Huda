@@ -24,6 +24,7 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
 import com.aw.huda.MainActivity
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
 
 class HudaGlanceWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
@@ -67,10 +68,12 @@ class HudaGlanceWidget : GlanceAppWidget() {
         val accessibilityText = listOfNotNull(
             snapshot.verse.arabic,
             snapshot.translation,
-            snapshot.displayReference,
+            snapshot.surahName,
         ).joinToString(". ")
         val launchIntent = Intent(context, MainActivity::class.java).apply {
-            action = Intent.ACTION_VIEW
+            // home_widget only reports taps carrying its launch action; a plain
+            // VIEW opened the app without reaching the Quran.
+            action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION
             data = Uri.parse("huda://quran")
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
@@ -80,7 +83,7 @@ class HudaGlanceWidget : GlanceAppWidget() {
             contentDescription = accessibilityText,
             modifier = GlanceModifier
                 .fillMaxSize()
-                .cornerRadius(26.dp)
+                .cornerRadius(QuranWidgetRenderer.cornerRadiusDp(context).dp)
                 .clickable(actionStartActivity(launchIntent)),
             contentScale = ContentScale.FillBounds,
         )

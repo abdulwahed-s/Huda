@@ -3,32 +3,45 @@ package com.aw.huda.widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PointF
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.Build
 import android.text.Layout
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
-import android.text.TextUtils
-import androidx.core.content.ContextCompat
+import android.text.style.ReplacementSpan
 import androidx.core.content.res.ResourcesCompat
 import com.aw.huda.R
-import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
+/**
+ * The Quran verse widget, gilt strapwork (owner pick, 2026-12-10): the
+ * surah's pattern carved as gilt-edged straps fills the widget; the ayah sits
+ * in a scalloped 12-lobed medallion opened in it and ends in its rosette; the
+ * surah's name sits once, in a cartouche on the crown. Mirrors
+ * `HudaWidget.swift` and `quran_widget_preview.dart`, with geometry from
+ * `quran_widget_style.dart`. Everything is drawn in dp on a scaled canvas.
+ */
 internal object QuranWidgetRenderer {
-    private const val ARABIC_AUTO_FLOOR_SP = 14f
-    private const val TRANSLATION_AUTO_FLOOR_SP = 9f
-
     fun render(
         context: Context,
         widthDp: Float,
@@ -36,616 +49,574 @@ internal object QuranWidgetRenderer {
         snapshot: WidgetDataRepository.Snapshot,
     ): Bitmap {
         val metrics = context.resources.displayMetrics
-        val safeWidthDp = widthDp.coerceAtLeast(36f)
-        val safeHeightDp = heightDp.coerceAtLeast(36f)
-        val rasterScale = min(
+        val w = widthDp.coerceAtLeast(36f)
+        val h = heightDp.coerceAtLeast(36f)
+        val scale = min(
             metrics.density,
-            min(
-                metrics.widthPixels / safeWidthDp,
-                metrics.heightPixels / safeHeightDp,
-            ),
+            min(metrics.widthPixels / w, metrics.heightPixels / h),
         ).coerceAtLeast(0.5f)
-        val width = (safeWidthDp * rasterScale).roundToInt().coerceAtLeast(1)
-        val height = (safeHeightDp * rasterScale).roundToInt().coerceAtLeast(1)
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(
+            (w * scale).roundToInt().coerceAtLeast(1),
+            (h * scale).roundToInt().coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888,
+        )
         val canvas = Canvas(bitmap)
-        val layout = WidgetLayout(safeWidthDp, safeHeightDp, rasterScale)
+        canvas.scale(scale, scale)
 
-        drawAtmosphere(canvas, layout, snapshot.palette)
-        if (layout.emergency) {
-            drawMedallion(
-                context = context,
-                canvas = canvas,
-                centerX = width / 2f,
-                centerY = height / 2f,
-                diameter = layout.dp(min(safeWidthDp, safeHeightDp) * 0.58f),
-                palette = snapshot.palette,
-            )
-            return bitmap
+        val family = QuranWidgetSize.fromDimensions(w, h)
+        val frame = QuranStrapGeometry.frame(w, h, family)
+        val colors = snapshot.colors
+        val radius = cornerRadiusDp(context)
+
+        canvas.save()
+        canvas.clipPath(Path().apply {
+            addRoundRect(RectF(0f, 0f, w, h), radius, radius, Path.Direction.CW)
+        })
+        drawField(canvas, w, h, colors)
+        drawStrapwork(canvas, w, h, frame, snapshot.pattern, colors)
+        drawMedallion(canvas, frame, colors)
+        drawText(context, canvas, frame, family, snapshot)
+        snapshot.surahName?.let { name ->
+            drawCartouche(context, canvas, frame, name, snapshot.appLanguage in setOf("ar", "ur"), colors)
         }
-
-        val headerBottom = drawHeader(context, canvas, layout, snapshot)
-        drawVerse(context, canvas, layout, snapshot, headerBottom)
+        canvas.restore()
         return bitmap
     }
 
-    private fun drawAtmosphere(
-        canvas: Canvas,
-        layout: WidgetLayout,
-        palette: QuranWidgetPalette,
-    ) {
-        val width = layout.widthPx
-        val height = layout.heightPx
-        val radius = layout.dp(
-            min(26f, min(layout.widthDp, layout.heightDp) * 0.22f),
-        )
-        val bounds = RectF(0f, 0f, width, height)
-        val clip = Path().apply { addRoundRect(bounds, radius, radius, Path.Direction.CW) }
-        canvas.save()
-        canvas.clipPath(clip)
-
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.shader = LinearGradient(
-            0f,
-            0f,
-            width,
-            height,
-            intArrayOf(palette.surface, palette.background, palette.background),
-            floatArrayOf(0f, 0.58f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(bounds, paint)
-
-        paint.shader = RadialGradient(
-            width * 0.50f,
-            height * 0.18f,
-            width * 0.62f,
-            withAlpha(palette.accent, if (palette.isLight) 0.16f else 0.27f),
-            Color.TRANSPARENT,
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(bounds, paint)
-
-        paint.shader = RadialGradient(
-            width * 0.88f,
-            -height * 0.02f,
-            width * 0.37f,
-            withAlpha(palette.ornament, 0.14f),
-            Color.TRANSPARENT,
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(bounds, paint)
-
-        paint.shader = LinearGradient(
-            0f,
-            height * 0.48f,
-            0f,
-            height,
-            Color.TRANSPARENT,
-            withAlpha(Color.BLACK, if (palette.isLight) 0.08f else 0.22f),
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(bounds, paint)
-        paint.shader = null
-
-        drawSacredGeometry(canvas, layout, palette)
-        canvas.restore()
-
-        val outerStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = layout.dp(1f)
-            shader = LinearGradient(
-                0f,
-                0f,
-                width,
-                height,
-                intArrayOf(
-                    withAlpha(palette.accent, 0.62f),
-                    withAlpha(palette.ayah, 0.16f),
-                    withAlpha(palette.ornament, 0.34f),
-                    withAlpha(palette.accent, 0.18f),
-                ),
-                floatArrayOf(0f, 0.36f, 0.72f, 1f),
-                Shader.TileMode.CLAMP,
-            )
+    /** The launcher's widget corner (Android 12+), or the classic 26 dp. */
+    fun cornerRadiusDp(context: Context): Float {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val res = context.resources
+            return res.getDimension(android.R.dimen.system_app_widget_background_radius) /
+                res.displayMetrics.density
         }
-        val halfOuterStroke = outerStroke.strokeWidth / 2f
-        canvas.drawRoundRect(
-            RectF(
-                halfOuterStroke,
-                halfOuterStroke,
-                width - halfOuterStroke,
-                height - halfOuterStroke
-            ),
-            radius,
-            radius,
-            outerStroke,
-        )
-
-        val innerInset = layout.dp(1.5f)
-        val innerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = layout.dp(0.75f)
-            color = withAlpha(palette.ayah, 0.09f)
-        }
-        canvas.drawRoundRect(
-            RectF(innerInset, innerInset, width - innerInset, height - innerInset),
-            (radius - innerInset).coerceAtLeast(0f),
-            (radius - innerInset).coerceAtLeast(0f),
-            innerPaint,
-        )
+        return 26f
     }
 
-    private fun drawSacredGeometry(
-        canvas: Canvas,
-        layout: WidgetLayout,
-        palette: QuranWidgetPalette,
-    ) {
-        val width = layout.widthPx
-        val height = layout.heightPx
-        val arch = Path().apply {
-            moveTo(width * 0.18f, height * 0.92f)
-            cubicTo(
-                width * 0.18f,
-                height * 0.50f,
-                width * 0.35f,
-                height * 0.22f,
-                width * 0.50f,
-                height * 0.08f,
-            )
-            cubicTo(
-                width * 0.65f,
-                height * 0.22f,
-                width * 0.82f,
-                height * 0.50f,
-                width * 0.82f,
-                height * 0.92f,
-            )
+    private fun drawField(canvas: Canvas, w: Float, h: Float, colors: QuranWidgetColorSet) {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, 0f, w, h, colors.field, colors.fieldEnd, Shader.TileMode.CLAMP)
         }
-        val archPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        canvas.drawRect(0f, 0f, w, h, paint)
+    }
+
+    private fun drawStrapwork(
+        canvas: Canvas,
+        w: Float,
+        h: Float,
+        frame: QuranStrapFrame,
+        pattern: Int,
+        colors: QuranWidgetColorSet,
+    ) {
+        val straps = QuranStrapGeometry.patternPath(pattern, frame, w, h)
+        val outer = QuranStrapGeometry.medallion(frame, QuranStrapGeometry.OUTER_SCALE)
+        val outside = Path().apply { addRect(0f, 0f, w, h, Path.Direction.CW) }
+        outside.op(outer, Path.Op.DIFFERENCE)
+        val strap = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = layout.dp(1f)
             strokeCap = Paint.Cap.ROUND
-            color = withAlpha(palette.accent, if (palette.isLight) 0.10f else 0.075f)
+            strokeJoin = Paint.Join.ROUND
         }
-        canvas.drawPath(arch, archPaint)
-
-        drawStar(
-            canvas,
-            width * 0.96f,
-            height * 0.06f,
-            min(width, height) * 0.34f,
-            withAlpha(palette.ornament, if (palette.isLight) 0.12f else 0.075f),
-            layout.dp(1f),
-        )
-        drawStar(
-            canvas,
-            width * 0.02f,
-            height * 0.98f,
-            min(width, height) * 0.23f,
-            withAlpha(palette.accent, if (palette.isLight) 0.09f else 0.055f),
-            layout.dp(1f),
-        )
+        canvas.save()
+        canvas.clipPath(outside)
+        strap.color = colors.strapEdge
+        strap.strokeWidth = frame.strap + 1.6f
+        canvas.drawPath(straps, strap)
+        strap.color = colors.strapFill
+        strap.strokeWidth = frame.strap
+        canvas.drawPath(straps, strap)
+        canvas.restore()
+        canvas.drawPath(outer, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1f
+            color = colors.strapEdge
+        })
     }
 
-    private fun drawStar(
-        canvas: Canvas,
-        centerX: Float,
-        centerY: Float,
-        outerRadius: Float,
-        color: Int,
-        strokeWidth: Float,
-    ) {
-        val star = Path()
-        val innerRadius = outerRadius * 0.46f
-        repeat(16) { index ->
-            val angle = -PI / 2 + index * PI / 8
-            val radius = if (index % 2 == 0) outerRadius else innerRadius
-            val x = centerX + cos(angle).toFloat() * radius
-            val y = centerY + sin(angle).toFloat() * radius
-            if (index == 0) star.moveTo(x, y) else star.lineTo(x, y)
+    private fun drawMedallion(canvas: Canvas, frame: QuranStrapFrame, colors: QuranWidgetColorSet) {
+        val medallion = QuranStrapGeometry.medallion(frame, 1f)
+        // An elliptical glow on the medallion's box: centre (.5, .55), r .6.
+        val glow = RadialGradient(
+            0f, 0f, 1.2f * frame.radiusX,
+            colors.medallion, colors.medallionEnd, Shader.TileMode.CLAMP,
+        ).apply {
+            setLocalMatrix(Matrix().apply {
+                setScale(1f, frame.radiusY / frame.radiusX)
+                postTranslate(frame.cx, frame.cy + 0.1f * frame.radiusY)
+            })
         }
-        star.close()
-        canvas.drawPath(
-            star,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                this.strokeWidth = strokeWidth
-                this.color = color
-            },
-        )
+        canvas.drawPath(medallion, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = glow })
+        canvas.drawPath(medallion, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1.3f
+            color = colors.rim
+        })
     }
 
-    private fun drawHeader(
+    private fun drawCartouche(
         context: Context,
         canvas: Canvas,
-        layout: WidgetLayout,
+        frame: QuranStrapFrame,
+        name: String,
+        arabicScript: Boolean,
+        colors: QuranWidgetColorSet,
+    ) {
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.name
+            if (arabicScript) {
+                typeface = ResourcesCompat.getFont(context, R.font.amiri_bold) ?: Typeface.SERIF
+                textSize = 12.5f
+            } else {
+                typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+                textSize = 9.5f
+                letterSpacing = 0.17f
+            }
+        }
+        val text = if (arabicScript) name else name.uppercase()
+        val textWidth = min(paint.measureText(text), frame.radiusX * 1.4f)
+        val pill = RectF(
+            frame.cx - (textWidth + 24f) / 2f,
+            frame.crownY - (paint.textSize + 10f) / 2f,
+            frame.cx + (textWidth + 24f) / 2f,
+            frame.crownY + (paint.textSize + 10f) / 2f,
+        )
+        val ring = RectF(pill).apply { inset(-3.4f, -3.4f) }
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.cartouche }
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            color = colors.strapEdge
+        }
+        canvas.drawRoundRect(ring, ring.height() / 2, ring.height() / 2, fill)
+        stroke.strokeWidth = 0.8f
+        canvas.drawRoundRect(ring, ring.height() / 2, ring.height() / 2, stroke)
+        stroke.strokeWidth = 1f
+        canvas.drawRoundRect(pill, pill.height() / 2, pill.height() / 2, stroke)
+        val fm = paint.fontMetrics
+        paint.textAlign = Paint.Align.CENTER
+        canvas.drawText(text, frame.cx, frame.crownY - (fm.ascent + fm.descent) / 2f, paint)
+    }
+
+    // region Text
+
+    private fun drawText(
+        context: Context,
+        canvas: Canvas,
+        frame: QuranStrapFrame,
+        family: QuranWidgetSize,
         snapshot: WidgetDataRepository.Snapshot,
-    ): Float {
-        val palette = snapshot.palette
-        val diameterDp = if (layout.expanded) 34f else if (layout.compact) 25f else 29f
-        val diameter = layout.dp(diameterDp)
-        val top = layout.dp(layout.verticalPadding + if (layout.compact) -2f else -4f)
-        val centerY = top + diameter / 2f
-        val medallionCenterY = centerY + layout.dp(2f)
-        drawMedallion(
-            context,
-            canvas,
-            layout.dp(layout.horizontalPadding) + diameter / 2f,
-            medallionCenterY,
-            diameter,
-            palette,
-        )
-
-        val textSize = layout.dp(
-            if (layout.compact) 8f else if (layout.expanded) 10f else 8.8f,
-        )
-        val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-            color = withAlpha(palette.ayah, 0.92f)
-            this.textSize = textSize
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        }
-        val capsuleHeight = layout.dp(if (layout.compact) 20f else 23f)
-        val horizontalInset = layout.dp(if (layout.compact) 8f else 10f)
-        val dotSize = layout.dp(3.5f)
-        val dotGap = layout.dp(5f)
-        val maxCapsuleWidth = layout.widthPx * 0.57f
-        val maxTextWidth = (
-                maxCapsuleWidth - horizontalInset * 2f - dotSize - dotGap
-                ).coerceAtLeast(layout.dp(28f))
-        val reference = TextUtils.ellipsize(
-            snapshot.displayReference,
-            textPaint,
-            maxTextWidth,
-            TextUtils.TruncateAt.END,
-        ).toString()
-        val textWidth = textPaint.measureText(reference)
-        val capsuleWidth = (
-                horizontalInset * 2f + dotSize + dotGap + textWidth
-                ).coerceAtMost(maxCapsuleWidth)
-        val right = layout.widthPx - layout.dp(layout.horizontalPadding)
-        val capsule = RectF(
-            right - capsuleWidth,
-            centerY - capsuleHeight / 2f,
-            right,
-            centerY + capsuleHeight / 2f,
-        )
-        val capsuleRadius = capsuleHeight / 2f
-        canvas.drawRoundRect(
-            capsule,
-            capsuleRadius,
-            capsuleRadius,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = withAlpha(palette.ayah, if (palette.isLight) 0.055f else 0.075f)
-            },
-        )
-        canvas.drawRoundRect(
-            capsule,
-            capsuleRadius,
-            capsuleRadius,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = layout.dp(0.75f)
-                color = withAlpha(palette.ayah, 0.14f)
-            },
-        )
-        val contentLeft = capsule.left + horizontalInset
-        canvas.drawCircle(
-            contentLeft + dotSize / 2f,
-            centerY,
-            dotSize / 2f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.ornament },
-        )
-        val referenceLayout = createLayout(
-            reference,
-            textPaint,
-            (textWidth + 1f).roundToInt().coerceAtLeast(1),
-            maxLines = 1,
-            rtl = snapshot.appLanguage == "ar" || snapshot.appLanguage == "ur",
-            lineSpacingExtraPx = 0f,
-        )
-        drawLayout(
-            canvas,
-            referenceLayout,
-            contentLeft + dotSize + dotGap,
-            centerY - referenceLayout.height / 2f,
-        )
-        return top + diameter
-    }
-
-    private fun drawMedallion(
-        context: Context,
-        canvas: Canvas,
-        centerX: Float,
-        centerY: Float,
-        diameter: Float,
-        palette: QuranWidgetPalette,
     ) {
-        val radius = diameter / 2f
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = RadialGradient(
-                centerX,
-                centerY,
-                radius,
-                withAlpha(palette.accent, 0.22f),
-                withAlpha(palette.ayah, 0.06f),
-                Shader.TileMode.CLAMP,
-            )
-        }
-        canvas.drawCircle(centerX, centerY, radius, fill)
-        canvas.drawCircle(
-            centerX,
-            centerY,
-            radius - 0.5f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = (diameter * 0.026f).coerceAtLeast(1f)
-                color = withAlpha(palette.accent, 0.38f)
-            },
-        )
-
-        val iconInset = diameter * 0.15f
-        ContextCompat.getDrawable(context, R.drawable.huda_icon)?.mutate()?.let { logo ->
-            logo.setTint(withAlpha(palette.ayah, 0.96f))
-            logo.bounds = android.graphics.Rect(
-                (centerX - radius + iconInset).roundToInt(),
-                (centerY - radius + iconInset).roundToInt(),
-                (centerX + radius - iconInset).roundToInt(),
-                (centerY + radius - iconInset).roundToInt(),
-            )
-            logo.draw(canvas)
-        }
-    }
-
-    private fun drawVerse(
-        context: Context,
-        canvas: Canvas,
-        widget: WidgetLayout,
-        snapshot: WidgetDataRepository.Snapshot,
-        headerBottom: Float,
-    ) {
-        val contentLeft = widget.dp(widget.horizontalPadding)
-        val contentWidth = (widget.widthPx - contentLeft * 2f).roundToInt().coerceAtLeast(1)
-        val contentTop = headerBottom + widget.dp(widget.headerGap)
-        val contentBottom = widget.heightPx - widget.dp(widget.verticalPadding)
-        val availableHeight = (contentBottom - contentTop).roundToInt().coerceAtLeast(1)
-        val arabicTypeface = ResourcesCompat.getFont(
+        val colors = snapshot.colors
+        val amiri = ResourcesCompat.getFont(
             context,
             if (snapshot.ayahBold) R.font.amiri_bold else R.font.amiri,
         ) ?: Typeface.SERIF
-        val translationTypeface = Typeface.create(
-            "sans-serif",
+        val digits = ResourcesCompat.getFont(context, R.font.amiri_bold) ?: amiri
+        val sans = Typeface.create(
+            Typeface.SANS_SERIF,
             if (snapshot.translationBold) Typeface.BOLD else Typeface.NORMAL,
         )
-        val arabicBase = when {
-            widget.expanded -> 30f
-            widget.compact -> 19f
-            else -> 22f
-        }
-        val translationBase = when {
-            widget.expanded -> 14f
-            widget.compact -> 10f
-            else -> 11.5f
-        }
-        val translationFloorSp = if (
-            QuranWidgetSize.fromDimensions(widget.widthDp, widget.heightDp) == QuranWidgetSize.LARGE
-        ) {
-            8f
-        } else {
-            TRANSLATION_AUTO_FLOOR_SP
-        }
-        var arabicSp = arabicBase * if (snapshot.ayahAutoFit) 1f else snapshot.ayahTextSize / 100f
-        var translationSp = translationBase *
-                if (snapshot.translationAutoFit) 1f else snapshot.translationTextSize / 100f
-        val translation = snapshot.translation?.takeIf { it.isNotBlank() }
-        val dividerHeight = widget.dp(widget.dividerHeight).roundToInt()
+        val large = family == QuranWidgetSize.LARGE
+        val small = family == QuranWidgetSize.SMALL
+        var ayahSize = (if (large) 30f else if (small) 20f else 24f) * snapshot.ayahTextSize / 100f
+        var translationSize =
+            (if (large) 13.5f else if (small) 10.5f else 12f) * snapshot.translationTextSize / 100f
+        val ayahMin = if (small) 15f else 17f
+        val translationMin = if (small) 9.5f else 10f
+        val gap = if (large) 10f else 4f
+        var translation = snapshot.translation?.takeIf(String::isNotBlank)
+        val width = frame.text.width().toInt().coerceAtLeast(1)
 
-        fun arabicPaint() = textPaint(
-            color = snapshot.palette.ayah,
-            sizePx = widget.dp(arabicSp),
-            typeface = arabicTypeface,
-        )
-
-        fun translationPaint() = textPaint(
-            color = withAlpha(snapshot.palette.translation, 0.90f),
-            sizePx = widget.dp(translationSp),
-            typeface = translationTypeface,
-        )
-
-        fun arabicLayout(maxLines: Int = Int.MAX_VALUE) = createLayout(
-            snapshot.verse.arabic,
-            arabicPaint(),
-            contentWidth,
-            maxLines,
-            rtl = true,
-            lineSpacingExtraPx = widget.dp(widget.arabicLineSpacing),
-        )
-
-        fun translationLayout(maxLines: Int = Int.MAX_VALUE) = translation?.let {
-            createLayout(
-                it,
-                translationPaint(),
-                contentWidth,
-                maxLines,
-                rtl = snapshot.translationLanguage == "ur",
-                lineSpacingExtraPx = widget.dp(widget.translationLineSpacing),
-            )
-        }
-
-        fun totalHeight(): Int = arabicLayout().height +
-                (translationLayout()?.let { dividerHeight + it.height } ?: 0)
-
-        for (attempt in 0 until 120) {
-            if (totalHeight() <= availableHeight) break
-            when {
-                snapshot.translationAutoFit && translation != null &&
-                        translationSp > translationFloorSp -> {
-                    translationSp = (translationSp - 0.5f).coerceAtLeast(translationFloorSp)
-                }
-
-                snapshot.ayahAutoFit && arabicSp > ARABIC_AUTO_FLOOR_SP -> {
-                    arabicSp = (arabicSp - 0.5f).coerceAtLeast(ARABIC_AUTO_FLOOR_SP)
-                }
-
-                else -> break
+        fun ayahLayout(): StaticLayout {
+            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = amiri
+                textSize = ayahSize
+                color = colors.ayah
             }
+            val text = SpannableStringBuilder(snapshot.verse.arabic).append(' ')
+            val start = text.length
+            text.append('￼')
+            text.setSpan(
+                RosetteSpan(snapshot.verse.ayah, ayahSize * 1.12f, colors.rosette, digits),
+                start,
+                text.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+            return layout(text, paint, width, ayahSize * 0.12f, rtl = true)
         }
 
-        var arabicLines = arabicLayout().lineCount
-        var translationLines = translationLayout()?.lineCount ?: 0
-        fun limitedTotalHeight(): Int = arabicLayout(arabicLines).height +
-                (translationLayout(translationLines)?.let { dividerHeight + it.height } ?: 0)
-
-        while (
-            translation != null &&
-            limitedTotalHeight() > availableHeight &&
-            translationLines > 1
-        ) {
-            translationLines -= 1
-        }
-        while (limitedTotalHeight() > availableHeight && arabicLines > 1) {
-            arabicLines -= 1
+        fun translationLayout(): StaticLayout? = translation?.let {
+            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = sans
+                textSize = translationSize
+                color = colors.translation
+            }
+            layout(it, paint, width, translationSize * 0.2f, rtl = snapshot.translationLanguage == "ur")
         }
 
-        val finalArabic = arabicLayout(arabicLines)
-        val finalTranslation = translationLayout(translationLines)
-        val finalHeight = finalArabic.height +
-                (finalTranslation?.let { dividerHeight + it.height } ?: 0)
-        var y = contentTop + ((availableHeight - finalHeight) / 2f).coerceAtLeast(0f)
-        drawLayout(canvas, finalArabic, contentLeft, y)
-        y += finalArabic.height
-        if (finalTranslation != null) {
-            drawDivider(canvas, widget, snapshot.palette, y + dividerHeight / 2f)
-            y += dividerHeight
-            drawLayout(canvas, finalTranslation, contentLeft, y)
+        // The ayah is never cut: the translation shrinks first, then the
+        // ayah, then the translation drops; past that the ayah keeps
+        // shrinking rather than lose a word.
+        var ayah = ayahLayout()
+        var under = translationLayout()
+        fun total() = ayah.height + (under?.let { gap + it.height } ?: 0f)
+        repeat(200) {
+            if (total() <= frame.text.height()) return@repeat
+            when {
+                translation != null && translationSize > translationMin ->
+                    translationSize = max(translationMin, translationSize - 0.5f)
+                ayahSize > ayahMin -> ayahSize = max(ayahMin, ayahSize - 0.5f)
+                translation != null -> translation = null
+                ayahSize > 11f -> ayahSize -= 0.5f
+                else -> return@repeat
+            }
+            ayah = ayahLayout()
+            under = translationLayout()
+        }
+
+        var y = frame.text.centerY() - total() / 2f
+        draw(canvas, ayah, frame.text.left, y)
+        under?.let {
+            y += ayah.height + gap
+            draw(canvas, it, frame.text.left, y)
         }
     }
 
-    private fun textPaint(color: Int, sizePx: Float, typeface: Typeface) =
-        TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-            this.color = color
-            textSize = sizePx
-            this.typeface = typeface
-        }
-
-    private fun createLayout(
-        text: String,
+    private fun layout(
+        text: CharSequence,
         paint: TextPaint,
         width: Int,
-        maxLines: Int,
+        spacing: Float,
         rtl: Boolean,
-        lineSpacingExtraPx: Float,
-    ): StaticLayout = StaticLayout.Builder
-        .obtain(text, 0, text.length, paint, width)
+    ): StaticLayout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
         .setAlignment(Layout.Alignment.ALIGN_CENTER)
-        .setIncludePad(false)
-        .setLineSpacing(lineSpacingExtraPx, 1f)
         .setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
-        .setMaxLines(maxLines.coerceAtLeast(1))
-        .setEllipsize(TextUtils.TruncateAt.END)
+        .setLineSpacing(spacing, 1f)
+        .setIncludePad(false)
         .build()
 
-    private fun drawLayout(canvas: Canvas, layout: StaticLayout, x: Float, y: Float) {
+    private fun draw(canvas: Canvas, layout: StaticLayout, x: Float, y: Float) {
         canvas.save()
         canvas.translate(x, y)
         layout.draw(canvas)
         canvas.restore()
     }
 
-    private fun drawDivider(
-        canvas: Canvas,
-        widget: WidgetLayout,
-        palette: QuranWidgetPalette,
-        centerY: Float,
-    ) {
-        val lineWidth = widget.dp(if (widget.compact) 26f else 34f)
-        val gap = widget.dp(5f)
-        val dotRadius = widget.dp(1.5f)
-        val centerX = widget.widthPx / 2f
-        val stroke = widget.dp(0.75f).coerceAtLeast(1f)
-        val leftStart = centerX - dotRadius - gap - lineWidth
-        val leftEnd = centerX - dotRadius - gap
-        val rightStart = centerX + dotRadius + gap
-        val rightEnd = rightStart + lineWidth
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = stroke }
-        paint.shader = LinearGradient(
-            leftStart,
-            centerY,
-            leftEnd,
-            centerY,
-            Color.TRANSPARENT,
-            withAlpha(palette.accent, 0.58f),
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawLine(leftStart, centerY, leftEnd, centerY, paint)
-        paint.shader = LinearGradient(
-            rightStart,
-            centerY,
-            rightEnd,
-            centerY,
-            withAlpha(palette.accent, 0.58f),
-            Color.TRANSPARENT,
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawLine(rightStart, centerY, rightEnd, centerY, paint)
-        paint.shader = null
-        paint.color = withAlpha(palette.ornament, 0.92f)
-        canvas.drawCircle(centerX, centerY, dotRadius, paint)
+    /** Quran's 12-lobed ayah rosette with the number in Arabic-Indic digits. */
+    private class RosetteSpan(
+        number: Int,
+        private val size: Float,
+        private val color: Int,
+        private val digitsFace: Typeface,
+    ) : ReplacementSpan() {
+        private val digits = number.toString().map { ch ->
+            ch.digitToIntOrNull()?.let { (0x0660 + it).toChar() } ?: ch
+        }.joinToString("")
+
+        override fun getSize(
+            paint: Paint,
+            text: CharSequence?,
+            start: Int,
+            end: Int,
+            fm: Paint.FontMetricsInt?,
+        ): Int = ceil(size + 2f).toInt()
+
+        override fun draw(
+            canvas: Canvas,
+            text: CharSequence?,
+            start: Int,
+            end: Int,
+            x: Float,
+            top: Int,
+            y: Int,
+            bottom: Int,
+            paint: Paint,
+        ) {
+            val fm = paint.fontMetrics
+            val c = PointF(x + 1f + size / 2f, y + (fm.ascent + fm.descent) / 2f + size * 0.06f)
+            val r = size / 2f - 0.6f
+            val inner = r * 0.80f
+            val lobe = (r - inner) * 1.25f
+            val path = Path()
+            for (k in 0 until 12) {
+                val a0 = (k - 0.5) * 2 * Math.PI / 12
+                val a1 = (k + 0.5) * 2 * Math.PI / 12
+                val p0 = PointF(c.x + inner * cos(a0).toFloat(), c.y + inner * sin(a0).toFloat())
+                val p1 = PointF(c.x + inner * cos(a1).toFloat(), c.y + inner * sin(a1).toFloat())
+                if (k == 0) path.moveTo(p0.x, p0.y) else path.lineTo(p0.x, p0.y)
+                // The lobe: an arc of radius `lobe` from p0 to p1, bulging out.
+                val chord = hypot(p1.x - p0.x, p1.y - p0.y) / 2f
+                val mid = PointF((p0.x + p1.x) / 2f, (p0.y + p1.y) / 2f)
+                val back = sqrt(max(0f, lobe * lobe - chord * chord))
+                val ox = mid.x - c.x
+                val oy = mid.y - c.y
+                val len = max(0.0001f, hypot(ox, oy))
+                val cx = mid.x - ox / len * back
+                val cy = mid.y - oy / len * back
+                val s = Math.toDegrees(atan2((p0.y - cy).toDouble(), (p0.x - cx).toDouble())).toFloat()
+                var e = Math.toDegrees(atan2((p1.y - cy).toDouble(), (p1.x - cx).toDouble())).toFloat()
+                while (e < s) e += 360f
+                path.arcTo(RectF(cx - lobe, cy - lobe, cx + lobe, cy + lobe), s, e - s)
+            }
+            path.close()
+            val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 0.8f
+                this.color = this@RosetteSpan.color
+            }
+            canvas.drawPath(path, stroke)
+            stroke.strokeWidth = 0.6f
+            stroke.alpha = (android.graphics.Color.alpha(color) * 0.5f).roundToInt()
+            canvas.drawCircle(c.x, c.y, inner * 0.8f, stroke)
+            val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = digitsFace
+                textSize = max(7f, size * 0.44f)
+                this.color = this@RosetteSpan.color
+                textAlign = Paint.Align.CENTER
+            }
+            val lm = label.fontMetrics
+            canvas.drawText(digits, c.x, c.y + size * 0.06f - (lm.ascent + lm.descent) / 2f, label)
+        }
     }
 
-    private fun withAlpha(color: Int, alpha: Float): Int {
-        val channel = (alpha.coerceIn(0f, 1f) * 255).roundToInt()
-        return (color and 0x00FFFFFF) or (channel shl 24)
+    // endregion
+}
+
+internal data class QuranStrapFrame(
+    val cx: Float,
+    val cy: Float,
+    val radiusX: Float,
+    val radiusY: Float,
+    val unit: Float,
+    val strap: Float,
+    val text: RectF,
+) {
+    val crownY: Float get() = cy - radiusY
+}
+
+/** Geometry shared with `quran_widget_style.dart` and `HudaWidget.swift`. */
+internal object QuranStrapGeometry {
+    private const val LOBES = 12f
+    private const val LOBE_DEPTH = 0.05f
+    const val OUTER_SCALE = 1.035f
+
+    fun frame(w: Float, h: Float, family: QuranWidgetSize): QuranStrapFrame {
+        val small = family == QuranWidgetSize.SMALL
+        val large = family == QuranWidgetSize.LARGE
+        val cx = w / 2f
+        val cy = h / 2f + if (small) 5f else 6f
+        val rx = w * if (small || large) 0.47f else 0.465f
+        val ry = h / 2f * if (large) 0.86f else if (small) 0.82f else 0.80f
+        val unit = if (small) 15f else 19f
+        val inset = max(16f, w / 2f - rx * if (small) 0.80f else 0.76f)
+        return QuranStrapFrame(
+            cx = cx,
+            cy = cy,
+            radiusX = rx,
+            radiusY = ry,
+            unit = unit,
+            strap = unit * 0.26f,
+            text = RectF(inset, cy - ry * 0.76f + 9f, w - inset, cy + ry * if (large) 0.62f else 0.70f),
+        )
     }
 
-    private class WidgetLayout(
-        val widthDp: Float,
-        val heightDp: Float,
-        private val scale: Float,
-    ) {
-        val widthPx = widthDp * scale
-        val heightPx = heightDp * scale
-        val emergency = widthDp < 120f || heightDp < 64f
-        val micro = widthDp < 220f || heightDp < 112f
-        val compact = widthDp < 330f || heightDp < 172f
-        val expanded = widthDp >= 280f && heightDp >= 235f
-        val horizontalPadding = when {
-            expanded -> 24f
-            micro -> 10f
-            compact -> 14f
-            else -> 18f
+    fun medallion(f: QuranStrapFrame, k: Float): Path {
+        val path = Path()
+        for (i in 0 until 240) {
+            val a = i / 240.0 * 2 * Math.PI
+            val r = k * (1 + LOBE_DEPTH * (abs(cos(LOBES / 2 * a)) - 1))
+            val x = (f.cx + f.radiusX * r * cos(a)).toFloat()
+            val y = (f.cy + f.radiusY * r * sin(a)).toFloat()
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
-        val verticalPadding = when {
-            expanded -> 18f
-            micro -> 6f
-            compact -> 7f
-            else -> 10f
-        }
-        val headerGap = when {
-            expanded -> 13f
-            micro -> 1f
-            compact -> 2f
-            else -> 4f
-        }
-        val arabicLineSpacing = when {
-            expanded -> 7f
-            micro -> 2f
-            compact -> 2.5f
-            else -> 4f
-        }
-        val translationLineSpacing = when {
-            expanded -> 2f
-            micro -> 1f
-            compact -> 1f
-            else -> 1.5f
-        }
-        val dividerHeight = when {
-            expanded -> 11f
-            micro -> 6f
-            compact -> 7f
-            else -> 9f
-        }
+        path.close()
+        return path
+    }
 
-        fun dp(value: Float): Float = value * scale
+    /**
+     * Thirteen patterns by Hankin's polygons-in-contact on Archimedean tilings,
+     * in `QuranWidgetPattern`'s order; [QuranPatternCycle] picks one per ayah.
+     */
+    private data class Pattern(val tiling: String, val contact: Double, val scale: Double)
+
+    private val patterns = listOf(
+        Pattern("6.6.6", 60.0, 1.0),
+        Pattern("4.6.12", 52.0, 2.2),
+        Pattern("3.6.3.6", 60.0, 1.3),
+        Pattern("3.12.12", 66.0, 1.9),
+        Pattern("3.4.6.4", 58.0, 1.5),
+        Pattern("4.4.4.4", 67.5, 1.3),
+        Pattern("3.3.3.3.3.3", 70.0, 1.6),
+        Pattern("3.3.4.3.4", 50.0, 2.2),
+        Pattern("3.3.4.3.4", 72.0, 2.2),
+        Pattern("4.6.12", 70.0, 2.2),
+        Pattern("3.12.12", 75.0, 1.9),
+        Pattern("4.6.12", 45.0, 2.2),
+        Pattern("3.4.6.4", 50.0, 2.2),
+    )
+
+    private data class P(val x: Double, val y: Double) {
+        operator fun plus(o: P) = P(x + o.x, y + o.y)
+        operator fun minus(o: P) = P(x - o.x, y - o.y)
+        operator fun times(k: Double) = P(x * k, y * k)
+        operator fun div(k: Double) = P(x / k, y / k)
+        operator fun unaryMinus() = P(-x, -y)
+        val length get() = hypot(x, y)
+    }
+
+    private val S3 = sqrt(3.0)
+    private const val DEG = Math.PI / 180
+
+    fun patternPath(index: Int, frame: QuranStrapFrame, w: Float, h: Float): Path {
+        val pattern = patterns[index.coerceIn(0, patterns.size - 1)]
+        val origin = P(w / 2.0, h / 2.0)
+        val l = frame.unit * pattern.scale
+        val halfW = max(origin.x, w - origin.x) + 4
+        val halfH = max(origin.y, h - origin.y) + 4
+        val th = pattern.contact * DEG
+        val path = Path()
+        tile(pattern.tiling, l, halfW, halfH) { polygon ->
+            for ((a0, b0) in hankin(polygon, th)) {
+                val a = a0 + origin
+                val b = b0 + origin
+                if ((a.x < -4 && b.x < -4) || (a.y < -4 && b.y < -4) ||
+                    (a.x > w + 4 && b.x > w + 4) || (a.y > h + 4 && b.y > h + 4)
+                ) continue
+                path.moveTo(a.x.toFloat(), a.y.toFloat())
+                path.lineTo(b.x.toFloat(), b.y.toFloat())
+            }
+        }
+        return path
+    }
+
+    private fun regular(c: P, r: Double, n: Int, a0: Double) = (0 until n).map { k ->
+        val a = a0 + k * 2 * Math.PI / n
+        P(c.x + r * cos(a), c.y + r * sin(a))
+    }
+
+    private fun towards(c: P, r: Double, points: List<P>) = points
+        .map { p -> c + (p - c) / (p - c).length * r }
+        .sortedBy { atan2(it.y - c.y, it.x - c.x) }
+
+    private fun mid(a: P, b: P) = (a + b) / 2.0
+
+    private fun square(l: Double, halfW: Double, halfH: Double, f: (P) -> Unit) {
+        val n = ceil(max(halfW, halfH) / l).toInt() + 3
+        for (j in -n..n) {
+            for (i in -n..n) {
+                val p = P(i * l, j * l)
+                if (abs(p.x) > halfW + 3 * l || abs(p.y) > halfH + 3 * l) continue
+                f(p)
+            }
+        }
+    }
+
+    /**
+     * The squares, then the equilateral triangles between them: on each
+     * square edge, the outward triangle whose apex is another square's
+     * corner. All wound the same way, so every ray turns inward.
+     */
+    private fun withTriangles(squares: List<List<P>>, s: Double, f: (List<P>) -> Unit) {
+        fun key(p: P) = "${Math.round(p.x * 20)},${Math.round(p.y * 20)}"
+        val corners = squares.flatMap { q -> q.map(::key) }.toHashSet()
+        val seen = HashSet<String>()
+        for (q in squares) {
+            f(q)
+            val c = (q[0] + q[1] + q[2] + q[3]) / 4.0
+            for (i in 0 until 4) {
+                val a = q[i]
+                val b = q[(i + 1) % 4]
+                val m = mid(a, b)
+                val apex = m + unit(m - c) * (s * S3 / 2)
+                if (key(apex) !in corners) continue
+                if (!seen.add(key((a + b + apex) / 3.0))) continue
+                f(listOf(b, a, apex))
+            }
+        }
+    }
+
+    private fun tile(tiling: String, l: Double, halfW: Double, halfH: Double, f: (List<P>) -> Unit) {
+        if (tiling == "4.4.4.4") {
+            square(l, halfW, halfH) { p -> f(regular(p, l / sqrt(2.0), 4, 45 * DEG)) }
+            return
+        }
+        if (tiling == "3.3.4.3.4") {
+            // Snub square: squares turned ±15° alternately, triangles between.
+            val s = l / ((sqrt(6.0) + sqrt(2.0)) / 2)
+            val squares = ArrayList<List<P>>()
+            square(l, halfW, halfH) { p ->
+                squares += regular(p, s / sqrt(2.0), 4, 60 * DEG)
+                squares += regular(p + P(l / 2, l / 2), s / sqrt(2.0), 4, 30 * DEG)
+            }
+            withTriangles(squares, s, f)
+            return
+        }
+        val a1 = P(l, 0.0)
+        val a2 = P(l / 2, l * S3 / 2)
+        val jn = ceil(halfH / (l * S3 / 2)).toInt() + 2
+        val iN = ceil(halfW / l).toInt() + jn + 2
+        for (j in -jn..jn) {
+            for (i in -iN..iN) {
+                val p = a1 * i.toDouble() + a2 * j.toDouble()
+                if (abs(p.x) > halfW + 2 * l || abs(p.y) > halfH + 2 * l) continue
+                val triangles = listOf(listOf(p, p + a1, p + a2), listOf(p, p + a2, p + a2 - a1))
+                fun centroid(t: List<P>) = (t[0] + t[1] + t[2]) / 3.0
+                fun edgeMids(t: List<P>) = listOf(mid(t[0], t[1]), mid(t[1], t[2]), mid(t[2], t[0]))
+                when (tiling) {
+                    "3.3.3.3.3.3" -> for (t in triangles) f(t)
+                    "6.6.6" -> f(regular(p, l / S3, 6, 30 * DEG))
+                    "3.6.3.6" -> {
+                        f(regular(p, l / 2, 6, 0.0))
+                        for (t in triangles) f(towards(centroid(t), l / (2 * S3), edgeMids(t)))
+                    }
+                    "3.12.12" -> {
+                        f(regular(p, (l / 2) / cos(15 * DEG), 12, 15 * DEG))
+                        val s = l / (2 + S3)
+                        for (t in triangles) f(towards(centroid(t), s / S3, edgeMids(t)))
+                    }
+                    "4.6.12" -> {
+                        val s = l / (3 + S3)
+                        f(regular(p, s / (2 * sin(15 * DEG)), 12, 15 * DEG))
+                        for (q in listOf(a1, a2, a2 - a1)) {
+                            f(regular(mid(p, p + q), s / sqrt(2.0), 4, atan2(q.y, q.x) + 45 * DEG))
+                        }
+                        for (t in triangles) f(regular(centroid(t), s, 6, 0.0))
+                    }
+                    else -> { // 3.4.6.4
+                        val s = l / (1 + S3)
+                        f(regular(p, s, 6, 30 * DEG))
+                        for (q in listOf(a1, a2, a2 - a1)) {
+                            f(regular(mid(p, p + q), s / sqrt(2.0), 4, atan2(q.y, q.x) + 45 * DEG))
+                        }
+                        for (t in triangles) f(towards(centroid(t), s / S3, t))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun rotate(v: P, a: Double) = P(v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a))
+
+    private fun unit(v: P) = v / v.length
+
+    private fun hankin(poly: List<P>, th: Double): List<Pair<P, P>> {
+        val n = poly.size
+        val out = ArrayList<Pair<P, P>>(n * 2)
+        fun edge(i: Int) = poly[(i + 1) % n] - poly[i]
+        fun midOf(i: Int) = mid(poly[i], poly[(i + 1) % n])
+        for (i in 0 until n) {
+            val j = (i + 1) % n
+            val m1 = midOf(i)
+            val d1 = rotate(unit(edge(i)), th)
+            val m2 = midOf(j)
+            val d2 = rotate(-unit(edge(j)), -th)
+            val den = d1.x * d2.y - d1.y * d2.x
+            if (abs(den) < 1e-9) continue
+            val w = m2 - m1
+            val t = (w.x * d2.y - w.y * d2.x) / den
+            val p = m1 + d1 * t
+            out += m1 to p
+            out += p to m2
+        }
+        return out
     }
 }
