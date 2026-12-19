@@ -6189,7 +6189,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeQuranJourneyDescription.
   ///
   /// In en, this message translates to:
-  /// **'Quran reading and Khatma progress first.'**
+  /// **'Today’s ayah first, then your reading and Khatma.'**
   String get themeQuranJourneyDescription;
 
   /// No description provided for @onHome.
@@ -11484,6 +11484,12 @@ abstract class AppLocalizations {
   /// **'Past days stay as they were'**
   String get checklistPastNote;
 
+  /// No description provided for @checklistYesterdayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still update yesterday until midnight'**
+  String get checklistYesterdayNote;
+
   /// No description provided for @checklistFutureNote.
   ///
   /// In en, this message translates to:
@@ -12353,6 +12359,143 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transparent background'**
   String get prayerWidgetTransparent;
+
+  /// Adhan alarm screen: the meaning of the Fajr call 'as-salatu khayrun min an-nawm', shown under the Arabic
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer is better than sleep'**
+  String get adhanAlarmCallFajrMeaning;
+
+  /// Adhan alarm screen: the meaning of the call 'hayya 'ala as-salah', shown under the Arabic
+  ///
+  /// In en, this message translates to:
+  /// **'Come to prayer'**
+  String get adhanAlarmCallMeaning;
+
+  /// Adhan alarm screen: the chosen reciter's recording isn't on the phone, so Huda's built-in adhan plays instead
+  ///
+  /// In en, this message translates to:
+  /// **'The adhan you chose isn\'t on this phone. Playing Huda\'s adhan.'**
+  String get adhanAlarmRecordingMissing;
+
+  /// Adhan alarm screen: how much of the adhan is left, e.g. 3:28 left
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String adhanAlarmTimeLeft(String time);
+
+  /// Miqaat lock screen over a limited app: eyebrow with the end of the current window, e.g. Miqaat · until 6:00 AM
+  ///
+  /// In en, this message translates to:
+  /// **'Miqaat · until {time}'**
+  String miqaatOverlayUntil(String time);
+
+  /// Miqaat lock screen over a limited app: title naming the app that is limited right now
+  ///
+  /// In en, this message translates to:
+  /// **'{app} is resting'**
+  String miqaatOverlayResting(String app);
+
+  /// Miqaat lock screen: minutes spent in Huda this window, the goal, and how many more open the apps
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} min in Huda. {left} min more opens your apps.'**
+  String miqaatOverlayProgress(String done, String goal, String left);
+
+  /// Miqaat lock screen: the window ends before the goal can be met, so the apps open at its end
+  ///
+  /// In en, this message translates to:
+  /// **'The window ends at {time}, before the goal. Your apps open then.'**
+  String miqaatOverlayWindowEnds(String time);
+
+  /// Miqaat lock screen: quiet button that leaves to the phone Home Screen
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Home Screen'**
+  String get miqaatOverlayHome;
+
+  /// iOS Screen Time shield over a limited app: minutes in Huda this window, how to continue (a shield cannot open Huda), and when the window ends
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} minutes in Huda. Open Huda from your Home Screen to continue. Apps open at {time} at the latest.'**
+  String miqaatShieldSubtitle(String done, String goal, String time);
+
+  /// iOS Screen Time shield: the same without the window end, when it is unknown
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} minutes in Huda. Open Huda from your Home Screen to continue.'**
+  String miqaatShieldSubtitleNoEnd(String done, String goal);
+
+  /// iOS Screen Time shield shown after the goal was met but before Huda lifted the limit
+  ///
+  /// In en, this message translates to:
+  /// **'Goal met. Open Huda once from your Home Screen to open your apps.'**
+  String get miqaatShieldDone;
+
+  /// Siri and Shortcuts: the next prayer; left is “in 1 h 12 min”
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} is at {time} in {place}, {left}.'**
+  String siriPrayerNext(String prayer, String time, String place, String left);
+
+  /// Siri and Shortcuts: a prayer's time today
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} today is at {time} in {place}.'**
+  String siriPrayerToday(String prayer, String time, String place);
+
+  /// Siri and Shortcuts: a prayer's time tomorrow
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} tomorrow is at {time} in {place}.'**
+  String siriPrayerTomorrow(String prayer, String time, String place);
+
+  /// Siri and Shortcuts: a prayer's time on another day
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} on {date} is at {time} in {place}.'**
+  String siriPrayerOnDate(
+    String prayer,
+    String date,
+    String time,
+    String place,
+  );
+
+  /// Siri and Shortcuts: today's prayer times; times is “Fajr 5:18 AM, Sunrise 6:38 AM, …”
+  ///
+  /// In en, this message translates to:
+  /// **'Today in {place}: {times}.'**
+  String siriPrayerTodayList(String place, String times);
+
+  /// Home, Quran journey: label over the place the person stopped reading
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get homeQuranReading;
+
+  /// Home, Quran journey: label over the last recitation listened to
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get homeQuranListening;
+
+  /// Home, Quran journey: shown in the listening half when nothing has been listened to yet
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to a recitation'**
+  String get homeQuranListenStart;
+
+  /// Home, Quran journey: days left in the Khatma plan
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String homeKhatmaDaysLeft(int count);
+
+  /// Home, Quran journey: opens today's Khatma portion
+  ///
+  /// In en, this message translates to:
+  /// **'Read today’s portion'**
+  String get homeKhatmaReadToday;
 }
 
 class _AppLocalizationsDelegate

@@ -3373,7 +3373,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get themeQuranJourneyDescription =>
-      'Сначала чтение Корана и прогресс хатмы.';
+      'Сначала аят дня, затем ваше чтение и хатма.';
 
   @override
   String get onHome => 'На главном экране';
@@ -6636,6 +6636,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get checklistPastNote => 'Прошедшие дни остаются как были';
 
   @override
+  String get checklistYesterdayNote =>
+      'Вчерашний день можно изменить до полуночи';
+
+  @override
   String get checklistFutureNote =>
       'Этот день можно отметить, когда он наступит';
 
@@ -7169,4 +7173,111 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get prayerWidgetTransparent => 'Прозрачный фон';
+
+  @override
+  String get adhanAlarmCallFajrMeaning => 'Молитва лучше сна';
+
+  @override
+  String get adhanAlarmCallMeaning => 'Спешите на молитву';
+
+  @override
+  String get adhanAlarmRecordingMissing =>
+      'Выбранного азана нет на этом телефоне. Звучит азан Худы.';
+
+  @override
+  String adhanAlarmTimeLeft(String time) {
+    return 'осталось $time';
+  }
+
+  @override
+  String miqaatOverlayUntil(String time) {
+    return 'Микаат · до $time';
+  }
+
+  @override
+  String miqaatOverlayResting(String app) {
+    return '$app отдыхает';
+  }
+
+  @override
+  String miqaatOverlayProgress(String done, String goal, String left) {
+    return '$done из $goal мин в Huda. Ещё $left мин — и приложения откроются.';
+  }
+
+  @override
+  String miqaatOverlayWindowEnds(String time) {
+    return 'Окно закончится в $time, раньше цели. Тогда приложения и откроются.';
+  }
+
+  @override
+  String get miqaatOverlayHome => 'На главный экран';
+
+  @override
+  String miqaatShieldSubtitle(String done, String goal, String time) {
+    return '$done из $goal мин в Huda. Откройте Huda с экрана «Домой», чтобы продолжить. Приложения откроются не позже $time.';
+  }
+
+  @override
+  String miqaatShieldSubtitleNoEnd(String done, String goal) {
+    return '$done из $goal мин в Huda. Откройте Huda с экрана «Домой», чтобы продолжить.';
+  }
+
+  @override
+  String get miqaatShieldDone =>
+      'Цель достигнута. Откройте Huda с экрана «Домой», и приложения откроются.';
+
+  @override
+  String siriPrayerNext(String prayer, String time, String place, String left) {
+    return '$prayer в $time ($place), $left.';
+  }
+
+  @override
+  String siriPrayerToday(String prayer, String time, String place) {
+    return '$prayer сегодня в $time ($place).';
+  }
+
+  @override
+  String siriPrayerTomorrow(String prayer, String time, String place) {
+    return '$prayer завтра в $time ($place).';
+  }
+
+  @override
+  String siriPrayerOnDate(
+    String prayer,
+    String date,
+    String time,
+    String place,
+  ) {
+    return '$prayer $date в $time ($place).';
+  }
+
+  @override
+  String siriPrayerTodayList(String place, String times) {
+    return 'Сегодня ($place): $times.';
+  }
+
+  @override
+  String get homeQuranReading => 'Чтение';
+
+  @override
+  String get homeQuranListening => 'Слушание';
+
+  @override
+  String get homeQuranListenStart => 'Послушать чтение';
+
+  @override
+  String homeKhatmaDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count дня',
+      many: 'Осталось $count дней',
+      few: 'Осталось $count дня',
+      one: 'Остался $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeKhatmaReadToday => 'Читать сегодняшнюю часть';
 }

@@ -3326,7 +3326,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get themeQuranJourneyDescription =>
-      'قراءة القرآن وتقدم الختمة في الواجهة.';
+      'آية اليوم أولًا، ثم قراءتك وختمتك.';
 
   @override
   String get onHome => 'في الرئيسية';
@@ -6553,6 +6553,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checklistPastNote => 'الأيام الماضية تبقى كما كانت';
 
   @override
+  String get checklistYesterdayNote => 'يمكنك تعديل الأمس حتى منتصف الليل';
+
+  @override
   String get checklistFutureNote => 'يمكنك إتمام هذا اليوم عندما يحين';
 
   @override
@@ -7083,4 +7086,113 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerWidgetTransparent => 'خلفية شفافة';
+
+  @override
+  String get adhanAlarmCallFajrMeaning => 'الصلاة خير من النوم';
+
+  @override
+  String get adhanAlarmCallMeaning => 'حيّ على الصلاة';
+
+  @override
+  String get adhanAlarmRecordingMissing =>
+      'الأذان الذي اخترته غير موجود على هذا الهاتف، فيُشغَّل أذان هدى.';
+
+  @override
+  String adhanAlarmTimeLeft(String time) {
+    return 'متبقٍ $time';
+  }
+
+  @override
+  String miqaatOverlayUntil(String time) {
+    return 'الميقات · حتى $time';
+  }
+
+  @override
+  String miqaatOverlayResting(String app) {
+    return '$app في استراحة';
+  }
+
+  @override
+  String miqaatOverlayProgress(String done, String goal, String left) {
+    return '$done من $goal د في هدى. $left د أخرى وتُفتح تطبيقاتك.';
+  }
+
+  @override
+  String miqaatOverlayWindowEnds(String time) {
+    return 'تنتهي الفترة عند $time قبل بلوغ الهدف، وتُفتح تطبيقاتك حينها.';
+  }
+
+  @override
+  String get miqaatOverlayHome => 'الشاشة الرئيسية';
+
+  @override
+  String miqaatShieldSubtitle(String done, String goal, String time) {
+    return '$done من $goal دقائق في هدى. افتح هدى من الشاشة الرئيسية للمتابعة. تُفتح التطبيقات عند $time على الأكثر.';
+  }
+
+  @override
+  String miqaatShieldSubtitleNoEnd(String done, String goal) {
+    return '$done من $goal دقائق في هدى. افتح هدى من الشاشة الرئيسية للمتابعة.';
+  }
+
+  @override
+  String get miqaatShieldDone =>
+      'بلغتَ الهدف. افتح هدى مرة من الشاشة الرئيسية لتُفتح تطبيقاتك.';
+
+  @override
+  String siriPrayerNext(String prayer, String time, String place, String left) {
+    return '$prayer الساعة $time في $place، $left.';
+  }
+
+  @override
+  String siriPrayerToday(String prayer, String time, String place) {
+    return '$prayer اليوم الساعة $time في $place.';
+  }
+
+  @override
+  String siriPrayerTomorrow(String prayer, String time, String place) {
+    return '$prayer غدًا الساعة $time في $place.';
+  }
+
+  @override
+  String siriPrayerOnDate(
+    String prayer,
+    String date,
+    String time,
+    String place,
+  ) {
+    return '$prayer يوم $date الساعة $time في $place.';
+  }
+
+  @override
+  String siriPrayerTodayList(String place, String times) {
+    return 'مواقيت اليوم في $place: $times.';
+  }
+
+  @override
+  String get homeQuranReading => 'القراءة';
+
+  @override
+  String get homeQuranListening => 'الاستماع';
+
+  @override
+  String get homeQuranListenStart => 'استمع إلى تلاوة';
+
+  @override
+  String homeKhatmaDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count يوم',
+      many: 'بقي $count يومًا',
+      few: 'بقي $count أيام',
+      two: 'بقي يومان',
+      one: 'بقي يوم واحد',
+      zero: 'لم يبقَ يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeKhatmaReadToday => 'اقرأ ورد اليوم';
 }

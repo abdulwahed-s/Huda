@@ -3368,7 +3368,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get themeQuranJourneyDescription =>
-      'Önce Kur\'an okuma ve hatim ilerlemesi.';
+      'Önce günün ayeti, ardından okumanız ve hatminiz.';
 
   @override
   String get onHome => 'Ana Sayfada';
@@ -6556,6 +6556,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get checklistPastNote => 'Geçmiş günler olduğu gibi kalır';
 
   @override
+  String get checklistYesterdayNote =>
+      'Dünü gece yarısına kadar hâlâ güncelleyebilirsiniz';
+
+  @override
   String get checklistFutureNote => 'Bu günü geldiğinde işaretleyebilirsin';
 
   @override
@@ -7075,4 +7079,108 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get prayerWidgetTransparent => 'Şeffaf arka plan';
+
+  @override
+  String get adhanAlarmCallFajrMeaning => 'Namaz uykudan hayırlıdır';
+
+  @override
+  String get adhanAlarmCallMeaning => 'Haydi namaza';
+
+  @override
+  String get adhanAlarmRecordingMissing =>
+      'Seçtiğiniz ezan bu telefonda yok. Huda\'nın ezanı çalıyor.';
+
+  @override
+  String adhanAlarmTimeLeft(String time) {
+    return '$time kaldı';
+  }
+
+  @override
+  String miqaatOverlayUntil(String time) {
+    return 'Mikat · $time kadar';
+  }
+
+  @override
+  String miqaatOverlayResting(String app) {
+    return '$app dinleniyor';
+  }
+
+  @override
+  String miqaatOverlayProgress(String done, String goal, String left) {
+    return 'Huda’da $goal dakikanın $done dakikası. $left dk daha ve uygulamaların açılır.';
+  }
+
+  @override
+  String miqaatOverlayWindowEnds(String time) {
+    return 'Zaman dilimi hedeften önce $time itibarıyla bitiyor. Uygulamaların o zaman açılır.';
+  }
+
+  @override
+  String get miqaatOverlayHome => 'Ana ekrana git';
+
+  @override
+  String miqaatShieldSubtitle(String done, String goal, String time) {
+    return 'Huda’da $goal dakikanın $done dakikası. Devam etmek için Huda’yı ana ekrandan açın. Uygulamalar en geç $time itibarıyla açılır.';
+  }
+
+  @override
+  String miqaatShieldSubtitleNoEnd(String done, String goal) {
+    return 'Huda’da $goal dakikanın $done dakikası. Devam etmek için Huda’yı ana ekrandan açın.';
+  }
+
+  @override
+  String get miqaatShieldDone =>
+      'Hedefe ulaşıldı. Uygulamalarının açılması için Huda’yı ana ekrandan bir kez aç.';
+
+  @override
+  String siriPrayerNext(String prayer, String time, String place, String left) {
+    return '$place için $prayer $time, $left.';
+  }
+
+  @override
+  String siriPrayerToday(String prayer, String time, String place) {
+    return '$place için bugün $prayer $time.';
+  }
+
+  @override
+  String siriPrayerTomorrow(String prayer, String time, String place) {
+    return '$place için yarın $prayer $time.';
+  }
+
+  @override
+  String siriPrayerOnDate(
+    String prayer,
+    String date,
+    String time,
+    String place,
+  ) {
+    return '$place için $date $prayer $time.';
+  }
+
+  @override
+  String siriPrayerTodayList(String place, String times) {
+    return 'Bugün $place: $times.';
+  }
+
+  @override
+  String get homeQuranReading => 'Okuma';
+
+  @override
+  String get homeQuranListening => 'Dinleme';
+
+  @override
+  String get homeQuranListenStart => 'Bir tilavet dinle';
+
+  @override
+  String homeKhatmaDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeKhatmaReadToday => 'Bugünün cüzünü oku';
 }
