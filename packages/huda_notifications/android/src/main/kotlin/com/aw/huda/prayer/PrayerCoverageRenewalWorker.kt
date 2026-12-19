@@ -102,10 +102,14 @@ internal class NativePrayerRenewal(private val runtime: PrayerNotificationRuntim
                 val localDate = instant.atZone(ZoneId.of(calculation.timeZoneId)).toLocalDate()
                 val id = PrayerOccurrenceIdentity.idFor(localDate, prayer)
                 if (runtime.store.dao.claim(id) != null) continue
-                val reference = existing.firstOrNull { it.prayer == prayer }
-                val title = labels?.optJSONObject(prayer)?.optString("title")?.takeIf { it.isNotBlank() }
+                // Friday's Dhuhr uses the Jumu'ah labels; older configurations without them fall back to Dhuhr.
+                val friday = NativePrayerStrings.isJumuah(prayer, localDate.toString())
+                val reference = existing.firstOrNull { it.prayer == prayer && NativePrayerStrings.isJumuah(prayer, it.localDate) == friday }
+                    ?: existing.firstOrNull { it.prayer == prayer }
+                val label = (if (friday) labels?.optJSONObject("jumuah") else null) ?: labels?.optJSONObject(prayer)
+                val title = label?.optString("title")?.takeIf { it.isNotBlank() }
                     ?: reference?.title ?: error("localizedLabelsUnavailable")
-                val body = labels?.optJSONObject(prayer)?.optString("body")?.takeIf { it.isNotBlank() }
+                val body = label?.optString("body")?.takeIf { it.isNotBlank() }
                     ?: reference?.body ?: error("localizedLabelsUnavailable")
                 candidates.add(EventData(id, prayer, instant.toEpochMilli(), calculation.timeZoneId,
                     localDate.toString(), title, body, null))

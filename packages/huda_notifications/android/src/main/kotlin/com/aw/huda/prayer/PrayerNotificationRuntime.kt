@@ -269,7 +269,7 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
             val at = parent.utcMillis - resolved.advanceMinutes * 60_000L
             // Claimed by occurrence: a reminder already shown is never re-created.
             if (at > now + PrayerRules.ADVANCE_WINDOW_MS || store.dao.state("auxclaim:advance:$id") != null) return@mapNotNull null
-            val (title, body) = NativePrayerStrings.advance(locale, parent.prayer, resolved.advanceMinutes)
+            val (title, body) = NativePrayerStrings.advance(locale, parent.prayer, resolved.advanceMinutes, parent.localDate)
             val installed = current["advance:$id"]?.takeIf {
                 it.registration == "registered" && it.epoch == parent.epoch && it.generation == parent.generation &&
                     it.utcMillis == at && it.title == title && it.body == body
