@@ -386,7 +386,9 @@ class _SearchState extends State<_Search> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                l10n.pageLabel(match.pageNumber.toString()),
+                                l10n.pageLabel(
+                                  context.hudaFormat.number(match.pageNumber),
+                                ),
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: scheme.primary,
                                 ),
@@ -560,7 +562,9 @@ class _Highlights extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.pageLabel(marker.pageNumber.toString()),
+                        l10n.pageLabel(
+                          context.hudaFormat.number(marker.pageNumber),
+                        ),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: theme.colorScheme.primary,
                         ),
