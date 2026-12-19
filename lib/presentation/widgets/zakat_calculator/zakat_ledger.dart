@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/zakat_calculator/zakat_calculator_cubit.dart';
 import 'package:huda/data/zakat/zakat_currencies.dart';
@@ -114,7 +115,7 @@ class ZakatLedger extends StatelessWidget {
           index: revealFrom + 2,
           child: HudaSection(
             title: l10n.nisabSettings,
-            footer: l10n.nisabDescription,
+            footer: context.hudaFormat.localize(l10n.nisabDescription),
             children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(
