@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/athkar/athkar_identity.dart';
@@ -341,12 +342,14 @@ class _RepetitionMedallion extends StatelessWidget {
             ),
           ),
           Text(
-            '×${math.max(1, times)}',
+            '×${context.hudaFormat.number(math.max(1, times))}',
             key: const ValueKey('athkar_share_repeat'),
             textDirection: TextDirection.ltr,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(color: tokens.onChrome),
+            style: context.hudaFormat.style(
+              Theme.of(
+                context,
+              ).textTheme.labelLarge!.copyWith(color: tokens.onChrome),
+            ),
           ),
         ],
       ),
