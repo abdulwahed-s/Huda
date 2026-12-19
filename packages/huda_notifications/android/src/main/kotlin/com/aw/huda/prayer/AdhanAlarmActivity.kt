@@ -48,6 +48,7 @@ class AdhanAlarmActivity : Activity() {
     private lateinit var rings: List<View>
     private lateinit var dot: GradientDrawable
     private var detailsFor: String? = null
+    private var rowDate: String? = null
     private val pulses = mutableListOf<Animator>()
     private var visible = false
     private val ticker = Handler(Looper.getMainLooper())
@@ -235,7 +236,8 @@ class AdhanAlarmActivity : Activity() {
         val playing = session.phase == "playing"
         phase.text = if (session.prayer == "sahur") runtime.sahur.settings.title else if (!session.automatic) NativePrayerStrings.labels(locale).preview
             else if (playing) strings.playing else strings.preparing
-        title.text = if (session.prayer == "sahur") runtime.sahur.settings.title else NativePrayerStrings.prayerName(locale, session.prayer)
+        title.text = if (session.prayer == "sahur") runtime.sahur.settings.title else NativePrayerStrings.prayerName(locale, session.prayer,
+            rowDate ?: Instant.ofEpochMilli(session.scheduledUtcMillis).atZone(ZoneId.systemDefault()).toLocalDate().toString())
         prayerIcon.setImageDrawable(
             icon("ic_prayer_${session.prayer}", 44) ?: icon("ic_widget_crescent", 44))
         val policy = runtime.effective(session.prayer)
@@ -255,6 +257,8 @@ class AdhanAlarmActivity : Activity() {
                 (if (locale.startsWith("ar")) asset?.nameArabic else asset?.nameEnglish) ?: "Adhan"
             runtime.main.post {
                 if (isFinishing || runtime.liveSession?.id != sessionId) return@post
+                // The stored date is at the prayer location; it settles Friday's Jumu'ah title.
+                if (row != null && rowDate != row.localDate) { rowDate = row.localDate; bind() }
                 recording.text = if (session.prayer == "sahur") "" else "$name · ${NativePrayerStrings.mode(locale, session.mode)}"
                 val zoned = row?.let { runCatching { Instant.ofEpochMilli(it.utcMillis).atZone(ZoneId.of(it.timeZone)) }.getOrNull() }
                 val language = Locale.forLanguageTag(locale.replace('_', '-'))
