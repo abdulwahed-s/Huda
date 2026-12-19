@@ -7,6 +7,7 @@ import 'package:huda/core/bootstrap/audio_service_ready.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/connection/network_info.dart';
 import 'package:huda/core/services/audio_coordinator.dart';
+import 'package:huda/core/services/media_artwork.dart';
 import 'package:huda/core/services/quran_radio_progress_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/data/models/radio_station_model.dart';
@@ -173,13 +174,19 @@ class QuranRadioCubit extends Cubit<QuranRadioState>
     await audioServiceReady;
 
     try {
+      Uri? artUri;
+      try {
+        artUri = await (await MediaArtwork.instance())
+            .titleCard(station.name.toString());
+      } catch (e) {
+        debugPrint('Media artwork unavailable: $e');
+      }
       final audioSource = AudioSource.uri(
         Uri.parse(station.url.toString()),
         tag: MediaItem(
           id: station.id.toString(),
           title: station.name.toString(),
-          artUri: Uri.parse(
-              'https://images.pexels.com/photos/318451/pexels-photo-318451.jpeg?auto=compress&cs=tinysrgb&w=600'),
+          artUri: artUri,
         ),
       );
 

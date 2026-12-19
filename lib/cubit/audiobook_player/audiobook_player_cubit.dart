@@ -10,6 +10,7 @@ import 'package:audio_session/audio_session.dart';
 import 'package:huda/core/bootstrap/audio_service_ready.dart';
 import 'package:huda/core/services/audio_coordinator.dart';
 import 'package:huda/core/services/audio_progress_service.dart';
+import 'package:huda/core/services/media_artwork.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/data/models/audio_detail_model.dart';
 import 'package:huda/data/services/offline_audiobooks_service.dart';
@@ -23,8 +24,6 @@ class AudiobookPlayerCubit extends Cubit<AudiobookPlayerState>
   final AudioProgressService _progressService;
   final OfflineAudiobooksService _offlineService;
 
-  static const String _fallbackArt =
-      'https://images.pexels.com/photos/8164742/pexels-photo-8164742.jpeg?auto=compress&cs=tinysrgb&w=600';
 
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<int?>? _indexSub;
@@ -96,6 +95,17 @@ class AudiobookPlayerCubit extends Cubit<AudiobookPlayerState>
         }
       }
 
+      // A book without a cover gets a card drawn on the phone.
+      Uri? fallbackArt;
+      if (artUrl == null || artUrl.isEmpty) {
+        try {
+          fallbackArt = await (await MediaArtwork.instance())
+              .titleCard(title, subtitle: author);
+        } catch (e) {
+          debugPrint('Media artwork unavailable: $e');
+        }
+      }
+
       int nextMediaId = 0;
       final List<AudioSource> playList = tracks.map((track) {
         final localPath = localByOrder[track.order];
@@ -108,8 +118,9 @@ class AudiobookPlayerCubit extends Cubit<AudiobookPlayerState>
             id: '${nextMediaId++}',
             album: author,
             title: track.description.isNotEmpty ? track.description : title,
-            artUri: Uri.parse(
-                (artUrl != null && artUrl.isNotEmpty) ? artUrl : _fallbackArt),
+            artUri: (artUrl != null && artUrl.isNotEmpty)
+                ? Uri.parse(artUrl)
+                : fallbackArt,
           ),
         );
       }).toList();

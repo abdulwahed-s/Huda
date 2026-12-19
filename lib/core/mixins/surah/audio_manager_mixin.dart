@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/bootstrap/audio_service_ready.dart';
 import 'package:huda/core/diagnostics/breadcrumbs.dart';
 import 'package:huda/core/services/audio_coordinator.dart';
+import 'package:huda/core/services/media_artwork.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/cubit/audio/audio_cubit.dart';
 import 'package:huda/data/models/surah_audio_model.dart' as audio;
@@ -34,10 +35,6 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
   StreamSubscription? _playerStateSubscription;
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<Duration?>? _durationSubscription;
-
-  static final Uri _notificationArtUri = Uri.parse(
-    'https://images.pexels.com/photos/318451/pexels-photo-318451.jpeg?auto=compress&cs=tinysrgb&w=600',
-  );
 
   SurahModel get surah;
   int get surahNumber;
@@ -168,12 +165,15 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
       totalDuration = Duration.zero;
       isUserSeeking = false;
     });
+    final reciterName = _reciterNameForId(cubit, readerId);
+    final artUri = await _surahArt(surah.number!, reciterName ?? '');
+    if (!mounted || selectedReaderId != readerId) return;
     final mediaItem = MediaItem(
       id: 'surah_${surah.number}_ayah_${ayah.numberInSurah}',
       title: '${surah.name ?? 'Surah'} - Ayah ${ayah.numberInSurah}',
       album: surah.name,
-      artist: _reciterNameForId(cubit, readerId),
-      artUri: _notificationArtUri,
+      artist: reciterName,
+      artUri: artUri,
     );
     await audioServiceReady;
     if (!mounted || selectedReaderId != readerId) return;
@@ -200,6 +200,18 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
     }
     if (mounted) setState(() => playingAyahIndex = index);
     audioPlayer.play();
+  }
+
+  /// The surah's card for the media notification, drawn on the phone.
+  Future<Uri?> _surahArt(int number, String reciter) async {
+    try {
+      final art = await MediaArtwork.instance();
+      await art.ensureSurah(number, reciter);
+      return art.surahUri(number, reciter);
+    } catch (error) {
+      debugPrint('Media artwork unavailable: $error');
+      return null;
+    }
   }
 
   String? _reciterNameForId(AudioCubit cubit, String readerId) {
