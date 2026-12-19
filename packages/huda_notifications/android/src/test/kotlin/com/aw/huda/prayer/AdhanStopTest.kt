@@ -96,4 +96,15 @@ class AdhanStopTest {
         assertEquals("العشاء", NativePrayerStrings.prayerName("ar", "isha"))
         assertEquals("Zohor", NativePrayerStrings.prayerName("ms-MY", "dhuhr"))
     }
+
+    @Test fun fridayDhuhrIsJumuah() {
+        // 2026-12-11 is a Friday; 2026-12-10 a Thursday.
+        assertEquals("Jumu'ah", NativePrayerStrings.prayerName("en", "dhuhr", "2026-12-11"))
+        assertEquals("الجمعة", NativePrayerStrings.prayerName("ar", "dhuhr", "2026-12-11"))
+        assertEquals("Dhuhr", NativePrayerStrings.prayerName("en", "dhuhr", "2026-12-10"))
+        assertEquals("Asr", NativePrayerStrings.prayerName("en", "asr", "2026-12-11"))
+        assertEquals("Dhuhr", NativePrayerStrings.prayerName("en", "dhuhr", "not-a-date"))
+        assertEquals("Cuma namazına 5 dakika kaldı",
+            NativePrayerStrings.advance("tr", "dhuhr", 5, "2026-12-11").second)
+    }
 }
