@@ -25,6 +25,7 @@ import 'package:huda/core/services/prayer_location_repository.dart';
 import 'package:huda/core/services/prayer_location_monitor.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/widget_deep_link_handler.dart';
+import 'package:huda/core/services/native_alarm_look.dart';
 import 'package:huda/core/services/gemini_service.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
@@ -294,6 +295,10 @@ class _AppState extends State<App> {
                           debugPrint('iOS prayer presentation failed: $error');
                         }),
                       );
+                      // The alarm screen, the Miqaat lock screen and the
+                      // iOS shield speak the app's language and Numerals;
+                      // sent only when something changed.
+                      unawaited(NativeAlarmLook.publish());
                       unawaited(
                         WindowsPrayerTaskbarBridge.syncPresentation(
                           menuL10n,

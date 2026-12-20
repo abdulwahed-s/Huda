@@ -322,4 +322,10 @@ abstract class PrayerHostApi {
   /// The payload of a reminder tapped since the last call, once.
   @async
   String? takeReminderTap();
+
+  /// How the Adhan alarm screen looks and speaks (palette colours, digits,
+  /// clock words and dated text), as JSON from Huda's settings. Kept in
+  /// device-protected storage so the screen has it before the first unlock.
+  @async
+  void setAlarmLook(String json);
 }

@@ -1722,9 +1722,7 @@ class PrayerHostApi {
     ;
   }
 
-  /// Everything flutter_local_notifications scheduled in Huda 4.3.0 and
-  /// earlier and still holds. `prayer` is empty for a prayer, `standard`
-  /// otherwise.
+  /// Lists stored plugin alarms. `prayer` is empty for a prayer, `standard` otherwise.
   Future<List<EventData>> getLegacyNotifications() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.huda_notifications.PrayerHostApi.getLegacyNotifications$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -2156,5 +2154,26 @@ class PrayerHostApi {
     )
     ;
     return pigeonVar_replyValue as String?;
+  }
+
+  /// How the Adhan alarm screen looks and speaks (palette colours, digits,
+  /// clock words and dated text), as JSON from Huda's settings. Kept in
+  /// device-protected storage so the screen has it before the first unlock.
+  Future<void> setAlarmLook(String json) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.huda_notifications.PrayerHostApi.setAlarmLook$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[json]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
   }
 }
