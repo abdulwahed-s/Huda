@@ -26,6 +26,7 @@ import 'package:huda/core/services/prayer_location_monitor.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/widget_deep_link_handler.dart';
 import 'package:huda/core/services/native_alarm_look.dart';
+import 'package:huda/core/services/widget_lantern_tokens.dart';
 import 'package:huda/core/services/gemini_service.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
@@ -262,6 +263,12 @@ class _AppState extends State<App> {
                         ? palette.accent
                         : palette.primary;
                     final menuL10n = AppLocalizations.of(context);
+                    // The iOS alarm alert is always night, like the
+                    // Android alarm screen: the dark Lantern tokens.
+                    final alarmLantern = WidgetLanternTokens.of(
+                      themeState.colorTheme,
+                      Brightness.dark,
+                    );
                     // Time format (Settings): resolved here once, and the
                     // MediaQuery below carries it to Material widgets.
                     final use24HourClock = themeState.timeFormat.use24Hour(
@@ -290,7 +297,12 @@ class _AppState extends State<App> {
                       unawaited(
                         IOSPrayerBridge.syncPresentation(
                           menuL10n,
-                          alarmTint: palette.primary.toARGB32(),
+                          alarmTint: alarmLantern.gilt.toARGB32(),
+                          alarmInk: alarmLantern.chrome.toARGB32(),
+                          use24Hour: use24HourClock,
+                          digits: themeState.numerals.resolve(
+                            menuL10n.localeName.split('_').first,
+                          ),
                         ).catchError((Object error) {
                           debugPrint('iOS prayer presentation failed: $error');
                         }),
