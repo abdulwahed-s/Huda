@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:huda/core/services/native_miqaat_look.dart';
 import 'package:huda/data/models/miqaat_lock/miqaat_lock_settings.dart';
 import 'package:huda/data/models/miqaat_lock/miqaat_lock_session.dart';
 import 'package:huda/data/models/miqaat_lock/locked_app.dart';
@@ -38,6 +39,8 @@ class MiqaatLockRepository {
     await _prefs.setString(_settingsKey, jsonEncode(settings.toJson()));
 
     await _syncSettingsToNative(settings);
+    // The lock screen speaks the app's language in its palette.
+    await NativeMiqaatLook.publish();
   }
 
   Future<void> _syncSettingsToNative(MiqaatLockSettings settings) async {
