@@ -7,6 +7,12 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Xiaomi's per-app permission page (MiuiPermissions). -->
+    <queries>
+        <intent>
+            <action android:name="miui.intent.action.APP_PERM_EDITOR" />
+        </intent>
+    </queries>
     <application android:supportsRtl="true">
         <receiver android:name=".PrayerAlarmReceiver" android:exported="false" android:directBootAware="true" />
         <receiver android:name="com.gdelataillade.alarm.alarm.AlarmReceiver" android:exported="false" />

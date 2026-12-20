@@ -58,9 +58,15 @@ internal class PrayerNotifications(private val runtime: PrayerNotificationRuntim
             .setContentTitle(title).setContentText(body).setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setSilent(true).setOnlyAlertOnce(true).setOngoing(true).setContentIntent(overview(session))
+            // Its own group, so Android never bundles it with Huda's other
+            // notifications: an auto-grouped notification is reposted silent,
+            // which suppresses the full-screen alarm (Android 15+).
+            .setGroup(ADHAN_GROUP)
             .addAction(0, if (session.prayer == "sahur") runtime.sahur.settings.stop else strings.stop, action(session, "STOP"))
         val policy = runtime.effective(session.prayer)
-        if (session.automatic && policy.screen && PrayerCapabilities.read(context).fullScreen) {
+        // The system grant, not the reported one: on Xiaomi without "Show on lock screen" the
+        // full-screen intent still wakes the screen and heads up.
+        if (session.automatic && policy.screen && PrayerCapabilities.systemFullScreen(context)) {
             // setSilent also suppresses visual interruptions and can block the
             // full-screen intent. The adhan channel already has no sound
             // or vibration; let Android present this explicitly enabled alarm UI.
@@ -115,6 +121,7 @@ internal class PrayerNotifications(private val runtime: PrayerNotificationRuntim
         const val STATUS_CHANNEL = "huda_prayer_status_v1"
         const val BEFORE_CHANNEL = "huda_prayer_before_v1"
         const val TAG = "huda.native.prayer"
+        const val ADHAN_GROUP = "huda.native.adhan"
         const val FOREGROUND_ID = 410_000_001
     }
 }
