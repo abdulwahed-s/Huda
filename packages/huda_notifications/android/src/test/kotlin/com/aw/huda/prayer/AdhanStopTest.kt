@@ -80,15 +80,47 @@ class AdhanStopTest {
         drain()
     }
 
-    @Test fun paletteFollowsHudasStoredTheme() {
-        assertEquals(AdhanAlarmPalette.named("indigo"), AdhanAlarmPalette.named("AppColorTheme.indigo"))
-        assertNotEquals(AdhanAlarmPalette.named("teal"), AdhanAlarmPalette.named("indigo"))
-        assertEquals(AdhanAlarmPalette.named("cream"), AdhanAlarmPalette.named("AppColorTheme.gray"))
-        assertEquals(AdhanAlarmPalette.named("teal"), AdhanAlarmPalette.named(null))
-        assertEquals(AdhanAlarmPalette.named("teal"), AdhanAlarmPalette.named("unknown"))
-        runtime.context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE).edit()
-            .putString("flutter.color_theme", "AppColorTheme.brown").commit()
-        assertEquals(AdhanAlarmPalette.named("brown"), AdhanAlarmPalette.read(runtime.context))
+    @Test fun alarmLookFollowsWhatHudaSent() {
+        val sent = """{"version":1,"language":"ar","digits":"arabicIndic","use24h":false,
+            "colors":{"top":"#FF000000","mid":"#FF000000","bottom":"#FF101010","glow":"#FFAABB77","glowHi":"#FFCCCC99",
+              "lit":"#FF5B3A8C","litEnd":"#FF4A2F70","ink":"#FFF7F3EA","gilt":"#FFDECB7C"},
+            "strings":{"am":"ص","pm":"م","timeWithPeriod":"{time}\u00A0{period}","jumuah":"الجمعة","timeLeft":"متبقٍ {time}"},
+            "days":{"2026-12-11":{"weekday":"الجمعة","date":"١١ ديسمبر","hijri":"٢١ جمادى الآخرة ١٤٤٨"}}}"""
+        offMain { runtime.storeAlarmLook(sent) }
+        val look = AdhanAlarmLook.parse(runtime.alarmLook, "ar")
+        assertEquals(0xFF5B3A8C.toInt(), look.colors.lit)
+        assertEquals("الجمعة، ١١ ديسمبر، ٢١ جمادى الآخرة ١٤٤٨", look.eyebrow(java.time.LocalDate.parse("2026-12-11")))
+        assertEquals("الجمعة", look.prayerName("dhuhr", "2026-12-11"))
+        val evening = AdhanAlarmLook.Clock("٦:٤٢", "م", false)
+        assertEquals(evening, look.clock(java.time.ZonedDateTime.parse("2026-12-11T18:42:00+04:00[Asia/Muscat]"), true))
+        assertEquals("متبقٍ ٣:٠٥", look.left(look.digits("3:05")))
+        assertNull(look.callMeaning("fajr"))
+        // A look sent in another language keeps its colours and numerals but not its words.
+        val english = AdhanAlarmLook.parse(runtime.alarmLook, "en")
+        assertEquals(0xFF5B3A8C.toInt(), english.colors.lit)
+        assertEquals("Prayer is better than sleep", english.callMeaning("fajr"))
+        assertEquals(AdhanAlarmLook.Clock("٠٥:١٨", null, false),
+            AdhanAlarmLook.parse("""{"version":1,"language":"en","digits":"arabicIndic","use24h":true,"colors":{}}""", "en")
+                .clock(java.time.ZonedDateTime.parse("2026-12-11T05:18:00Z"), false))
+        // Stored before the first unlock, read back by a new process.
+        PrayerNotificationRuntime.clearForTesting()
+        runtime = PrayerNotificationRuntime.get(RuntimeEnvironment.getApplication())
+        offMain { runtime.initialize() }
+        assertEquals(sent, runtime.alarmLook)
+    }
+
+    @Test fun alarmLookFallsBackToHudasDefaults() {
+        val fresh = AdhanAlarmLook.parse(null, "bn")
+        assertEquals(AdhanAlarmLook.fallbackColors, fresh.colors)
+        assertEquals("bengali", fresh.digits)
+        assertEquals(AdhanAlarmLook.Clock("৫:১৮", "পূর্বাহ্ণ", false), fresh.clock(java.time.ZonedDateTime.parse("2026-12-11T05:18:00Z"), false))
+        assertEquals(AdhanAlarmLook.Clock("5:18", "ÖÖ", true),
+            AdhanAlarmLook.parse(null, "tr").clock(java.time.ZonedDateTime.parse("2026-12-11T05:18:00Z"), false))
+        assertTrue(fresh.eyebrow(java.time.LocalDate.parse("2026-12-11")).contains("১১"))
+        // Unreadable or unknown payloads never reach the screen.
+        assertThrows(IllegalArgumentException::class.java) { AdhanAlarmLook.validate("""{"version":2,"colors":{}}""") }
+        assertThrows(IllegalStateException::class.java) { AdhanAlarmLook.validate("not json") }
+        assertEquals(AdhanAlarmLook.fallbackColors, AdhanAlarmLook.parse("""{"version":1,"colors":{"top":"nope"}}""", "en").colors)
     }
 
     @Test fun prayerNamesAreLocalized() {
