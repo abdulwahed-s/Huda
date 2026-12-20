@@ -1,353 +1,292 @@
 package com.aw.huda.miqaat
 
-import com.aw.huda.R
-import android.animation.AnimatorSet
-import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
+import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.LinearGradient
-import android.graphics.Shader
+import android.graphics.Outline
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.PaintDrawable
-import android.graphics.drawable.ShapeDrawable
-import android.graphics.drawable.shapes.RectShape
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Space
 import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.aw.huda.R
+import java.text.DateFormatSymbols
+import java.util.Calendar
+import java.util.Locale
+import kotlin.math.max
+import kotlin.math.min
 
-
+/**
+ * The screen over an app the user limited during a Miqaat window: "Light
+ * behind the door" (owner's pick, 2026-12-11). Always night, in the palette
+ * and language Huda sent ([MiqaatLockLook]). It names the app that's
+ * resting, shows today's windows on the door's lintel and how much of the
+ * goal is done (the door stands that far ajar), says when the window ends,
+ * and offers Open Huda (this build of it) or the Home Screen.
+ */
 class MiqaatLockOverlayActivity : Activity() {
-
-    private var packageName: String? = null
-    private var goalDuration: Int = 10
-
-
-    private var bgGradientStart = 0
-    private var bgGradientMid = 0
-    private var bgGradientEnd = 0
-    private var cardBgColor = 0
-    private var accentStart = 0
-    private var accentEnd = 0
-    private var textPrimary = 0
-    private var textSecondary = 0
-    private var textAccent = 0
-    private var dividerColor = 0
-    private var outlineColor = 0
-    private var iconBgColor = 0
-    private var iconStrokeColor = 0
+    private lateinit var look: MiqaatLockLook
+    private val tone get() = look.colors
+    private lateinit var door: MiqaatDoorView
+    private lateinit var doorSpace: Space
+    private lateinit var column: LinearLayout
+    private lateinit var words: LinearLayout
+    private lateinit var actions: LinearLayout
+    private lateinit var open: Button
+    private var insets = androidx.core.graphics.Insets.NONE
+    private var swing: ValueAnimator? = null
+    private var target = 1f
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        packageName = intent.getStringExtra("package_name")
-        goalDuration = intent.getIntExtra("goal_duration", 10)
-
-
-        resolveThemeColors()
-
-
-        window.apply {
-            addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
-            addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
-            addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            statusBarColor = bgGradientStart
-            navigationBarColor = bgGradientStart
+        val prefs = getSharedPreferences(MiqaatLockAccessibilityService.PREFS_NAME, Context.MODE_PRIVATE)
+        look = MiqaatLockLook.parse(prefs.getString(MiqaatLockLook.KEY, null))
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
+        else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        @Suppress("DEPRECATION") window.statusBarColor = Color.TRANSPARENT
+        @Suppress("DEPRECATION") window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = false
         }
-
-        setupUI()
+        setContentView(build(state(prefs)))
     }
 
-    private fun isDarkMode(): Boolean {
-        return (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES
+    override fun onStart() {
+        super.onStart()
+        // The doors swing to where the goal has them, once; still when animations are off.
+        if (Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled()) return
+        swing?.cancel()
+        swing = ValueAnimator.ofFloat(min(1f, target + .35f), target).apply {
+            duration = 900; interpolator = DecelerateInterpolator(1.6f)
+            addUpdateListener { door.closed = it.animatedValue as Float }
+            start()
+        }
+    }
+    override fun onStop() { swing?.cancel(); door.closed = target; super.onStop() }
+
+    /** What the screen says, from the service's extras and the progress Huda last reported. */
+    private class State(val app: String, val windowEnd: Int?, val goal: Int, val spentSeconds: Int,
+        val windows: Int, val done: Int, val endsFirst: Boolean)
+
+    private fun state(prefs: android.content.SharedPreferences): State {
+        val pkg = intent.getStringExtra("package_name")
+        val app = pkg?.let { runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(it, 0)).toString() }.getOrNull() }
+            ?: pkg ?: ""
+        val goal = intent.getIntExtra("goal_duration", 10).coerceAtLeast(1)
+        val slot = intent.getStringExtra("slot_id")
+        val end = intent.getIntExtra("slot_end", -1).takeIf { it >= 0 }
+        val today = android.icu.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date())
+        val progress = MiqaatProgress.parse(prefs.getString(MiqaatProgress.KEY, null))
+            ?.takeIf { it.slotId == slot && it.date == today }
+        val spent = (progress?.seconds ?: 0).coerceIn(0, goal * 60)
+        val leftMinutes = (goal * 60 - spent + 59) / 60
+        val now = Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
+        val untilEnd = end?.let { ((it - now) % 1440 + 1440) % 1440 }
+        return State(app, end, goal, spent, intent.getIntExtra("windows_today", 1), intent.getIntExtra("windows_done", 0),
+            untilEnd != null && untilEnd < leftMinutes)
     }
 
-    private fun resolveThemeColors() {
-        if (isDarkMode()) {
-
-            bgGradientStart = Color.parseColor("#0d1117")
-            bgGradientMid = Color.parseColor("#0f2027")
-            bgGradientEnd = Color.parseColor("#1a1a2e")
-            cardBgColor = Color.argb(230, 28, 35, 51)
-            textPrimary = Color.parseColor("#F0F6FC")
-            textSecondary = Color.parseColor("#9CA3AF")
-            textAccent = Color.parseColor("#243340")
-            dividerColor = Color.parseColor("#2D3748")
-            outlineColor = Color.parseColor("#4A5568")
-            iconBgColor = Color.argb(40, 36, 51, 64)
-            iconStrokeColor = Color.argb(60, 36, 51, 64)
-        } else {
-
-            bgGradientStart = Color.parseColor("#F5F7FA")
-            bgGradientMid = Color.parseColor("#E8ECF1")
-            bgGradientEnd = Color.parseColor("#DCE2E9")
-            cardBgColor = Color.argb(240, 255, 255, 255)
-            textPrimary = Color.parseColor("#1A202C")
-            textSecondary = Color.parseColor("#64748B")
-            textAccent = Color.parseColor("#243340")
-            dividerColor = Color.parseColor("#E2E8F0")
-            outlineColor = Color.parseColor("#94A3B8")
-            iconBgColor = Color.argb(25, 36, 51, 64)
-            iconStrokeColor = Color.argb(50, 36, 51, 64)
-        }
-        accentStart = Color.parseColor("#243340")
-        accentEnd = Color.parseColor("#243340")
+    private val density get() = resources.displayMetrics.density
+    private fun dp(value: Number) = (value.toFloat() * density).toInt()
+    private val screen get() = resources.configuration
+    private val landscape get() = screen.screenWidthDp > screen.screenHeightDp
+    private val compact get() = landscape || screen.screenHeightDp < 600
+    private val rtl get() = look.language?.let { look.rtl } ?: (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL)
+    private val amiri by lazy { runCatching { ResourcesCompat.getFont(this, R.font.amiri) }.getOrNull() ?: Typeface.SERIF }
+    private val amiriBold by lazy { runCatching { ResourcesCompat.getFont(this, R.font.amiri_bold) }.getOrNull() ?: Typeface.create(amiri, Typeface.BOLD) }
+    private fun label(size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, size); gravity = Gravity.CENTER
+        setTextColor(color); typeface = if (bold) amiriBold else amiri; includeFontPadding = false
+        if (look.digits == "urdu") textLocale = Locale.forLanguageTag("ur")
     }
 
+    private fun clock(minutes: Int): String {
+        val symbols = DateFormatSymbols.getInstance()
+        return look.clock(minutes, DateFormat.is24HourFormat(this), symbols.amPmStrings[0], symbols.amPmStrings[1], "{time} {period}")
+    }
 
-    private fun dp(value: Int): Int =
-        TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            value.toFloat(),
-            resources.displayMetrics
-        ).toInt()
+    private fun build(s: State): View {
+        val direction = if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        fun column(gravity: Int) = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; this.gravity = gravity or Gravity.CENTER_HORIZONTAL; layoutDirection = direction
+        }
+        fun LinearLayout.add(view: View, top: Number = 0, width: Int = -1, height: Int = -2) =
+            addView(view, LinearLayout.LayoutParams(width, height).apply { topMargin = dp(top) })
+        val digits = { text: String -> look.digits(text) }
+        val end = s.windowEnd?.let { clock(it) }
+        val spent = s.spentSeconds / 60
+        val left = (s.goal * 60 - s.spentSeconds + 59) / 60
 
-    private fun setupUI() {
-
-        val root = FrameLayout(this).apply {
-            val gradient = PaintDrawable()
-            gradient.shape = RectShape()
-            gradient.shaderFactory = object : ShapeDrawable.ShaderFactory() {
-                override fun resize(width: Int, height: Int): Shader {
-                    return LinearGradient(
-                        0f, 0f, 0f, height.toFloat(),
-                        intArrayOf(bgGradientStart, bgGradientMid, bgGradientEnd),
-                        floatArrayOf(0f, 0.4f, 1f),
-                        Shader.TileMode.CLAMP
-                    )
-                }
-            }
-            background = gradient
+        target = 1f - .7f * (s.spentSeconds / (s.goal * 60f)).coerceIn(0f, 1f)
+        door = MiqaatDoorView(this, tone).also {
+            it.rtl = rtl; it.windows = s.windows; it.done = s.done
+            it.progress = (s.spentSeconds / (s.goal * 60f)).coerceIn(0f, 1f); it.closed = target
         }
 
-
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(32), dp(40), dp(32), dp(36))
-            val cardDrawable = GradientDrawable().apply {
-                setColor(cardBgColor)
-                cornerRadius = dp(28).toFloat()
-            }
-            background = cardDrawable
-            elevation = dp(8).toFloat()
-
-
-            alpha = 0f
-            translationY = dp(40).toFloat()
-        }
-
-
-        val iconContainer = FrameLayout(this).apply {
-            val size = dp(88)
-            layoutParams = LinearLayout.LayoutParams(size, size).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-                bottomMargin = dp(20)
-            }
-        }
-        val iconBg = View(this).apply {
-            val circle = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(iconBgColor)
-                setStroke(dp(2), iconStrokeColor)
-            }
-            background = circle
-            layoutParams = FrameLayout.LayoutParams(dp(88), dp(88))
-        }
-        val iconText = TextView(this).apply {
-            text = "🕌"
-            textSize = 40f
-            gravity = Gravity.CENTER
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-        }
-        iconContainer.addView(iconBg)
-        iconContainer.addView(iconText)
-        card.addView(iconContainer)
-
-
-        val title = TextView(this).apply {
-            text = getString(R.string.miqaat_lock_title)
-            textSize = 30f
-            setTextColor(textPrimary)
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            gravity = Gravity.CENTER
-            letterSpacing = 0.02f
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = dp(10)
-            }
-        }
-        card.addView(title)
-
-
-        val message = TextView(this).apply {
-            text = getString(R.string.miqaat_lock_message)
-            textSize = 15f
-            setTextColor(textSecondary)
-            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-            gravity = Gravity.CENTER
-            setLineSpacing(dp(4).toFloat(), 1f)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = dp(20)
-            }
-        }
-        card.addView(message)
-
-
-        val divider = View(this).apply {
-            setBackgroundColor(dividerColor)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(1)
-            ).apply {
-                leftMargin = dp(16)
-                rightMargin = dp(16)
-                bottomMargin = dp(20)
-            }
-        }
-        card.addView(divider)
-
-
-        val goalInfo = TextView(this).apply {
-            text = getString(R.string.miqaat_lock_goal_info, goalDuration)
-            textSize = 14f
-            setTextColor(textAccent)
-            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-            gravity = Gravity.CENTER
-            setLineSpacing(dp(3).toFloat(), 1f)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = dp(32)
-            }
-        }
-        card.addView(goalInfo)
-
-
-        val ctaButton = TextView(this).apply {
-            text = getString(R.string.miqaat_lock_open_huda)
-            textSize = 17f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            gravity = Gravity.CENTER
-            letterSpacing = 0.03f
-            setPadding(dp(48), dp(16), dp(48), dp(16))
-            val pillBg = GradientDrawable().apply {
-                orientation = GradientDrawable.Orientation.LEFT_RIGHT
-                colors = intArrayOf(accentStart, accentEnd)
-                cornerRadius = dp(50).toFloat()
-            }
-            background = pillBg
-            elevation = dp(4).toFloat()
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { openHudaApp() }
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-                bottomMargin = dp(16)
-            }
-        }
-        card.addView(ctaButton)
-
-
-        card.addView(Space(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(4)
-            )
+        words = column(Gravity.CENTER_VERTICAL)
+        if (end != null) words.add(label(if (rtl) 14f else 11.5f, tone.gilt, bold = true).apply {
+            if (!rtl) { letterSpacing = 0.19f; isAllCaps = true }
+            text = look.string("until")?.replace("{time}", end) ?: getString(R.string.miqaat_lock_until, end)
         })
+        words.add(label(if (compact) 24f else 28f, tone.ink, bold = rtl).apply {
+            text = look.string("resting")?.replace("{app}", s.app) ?: getString(R.string.miqaat_lock_resting, s.app)
+            maxLines = 3
+            ViewCompat.setAccessibilityHeading(this, true)
+        }, top = if (compact) 4 else 8)
+        words.add(label(if (compact) 14.5f else 15.5f, withAlpha(tone.ink, .74f)).apply {
+            setLineSpacing(0f, 1.05f)
+            text = if (s.endsFirst && end != null)
+                look.string("windowEnds")?.replace("{time}", end) ?: getString(R.string.miqaat_lock_window_ends, end)
+            else (look.string("progress") ?: getString(R.string.miqaat_lock_progress, "{done}", "{goal}", "{left}"))
+                .replace("{done}", digits("$spent")).replace("{goal}", digits("${s.goal}")).replace("{left}", digits("$left"))
+        }, top = if (compact) 6 else 10)
 
-
-        val backButton = TextView(this).apply {
-            text = getString(R.string.miqaat_lock_go_back)
-            textSize = 14f
-            setTextColor(outlineColor)
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            gravity = Gravity.CENTER
-            setPadding(dp(36), dp(12), dp(36), dp(12))
-            val outlineBg = GradientDrawable().apply {
-                setColor(Color.TRANSPARENT)
-                setStroke(dp(1), outlineColor)
-                cornerRadius = dp(50).toFloat()
+        // In landscape the two buttons sit side by side, so both stay above the fold.
+        actions = column(Gravity.BOTTOM).apply {
+            if (landscape) { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        }
+        open = Button(this).apply {
+            text = look.string("open") ?: getString(R.string.miqaat_lock_open_huda)
+            isAllCaps = false; stateListAnimator = null; minHeight = dp(56); minimumHeight = dp(56)
+            setPadding(dp(16), 0, dp(16), 0); includeFontPadding = false
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f); typeface = amiriBold; setTextColor(tone.ink)
+            val face = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(tone.lit, tone.litEnd)).apply {
+                cornerRadius = dp(12).toFloat(); setStroke(max(1, dp(1)), withAlpha(tone.ink, .1f))
             }
-            background = outlineBg
-            isClickable = true
-            isFocusable = true
+            val mask = GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(Color.WHITE) }
+            background = RippleDrawable(ColorStateList.valueOf(withAlpha(tone.ink, .18f)),
+                LayerDrawable(arrayOf(face, MiqaatEngravingDrawable(withAlpha(tone.ink, .22f), max(1f, density), rtl))), mask)
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) = outline.setRoundRect(0, 0, view.width, view.height, dp(12).toFloat())
+            }
+            clipToOutline = true
+            setOnClickListener { openHuda() }
+        }
+        if (landscape) actions.addView(open, LinearLayout.LayoutParams(0, dp(56), 1f))
+        else actions.add(open, width = dp(420), height = dp(56))
+        val home = Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+            text = look.string("home") ?: getString(R.string.miqaat_lock_go_back)
+            isAllCaps = false; minHeight = dp(48); minimumHeight = dp(48)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); typeface = amiriBold; setTextColor(withAlpha(tone.ink, .82f))
             setOnClickListener { goHome() }
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
+        }
+        if (landscape) actions.addView(home, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
+        else actions.add(home, top = 6, width = -2)
+
+        doorSpace = Space(this)
+        val content: View = if (landscape) {
+            LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; layoutDirection = direction
+                addView(doorSpace, LinearLayout.LayoutParams(0, -1))
+                addView(ScrollView(this@MiqaatLockOverlayActivity).apply {
+                    isFillViewport = true; isVerticalScrollBarEnabled = false
+                    column = column(Gravity.CENTER_VERTICAL).apply {
+                        setPadding(dp(16), dp(8), dp(16), dp(8))
+                        addView(words, LinearLayout.LayoutParams(-1, -2))
+                        addView(actions, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+                    }
+                    addView(column)
+                }, LinearLayout.LayoutParams(0, -1, 1f))
+            }
+        } else {
+            column = column(Gravity.TOP).apply {
+                addView(doorSpace, LinearLayout.LayoutParams(-1, 0))
+                addView(words, LinearLayout.LayoutParams(-1, -2))
+                addView(Space(this@MiqaatLockOverlayActivity), LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
+                addView(actions, LinearLayout.LayoutParams(-1, -2))
+            }
+            ScrollView(this).apply { isFillViewport = true; isVerticalScrollBarEnabled = false; addView(column) }
+        }
+        val root = object : FrameLayout(this) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                place(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             }
         }
-        card.addView(backButton)
-
-
-        val cardParams = FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            gravity = Gravity.CENTER
-            leftMargin = dp(24)
-            rightMargin = dp(24)
+        root.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(tone.top, tone.mid, tone.bottom))
+        root.addView(door, FrameLayout.LayoutParams(-1, -1))
+        root.addView(content, FrameLayout.LayoutParams(-1, -1))
+        ViewCompat.setOnApplyWindowInsetsListener(content) { view, windowInsets ->
+            insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
+            root.requestLayout()
+            windowInsets
         }
-        root.addView(card, cardParams)
-        setContentView(root)
-
-
-        card.post {
-            val fadeIn = ObjectAnimator.ofFloat(card, "alpha", 0f, 1f)
-            val slideUp = ObjectAnimator.ofFloat(card, "translationY", dp(40).toFloat(), 0f)
-            AnimatorSet().apply {
-                playTogether(fadeIn, slideUp)
-                duration = 500
-                interpolator = DecelerateInterpolator(1.5f)
-                start()
-            }
-        }
+        ViewCompat.requestApplyInsets(content)
+        return root
     }
 
-    private fun openHudaApp() {
-        val intent = packageManager.getLaunchIntentForPackage("com.aw.huda")
-        if (intent != null) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(intent)
+    /** Places the door from the whole window; the words and buttons are measured so they always fit. */
+    private fun place(width: Int, height: Int) {
+        if (width == 0 || height == 0) return
+        if (landscape) {
+            val band = (width * .42f).toInt()
+            val start = if (rtl) insets.right else insets.left
+            doorSpace.layoutParams = doorSpace.layoutParams.apply { this.width = max(0, band - start) }
+            val dw = min(dp(170).toFloat(), min(band * .6f, (height - insets.top - insets.bottom - dp(60)) * .78f))
+            val x = if (rtl) width - band / 2f - dw / 2 else band / 2f - dw / 2
+            door.place(x, (height - dw / .78f) / 2f - dp(20), dw)
+            return
+        }
+        val cw = min(width - dp(56), dp(420))
+        val side = max(0, (width - insets.left - insets.right - cw) / 2)
+        column.setPadding(side, 0, side, dp(16))
+        open.layoutParams = open.layoutParams.apply { this.width = cw }
+        val spec = View.MeasureSpec.makeMeasureSpec(cw, View.MeasureSpec.EXACTLY)
+        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        words.measure(spec, free); actions.measure(spec, free)
+        val need = words.measuredHeight + actions.measuredHeight + dp(8) + dp(16)
+        // Room above the words, under the status bar: the door, its light on the floor, a little air.
+        val room = height - insets.bottom - need - insets.top - dp(24)
+        val floor = dp(40)
+        val dw = max(dp(90).toFloat(), min(min(dp(230).toFloat(), width * .62f), (room - floor) * .78f))
+        val dh = dw / .78f
+        val top = insets.top + max(dp(16).toFloat(), (room - floor - dh) / 2f)
+        doorSpace.layoutParams = doorSpace.layoutParams.apply { this.height = max(0, (top + dh + floor).toInt() - insets.top) }
+        door.place((width - dw) / 2f, top, dw)
+    }
+
+    /** Opens this build of Huda (store or side-by-side), never a hard-coded package. */
+    private fun openHuda() {
+        packageManager.getLaunchIntentForPackage(applicationContext.packageName)?.let {
+            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(it)
         }
         finish()
     }
 
     private fun goHome() {
-        val intent = Intent(Intent.ACTION_MAIN).apply {
-            addCategory(Intent.CATEGORY_HOME)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
-        startActivity(intent)
+        startActivity(Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME); flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        })
         finish()
     }
 
-    override fun onBackPressed() {
-        goHome()
-    }
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() { goHome() }
 }

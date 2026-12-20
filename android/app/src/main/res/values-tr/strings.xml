@@ -6,5 +6,9 @@
     <string name="miqaat_lock_message">Bu uygulama odaklanma süreniz boyunca kilitli.\nKilidi açmak için Mikat hedefinizi tamamlayın.</string>
     <string name="miqaat_lock_goal_info">Hüda\'da %d dakika geçirin\nbu zaman dilimindeki tüm uygulamaların kilidini açmak için</string>
     <string name="miqaat_lock_open_huda">Hüda\'yı Aç</string>
-    <string name="miqaat_lock_go_back">Ana Sayfaya Dön</string>
+    <string name="miqaat_lock_go_back">Ana ekrana git</string>
+    <string name="miqaat_lock_until">Mikat · %1$s kadar</string>
+    <string name="miqaat_lock_resting">%1$s dinleniyor</string>
+    <string name="miqaat_lock_progress">Huda’da %2$s dakikanın %1$s dakikası. %3$s dk daha ve uygulamaların açılır.</string>
+    <string name="miqaat_lock_window_ends">Zaman dilimi hedeften önce %1$s itibarıyla bitiyor. Uygulamaların o zaman açılır.</string>
 </resources>

@@ -6,5 +6,9 @@
     <string name="miqaat_lock_message">یہ ایپ آپ کے توجہ کے وقت میں لاک ہے۔\nان لاک کرنے کے لیے اپنا میقات ہدف مکمل کریں۔</string>
     <string name="miqaat_lock_goal_info">ہدٰی میں %d منٹ گزاریں\nاس وقت کی تمام ایپس کو ان لاک کرنے کے لیے</string>
     <string name="miqaat_lock_open_huda">ہدٰی کھولیں</string>
-    <string name="miqaat_lock_go_back">ہوم پر واپس جائیں</string>
+    <string name="miqaat_lock_go_back">ہوم اسکرین پر جائیں</string>
+    <string name="miqaat_lock_until">میقات · %1$s تک</string>
+    <string name="miqaat_lock_resting">%1$s آرام کر رہی ہے</string>
+    <string name="miqaat_lock_progress">ہدیٰ میں %2$s میں سے %1$s منٹ۔ مزید %3$s منٹ اور آپ کی ایپس کھل جائیں گی۔</string>
+    <string name="miqaat_lock_window_ends">وقفہ ہدف سے پہلے %1$s پر ختم ہو جائے گا، تب آپ کی ایپس کھل جائیں گی۔</string>
 </resources>

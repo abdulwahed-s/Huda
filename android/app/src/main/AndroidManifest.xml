@@ -190,7 +190,7 @@
         <!-- Miqaat Lock Overlay Activity -->
         <activity
             android:name=".miqaat.MiqaatLockOverlayActivity"
-            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:theme="@style/HudaMiqaatLockTheme"
             android:excludeFromRecents="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

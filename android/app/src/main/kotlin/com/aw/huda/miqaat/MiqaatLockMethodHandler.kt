@@ -15,6 +15,7 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Base64
 import android.view.accessibility.AccessibilityManager
+import com.aw.huda.prayer.MiuiPermissions
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.CoroutineScope
@@ -40,7 +41,8 @@ class MiqaatLockMethodHandler(private val activity: Activity) : MethodChannel.Me
             "requestOverlayPermission" -> requestOverlayPermission(result)
             "updateSettings" -> updateSettings(call, result)
             "completeTimeSlot" -> completeTimeSlot(call, result)
-            "updateSessionProgress" -> result.success(true)
+            "updateSessionProgress" -> updateSessionProgress(call, result)
+            "updateLook" -> updateLook(call, result)
             else -> result.notImplemented()
         }
     }
@@ -116,11 +118,7 @@ class MiqaatLockMethodHandler(private val activity: Activity) : MethodChannel.Me
 
     private fun checkPermissions(result: MethodChannel.Result) {
         val accessibilityEnabled = isAccessibilityServiceEnabled()
-        val overlayGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Settings.canDrawOverlays(activity)
-        } else {
-            true
-        }
+        val overlayGranted = overlayAllowed()
 
         result.success(mapOf(
             "accessibility" to accessibilityEnabled,
@@ -153,17 +151,25 @@ class MiqaatLockMethodHandler(private val activity: Activity) : MethodChannel.Me
     }
 
     private fun isOverlayPermissionGranted(result: MethodChannel.Result) {
-        val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Settings.canDrawOverlays(activity)
-        } else {
-            true
-        }
-        result.success(granted)
+        result.success(overlayAllowed())
+    }
+
+    /**
+     * Drawing over apps, and on Xiaomi also "Display pop-up windows while running in background":
+     * without it MIUI silently refuses to open the lock screen.
+     */
+    private fun overlayAllowed(): Boolean {
+        val overlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(activity)
+        return overlay && MiuiPermissions.backgroundPopups(activity)
     }
 
     private fun requestOverlayPermission(result: MethodChannel.Result) {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            // Xiaomi keeps both switches on its own "Other permissions" page.
+            val miui = MiuiPermissions.settingsIntent(activity)
+            if (miui != null) {
+                activity.startActivity(miui)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:${activity.packageName}")
@@ -213,6 +219,32 @@ class MiqaatLockMethodHandler(private val activity: Activity) : MethodChannel.Me
         } catch (e: Exception) {
             result.error("UPDATE_ERROR", e.message, null)
         }
+    }
+
+    private fun prefs() = activity.getSharedPreferences(MiqaatLockAccessibilityService.PREFS_NAME, Context.MODE_PRIVATE)
+
+    /** Minutes in Huda this window, as Huda goes to the background; the lock screen shows them. */
+    private fun updateSessionProgress(call: MethodCall, result: MethodChannel.Result) {
+        val slot = call.argument<String>("timeSlotId")
+        if (slot.isNullOrEmpty()) { result.success(false); return }
+        val progress = MiqaatProgress(slot, call.argument<Int>("accumulatedSeconds") ?: 0,
+            call.argument<Int>("goalMinutes") ?: 10, call.argument<Boolean>("isCompleted") ?: false,
+            android.icu.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()))
+        prefs().edit().putString(MiqaatProgress.KEY, progress.toJson()).apply()
+        result.success(true)
+    }
+
+    /** The native look ([MiqaatLockLook]): the lock screen's palette and words, the countdown's gold. */
+    private fun updateLook(call: MethodCall, result: MethodChannel.Result) {
+        val json = call.argument<String>("json")
+        if (json == null || !MiqaatLockLook.validate(json)) { result.error("INVALID_LOOK", "Unreadable look", null); return }
+        prefs().edit().putString(MiqaatLockLook.KEY, json).commit()
+        // The countdown notification wears the same palette gold.
+        val context = activity.applicationContext
+        CoroutineScope(Dispatchers.IO).launch {
+            runCatching { com.aw.huda.countdown.PrayerCountdownController.refresh(context) }
+        }
+        result.success(true)
     }
 
     private fun completeTimeSlot(call: MethodCall, result: MethodChannel.Result) {

@@ -6,5 +6,9 @@
     <string name="miqaat_lock_message">আপনার মনোযোগের সময় এই অ্যাপটি লক করা আছে।\nআনলক করতে আপনার মিকাত লক্ষ্য পূরণ করুন।</string>
     <string name="miqaat_lock_goal_info">হুদায় %d মিনিট কাটান\nএই সময়ের জন্য সমস্ত অ্যাপ আনলক করতে</string>
     <string name="miqaat_lock_open_huda">হুদা খুলুন</string>
-    <string name="miqaat_lock_go_back">হোমে ফিরে যান</string>
+    <string name="miqaat_lock_go_back">হোম স্ক্রিনে যান</string>
+    <string name="miqaat_lock_until">মিক্বাত · %1$s পর্যন্ত</string>
+    <string name="miqaat_lock_resting">%1$s এখন বিশ্রামে</string>
+    <string name="miqaat_lock_progress">হুদায় %2$s মিনিটের %1$s মিনিট। আর %3$s মিনিট হলে আপনার অ্যাপ খুলে যাবে।</string>
+    <string name="miqaat_lock_window_ends">লক্ষ্যের আগেই %1$s-এ সময়সীমা শেষ হবে, তখন আপনার অ্যাপ খুলে যাবে।</string>
 </resources>

@@ -6,5 +6,9 @@
     <string name="miqaat_lock_message">Cette application est verrouillée pendant votre temps de concentration.\nComplétez votre objectif Miqaat pour la déverrouiller.</string>
     <string name="miqaat_lock_goal_info">Passez %d minutes dans Houda\npour déverrouiller toutes les apps pour ce créneau</string>
     <string name="miqaat_lock_open_huda">Ouvrir Houda</string>
-    <string name="miqaat_lock_go_back">Retour à l\'accueil</string>
+    <string name="miqaat_lock_go_back">Aller à l’écran d’accueil</string>
+    <string name="miqaat_lock_until">Miqaat · jusqu’à %1$s</string>
+    <string name="miqaat_lock_resting">%1$s se repose</string>
+    <string name="miqaat_lock_progress">%1$s min sur %2$s dans Huda. Encore %3$s min et vos applis s’ouvrent.</string>
+    <string name="miqaat_lock_window_ends">La plage se termine à %1$s, avant l’objectif. Vos applis s’ouvriront alors.</string>
 </resources>
