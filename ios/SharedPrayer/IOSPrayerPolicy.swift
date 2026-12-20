@@ -225,11 +225,13 @@ enum IOSPrayerPlanner {
     }
     return result.sorted { $0.instant == $1.instant ? $0.key < $1.key : $0.instant < $1.instant }
   }
-  /// The app's color and "Open Huda" text for the alarm screen. Part of the
+  /// The alarm's gilt tint, the deep ink for text on it, and "Open Huda".
+  /// Part of the
   /// event, so a theme or language change reschedules the alarms.
   static func alarmPresentation(_ strings: [String: String]) -> [String: Any] {
     var result: [String: Any] = [:]
     if let tint = strings["alarmTint"], tint.range(of: "^[0-9a-f]{6}$", options: .regularExpression) != nil { result["tint"] = tint }
+    if let ink = strings["alarmInk"], ink.range(of: "^[0-9a-f]{6}$", options: .regularExpression) != nil { result["ink"] = ink }
     if let open = strings["openApp"], !open.isEmpty { result["openApp"] = open }
     return result
   }
