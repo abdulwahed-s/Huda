@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Expanded Timetable style: the timer line, a divider and the day's times with
-  the prayer the timer is about highlighted. The code fills the cells in
+  Expanded Timetable style: the timer line, the day's string of rosettes
+  (one over each cell, C2) and the day's times, the prayer the timer is
+  about in gold. The code fills the cells in
   mirrored order for Arabic and Urdu and hides unused ones.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -12,14 +13,13 @@
     <include layout="@layout/prayer_countdown_line" />
 
     <ImageView
-        android:id="@+id/countdown_divider"
+        android:id="@+id/countdown_thread"
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:adjustViewBounds="true"
         android:importantForAccessibility="no"
-        android:scaleType="fitXY"
-        android:src="@drawable/prayer_countdown_highlight" />
+        android:scaleType="fitCenter" />
 
     <LinearLayout
         android:layout_width="match_parent"

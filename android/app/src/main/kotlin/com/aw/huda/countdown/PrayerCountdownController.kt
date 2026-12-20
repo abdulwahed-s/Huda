@@ -46,12 +46,12 @@ internal object PrayerCountdownController {
         alarms.cancel(transition)
         PrayerWidgetScheduler.scheduleAt(alarms, content.nextRefresh.time, transition)
 
-        // The Progress bar moves only when reposted. A non-wakeup alarm moves it
+        // The string of lights (Progress, Timetable) moves only when reposted. A non-wakeup alarm moves it
         // while the phone is in use and never wakes it from sleep.
         val tick = pending(context, PrayerCountdownReceiver.ACTION_TICK, TICK_REQUEST)
         alarms.cancel(tick)
         val tickAt = now.time + TICK_MILLIS
-        if (settings.style == PrayerCountdownStyle.PROGRESS && tickAt < content.nextRefresh.time) {
+        if (settings.style != PrayerCountdownStyle.MINIMAL && tickAt < content.nextRefresh.time) {
             alarms.set(AlarmManager.RTC, tickAt, tick)
         }
 
