@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -17,6 +18,8 @@ import 'package:huda/core/services/prayer_reliability_storage.dart';
 import 'package:huda/core/services/mushaf_pack_service.dart';
 import 'package:huda/core/services/quick_actions_service.dart';
 import 'package:huda/core/services/service_locator.dart';
+import 'package:huda/core/services/widget_lantern_tokens.dart';
+import 'package:huda/core/theme/app_colors.dart';
 
 String? _findLinuxLibmpv() {
   final snap = Platform.environment['SNAP'];
@@ -81,6 +84,20 @@ Future<String> initCriticalAndGetRoute({
 }
 
 const Duration _criticalBudget = Duration(seconds: 8);
+
+/// The palette's gilt for the media notification; null (the system's) when
+/// settings aren't loaded yet.
+Color? _audioAccent() {
+  try {
+    if (!getIt.isRegistered<CacheHelper>()) return null;
+    final palette = AppColors.fromStorage(
+      getIt<CacheHelper>().getDataString(key: 'color_theme'),
+    );
+    return WidgetLanternTokens.of(palette, Brightness.dark).gilt;
+  } catch (_) {
+    return null;
+  }
+}
 
 final _criticalServices = CriticalServices(initializeCriticalServices);
 
@@ -157,6 +174,9 @@ Future<void> _runBackgroundInit() async {
       androidNotificationChannelId: 'com.huda.audio',
       androidNotificationChannelName: 'Quran Player',
       androidNotificationOngoing: true,
+      // Huda's notification icon family and accent (the palette's gilt).
+      androidNotificationIcon: 'drawable/ic_notification_quran',
+      notificationColor: _audioAccent(),
     ),
     const Duration(seconds: 10),
   );

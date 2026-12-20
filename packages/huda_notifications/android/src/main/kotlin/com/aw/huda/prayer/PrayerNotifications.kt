@@ -54,7 +54,7 @@ internal class PrayerNotifications(private val runtime: PrayerNotificationRuntim
         }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     fun foreground(session: SessionData, title: String, body: String): Notification {
         val strings = NativePrayerStrings.forLocale(runtime.livePolicy.values["localeCode"] as? String ?: "en")
-        val builder = NotificationCompat.Builder(context, ADHAN_CHANNEL).setSmallIcon(icon())
+        val builder = NotificationCompat.Builder(context, ADHAN_CHANNEL).setSmallIcon(icon()).setColor(runtime.accent())
             .setContentTitle(title).setContentText(body).setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setSilent(true).setOnlyAlertOnce(true).setOngoing(true).setContentIntent(overview(session))
@@ -79,7 +79,8 @@ internal class PrayerNotifications(private val runtime: PrayerNotificationRuntim
         val capability = PrayerCapabilities.read(context)
         val advance = row.purpose == "advance"
         if (!capability.notifications || !(if (advance) channelEnabled(BEFORE_CHANNEL) else capability.silentChannel)) return
-        val builder = NotificationCompat.Builder(context, if (advance) BEFORE_CHANNEL else SILENT_CHANNEL).setSmallIcon(icon()).setContentTitle(row.title).setContentText(row.body)
+        val builder = NotificationCompat.Builder(context, if (advance) BEFORE_CHANNEL else SILENT_CHANNEL).setSmallIcon(icon()).setColor(runtime.accent())
+            .setContentTitle(row.title).setContentText(row.body)
             .setWhen(row.utcMillis).setShowWhen(true)
             // A reminder before a prayer alerts with its channel's sound; it is never an alarm.
             .setCategory(if (advance) NotificationCompat.CATEGORY_REMINDER else NotificationCompat.CATEGORY_ALARM)

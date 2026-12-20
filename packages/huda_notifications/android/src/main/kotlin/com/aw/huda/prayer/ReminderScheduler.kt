@@ -2,7 +2,6 @@ package com.aw.huda.prayer
 
 import android.app.*
 import android.content.*
-import android.graphics.Color
 import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
@@ -168,7 +167,7 @@ internal class ReminderScheduler(private val runtime: PrayerNotificationRuntime)
             .setShowWhen(true)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setColor(rule.color?.toInt() ?: GREEN)
+            .setColor(rule.color?.toInt() ?: runtime.accent())
         tap(rule)?.let(builder::setContentIntent)
         manager.notify(TAG, rule.id.toInt(), builder.build())
     }
@@ -184,7 +183,7 @@ internal class ReminderScheduler(private val runtime: PrayerNotificationRuntime)
 
     private fun icon(style: String): Int {
         val name = when (style) {
-            "weeklyReminder" -> "ic_notification_jummah"
+            "weeklyReminder" -> "ic_notification_quran"
             "athkar" -> "ic_notification_random"
             "calendar" -> "ic_calendar_notification"
             else -> "ic_notification_islam"
@@ -217,7 +216,6 @@ internal class ReminderScheduler(private val runtime: PrayerNotificationRuntime)
         const val ACTION = "com.aw.huda.reminder.DELIVER"
         const val TAG = "huda.reminder"
         const val TAP_EXTRA = "hudaReminderPayload"
-        private val GREEN = Color.rgb(76, 175, 80)
     }
 }
 
