@@ -1,7 +1,6 @@
+/* The Screen Time shield before Huda sends its words (MiqaatShieldText). */
 "miqaat_lock_title" = "Miqaat Lock";
-"miqaat_lock_message" = "This app is locked during your focus time.\nComplete your Miqaat goal to unlock.";
-"miqaat_lock_goal_info" = "Spend %d minutes in Huda 📖\nto unlock all apps for this time slot";
-"miqaat_lock_goal_completed" = "Goal completed! 🎉\nOpen Huda to refresh your session.";
-"miqaat_lock_goal_remaining" = "%dm %ds remaining ⏳\nComplete your goal in Huda to unlock.";
-"miqaat_lock_goal_default" = "Complete your Miqaat goal 🕌\nin Huda to continue.";
-"miqaat_lock_open_huda" = "Go to Huda →";
+"miqaat_shield_subtitle" = "%1$@ of %2$@ minutes in Huda. Open Huda from your Home Screen to continue. Apps open at %3$@ at the latest.";
+"miqaat_shield_subtitle_no_end" = "%1$@ of %2$@ minutes in Huda. Open Huda from your Home Screen to continue.";
+"miqaat_shield_done" = "Goal met. Open Huda once from your Home Screen to open your apps.";
+"miqaat_shield_close" = "Close";

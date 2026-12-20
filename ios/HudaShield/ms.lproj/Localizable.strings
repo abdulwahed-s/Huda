@@ -1,7 +1,6 @@
+/* The Screen Time shield before Huda sends its words (MiqaatShieldText). */
 "miqaat_lock_title" = "Kunci Miqaat";
-"miqaat_lock_message" = "Aplikasi ini dikunci semasa waktu fokus anda.\nSelesaikan matlamat Miqaat anda untuk membukanya.";
-"miqaat_lock_goal_info" = "Luangkan %d minit di Huda 📖\nuntuk membuka semua aplikasi untuk slot masa ini";
-"miqaat_lock_goal_completed" = "Matlamat tercapai! 🎉\nBuka Huda untuk muat semula sesi anda.";
-"miqaat_lock_goal_remaining" = "%d min %d saat lagi ⏳\nSelesaikan matlamat anda di Huda untuk membuka kunci.";
-"miqaat_lock_goal_default" = "Selesaikan matlamat Miqaat anda 🕌\ndi Huda untuk meneruskan.";
-"miqaat_lock_open_huda" = "Buka Huda →";
+"miqaat_shield_subtitle" = "%1$@ daripada %2$@ minit dalam Huda. Buka Huda dari Skrin Utama untuk meneruskan. Aplikasi dibuka selewat-lewatnya pada %3$@.";
+"miqaat_shield_subtitle_no_end" = "%1$@ daripada %2$@ minit dalam Huda. Buka Huda dari Skrin Utama untuk meneruskan.";
+"miqaat_shield_done" = "Matlamat dicapai. Buka Huda sekali dari Skrin Utama untuk membuka aplikasi anda.";
+"miqaat_shield_close" = "Tutup";

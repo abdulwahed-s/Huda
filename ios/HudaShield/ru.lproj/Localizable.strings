@@ -1,7 +1,6 @@
+/* The Screen Time shield before Huda sends its words (MiqaatShieldText). */
 "miqaat_lock_title" = "Блокировка Микаат";
-"miqaat_lock_message" = "Это приложение заблокировано во время фокусировки.\nВыполните цель Микаат, чтобы разблокировать.";
-"miqaat_lock_goal_info" = "Проведите %d минут в Худа 📖\nчтобы разблокировать все приложения для этого периода";
-"miqaat_lock_goal_completed" = "Цель достигнута! 🎉\nОткройте Худа, чтобы обновить сеанс.";
-"miqaat_lock_goal_remaining" = "%d мин %d сек осталось ⏳\nВыполните цель в Худа, чтобы разблокировать.";
-"miqaat_lock_goal_default" = "Выполните свою цель Микаат 🕌\nв Худа, чтобы продолжить.";
-"miqaat_lock_open_huda" = "Открыть Худа →";
+"miqaat_shield_subtitle" = "%1$@ из %2$@ мин в Huda. Откройте Huda с экрана «Домой», чтобы продолжить. Приложения откроются не позже %3$@.";
+"miqaat_shield_subtitle_no_end" = "%1$@ из %2$@ мин в Huda. Откройте Huda с экрана «Домой», чтобы продолжить.";
+"miqaat_shield_done" = "Цель достигнута. Откройте Huda с экрана «Домой», и приложения откроются.";
+"miqaat_shield_close" = "Закрыть";

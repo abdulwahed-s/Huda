@@ -1,7 +1,6 @@
+/* The Screen Time shield before Huda sends its words (MiqaatShieldText). */
 "miqaat_lock_title" = "میقات لاک";
-"miqaat_lock_message" = "یہ ایپ آپ کے توجہ کے وقت میں لاک ہے۔\nان لاک کرنے کے لیے اپنا میقات ہدف مکمل کریں۔";
-"miqaat_lock_goal_info" = "ہدٰی میں %d منٹ گزاریں 📖\nاس وقت کی تمام ایپس کو ان لاک کرنے کے لیے";
-"miqaat_lock_goal_completed" = "ہدف مکمل! 🎉\nاپنے سیشن کو ریفریش کرنے کے لیے ہدٰی کھولیں۔";
-"miqaat_lock_goal_remaining" = "%d منٹ %d سیکنڈ باقی ⏳\nان لاک کرنے کے لیے ہدٰی میں اپنا ہدف مکمل کریں۔";
-"miqaat_lock_goal_default" = "اپنا میقات ہدف مکمل کریں 🕌\nجاری رکھنے کے لیے ہدٰی میں۔";
-"miqaat_lock_open_huda" = "ہدٰی کھولیں ←";
+"miqaat_shield_subtitle" = "ہدیٰ میں %2$@ میں سے %1$@ منٹ۔ جاری رکھنے کے لیے ہوم اسکرین سے ہدیٰ کھولیں۔ ایپس زیادہ سے زیادہ %3$@ پر کھل جائیں گی۔";
+"miqaat_shield_subtitle_no_end" = "ہدیٰ میں %2$@ میں سے %1$@ منٹ۔ جاری رکھنے کے لیے ہوم اسکرین سے ہدیٰ کھولیں۔";
+"miqaat_shield_done" = "ہدف پورا ہو گیا۔ اپنی ایپس کھولنے کے لیے ہوم اسکرین سے ایک بار ہدیٰ کھولیں۔";
+"miqaat_shield_close" = "بند کریں";
