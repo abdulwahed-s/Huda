@@ -17,6 +17,7 @@ import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.LocalAppWidgetOptions
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
@@ -57,12 +58,15 @@ class HudaGlanceWidget : GlanceAppWidget() {
                 configuration = widgetState.configuration,
             )
         }
-        val bitmap = remember(widgetState.refreshRevision, size, snapshot) {
+        val options = LocalAppWidgetOptions.current
+        val maxRasterScale = remember(options) { QuranWidgetRenderer.rasterScaleFor(context, options) }
+        val bitmap = remember(widgetState.refreshRevision, size, snapshot, maxRasterScale) {
             QuranWidgetRenderer.render(
                 context = context,
                 widthDp = size.width.value,
                 heightDp = size.height.value,
                 snapshot = snapshot,
+                maxRasterScale = maxRasterScale,
             )
         }
         val accessibilityText = listOfNotNull(
@@ -85,7 +89,11 @@ class HudaGlanceWidget : GlanceAppWidget() {
                 .fillMaxSize()
                 .cornerRadius(QuranWidgetRenderer.cornerRadiusDp(context).dp)
                 .clickable(actionStartActivity(launchIntent)),
-            contentScale = ContentScale.FillBounds,
+            // Before Android 12 launchers don't report the widget's real size
+            // (EMUI shows 328×187 dp for a drawing made at 304×184): scale
+            // evenly and trim a few dp of pattern rather than stretch the
+            // Arabic. From Android 12 the drawing matches its size exactly.
+            contentScale = ContentScale.Crop,
         )
     }
 }

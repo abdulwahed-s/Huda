@@ -47,12 +47,13 @@ internal object QuranWidgetRenderer {
         widthDp: Float,
         heightDp: Float,
         snapshot: WidgetDataRepository.Snapshot,
+        maxRasterScale: Float = Float.MAX_VALUE,
     ): Bitmap {
         val metrics = context.resources.displayMetrics
         val w = widthDp.coerceAtLeast(36f)
         val h = heightDp.coerceAtLeast(36f)
         val scale = min(
-            metrics.density,
+            min(metrics.density, maxRasterScale),
             min(metrics.widthPixels / w, metrics.heightPixels / h),
         ).coerceAtLeast(0.5f)
         val bitmap = Bitmap.createBitmap(
@@ -81,6 +82,42 @@ internal object QuranWidgetRenderer {
         }
         canvas.restore()
         return bitmap
+    }
+
+    /**
+     * Pixels per dp at which a drawing for every size the launcher may show
+     * fits in about one screen of pixels: Glance's exact mode draws one bitmap
+     * per size (eight on a foldable), and Android refuses the widget past 1.5
+     * screens ("Can't show content").
+     */
+    fun rasterScaleFor(context: Context, options: android.os.Bundle): Float {
+        val metrics = context.resources.displayMetrics
+        val sizes: List<Pair<Float, Float>> = run {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                @Suppress("DEPRECATION")
+                options.getParcelableArrayList<android.util.SizeF>(
+                    android.appwidget.AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                )?.filter { it.width > 0f && it.height > 0f }
+                    ?.map { it.width to it.height }?.distinct()
+                    ?.takeIf { it.isNotEmpty() }?.let { return@run it }
+            }
+            val minW = options.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat()
+            val maxW = options.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH).toFloat()
+            val minH = options.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT).toFloat()
+            val maxH = options.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat()
+            listOf(minW to maxH, maxW to minH).filter { it.first > 0f && it.second > 0f }
+        }
+        return rasterScaleWithin(
+            sizes,
+            metrics.density,
+            metrics.widthPixels.toDouble() * metrics.heightPixels * 4.0,
+        )
+    }
+
+    internal fun rasterScaleWithin(sizes: List<Pair<Float, Float>>, density: Float, budgetBytes: Double): Float {
+        val area = sizes.sumOf { (w, h) -> w.toDouble() * h }
+        if (area <= 0.0) return density
+        return min(density, kotlin.math.sqrt(budgetBytes / (area * 4.0)).toFloat())
     }
 
     /** The launcher's widget corner (Android 12+), or the classic 26 dp. */
@@ -217,9 +254,11 @@ internal object QuranWidgetRenderer {
         )
         val large = family == QuranWidgetSize.LARGE
         val small = family == QuranWidgetSize.SMALL
-        var ayahSize = (if (large) 30f else if (small) 20f else 24f) * snapshot.ayahTextSize / 100f
-        var translationSize =
+        val baseAyah = (if (large) 30f else if (small) 20f else 24f) * snapshot.ayahTextSize / 100f
+        val baseTranslation =
             (if (large) 13.5f else if (small) 10.5f else 12f) * snapshot.translationTextSize / 100f
+        var ayahSize = baseAyah
+        var translationSize = baseTranslation
         val ayahMin = if (small) 15f else 17f
         val translationMin = if (small) 9.5f else 10f
         val gap = if (large) 10f else 4f
@@ -273,13 +312,48 @@ internal object QuranWidgetRenderer {
             under = translationLayout()
         }
 
-        var y = frame.text.centerY() - total() / 2f
+        // A verse with room to spare grows toward the cartouche (up to
+        // AYAH_GROWTH) instead of sitting small in an empty frame; the
+        // translation grows less, so the ayah stays the larger voice.
+        if (total() < frame.text.height() && ayahSize >= baseAyah && translation == snapshot.translation?.takeIf(String::isNotBlank)) {
+            val ayahCap = baseAyah * AYAH_GROWTH
+            val translationCap = baseTranslation * TRANSLATION_GROWTH
+            while (ayahSize < ayahCap) {
+                val prevAyah = ayahSize
+                val prevTranslation = translationSize
+                ayahSize = min(ayahCap, ayahSize + 0.5f)
+                translationSize = min(translationCap, translationSize + 0.25f)
+                ayah = ayahLayout()
+                under = translationLayout()
+                if (total() > frame.text.height() * FILL) {
+                    ayahSize = prevAyah
+                    translationSize = prevTranslation
+                    ayah = ayahLayout()
+                    under = translationLayout()
+                    break
+                }
+            }
+        }
+
+        // The text box leaves room under the ayah for a translation; alone,
+        // the ayah sits on the cartouche's own centre (kept inside the box).
+        val centre = if (under == null && total() < frame.text.height()) {
+            frame.cy.coerceIn(frame.text.top + total() / 2f, frame.text.bottom - total() / 2f)
+        } else {
+            frame.text.centerY()
+        }
+        var y = centre - total() / 2f
         draw(canvas, ayah, frame.text.left, y)
         under?.let {
             y += ayah.height + gap
             draw(canvas, it, frame.text.left, y)
         }
     }
+
+    private const val AYAH_GROWTH = 1.4f
+    private const val TRANSLATION_GROWTH = 1.15f
+    // Grown text leaves this much of the text box as breathing room.
+    private const val FILL = 0.86f
 
     private fun layout(
         text: CharSequence,

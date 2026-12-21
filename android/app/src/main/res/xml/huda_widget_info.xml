@@ -4,7 +4,7 @@
     android:minHeight="140dp"
     android:targetCellWidth="5"
     android:targetCellHeight="2"
-    android:minResizeWidth="180dp"
+    android:minResizeWidth="110dp"
     android:minResizeHeight="140dp"
     android:maxResizeWidth="2048dp"
     android:maxResizeHeight="2048dp"
