@@ -9,6 +9,7 @@ import 'package:huda/core/layout/insets.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/checklist/checklist_cubit.dart';
+import 'package:huda/data/repository/checklist_repository.dart';
 import 'package:huda/data/models/checklist_item.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/checklist/checklist_add_sheet.dart';
@@ -390,7 +391,7 @@ class _IslamicChecklistScreenState extends State<IslamicChecklistScreen> {
             ChecklistGroups(
               items: items,
               completed: state.dailyChecklist.completedItems,
-              editable: checklistIsToday(state.currentDate),
+              editable: checklistDayIsEditable(state.currentDate),
               columns: constraints.maxWidth >= 640 ? 2 : 1,
               revealFrom: revealFrom,
               onToggle: (item, done) => _toggle(state, item, done),

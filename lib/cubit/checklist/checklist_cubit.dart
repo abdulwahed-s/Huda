@@ -70,8 +70,9 @@ class ChecklistCubit extends Cubit<ChecklistState>
         currentDate.month == today.month &&
         currentDate.day == today.day;
 
-    if (!isToday) {
-      emit(const ChecklistError('Can only modify checklist items for today'));
+    if (!checklistDayIsEditable(currentDate, today)) {
+      emit(const ChecklistError(
+          'Can only modify checklist items for today or yesterday'));
 
       Future.delayed(const Duration(seconds: 2), () {
         loadChecklist(currentState.currentDate);
@@ -91,9 +92,13 @@ class ChecklistCubit extends Cubit<ChecklistState>
       // Today counts toward the streak once it's complete. Step the streak
       // with the check itself, so the day card never sees today complete
       // with yesterday's count; the repository's value below confirms it.
+      // A check on yesterday can join or split runs, so it waits for the
+      // repository.
       final wasComplete = currentState.dailyChecklist.isCompleted;
       final nowComplete = updatedDailyChecklist.isCompleted;
-      final optimisticStreak = nowComplete && !wasComplete
+      final optimisticStreak = !isToday
+          ? currentState.streakCount
+          : nowComplete && !wasComplete
           ? currentState.streakCount + 1
           : !nowComplete && wasComplete && currentState.streakCount > 0
               ? currentState.streakCount - 1
