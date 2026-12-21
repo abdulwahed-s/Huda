@@ -21,7 +21,7 @@ class AthkarRepository {
       final arList = List<Map<String, dynamic>>.from(arData["العربية"]);
       final enList = List<Map<String, dynamic>>.from(enData["English"]);
 
-      return arList.map((arItem) {
+      final items = arList.map((arItem) {
         final matchingEn = enList.firstWhere(
           (enItem) => enItem["ID"] == arItem["ID"],
           orElse: () => {},
@@ -36,10 +36,121 @@ class AthkarRepository {
           textUrlEn: matchingEn["TEXT"] ?? '',
           translations: titles['${arItem["ID"]}'] ?? const {},
         );
-      }).toList();
+      });
+
+      return [
+        for (final item in items)
+          if (item.id == _morningEveningChapterId) ...[
+            _splitChapter(item, morningChapterId),
+            _splitChapter(item, eveningChapterId),
+          ] else
+            item,
+      ];
     } on DioException catch (e) {
       throw Exception(getDioErrorMessage(e));
     }
+  }
+
+  /// hisnmuslim.com serves morning and evening adhkar as one chapter,
+  /// written for the morning with «وإذا أمسى قال» notes. The app lists it
+  /// as two chapters under these ids. The bundled split follows the
+  /// chapter's own notes.
+  static const morningChapterId = 271;
+  static const eveningChapterId = 272;
+  static const _morningEveningChapterId = 27;
+
+  static const _splitTitles = {
+    morningChapterId: {
+      'ar': 'أذكار الصباح',
+      'en': 'Words of remembrance for the morning',
+      'tr': 'Sabah zikirleri',
+      'fr': 'Évocations du matin',
+      'es': 'Recuerdos de la mañana',
+      'de': 'Gedenken am Morgen',
+      'ru': 'Утренние поминания',
+      'ur': 'صبح کے اذکار',
+      'ms': 'Zikir pagi',
+      'bn': 'সকালের জিকির',
+    },
+    eveningChapterId: {
+      'ar': 'أذكار المساء',
+      'en': 'Words of remembrance for the evening',
+      'tr': 'Akşam zikirleri',
+      'fr': 'Évocations du soir',
+      'es': 'Recuerdos de la tarde',
+      'de': 'Gedenken am Abend',
+      'ru': 'Вечерние поминания',
+      'ur': 'شام کے اذکار',
+      'ms': 'Zikir petang',
+      'bn': 'সন্ধ্যার জিকির',
+    },
+  };
+
+  /// The morning or evening chapter, for pages opened without the list
+  /// (reminder taps).
+  static AthkarItem splitChapter(int id) {
+    final titles = _splitTitles[id]!;
+    return AthkarItem(
+      id: id,
+      titleAr: titles['ar']!,
+      titleEn: titles['en']!,
+      audioUrl: '',
+      textUrlAr: '',
+      textUrlEn: '',
+      translations: titles,
+    );
+  }
+
+  static AthkarItem _splitChapter(AthkarItem source, int id) {
+    final chapter = splitChapter(id);
+    return AthkarItem(
+      id: id,
+      titleAr: chapter.titleAr,
+      titleEn: chapter.titleEn,
+      audioUrl: source.audioUrl,
+      textUrlAr: source.textUrlAr,
+      textUrlEn: source.textUrlEn,
+      translations: chapter.translations,
+    );
+  }
+
+  static Map<String, dynamic>? _split;
+
+  static Future<Map<String, dynamic>> _morningEveningSplit() async => _split ??=
+      jsonDecode(
+            await rootBundle.loadString(
+              'assets/json/athkar_morning_evening.json',
+            ),
+          )
+          as Map<String, dynamic>;
+
+  /// The morning or evening half of the combined chapter. Variant adhkar
+  /// take the matching wording. Evening variants drop their audio, which
+  /// recites the morning wording.
+  static Future<List<AthkarDetailModel>> _morningOrEvening(
+    List<AthkarDetailModel> combined, {
+    required bool evening,
+  }) async {
+    final split = await _morningEveningSplit();
+    final skip = {
+      for (final id in split[evening ? 'morningOnly' : 'eveningOnly'] as List)
+        id as int,
+    };
+    final variants = split[evening ? 'evening' : 'morning'] as Map;
+    return [
+      for (final dhikr in combined)
+        if (!skip.contains(dhikr.id))
+          switch (variants['${dhikr.id}']) {
+            final Map variant => AthkarDetailModel(
+              id: dhikr.id,
+              arabicText: variant['ar'] as String,
+              translatedText: variant['en'] as String,
+              repeat: dhikr.repeat,
+              audio: evening ? null : dhikr.audio,
+            ),
+            _ => dhikr,
+          },
+    ];
   }
 
   static Map<String, Map<String, String>>? _titles;
@@ -58,6 +169,17 @@ class AthkarRepository {
   }
 
   Future<AthkarCategory> getAthkarDetail(String id) async {
+    final half = int.tryParse(id);
+    if (half == morningChapterId || half == eveningChapterId) {
+      final combined = await getAthkarDetail('$_morningEveningChapterId');
+      return AthkarCategory(
+        title: combined.title,
+        details: await _morningOrEvening(
+          combined.details,
+          evening: half == eveningChapterId,
+        ),
+      );
+    }
     try {
       final response = await service.getAthkarDetail(id);
 

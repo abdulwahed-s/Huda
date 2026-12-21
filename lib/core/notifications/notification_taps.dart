@@ -108,8 +108,8 @@ abstract final class NotificationTaps {
       }
       if (decoded.first == 'huda-reminder-v1' && decoded.length > 1) {
         return switch (decoded[1]) {
-          NotificationIds.morningAthkar ||
-          NotificationIds.eveningAthkar => AppRoute.athkar,
+          NotificationIds.morningAthkar => AppRoute.morningAthkar,
+          NotificationIds.eveningAthkar => AppRoute.eveningAthkar,
           NotificationIds.checklistReminder => AppRoute.islamicChecklist,
           NotificationIds.kahfFriday ||
           NotificationIds.quranReminder ||

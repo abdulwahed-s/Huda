@@ -74,8 +74,10 @@ void main() {
       [ReminderPlanner.athkarPayloadVersion]: AppRoute.athkar,
       [ReminderPlanner.repeatingAthkarPayloadVersion]: AppRoute.athkar,
       [ReminderPlanner.liveAthkarPayloadVersion]: AppRoute.athkar,
-      ['huda-reminder-v1', NotificationIds.morningAthkar]: AppRoute.athkar,
-      ['huda-reminder-v1', NotificationIds.eveningAthkar]: AppRoute.athkar,
+      ['huda-reminder-v1', NotificationIds.morningAthkar]:
+          AppRoute.morningAthkar,
+      ['huda-reminder-v1', NotificationIds.eveningAthkar]:
+          AppRoute.eveningAthkar,
       ['huda-reminder-v1', NotificationIds.checklistReminder]:
           AppRoute.islamicChecklist,
       ['huda-reminder-v1', NotificationIds.kahfFriday]: AppRoute.homeQuran,
