@@ -68,7 +68,6 @@ class HomeView extends StatelessWidget {
             actions: actions,
           ),
           HomeThemeId.quranJourney => QuranJourneyHome(
-            configuration: configuration,
             tools: tools,
             more: more,
             actions: actions,
