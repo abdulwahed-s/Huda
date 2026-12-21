@@ -114,6 +114,8 @@ class HomeCubit extends Cubit<HomeState>
     final completed = _khatmaService.isCompleted;
     int? startSurah;
     int? startAyah;
+    int? endSurah;
+    int? endAyah;
     if (active && !completed) {
       final details = _khatmaService.rangeDetailsForDay(
         _khatmaService.currentDayIndex,
@@ -121,6 +123,8 @@ class HomeCubit extends Cubit<HomeState>
       );
       startSurah = details.startSurah;
       startAyah = details.startVerse;
+      endSurah = details.endSurah;
+      endAyah = details.endVerse;
     }
 
     return KhatmaSnapshot(
@@ -131,6 +135,8 @@ class HomeCubit extends Cubit<HomeState>
       progress: _khatmaService.percentTotal,
       startSurah: startSurah,
       startAyah: startAyah,
+      endSurah: endSurah,
+      endAyah: endAyah,
     );
   }
 

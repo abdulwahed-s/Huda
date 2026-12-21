@@ -261,7 +261,9 @@ class HomeThemeDefaults {
         },
       ),
       HomeThemeId.quranJourney => _withPrimary(
-        sections: const [HomeSectionId.dailyAyah, HomeSectionId.khatmaProgress],
+        // Today's ayah and the Khatma are placed by the hero, not the
+        // person, so this theme has no sections to arrange.
+        sections: const [],
         primary: const [
           HomeFeatureId.athkar,
           HomeFeatureId.hadith,
@@ -296,11 +298,9 @@ class HomeThemePolicy {
 
   static Set<HomeSectionId> configurableSections(HomeThemeId theme) =>
       switch (theme) {
-        HomeThemeId.classic || HomeThemeId.prayerToday => const {},
-        HomeThemeId.quranJourney => const {
-          HomeSectionId.dailyAyah,
-          HomeSectionId.khatmaProgress,
-        },
+        HomeThemeId.classic ||
+        HomeThemeId.prayerToday ||
+        HomeThemeId.quranJourney => const {},
       };
 
   static Set<HomeFeatureId> reservedFeatures(HomeThemeId theme) =>
