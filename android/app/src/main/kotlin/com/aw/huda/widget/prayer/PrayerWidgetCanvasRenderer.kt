@@ -68,6 +68,13 @@ internal object PrayerWidgetCanvasRenderer {
         val countdownOverlay: CountdownOverlay?,
         /** The plate colour, for the container's own background. */
         val plateColor: Int?,
+        /**
+         * Scale evenly (trimming a few dp at the edges) rather than stretch
+         * when a launcher's real size differs from the one drawn (before
+         * Android 12): keeps the Next prayer wreath round. The day keeps the
+         * stretch, so its countdown stays level with the date on the top row.
+         */
+        val scaleEvenly: Boolean = false,
     )
 
     fun render(
@@ -78,6 +85,7 @@ internal object PrayerWidgetCanvasRenderer {
         heightDp: Float,
         now: Date = Date(),
         includeStaticCountdown: Boolean = true,
+        maxRasterScale: Float = Float.MAX_VALUE,
     ): Rendered {
         val safeWidth = widthDp.coerceAtLeast(36f)
         val safeHeight = heightDp.coerceAtLeast(36f)
@@ -85,7 +93,7 @@ internal object PrayerWidgetCanvasRenderer {
         val rasterScale = min(
             metrics.density,
             min(metrics.widthPixels / safeWidth, metrics.heightPixels / safeHeight),
-        ).coerceIn(0.5f, 3f)
+        ).coerceAtMost(maxRasterScale).coerceIn(0.5f, 3f)
         val bitmap = Bitmap.createBitmap(
             (safeWidth * rasterScale).roundToInt().coerceAtLeast(1),
             (safeHeight * rasterScale).roundToInt().coerceAtLeast(1),
@@ -107,6 +115,7 @@ internal object PrayerWidgetCanvasRenderer {
             accessibilityLabel = label,
             countdownOverlay = face.overlay,
             plateColor = colors.plate.takeIf { snapshot.backgroundEnabled },
+            scaleEvenly = snapshot.design == PrayerWidgetDesign.HERO,
         )
     }
 
@@ -314,7 +323,7 @@ internal object PrayerWidgetCanvasRenderer {
             val cy = 162f
             draw.garland(x(dw / 2f), y(cy), 102f * u, PrayerGarlandDraw.ROSES_LARGE, moment.progress, rtl, u)
             heart(moment, dw / 2f, cy, 170f, 17f, 56f, 13.5f, noteInSub = false)
-            eyebrow(listOfNotNull(day["weekday"], day["hijri"]).joinToString(" · "), 24f, 16f + 10f * ts, dw - 48f, Align.CENTER)
+            eyebrow(listOfNotNull(day["weekday"], day["hijri"]).joinToString(f.separator), 24f, 16f + 10f * ts, dw - 48f, Align.CENTER)
             if (verify) {
                 note("verify", 24f, 382f - 16f - 13f * ts * 0.3f, dw - 48f, 13f, Align.CENTER)
                 return
@@ -401,7 +410,7 @@ internal object PrayerWidgetCanvasRenderer {
                 note("verifyShort", 15f, 11f + 10.5f * ts, dw - 30f, 10.5f)
             } else {
                 eyebrow(
-                    listOfNotNull(day["weekday"], day["dateShort"]).joinToString(" · "),
+                    listOfNotNull(day["weekday"], day["dateShort"]).joinToString(f.separator),
                     15f, 12f + 10f * ts, dw - 30f, Align.START,
                 )
             }
@@ -443,7 +452,9 @@ internal object PrayerWidgetCanvasRenderer {
             val used = eyebrow(day["weekday"].orEmpty(), 22f, baseline, 140f, Align.START)
             val dateUsed = text(day["date"].orEmpty(), 22f + used + 8f, baseline, 150f, 13f, c.ink)
             val start = 22f + used + 8f + dateUsed + 10f
-            val template = f.string("prayerInTime", prayer = moment.targetName)
+            // After the adhan the count runs to the iqamah, not to the prayer.
+            val template = if (moment.elapsed) f.string("iqamahInTime")
+            else f.string("prayerInTime", prayer = moment.targetName)
             countdown(moment, start, baseline, dw - 22f - start, 12.5f, c.muted, Align.END, template)
         }
 

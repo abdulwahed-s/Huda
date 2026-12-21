@@ -67,6 +67,15 @@ internal data class SingleWidgetUpdateResult(
 
 internal object PrayerWidgetUpdater {
     private const val TAG = "PrayerWidgetUpdater"
+
+    // RemoteViews accepts at most 16 sizes.
+    private const val MAX_EXACT_SIZES = 16
+
+    // A drawing may be up to 4% larger than a size it stands in for.
+    internal const val SIZE_GROUP_TOLERANCE = 0.04f
+
+    // Extra room above and below the live countdown, as a share of the widget's height.
+    private const val COUNTDOWN_SLACK = 0.06f
     private const val DEEP_LINK = "huda://prayer_times"
 
     @Synchronized
@@ -141,15 +150,40 @@ internal object PrayerWidgetUpdater {
             )
 
             val (finalViews, rendererPath) = try {
-                val rendered = PrayerWidgetCanvasRenderer.render(
-                    context = context,
-                    snapshot = snapshot,
-                    family = family,
-                    widthDp = wDp.toFloat(),
-                    heightDp = hDp.toFloat(),
-                    includeStaticCountdown = Build.VERSION.SDK_INT < Build.VERSION_CODES.N,
-                )
-                buildBitmapViews(context, rendered) to "canvas_live"
+                fun canvasViews(w: Float, h: Float, maxRasterScale: Float = Float.MAX_VALUE): RemoteViews {
+                    val rendered = PrayerWidgetCanvasRenderer.render(
+                        context = context,
+                        snapshot = snapshot,
+                        family = classifySize(w, h),
+                        widthDp = w,
+                        heightDp = h,
+                        includeStaticCountdown = Build.VERSION.SDK_INT < Build.VERSION_CODES.N,
+                        maxRasterScale = maxRasterScale,
+                    )
+                    return buildBitmapViews(context, rendered)
+                }
+                // Foldables and tablets report several exact sizes, and none is
+                // min width × max height, so one guessed drawing was stretched and
+                // its live countdown fell outside the view. Draw each reported
+                // size (near-equal sizes share one drawing) and let Android show
+                // the one that fits.
+                val plan = exactSizePlan(context, opts)
+                when {
+                    plan == null -> canvasViews(wDp.toFloat(), hDp.toFloat()) to "canvas_live"
+                    plan.groups.size == 1 -> {
+                        val size = plan.groups[0].drawn
+                        canvasViews(size.width, size.height, plan.maxRasterScale) to "canvas_live_exact"
+                    }
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                        val sized = LinkedHashMap<SizeF, RemoteViews>()
+                        plan.groups.forEach { group ->
+                            val views = canvasViews(group.drawn.width, group.drawn.height, plan.maxRasterScale)
+                            group.sizes.forEach { sized[it] = views }
+                        }
+                        RemoteViews(sized) to "canvas_live_sizes"
+                    }
+                    else -> canvasViews(wDp.toFloat(), hDp.toFloat()) to "canvas_live"
+                }
             } catch (renderError: Exception) {
                 Log.e(TAG, "Garland renderer failed; using the text fallback", renderError)
                 buildFallback(context, snapshot) to "text_fallback"
@@ -213,6 +247,80 @@ internal object PrayerWidgetUpdater {
         )
     }
 
+    /**
+     * Weight sums that put a box at [left]/[top] of the widget, [width]/[height]
+     * wide/tall (all fractions of the widget): the outer layout keeps the
+     * right part from [left] on, the inner one the box's share of that; the
+     * same again top to bottom.
+     */
+    internal fun countdownBoxFractions(left: Float, width: Float, top: Float, height: Float): FloatArray {
+        fun pair(start: Float, size: Float): Pair<Float, Float> {
+            val s = start.coerceIn(0f, 0.98f)
+            val z = size.coerceIn(0.01f, 1f - s)
+            return 1f / (1f - s) to (1f - s) / z
+        }
+        val (xOuter, xInner) = pair(left, width)
+        val (yOuter, yInner) = pair(top, height)
+        return floatArrayOf(xOuter, xInner, yOuter, yInner)
+    }
+
+    /** Launcher sizes that share one drawing, drawn at [drawn] (the largest). */
+    internal class SizeGroup(val drawn: SizeF, val sizes: List<SizeF>)
+
+    internal class ExactSizePlan(val groups: List<SizeGroup>, val maxRasterScale: Float)
+
+    /**
+     * The exact sizes the launcher lays this widget out at (Android 12+), or
+     * null when it sends none. Sizes within [SIZE_GROUP_TOLERANCE] of each
+     * other share one drawing; when all drawings together would pass about one
+     * screen of pixels (the system refuses past 1.5), they're drawn a little
+     * less sharp instead of guessing one size.
+     */
+    private fun exactSizePlan(context: Context, opts: android.os.Bundle): ExactSizePlan? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+        @Suppress("DEPRECATION")
+        val reported = opts.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+            ?.filter { it.width > 0f && it.height > 0f }
+            ?.distinct()
+            ?.take(MAX_EXACT_SIZES)
+        if (reported.isNullOrEmpty()) return null
+        val metrics = context.resources.displayMetrics
+        val groups = groupSizes(reported) { size ->
+            val (w, h) = normalizeForStableDensity(context, size.width.roundToInt(), size.height.roundToInt())
+            SizeF(w.toFloat(), h.toFloat())
+        }
+        return ExactSizePlan(
+            groups,
+            rasterScaleWithin(
+                groups.map { it.drawn },
+                metrics.density,
+                metrics.widthPixels.toDouble() * metrics.heightPixels * 4.0,
+            ),
+        )
+    }
+
+    /** Groups sizes within [SIZE_GROUP_TOLERANCE] in both directions; each draws at its largest. */
+    internal fun groupSizes(reported: List<SizeF>, normalize: (SizeF) -> SizeF = { it }): List<SizeGroup> {
+        val groups = mutableListOf<Pair<SizeF, MutableList<SizeF>>>()
+        for (size in reported.sortedByDescending { it.width * it.height }) {
+            val n = normalize(size)
+            val group = groups.firstOrNull { (drawn, _) ->
+                n.width <= drawn.width && n.width >= drawn.width * (1f - SIZE_GROUP_TOLERANCE) &&
+                        n.height <= drawn.height && n.height >= drawn.height * (1f - SIZE_GROUP_TOLERANCE)
+            }
+            if (group != null) group.second += size else groups += n to mutableListOf(size)
+        }
+        return groups.map { (drawn, sizes) -> SizeGroup(drawn, sizes) }
+    }
+
+    /** The highest pixels-per-dp at which all [drawn] sizes fit in [budgetBytes]. */
+    internal fun rasterScaleWithin(drawn: List<SizeF>, density: Float, budgetBytes: Double): Float {
+        val areaDp = drawn.sumOf { it.width.toDouble() * it.height }
+        if (areaDp <= 0.0) return density
+        val fit = kotlin.math.sqrt(budgetBytes / (areaDp * 4.0)).toFloat()
+        return minOf(density, fit)
+    }
+
     private fun normalizeForStableDensity(context: Context, wDp: Int, hDp: Int): Pair<Int, Int> {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return Pair(wDp, hDp)
         val current = context.resources.displayMetrics.densityDpi
@@ -250,11 +358,14 @@ internal object PrayerWidgetUpdater {
             context.packageName,
             R.layout.prayer_widget_bitmap_container,
         ).also { views ->
-            views.setImageViewBitmap(R.id.prayer_widget_bitmap, rendered.bitmap)
-            views.setContentDescription(
-                R.id.prayer_widget_bitmap,
-                rendered.accessibilityLabel,
-            )
+            // Both image views are in the layout because a scale type can't be
+            // set through RemoteViews; the unused one stays empty and gone.
+            val shown = if (rendered.scaleEvenly) R.id.prayer_widget_bitmap_even else R.id.prayer_widget_bitmap
+            val hidden = if (rendered.scaleEvenly) R.id.prayer_widget_bitmap else R.id.prayer_widget_bitmap_even
+            views.setImageViewBitmap(shown, rendered.bitmap)
+            views.setContentDescription(shown, rendered.accessibilityLabel)
+            views.setViewVisibility(shown, View.VISIBLE)
+            views.setViewVisibility(hidden, View.GONE)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 configureLiveCountdown(
                     context = context,
@@ -298,21 +409,28 @@ internal object PrayerWidgetUpdater {
             context.resources.displayMetrics.density
         }
 
-        fun px(value: Float): Int = (value * layoutDensity).roundToInt().coerceAtLeast(0)
-
-        val rightDp = (
-                overlay.canvasWidthDp - overlay.leftDp - overlay.widthDp
-                ).coerceAtLeast(0f)
-        val bottomDp = (
-                overlay.canvasHeightDp - overlay.topDp - overlay.heightDp
-                ).coerceAtLeast(0f)
-        views.setViewPadding(
-            id,
-            px(overlay.leftDp),
-            px(overlay.topDp),
-            px(rightDp),
-            px(bottomDp),
+        // The box is placed by fractions of the widget (nested weight sums),
+        // so it stays on its drawn spot when the launcher stretches the
+        // bitmap to a size it didn't report. The text is centred in the box,
+        // so growing it evenly keeps it in place while a launcher a little
+        // shorter than the drawing can't push it out of view.
+        val w = overlay.canvasWidthDp.coerceAtLeast(1f)
+        val h = overlay.canvasHeightDp.coerceAtLeast(1f)
+        val slackDp = minOf(
+            h * COUNTDOWN_SLACK,
+            overlay.topDp,
+            h - overlay.topDp - overlay.heightDp,
+        ).coerceAtLeast(0f)
+        val box = countdownBoxFractions(
+            left = overlay.leftDp / w,
+            width = overlay.widthDp / w,
+            top = (overlay.topDp - slackDp) / h,
+            height = (overlay.heightDp + 2f * slackDp) / h,
         )
+        views.setFloat(R.id.prayer_widget_countdown_x, "setWeightSum", box[0])
+        views.setFloat(R.id.prayer_widget_countdown_x_inner, "setWeightSum", box[1])
+        views.setFloat(R.id.prayer_widget_countdown_y, "setWeightSum", box[2])
+        views.setFloat(R.id.prayer_widget_countdown_y_inner, "setWeightSum", box[3])
         views.setTextViewTextSize(
             id,
             TypedValue.COMPLEX_UNIT_PX,

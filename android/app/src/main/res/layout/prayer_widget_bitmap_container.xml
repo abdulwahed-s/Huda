@@ -12,49 +12,100 @@
         android:layout_height="match_parent"
         android:scaleType="fitXY" />
 
+    <!-- The same drawing scaled evenly (Next prayer); see Rendered.scaleEvenly. -->
+    <ImageView
+        android:id="@+id/prayer_widget_bitmap_even"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
     <!--
       The garland is drawn as one bitmap, but the countdown stays native so
-      Android advances its seconds without redrawing the widget. The renderer
-      fits this full-size Chronometer to the countdown's box with padding;
-      the left and right copies are pre-aligned because gravity can't be set
-      through RemoteViews on every supported Android version. The family is
-      the system serif: launchers such as One UI don't load an app's font
-      resources into RemoteViews, so @font/amiri fell back to sans.
+      Android advances its seconds without redrawing the widget. Launchers
+      stretch the bitmap to whatever size they really give the widget, which
+      can differ from the size it was drawn for, so the countdown's box is
+      placed by fractions of the widget (the weight sums, set from code)
+      rather than by dp, and stays on its drawn spot. The left and right
+      copies are pre-aligned because gravity can't be set through RemoteViews
+      on every supported Android version. The family is the system serif:
+      launchers such as One UI don't load an app's font resources into
+      RemoteViews, so @font/amiri fell back to sans.
     -->
-    <Chronometer
-        android:id="@+id/prayer_widget_live_countdown"
+    <LinearLayout
+        android:id="@+id/prayer_widget_countdown_x"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fontFamily="serif"
-        android:gravity="center_vertical|center_horizontal"
-        android:includeFontPadding="false"
-        android:importantForAccessibility="no"
-        android:singleLine="true"
-        android:textDirection="ltr"
-        android:visibility="gone" />
+        android:gravity="right"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal">
 
-    <Chronometer
-        android:id="@+id/prayer_widget_live_countdown_left"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fontFamily="serif"
-        android:gravity="center_vertical|left"
-        android:includeFontPadding="false"
-        android:importantForAccessibility="no"
-        android:singleLine="true"
-        android:textDirection="ltr"
-        android:visibility="gone" />
+        <LinearLayout
+            android:id="@+id/prayer_widget_countdown_x_inner"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="left"
+            android:orientation="horizontal">
 
-    <Chronometer
-        android:id="@+id/prayer_widget_live_countdown_right"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fontFamily="serif"
-        android:gravity="center_vertical|right"
-        android:includeFontPadding="false"
-        android:importantForAccessibility="no"
-        android:singleLine="true"
-        android:textDirection="ltr"
-        android:visibility="gone" />
+            <LinearLayout
+                android:id="@+id/prayer_widget_countdown_y"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="bottom"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/prayer_widget_countdown_y_inner"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:gravity="top"
+                    android:orientation="vertical">
+
+                    <Chronometer
+                        android:id="@+id/prayer_widget_live_countdown"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:fontFamily="serif"
+                        android:gravity="center_vertical|center_horizontal"
+                        android:includeFontPadding="false"
+                        android:importantForAccessibility="no"
+                        android:singleLine="true"
+                        android:textDirection="ltr"
+                        android:visibility="gone" />
+
+                    <Chronometer
+                        android:id="@+id/prayer_widget_live_countdown_left"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:fontFamily="serif"
+                        android:gravity="center_vertical|left"
+                        android:includeFontPadding="false"
+                        android:importantForAccessibility="no"
+                        android:singleLine="true"
+                        android:textDirection="ltr"
+                        android:visibility="gone" />
+
+                    <Chronometer
+                        android:id="@+id/prayer_widget_live_countdown_right"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:fontFamily="serif"
+                        android:gravity="center_vertical|right"
+                        android:includeFontPadding="false"
+                        android:importantForAccessibility="no"
+                        android:singleLine="true"
+                        android:textDirection="ltr"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
 
 </FrameLayout>
