@@ -39,6 +39,7 @@ class HomeGallery extends StatefulWidget {
     this.spansFold = true,
     this.skip = 0,
     this.take,
+    this.minTileWidth,
   });
 
   final List<HomeFeatureDefinition> tools;
@@ -57,6 +58,9 @@ class HomeGallery extends StatefulWidget {
 
   final int skip;
   final int? take;
+
+  /// Overrides the tile width the grid fits columns to (null: the default).
+  final double? minTileWidth;
 
   static double medallionWidth(BuildContext context) =>
       context.windowClass.isCompact || context.windowClass.isCompactHeight
@@ -230,7 +234,9 @@ class _HomeGalleryState extends State<HomeGallery>
     return HomeGrid(
       key: const ValueKey('home-feature-grid'),
       spansFold: widget.spansFold,
-      minTileWidth: round ? HomeGallery.medallionWidth(context) : null,
+      minTileWidth:
+          widget.minTileWidth ??
+          (round ? HomeGallery.medallionWidth(context) : null),
       maxColumns: round ? 6 : 10,
       tiles: tiles,
       balanceCount: math.min(tiles.length, math.max(0, closed - start)),
