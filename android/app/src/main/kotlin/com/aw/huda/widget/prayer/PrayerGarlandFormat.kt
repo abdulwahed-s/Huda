@@ -33,6 +33,12 @@ internal class PrayerGarlandFormat(context: Context, snapshot: PrayerWidgetSnaps
         ?: if (snapshot.useArabicNumeralsForWidget()) "arabicIndic" else "western"
     val timeZone: TimeZone = snapshot.displayTimeZone
 
+    /**
+     * Between two parts of a line: the Arabic comma in Arabic script, where a
+     * middle dot next to Arabic-Indic digits reads as a zero ("٢ · رجب" as ٢٠).
+     */
+    val separator: String get() = if (language in setOf("ar", "ur", "fa")) "، " else " · "
+
     /** Scripts that write small capitals for their eyebrows. */
     val latin: Boolean get() = language !in setOf("ar", "ur", "bn", "fa")
 
@@ -165,6 +171,10 @@ internal class PrayerGarlandFormat(context: Context, snapshot: PrayerWidgetSnaps
         )
         private val ARABIC_NUMBER =
             Regex("[٠-٩۰-۹]+(?:[:.,٫٬/][٠-٩۰-۹]+)*")
+
+        /** "Jumu'ah" in [language], for surfaces that don't carry the app's words. */
+        fun jumuah(language: String): String =
+            FALLBACK.getValue("jumuah").let { it[language] ?: it.getValue("en") }
 
         /** Before the first sync only: the words the app would send. */
         private val FALLBACK: Map<String, Map<String, String>> = mapOf(
