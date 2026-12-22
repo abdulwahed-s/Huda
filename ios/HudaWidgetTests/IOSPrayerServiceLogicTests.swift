@@ -125,6 +125,22 @@ final class IOSPrayerServiceLogicTests: XCTestCase {
     XCTAssertEqual(try store.load().configuration.revision, 1)
     store.endExclusive(); try second.beginExclusive(); second.endExclusive()
   }
+  func testWriterLockStaysOutOfSharedContainer() throws {
+    // A flock held in the App Group at suspension is a 0xdead10cc kill.
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let shared = root.appendingPathComponent("group"), local = root.appendingPathComponent("local")
+    let store = IOSPrayerStore(directory: shared, lockDirectory: local)
+    let second = IOSPrayerStore(directory: shared, lockDirectory: local)
+    try store.beginExclusive(); defer { store.endExclusive() }
+    XCTAssertFalse(FileManager.default.fileExists(atPath: shared.appendingPathComponent("service.lock").path))
+    XCTAssertTrue(FileManager.default.fileExists(atPath: local.appendingPathComponent("service.lock").path))
+    XCTAssertThrowsError(try second.beginExclusive())
+    var state = IOSPrayerState(); state.configuration.revision = 3
+    try store.save(state)
+    XCTAssertEqual(try IOSPrayerStore(directory: shared).load().configuration.revision, 3)
+    store.endExclusive(); try second.beginExclusive(); second.endExclusive()
+  }
   func testInvalidLocationAndUnsupportedPoliciesFailBeforePublication() throws {
     var wire = try IOSPrayerJSON.object(schedule())
     var location = wire["location"] as! [String: Any]; location["schemaVersion"] = 2; wire["location"] = location

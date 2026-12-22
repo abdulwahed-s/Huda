@@ -64,17 +64,25 @@ struct IOSPrayerInstalledAudio: Codable {
 
 /// The host service is the sole writer; widgets and query intents are readers.
 /// flock additionally fences overlapping native work across host processes.
+/// The writer keeps the lock file outside the App Group (`lockDirectory`): iOS
+/// kills an app (0xdead10cc) that is suspended while holding a file lock in a
+/// shared container.
 final class IOSPrayerStore {
   let directory: URL
+  let lockDirectory: URL
   private var lock: Int32 = -1
-  init(directory: URL) { self.directory = directory }
+  init(directory: URL, lockDirectory: URL? = nil) {
+    self.directory = directory
+    self.lockDirectory = lockDirectory ?? directory
+  }
   static var sharedDirectory: URL? {
     FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.hudaHomeApp")?
       .appendingPathComponent("IOSPrayer", isDirectory: true)
   }
   func beginExclusive() throws {
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    let descriptor = open(directory.appendingPathComponent("service.lock").path, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR)
+    try FileManager.default.createDirectory(at: lockDirectory, withIntermediateDirectories: true)
+    let descriptor = open(lockDirectory.appendingPathComponent("service.lock").path, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR)
     guard descriptor >= 0 else { throw IOSPrayerError.invalid("storageUnavailable") }
     guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else { close(descriptor); throw IOSPrayerError.invalid("busy") }
     lock = descriptor
