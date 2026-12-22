@@ -363,6 +363,47 @@ class WhatsNewContent {
       ],
       buttonText: (context) => AppLocalizations.of(context)!.gotIt,
     ),
+    '5.2.0': WhatsNewContent(
+      version: '5.2.0',
+      title: (context) => AppLocalizations.of(context)!.whatsNewTitle,
+      features: [
+        WhatsNewFeature(
+          title: (context) => AppLocalizations.of(context)!.whatsNew520Feature1,
+          icon: Icons.onetwothree_rounded,
+        ),
+        if (PlatformUtils.isMobile)
+          WhatsNewFeature(
+            title: (context) =>
+                AppLocalizations.of(context)!.whatsNew520Feature2Mobile,
+            icon: Icons.widgets_outlined,
+          ),
+        if (PlatformUtils.isMacOS)
+          WhatsNewFeature(
+            title: (context) =>
+                AppLocalizations.of(context)!.whatsNew520Feature2macOS,
+            icon: Icons.widgets_outlined,
+          ),
+        if (PlatformUtils.isWindows)
+          WhatsNewFeature(
+            title: (context) =>
+                AppLocalizations.of(context)!.whatsNew520Feature2Windows,
+            icon: Icons.desktop_windows_outlined,
+          ),
+        WhatsNewFeature(
+          title: (context) => AppLocalizations.of(context)!.whatsNew520Feature3,
+          icon: Icons.timer_outlined,
+        ),
+        WhatsNewFeature(
+          title: (context) => AppLocalizations.of(context)!.whatsNew520Feature4,
+          icon: Icons.home_outlined,
+        ),
+        WhatsNewFeature(
+          title: (context) => AppLocalizations.of(context)!.whatsNew520Feature5,
+          icon: Icons.build_outlined,
+        ),
+      ],
+      buttonText: (context) => AppLocalizations.of(context)!.gotIt,
+    ),
   };
 
   static WhatsNewContent? getForVersion(String version) {
