@@ -68,7 +68,6 @@ class HomeView extends StatelessWidget {
             actions: actions,
           ),
           HomeThemeId.quranJourney => QuranJourneyHome(
-            configuration: configuration,
             tools: tools,
             more: more,
             actions: actions,
@@ -104,7 +103,7 @@ class HomeLanding extends StatelessWidget {
     title: AppLocalizations.of(context)!.huda,
     titleMark: const Align(
       alignment: AlignmentDirectional.centerStart,
-      child: HomeLogo(height: _logoHeight),
+      child: HomeEntryMark(height: _logoHeight),
     ),
     titleMarkHeight: _logoHeight,
     toolbarMark: const Align(

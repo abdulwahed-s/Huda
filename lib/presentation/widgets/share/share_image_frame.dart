@@ -65,6 +65,19 @@ class BrandedShareFrame extends StatelessWidget {
   final Widget child;
   final Widget? footnote;
 
+  /// The frame's width; share formats use 360 (× 3 = 1080 px).
+  final double frameWidth;
+
+  /// A fixed height (a share format): the paper card takes the room left.
+  final double? height;
+
+  /// Overrides the outer padding (a Story keeps its table out of the
+  /// overlay zones).
+  final EdgeInsets? padding;
+
+  /// Tighter gaps and a smaller footer, for Post and Square.
+  final bool compact;
+
   const BrandedShareFrame({
     super.key,
     required this.palette,
@@ -75,14 +88,22 @@ class BrandedShareFrame extends StatelessWidget {
     this.titleDirection,
     required this.child,
     this.footnote,
+    this.frameWidth = width,
+    this.height,
+    this.padding,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final fixed = height != null;
+    final gap = compact ? 12.0 : 22.0;
+    final paper = _PaperCard(palette: palette, expand: fixed, child: child);
     return Material(
       type: MaterialType.transparency,
       child: Container(
-        width: width,
+        width: frameWidth,
+        height: height,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -114,7 +135,7 @@ class BrandedShareFrame extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 30, 24, 22),
+              padding: padding ?? const EdgeInsets.fromLTRB(24, 30, 24, 22),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,15 +147,16 @@ class BrandedShareFrame extends StatelessWidget {
                     title: title,
                     subtitle: subtitle,
                     titleDirection: titleDirection,
+                    compact: compact,
                   ),
-                  const SizedBox(height: 22),
-                  _PaperCard(palette: palette, child: child),
+                  SizedBox(height: gap),
+                  if (fixed) Expanded(child: paper) else paper,
                   if (footnote != null) ...[
                     const SizedBox(height: 14),
                     footnote!,
                   ],
-                  const SizedBox(height: 24),
-                  _BrandFooter(palette: palette),
+                  SizedBox(height: compact ? 12 : 24),
+                  _BrandFooter(palette: palette, compact: compact),
                 ],
               ),
             ),
@@ -152,6 +174,7 @@ class _ShareHeader extends StatelessWidget {
   final String? title;
   final String? subtitle;
   final TextDirection? titleDirection;
+  final bool compact;
 
   const _ShareHeader({
     required this.palette,
@@ -160,6 +183,7 @@ class _ShareHeader extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.titleDirection,
+    this.compact = false,
   });
 
   @override
@@ -189,14 +213,14 @@ class _ShareHeader extends StatelessWidget {
           ],
         ),
         if (title != null && title!.trim().isNotEmpty) ...[
-          const SizedBox(height: 12),
+          SizedBox(height: compact ? 6 : 12),
           Text(
             title!,
             textAlign: TextAlign.center,
             textDirection: titleDirection,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
-              fontSize: 21,
+              fontSize: compact ? 18 : 21,
               fontWeight: FontWeight.w600,
               height: 1.4,
             ),
@@ -222,8 +246,13 @@ class _ShareHeader extends StatelessWidget {
 class _PaperCard extends StatelessWidget {
   final ShareImagePalette palette;
   final Widget child;
+  final bool expand;
 
-  const _PaperCard({required this.palette, required this.child});
+  const _PaperCard({
+    required this.palette,
+    required this.child,
+    this.expand = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -241,10 +270,13 @@ class _PaperCard extends StatelessWidget {
         ],
       ),
       child: Stack(
+        fit: expand ? StackFit.expand : StackFit.loose,
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
+            padding: expand
+                ? const EdgeInsets.fromLTRB(18, 16, 18, 14)
+                : const EdgeInsets.fromLTRB(22, 28, 22, 24),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(17),
               border: Border.all(
@@ -277,8 +309,9 @@ class _PaperCard extends StatelessWidget {
 
 class _BrandFooter extends StatelessWidget {
   final ShareImagePalette palette;
+  final bool compact;
 
-  const _BrandFooter({required this.palette});
+  const _BrandFooter({required this.palette, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -287,15 +320,15 @@ class _BrandFooter extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         ShareOrnamentDivider(color: palette.gold.withValues(alpha: 0.6)),
-        const SizedBox(height: 18),
+        SizedBox(height: compact ? 8 : 18),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
               key: const ValueKey('share_image_logo'),
-              width: 46,
-              height: 46,
-              padding: const EdgeInsets.all(7),
+              width: compact ? 34 : 46,
+              height: compact ? 34 : 46,
+              padding: EdgeInsets.all(compact ? 5 : 7),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(14),

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The countdown's one line: the ticking "Asr in 1:23:45" and the prayer's
-  time. The app is not built with android:supportsRtl, so for Arabic and Urdu
+  The countdown's one line: a lit rosette (C2 "String of lights"), the
+  ticking "Asr in 1:23:45" and the prayer's time. The app is not built with android:supportsRtl, so for Arabic and Urdu
   the code shows the time on the left and the right-aligned timer instead.
   Each direction has its own timer because TextView.setGravity can only be
   called through RemoteViews from Android 12; below that SystemUI fails to
@@ -12,6 +12,15 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/countdown_rosette_start"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginRight="10dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/countdown_time_left"
@@ -52,4 +61,13 @@
         android:layout_marginLeft="12dp"
         android:maxLines="1"
         android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+
+    <ImageView
+        android:id="@+id/countdown_rosette_end"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginLeft="10dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
 </LinearLayout>

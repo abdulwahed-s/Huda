@@ -154,6 +154,10 @@ internal class AdhanAudioController(
      * a session of its own those buttons reach another player. The volume keys
      * meanwhile adjust the alarm stream that is actually sounding.
      */
+    /** The occurrence's date on this device (runs on the main thread, so no storage read), for Friday's Jumu'ah. */
+    private fun sessionDate(): String = java.time.Instant.ofEpochMilli(session.scheduledUtcMillis)
+        .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+
     private fun mediaButtons() {
         mediaSession = runCatching {
             MediaSession(runtime.context, "HudaAdhan").apply {
@@ -164,7 +168,7 @@ internal class AdhanAudioController(
                 setPlaybackToLocal(attributes)
                 setMetadata(MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, if (session.prayer == "sahur") runtime.sahur.settings.title else NativePrayerStrings.prayerName(
-                        runtime.livePolicy.values["localeCode"] as? String ?: "en", session.prayer))
+                        runtime.livePolicy.values["localeCode"] as? String ?: "en", session.prayer, sessionDate()))
                     .putString(MediaMetadata.METADATA_KEY_ARTIST, runtime.context.applicationInfo
                         .loadLabel(runtime.context.packageManager).toString())
                     .build())

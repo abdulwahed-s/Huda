@@ -2,9 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/routes/app_route.dart';
+import 'package:huda/presentation/widgets/onboarding/home_arrival.dart';
 import 'package:huda/core/services/bookmark_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/cubit/athkar/athkar_cubit.dart';
+import 'package:huda/data/repository/athkar_repository.dart';
 import 'package:huda/cubit/bookmark/bookmarks_cubit.dart';
 import 'package:huda/cubit/books/books_cubit.dart';
 import 'package:huda/cubit/books/languages_cubit.dart';
@@ -79,9 +81,9 @@ class PageRouter {
           ),
         );
       case AppRoute.home:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => MultiBlocProvider(
+        return HomeArrival.route(
+          settings,
+          (_) => MultiBlocProvider(
             providers: [
               BlocProvider<HomeCubit>(create: (_) => HomeCubit()),
               BlocProvider<HomeCustomizationCubit>(
@@ -190,6 +192,27 @@ class PageRouter {
             title: args['title']!,
             titleEn: args['titleEn']!,
           ),
+        );
+      case AppRoute.morningAthkar:
+      case AppRoute.eveningAthkar:
+        // Reminder taps open their chapter directly.
+        final chapter = AthkarRepository.splitChapter(
+          settings.name == AppRoute.morningAthkar
+              ? AthkarRepository.morningChapterId
+              : AthkarRepository.eveningChapterId,
+        );
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (context) {
+            final language = Localizations.localeOf(context).languageCode;
+            return AthkarDetails.page(
+              athkarId: '${chapter.id}',
+              title: chapter.titleAr,
+              titleEn: language == 'ar'
+                  ? chapter.titleEn
+                  : chapter.displayTitle(language),
+            );
+          },
         );
       case AppRoute.hadith:
         // Redesigned: the Huda theme, and the theme's page transition

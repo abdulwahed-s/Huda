@@ -9,6 +9,589 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get occasionRead => 'আজকের পাঠ খুলুন';
+
+  @override
+  String get occasionFriday => 'জুমার দিন';
+
+  @override
+  String get occasionFridayEve => 'জুমার রাত';
+
+  @override
+  String get occasionSalawat => 'নবী ﷺ-এর প্রতি দরুদ পাঠ করুন।';
+
+  @override
+  String get occasionDua => 'একটু সময় নিয়ে দোয়া করুন।';
+
+  @override
+  String get occasionRamadan => 'রমজান কারিম';
+
+  @override
+  String get occasionFitr => 'ঈদ মোবারক';
+
+  @override
+  String get occasionAdha => 'ঈদ মোবারক';
+
+  @override
+  String get occasionFirstTen => 'জিলহজের প্রথম দশ দিন';
+
+  @override
+  String get occasionAshura => 'আশুরা';
+
+  @override
+  String get occasionMonday => 'সোমবারের রোজা';
+
+  @override
+  String get occasionThursday => 'বৃহস্পতিবারের রোজা';
+
+  @override
+  String get occasionWhiteMonday => 'সোমবার আইয়ামে বীজের একটি দিন';
+
+  @override
+  String get occasionWhiteThursday => 'বৃহস্পতিবার আইয়ামে বীজের একটি দিন';
+
+  @override
+  String occasionMonth(String month) {
+    return '$month মাস শুরু';
+  }
+
+  @override
+  String get occasionRamadanWish => 'আল্লাহ আপনার রোজা কবুল করুন।';
+
+  @override
+  String get occasionLastWish => 'আল্লাহ আপনাকে লাইলাতুল কদর নসিব করুন।';
+
+  @override
+  String get occasionFitrWish => 'ঈদুল ফিতর আনন্দে কাটুক।';
+
+  @override
+  String get occasionAdhaWish => 'ঈদুল আজহায় আপনার জীবনে শান্তি আসুক।';
+
+  @override
+  String get occasionArafahWish => 'আল্লাহ আপনার দোয়া কবুল করুন।';
+
+  @override
+  String get occasionFirstWish => 'জিলহজে আপনি আল্লাহর আরও কাছে আসুন।';
+
+  @override
+  String get occasionAshuraWish => 'আল্লাহ আপনাকে ক্ষমা করুন।';
+
+  @override
+  String get occasionTashreeqWish => 'আপনার ঘর আনন্দ ও কৃতজ্ঞতায় ভরে উঠুক।';
+
+  @override
+  String get occasionWhiteWish => 'রোজা রাখলে আল্লাহ তা সহজ করে দিন।';
+
+  @override
+  String get occasionFastWish => 'রোজা রাখলে আল্লাহ আপনাকে শক্তি দিন।';
+
+  @override
+  String get occasionMonthWish =>
+      'এই সম্মানিত মাস আপনার জন্য শান্তি বয়ে আনুক।';
+
+  @override
+  String get occasionFridayGuide =>
+      'একটু সময় নিয়ে নবী ﷺ-এর প্রতি দরুদ পড়ুন এবং প্রিয়জনের জন্য দোয়া করুন।';
+
+  @override
+  String get occasionLastGuide =>
+      'বেজোড় রাতগুলোতে লাইলাতুল কদর খুঁজুন। অল্প হলেও নামাজের জন্য সময় রাখুন।';
+
+  @override
+  String get occasionArafahGuide =>
+      'আজ দোয়া ও জিকিরের জন্য সময় রাখুন। যাঁরা হজ করছেন না তাঁদের জন্য আরাফার রোজা।';
+
+  @override
+  String get occasionWhiteGuide =>
+      'হিজরি মাসের 13, 14 ও 15 তারিখ আইয়ামে বীজ। সাধ্যমতো রোজা রাখুন।';
+
+  @override
+  String get occasionFastGuide =>
+      'সোমবার ও বৃহস্পতিবারের রোজা নফল। রোজার নিয়ত থাকলে ফজরের আগে সাহরি খেতে পারেন।';
+
+  @override
+  String get occasionMondayGuide =>
+      'এই সোমবার আইয়ামে বীজের একটি দিন। রোজা রাখতে পারলে জিকির ও দোয়ার জন্য কিছু সময় রাখুন।';
+
+  @override
+  String get occasionThursdayGuide =>
+      'এই বৃহস্পতিবার আইয়ামে বীজের একটি দিন। রোজা রাখতে পারলে জিকির ও দোয়ার জন্য কিছু সময় রাখুন।';
+
+  @override
+  String occasionMonthGuide(String month) {
+    return '$month সম্মানিত মাসগুলোর একটি। নিজের বা অন্যের প্রতি অন্যায় করা থেকে বিরত থাকুন।';
+  }
+
+  @override
+  String get occasionMake => 'এটি দিয়ে কার্ড তৈরি করুন';
+
+  @override
+  String get occasionPick => 'কার্ডের লেখা বেছে নিন';
+
+  @override
+  String get occasionEdit => 'এডিটর খুলুন';
+
+  @override
+  String get occasionRamadanChoice => 'রমজানের আগমন, শেষ দশ রাত নাকি ইফতার?';
+
+  @override
+  String get occasionCustomary => 'প্রচলিত শুভেচ্ছা';
+
+  @override
+  String get occasionWord03 => 'দোয়া কবুলের সময়';
+
+  @override
+  String get occasionWord03b => 'আসরের পর';
+
+  @override
+  String get occasionWord04 => 'গোসল ও আগে যাওয়া';
+
+  @override
+  String get occasionWord04b => 'মসজিদের দরজায়';
+
+  @override
+  String get occasionWord04c => 'সুগন্ধি ও মনোযোগ দিয়ে শোনা';
+
+  @override
+  String get occasionWord05 => 'জান্নাতের দরজা';
+
+  @override
+  String get occasionWord05b => 'বরকতময় মাস';
+
+  @override
+  String get occasionWord05c => 'কুরআনের মাস';
+
+  @override
+  String get occasionWord06 => 'ক্ষমা চাওয়ার দোয়া';
+
+  @override
+  String get occasionWord06b => 'রাতভর ইবাদত';
+
+  @override
+  String get occasionWord06c => 'লাইলাতুল কদরের সন্ধান';
+
+  @override
+  String get occasionWord08 => 'নেক আমল';
+
+  @override
+  String get occasionWord08b => 'ভোর ও দশ রাত';
+
+  @override
+  String get occasionWord09 => 'ইবনে মাসউদের তাকবির';
+
+  @override
+  String get occasionWord09b => 'সালমানের তাকবির';
+
+  @override
+  String get occasionWord10 => 'যাঁরা হজ করছেন না তাঁদের রোজা';
+
+  @override
+  String get occasionWord10b => 'জাহান্নাম থেকে মুক্তি';
+
+  @override
+  String get occasionWord13 => 'আশুরার রোজা';
+
+  @override
+  String get occasionWord13b => 'মহররমের নবম দিন';
+
+  @override
+  String get occasionWord13c => 'নবী ﷺ-এর আদর্শ';
+
+  @override
+  String get occasionWord16 => 'যখন আমল পেশ করা হয়';
+
+  @override
+  String get occasionWord16b => 'সোমবার ও বৃহস্পতিবারের রোজা';
+
+  @override
+  String get occasionWord17 => 'যেসব দিনে রোজা রাখা যায়';
+
+  @override
+  String get occasionWord17b => 'রোজার সওয়াব';
+
+  @override
+  String get occasionWord17c => 'প্রতি মাসে তিন দিন';
+
+  @override
+  String get occasionWordEid => 'ঈদ মোবারক';
+
+  @override
+  String get occasionWordAccept => 'কবুলের দোয়া';
+
+  @override
+  String get occasionRefSalawat => 'আবু দাউদ 1531 · সহিহ (আলবানি)';
+
+  @override
+  String get occasionRefKahf => 'সহিহুল জামি 6470 · আলবানি';
+
+  @override
+  String get occasionRefHour => 'সহিহ বুখারি 935';
+
+  @override
+  String get occasionRefAsr => 'নাসাঈ 1389 · সহিহ (দারুসসালাম)';
+
+  @override
+  String get occasionRefGates => 'সহিহ মুসলিম 1079a';
+
+  @override
+  String get occasionRefPardon => 'ইবনে মাজাহ 3850 · সহিহ (আলবানি)';
+
+  @override
+  String get occasionRefIftar => 'আবু দাউদ 2357 · হাসান (আলবানি)';
+
+  @override
+  String get occasionRefGoodDeeds => 'তিরমিজি 757 · সহিহ';
+
+  @override
+  String get occasionRefMasud =>
+      'ইবনে মাসউদ · মুসান্নাফ ইবনে আবি শাইবা 5751 · সহিহ সনদ';
+
+  @override
+  String get occasionRefSalman =>
+      'সালমান · মুসান্নাফ আবদুর রাজ্জাক 20581 · সহিহ সনদ';
+
+  @override
+  String get occasionRefExpiation => 'সহিহ মুসলিম 1162a';
+
+  @override
+  String get occasionRefEid =>
+      'সাহাবিদের আমল · ইবনে হাজার, জুয ফিত তাহনিয়া ফিল আয়াদ · হাসান';
+
+  @override
+  String get occasionRefAshura => 'সহিহ মুসলিম 1134a';
+
+  @override
+  String get occasionRefMonths => 'সহিহ বুখারি 4662';
+
+  @override
+  String get occasionRefFast => 'তিরমিজি 747 · সহিহ (আলবানি)';
+
+  @override
+  String get occasionRefWeekly => 'তিরমিজি 745 · সহিহ (আলবানি)';
+
+  @override
+  String get occasionRefWhite => 'তিরমিজি 761 · হাসান';
+
+  @override
+  String get occasionRefWhiteReward => 'নাসাঈ 2420 · হাসান (আলবানি)';
+
+  @override
+  String get cardsMake => 'কার্ড তৈরি করুন';
+
+  @override
+  String get cardsClearFailed =>
+      'সংরক্ষিত নাম মুছতে পারিনি। আবার চেষ্টা না করা পর্যন্ত নামটি লুকানো থাকবে।';
+
+  @override
+  String get cardsTitle => 'কার্ড';
+
+  @override
+  String get cardsFriday => 'জুমুআ';
+
+  @override
+  String get cardsSeasons => 'মৌসুম';
+
+  @override
+  String get cardsRegular => 'নিয়মিত সুন্নাহ';
+
+  @override
+  String get cardsLife => 'জীবনের উপলক্ষ';
+
+  @override
+  String get cardsPersonalise => 'সাজিয়ে নিন';
+
+  @override
+  String get cardsSeeAll => 'সব দেখুন';
+
+  @override
+  String get cardsWording => 'বাণী';
+
+  @override
+  String get cardsSender => 'আপনার নাম';
+
+  @override
+  String get cardsRecipient => 'প্রাপক';
+
+  @override
+  String cardsFrom(Object name) {
+    return 'প্রেরক $name';
+  }
+
+  @override
+  String cardsTo(Object name) {
+    return 'প্রাপক $name';
+  }
+
+  @override
+  String get cardsNoMatch => 'কোনো কার্ড পাওয়া যায়নি';
+
+  @override
+  String get cardsSalawat => 'নবী ﷺ এর প্রতি দরুদ';
+
+  @override
+  String get cardsNight => 'লাইলাতুল কদরের দোয়া';
+
+  @override
+  String get cardsDeeds => 'প্রথম দশ দিনের নেক আমল';
+
+  @override
+  String get cardsTitle01 => 'দরুদ';
+
+  @override
+  String get cardsTitle02 => 'সূরা আল-কাহফ';
+
+  @override
+  String get cardsTitle03 => 'জুমুআয় কবুলের সময়';
+
+  @override
+  String get cardsTitle04 => 'গোসল ও আগে যাওয়া';
+
+  @override
+  String get cardsTitle05 => 'রমজানের আগমন';
+
+  @override
+  String get cardsTitle06 => 'শেষ দশ রাত';
+
+  @override
+  String get cardsTitle07 => 'ইফতার';
+
+  @override
+  String get cardsTitle08 => 'জিলহজের দশ দিন';
+
+  @override
+  String get cardsTitle09 => 'তাকবির';
+
+  @override
+  String get cardsTitle10 => 'হাজি ছাড়া অন্যদের আরাফার রোজা';
+
+  @override
+  String get cardsTitle11 => 'ঈদুল ফিতর';
+
+  @override
+  String get cardsTitle12 => 'ঈদুল আজহা';
+
+  @override
+  String get cardsTitle13 => 'আশুরার রোজা';
+
+  @override
+  String get cardsTitle14 => 'মহররমের রোজা';
+
+  @override
+  String get cardsTitle15 => 'সম্মানিত মাসগুলো';
+
+  @override
+  String get cardsTitle16 => 'সোম ও বৃহস্পতিবার';
+
+  @override
+  String get cardsTitle17 => 'আইয়ামে বীজ';
+
+  @override
+  String get cardsTitle18 => 'বিয়ে';
+
+  @override
+  String get cardsTitle19 => 'নবজাতক';
+
+  @override
+  String get cardsTitle20 => 'আরোগ্য কামনা';
+
+  @override
+  String get cardsTitle21 => 'সমবেদনা';
+
+  @override
+  String get cardsTitle22 => 'শুভ যাত্রা';
+
+  @override
+  String get cardsTitle23 => 'সাহরি';
+
+  @override
+  String get cardsTitle24 => 'ইফতার করানো';
+
+  @override
+  String get cardsTitle25 => 'ইফতারের জন্য ধন্যবাদ';
+
+  @override
+  String get cardsTitle26 => 'তাশরিকের দিনগুলো';
+
+  @override
+  String get cardsTitle27 => 'হজ ও উমরা';
+
+  @override
+  String get cardsTitle28 => 'শাওয়ালের ছয় রোজা';
+
+  @override
+  String get cardsTitle29 => 'শাবান';
+
+  @override
+  String get cardsTitle30 => 'রাতের শেষ তৃতীয়াংশ';
+
+  @override
+  String get cardsTitle31 => 'ফিরে আসায় স্বাগতম';
+
+  @override
+  String get cardsTitle32 => 'নতুন বাড়ি';
+
+  @override
+  String get cardsTitle33 => 'পরীক্ষা ও নতুন শুরু';
+
+  @override
+  String get cardsTitle34 => 'ইসলামে স্বাগতম';
+
+  @override
+  String get cardsTitle35 => 'অভিনন্দন';
+
+  @override
+  String get cardsTitle36 => 'ধন্যবাদ';
+
+  @override
+  String get cardsTitle37 => 'আল্লাহর জন্য ভালোবাসি';
+
+  @override
+  String get cardsTitle38 => 'তোমার জন্য দোয়া করেছি';
+
+  @override
+  String get cardsTitle39 => 'কষ্টের সাথে স্বস্তি';
+
+  @override
+  String get cardsTitle40 => 'আমার বাবা-মায়ের জন্য';
+
+  @override
+  String get cardsTitle41 => 'উপহার';
+
+  @override
+  String get cardsTitle42 => 'আতিথেয়তার জন্য ধন্যবাদ';
+
+  @override
+  String get cardsTitle43 => 'একটি হাসি';
+
+  @override
+  String get cardsShelfEid => 'ঈদ ও হজ';
+
+  @override
+  String get cardsShelfKind => 'ভালো কথা';
+
+  @override
+  String get cardsShelfFasts => 'রোজা ও সম্মানিত মাস';
+
+  @override
+  String get cardsEyebrow => 'একটি ভালো কথা পাঠান';
+
+  @override
+  String get cardsSearchHint => 'খুঁজুন: বিয়ে, ঈদ, ধন্যবাদ…';
+
+  @override
+  String get cardsToday => 'আজ';
+
+  @override
+  String get cardsMakeThis => 'এই কার্ড তৈরি করুন';
+
+  @override
+  String get cardsRecent => 'সম্প্রতি পাঠানো';
+
+  @override
+  String cardsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি কার্ড',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsNames => 'নাম';
+
+  @override
+  String get cardsOptional => 'ঐচ্ছিক';
+
+  @override
+  String get cardsNamesNote =>
+      'খালি নাম কার্ডে থাকে না। আপনার নাম এই ডিভাইসেই থাকে।';
+
+  @override
+  String get cardsSend => 'কার্ড পাঠান';
+
+  @override
+  String get shareSend => 'পাঠান';
+
+  @override
+  String get shareVerses => 'আয়াত';
+
+  @override
+  String get occasionSend => 'একটি কার্ড পাঠান';
+
+  @override
+  String get cardsMore => 'আরও বিকল্প';
+
+  @override
+  String get cardsMoreImage => 'ছবি হিসেবে';
+
+  @override
+  String get cardsMoreText => 'লেখা হিসেবে';
+
+  @override
+  String get cardsCopyImageHint => 'ছবিটি যেকোনো চ্যাটে পেস্ট করুন';
+
+  @override
+  String get cardsWallpaperHint => 'হোম স্ক্রিন, লক স্ক্রিন বা দুটোই';
+
+  @override
+  String get cardsCopyTextHint =>
+      'কথাগুলো ও তার সূত্র, যেকোনো জায়গায় পেস্ট করতে';
+
+  @override
+  String get cardsShareTextHint => 'ছবি ছাড়া কথাগুলো পাঠান';
+
+  @override
+  String get shareAyat => 'আয়াতসমূহ';
+
+  @override
+  String get sharePreparingRange => 'প্রস্তুত করা হচ্ছে…';
+
+  @override
+  String get shareMushaf => 'মুসহাফ';
+
+  @override
+  String get shareFrom => 'থেকে';
+
+  @override
+  String get shareTo => 'পর্যন্ত';
+
+  @override
+  String shareStartDecrease(String value) {
+    return 'শুরুর আয়াত $value। কমান';
+  }
+
+  @override
+  String shareStartIncrease(String value) {
+    return 'শুরুর আয়াত $value। বাড়ান';
+  }
+
+  @override
+  String shareEndDecrease(String value) {
+    return 'শেষ আয়াত $value। কমান';
+  }
+
+  @override
+  String shareEndIncrease(String value) {
+    return 'শেষ আয়াত $value। বাড়ান';
+  }
+
+  @override
+  String get shareFromAyah => 'শুরুর আয়াত';
+
+  @override
+  String get shareToAyah => 'শেষের আয়াত';
+
+  @override
+  String get shareAyahSearchHint => 'আয়াত নম্বর বা তার একটি শব্দ';
+
+  @override
+  String get shareChooseAyah => 'আয়াত বেছে নিন';
+
+  @override
+  String get sharePageShort => 'পৃ.';
+
+  @override
   String get updateAvailableTitle => 'আপডেট উপলব্ধ';
 
   @override
@@ -720,6 +1303,109 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get unknownSurah => 'অজানা সুরা';
+
+  @override
+  String get shareDownload =>
+      'হুদা ডাউনলোড করুন: https://huda.awrs.me/download';
+
+  @override
+  String get shareCopyImage => 'ছবি কপি করুন';
+
+  @override
+  String shareCopyPage(String page) {
+    return '$page নম্বর পৃষ্ঠা কপি করুন';
+  }
+
+  @override
+  String get shareCopying => 'কপি হচ্ছে…';
+
+  @override
+  String get shareImageCopied => 'ছবি কপি হয়েছে';
+
+  @override
+  String get shareCopyUnavailable => 'ছবি কপি করা যাচ্ছে না।';
+
+  @override
+  String get shareCopyInstead => 'এর বদলে ছবি সংরক্ষণ করুন।';
+
+  @override
+  String get shareImageCopyFailed => 'ছবি কপি করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get shareCopyUnconfirmed =>
+      'কপি নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get shareWallpaper => 'ওয়ালপেপার হিসেবে সেট করুন';
+
+  @override
+  String get shareFit => 'মানানসই পটভূমিতে পুরো পৃষ্ঠাটি দেখা যাবে।';
+
+  @override
+  String get shareZoom => 'ফোনটি ছবি বড় করে দেখাতে পারে।';
+
+  @override
+  String get shareHome => 'হোম';
+
+  @override
+  String get shareLock => 'লক';
+
+  @override
+  String get shareBoth => 'উভয়';
+
+  @override
+  String get shareSetHome => 'হোম স্ক্রিনে সেট করুন';
+
+  @override
+  String get shareSetLock => 'লক স্ক্রিনে সেট করুন';
+
+  @override
+  String get shareSetBoth => 'উভয় স্ক্রিনে সেট করুন';
+
+  @override
+  String get shareSettingHome => 'হোম স্ক্রিনে সেট হচ্ছে…';
+
+  @override
+  String get shareSettingLock => 'লক স্ক্রিনে সেট হচ্ছে…';
+
+  @override
+  String get shareSettingBoth => 'উভয় স্ক্রিনে সেট হচ্ছে…';
+
+  @override
+  String get shareHomeSet => 'হোম স্ক্রিনের ওয়ালপেপার সেট হয়েছে';
+
+  @override
+  String get shareLockSet => 'লক স্ক্রিনের ওয়ালপেপার সেট হয়েছে';
+
+  @override
+  String get shareBothSet => 'উভয় স্ক্রিনের ওয়ালপেপার সেট হয়েছে';
+
+  @override
+  String get sharePolicy => 'প্রশাসক ওয়ালপেপার পরিবর্তন বন্ধ রেখেছেন।';
+
+  @override
+  String get shareDenied => 'Android ওয়ালপেপার পরিবর্তনের অনুমতি দেয়নি।';
+
+  @override
+  String get shareWallpaperFailed =>
+      'ওয়ালপেপার সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get shareWallpaperZero => 'Android ওয়ালপেপার সেট করেনি।';
+
+  @override
+  String get shareWallpaperUnknown =>
+      'পরিবর্তন নিশ্চিত করা যায়নি। ওয়ালপেপার দেখুন।';
+
+  @override
+  String get shareWallpaperUnavailable => 'ওয়ালপেপার পরিবর্তন করা যাচ্ছে না।';
+
+  @override
+  String get shareResized =>
+      'স্ক্রিনের আকার বদলেছে। প্রিভিউ দেখে আবার স্ক্রিন বেছে নিন।';
+
+  @override
+  String get shareCopyFailed => 'লেখা কপি করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
   String get sharedViaHuda =>
@@ -2233,6 +2919,32 @@ class AppLocalizationsBn extends AppLocalizations {
   String get whatsNew510Feature3 => 'বাগ সংশোধন ও স্থিতিশীলতার উন্নতি।';
 
   @override
+  String get whatsNew520Feature1 =>
+      'Huda-তে সংখ্যা ও সময় কেমন দেখাবে বেছে নিন: আরবি, উর্দু, বাংলা বা পশ্চিমা অঙ্ক, ১২ বা ২৪ ঘণ্টার সময়ে।';
+
+  @override
+  String get whatsNew520Feature2Mobile => 'নতুন ডিজাইনের নামাজ ও কুরআন উইজেট।';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'নতুন ডিজাইনের নামাজ ও কুরআন উইজেট, মেনু বার ও নামাজ প্যানেল।';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'নতুন ডিজাইনের টাস্কবার কাউন্টডাউন ও নামাজ প্যানেল।';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'শুক্রবারে এখন জুমা দেখায়, আর কাউন্টডাউন সরাসরি চলে।';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'নতুন রূপে দুটি হোম থিম, আর এখন গতকালের চেকলিস্ট হালনাগাদ করতে পারবেন।';
+
+  @override
+  String get whatsNew520Feature5 => 'বাগ সংশোধন ও স্থিতিশীলতার উন্নতি।';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'ডাউনলোড করা $count বই দেখানো হচ্ছে';
   }
@@ -2819,14 +3531,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get eventEidAlFitrArabic =>
-      'لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِندَ فِطْرِهِ، وَفَرْحَةٌ عِندَ لِقَاءِ رَبِّهِ';
+      'يَا أَبَا بَكْرٍ، إِنَّ لِكُلِّ قَوْمٍ عِيدًا، وَهَذَا عِيدُنَا';
 
   @override
   String get eventEidAlFitrTranslation =>
-      'রোজাদারের দুটি আনন্দ রয়েছে: একটি ইফতারের সময় এবং একটি তার রবের সাথে সাক্ষাতের সময়।';
+      'হে আবু বকর! প্রত্যেক জাতিরই উৎসব আছে, আর এটি আমাদের উৎসব।';
 
   @override
-  String get eventEidAlFitrSource => 'বুখারী ও মুসলিম';
+  String get eventEidAlFitrSource => 'সহিহ বুখারি 952';
 
   @override
   String get eventEidAlAdhaArabic =>
@@ -3369,7 +4081,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get themeQuranJourneyDescription =>
-      'কুরআন পাঠ ও খতমের অগ্রগতি সবার আগে।';
+      'আজকের আয়াত সবার আগে, তারপর আপনার পাঠ ও খতম।';
 
   @override
   String get onHome => 'হোমে';
@@ -3818,7 +4530,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String prayerCalendarShareText(Object location, Object period) {
-    return '$location-এ $period-এর নামাজের সময়';
+    return 'নামাজের সময় · $location\n$period';
   }
 
   @override
@@ -5493,19 +6205,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get setupAlertsMessageSilent =>
-      'At each prayer time Huda shows a notification. It does not play the adhan.';
+      'প্রতি ওয়াক্তে হুদা আজান না বাজিয়ে শুধু বিজ্ঞপ্তি দেখায়।';
 
   @override
   String get setupAlertsMessageShort =>
-      'At each prayer time Huda shows a notification with a short part of the adhan.';
+      'প্রতি ওয়াক্তে হুদা বিজ্ঞপ্তি দেখায় এবং আজানের শুরুর অংশটুকু শোনায়।';
 
   @override
   String get setupAlertsMessageFocus =>
-      'At each prayer time Huda opens a Focus screen while it is running.';
+      'হুদা চালু থাকলে প্রতি ওয়াক্তে ফোকাস স্ক্রিন খোলে।';
 
   @override
   String get setupAlertsWaitingLocation =>
-      'Alerts start once your location is confirmed';
+      'আপনার অবস্থান নিশ্চিত হলে সতর্কতা চালু হবে';
 
   @override
   String get setupAsrShadowOnce => 'যখন ছায়া বস্তুর সমান হয়';
@@ -6561,6 +7273,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get checklistPastNote => 'অতীতের দিনগুলো যেমন ছিল তেমনই থাকে';
 
   @override
+  String get checklistYesterdayNote =>
+      'মধ্যরাত পর্যন্ত গতকালের দিনটি এখনো হালনাগাদ করতে পারবেন';
+
+  @override
   String get checklistFutureNote => 'দিনটি এলে তখন টিক দিতে পারবেন';
 
   @override
@@ -7046,4 +7762,796 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'জুমার নামাজ';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return '$time-এ';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return '$time পরে';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer $time পরে';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'ইকামত পর্যন্ত';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'ইকামত $time পরে';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'মধ্যরাত';
+
+  @override
+  String get prayerWidgetLastThird => 'শেষ তৃতীয়াংশ';
+
+  @override
+  String get prayerWidgetSetTitle => 'আপনার অবস্থান সেট করুন';
+
+  @override
+  String get prayerWidgetSetBody => 'আজকের নামাজের সময় দেখতে হুদা খুলুন।';
+
+  @override
+  String get prayerWidgetVerify => 'অবস্থান যাচাই করুন · হুদা খুলুন';
+
+  @override
+  String get prayerWidgetVerifyShort => 'অবস্থান যাচাই করুন';
+
+  @override
+  String get prayerWidgetDesignNext => 'পরবর্তী নামাজ';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'নামাজ যত কাছে আসে, কাউন্টডাউনের চারপাশে গোলাপের মালা তত ফুটে ওঠে।';
+
+  @override
+  String get prayerWidgetDesignDay => 'দিন';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'পাঁচ ওয়াক্ত নামাজ একটি লতায়, খ্রিস্টাব্দ ও হিজরি তারিখসহ।';
+
+  @override
+  String get prayerWidgetTransparent => 'স্বচ্ছ পটভূমি';
+
+  @override
+  String get adhanAlarmCallFajrMeaning => 'ঘুমের চেয়ে নামাজ উত্তম';
+
+  @override
+  String get adhanAlarmCallMeaning => 'নামাজের দিকে এসো';
+
+  @override
+  String get adhanAlarmRecordingMissing =>
+      'আপনার বেছে নেওয়া আজান এই ফোনে নেই, তাই হুদার আজান বাজছে।';
+
+  @override
+  String adhanAlarmTimeLeft(String time) {
+    return '$time বাকি';
+  }
+
+  @override
+  String miqaatOverlayUntil(String time) {
+    return 'মিক্বাত · $time পর্যন্ত';
+  }
+
+  @override
+  String miqaatOverlayResting(String app) {
+    return '$app এখন বিশ্রামে';
+  }
+
+  @override
+  String miqaatOverlayProgress(String done, String goal, String left) {
+    return 'হুদায় $goal মিনিটের $done মিনিট। আর $left মিনিট হলে আপনার অ্যাপ খুলে যাবে।';
+  }
+
+  @override
+  String miqaatOverlayWindowEnds(String time) {
+    return 'লক্ষ্যের আগেই $time-এ সময়সীমা শেষ হবে, তখন আপনার অ্যাপ খুলে যাবে।';
+  }
+
+  @override
+  String get miqaatOverlayHome => 'হোম স্ক্রিনে যান';
+
+  @override
+  String miqaatShieldSubtitle(String done, String goal, String time) {
+    return 'হুদায় $goal মিনিটের $done মিনিট। চালিয়ে যেতে হোম স্ক্রিন থেকে হুদা খুলুন। অ্যাপগুলো সর্বোচ্চ $time-এ খুলে যাবে।';
+  }
+
+  @override
+  String miqaatShieldSubtitleNoEnd(String done, String goal) {
+    return 'হুদায় $goal মিনিটের $done মিনিট। চালিয়ে যেতে হোম স্ক্রিন থেকে হুদা খুলুন।';
+  }
+
+  @override
+  String get miqaatShieldDone =>
+      'লক্ষ্য পূরণ হয়েছে। অ্যাপ খুলতে হোম স্ক্রিন থেকে একবার হুদা খুলুন।';
+
+  @override
+  String siriPrayerNext(String prayer, String time, String place, String left) {
+    return '$place-এ $prayer $time-এ, $left।';
+  }
+
+  @override
+  String siriPrayerToday(String prayer, String time, String place) {
+    return '$place-এ আজ $prayer $time-এ।';
+  }
+
+  @override
+  String siriPrayerTomorrow(String prayer, String time, String place) {
+    return '$place-এ আগামীকাল $prayer $time-এ।';
+  }
+
+  @override
+  String siriPrayerOnDate(
+    String prayer,
+    String date,
+    String time,
+    String place,
+  ) {
+    return '$place-এ $date $prayer $time-এ।';
+  }
+
+  @override
+  String siriPrayerTodayList(String place, String times) {
+    return 'আজ $place-এ: $times।';
+  }
+
+  @override
+  String get homeQuranReading => 'পড়া';
+
+  @override
+  String get homeQuranListening => 'শোনা';
+
+  @override
+  String get homeQuranListenStart => 'একটি তিলাওয়াত শুনুন';
+
+  @override
+  String homeKhatmaDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'আর $count দিন বাকি',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeKhatmaReadToday => 'আজকের অংশ পড়ুন';
+
+  @override
+  String shortcutNextPrayer(String prayer, String time) {
+    return 'পরবর্তী: $prayer, $time';
+  }
+
+  @override
+  String get sahurLabel => 'সাহুর';
+
+  @override
+  String get shareFormat => 'ফরম্যাট';
+
+  @override
+  String get shareFormatStory => 'স্টোরি';
+
+  @override
+  String get shareFormatPost => 'পোস্ট';
+
+  @override
+  String get shareFormatSquare => 'বর্গাকার';
+
+  @override
+  String get shareFormatCard => 'কার্ড';
+
+  @override
+  String shareImageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ছবি',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareTooLong => 'অনেক দীর্ঘ';
+
+  @override
+  String get shareTooLongTryCard =>
+      'এই ফরম্যাটে ছবির জন্য অনেক দীর্ঘ। কার্ড চেষ্টা করুন, অথবা লেখা হিসেবে শেয়ার করুন।';
+
+  @override
+  String get shareTooLongText =>
+      'ছবির জন্য অনেক দীর্ঘ। এর বদলে লেখা হিসেবে শেয়ার করুন।';
+
+  @override
+  String get sharePreparingPages => 'পৃষ্ঠা তৈরি হচ্ছে…';
+
+  @override
+  String sharePreparingImage(int current, int total) {
+    return '$totalটির মধ্যে $current নম্বর ছবি তৈরি হচ্ছে…';
+  }
+
+  @override
+  String get sharePrepareFailed => 'ছবিগুলো তৈরি করা যায়নি।';
+
+  @override
+  String shareAsImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ছবি শেয়ার করুন',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSaveImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ছবি সংরক্ষণ করুন',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSavePartial(int saved, int total) {
+    return '$totalটির মধ্যে $savedটি ছবি সংরক্ষিত হয়েছে। বাকিগুলোর জন্য আবার চেষ্টা করুন।';
+  }
+
+  @override
+  String sharePageOf(int current, int total) {
+    return '$totalটির মধ্যে $current নম্বর পৃষ্ঠা';
+  }
+
+  @override
+  String get shareFormatFailed => 'ব্যর্থ';
+
+  @override
+  String get shareStyle => 'শৈলী';
+
+  @override
+  String get shareSprigs => 'ফানুসের রাত';
+
+  @override
+  String get shareGarland => 'ফানুসের মালা';
+
+  @override
+  String get shareTiles => 'আন্দালুসীয় জেলিজ';
+
+  @override
+  String get sharePlaster => 'আন্দালুসীয় খোদাই';
+
+  @override
+  String get shareEbru => 'এব্রু';
+
+  @override
+  String get shareIznik => 'ইজনিকের ফুল';
+
+  @override
+  String get shareMidnight => 'মধ্যরাত';
+
+  @override
+  String get shareDawn => 'ভোর';
+
+  @override
+  String get shareDusk => 'গোধূলি';
+
+  @override
+  String get shareJasmine => 'জুঁই';
+
+  @override
+  String get shareAlabaster => 'শ্বেতপাথর';
+
+  @override
+  String get shareAlhambra => 'আলহামব্রা';
+
+  @override
+  String get shareTerracotta => 'পোড়ামাটি';
+
+  @override
+  String get shareRose => 'গোলাপ';
+
+  @override
+  String get sharePeacock => 'ময়ূর';
+
+  @override
+  String get shareTurquoise => 'ফিরোজা';
+
+  @override
+  String get shareSaffron => 'জাফরান';
+
+  @override
+  String get sharePorcelain => 'চিনামাটি';
+
+  @override
+  String get shareCobalt => 'কোবাল্ট নীল';
+
+  @override
+  String get shareCeladon => 'ফিকে সবুজ';
+
+  @override
+  String get shareDome => 'আলোর গম্বুজ';
+
+  @override
+  String get shareMashrabiya => 'মাশরাবিয়া';
+
+  @override
+  String get shareHoney => 'মধুরঙা';
+
+  @override
+  String get shareRoseDusk => 'গোলাপি গোধূলি';
+
+  @override
+  String get shareNight => 'রাত';
+
+  @override
+  String get sharePattern => 'নকশা';
+
+  @override
+  String get prayerDayUnavailable => 'এই তারিখের জন্য উপলব্ধ নয়';
+
+  @override
+  String get prayerDayNext => 'পরের দিন';
+
+  @override
+  String get prayerDayPrevious => 'আগের দিন';
+
+  @override
+  String get shareHoneycomb => 'মৌচাক';
+
+  @override
+  String get shareBasraBays => 'বসরার ঝুলবারান্দা';
+
+  @override
+  String get shareQuatrefoil => 'চার পাপড়ি';
+
+  @override
+  String get shareSahrawi => 'সাহরাওয়ি';
+
+  @override
+  String get shareRoseLight => 'গোলাপি আলো';
+
+  @override
+  String get shareLapis => 'লাজবর্দ';
+
+  @override
+  String get shareViolet => 'বেগুনি';
+
+  @override
+  String get shareAlmanac => 'পঞ্জিকার পাতা';
+
+  @override
+  String get shareParchment => 'পার্চমেন্ট';
+
+  @override
+  String get shareInk => 'কালি';
+
+  @override
+  String get shareFontsDownloading => 'ফন্ট ডাউনলোড হচ্ছে… নমুনায় আমিরি ফন্ট';
+
+  @override
+  String get shareFontsFailed => 'ফন্ট পাওয়া যায়নি। আমিরি ব্যবহার করা হচ্ছে।';
+
+  @override
+  String shareSurahTitle(String name) {
+    return 'সূরা $name';
+  }
+
+  @override
+  String get videoTypeRecitation => 'তিলাওয়াত';
+
+  @override
+  String get videoTypeMushaf => 'মুসহাফে অনুসরণ';
+
+  @override
+  String get videoTypeLoop => 'একটি আয়াতের লুপ';
+
+  @override
+  String get videoLook => 'রূপ';
+
+  @override
+  String get videoLookHighPass => 'উঁচু গিরিপথ';
+
+  @override
+  String get videoLookCaravanserai => 'সরাইখানা';
+
+  @override
+  String get videoLookSunflowers => 'গোধূলিতে সূর্যমুখী';
+
+  @override
+  String get videoLookIznik => 'ইজনিক';
+
+  @override
+  String get videoLookDamask => 'দামেস্কি';
+
+  @override
+  String get videoLookRoseFountain => 'গোলাপ ফোয়ারা';
+
+  @override
+  String get videoOptions => 'বিকল্প';
+
+  @override
+  String get videoClosingFrame => 'সমাপনী ফ্রেম';
+
+  @override
+  String get videoQuality => 'মান';
+
+  @override
+  String get videoSplit => 'অংশে ভাগ করুন';
+
+  @override
+  String get videoSplitHint => 'প্রতিটি অংশ পূর্ণ আয়াতে শেষ হয়।';
+
+  @override
+  String get videoPreviewBusy => 'প্রিভিউ তৈরি হচ্ছে…';
+
+  @override
+  String get videoPreviewLater => 'বর্তমান ভিডিও শেষ হলে প্রিভিউ ফিরে আসবে।';
+
+  @override
+  String get videoPreviewFailed => 'প্রিভিউ তৈরি করা যায়নি।';
+
+  @override
+  String get videoStart => 'ভিডিও তৈরি করুন';
+
+  @override
+  String videoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count মিনিট',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSeconds(int count) {
+    return '$count সেকেন্ড';
+  }
+
+  @override
+  String get videoMaking => 'আপনার ভিডিও তৈরি হচ্ছে';
+
+  @override
+  String get videoQueued => 'আগের ভিডিওর জন্য অপেক্ষা করছে';
+
+  @override
+  String videoPartOf(String index, String count) {
+    return 'অংশ $index/$count';
+  }
+
+  @override
+  String get videoEstimating => 'বাকি সময় হিসাব হচ্ছে…';
+
+  @override
+  String videoTimeLeft(String time) {
+    return '$time বাকি';
+  }
+
+  @override
+  String get videoCancelled => 'বাতিল হয়েছে';
+
+  @override
+  String get videoMakeAgain => 'আবার তৈরি করুন';
+
+  @override
+  String get videoReady => 'আপনার ভিডিও প্রস্তুত';
+
+  @override
+  String videoPartsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি অংশ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSaving(int done, int total) {
+    return '$totalটির মধ্যে $doneটি সংরক্ষণ হচ্ছে…';
+  }
+
+  @override
+  String get videoSavedGallery => 'গ্যালারিতে সংরক্ষিত';
+
+  @override
+  String get videoSavedDownloads => 'ডাউনলোডসে সংরক্ষিত';
+
+  @override
+  String get videoSaveDenied =>
+      'ভিডিও সংরক্ষণ করতে হুদার আপনার ছবিতে অ্যাক্সেস প্রয়োজন। সেটিংসে অনুমতি দিতে পারেন।';
+
+  @override
+  String get videoSaveUnavailable =>
+      'এই ডিভাইসে ভিডিও সংরক্ষণ করা যায় না। বরং শেয়ার করুন।';
+
+  @override
+  String get videoSaveFailed => 'ভিডিও সংরক্ষণ করা যায়নি।';
+
+  @override
+  String videoSavePartial(int saved, int total) {
+    return '$totalটির মধ্যে $savedটি সংরক্ষিত।';
+  }
+
+  @override
+  String get videoNotFinished => 'আপনার ভিডিও শেষ হয়নি';
+
+  @override
+  String get videoFailOffline => 'তিলাওয়াত ডাউনলোড করা যায়নি। সংযোগ দেখুন।';
+
+  @override
+  String get videoFailAudio => 'তিলাওয়াত ডাউনলোড করা যায়নি।';
+
+  @override
+  String get videoFailStorage => 'এই ভিডিওর জন্য যথেষ্ট জায়গা নেই।';
+
+  @override
+  String get videoFailStalled => 'ভিডিও এনকোডার সাড়া দিচ্ছে না।';
+
+  @override
+  String get videoFailInterrupted =>
+      'ভিডিও শেষ হওয়ার আগে হুদা বন্ধ হয়ে গেছে।';
+
+  @override
+  String get videoFailUnsupported => 'এই ডিভাইস ভিডিও তৈরি করতে পারে না।';
+
+  @override
+  String get videoFailOther => 'ভিডিও তৈরির সময় কিছু ভুল হয়েছে।';
+
+  @override
+  String videoPillMaking(String percent) {
+    return 'আপনার ভিডিও তৈরি হচ্ছে, $percent';
+  }
+
+  @override
+  String get videoPillReady => 'ভিডিও প্রস্তুত';
+
+  @override
+  String get videoPillFailed => 'ভিডিও থেমে গেছে';
+
+  @override
+  String get videoChannel => 'ভিডিও';
+
+  @override
+  String videoNotifyMaking(String title) {
+    return 'আপনার ভিডিও তৈরি হচ্ছে: $title';
+  }
+
+  @override
+  String videoNotifyDone(String title) {
+    return '$title। শেয়ার করতে ট্যাপ করুন';
+  }
+
+  @override
+  String videoNotifyDoneParts(String title, String parts) {
+    return '$title: $parts। শেয়ার করতে ট্যাপ করুন';
+  }
+
+  @override
+  String videoNotifyFailedOffline(String title) {
+    return '$title: তিলাওয়াতের জন্য সংযোগ নেই। আবার চেষ্টা করতে ট্যাপ করুন';
+  }
+
+  @override
+  String videoNotifyFailed(String title) {
+    return '$title। কারণ দেখতে ট্যাপ করুন';
+  }
+
+  @override
+  String get videoNotifyPaused => 'ভিডিও থেমে আছে';
+
+  @override
+  String videoNotifyPausedBody(String title) {
+    return 'হুদা খুললে $title আবার চলবে';
+  }
+
+  @override
+  String get videoNotifyPausedOpen => 'থেমে আছে। চালিয়ে যেতে হুদা খুলুন';
+
+  @override
+  String get videoFilmRecitedBy => 'ক্বারী';
+
+  @override
+  String videoFilmAyah(String number) {
+    return 'আয়াত $number';
+  }
+
+  @override
+  String videoFilmAyat(String first, String last) {
+    return 'আয়াত $first–$last';
+  }
+
+  @override
+  String videoFilmPage(String number) {
+    return 'পৃষ্ঠা $number';
+  }
+
+  @override
+  String get videoModeImage => 'ছবি';
+
+  @override
+  String get videoModeVideo => 'ভিডিও';
+
+  @override
+  String get videoSound => 'অডিও';
+
+  @override
+  String get videoReciter => 'ক্বারী';
+
+  @override
+  String get videoPreview => 'প্রিভিউ';
+
+  @override
+  String get videoPlay => 'চালান';
+
+  @override
+  String videoToMake(String time) {
+    return 'তৈরি হতে প্রায় $time';
+  }
+
+  @override
+  String get videoForOneAyah => 'একটি আয়াতের জন্য';
+
+  @override
+  String get videoTooLongToLoop => 'লুপের জন্য অনেক লম্বা';
+
+  @override
+  String get videoFaster => 'দ্রুত তৈরি হয়';
+
+  @override
+  String get videoRecited => 'তিলাওয়াতসহ';
+
+  @override
+  String get videoSilent => 'নীরব';
+
+  @override
+  String get videoPreparingAudio => 'তিলাওয়াত প্রস্তুত হচ্ছে';
+
+  @override
+  String get videoPausedShort => 'থামানো আছে';
+
+  @override
+  String videoIosPauses(String device) {
+    return 'হুদা ব্যাকগ্রাউন্ডে থাকলে $device এটি থামিয়ে রাখে।';
+  }
+
+  @override
+  String get videoIosBack => 'আপনি দূরে থাকায় থেমেছিল। এখন চলছে।';
+
+  @override
+  String get videoAskTitle => 'প্রস্তুত হলে জানাব?';
+
+  @override
+  String get videoNotNow => 'এখন নয়';
+
+  @override
+  String get videoAllow => 'অনুমতি দিন';
+
+  @override
+  String get videoKeepReading => 'পড়তে থাকুন';
+
+  @override
+  String get videoBackToCards => 'কার্ডে ফিরুন';
+
+  @override
+  String get videoStopTitle => 'এই ভিডিও থামাবেন?';
+
+  @override
+  String get videoStopBody => 'এ পর্যন্ত যা তৈরি হয়েছে তা রাখা হবে না।';
+
+  @override
+  String get videoStop => 'থামান';
+
+  @override
+  String get videoKeepMaking => 'তৈরি চালিয়ে যান';
+
+  @override
+  String videoPart(String number) {
+    return 'অংশ $number';
+  }
+
+  @override
+  String get videoParts => 'অংশগুলো';
+
+  @override
+  String get videoKeptDay => 'হুদায় এক দিন থাকে';
+
+  @override
+  String videoShareParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি অংশ শেয়ার করুন',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoSavingOne => 'সংরক্ষণ হচ্ছে…';
+
+  @override
+  String get videoSavedPhotos => 'ফটোতে সংরক্ষিত';
+
+  @override
+  String get videoSavedVideosFolder => 'সংরক্ষিত: ভিডিও › Huda';
+
+  @override
+  String get videoSaveNoAnswer => 'গ্যালারি সাড়া দিচ্ছে না।';
+
+  @override
+  String get videoNotMade => 'ভিডিও তৈরি হয়নি';
+
+  @override
+  String videoTry720(String quality) {
+    return '$quality চেষ্টা করুন';
+  }
+
+  @override
+  String get videoCancelledBody =>
+      'আপনি এই ভিডিও বাতিল করেছেন। কিছুই রাখা হয়নি।';
+
+  @override
+  String videoPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String videoPillProgress(String percent) {
+    return 'ভিডিও $percent';
+  }
+
+  @override
+  String get videoOpenToContinue => 'চালিয়ে যেতে হুদা খুলুন';
+
+  @override
+  String get videoOpenFolder => 'ফোল্ডার খুলুন';
+
+  @override
+  String videoPartPlay(String part, String duration) {
+    return '$part, $duration, চালান';
+  }
+
+  @override
+  String videoHoursMinutes(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours ঘণ্টা',
+      one: '$hours ঘণ্টা',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: ' $minutes মিনিট',
+      one: ' $minutes মিনিট',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get videoFinishing => 'ভিডিও শেষ করা হচ্ছে…';
+
+  @override
+  String get videoNeedsMushaf => 'আগে একটি মুসহাফ ডাউনলোড করুন';
+
+  @override
+  String get videoMushafHafs => 'হাফস';
+
+  @override
+  String get videoMushafTajweed => 'তাজবিদ';
+
+  @override
+  String get videoMushafIndopak => 'ইন্দো-পাক';
+
+  @override
+  String get videoPlayFailed => 'ভিডিওটি খোলা যায়নি';
 }

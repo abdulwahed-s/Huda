@@ -6,5 +6,9 @@
     <string name="miqaat_lock_message">Это приложение заблокировано во время фокусировки.\nВыполните цель Микаат, чтобы разблокировать.</string>
     <string name="miqaat_lock_goal_info">Проведите %d минут в Худа\nчтобы разблокировать все приложения для этого периода</string>
     <string name="miqaat_lock_open_huda">Открыть Худа</string>
-    <string name="miqaat_lock_go_back">Вернуться на главную</string>
+    <string name="miqaat_lock_go_back">На главный экран</string>
+    <string name="miqaat_lock_until">Микаат · до %1$s</string>
+    <string name="miqaat_lock_resting">%1$s отдыхает</string>
+    <string name="miqaat_lock_progress">%1$s из %2$s мин в Huda. Ещё %3$s мин — и приложения откроются.</string>
+    <string name="miqaat_lock_window_ends">Окно закончится в %1$s, раньше цели. Тогда приложения и откроются.</string>
 </resources>

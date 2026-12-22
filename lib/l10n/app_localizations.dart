@@ -114,6 +114,1098 @@ abstract class AppLocalizations {
     Locale('ur'),
   ];
 
+  /// No description provided for @occasionRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Open today’s reading'**
+  String get occasionRead;
+
+  /// No description provided for @occasionFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu’ah'**
+  String get occasionFriday;
+
+  /// No description provided for @occasionFridayEve.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday eve'**
+  String get occasionFridayEve;
+
+  /// No description provided for @occasionSalawat.
+  ///
+  /// In en, this message translates to:
+  /// **'Send blessings upon the Prophet ﷺ.'**
+  String get occasionSalawat;
+
+  /// No description provided for @occasionDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment for du‘a.'**
+  String get occasionDua;
+
+  /// No description provided for @occasionRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan Kareem'**
+  String get occasionRamadan;
+
+  /// No description provided for @occasionFitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid Mubarak'**
+  String get occasionFitr;
+
+  /// No description provided for @occasionAdha.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid Mubarak'**
+  String get occasionAdha;
+
+  /// No description provided for @occasionFirstTen.
+  ///
+  /// In en, this message translates to:
+  /// **'The first ten days'**
+  String get occasionFirstTen;
+
+  /// No description provided for @occasionAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashura'**
+  String get occasionAshura;
+
+  /// No description provided for @occasionMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday’s fast'**
+  String get occasionMonday;
+
+  /// No description provided for @occasionThursday.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday’s fast'**
+  String get occasionThursday;
+
+  /// No description provided for @occasionWhiteMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'A white day on Monday'**
+  String get occasionWhiteMonday;
+
+  /// No description provided for @occasionWhiteThursday.
+  ///
+  /// In en, this message translates to:
+  /// **'A white day on Thursday'**
+  String get occasionWhiteThursday;
+
+  /// Opening of a sacred month on Home. The month name is localized.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} begins'**
+  String occasionMonth(String month);
+
+  /// No description provided for @occasionRamadanWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah accept your fasts.'**
+  String get occasionRamadanWish;
+
+  /// No description provided for @occasionLastWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May you find Laylat al-Qadr.'**
+  String get occasionLastWish;
+
+  /// No description provided for @occasionFitrWish.
+  ///
+  /// In en, this message translates to:
+  /// **'Joy to you this Eid al‑Fitr.'**
+  String get occasionFitrWish;
+
+  /// No description provided for @occasionAdhaWish.
+  ///
+  /// In en, this message translates to:
+  /// **'Peace to you this Eid al‑Adha.'**
+  String get occasionAdhaWish;
+
+  /// No description provided for @occasionArafahWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah answer your du‘a.'**
+  String get occasionArafahWish;
+
+  /// No description provided for @occasionFirstWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May Dhul Hijjah bring you closer to Allah.'**
+  String get occasionFirstWish;
+
+  /// No description provided for @occasionAshuraWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah grant you forgiveness.'**
+  String get occasionAshuraWish;
+
+  /// No description provided for @occasionTashreeqWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May joy and gratitude fill your home.'**
+  String get occasionTashreeqWish;
+
+  /// No description provided for @occasionWhiteWish.
+  ///
+  /// In en, this message translates to:
+  /// **'If you’re fasting, may it be easy.'**
+  String get occasionWhiteWish;
+
+  /// No description provided for @occasionFastWish.
+  ///
+  /// In en, this message translates to:
+  /// **'If you fast, may Allah give you strength.'**
+  String get occasionFastWish;
+
+  /// No description provided for @occasionMonthWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May this sacred month bring you peace.'**
+  String get occasionMonthWish;
+
+  /// No description provided for @occasionFridayGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment to send blessings upon the Prophet ﷺ and pray for someone you love.'**
+  String get occasionFridayGuide;
+
+  /// No description provided for @occasionLastGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Seek Laylat al-Qadr on the odd nights. Make time for prayer, even if it’s only a little.'**
+  String get occasionLastGuide;
+
+  /// No description provided for @occasionArafahGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Make time for du‘a and remembrance today. The fast of Arafah is for those who are not performing Hajj.'**
+  String get occasionArafahGuide;
+
+  /// No description provided for @occasionWhiteGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'The white days fall on the 13th, 14th and 15th of the Hijri month. Fast as you are able.'**
+  String get occasionWhiteGuide;
+
+  /// No description provided for @occasionFastGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting on Mondays and Thursdays is voluntary. If you plan to fast, there’s time for suhoor before Fajr.'**
+  String get occasionFastGuide;
+
+  /// No description provided for @occasionMondayGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'This Monday is also a white day. If you’re able to fast, set aside some time for remembrance and du‘a.'**
+  String get occasionMondayGuide;
+
+  /// No description provided for @occasionThursdayGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'This Thursday is also a white day. If you’re able to fast, set aside some time for remembrance and du‘a.'**
+  String get occasionThursdayGuide;
+
+  /// Opening of a sacred month on Home. The month name is localized.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} is one of the sacred months. Take care to avoid wronging yourself or others.'**
+  String occasionMonthGuide(String month);
+
+  /// No description provided for @occasionMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it a card'**
+  String get occasionMake;
+
+  /// No description provided for @occasionPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the words'**
+  String get occasionPick;
+
+  /// No description provided for @occasionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Open editor'**
+  String get occasionEdit;
+
+  /// No description provided for @occasionRamadanChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan’s arrival, the last ten nights or breaking the fast?'**
+  String get occasionRamadanChoice;
+
+  /// No description provided for @occasionCustomary.
+  ///
+  /// In en, this message translates to:
+  /// **'Customary greeting'**
+  String get occasionCustomary;
+
+  /// No description provided for @occasionWord03.
+  ///
+  /// In en, this message translates to:
+  /// **'An hour for du‘a'**
+  String get occasionWord03;
+
+  /// No description provided for @occasionWord03b.
+  ///
+  /// In en, this message translates to:
+  /// **'After Asr'**
+  String get occasionWord03b;
+
+  /// No description provided for @occasionWord04.
+  ///
+  /// In en, this message translates to:
+  /// **'Bathing and going early'**
+  String get occasionWord04;
+
+  /// No description provided for @occasionWord04b.
+  ///
+  /// In en, this message translates to:
+  /// **'At the mosque doors'**
+  String get occasionWord04b;
+
+  /// No description provided for @occasionWord04c.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfume and listening attentively'**
+  String get occasionWord04c;
+
+  /// No description provided for @occasionWord05.
+  ///
+  /// In en, this message translates to:
+  /// **'The gates of Paradise'**
+  String get occasionWord05;
+
+  /// No description provided for @occasionWord05b.
+  ///
+  /// In en, this message translates to:
+  /// **'A blessed month'**
+  String get occasionWord05b;
+
+  /// No description provided for @occasionWord05c.
+  ///
+  /// In en, this message translates to:
+  /// **'The month of the Qur’an'**
+  String get occasionWord05c;
+
+  /// No description provided for @occasionWord06.
+  ///
+  /// In en, this message translates to:
+  /// **'A prayer for pardon'**
+  String get occasionWord06;
+
+  /// No description provided for @occasionWord06b.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer through the night'**
+  String get occasionWord06b;
+
+  /// No description provided for @occasionWord06c.
+  ///
+  /// In en, this message translates to:
+  /// **'Seeking Laylat al-Qadr'**
+  String get occasionWord06c;
+
+  /// No description provided for @occasionWord08.
+  ///
+  /// In en, this message translates to:
+  /// **'Good deeds'**
+  String get occasionWord08;
+
+  /// No description provided for @occasionWord08b.
+  ///
+  /// In en, this message translates to:
+  /// **'The dawn and ten nights'**
+  String get occasionWord08b;
+
+  /// No description provided for @occasionWord09.
+  ///
+  /// In en, this message translates to:
+  /// **'Ibn Mas‘ud’s takbir'**
+  String get occasionWord09;
+
+  /// No description provided for @occasionWord09b.
+  ///
+  /// In en, this message translates to:
+  /// **'Salman’s takbir'**
+  String get occasionWord09b;
+
+  /// No description provided for @occasionWord10.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting for non-pilgrims'**
+  String get occasionWord10;
+
+  /// No description provided for @occasionWord10b.
+  ///
+  /// In en, this message translates to:
+  /// **'Freedom from the Fire'**
+  String get occasionWord10b;
+
+  /// No description provided for @occasionWord13.
+  ///
+  /// In en, this message translates to:
+  /// **'The fast of Ashura'**
+  String get occasionWord13;
+
+  /// No description provided for @occasionWord13b.
+  ///
+  /// In en, this message translates to:
+  /// **'The ninth of Muharram'**
+  String get occasionWord13b;
+
+  /// No description provided for @occasionWord13c.
+  ///
+  /// In en, this message translates to:
+  /// **'The Prophet’s example'**
+  String get occasionWord13c;
+
+  /// No description provided for @occasionWord16.
+  ///
+  /// In en, this message translates to:
+  /// **'When deeds are presented'**
+  String get occasionWord16;
+
+  /// No description provided for @occasionWord16b.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting on Mondays and Thursdays'**
+  String get occasionWord16b;
+
+  /// No description provided for @occasionWord17.
+  ///
+  /// In en, this message translates to:
+  /// **'Which days to fast'**
+  String get occasionWord17;
+
+  /// No description provided for @occasionWord17b.
+  ///
+  /// In en, this message translates to:
+  /// **'The reward of fasting'**
+  String get occasionWord17b;
+
+  /// No description provided for @occasionWord17c.
+  ///
+  /// In en, this message translates to:
+  /// **'Three days each month'**
+  String get occasionWord17c;
+
+  /// No description provided for @occasionWordEid.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid Mubarak'**
+  String get occasionWordEid;
+
+  /// No description provided for @occasionWordAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'A prayer for acceptance'**
+  String get occasionWordAccept;
+
+  /// No description provided for @occasionRefSalawat.
+  ///
+  /// In en, this message translates to:
+  /// **'Abu Dawud 1531 · Sahih (al-Albani)'**
+  String get occasionRefSalawat;
+
+  /// No description provided for @occasionRefKahf.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Jami’ 6470 · al-Albani'**
+  String get occasionRefKahf;
+
+  /// No description provided for @occasionRefHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Bukhari 935'**
+  String get occasionRefHour;
+
+  /// No description provided for @occasionRefAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'an-Nasa’i 1389 · Sahih (Darussalam)'**
+  String get occasionRefAsr;
+
+  /// No description provided for @occasionRefGates.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Muslim 1079a'**
+  String get occasionRefGates;
+
+  /// No description provided for @occasionRefPardon.
+  ///
+  /// In en, this message translates to:
+  /// **'Ibn Majah 3850 · Sahih (al-Albani)'**
+  String get occasionRefPardon;
+
+  /// No description provided for @occasionRefIftar.
+  ///
+  /// In en, this message translates to:
+  /// **'Abu Dawud 2357 · Hasan (al-Albani)'**
+  String get occasionRefIftar;
+
+  /// No description provided for @occasionRefGoodDeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'al-Tirmidhi 757 · Sahih'**
+  String get occasionRefGoodDeeds;
+
+  /// No description provided for @occasionRefMasud.
+  ///
+  /// In en, this message translates to:
+  /// **'Ibn Mas‘ud · Musannaf Ibn Abi Shaybah 5751 · Sahih chain'**
+  String get occasionRefMasud;
+
+  /// No description provided for @occasionRefSalman.
+  ///
+  /// In en, this message translates to:
+  /// **'Salman · Musannaf ‘Abd al-Razzaq 20581 · Sahih chain'**
+  String get occasionRefSalman;
+
+  /// No description provided for @occasionRefExpiation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Muslim 1162a'**
+  String get occasionRefExpiation;
+
+  /// No description provided for @occasionRefEid.
+  ///
+  /// In en, this message translates to:
+  /// **'Companions’ practice · Ibn Hajar, Juz’ fi al-Tahni’a fi al-A‘yad · Hasan'**
+  String get occasionRefEid;
+
+  /// No description provided for @occasionRefAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Muslim 1134a'**
+  String get occasionRefAshura;
+
+  /// No description provided for @occasionRefMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Bukhari 4662'**
+  String get occasionRefMonths;
+
+  /// No description provided for @occasionRefFast.
+  ///
+  /// In en, this message translates to:
+  /// **'al-Tirmidhi 747 · Sahih (al-Albani)'**
+  String get occasionRefFast;
+
+  /// No description provided for @occasionRefWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'al-Tirmidhi 745 · Sahih (al-Albani)'**
+  String get occasionRefWeekly;
+
+  /// No description provided for @occasionRefWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'al-Tirmidhi 761 · Hasan'**
+  String get occasionRefWhite;
+
+  /// No description provided for @occasionRefWhiteReward.
+  ///
+  /// In en, this message translates to:
+  /// **'an-Nasa’i 2420 · Hasan (al-Albani)'**
+  String get occasionRefWhiteReward;
+
+  /// No description provided for @cardsMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a card'**
+  String get cardsMake;
+
+  /// No description provided for @cardsClearFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t remove the saved name. It will stay hidden until you retry.'**
+  String get cardsClearFailed;
+
+  /// No description provided for @cardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get cardsTitle;
+
+  /// No description provided for @cardsFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu’ah'**
+  String get cardsFriday;
+
+  /// No description provided for @cardsSeasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasons'**
+  String get cardsSeasons;
+
+  /// No description provided for @cardsRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular Sunnah'**
+  String get cardsRegular;
+
+  /// No description provided for @cardsLife.
+  ///
+  /// In en, this message translates to:
+  /// **'Life events'**
+  String get cardsLife;
+
+  /// No description provided for @cardsPersonalise.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalise'**
+  String get cardsPersonalise;
+
+  /// No description provided for @cardsSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get cardsSeeAll;
+
+  /// No description provided for @cardsWording.
+  ///
+  /// In en, this message translates to:
+  /// **'Wording'**
+  String get cardsWording;
+
+  /// No description provided for @cardsSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get cardsSender;
+
+  /// No description provided for @cardsRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient'**
+  String get cardsRecipient;
+
+  /// No description provided for @cardsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String cardsFrom(Object name);
+
+  /// No description provided for @cardsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To {name}'**
+  String cardsTo(Object name);
+
+  /// No description provided for @cardsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards found'**
+  String get cardsNoMatch;
+
+  /// No description provided for @cardsSalawat.
+  ///
+  /// In en, this message translates to:
+  /// **'Blessings on the Prophet ﷺ'**
+  String get cardsSalawat;
+
+  /// No description provided for @cardsNight.
+  ///
+  /// In en, this message translates to:
+  /// **'A prayer for Laylat al-Qadr'**
+  String get cardsNight;
+
+  /// No description provided for @cardsDeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Good deeds in the first ten days'**
+  String get cardsDeeds;
+
+  /// No description provided for @cardsTitle01.
+  ///
+  /// In en, this message translates to:
+  /// **'Salawat'**
+  String get cardsTitle01;
+
+  /// No description provided for @cardsTitle02.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah al-Kahf'**
+  String get cardsTitle02;
+
+  /// No description provided for @cardsTitle03.
+  ///
+  /// In en, this message translates to:
+  /// **'The hour on Friday'**
+  String get cardsTitle03;
+
+  /// No description provided for @cardsTitle04.
+  ///
+  /// In en, this message translates to:
+  /// **'Going early'**
+  String get cardsTitle04;
+
+  /// No description provided for @cardsTitle05.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan begins'**
+  String get cardsTitle05;
+
+  /// No description provided for @cardsTitle06.
+  ///
+  /// In en, this message translates to:
+  /// **'The last ten nights'**
+  String get cardsTitle06;
+
+  /// No description provided for @cardsTitle07.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaking the fast'**
+  String get cardsTitle07;
+
+  /// No description provided for @cardsTitle08.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten days of Dhul Hijjah'**
+  String get cardsTitle08;
+
+  /// No description provided for @cardsTitle09.
+  ///
+  /// In en, this message translates to:
+  /// **'Takbir'**
+  String get cardsTitle09;
+
+  /// No description provided for @cardsTitle10.
+  ///
+  /// In en, this message translates to:
+  /// **'Arafah for non-pilgrims'**
+  String get cardsTitle10;
+
+  /// No description provided for @cardsTitle11.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Fitr'**
+  String get cardsTitle11;
+
+  /// No description provided for @cardsTitle12.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Adha'**
+  String get cardsTitle12;
+
+  /// No description provided for @cardsTitle13.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting on Ashura'**
+  String get cardsTitle13;
+
+  /// No description provided for @cardsTitle14.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting in Muharram'**
+  String get cardsTitle14;
+
+  /// No description provided for @cardsTitle15.
+  ///
+  /// In en, this message translates to:
+  /// **'The sacred months'**
+  String get cardsTitle15;
+
+  /// No description provided for @cardsTitle16.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday & Thursday'**
+  String get cardsTitle16;
+
+  /// No description provided for @cardsTitle17.
+  ///
+  /// In en, this message translates to:
+  /// **'The white days'**
+  String get cardsTitle17;
+
+  /// No description provided for @cardsTitle18.
+  ///
+  /// In en, this message translates to:
+  /// **'Wedding'**
+  String get cardsTitle18;
+
+  /// No description provided for @cardsTitle19.
+  ///
+  /// In en, this message translates to:
+  /// **'New baby'**
+  String get cardsTitle19;
+
+  /// No description provided for @cardsTitle20.
+  ///
+  /// In en, this message translates to:
+  /// **'Get well soon'**
+  String get cardsTitle20;
+
+  /// No description provided for @cardsTitle21.
+  ///
+  /// In en, this message translates to:
+  /// **'Condolences'**
+  String get cardsTitle21;
+
+  /// No description provided for @cardsTitle22.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe travels'**
+  String get cardsTitle22;
+
+  /// No description provided for @cardsTitle23.
+  ///
+  /// In en, this message translates to:
+  /// **'Suhoor'**
+  String get cardsTitle23;
+
+  /// No description provided for @cardsTitle24.
+  ///
+  /// In en, this message translates to:
+  /// **'Iftar for others'**
+  String get cardsTitle24;
+
+  /// No description provided for @cardsTitle25.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for the iftar'**
+  String get cardsTitle25;
+
+  /// No description provided for @cardsTitle26.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of Tashreeq'**
+  String get cardsTitle26;
+
+  /// No description provided for @cardsTitle27.
+  ///
+  /// In en, this message translates to:
+  /// **'Hajj & Umrah'**
+  String get cardsTitle27;
+
+  /// No description provided for @cardsTitle28.
+  ///
+  /// In en, this message translates to:
+  /// **'Six days of Shawwal'**
+  String get cardsTitle28;
+
+  /// No description provided for @cardsTitle29.
+  ///
+  /// In en, this message translates to:
+  /// **'Sha’ban'**
+  String get cardsTitle29;
+
+  /// No description provided for @cardsTitle30.
+  ///
+  /// In en, this message translates to:
+  /// **'The last third of the night'**
+  String get cardsTitle30;
+
+  /// No description provided for @cardsTitle31.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome home'**
+  String get cardsTitle31;
+
+  /// No description provided for @cardsTitle32.
+  ///
+  /// In en, this message translates to:
+  /// **'New home'**
+  String get cardsTitle32;
+
+  /// No description provided for @cardsTitle33.
+  ///
+  /// In en, this message translates to:
+  /// **'Exams & new starts'**
+  String get cardsTitle33;
+
+  /// No description provided for @cardsTitle34.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Islam'**
+  String get cardsTitle34;
+
+  /// No description provided for @cardsTitle35.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations'**
+  String get cardsTitle35;
+
+  /// No description provided for @cardsTitle36.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you'**
+  String get cardsTitle36;
+
+  /// No description provided for @cardsTitle37.
+  ///
+  /// In en, this message translates to:
+  /// **'I love you for Allah’s sake'**
+  String get cardsTitle37;
+
+  /// No description provided for @cardsTitle38.
+  ///
+  /// In en, this message translates to:
+  /// **'I prayed for you'**
+  String get cardsTitle38;
+
+  /// No description provided for @cardsTitle39.
+  ///
+  /// In en, this message translates to:
+  /// **'With hardship, ease'**
+  String get cardsTitle39;
+
+  /// No description provided for @cardsTitle40.
+  ///
+  /// In en, this message translates to:
+  /// **'For my parents'**
+  String get cardsTitle40;
+
+  /// No description provided for @cardsTitle41.
+  ///
+  /// In en, this message translates to:
+  /// **'A gift'**
+  String get cardsTitle41;
+
+  /// No description provided for @cardsTitle42.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for hosting'**
+  String get cardsTitle42;
+
+  /// No description provided for @cardsTitle43.
+  ///
+  /// In en, this message translates to:
+  /// **'A smile'**
+  String get cardsTitle43;
+
+  /// No description provided for @cardsShelfEid.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid & Hajj'**
+  String get cardsShelfEid;
+
+  /// No description provided for @cardsShelfKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind words'**
+  String get cardsShelfKind;
+
+  /// No description provided for @cardsShelfFasts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasts & sacred months'**
+  String get cardsShelfFasts;
+
+  /// Cards landing: the line above the title
+  ///
+  /// In en, this message translates to:
+  /// **'Send a good word'**
+  String get cardsEyebrow;
+
+  /// No description provided for @cardsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search: wedding, Eid, thank you…'**
+  String get cardsSearchHint;
+
+  /// No description provided for @cardsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get cardsToday;
+
+  /// No description provided for @cardsMakeThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this card'**
+  String get cardsMakeThis;
+
+  /// No description provided for @cardsRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent recently'**
+  String get cardsRecent;
+
+  /// Cards: how many cards a shelf or a search has
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String cardsCount(int count);
+
+  /// No description provided for @cardsNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get cardsNames;
+
+  /// No description provided for @cardsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get cardsOptional;
+
+  /// Card maker: under the To and From fields
+  ///
+  /// In en, this message translates to:
+  /// **'Empty names stay off the card. Your name stays on this device.'**
+  String get cardsNamesNote;
+
+  /// No description provided for @cardsSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send card'**
+  String get cardsSend;
+
+  /// No description provided for @shareSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get shareSend;
+
+  /// No description provided for @shareVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses'**
+  String get shareVerses;
+
+  /// No description provided for @occasionSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a card'**
+  String get occasionSend;
+
+  /// No description provided for @cardsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get cardsMore;
+
+  /// No description provided for @cardsMoreImage.
+  ///
+  /// In en, this message translates to:
+  /// **'As an image'**
+  String get cardsMoreImage;
+
+  /// No description provided for @cardsMoreText.
+  ///
+  /// In en, this message translates to:
+  /// **'As text'**
+  String get cardsMoreText;
+
+  /// No description provided for @cardsCopyImageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the picture into any chat'**
+  String get cardsCopyImageHint;
+
+  /// No description provided for @cardsWallpaperHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen, lock screen or both'**
+  String get cardsWallpaperHint;
+
+  /// No description provided for @cardsCopyTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The words and their source, to paste anywhere'**
+  String get cardsCopyTextHint;
+
+  /// No description provided for @cardsShareTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the words without the picture'**
+  String get cardsShareTextHint;
+
+  /// No description provided for @shareAyat.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayat'**
+  String get shareAyat;
+
+  /// No description provided for @sharePreparingRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get sharePreparingRange;
+
+  /// No description provided for @shareMushaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Mushaf'**
+  String get shareMushaf;
+
+  /// No description provided for @shareFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get shareFrom;
+
+  /// No description provided for @shareTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get shareTo;
+
+  /// No description provided for @shareStartDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Start ayah {value}. Decrease'**
+  String shareStartDecrease(String value);
+
+  /// No description provided for @shareStartIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Start ayah {value}. Increase'**
+  String shareStartIncrease(String value);
+
+  /// No description provided for @shareEndDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'End ayah {value}. Decrease'**
+  String shareEndDecrease(String value);
+
+  /// No description provided for @shareEndIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'End ayah {value}. Increase'**
+  String shareEndIncrease(String value);
+
+  /// Choose ayah sheet title when picking where the range starts
+  ///
+  /// In en, this message translates to:
+  /// **'From ayah'**
+  String get shareFromAyah;
+
+  /// Choose ayah sheet title when picking where the range ends
+  ///
+  /// In en, this message translates to:
+  /// **'To ayah'**
+  String get shareToAyah;
+
+  /// Choose ayah sheet: search field hint (an ayah number jumps to it, a word filters)
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah number or a word from it'**
+  String get shareAyahSearchHint;
+
+  /// Accessibility hint on the From/To numbers: a tap opens the ayah list
+  ///
+  /// In en, this message translates to:
+  /// **'Choose ayah'**
+  String get shareChooseAyah;
+
+  /// No description provided for @sharePageShort.
+  ///
+  /// In en, this message translates to:
+  /// **'p.'**
+  String get sharePageShort;
+
   /// Title of the update-available dialog
   ///
   /// In en, this message translates to:
@@ -1475,6 +2567,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown Surah'**
   String get unknownSurah;
+
+  /// No description provided for @shareDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Huda: https://huda.awrs.me/download'**
+  String get shareDownload;
+
+  /// No description provided for @shareCopyImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy image'**
+  String get shareCopyImage;
+
+  /// No description provided for @shareCopyPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy page {page}'**
+  String shareCopyPage(String page);
+
+  /// No description provided for @shareCopying.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying…'**
+  String get shareCopying;
+
+  /// No description provided for @shareImageCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Image copied'**
+  String get shareImageCopied;
+
+  /// No description provided for @shareCopyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Image copying isn’t available.'**
+  String get shareCopyUnavailable;
+
+  /// No description provided for @shareCopyInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the image instead.'**
+  String get shareCopyInstead;
+
+  /// No description provided for @shareImageCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t copy the image. Try again.'**
+  String get shareImageCopyFailed;
+
+  /// No description provided for @shareCopyUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t confirm the copy. Try again.'**
+  String get shareCopyUnconfirmed;
+
+  /// No description provided for @shareWallpaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as wallpaper'**
+  String get shareWallpaper;
+
+  /// No description provided for @shareFit.
+  ///
+  /// In en, this message translates to:
+  /// **'The full page fits on a matching background.'**
+  String get shareFit;
+
+  /// No description provided for @shareZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone may zoom the image.'**
+  String get shareZoom;
+
+  /// No description provided for @shareHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get shareHome;
+
+  /// No description provided for @shareLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get shareLock;
+
+  /// No description provided for @shareBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get shareBoth;
+
+  /// No description provided for @shareSetHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Set home screen'**
+  String get shareSetHome;
+
+  /// No description provided for @shareSetLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Set lock screen'**
+  String get shareSetLock;
+
+  /// No description provided for @shareSetBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Set both screens'**
+  String get shareSetBoth;
+
+  /// No description provided for @shareSettingHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting home screen…'**
+  String get shareSettingHome;
+
+  /// No description provided for @shareSettingLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting lock screen…'**
+  String get shareSettingLock;
+
+  /// No description provided for @shareSettingBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting both screens…'**
+  String get shareSettingBoth;
+
+  /// No description provided for @shareHomeSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen wallpaper set'**
+  String get shareHomeSet;
+
+  /// No description provided for @shareLockSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock screen wallpaper set'**
+  String get shareLockSet;
+
+  /// No description provided for @shareBothSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper set on both screens'**
+  String get shareBothSet;
+
+  /// No description provided for @sharePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your administrator blocks wallpaper changes.'**
+  String get sharePolicy;
+
+  /// No description provided for @shareDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Android denied permission to change the wallpaper.'**
+  String get shareDenied;
+
+  /// No description provided for @shareWallpaperFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t write the wallpaper. Try again.'**
+  String get shareWallpaperFailed;
+
+  /// No description provided for @shareWallpaperZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Android didn’t set the wallpaper.'**
+  String get shareWallpaperZero;
+
+  /// No description provided for @shareWallpaperUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t confirm the change. Check your wallpaper.'**
+  String get shareWallpaperUnknown;
+
+  /// No description provided for @shareWallpaperUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper changes aren’t available.'**
+  String get shareWallpaperUnavailable;
+
+  /// No description provided for @shareResized.
+  ///
+  /// In en, this message translates to:
+  /// **'The display changed. Check the fit and select a screen again.'**
+  String get shareResized;
+
+  /// No description provided for @shareCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t copy the text. Try again.'**
+  String get shareCopyFailed;
 
   /// Localized attribution and download link appended to all shared content
   ///
@@ -4176,6 +5460,48 @@ abstract class AppLocalizations {
   /// **'Bug fixes and stability improvements.'**
   String get whatsNew510Feature3;
 
+  /// What's new feature 1 for v5.2.0 (Numerals and Time format)
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how numbers and times look across Huda: Arabic, Urdu, Bengali or Western digits, in 12- or 24-hour time.'**
+  String get whatsNew520Feature1;
+
+  /// What's new feature 2 for v5.2.0 (Android and iOS widgets)
+  ///
+  /// In en, this message translates to:
+  /// **'Redesigned Prayer and Quran widgets.'**
+  String get whatsNew520Feature2Mobile;
+
+  /// What's new feature 2 for v5.2.0 (macOS widgets and menu bar)
+  ///
+  /// In en, this message translates to:
+  /// **'Redesigned Prayer and Quran widgets, menu bar and prayer panel.'**
+  String get whatsNew520Feature2macOS;
+
+  /// What's new feature 2 for v5.2.0 (Windows taskbar and flyout)
+  ///
+  /// In en, this message translates to:
+  /// **'A redesigned taskbar countdown and prayer panel.'**
+  String get whatsNew520Feature2Windows;
+
+  /// What's new feature 3 for v5.2.0 (Jumu'ah and live countdowns)
+  ///
+  /// In en, this message translates to:
+  /// **'Fridays now show Jumu\'ah, and countdowns tick live.'**
+  String get whatsNew520Feature3;
+
+  /// What's new feature 4 for v5.2.0 (Home themes and checklist)
+  ///
+  /// In en, this message translates to:
+  /// **'Two refreshed Home themes, and you can now update yesterday\'s checklist.'**
+  String get whatsNew520Feature4;
+
+  /// What's new feature 5 for v5.2.0 (bug fixes)
+  ///
+  /// In en, this message translates to:
+  /// **'Bug fixes and stability improvements.'**
+  String get whatsNew520Feature5;
+
   /// Shows the number of available downloaded books
   ///
   /// In en, this message translates to:
@@ -5199,19 +6525,19 @@ abstract class AppLocalizations {
   /// Arabic text of hadith for Eid al-Fitr dialog
   ///
   /// In en, this message translates to:
-  /// **'لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِندَ فِطْرِهِ، وَفَرْحَةٌ عِندَ لِقَاءِ رَبِّهِ'**
+  /// **'يَا أَبَا بَكْرٍ، إِنَّ لِكُلِّ قَوْمٍ عِيدًا، وَهَذَا عِيدُنَا'**
   String get eventEidAlFitrArabic;
 
   /// Translation of Eid al-Fitr hadith
   ///
   /// In en, this message translates to:
-  /// **'The fasting person has two moments of joy: one when breaking the fast, and one when meeting his Lord.'**
+  /// **'O Abu Bakr! There is an \'Id for every nation and this is our \'Id.'**
   String get eventEidAlFitrTranslation;
 
   /// Source reference for Eid al-Fitr hadith
   ///
   /// In en, this message translates to:
-  /// **'Bukhari & Muslim'**
+  /// **'Sahih al-Bukhari 952'**
   String get eventEidAlFitrSource;
 
   /// Arabic text of Quran 22:37 for Eid al-Adha dialog
@@ -6189,7 +7515,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeQuranJourneyDescription.
   ///
   /// In en, this message translates to:
-  /// **'Quran reading and Khatma progress first.'**
+  /// **'Today’s ayah first, then your reading and Khatma.'**
   String get themeQuranJourneyDescription;
 
   /// No description provided for @onHome.
@@ -6981,7 +8307,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerCalendarShareText.
   ///
   /// In en, this message translates to:
-  /// **'Prayer times for {period} in {location}'**
+  /// **'Prayer times · {location}\n{period}'**
   String prayerCalendarShareText(Object location, Object period);
 
   /// No description provided for @prayerCalendarSunriseColumn.
@@ -11484,6 +12810,12 @@ abstract class AppLocalizations {
   /// **'Past days stay as they were'**
   String get checklistPastNote;
 
+  /// No description provided for @checklistYesterdayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still update yesterday until midnight'**
+  String get checklistYesterdayNote;
+
   /// No description provided for @checklistFutureNote.
   ///
   /// In en, this message translates to:
@@ -12305,6 +13637,1265 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Jumu\'ah Prayer'**
   String get jumuahPrayer;
+
+  /// Prayer widget: when the coming prayer begins, e.g. "at 3:05 PM"
+  ///
+  /// In en, this message translates to:
+  /// **'at {time}'**
+  String prayerWidgetAtTime(String time);
+
+  /// Prayer widget: time left, e.g. "in 1:11"
+  ///
+  /// In en, this message translates to:
+  /// **'in {time}'**
+  String prayerWidgetInTime(String time);
+
+  /// Prayer widget header: the coming prayer and time left, e.g. "Asr in 1:11"
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} in {time}'**
+  String prayerWidgetPrayerInTime(String prayer, String time);
+
+  /// Prayer widget: under the countdown while it counts to the iqamah
+  ///
+  /// In en, this message translates to:
+  /// **'until iqamah'**
+  String get prayerWidgetUntilIqamah;
+
+  /// Prayer widget: time left until the iqamah
+  ///
+  /// In en, this message translates to:
+  /// **'iqamah in {time}'**
+  String prayerWidgetIqamahInTime(String time);
+
+  /// Prayer widget large "The day": the middle of the night
+  ///
+  /// In en, this message translates to:
+  /// **'Middle of the night'**
+  String get prayerWidgetMiddleOfNight;
+
+  /// Prayer widget large "The day": start of the last third of the night (short)
+  ///
+  /// In en, this message translates to:
+  /// **'Last third'**
+  String get prayerWidgetLastThird;
+
+  /// Prayer widget before a location is set: title
+  ///
+  /// In en, this message translates to:
+  /// **'Set your location'**
+  String get prayerWidgetSetTitle;
+
+  /// Prayer widget before a location is set: body
+  ///
+  /// In en, this message translates to:
+  /// **'Open Huda to show today’s prayer times.'**
+  String get prayerWidgetSetBody;
+
+  /// Prayer widget footer when the saved location needs to be verified in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Location to verify · open Huda'**
+  String get prayerWidgetVerify;
+
+  /// Prayer widget note, in place of a line it already shows, when the saved location needs to be verified in the app
+  ///
+  /// In en, this message translates to:
+  /// **'Location to verify'**
+  String get prayerWidgetVerifyShort;
+
+  /// Prayer widget design: the countdown to the next prayer leads
+  ///
+  /// In en, this message translates to:
+  /// **'Next prayer'**
+  String get prayerWidgetDesignNext;
+
+  /// Prayer widget design description
+  ///
+  /// In en, this message translates to:
+  /// **'A garland of roses opens around the countdown as the prayer comes near.'**
+  String get prayerWidgetDesignNextDescription;
+
+  /// Prayer widget design: the whole day's timetable leads
+  ///
+  /// In en, this message translates to:
+  /// **'The day'**
+  String get prayerWidgetDesignDay;
+
+  /// Prayer widget design description
+  ///
+  /// In en, this message translates to:
+  /// **'The five prayers on a vine, with today’s date and the Hijri date.'**
+  String get prayerWidgetDesignDayDescription;
+
+  /// Prayer widget setting: draw without the plate
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent background'**
+  String get prayerWidgetTransparent;
+
+  /// Adhan alarm screen: the meaning of the Fajr call 'as-salatu khayrun min an-nawm', shown under the Arabic
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer is better than sleep'**
+  String get adhanAlarmCallFajrMeaning;
+
+  /// Adhan alarm screen: the meaning of the call 'hayya 'ala as-salah', shown under the Arabic
+  ///
+  /// In en, this message translates to:
+  /// **'Come to prayer'**
+  String get adhanAlarmCallMeaning;
+
+  /// Adhan alarm screen: the chosen reciter's recording isn't on the phone, so Huda's built-in adhan plays instead
+  ///
+  /// In en, this message translates to:
+  /// **'The adhan you chose isn\'t on this phone. Playing Huda\'s adhan.'**
+  String get adhanAlarmRecordingMissing;
+
+  /// Adhan alarm screen: how much of the adhan is left, e.g. 3:28 left
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String adhanAlarmTimeLeft(String time);
+
+  /// Miqaat lock screen over a limited app: eyebrow with the end of the current window, e.g. Miqaat · until 6:00 AM
+  ///
+  /// In en, this message translates to:
+  /// **'Miqaat · until {time}'**
+  String miqaatOverlayUntil(String time);
+
+  /// Miqaat lock screen over a limited app: title naming the app that is limited right now
+  ///
+  /// In en, this message translates to:
+  /// **'{app} is resting'**
+  String miqaatOverlayResting(String app);
+
+  /// Miqaat lock screen: minutes spent in Huda this window, the goal, and how many more open the apps
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} min in Huda. {left} min more opens your apps.'**
+  String miqaatOverlayProgress(String done, String goal, String left);
+
+  /// Miqaat lock screen: the window ends before the goal can be met, so the apps open at its end
+  ///
+  /// In en, this message translates to:
+  /// **'The window ends at {time}, before the goal. Your apps open then.'**
+  String miqaatOverlayWindowEnds(String time);
+
+  /// Miqaat lock screen: quiet button that leaves to the phone Home Screen
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Home Screen'**
+  String get miqaatOverlayHome;
+
+  /// iOS Screen Time shield over a limited app: minutes in Huda this window, how to continue (a shield cannot open Huda), and when the window ends
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} minutes in Huda. Open Huda from your Home Screen to continue. Apps open at {time} at the latest.'**
+  String miqaatShieldSubtitle(String done, String goal, String time);
+
+  /// iOS Screen Time shield: the same without the window end, when it is unknown
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {goal} minutes in Huda. Open Huda from your Home Screen to continue.'**
+  String miqaatShieldSubtitleNoEnd(String done, String goal);
+
+  /// iOS Screen Time shield shown after the goal was met but before Huda lifted the limit
+  ///
+  /// In en, this message translates to:
+  /// **'Goal met. Open Huda once from your Home Screen to open your apps.'**
+  String get miqaatShieldDone;
+
+  /// Siri and Shortcuts: the next prayer; left is “in 1 h 12 min”
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} is at {time} in {place}, {left}.'**
+  String siriPrayerNext(String prayer, String time, String place, String left);
+
+  /// Siri and Shortcuts: a prayer's time today
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} today is at {time} in {place}.'**
+  String siriPrayerToday(String prayer, String time, String place);
+
+  /// Siri and Shortcuts: a prayer's time tomorrow
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} tomorrow is at {time} in {place}.'**
+  String siriPrayerTomorrow(String prayer, String time, String place);
+
+  /// Siri and Shortcuts: a prayer's time on another day
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} on {date} is at {time} in {place}.'**
+  String siriPrayerOnDate(
+    String prayer,
+    String date,
+    String time,
+    String place,
+  );
+
+  /// Siri and Shortcuts: today's prayer times; times is “Fajr 5:18 AM, Sunrise 6:38 AM, …”
+  ///
+  /// In en, this message translates to:
+  /// **'Today in {place}: {times}.'**
+  String siriPrayerTodayList(String place, String times);
+
+  /// Home, Quran journey: label over the place the person stopped reading
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get homeQuranReading;
+
+  /// Home, Quran journey: label over the last recitation listened to
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get homeQuranListening;
+
+  /// Home, Quran journey: shown in the listening half when nothing has been listened to yet
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to a recitation'**
+  String get homeQuranListenStart;
+
+  /// Home, Quran journey: days left in the Khatma plan
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String homeKhatmaDaysLeft(int count);
+
+  /// Home, Quran journey: opens today's Khatma portion
+  ///
+  /// In en, this message translates to:
+  /// **'Read today’s portion'**
+  String get homeKhatmaReadToday;
+
+  /// App-icon shortcut (Android): the next prayer and its time
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {prayer} at {time}'**
+  String shortcutNextPrayer(String prayer, String time);
+
+  /// Ramadan: the pre-dawn meal, as a label before its time
+  ///
+  /// In en, this message translates to:
+  /// **'Sahur'**
+  String get sahurLabel;
+
+  /// Share sheet: group label of the image format picker
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get shareFormat;
+
+  /// Share format: a 9:16 image for Instagram or WhatsApp stories
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get shareFormatStory;
+
+  /// Share format: a 4:5 image for a feed post or a chat
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get shareFormatPost;
+
+  /// Share format: a 1:1 square image
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get shareFormatSquare;
+
+  /// Share format: an image as tall as its content (up to 1:2), for saving
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get shareFormatCard;
+
+  /// Share format picker: how many images the content needs in a format
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image} other{{count} images}}'**
+  String shareImageCount(int count);
+
+  /// Share format picker: the content needs more than 10 images in this format
+  ///
+  /// In en, this message translates to:
+  /// **'Too long'**
+  String get shareTooLong;
+
+  /// Share sheet: the content needs more than 10 images in this format; suggests the Card format or text
+  ///
+  /// In en, this message translates to:
+  /// **'Too long for images in this format. Try Card, or share it as text.'**
+  String get shareTooLongTryCard;
+
+  /// Share sheet: the content needs more than 10 images even as a Card
+  ///
+  /// In en, this message translates to:
+  /// **'Too long for images. Share it as text instead.'**
+  String get shareTooLongText;
+
+  /// Share sheet preview: while the pages are measured
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing pages…'**
+  String get sharePreparingPages;
+
+  /// Share sheet: share or save button while a series renders
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing image {current} of {total}…'**
+  String sharePreparingImage(int current, int total);
+
+  /// Share sheet: banner when the images couldn't be prepared
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t prepare the images.'**
+  String get sharePrepareFailed;
+
+  /// Share sheet: primary button when the content is a series of images
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Share 1 image} other{Share {count} images}}'**
+  String shareAsImages(int count);
+
+  /// Share sheet: save button when the content is a series of images
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Save 1 image} other{Save {count} images}}'**
+  String shareSaveImages(int count);
+
+  /// Share sheet: banner when only some images of a series were saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {saved} of {total} images. Try again for the rest.'**
+  String shareSavePartial(int saved, int total);
+
+  /// Share sheet preview: which page of the series is shown (screen readers)
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String sharePageOf(int current, int total);
+
+  /// Share format picker: the images for this format could not be prepared (short, fits a small tile)
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get shareFormatFailed;
+
+  /// No description provided for @shareStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get shareStyle;
+
+  /// No description provided for @shareSprigs.
+  ///
+  /// In en, this message translates to:
+  /// **'Lantern night'**
+  String get shareSprigs;
+
+  /// No description provided for @shareGarland.
+  ///
+  /// In en, this message translates to:
+  /// **'Lantern garland'**
+  String get shareGarland;
+
+  /// No description provided for @shareTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Andalusian zellige'**
+  String get shareTiles;
+
+  /// No description provided for @sharePlaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Andalusian relief'**
+  String get sharePlaster;
+
+  /// No description provided for @shareEbru.
+  ///
+  /// In en, this message translates to:
+  /// **'Ebru'**
+  String get shareEbru;
+
+  /// No description provided for @shareIznik.
+  ///
+  /// In en, this message translates to:
+  /// **'Iznik blossoms'**
+  String get shareIznik;
+
+  /// No description provided for @shareMidnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight'**
+  String get shareMidnight;
+
+  /// No description provided for @shareDawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn'**
+  String get shareDawn;
+
+  /// No description provided for @shareDusk.
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk'**
+  String get shareDusk;
+
+  /// No description provided for @shareJasmine.
+  ///
+  /// In en, this message translates to:
+  /// **'Jasmine'**
+  String get shareJasmine;
+
+  /// No description provided for @shareAlabaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Alabaster'**
+  String get shareAlabaster;
+
+  /// No description provided for @shareAlhambra.
+  ///
+  /// In en, this message translates to:
+  /// **'Alhambra'**
+  String get shareAlhambra;
+
+  /// No description provided for @shareTerracotta.
+  ///
+  /// In en, this message translates to:
+  /// **'Terracotta'**
+  String get shareTerracotta;
+
+  /// No description provided for @shareRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get shareRose;
+
+  /// No description provided for @sharePeacock.
+  ///
+  /// In en, this message translates to:
+  /// **'Peacock'**
+  String get sharePeacock;
+
+  /// No description provided for @shareTurquoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Turquoise'**
+  String get shareTurquoise;
+
+  /// No description provided for @shareSaffron.
+  ///
+  /// In en, this message translates to:
+  /// **'Saffron'**
+  String get shareSaffron;
+
+  /// No description provided for @sharePorcelain.
+  ///
+  /// In en, this message translates to:
+  /// **'Porcelain'**
+  String get sharePorcelain;
+
+  /// No description provided for @shareCobalt.
+  ///
+  /// In en, this message translates to:
+  /// **'Cobalt'**
+  String get shareCobalt;
+
+  /// No description provided for @shareCeladon.
+  ///
+  /// In en, this message translates to:
+  /// **'Celadon'**
+  String get shareCeladon;
+
+  /// No description provided for @shareDome.
+  ///
+  /// In en, this message translates to:
+  /// **'Dome of light'**
+  String get shareDome;
+
+  /// No description provided for @shareMashrabiya.
+  ///
+  /// In en, this message translates to:
+  /// **'Mashrabiya'**
+  String get shareMashrabiya;
+
+  /// No description provided for @shareHoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Honey'**
+  String get shareHoney;
+
+  /// No description provided for @shareRoseDusk.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose dusk'**
+  String get shareRoseDusk;
+
+  /// No description provided for @shareNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get shareNight;
+
+  /// No description provided for @sharePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get sharePattern;
+
+  /// No description provided for @prayerDayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available for this date'**
+  String get prayerDayUnavailable;
+
+  /// No description provided for @prayerDayNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get prayerDayNext;
+
+  /// No description provided for @prayerDayPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get prayerDayPrevious;
+
+  /// No description provided for @shareHoneycomb.
+  ///
+  /// In en, this message translates to:
+  /// **'Honeycomb'**
+  String get shareHoneycomb;
+
+  /// No description provided for @shareBasraBays.
+  ///
+  /// In en, this message translates to:
+  /// **'Basra bays'**
+  String get shareBasraBays;
+
+  /// No description provided for @shareQuatrefoil.
+  ///
+  /// In en, this message translates to:
+  /// **'Quatrefoil'**
+  String get shareQuatrefoil;
+
+  /// No description provided for @shareSahrawi.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahrawi'**
+  String get shareSahrawi;
+
+  /// No description provided for @shareRoseLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose light'**
+  String get shareRoseLight;
+
+  /// No description provided for @shareLapis.
+  ///
+  /// In en, this message translates to:
+  /// **'Lapis'**
+  String get shareLapis;
+
+  /// No description provided for @shareViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get shareViolet;
+
+  /// No description provided for @shareAlmanac.
+  ///
+  /// In en, this message translates to:
+  /// **'Almanac leaf'**
+  String get shareAlmanac;
+
+  /// No description provided for @shareParchment.
+  ///
+  /// In en, this message translates to:
+  /// **'Parchment'**
+  String get shareParchment;
+
+  /// No description provided for @shareInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get shareInk;
+
+  /// No description provided for @shareFontsDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading fonts… Preview in Amiri'**
+  String get shareFontsDownloading;
+
+  /// No description provided for @shareFontsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts unavailable. Using Amiri.'**
+  String get shareFontsFailed;
+
+  /// Surah with its name in share headings
+  ///
+  /// In en, this message translates to:
+  /// **'Surah {name}'**
+  String shareSurahTitle(String name);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Recitation'**
+  String get videoTypeRecitation;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Mushaf follow-along'**
+  String get videoTypeMushaf;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Single-ayah loop'**
+  String get videoTypeLoop;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get videoLook;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'High pass'**
+  String get videoLookHighPass;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Caravanserai'**
+  String get videoLookCaravanserai;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Sunflowers at dusk'**
+  String get videoLookSunflowers;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Iznik'**
+  String get videoLookIznik;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Damask'**
+  String get videoLookDamask;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Rose fountain'**
+  String get videoLookRoseFountain;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get videoOptions;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Closing frame'**
+  String get videoClosingFrame;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get videoQuality;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Split into parts'**
+  String get videoSplit;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Parts end on a whole ayah.'**
+  String get videoSplitHint;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Painting the preview…'**
+  String get videoPreviewBusy;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'The preview returns when the current video is done.'**
+  String get videoPreviewLater;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'The preview couldn\'t be painted.'**
+  String get videoPreviewFailed;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Make video'**
+  String get videoStart;
+
+  /// A duration in minutes, inside other video strings
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 min} other{{count} min}}'**
+  String videoMinutes(int count);
+
+  /// A duration in seconds, inside other video strings
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String videoSeconds(int count);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Making your video'**
+  String get videoMaking;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the video before it'**
+  String get videoQueued;
+
+  /// Video progress and the film closing frame: which part of a split video
+  ///
+  /// In en, this message translates to:
+  /// **'Part {index} of {count}'**
+  String videoPartOf(String index, String count);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Estimating time left…'**
+  String get videoEstimating;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String videoTimeLeft(String time);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get videoCancelled;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Make it again'**
+  String get videoMakeAgain;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Your video is ready'**
+  String get videoReady;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part} other{{count} parts}}'**
+  String videoPartsCount(int count);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Saving {done} of {total}…'**
+  String videoSaving(int done, int total);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Gallery'**
+  String get videoSavedGallery;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Downloads'**
+  String get videoSavedDownloads;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Huda needs access to your photos to save the video. You can allow it in Settings.'**
+  String get videoSaveDenied;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Saving videos isn’t available on this device. Use Share instead.'**
+  String get videoSaveUnavailable;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'The video couldn\'t be saved.'**
+  String get videoSaveFailed;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {saved} of {total}.'**
+  String videoSavePartial(int saved, int total);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Your video wasn\'t finished'**
+  String get videoNotFinished;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t download the recitation. Check your connection.'**
+  String get videoFailOffline;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t download the recitation.'**
+  String get videoFailAudio;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough space for this video.'**
+  String get videoFailStorage;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'The video encoder stopped responding.'**
+  String get videoFailStalled;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Huda closed before the video was finished.'**
+  String get videoFailInterrupted;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'This device can\'t make videos.'**
+  String get videoFailUnsupported;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while making the video.'**
+  String get videoFailOther;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Making your video, {percent}'**
+  String videoPillMaking(String percent);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Video ready'**
+  String get videoPillReady;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Video stopped'**
+  String get videoPillFailed;
+
+  /// Android notification channel name for video progress
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get videoChannel;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Making your video: {title}'**
+  String videoNotifyMaking(String title);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'{title}. Tap to share'**
+  String videoNotifyDone(String title);
+
+  /// Done notification for a split video. {parts} is the localized count, like 3 parts (videoPartsCount)
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: {parts}. Tap to share'**
+  String videoNotifyDoneParts(String title, String parts);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: no connection for the recitation. Tap to try again'**
+  String videoNotifyFailedOffline(String title);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'{title}. Tap to see why'**
+  String videoNotifyFailed(String title);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Video paused'**
+  String get videoNotifyPaused;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'{title} will continue when you open Huda'**
+  String videoNotifyPausedBody(String title);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Paused. Open Huda to continue'**
+  String get videoNotifyPausedOpen;
+
+  /// Painted on the video's closing frame above the reciter's name
+  ///
+  /// In en, this message translates to:
+  /// **'Recited by'**
+  String get videoFilmRecitedBy;
+
+  /// Painted on the video's closing frame: one ayah
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {number}'**
+  String videoFilmAyah(String number);
+
+  /// Painted on the video's closing frame: a range of ayat
+  ///
+  /// In en, this message translates to:
+  /// **'Ayat {first}–{last}'**
+  String videoFilmAyat(String first, String last);
+
+  /// Painted on the Mushaf video: the printed page number
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String videoFilmPage(String number);
+
+  /// Share sheet title row: the Image side of the Image | Video switch
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get videoModeImage;
+
+  /// Share sheet title row: the Video side of the Image | Video switch
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get videoModeVideo;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get videoSound;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Reciter'**
+  String get videoReciter;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get videoPreview;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get videoPlay;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'About {time} to make'**
+  String videoToMake(String time);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'For a single ayah'**
+  String get videoForOneAyah;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Too long to loop'**
+  String get videoTooLongToLoop;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Faster to make'**
+  String get videoFaster;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Recited'**
+  String get videoRecited;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get videoSilent;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the recitation'**
+  String get videoPreparingAudio;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get videoPausedShort;
+
+  /// Video progress on iOS. {device} is iPhone or iPad (not translated)
+  ///
+  /// In en, this message translates to:
+  /// **'{device} pauses this while Huda is in the background.'**
+  String videoIosPauses(String device);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while you were away. Carrying on.'**
+  String get videoIosBack;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Tell you when it’s ready?'**
+  String get videoAskTitle;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get videoNotNow;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get videoAllow;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Keep reading'**
+  String get videoKeepReading;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Back to cards'**
+  String get videoBackToCards;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this video?'**
+  String get videoStopTitle;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'What’s made so far won’t be kept.'**
+  String get videoStopBody;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get videoStop;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Keep making'**
+  String get videoKeepMaking;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Part {number}'**
+  String videoPart(String number);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get videoParts;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Kept in Huda for a day'**
+  String get videoKeptDay;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Share {count} parts}}'**
+  String videoShareParts(int count);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get videoSavingOne;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Photos'**
+  String get videoSavedPhotos;
+
+  /// Windows: where a saved video goes (the Videos folder, Huda subfolder)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Videos › Huda'**
+  String get videoSavedVideosFolder;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'The gallery stopped responding.'**
+  String get videoSaveNoAnswer;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Video not made'**
+  String get videoNotMade;
+
+  /// Failed video: make it again at the lighter quality. {quality} is 720p in the reader digits
+  ///
+  /// In en, this message translates to:
+  /// **'Try {quality}'**
+  String videoTry720(String quality);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled this video. Nothing was kept.'**
+  String get videoCancelledBody;
+
+  /// Video progress percentage. The number already uses the reader’s Numerals setting.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String videoPercent(String value);
+
+  /// The small in-app pill while a video is made. {percent} is like 62%
+  ///
+  /// In en, this message translates to:
+  /// **'Video {percent}'**
+  String videoPillProgress(String percent);
+
+  /// System progress surfaces while the video is paused (iOS)
+  ///
+  /// In en, this message translates to:
+  /// **'Open Huda to continue'**
+  String get videoOpenToContinue;
+
+  /// Windows notification button: show the video in File Explorer
+  ///
+  /// In en, this message translates to:
+  /// **'Open folder'**
+  String get videoOpenFolder;
+
+  /// Accessibility label for a playable video part with known duration
+  ///
+  /// In en, this message translates to:
+  /// **'{part}, {duration}, play'**
+  String videoPartPlay(String part, String duration);
+
+  /// A long duration (1 h 30 min) inside other video strings
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, one{{hours} h} other{{hours} h}}{minutes, plural, =0{} one{ {minutes} min} other{ {minutes} min}}'**
+  String videoHoursMinutes(int hours, int minutes);
+
+  /// The last step of making a video: every picture is in and the file is being completed (up to a minute for a long one)
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing the video…'**
+  String get videoFinishing;
+
+  /// Why Mushaf follow-along videos are not offered: no Mushaf pages are on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Download a Mushaf first'**
+  String get videoNeedsMushaf;
+
+  /// A Mushaf edition, short (one of three choices side by side)
+  ///
+  /// In en, this message translates to:
+  /// **'Hafs'**
+  String get videoMushafHafs;
+
+  /// A Mushaf edition, short (one of three choices side by side)
+  ///
+  /// In en, this message translates to:
+  /// **'Tajweed'**
+  String get videoMushafTajweed;
+
+  /// A Mushaf edition, short (one of three choices side by side)
+  ///
+  /// In en, this message translates to:
+  /// **'IndoPak'**
+  String get videoMushafIndopak;
+
+  /// Shown when the phone has no app that can open the finished video, or it refused
+  ///
+  /// In en, this message translates to:
+  /// **'The video couldn’t be opened'**
+  String get videoPlayFailed;
 }
 
 class _AppLocalizationsDelegate

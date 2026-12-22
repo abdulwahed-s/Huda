@@ -112,6 +112,7 @@ class QuranBookmarkCard extends StatelessWidget {
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 style: context.type.ayah.copyWith(
+                  locale: const Locale('ar'),
                   fontSize: 22,
                   color: scheme.onSurface,
                 ),

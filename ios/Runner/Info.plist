@@ -46,7 +46,7 @@
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>When you enable travel updates, Huda uses your location in the background so prayer times and notifications can follow meaningful travel.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Huda saves the images you choose to share to your photos.</string>
+	<string>Huda saves the images and videos you choose to share to your photos.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>This app needs access to the microphone to verify your memorization.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
@@ -77,7 +77,10 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.aw.huda.prayerNotifications.refresh</string>
+		<string>com.aw.huda.video.*</string>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

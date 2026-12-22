@@ -23,6 +23,7 @@ import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
 import 'package:huda/presentation/widgets/design/huda_countdown.dart';
 import 'package:huda/presentation/widgets/audio/audio_format.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
+import 'package:huda/presentation/widgets/design/slider_semantics.dart';
 
 Future<void> showQuranAudioPlayer(BuildContext context) {
   final player = context.read<QuranPlayerCubit>();
@@ -701,7 +702,7 @@ class _QuranSeekBandState extends State<QuranSeekBand> {
                   thumbColor: tokens.onChrome,
                   overlayColor: tokens.onChrome.withValues(alpha: 0.12),
                 ),
-                child: Slider(
+                child: SliderSemantics(child: Slider(
                   inactiveColor: tokens.onChromeMuted.withValues(alpha: 0.25),
                   value: value,
                   max: ms > 0 ? ms.toDouble() : 1,
@@ -714,7 +715,7 @@ class _QuranSeekBandState extends State<QuranSeekBand> {
                     setState(() => _dragging = null);
                     widget.player.seek(Duration(milliseconds: v.round()));
                   },
-                ),
+                )),
               ),
             ),
             ExcludeSemantics(

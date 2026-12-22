@@ -22,6 +22,8 @@ class WidgetDataRepositoryConfigurationTest {
                 "flutter.locale" to "ar",
                 "flutter.themeName" to "purple",
                 "flutter.themeMode" to "dark",
+                "flutter.quranWidgetColors" to "{\"version\":1}",
+                "flutter.quranWidgetAppearance" to "light",
             ),
         )
 
@@ -37,6 +39,8 @@ class WidgetDataRepositoryConfigurationTest {
         assertEquals("ar", configuration.locale)
         assertEquals("purple", configuration.appThemeName)
         assertEquals("dark", configuration.appThemeMode)
+        assertEquals("{\"version\":1}", configuration.colors)
+        assertEquals("light", configuration.appearance)
     }
 
     @Test
@@ -57,5 +61,7 @@ class WidgetDataRepositoryConfigurationTest {
         assertEquals(0L, configuration.rotationOffset)
         assertTrue(configuration.ayahAutoFit)
         assertEquals("en", configuration.locale)
+        assertEquals("", configuration.colors)
+        assertEquals("system", configuration.appearance)
     }
 }

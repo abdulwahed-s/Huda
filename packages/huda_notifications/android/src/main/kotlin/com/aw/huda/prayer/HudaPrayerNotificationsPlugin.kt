@@ -225,7 +225,8 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
     override fun openSettings(target: String, callback: (Result<CapabilityData>) -> Unit) = foreground(callback) { attached ->
         val intent = when (target) {
             "exact" -> if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${attached.packageName}")) else error("settingsUnavailable")
-            "fullScreen" -> if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${attached.packageName}")) else error("settingsUnavailable")
+            "fullScreen" -> if (PrayerCapabilities.systemFullScreen(attached)) MiuiPermissions.settingsIntent(attached)
+                ?: error("settingsUnavailable") else if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${attached.packageName}")) else error("settingsUnavailable")
             "adhanChannel", "silentChannel" -> if (Build.VERSION.SDK_INT >= 26) Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, attached.packageName).putExtra(Settings.EXTRA_CHANNEL_ID,
                     if (target == "adhanChannel") PrayerNotifications.ADHAN_CHANNEL else PrayerNotifications.SILENT_CHANNEL)
@@ -244,6 +245,8 @@ class HudaPrayerNotificationsPlugin : FlutterPlugin, ActivityAware, PrayerHostAp
         run(callback, runtime.maintenance) { runtime.reminders.list() }
     override fun takeReminderTap(callback: (Result<String?>) -> Unit) =
         run(callback) { runtime.takeReminderTap() }
+    override fun setAlarmLook(json: String, callback: (Result<Unit>) -> Unit) =
+        run(callback) { runtime.storeAlarmLook(json) }
     override fun onActivityStopped(activity: Activity) {
         if (activity === this.activity) runtime.liveSession?.takeIf { !it.automatic }?.let { runtime.playback.stop(it.id, "previewBackgrounded") }
     }

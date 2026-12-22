@@ -6,5 +6,9 @@
     <string name="miqaat_lock_message">Aplikasi ini dikunci semasa waktu fokus anda.\nSelesaikan matlamat Miqaat anda untuk membukanya.</string>
     <string name="miqaat_lock_goal_info">Luangkan %d minit di Huda\nuntuk membuka semua aplikasi untuk slot masa ini</string>
     <string name="miqaat_lock_open_huda">Buka Huda</string>
-    <string name="miqaat_lock_go_back">Kembali ke Utama</string>
+    <string name="miqaat_lock_go_back">Pergi ke Skrin Utama</string>
+    <string name="miqaat_lock_until">Miqaat · hingga %1$s</string>
+    <string name="miqaat_lock_resting">%1$s sedang berehat</string>
+    <string name="miqaat_lock_progress">%1$s daripada %2$s min dalam Huda. %3$s min lagi untuk membuka aplikasi anda.</string>
+    <string name="miqaat_lock_window_ends">Tempoh berakhir pada %1$s, sebelum matlamat. Aplikasi anda dibuka ketika itu.</string>
 </resources>

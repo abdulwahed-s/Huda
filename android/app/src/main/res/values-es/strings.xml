@@ -6,5 +6,9 @@
     <string name="miqaat_lock_message">Esta app está bloqueada durante tu tiempo de enfoque.\nCompleta tu objetivo Miqaat para desbloquearla.</string>
     <string name="miqaat_lock_goal_info">Pasa %d minutos en Huda\npara desbloquear todas las apps en este horario</string>
     <string name="miqaat_lock_open_huda">Abrir Huda</string>
-    <string name="miqaat_lock_go_back">Volver al inicio</string>
+    <string name="miqaat_lock_go_back">Ir a la pantalla de inicio</string>
+    <string name="miqaat_lock_until">Miqaat · hasta las %1$s</string>
+    <string name="miqaat_lock_resting">%1$s descansa</string>
+    <string name="miqaat_lock_progress">%1$s de %2$s min en Huda. %3$s min más y se abren tus apps.</string>
+    <string name="miqaat_lock_window_ends">La franja termina a las %1$s, antes de la meta. Tus apps se abren entonces.</string>
 </resources>

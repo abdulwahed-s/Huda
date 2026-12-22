@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Progress style: the timer line and a bar from the previous prayer to the next. -->
+<!-- Progress style: the timer line and the day's string of rosettes, lit up to now (C2). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -7,12 +7,12 @@
 
     <include layout="@layout/prayer_countdown_line" />
 
-    <ProgressBar
-        android:id="@+id/countdown_progress"
-        style="@android:style/Widget.Material.ProgressBar.Horizontal"
+    <ImageView
+        android:id="@+id/countdown_thread"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:indeterminate="false"
-        android:max="1000" />
+        android:layout_marginTop="6dp"
+        android:adjustViewBounds="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter" />
 </LinearLayout>

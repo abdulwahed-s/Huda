@@ -5,6 +5,7 @@ import 'package:huda/core/services/audio_coordinator.dart';
 import 'package:huda/core/services/ios_prayer_experience.dart';
 import 'package:huda/core/services/prayer_schedule_configuration.dart';
 import 'package:huda/core/utils/platform_utils.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:synchronized/synchronized.dart';
 
@@ -290,13 +291,24 @@ class IOSPrayerBridge {
 
   static String? _presentationKey;
 
-  /// [alarmTint] is the app theme's color (RGB) for the alarm screen.
+  /// The AlarmKit alert in the Adhan alarm's voice ("Lantern light"):
+  /// [alarmTint] is the palette's gilt (RGB), which iOS uses for the alert's
+  /// title on the Lock Screen and the "Open Huda" button's fill;
+  /// [alarmInk] is the deep palette tone for that button's text.
+  /// [use24Hour] and [digits] are the app's Time format and Numerals, for
+  /// Siri's answers.
   static Future<void> syncPresentation(
     AppLocalizations l10n, {
     required int alarmTint,
+    required int alarmInk,
+    required bool use24Hour,
+    required DigitSystem digits,
   }) => _mutations.synchronized(() async {
-    final tint = (alarmTint & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
-    final key = '${l10n.localeName}/$tint';
+    String rgb(int color) =>
+        (color & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
+    final tint = rgb(alarmTint);
+    final ink = rgb(alarmInk);
+    final key = '${l10n.localeName}/$tint/$ink/$use24Hour/${digits.name}';
     if (!PlatformUtils.isIOS || _presentationKey == key) return;
     final before = await refresh();
     final names = {
@@ -317,10 +329,39 @@ class IOSPrayerBridge {
         'stop': l10n.windowsPrayerStopAdhan,
         'openApp': l10n.windowsPrayerOpenHuda,
         'alarmTint': tint,
+        'alarmInk': ink,
         'renewalTitle': l10n.iosPrayerRenewalTitle,
         'renewalBody': l10n.iosPrayerRenewalBody,
         'advanceTitle': l10n.iosPrayerAdvanceTitle,
         'advanceBody': l10n.iosPrayerAdvanceBody('{prayer}', '{minutes}'),
+        // Siri and Shortcuts answer in sentences, in the app's words.
+        'digits': digits.name,
+        'use24h': '$use24Hour',
+        'am': l10n.timeAm,
+        'pm': l10n.timePm,
+        'timeWithPeriod': l10n.timeWithPeriod('{time}', '{period}'),
+        'inHoursMinutes': l10n.remindersInHoursMinutes('{hours}', '{minutes}'),
+        'inHours': l10n.remindersInHours('{hours}'),
+        'inMinutes': l10n.remindersInMinutes('{minutes}'),
+        'siriNext': l10n.siriPrayerNext(
+          '{prayer}',
+          '{time}',
+          '{place}',
+          '{left}',
+        ),
+        'siriToday': l10n.siriPrayerToday('{prayer}', '{time}', '{place}'),
+        'siriTomorrow': l10n.siriPrayerTomorrow(
+          '{prayer}',
+          '{time}',
+          '{place}',
+        ),
+        'siriOnDate': l10n.siriPrayerOnDate(
+          '{prayer}',
+          '{date}',
+          '{time}',
+          '{place}',
+        ),
+        'siriTodayList': l10n.siriPrayerTodayList('{place}', '{times}'),
         for (final name in names.entries) ...{
           '${name.key}Title': l10n.notificationPrayerTimeTitle(name.value),
           '${name.key}Body': l10n.notificationPrayerTimeBody(name.value),

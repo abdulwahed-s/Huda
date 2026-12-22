@@ -9,6 +9,592 @@ class AppLocalizationsMs extends AppLocalizations {
   AppLocalizationsMs([String locale = 'ms']) : super(locale);
 
   @override
+  String get occasionRead => 'Buka bacaan hari ini';
+
+  @override
+  String get occasionFriday => 'Hari Jumaat';
+
+  @override
+  String get occasionFridayEve => 'Malam Jumaat';
+
+  @override
+  String get occasionSalawat => 'Berselawatlah ke atas Nabi ﷺ.';
+
+  @override
+  String get occasionDua => 'Luangkan sejenak untuk berdoa.';
+
+  @override
+  String get occasionRamadan => 'Ramadan Kareem';
+
+  @override
+  String get occasionFitr => 'Selamat Hari Raya Aidilfitri';
+
+  @override
+  String get occasionAdha => 'Selamat Hari Raya Aidiladha';
+
+  @override
+  String get occasionFirstTen => 'Sepuluh hari pertama';
+
+  @override
+  String get occasionAshura => 'Hari Asyura';
+
+  @override
+  String get occasionMonday => 'Puasa Isnin';
+
+  @override
+  String get occasionThursday => 'Puasa Khamis';
+
+  @override
+  String get occasionWhiteMonday => 'Hari putih pada Isnin';
+
+  @override
+  String get occasionWhiteThursday => 'Hari putih pada Khamis';
+
+  @override
+  String occasionMonth(String month) {
+    return 'Bermulanya $month';
+  }
+
+  @override
+  String get occasionRamadanWish => 'Semoga Allah menerima puasa anda.';
+
+  @override
+  String get occasionLastWish => 'Semoga anda bertemu Lailatulqadar.';
+
+  @override
+  String get occasionFitrWish => 'Semoga Aidilfitri ini membawa kegembiraan.';
+
+  @override
+  String get occasionAdhaWish => 'Semoga Aidiladha ini membawa kedamaian.';
+
+  @override
+  String get occasionArafahWish => 'Semoga Allah memakbulkan doa anda.';
+
+  @override
+  String get occasionFirstWish =>
+      'Semoga Zulhijah mendekatkan anda kepada Allah.';
+
+  @override
+  String get occasionAshuraWish => 'Semoga Allah mengampuni anda.';
+
+  @override
+  String get occasionTashreeqWish =>
+      'Semoga rumah anda dipenuhi kegembiraan dan kesyukuran.';
+
+  @override
+  String get occasionWhiteWish => 'Jika anda berpuasa, semoga dipermudahkan.';
+
+  @override
+  String get occasionFastWish =>
+      'Jika anda berpuasa, semoga Allah memberi kekuatan.';
+
+  @override
+  String get occasionMonthWish => 'Semoga bulan haram ini membawa ketenangan.';
+
+  @override
+  String get occasionFridayGuide =>
+      'Luangkan masa untuk berselawat ke atas Nabi ﷺ dan mendoakan orang tersayang.';
+
+  @override
+  String get occasionLastGuide =>
+      'Carilah Lailatulqadar pada malam ganjil. Luangkan masa untuk solat walaupun sebentar.';
+
+  @override
+  String get occasionArafahGuide =>
+      'Luangkan masa untuk berdoa dan berzikir hari ini. Puasa Arafah disunatkan bagi yang tidak menunaikan haji.';
+
+  @override
+  String get occasionWhiteGuide =>
+      'Hari putih jatuh pada 13, 14 dan 15 haribulan Hijrah. Berpuasalah mengikut kemampuan.';
+
+  @override
+  String get occasionFastGuide =>
+      'Puasa Isnin dan Khamis ialah puasa sunat. Jika berniat untuk berpuasa, anda boleh bersahur sebelum Subuh.';
+
+  @override
+  String get occasionMondayGuide =>
+      'Isnin ini juga hari putih. Jika mampu berpuasa, luangkan masa untuk berzikir dan berdoa.';
+
+  @override
+  String get occasionThursdayGuide =>
+      'Khamis ini juga hari putih. Jika mampu berpuasa, luangkan masa untuk berzikir dan berdoa.';
+
+  @override
+  String occasionMonthGuide(String month) {
+    return '$month ialah salah satu bulan haram. Jagalah diri daripada menzalimi diri sendiri atau orang lain.';
+  }
+
+  @override
+  String get occasionMake => 'Jadikan kad';
+
+  @override
+  String get occasionPick => 'Pilih teks';
+
+  @override
+  String get occasionEdit => 'Buka editor';
+
+  @override
+  String get occasionRamadanChoice =>
+      'Awal Ramadan, sepuluh malam terakhir atau berbuka puasa?';
+
+  @override
+  String get occasionCustomary => 'Ucapan lazim';
+
+  @override
+  String get occasionWord03 => 'Waktu mustajab berdoa';
+
+  @override
+  String get occasionWord03b => 'Selepas Asar';
+
+  @override
+  String get occasionWord04 => 'Mandi dan pergi awal';
+
+  @override
+  String get occasionWord04b => 'Di pintu masjid';
+
+  @override
+  String get occasionWord04c => 'Berwangi-wangian dan mendengar dengan teliti';
+
+  @override
+  String get occasionWord05 => 'Pintu syurga';
+
+  @override
+  String get occasionWord05b => 'Bulan yang diberkati';
+
+  @override
+  String get occasionWord05c => 'Bulan al-Quran';
+
+  @override
+  String get occasionWord06 => 'Doa memohon keampunan';
+
+  @override
+  String get occasionWord06b => 'Ibadah sepanjang malam';
+
+  @override
+  String get occasionWord06c => 'Mencari Lailatulqadar';
+
+  @override
+  String get occasionWord08 => 'Amal soleh';
+
+  @override
+  String get occasionWord08b => 'Fajar dan sepuluh malam';
+
+  @override
+  String get occasionWord09 => 'Takbir Ibnu Mas‘ud';
+
+  @override
+  String get occasionWord09b => 'Takbir Salman';
+
+  @override
+  String get occasionWord10 => 'Puasa bagi yang tidak menunaikan haji';
+
+  @override
+  String get occasionWord10b => 'Pembebasan daripada api neraka';
+
+  @override
+  String get occasionWord13 => 'Puasa Asyura';
+
+  @override
+  String get occasionWord13b => 'Sembilan Muharam';
+
+  @override
+  String get occasionWord13c => 'Teladan Nabi ﷺ';
+
+  @override
+  String get occasionWord16 => 'Ketika amalan dibentangkan';
+
+  @override
+  String get occasionWord16b => 'Puasa Isnin dan Khamis';
+
+  @override
+  String get occasionWord17 => 'Hari untuk berpuasa';
+
+  @override
+  String get occasionWord17b => 'Ganjaran berpuasa';
+
+  @override
+  String get occasionWord17c => 'Tiga hari setiap bulan';
+
+  @override
+  String get occasionWordEid => 'Selamat Hari Raya';
+
+  @override
+  String get occasionWordAccept => 'Doa agar amalan diterima';
+
+  @override
+  String get occasionRefSalawat => 'Abu Dawud 1531 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefKahf => 'Sahih al-Jami’ 6470 · al-Albani';
+
+  @override
+  String get occasionRefHour => 'Sahih al-Bukhari 935';
+
+  @override
+  String get occasionRefAsr => 'an-Nasa’i 1389 · Sahih (Darussalam)';
+
+  @override
+  String get occasionRefGates => 'Sahih Muslim 1079a';
+
+  @override
+  String get occasionRefPardon => 'Ibn Majah 3850 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefIftar => 'Abu Dawud 2357 · Hasan (al-Albani)';
+
+  @override
+  String get occasionRefGoodDeeds => 'al-Tirmidhi 757 · Sahih';
+
+  @override
+  String get occasionRefMasud =>
+      'Ibn Mas‘ud · Musannaf Ibn Abi Shaybah 5751 · sanad sahih';
+
+  @override
+  String get occasionRefSalman =>
+      'Salman · Musannaf ‘Abd al-Razzaq 20581 · sanad sahih';
+
+  @override
+  String get occasionRefExpiation => 'Sahih Muslim 1162a';
+
+  @override
+  String get occasionRefEid =>
+      'Amalan para sahabat · Ibn Hajar, Juz’ fi al-Tahni’a fi al-A‘yad · Hasan';
+
+  @override
+  String get occasionRefAshura => 'Sahih Muslim 1134a';
+
+  @override
+  String get occasionRefMonths => 'Sahih al-Bukhari 4662';
+
+  @override
+  String get occasionRefFast => 'al-Tirmidhi 747 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefWeekly => 'al-Tirmidhi 745 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefWhite => 'al-Tirmidhi 761 · Hasan';
+
+  @override
+  String get occasionRefWhiteReward => 'an-Nasa’i 2420 · Hasan (al-Albani)';
+
+  @override
+  String get cardsMake => 'Buat kad';
+
+  @override
+  String get cardsClearFailed =>
+      'Nama yang disimpan tidak dapat dipadamkan. Nama ini kekal tersembunyi sehingga anda mencuba lagi.';
+
+  @override
+  String get cardsTitle => 'Kad';
+
+  @override
+  String get cardsFriday => 'Jumaat';
+
+  @override
+  String get cardsSeasons => 'Musim';
+
+  @override
+  String get cardsRegular => 'Sunah berkala';
+
+  @override
+  String get cardsLife => 'Peristiwa hidup';
+
+  @override
+  String get cardsPersonalise => 'Sesuaikan';
+
+  @override
+  String get cardsSeeAll => 'Lihat semua';
+
+  @override
+  String get cardsWording => 'Lafaz';
+
+  @override
+  String get cardsSender => 'Nama anda';
+
+  @override
+  String get cardsRecipient => 'Penerima';
+
+  @override
+  String cardsFrom(Object name) {
+    return 'Daripada $name';
+  }
+
+  @override
+  String cardsTo(Object name) {
+    return 'Kepada $name';
+  }
+
+  @override
+  String get cardsNoMatch => 'Tiada kad ditemukan';
+
+  @override
+  String get cardsSalawat => 'Selawat ke atas Nabi ﷺ';
+
+  @override
+  String get cardsNight => 'Doa malam Lailatulqadar';
+
+  @override
+  String get cardsDeeds => 'Amal soleh pada sepuluh hari pertama';
+
+  @override
+  String get cardsTitle01 => 'Selawat';
+
+  @override
+  String get cardsTitle02 => 'Surah al-Kahfi';
+
+  @override
+  String get cardsTitle03 => 'Waktu mustajab hari Jumaat';
+
+  @override
+  String get cardsTitle04 => 'Datang awal';
+
+  @override
+  String get cardsTitle05 => 'Ketibaan Ramadan';
+
+  @override
+  String get cardsTitle06 => 'Sepuluh malam terakhir';
+
+  @override
+  String get cardsTitle07 => 'Berbuka puasa';
+
+  @override
+  String get cardsTitle08 => 'Sepuluh hari Zulhijah';
+
+  @override
+  String get cardsTitle09 => 'Takbir';
+
+  @override
+  String get cardsTitle10 => 'Arafah bagi yang tidak berhaji';
+
+  @override
+  String get cardsTitle11 => 'Aidilfitri';
+
+  @override
+  String get cardsTitle12 => 'Aidiladha';
+
+  @override
+  String get cardsTitle13 => 'Puasa Asyura';
+
+  @override
+  String get cardsTitle14 => 'Puasa Muharam';
+
+  @override
+  String get cardsTitle15 => 'Bulan-bulan haram';
+
+  @override
+  String get cardsTitle16 => 'Isnin dan Khamis';
+
+  @override
+  String get cardsTitle17 => 'Hari putih';
+
+  @override
+  String get cardsTitle18 => 'Perkahwinan';
+
+  @override
+  String get cardsTitle19 => 'Kelahiran bayi';
+
+  @override
+  String get cardsTitle20 => 'Semoga sembuh';
+
+  @override
+  String get cardsTitle21 => 'Takziah';
+
+  @override
+  String get cardsTitle22 => 'Selamat jalan';
+
+  @override
+  String get cardsTitle23 => 'Sahur';
+
+  @override
+  String get cardsTitle24 => 'Memberi makan berbuka';
+
+  @override
+  String get cardsTitle25 => 'Terima kasih atas iftar';
+
+  @override
+  String get cardsTitle26 => 'Hari-hari Tasyriq';
+
+  @override
+  String get cardsTitle27 => 'Haji dan umrah';
+
+  @override
+  String get cardsTitle28 => 'Enam hari Syawal';
+
+  @override
+  String get cardsTitle29 => 'Syaaban';
+
+  @override
+  String get cardsTitle30 => 'Sepertiga malam terakhir';
+
+  @override
+  String get cardsTitle31 => 'Selamat pulang';
+
+  @override
+  String get cardsTitle32 => 'Rumah baharu';
+
+  @override
+  String get cardsTitle33 => 'Peperiksaan dan permulaan baharu';
+
+  @override
+  String get cardsTitle34 => 'Selamat datang ke Islam';
+
+  @override
+  String get cardsTitle35 => 'Tahniah';
+
+  @override
+  String get cardsTitle36 => 'Terima kasih';
+
+  @override
+  String get cardsTitle37 => 'Aku menyayangimu kerana Allah';
+
+  @override
+  String get cardsTitle38 => 'Aku mendoakanmu';
+
+  @override
+  String get cardsTitle39 => 'Bersama kesukaran ada kemudahan';
+
+  @override
+  String get cardsTitle40 => 'Untuk ibu bapaku';
+
+  @override
+  String get cardsTitle41 => 'Hadiah';
+
+  @override
+  String get cardsTitle42 => 'Terima kasih atas layanan';
+
+  @override
+  String get cardsTitle43 => 'Senyuman';
+
+  @override
+  String get cardsShelfEid => 'Hari Raya dan haji';
+
+  @override
+  String get cardsShelfKind => 'Kata-kata baik';
+
+  @override
+  String get cardsShelfFasts => 'Puasa dan bulan haram';
+
+  @override
+  String get cardsEyebrow => 'Kirim kata-kata baik';
+
+  @override
+  String get cardsSearchHint => 'Cari: perkahwinan, Hari Raya, terima kasih…';
+
+  @override
+  String get cardsToday => 'Hari ini';
+
+  @override
+  String get cardsMakeThis => 'Buat kad ini';
+
+  @override
+  String get cardsRecent => 'Dihantar baru-baru ini';
+
+  @override
+  String cardsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsNames => 'Nama';
+
+  @override
+  String get cardsOptional => 'Pilihan';
+
+  @override
+  String get cardsNamesNote =>
+      'Nama yang kosong tidak dipaparkan pada kad. Nama anda kekal pada peranti ini.';
+
+  @override
+  String get cardsSend => 'Hantar kad';
+
+  @override
+  String get shareSend => 'Hantar';
+
+  @override
+  String get shareVerses => 'Ayat';
+
+  @override
+  String get occasionSend => 'Hantar kad';
+
+  @override
+  String get cardsMore => 'Pilihan lain';
+
+  @override
+  String get cardsMoreImage => 'Sebagai imej';
+
+  @override
+  String get cardsMoreText => 'Sebagai teks';
+
+  @override
+  String get cardsCopyImageHint => 'Tampal gambar ke dalam mana-mana sembang';
+
+  @override
+  String get cardsWallpaperHint => 'Skrin utama, skrin kunci atau kedua-duanya';
+
+  @override
+  String get cardsCopyTextHint =>
+      'Kata-kata dan sumbernya, untuk ditampal di mana-mana';
+
+  @override
+  String get cardsShareTextHint => 'Hantar kata-kata tanpa gambar';
+
+  @override
+  String get shareAyat => 'Ayat';
+
+  @override
+  String get sharePreparingRange => 'Sedang menyediakan…';
+
+  @override
+  String get shareMushaf => 'Mushaf';
+
+  @override
+  String get shareFrom => 'Dari';
+
+  @override
+  String get shareTo => 'Hingga';
+
+  @override
+  String shareStartDecrease(String value) {
+    return 'Ayat mula $value. Kurangkan';
+  }
+
+  @override
+  String shareStartIncrease(String value) {
+    return 'Ayat mula $value. Tambah';
+  }
+
+  @override
+  String shareEndDecrease(String value) {
+    return 'Ayat akhir $value. Kurangkan';
+  }
+
+  @override
+  String shareEndIncrease(String value) {
+    return 'Ayat akhir $value. Tambah';
+  }
+
+  @override
+  String get shareFromAyah => 'Dari ayat';
+
+  @override
+  String get shareToAyah => 'Hingga ayat';
+
+  @override
+  String get shareAyahSearchHint => 'Nombor ayat atau satu perkataannya';
+
+  @override
+  String get shareChooseAyah => 'Pilih ayat';
+
+  @override
+  String get sharePageShort => 'ms.';
+
+  @override
   String get updateAvailableTitle => 'Kemas Kini Tersedia';
 
   @override
@@ -723,6 +1309,109 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get unknownSurah => 'Surah tidak diketahui';
+
+  @override
+  String get shareDownload => 'Muat turun Huda: https://huda.awrs.me/download';
+
+  @override
+  String get shareCopyImage => 'Salin imej';
+
+  @override
+  String shareCopyPage(String page) {
+    return 'Salin halaman $page';
+  }
+
+  @override
+  String get shareCopying => 'Menyalin…';
+
+  @override
+  String get shareImageCopied => 'Imej disalin';
+
+  @override
+  String get shareCopyUnavailable => 'Salinan imej tidak tersedia.';
+
+  @override
+  String get shareCopyInstead => 'Simpan imej sebagai alternatif.';
+
+  @override
+  String get shareImageCopyFailed => 'Imej tidak dapat disalin. Cuba lagi.';
+
+  @override
+  String get shareCopyUnconfirmed => 'Salinan tidak dapat disahkan. Cuba lagi.';
+
+  @override
+  String get shareWallpaper => 'Tetapkan sebagai kertas dinding';
+
+  @override
+  String get shareFit => 'Seluruh halaman dimuatkan pada latar yang sepadan.';
+
+  @override
+  String get shareZoom => 'Telefon anda mungkin membesarkan imej.';
+
+  @override
+  String get shareHome => 'Utama';
+
+  @override
+  String get shareLock => 'Kunci';
+
+  @override
+  String get shareBoth => 'Kedua-duanya';
+
+  @override
+  String get shareSetHome => 'Tetapkan skrin utama';
+
+  @override
+  String get shareSetLock => 'Tetapkan skrin kunci';
+
+  @override
+  String get shareSetBoth => 'Tetapkan kedua-dua skrin';
+
+  @override
+  String get shareSettingHome => 'Menetapkan skrin utama…';
+
+  @override
+  String get shareSettingLock => 'Menetapkan skrin kunci…';
+
+  @override
+  String get shareSettingBoth => 'Menetapkan kedua-dua skrin…';
+
+  @override
+  String get shareHomeSet => 'Kertas dinding skrin utama ditetapkan';
+
+  @override
+  String get shareLockSet => 'Kertas dinding skrin kunci ditetapkan';
+
+  @override
+  String get shareBothSet => 'Kertas dinding kedua-dua skrin ditetapkan';
+
+  @override
+  String get sharePolicy => 'Pentadbir anda menyekat perubahan kertas dinding.';
+
+  @override
+  String get shareDenied =>
+      'Android menolak kebenaran untuk menukar kertas dinding.';
+
+  @override
+  String get shareWallpaperFailed =>
+      'Kertas dinding tidak dapat disimpan. Cuba lagi.';
+
+  @override
+  String get shareWallpaperZero => 'Android tidak menetapkan kertas dinding.';
+
+  @override
+  String get shareWallpaperUnknown =>
+      'Perubahan tidak dapat disahkan. Semak kertas dinding anda.';
+
+  @override
+  String get shareWallpaperUnavailable =>
+      'Perubahan kertas dinding tidak tersedia.';
+
+  @override
+  String get shareResized =>
+      'Paparan berubah. Semak pratonton dan pilih skrin sekali lagi.';
+
+  @override
+  String get shareCopyFailed => 'Teks tidak dapat disalin. Cuba lagi.';
 
   @override
   String get sharedViaHuda =>
@@ -2234,6 +2923,34 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pembaikan pepijat dan peningkatan kestabilan.';
 
   @override
+  String get whatsNew520Feature1 =>
+      'Pilih rupa nombor dan masa dalam Huda: digit Arab, Urdu, Bengali atau Barat, dalam format 12 atau 24 jam.';
+
+  @override
+  String get whatsNew520Feature2Mobile =>
+      'Widget Solat dan al-Quran direka semula.';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'Widget Solat dan al-Quran, bar menu dan panel solat direka semula.';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'Kiraan detik bar tugas dan panel solat direka semula.';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'Hari Jumaat kini memaparkan Jumaat, dan kiraan detik bergerak secara langsung.';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'Dua tema halaman utama diperbaharui, dan anda kini boleh mengemas kini senarai semak semalam.';
+
+  @override
+  String get whatsNew520Feature5 =>
+      'Pembaikan pepijat dan peningkatan kestabilan.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Menunjukkan $count buku yang dimuat turun';
   }
@@ -2820,14 +3537,14 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get eventEidAlFitrArabic =>
-      'لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِندَ فِطْرِهِ، وَفَرْحَةٌ عِندَ لِقَاءِ رَبِّهِ';
+      'يَا أَبَا بَكْرٍ، إِنَّ لِكُلِّ قَوْمٍ عِيدًا، وَهَذَا عِيدُنَا';
 
   @override
   String get eventEidAlFitrTranslation =>
-      'Orang yang berpuasa mempunyai dua kegembiraan: kegembiraan ketika berbuka puasa dan kegembiraan ketika bertemu Tuhannya.';
+      'Wahai Abu Bakar! Setiap kaum mempunyai hari raya, dan inilah hari raya kita.';
 
   @override
-  String get eventEidAlFitrSource => 'Bukhari dan Muslim';
+  String get eventEidAlFitrSource => 'Sahih al-Bukhari 952';
 
   @override
   String get eventEidAlAdhaArabic =>
@@ -3369,7 +4086,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get themeQuranJourneyDescription =>
-      'Bacaan Al-Quran dan kemajuan Khatma diutamakan.';
+      'Ayat hari ini diutamakan, kemudian bacaan dan Khatma anda.';
 
   @override
   String get onHome => 'Di Halaman Utama';
@@ -3823,7 +4540,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String prayerCalendarShareText(Object location, Object period) {
-    return 'Waktu solat untuk $period di $location';
+    return 'Waktu solat · $location\n$period';
   }
 
   @override
@@ -5516,19 +6233,19 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get setupAlertsMessageSilent =>
-      'At each prayer time Huda shows a notification. It does not play the adhan.';
+      'Pada setiap waktu solat, Huda memaparkan pemberitahuan tanpa azan.';
 
   @override
   String get setupAlertsMessageShort =>
-      'At each prayer time Huda shows a notification with a short part of the adhan.';
+      'Pada setiap waktu solat, Huda memaparkan pemberitahuan dan memainkan bahagian awal azan.';
 
   @override
   String get setupAlertsMessageFocus =>
-      'At each prayer time Huda opens a Focus screen while it is running.';
+      'Jika Huda sedang berjalan, skrin Fokus dibuka pada setiap waktu solat.';
 
   @override
   String get setupAlertsWaitingLocation =>
-      'Alerts start once your location is confirmed';
+      'Peringatan bermula setelah lokasi anda disahkan';
 
   @override
   String get setupAsrShadowOnce => 'Apabila bayang sama panjang dengan objek';
@@ -6589,6 +7306,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get checklistPastNote => 'Hari yang lalu kekal seperti asal';
 
   @override
+  String get checklistYesterdayNote =>
+      'Anda masih boleh mengemas kini semalam sehingga tengah malam';
+
+  @override
   String get checklistFutureNote =>
       'Anda boleh menandakan hari ini apabila tiba';
 
@@ -7082,4 +7803,799 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'Solat Jumaat';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return 'pada $time';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return 'dalam $time';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer dalam $time';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'hingga iqamah';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'iqamah dalam $time';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'Tengah malam';
+
+  @override
+  String get prayerWidgetLastThird => 'Sepertiga terakhir';
+
+  @override
+  String get prayerWidgetSetTitle => 'Tetapkan lokasi anda';
+
+  @override
+  String get prayerWidgetSetBody =>
+      'Buka Huda untuk melihat waktu solat hari ini.';
+
+  @override
+  String get prayerWidgetVerify => 'Lokasi perlu disahkan · buka Huda';
+
+  @override
+  String get prayerWidgetVerifyShort => 'Lokasi perlu disahkan';
+
+  @override
+  String get prayerWidgetDesignNext => 'Solat seterusnya';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'Kalungan mawar berkembang di sekeliling kiraan detik apabila waktu solat semakin hampir.';
+
+  @override
+  String get prayerWidgetDesignDay => 'Hari ini';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'Lima waktu solat pada sulur bunga, dengan tarikh Masihi dan Hijrah.';
+
+  @override
+  String get prayerWidgetTransparent => 'Latar belakang lutsinar';
+
+  @override
+  String get adhanAlarmCallFajrMeaning => 'Solat itu lebih baik daripada tidur';
+
+  @override
+  String get adhanAlarmCallMeaning => 'Marilah menunaikan solat';
+
+  @override
+  String get adhanAlarmRecordingMissing =>
+      'Azan pilihan anda tiada pada telefon ini. Azan Huda dimainkan.';
+
+  @override
+  String adhanAlarmTimeLeft(String time) {
+    return '$time lagi';
+  }
+
+  @override
+  String miqaatOverlayUntil(String time) {
+    return 'Miqaat · hingga $time';
+  }
+
+  @override
+  String miqaatOverlayResting(String app) {
+    return '$app sedang berehat';
+  }
+
+  @override
+  String miqaatOverlayProgress(String done, String goal, String left) {
+    return '$done daripada $goal min dalam Huda. $left min lagi untuk membuka aplikasi anda.';
+  }
+
+  @override
+  String miqaatOverlayWindowEnds(String time) {
+    return 'Tempoh berakhir pada $time, sebelum matlamat. Aplikasi anda dibuka ketika itu.';
+  }
+
+  @override
+  String get miqaatOverlayHome => 'Pergi ke Skrin Utama';
+
+  @override
+  String miqaatShieldSubtitle(String done, String goal, String time) {
+    return '$done daripada $goal minit dalam Huda. Buka Huda dari Skrin Utama untuk meneruskan. Aplikasi dibuka selewat-lewatnya pada $time.';
+  }
+
+  @override
+  String miqaatShieldSubtitleNoEnd(String done, String goal) {
+    return '$done daripada $goal minit dalam Huda. Buka Huda dari Skrin Utama untuk meneruskan.';
+  }
+
+  @override
+  String get miqaatShieldDone =>
+      'Matlamat dicapai. Buka Huda sekali dari Skrin Utama untuk membuka aplikasi anda.';
+
+  @override
+  String siriPrayerNext(String prayer, String time, String place, String left) {
+    return '$prayer pada $time di $place, $left.';
+  }
+
+  @override
+  String siriPrayerToday(String prayer, String time, String place) {
+    return '$prayer hari ini pada $time di $place.';
+  }
+
+  @override
+  String siriPrayerTomorrow(String prayer, String time, String place) {
+    return '$prayer esok pada $time di $place.';
+  }
+
+  @override
+  String siriPrayerOnDate(
+    String prayer,
+    String date,
+    String time,
+    String place,
+  ) {
+    return '$prayer pada $date, $time di $place.';
+  }
+
+  @override
+  String siriPrayerTodayList(String place, String times) {
+    return 'Hari ini di $place: $times.';
+  }
+
+  @override
+  String get homeQuranReading => 'Bacaan';
+
+  @override
+  String get homeQuranListening => 'Dengaran';
+
+  @override
+  String get homeQuranListenStart => 'Dengar bacaan';
+
+  @override
+  String homeKhatmaDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hari lagi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeKhatmaReadToday => 'Baca bahagian hari ini';
+
+  @override
+  String shortcutNextPrayer(String prayer, String time) {
+    return 'Seterusnya: $prayer pada $time';
+  }
+
+  @override
+  String get sahurLabel => 'Sahur';
+
+  @override
+  String get shareFormat => 'Format';
+
+  @override
+  String get shareFormatStory => 'Cerita';
+
+  @override
+  String get shareFormatPost => 'Hantaran';
+
+  @override
+  String get shareFormatSquare => 'Segi empat';
+
+  @override
+  String get shareFormatCard => 'Kad';
+
+  @override
+  String shareImageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imej',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareTooLong => 'Terlalu panjang';
+
+  @override
+  String get shareTooLongTryCard =>
+      'Terlalu panjang untuk imej dalam format ini. Cuba Kad, atau kongsi sebagai teks.';
+
+  @override
+  String get shareTooLongText =>
+      'Terlalu panjang untuk imej. Kongsi sebagai teks.';
+
+  @override
+  String get sharePreparingPages => 'Menyediakan halaman…';
+
+  @override
+  String sharePreparingImage(int current, int total) {
+    return 'Menyediakan imej $current daripada $total…';
+  }
+
+  @override
+  String get sharePrepareFailed => 'Tidak dapat menyediakan imej.';
+
+  @override
+  String shareAsImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kongsi $count imej',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSaveImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Simpan $count imej',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSavePartial(int saved, int total) {
+    return '$saved daripada $total imej disimpan. Cuba lagi untuk selebihnya.';
+  }
+
+  @override
+  String sharePageOf(int current, int total) {
+    return 'Halaman $current daripada $total';
+  }
+
+  @override
+  String get shareFormatFailed => 'Gagal';
+
+  @override
+  String get shareStyle => 'Gaya';
+
+  @override
+  String get shareSprigs => 'Malam pelita';
+
+  @override
+  String get shareGarland => 'Untaian pelita';
+
+  @override
+  String get shareTiles => 'Zelig Andalusia';
+
+  @override
+  String get sharePlaster => 'Ukiran timbul Andalusia';
+
+  @override
+  String get shareEbru => 'Ebru';
+
+  @override
+  String get shareIznik => 'Bunga İznik';
+
+  @override
+  String get shareMidnight => 'Tengah malam';
+
+  @override
+  String get shareDawn => 'Fajar';
+
+  @override
+  String get shareDusk => 'Senja';
+
+  @override
+  String get shareJasmine => 'Melur';
+
+  @override
+  String get shareAlabaster => 'Pualam';
+
+  @override
+  String get shareAlhambra => 'Alhambra';
+
+  @override
+  String get shareTerracotta => 'Terakota';
+
+  @override
+  String get shareRose => 'Mawar';
+
+  @override
+  String get sharePeacock => 'Merak';
+
+  @override
+  String get shareTurquoise => 'Firus';
+
+  @override
+  String get shareSaffron => 'Kuma-kuma';
+
+  @override
+  String get sharePorcelain => 'Porselin';
+
+  @override
+  String get shareCobalt => 'Biru kobalt';
+
+  @override
+  String get shareCeladon => 'Seladon';
+
+  @override
+  String get shareDome => 'Kubah cahaya';
+
+  @override
+  String get shareMashrabiya => 'Masyrabiah';
+
+  @override
+  String get shareHoney => 'Madu';
+
+  @override
+  String get shareRoseDusk => 'Senja merah jambu';
+
+  @override
+  String get shareNight => 'Malam';
+
+  @override
+  String get sharePattern => 'Corak';
+
+  @override
+  String get prayerDayUnavailable => 'Tidak tersedia untuk tarikh ini';
+
+  @override
+  String get prayerDayNext => 'Hari berikutnya';
+
+  @override
+  String get prayerDayPrevious => 'Hari sebelumnya';
+
+  @override
+  String get shareHoneycomb => 'Sarang lebah';
+
+  @override
+  String get shareBasraBays => 'Jendela Basrah';
+
+  @override
+  String get shareQuatrefoil => 'Empat kelopak';
+
+  @override
+  String get shareSahrawi => 'Sahrawi';
+
+  @override
+  String get shareRoseLight => 'Cahaya merah jambu';
+
+  @override
+  String get shareLapis => 'Lazuardi';
+
+  @override
+  String get shareViolet => 'Ungu';
+
+  @override
+  String get shareAlmanac => 'Helaian takwim';
+
+  @override
+  String get shareParchment => 'Kertas kulit';
+
+  @override
+  String get shareInk => 'Dakwat';
+
+  @override
+  String get shareFontsDownloading => 'Memuat turun fon… Pratonton dalam Amiri';
+
+  @override
+  String get shareFontsFailed => 'Fon tidak tersedia. Amiri digunakan.';
+
+  @override
+  String shareSurahTitle(String name) {
+    return 'Surah $name';
+  }
+
+  @override
+  String get videoTypeRecitation => 'Bacaan';
+
+  @override
+  String get videoTypeMushaf => 'Ikut dalam Mushaf';
+
+  @override
+  String get videoTypeLoop => 'Satu ayat berulang';
+
+  @override
+  String get videoLook => 'Rupa';
+
+  @override
+  String get videoLookHighPass => 'Laluan tinggi';
+
+  @override
+  String get videoLookCaravanserai => 'Karavanserai';
+
+  @override
+  String get videoLookSunflowers => 'Bunga matahari waktu senja';
+
+  @override
+  String get videoLookIznik => 'Iznik';
+
+  @override
+  String get videoLookDamask => 'Damsyik';
+
+  @override
+  String get videoLookRoseFountain => 'Pancutan mawar';
+
+  @override
+  String get videoOptions => 'Pilihan';
+
+  @override
+  String get videoClosingFrame => 'Bingkai penutup';
+
+  @override
+  String get videoQuality => 'Kualiti';
+
+  @override
+  String get videoSplit => 'Bahagikan kepada bahagian';
+
+  @override
+  String get videoSplitHint =>
+      'Setiap bahagian berakhir pada ayat yang lengkap.';
+
+  @override
+  String get videoPreviewBusy => 'Menyediakan pratonton…';
+
+  @override
+  String get videoPreviewLater =>
+      'Pratonton kembali apabila video semasa siap.';
+
+  @override
+  String get videoPreviewFailed => 'Pratonton tidak dapat disediakan.';
+
+  @override
+  String get videoStart => 'Buat video';
+
+  @override
+  String videoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get videoMaking => 'Membuat video anda';
+
+  @override
+  String get videoQueued => 'Menunggu video sebelumnya';
+
+  @override
+  String videoPartOf(String index, String count) {
+    return 'Bahagian $index daripada $count';
+  }
+
+  @override
+  String get videoEstimating => 'Menganggar baki masa…';
+
+  @override
+  String videoTimeLeft(String time) {
+    return '$time lagi';
+  }
+
+  @override
+  String get videoCancelled => 'Dibatalkan';
+
+  @override
+  String get videoMakeAgain => 'Buat semula';
+
+  @override
+  String get videoReady => 'Video anda sudah siap';
+
+  @override
+  String videoPartsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bahagian',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSaving(int done, int total) {
+    return 'Menyimpan $done daripada $total…';
+  }
+
+  @override
+  String get videoSavedGallery => 'Disimpan ke Galeri';
+
+  @override
+  String get videoSavedDownloads => 'Disimpan ke Muat Turun';
+
+  @override
+  String get videoSaveDenied =>
+      'Huda memerlukan akses kepada foto anda untuk menyimpan video. Anda boleh membenarkannya dalam Tetapan.';
+
+  @override
+  String get videoSaveUnavailable =>
+      'Menyimpan video tidak tersedia pada peranti ini. Gunakan Kongsi.';
+
+  @override
+  String get videoSaveFailed => 'Video tidak dapat disimpan.';
+
+  @override
+  String videoSavePartial(int saved, int total) {
+    return '$saved daripada $total disimpan.';
+  }
+
+  @override
+  String get videoNotFinished => 'Video anda tidak siap';
+
+  @override
+  String get videoFailOffline =>
+      'Bacaan tidak dapat dimuat turun. Semak sambungan anda.';
+
+  @override
+  String get videoFailAudio => 'Bacaan tidak dapat dimuat turun.';
+
+  @override
+  String get videoFailStorage => 'Ruang tidak mencukupi untuk video ini.';
+
+  @override
+  String get videoFailStalled => 'Pengekod video berhenti bertindak balas.';
+
+  @override
+  String get videoFailInterrupted => 'Huda ditutup sebelum video siap.';
+
+  @override
+  String get videoFailUnsupported => 'Peranti ini tidak boleh membuat video.';
+
+  @override
+  String get videoFailOther => 'Berlaku masalah semasa membuat video.';
+
+  @override
+  String videoPillMaking(String percent) {
+    return 'Membuat video anda, $percent';
+  }
+
+  @override
+  String get videoPillReady => 'Video siap';
+
+  @override
+  String get videoPillFailed => 'Video terhenti';
+
+  @override
+  String get videoChannel => 'Video';
+
+  @override
+  String videoNotifyMaking(String title) {
+    return 'Membuat video anda: $title';
+  }
+
+  @override
+  String videoNotifyDone(String title) {
+    return '$title. Ketik untuk berkongsi';
+  }
+
+  @override
+  String videoNotifyDoneParts(String title, String parts) {
+    return '$title: $parts. Ketik untuk berkongsi';
+  }
+
+  @override
+  String videoNotifyFailedOffline(String title) {
+    return '$title: tiada sambungan untuk bacaan. Ketik untuk cuba lagi';
+  }
+
+  @override
+  String videoNotifyFailed(String title) {
+    return '$title. Ketik untuk melihat sebabnya';
+  }
+
+  @override
+  String get videoNotifyPaused => 'Video dijeda';
+
+  @override
+  String videoNotifyPausedBody(String title) {
+    return '$title akan bersambung apabila anda membuka Huda';
+  }
+
+  @override
+  String get videoNotifyPausedOpen => 'Dijeda. Buka Huda untuk meneruskan';
+
+  @override
+  String get videoFilmRecitedBy => 'Dibacakan oleh';
+
+  @override
+  String videoFilmAyah(String number) {
+    return 'Ayat $number';
+  }
+
+  @override
+  String videoFilmAyat(String first, String last) {
+    return 'Ayat $first–$last';
+  }
+
+  @override
+  String videoFilmPage(String number) {
+    return 'Halaman $number';
+  }
+
+  @override
+  String get videoModeImage => 'Imej';
+
+  @override
+  String get videoModeVideo => 'Video';
+
+  @override
+  String get videoSound => 'Bunyi';
+
+  @override
+  String get videoReciter => 'Qari';
+
+  @override
+  String get videoPreview => 'Pratonton';
+
+  @override
+  String get videoPlay => 'Main';
+
+  @override
+  String videoToMake(String time) {
+    return 'Kira-kira $time untuk dibuat';
+  }
+
+  @override
+  String get videoForOneAyah => 'Untuk satu ayat';
+
+  @override
+  String get videoTooLongToLoop => 'Terlalu panjang untuk diulang';
+
+  @override
+  String get videoFaster => 'Lebih cepat dibuat';
+
+  @override
+  String get videoRecited => 'Dengan bacaan';
+
+  @override
+  String get videoSilent => 'Tanpa bunyi';
+
+  @override
+  String get videoPreparingAudio => 'Menyediakan bacaan';
+
+  @override
+  String get videoPausedShort => 'Dijeda';
+
+  @override
+  String videoIosPauses(String device) {
+    return '$device menjedanya semasa Huda di latar belakang.';
+  }
+
+  @override
+  String get videoIosBack => 'Dijeda semasa anda tiada. Diteruskan.';
+
+  @override
+  String get videoAskTitle => 'Beritahu anda apabila siap?';
+
+  @override
+  String get videoNotNow => 'Bukan sekarang';
+
+  @override
+  String get videoAllow => 'Benarkan';
+
+  @override
+  String get videoKeepReading => 'Teruskan membaca';
+
+  @override
+  String get videoBackToCards => 'Kembali ke kad';
+
+  @override
+  String get videoStopTitle => 'Hentikan video ini?';
+
+  @override
+  String get videoStopBody => 'Apa yang telah dibuat tidak akan disimpan.';
+
+  @override
+  String get videoStop => 'Hentikan';
+
+  @override
+  String get videoKeepMaking => 'Teruskan membuat';
+
+  @override
+  String videoPart(String number) {
+    return 'Bahagian $number';
+  }
+
+  @override
+  String get videoParts => 'Bahagian';
+
+  @override
+  String get videoKeptDay => 'Disimpan dalam Huda selama sehari';
+
+  @override
+  String videoShareParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kongsi $count bahagian',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoSavingOne => 'Menyimpan…';
+
+  @override
+  String get videoSavedPhotos => 'Disimpan ke Foto';
+
+  @override
+  String get videoSavedVideosFolder => 'Disimpan ke Video › Huda';
+
+  @override
+  String get videoSaveNoAnswer => 'Galeri berhenti bertindak balas.';
+
+  @override
+  String get videoNotMade => 'Video tidak dibuat';
+
+  @override
+  String videoTry720(String quality) {
+    return 'Cuba $quality';
+  }
+
+  @override
+  String get videoCancelledBody =>
+      'Anda membatalkan video ini. Tiada apa disimpan.';
+
+  @override
+  String videoPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String videoPillProgress(String percent) {
+    return 'Video $percent';
+  }
+
+  @override
+  String get videoOpenToContinue => 'Buka Huda untuk meneruskan';
+
+  @override
+  String get videoOpenFolder => 'Buka folder';
+
+  @override
+  String videoPartPlay(String part, String duration) {
+    return '$part, $duration, mainkan';
+  }
+
+  @override
+  String videoHoursMinutes(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours j',
+      one: '$hours j',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: ' $minutes min',
+      one: ' $minutes min',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get videoFinishing => 'Memuktamadkan video…';
+
+  @override
+  String get videoNeedsMushaf => 'Muat turun Mushaf dahulu';
+
+  @override
+  String get videoMushafHafs => 'Hafs';
+
+  @override
+  String get videoMushafTajweed => 'Tajwid';
+
+  @override
+  String get videoMushafIndopak => 'IndoPak';
+
+  @override
+  String get videoPlayFailed => 'Video tidak dapat dibuka';
 }

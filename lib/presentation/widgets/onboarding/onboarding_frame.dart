@@ -5,7 +5,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/insets.dart';
-import 'package:huda/core/theme/huda_lantern_border.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/cubit/onboarding/onboarding_environment.dart';
@@ -13,7 +12,12 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/notifications/notification_access_controller.dart';
+import 'package:huda/presentation/widgets/onboarding/art/illustration.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_stage.dart';
+import 'package:huda/presentation/widgets/onboarding/petal.dart';
+
+export 'package:huda/presentation/widgets/onboarding/art/illustration.dart'
+    show OnboardingArt;
 
 class OnboardingScope extends InheritedWidget {
   const OnboardingScope({
@@ -23,6 +27,7 @@ class OnboardingScope extends InheritedWidget {
     required this.finish,
     required this.switchLanguage,
     required this.veil,
+    this.ambient,
     required this.sheet,
     required super.child,
   });
@@ -35,6 +40,7 @@ class OnboardingScope extends InheritedWidget {
   final Future<void> Function(Locale locale) switchLanguage;
 
   final Animation<double> veil;
+  final Animation<double>? ambient;
 
   final OnboardingSession sheet;
 
@@ -51,12 +57,36 @@ class OnboardingScope extends InheritedWidget {
       oldWidget.finish != finish ||
       oldWidget.switchLanguage != switchLanguage ||
       oldWidget.veil != veil ||
+      oldWidget.ambient != ambient ||
       oldWidget.sheet != sheet;
 }
 
+void showOnboardingError(BuildContext context) {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.hideCurrentSnackBar();
+  messenger.showSnackBar(
+    SnackBar(
+      // Keep the primary action available for an immediate retry.
+      behavior: SnackBarBehavior.floating,
+      margin: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        math.min(104, MediaQuery.sizeOf(context).height * .3),
+      ),
+      content: Text(AppLocalizations.of(context)!.somethingWentWrong),
+    ),
+  );
+}
+
 class OnboardingSession {
-  double? top;
   bool notificationsDeclined = false;
+
+  // On wide displays the artwork lives in a sibling pane. Send the exact
+  // draft currently on the page, without persisting a half-made choice.
+  final paneArt = ValueNotifier<({OnboardingStep step, OnboardingArt art})?>(
+    null,
+  );
 }
 
 enum OnboardingFrameMode { stacked, pane }
@@ -66,29 +96,17 @@ class OnboardingStepSlot extends InheritedWidget {
     super.key,
     required this.step,
     required this.mode,
-    required this.incoming,
-    required this.animation,
-    required this.direction,
     required super.child,
   });
 
   final OnboardingStep step;
   final OnboardingFrameMode mode;
-  final bool incoming;
-  final Animation<double> animation;
-
-  final int direction;
-
   static OnboardingStepSlot? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OnboardingStepSlot>();
 
   @override
   bool updateShouldNotify(OnboardingStepSlot oldWidget) =>
-      oldWidget.step != step ||
-      oldWidget.mode != mode ||
-      oldWidget.incoming != incoming ||
-      oldWidget.animation != animation ||
-      oldWidget.direction != direction;
+      oldWidget.step != step || oldWidget.mode != mode;
 }
 
 @immutable
@@ -128,8 +146,10 @@ class OnboardingStepFrame extends StatelessWidget {
     this.primary,
     this.quiet,
     this.veilContent = true,
+    this.art = const OnboardingArt(),
   });
 
+  final OnboardingArt art;
   final String? message;
   final List<Widget> children;
   final OnboardingAction? primary;
@@ -185,10 +205,23 @@ class OnboardingStepFrame extends StatelessWidget {
       );
     }
 
-    Widget words(Widget child, {bool slide = true, bool veiled = true}) =>
+    Widget words(Widget child, {bool veiled = true}) =>
         veiled ? FadeTransition(opacity: scope.veil, child: child) : child;
 
     final message = this.message;
+    // Give short, centered introductions a comfortable line length.
+    // Longer explanations and right-to-left scripts use the full column.
+    final compactIntro =
+        mode == OnboardingFrameMode.stacked &&
+        Directionality.of(context) == TextDirection.ltr &&
+        switch (step) {
+          OnboardingStep.appearance ||
+          OnboardingStep.asr ||
+          OnboardingStep.alerts ||
+          OnboardingStep.mushaf ||
+          OnboardingStep.reminders => true,
+          _ => false,
+        };
     var index = 0;
     Widget reveal(Widget child) => HudaReveal(index: index++, child: child);
     final content = Column(
@@ -197,14 +230,26 @@ class OnboardingStepFrame extends StatelessWidget {
       children: [
         if (message != null) ...[
           reveal(
-            Text(
-              message,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: compactIntro
+                      ? media.textScaler.scale(16) * 17.5
+                      : onboardingContentWidth,
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontSize: 16,
+                    height: 1.4,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
             ),
           ),
-          SizedBox(height: space.lg),
+          SizedBox(height: space.sm),
         ],
         for (final child in children) reveal(child),
       ],
@@ -213,6 +258,16 @@ class OnboardingStepFrame extends StatelessWidget {
     final gutter = space.gutter(media.size.width);
 
     if (mode == OnboardingFrameMode.pane) {
+      final scene = (step: step, art: art);
+      final pane = scope.sheet.paneArt;
+      if (pane.value != scene) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted &&
+              context.read<OnboardingCubit>().state.current == step) {
+            pane.value = scene;
+          }
+        });
+      }
       return _PaneStep(
         veilContent: veilContent,
         veil: scope.veil,
@@ -225,8 +280,6 @@ class OnboardingStepFrame extends StatelessWidget {
       );
     }
 
-    const sheetWidth = double.infinity;
-    final scale = (media.textScaler.scale(16) / 16).clamp(1.0, 1.6);
     final surface = theme.colorScheme.surface;
     return Column(
       children: [
@@ -234,34 +287,48 @@ class OnboardingStepFrame extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
               child: _StageFill(
+                // Download controls and alert descriptions can change
+                // height during a tap. Let the panel absorb that space.
+                expandStage:
+                    step != OnboardingStep.mushaf &&
+                    step != OnboardingStep.alerts,
                 viewport: constraints.maxHeight,
-                panelMinHeight: 0,
                 surface: surface,
                 radius: tokens.radius.xl,
-                sheetWidth: sheetWidth,
-                paintSurface: true,
-                enter: kAlwaysCompleteAnimation,
-                memory: scope.sheet,
-                stage: OnboardingStage(
-                  step: step,
-                  band: constraints.maxHeight < 560 * scale,
-                ),
-                panel: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: sheetWidth),
-                    child: Padding(
+                stage: OnboardingStage(step: step, art: art),
+                panel: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Padding(
                       padding: EdgeInsets.fromLTRB(
                         gutter + media.padding.left,
-                        space.xl,
+                        step == OnboardingStep.welcome ? space.md : space.lg,
                         gutter + media.padding.right,
-                        space.lg,
+                        switch (step) {
+                          OnboardingStep.welcome => space.xl,
+                          OnboardingStep.focus => space.md,
+                          _ => space.sm,
+                        },
                       ),
-                      child: ReadableWidth(
-                        maxWidth: onboardingContentWidth,
-                        child: words(content, veiled: veilContent),
+                      child: Center(
+                        child: ReadableWidth(
+                          maxWidth: onboardingContentWidth,
+                          child: words(content, veiled: veilContent),
+                        ),
                       ),
                     ),
-                  ),
+                    const Positioned(
+                      top: -14,
+                      left: 0,
+                      right: 0,
+                      height: 42,
+                      child: IgnorePointer(
+                        child: RepaintBoundary(
+                          child: CustomPaint(painter: PetalBorderPainter()),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -273,8 +340,7 @@ class OnboardingStepFrame extends StatelessWidget {
             quiet: quiet,
             back: back,
             surface: true,
-            sheetWidth: sheetWidth,
-            wrap: (child) => words(child, slide: false),
+            wrap: words,
           ),
       ],
     );
@@ -298,7 +364,7 @@ class _PaneStep extends StatefulWidget {
   final OnboardingAction? primary;
   final OnboardingAction? quiet;
   final VoidCallback? back;
-  final Widget Function(Widget child, {bool slide, bool veiled}) words;
+  final Widget Function(Widget child, {bool veiled}) words;
   final bool veilContent;
   final Animation<double> veil;
 
@@ -345,7 +411,18 @@ class _PaneStepState extends State<_PaneStep> {
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [veiled(widget.heading), widget.content],
+                  children: [
+                    veiled(widget.heading),
+                    const SizedBox(
+                      height: 32,
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          painter: PetalBorderPainter(corners: false),
+                        ),
+                      ),
+                    ),
+                    widget.content,
+                  ],
                 ),
               ),
             ),
@@ -364,7 +441,7 @@ class _PaneStepState extends State<_PaneStep> {
                   back: widget.back,
                   sheetWidth: maxWidth + 2 * gutter,
                   contentWidth: maxWidth,
-                  wrap: (child) => widget.words(child, slide: false),
+                  wrap: widget.words,
                 ),
               ),
           ],
@@ -383,29 +460,20 @@ enum _FillSlot { stage, panel }
 class _StageFill
     extends SlottedMultiChildRenderObjectWidget<_FillSlot, RenderBox> {
   const _StageFill({
+    required this.expandStage,
     required this.stage,
     required this.panel,
     required this.viewport,
-    this.panelMinHeight = 0,
     required this.surface,
     required this.radius,
-    required this.sheetWidth,
-    required this.paintSurface,
-    required this.enter,
-    required this.memory,
   });
 
+  final bool expandStage;
   final Widget stage;
   final Widget panel;
   final double viewport;
-  final double panelMinHeight;
   final Color surface;
   final double radius;
-  final double sheetWidth;
-  final bool paintSurface;
-  final Animation<double> enter;
-  final OnboardingSession memory;
-
   @override
   Iterable<_FillSlot> get slots => _FillSlot.values;
 
@@ -417,60 +485,45 @@ class _StageFill
 
   @override
   _RenderStageFill createRenderObject(BuildContext context) => _RenderStageFill(
+    expandStage: expandStage,
     viewport: viewport,
-    panelMinHeight: panelMinHeight,
     surface: surface,
     radius: radius,
-    sheetWidth: sheetWidth,
-    paintSurface: paintSurface,
-    enter: enter,
-    memory: memory,
   );
 
   @override
   void updateRenderObject(BuildContext context, _RenderStageFill render) {
     render
+      ..expandStage = expandStage
       ..viewport = viewport
-      ..panelMinHeight = panelMinHeight
       ..surface = surface
-      ..radius = radius
-      ..sheetWidth = sheetWidth
-      ..paintSurface = paintSurface
-      ..enter = enter
-      ..memory = memory;
+      ..radius = radius;
   }
 }
 
 class _RenderStageFill extends RenderBox
     with SlottedContainerRenderObjectMixin<_FillSlot, RenderBox> {
   _RenderStageFill({
+    required bool expandStage,
     required double viewport,
-    required double panelMinHeight,
     required Color surface,
     required double radius,
-    required double sheetWidth,
-    required bool paintSurface,
-    required Animation<double> enter,
-    required this.memory,
-  }) : _viewport = viewport,
-       _panelMinHeight = panelMinHeight,
+  }) : _expandStage = expandStage,
+       _viewport = viewport,
        _surface = surface,
-       _radius = radius,
-       _sheetWidth = sheetWidth,
-       _paintSurface = paintSurface,
-       _enter = enter;
+       _radius = radius;
+
+  bool _expandStage;
+  set expandStage(bool value) {
+    if (value == _expandStage) return;
+    _expandStage = value;
+    markNeedsLayout();
+  }
 
   double _viewport;
   set viewport(double value) {
     if (value == _viewport) return;
     _viewport = value;
-    markNeedsLayout();
-  }
-
-  double _panelMinHeight;
-  set panelMinHeight(double value) {
-    if (value == _panelMinHeight) return;
-    _panelMinHeight = value;
     markNeedsLayout();
   }
 
@@ -488,49 +541,10 @@ class _RenderStageFill extends RenderBox
     markNeedsPaint();
   }
 
-  double _sheetWidth;
-  set sheetWidth(double value) {
-    if (value == _sheetWidth) return;
-    _sheetWidth = value;
-    markNeedsPaint();
-  }
-
-  bool _paintSurface;
-  set paintSurface(bool value) {
-    if (value == _paintSurface) return;
-    _paintSurface = value;
-    markNeedsPaint();
-  }
-
-  Animation<double> _enter;
-  set enter(Animation<double> value) {
-    if (value == _enter) return;
-    if (attached) _enter.removeListener(markNeedsPaint);
-    _enter = value;
-    if (attached) _enter.addListener(markNeedsPaint);
-    markNeedsPaint();
-  }
-
-  OnboardingSession memory;
-
-  double? _from;
-  bool _captured = false;
   double _top = 0;
 
   RenderBox? get _stage => childForSlot(_FillSlot.stage);
   RenderBox? get _panel => childForSlot(_FillSlot.panel);
-
-  @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _enter.addListener(markNeedsPaint);
-  }
-
-  @override
-  void detach() {
-    _enter.removeListener(markNeedsPaint);
-    super.detach();
-  }
 
   @override
   void setupParentData(RenderObject child) {
@@ -545,11 +559,7 @@ class _RenderStageFill extends RenderBox
     var panelHeight = 0.0;
     if (panel != null) {
       panel.layout(
-        BoxConstraints(
-          minWidth: width,
-          maxWidth: width,
-          minHeight: _panelMinHeight,
-        ),
+        BoxConstraints(minWidth: width, maxWidth: width),
         parentUsesSize: true,
       );
       panelHeight = panel.size.height;
@@ -560,7 +570,7 @@ class _RenderStageFill extends RenderBox
         BoxConstraints(
           minWidth: width,
           maxWidth: width,
-          minHeight: math.max(0, _viewport - panelHeight),
+          minHeight: _expandStage ? math.max(0, _viewport - panelHeight) : 0,
         ),
         parentUsesSize: true,
       );
@@ -571,38 +581,27 @@ class _RenderStageFill extends RenderBox
       (panel.parentData! as BoxParentData).offset = Offset(0, stageHeight);
     }
     _top = stageHeight;
-    if (_paintSurface) {
-      if (!_captured) {
-        _from = memory.top;
-        _captured = true;
-      }
-      memory.top = _top;
-    }
-    size = constraints.constrain(Size(width, stageHeight + panelHeight));
+    size = constraints.constrain(
+      Size(width, math.max(_viewport, stageHeight + panelHeight)),
+    );
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (_paintSurface) {
-      final from = _from ?? _top;
-      final top = from + (_top - from) * _enter.value;
-      final width = math.min(size.width, _sheetWidth);
-      final left = offset.dx + (size.width - width) / 2;
-      final radius = Radius.circular(_radius);
-      context.canvas.drawRRect(
-        RRect.fromRectAndCorners(
-          Rect.fromLTRB(
-            left,
-            offset.dy + top,
-            left + width,
-            offset.dy + math.max(size.height, top + _viewport),
-          ),
-          topLeft: radius,
-          topRight: radius,
+    final radius = Radius.circular(_radius);
+    context.canvas.drawRRect(
+      RRect.fromRectAndCorners(
+        Rect.fromLTWH(
+          offset.dx,
+          offset.dy + _top,
+          size.width,
+          math.max(size.height - _top, _viewport),
         ),
-        Paint()..color = _surface,
-      );
-    }
+        topLeft: radius,
+        topRight: radius,
+      ),
+      Paint()..color = _surface,
+    );
     for (final child in [_stage, _panel]) {
       if (child == null) continue;
       context.paintChild(
@@ -734,7 +733,7 @@ class OnboardingActionBar extends StatelessWidget {
             onPressed: quiet.onPressed,
             flip: quiet.icon == onboardingSkipIcon,
           );
-    final litWidth = (available * 0.5).clamp(160.0, 280.0);
+    final litWidth = (available * .58).clamp(152.0, 320.0);
     Widget buttons = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -746,7 +745,7 @@ class OnboardingActionBar extends StatelessWidget {
         Row(
           children: [
             ?backSlot,
-            if (largeText && lit != null) ...[
+            if ((largeText || backSlot == null) && lit != null) ...[
               if (backSlot != null) SizedBox(width: space.sm),
               Expanded(child: lit),
             ] else ...[
@@ -764,17 +763,43 @@ class OnboardingActionBar extends StatelessWidget {
       heightFactor: 1,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: sheetWidth),
-        child: ColoredBox(
-          color: surface ? theme.colorScheme.surface : Colors.transparent,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              gutter + media.padding.left,
-              space.xs,
-              gutter + media.padding.right,
-              space.sm + context.bottomInset,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            if (surface)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: -space.sm,
+                height: space.sm,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          theme.colorScheme.surface.withValues(alpha: 0),
+                          theme.colorScheme.surface,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ColoredBox(
+              color: surface ? theme.colorScheme.surface : Colors.transparent,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  gutter + media.padding.left,
+                  space.xs,
+                  gutter + media.padding.right,
+                  space.sm + context.bottomInset,
+                ),
+                child: ReadableWidth(maxWidth: contentWidth, child: buttons),
+              ),
             ),
-            child: ReadableWidth(maxWidth: contentWidth, child: buttons),
-          ),
+          ],
         ),
       ),
     );
@@ -791,69 +816,106 @@ class _LitButton extends StatelessWidget {
     final tokens = context.tokens;
     final busy = action.busyLabel;
     final duration = tokens.motion.of(context, tokens.motion.short);
-    final Widget child;
-    if (busy != null) {
-      child = Semantics(
-        key: const ValueKey('busy'),
-        liveRegion: true,
-        label: busy,
-        excludeSemantics: true,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          decoration: ShapeDecoration(
-            color: tokens.lit,
-            shape: HudaLanternBorder(
-              radius: tokens.radius.md,
-              engraving: tokens.onChrome.withValues(alpha: 0.24),
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Keep the bouquet out of the label at narrow widths and large text.
+        final room = constraints.maxWidth / scale;
+        final reach = room >= 200
+            ? 58.0
+            : room >= 160
+            ? 36.0
+            : 0.0;
+        final padding = math.max(14.0, reach);
+        final style =
+            FilledButton.styleFrom(
+              minimumSize: const Size(64, 52),
+              shape: RoundedRectangleBorder(borderRadius: tokens.radius.card),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                padding,
+                10,
+                room >= 300 ? padding : 18,
+                10,
+              ),
+              textStyle: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(fontSize: 16),
+              disabledBackgroundColor: busy == null ? null : tokens.lit,
+              disabledForegroundColor: busy == null ? null : tokens.onChrome,
+              animationDuration: duration,
+            ).copyWith(
+              backgroundBuilder: (context, states, child) {
+                if (busy == null && states.contains(WidgetState.disabled)) {
+                  return child!;
+                }
+                return RepaintBoundary(
+                  child: CustomPaint(
+                    painter: PetalButtonPainter(reach: reach, rtl: rtl),
+                    child: child,
+                  ),
+                );
+              },
+            );
+        final key = action.key ?? ValueKey(action.label);
+        final Widget button;
+        if (busy != null) {
+          button = Semantics(
+            key: const ValueKey('busy'),
+            liveRegion: true,
+            label: busy,
+            excludeSemantics: true,
+            child: FilledButton(
+              clipBehavior: Clip.antiAlias,
+              style: style,
+              onPressed: null,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  HudaLampSpinner(size: 18, color: tokens.gilt),
+                  SizedBox(width: tokens.space.xs),
+                  Flexible(child: Text(busy, textAlign: TextAlign.center)),
+                ],
+              ),
             ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          );
+        } else {
+          final label = Text(action.label, textAlign: TextAlign.center);
+          button = action.advances
+              ? FilledButton.icon(
+                  key: key,
+                  clipBehavior: Clip.antiAlias,
+                  onPressed: action.onPressed,
+                  style: style,
+                  iconAlignment: IconAlignment.end,
+                  icon: Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 20,
+                    color: action.onPressed == null ? null : tokens.gilt,
+                  ),
+                  label: label,
+                )
+              : FilledButton(
+                  key: key,
+                  clipBehavior: Clip.antiAlias,
+                  onPressed: action.onPressed,
+                  style: style,
+                  child: label,
+                );
+        }
+        return AnimatedSwitcher(
+          duration: duration,
+          layoutBuilder: (current, previous) => Stack(
+            fit: StackFit.passthrough,
             children: [
-              HudaLampSpinner(
-                size: MediaQuery.textScalerOf(context).scale(18),
-                color: tokens.gilt,
-              ),
-              SizedBox(width: tokens.space.sm),
-              Flexible(
-                child: Text(
-                  busy,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(color: tokens.onChrome),
-                ),
-              ),
+              for (final outgoing in previous)
+                ExcludeSemantics(child: IgnorePointer(child: outgoing)),
+              ?current,
             ],
           ),
-        ),
-      );
-    } else {
-      child = action.advances
-          ? FilledButton.icon(
-              key: action.key ?? ValueKey(action.label),
-              onPressed: action.onPressed,
-              style: FilledButton.styleFrom(minimumSize: const Size(64, 52)),
-              iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.arrow_forward_rounded, size: 20),
-              label: Text(action.label, textAlign: TextAlign.center),
-            )
-          : FilledButton(
-              key: action.key ?? ValueKey(action.label),
-              onPressed: action.onPressed,
-              style: FilledButton.styleFrom(minimumSize: const Size(64, 52)),
-              child: Text(action.label, textAlign: TextAlign.center),
-            );
-    }
-    return AnimatedSwitcher(
-      duration: duration,
-      layoutBuilder: (current, previous) => Stack(
-        fit: StackFit.passthrough,
-        alignment: Alignment.center,
-        children: [...previous, ?current],
-      ),
-      child: child,
+          child: button,
+        );
+      },
     );
   }
 }
@@ -865,180 +927,165 @@ class OnboardingOption extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.subtitle,
-    this.leading,
     this.preview,
     this.previewWidth = 88,
     this.badge,
     this.detail,
-    this.previewAbove = false,
+    this.icon,
   });
 
   final String title;
   final String? subtitle;
   final bool selected;
   final VoidCallback onTap;
-
-  final Widget? leading;
-
   final Widget? preview;
   final double previewWidth;
-
   final String? badge;
-
-  final bool previewAbove;
-
   final String? detail;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final space = tokens.space;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final dark = theme.brightness == Brightness.dark;
-    final duration = tokens.motion.of(context, tokens.motion.short);
-    final fill = selected
-        ? Color.alphaBlend(
-            scheme.primary.withValues(alpha: dark ? 0.16 : 0.07),
-            scheme.surface,
-          )
-        : scheme.surface;
-    final subtitle = this.subtitle;
-    final badge = this.badge;
-    final detail = this.detail;
-    final radio = AnimatedContainer(
-      duration: duration,
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: selected ? scheme.primary : scheme.onSurfaceVariant,
-          width: selected ? 6.5 : 1.5,
-        ),
-      ),
-    );
-    final text = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Wrap(
-          spacing: space.xs,
-          runSpacing: space.xxs,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(title, style: theme.textTheme.titleSmall),
-            if (badge != null)
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: space.xs,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  color: scheme.tertiary.withValues(alpha: dark ? 0.2 : 0.1),
-                  borderRadius: BorderRadius.circular(tokens.radius.sm),
-                ),
-                child: Text(
-                  badge,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: scheme.tertiary,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        if (subtitle != null) ...[
-          SizedBox(height: space.xxs),
-          Text(
-            subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-        if (detail != null) ...[
-          SizedBox(height: space.xs),
-          Text(
-            detail,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: selected ? scheme.primary : scheme.onSurface,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
-      ],
-    );
+    final space = context.tokens.space;
+    final grid = (_OptionColumns.of(context) ?? 1) > 1;
     final preview = this.preview;
-    final inGrid = (_OptionColumns.of(context) ?? 1) > 1 || previewAbove;
-    final leading =
-        this.leading ??
-        (preview != null && !inGrid
-            ? SizedBox(width: previewWidth, child: preview)
-            : null);
-    final content = preview != null && inGrid
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Stack(
-                children: [
-                  preview,
-                  PositionedDirectional(
-                    top: space.xs,
-                    end: space.xs,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: scheme.surface,
-                        border: Border.all(color: scheme.surface, width: 3),
+    final badge = this.badge;
+    final icon = this.icon;
+    final detail = this.detail;
+    final subtitle = this.subtitle;
+    final titleStyle = theme.textTheme.titleSmall?.copyWith(
+      color: selected ? scheme.primary : scheme.onSurface,
+      height: 1.28,
+    );
+    final label = Text(title, style: titleStyle);
+    final seal = PetalSeal(selected, size: preview != null && grid ? 20 : 24);
+    final Widget content;
+    if (icon != null && grid) {
+      content = Stack(
+        alignment: Alignment.center,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                PetalAlertIcon(icon, selected: selected),
+                const SizedBox(height: 3),
+                Text(title, textAlign: TextAlign.center, style: titleStyle),
+              ],
+            ),
+          ),
+          PositionedDirectional(top: 2, end: 2, child: seal),
+        ],
+      );
+    } else {
+      final heading = badge == null
+          ? label
+          : Wrap(
+              spacing: space.xs,
+              runSpacing: space.xxs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                label,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.tertiary.withValues(
+                      alpha: theme.brightness == Brightness.dark ? .2 : .09,
+                    ),
+                    borderRadius: BorderRadius.circular(space.xs),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: space.xs,
+                      vertical: 2,
+                    ),
+                    child: Text(
+                      badge,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontSize: 12,
+                        color: scheme.tertiary,
                       ),
-                      child: radio,
                     ),
                   ),
+                ),
+              ],
+            );
+      final text = Column(
+        mainAxisAlignment: preview != null && grid
+            ? MainAxisAlignment.start
+            : MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (preview != null && grid) ...[
+            preview,
+            SizedBox(height: space.xxs),
+          ],
+          if (grid)
+            Row(
+              children: [
+                Expanded(child: heading),
+                SizedBox(width: space.xxs),
+                seal,
+              ],
+            )
+          else
+            heading,
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+                height: 1.33,
+              ),
+            ),
+          ],
+          if (detail != null) ...[
+            if (grid) const Spacer(),
+            const Divider(height: 14),
+            Text(
+              detail,
+              style: titleStyle?.copyWith(
+                fontSize: 16,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ],
+      );
+      content = Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: preview != null && grid ? 4 : 7,
+          horizontal: grid ? 7 : 10,
+        ),
+        child: grid
+            ? text
+            : Row(
+                children: [
+                  if (preview != null) ...[
+                    SizedBox(width: previewWidth, child: preview),
+                    SizedBox(width: space.sm),
+                  ],
+                  if (icon != null) ...[
+                    PetalAlertIcon(icon, selected: selected),
+                    SizedBox(width: space.sm),
+                  ],
+                  Expanded(child: text),
+                  SizedBox(width: space.xs),
+                  seal,
                 ],
               ),
-              SizedBox(height: space.sm),
-              text,
-            ],
-          )
-        : Row(
-            children: [
-              if (leading != null) ...[leading, SizedBox(width: space.sm)],
-              Expanded(child: text),
-              SizedBox(width: space.sm),
-              radio,
-            ],
-          );
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: selected,
-      button: true,
-      child: HudaPressable(
-        child: Material(
-          color: fill,
-          shape: RoundedRectangleBorder(
-            borderRadius: tokens.radius.card,
-            side: BorderSide(
-              color: selected ? scheme.primary : scheme.outline,
-              width: selected ? 1.5 : 1,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () {
-              if (!selected) HudaHaptics.selection(context);
-              onTap();
-            },
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Padding(
-                padding: EdgeInsets.all(inGrid ? space.sm : space.md),
-                child: content,
-              ),
-            ),
-          ),
-        ),
-      ),
+      );
+    }
+    return PetalChoice(
+      selected: selected,
+      onTap: onTap,
+      minHeight: icon != null && grid ? 90 : 56,
+      child: content,
     );
   }
 }
@@ -1060,13 +1107,12 @@ class OnboardingOptionGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final space = context.tokens.space;
+    const gap = 10.0;
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     return LayoutBuilder(
       builder: (context, constraints) {
         final fit =
-            ((constraints.maxWidth + space.sm) /
-                    (minTileWidth * scale + space.sm))
+            ((constraints.maxWidth + gap) / (minTileWidth * scale + gap))
                 .floor()
                 .clamp(1, maxColumns);
         final choices = columnChoices;
@@ -1080,7 +1126,7 @@ class OnboardingOptionGrid extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) SizedBox(height: space.sm),
+                  if (i > 0) const SizedBox(height: gap),
                   children[i],
                 ],
               ],
@@ -1089,14 +1135,14 @@ class OnboardingOptionGrid extends StatelessWidget {
         }
         final rows = <Widget>[];
         for (var i = 0; i < children.length; i += columns) {
-          if (i > 0) rows.add(SizedBox(height: space.sm));
+          if (i > 0) rows.add(const SizedBox(height: gap));
           rows.add(
             IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var j = 0; j < columns; j++) ...[
-                    if (j > 0) SizedBox(width: space.sm),
+                    if (j > 0) const SizedBox(width: gap),
                     Expanded(
                       child: i + j < children.length
                           ? children[i + j]

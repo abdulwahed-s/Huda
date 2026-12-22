@@ -1,0 +1,6 @@
+Nouveaux réglages Chiffres et Format de l’heure : vos chiffres et l’heure 12/24 h dans toute l’app.
+Widgets de prière et du Coran repensés, adhan plein écran et Verrouillage Miqaat.
+Le vendredi affiche désormais Joumou’a dans les alertes, les widgets et l’adhan.
+Thèmes d’accueil Chemin de la prière et Parcours du Coran rafraîchis.
+Modifiez la liste d’hier et atteignez des séries hebdomadaires et mensuelles.
+Horaires de prière plus précis aux hautes latitudes, et nombreux correctifs.

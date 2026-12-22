@@ -6,5 +6,9 @@
     <string name="miqaat_lock_message">Diese App ist während deiner Fokuszeit gesperrt.\nSchließe dein Miqaat-Ziel ab, um sie zu entsperren.</string>
     <string name="miqaat_lock_goal_info">Verbringe %d Minuten in Huda\num alle Apps für diesen Zeitraum zu entsperren</string>
     <string name="miqaat_lock_open_huda">Huda öffnen</string>
-    <string name="miqaat_lock_go_back">Zurück zum Startbildschirm</string>
+    <string name="miqaat_lock_go_back">Zum Startbildschirm</string>
+    <string name="miqaat_lock_until">Miqaat · bis %1$s</string>
+    <string name="miqaat_lock_resting">%1$s ruht</string>
+    <string name="miqaat_lock_progress">%1$s von %2$s Min. in Huda. Noch %3$s Min., dann öffnen sich deine Apps.</string>
+    <string name="miqaat_lock_window_ends">Das Zeitfenster endet um %1$s, vor dem Ziel. Dann öffnen sich deine Apps.</string>
 </resources>

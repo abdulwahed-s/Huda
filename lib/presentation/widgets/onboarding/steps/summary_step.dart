@@ -3,17 +3,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/linux_prayer_tray_bridge.dart';
 import 'package:huda/core/theme/app_colors.dart';
-import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/localization/localization_cubit.dart';
 import 'package:huda/cubit/notifications/notifications_cubit.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/cubit/theme/theme_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_steps.dart';
+import 'package:huda/presentation/widgets/onboarding/petal.dart';
 import 'package:huda/presentation/widgets/onboarding/steps/focus_step.dart';
 import 'package:huda/presentation/widgets/onboarding/steps/location_step.dart';
 import 'package:huda/presentation/widgets/onboarding/steps/reliability_step.dart';
@@ -35,6 +34,9 @@ class SummaryStep extends StatelessWidget {
       ...state.steps.where((step) => step.isChoice),
     ];
     return OnboardingStepFrame(
+      art: OnboardingArt(
+        home: scope.environment.homePreferences.load().selectedTheme,
+      ),
       message: l10n.setupSummaryMessage,
       primary: OnboardingAction(
         l10n.setupStart,
@@ -137,9 +139,11 @@ class _SummaryRow extends StatelessWidget {
         ).localizedLabel(context);
       case OnboardingStep.reminders:
         final reminders = context.watch<NotificationsCubit>().state;
-        return context.hudaFormat.localize(l10n.setupRemindersOn(
-          OnboardingReminder.values.where((r) => r.isOn(reminders)).length,
-        ));
+        return context.hudaFormat.localize(
+          l10n.setupRemindersOn(
+            OnboardingReminder.values.where((r) => r.isOn(reminders)).length,
+          ),
+        );
       case OnboardingStep.welcome:
         final code = context
             .watch<LocalizationCubit>()
@@ -156,7 +160,6 @@ class _SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final tokens = context.tokens;
     final scheme = Theme.of(context).colorScheme;
     final done = outcome == StepOutcome.done;
     final meta = done
@@ -169,13 +172,10 @@ class _SummaryRow extends StatelessWidget {
             (OnboardingScope.of(context).access.access?.notificationsEnabled ??
                 false));
     final mark = done && !partial
-        ? HudaLamp(
-            size: 36,
-            child: Icon(Icons.check_rounded, size: 18, color: tokens.gilt),
-          )
+        ? const PetalSeal(true, size: 32)
         : Container(
-            width: 36,
-            height: 36,
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(color: scheme.outline),

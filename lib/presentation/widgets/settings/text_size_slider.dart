@@ -5,6 +5,7 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/theme/theme_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
+import 'package:huda/presentation/widgets/design/slider_semantics.dart';
 
 class TextSizeControl extends StatelessWidget {
   const TextSizeControl({super.key});
@@ -68,7 +69,7 @@ class TextSizeControl extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Slider(
+              child: SliderSemantics(child: Slider(
                 key: const ValueKey('settings-text-size'),
                 value: scale.clamp(_min, _max),
                 min: _min,
@@ -80,7 +81,7 @@ class TextSizeControl extends StatelessWidget {
                   HudaHaptics.selection(context);
                   context.read<ThemeCubit>().setTextScaleFactor(next);
                 },
-              ),
+              )),
             ),
             ExcludeSemantics(
               child: Text(

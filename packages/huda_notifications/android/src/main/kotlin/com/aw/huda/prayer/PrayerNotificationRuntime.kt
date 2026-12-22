@@ -41,6 +41,16 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
     }
     fun takeReminderTap(): String? = synchronized(reminderTaps) { reminderTaps.removeFirstOrNull() }
     @Volatile var livePolicy = PrayerPolicy.initial()
+    /** The alarm screen's look as Huda last sent it (see [AdhanAlarmLook]); read once, kept in memory. */
+    @Volatile var alarmLook: String? = null
+        private set
+    /** The one accent of every Huda notification: the palette's gold (the alarm look's gilt). */
+    fun accent(): Int = AdhanAlarmLook.parse(alarmLook, "en").colors.gilt
+    fun storeAlarmLook(json: String) {
+        AdhanAlarmLook.validate(json)
+        store.putText(AdhanAlarmLook.KEY, json)
+        alarmLook = json
+    }
     @Volatile private var epochValue = ""
     internal var wallClock: () -> Long = System::currentTimeMillis
     fun nowMillis() = wallClock()
@@ -56,6 +66,7 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
             }
         }
         livePolicy = PrayerPolicy.validate(policy())
+        alarmLook = store.text(AdhanAlarmLook.KEY).ifBlank { null }
         epochValue = store.text("epoch")
         sahur.load()
         recoverInterruptedSession()
@@ -269,7 +280,7 @@ internal class PrayerNotificationRuntime private constructor(val context: Contex
             val at = parent.utcMillis - resolved.advanceMinutes * 60_000L
             // Claimed by occurrence: a reminder already shown is never re-created.
             if (at > now + PrayerRules.ADVANCE_WINDOW_MS || store.dao.state("auxclaim:advance:$id") != null) return@mapNotNull null
-            val (title, body) = NativePrayerStrings.advance(locale, parent.prayer, resolved.advanceMinutes)
+            val (title, body) = NativePrayerStrings.advance(locale, parent.prayer, resolved.advanceMinutes, parent.localDate)
             val installed = current["advance:$id"]?.takeIf {
                 it.registration == "registered" && it.epoch == parent.epoch && it.generation == parent.generation &&
                     it.utcMillis == at && it.title == title && it.body == body

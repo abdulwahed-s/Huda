@@ -1,6 +1,6 @@
-Configuration simplifiée : votre lieu, puis les alertes, étape par étape.
-La localisation fonctionne aussitôt après l’avoir activée dans les Réglages.
-Correction des téléchargements d’Adhan qui affichaient à tort « Espace insuffisant ».
-Les notifications et les actions rapides de l’écran d’accueil ouvrent désormais le bon écran.
-La récitation du Coran reprend après une coupure de connexion ou un échec de chargement.
-Rapports de plantage améliorés pour corriger les problèmes plus vite.
+Nouveaux réglages Chiffres et Format de l’heure : vos chiffres et l’heure 12/24 h dans toute l’app.
+Widgets de prière et du Coran repensés, et un nouveau bouclier Miqaat.
+Le vendredi affiche désormais Joumou’a dans les alertes et les widgets.
+Siri et Raccourcis répondent désormais dans votre langue.
+Thèmes d’accueil rafraîchis, et vous pouvez modifier la liste d’hier.
+Correction des noms de prière tronqués dans les widgets de l’écran verrouillé.

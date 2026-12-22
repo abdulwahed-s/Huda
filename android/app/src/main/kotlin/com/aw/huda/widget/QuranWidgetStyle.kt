@@ -1,86 +1,85 @@
 package com.aw.huda.widget
 
-data class QuranWidgetPalette(
-    val background: Int,
-    val surface: Int,
+/**
+ * One appearance of the Quran widget's colours. The app computes these from
+ * its palette (`quran_widget_style.dart`) and syncs them as
+ * `quranWidgetColors`; the widget never invents a colour of its own.
+ */
+data class QuranWidgetColorSet(
+    val field: Int,
+    val fieldEnd: Int,
+    val strapEdge: Int,
+    val strapFill: Int,
+    val medallion: Int,
+    val medallionEnd: Int,
+    val rim: Int,
+    val cartouche: Int,
+    val name: Int,
     val ayah: Int,
     val translation: Int,
-    val accent: Int,
-    val ornament: Int = 0xFFD9BE72.toInt(),
-    val isLight: Boolean = false,
+    val rosette: Int,
 )
 
-object QuranWidgetPaletteResolver {
-    fun resolve(
-        visualTheme: String?,
-        appThemeName: String,
-        isDarkMode: Boolean,
-    ): QuranWidgetPalette = when (visualTheme) {
-        "ocean" -> palette(0x1A3A5C, 0x244B73, 0xF0F4F8, 0xD2DEE8, 0x4DD0E1)
-        "sunset" -> palette(0x5C2A0E, 0x743816, 0xFFF5EB, 0xE6D6C7, 0xFFD54F)
-        "forest" -> palette(0x1B3A2A, 0x244D38, 0xE8F5E9, 0xC9DDCB, 0x66BB6A)
-        "midnight" -> palette(0x121218, 0x20202A, 0xE0E0E8, 0xC9C6D5, 0x7986CB)
-        "sandstone" -> palette(
-            0xF5E6D3,
-            0xFFF8EF,
-            0x3E2C1A,
-            0x5E4932,
-            0xD84315,
-            ornament = 0xC18445,
-            isLight = true,
-        )
+object QuranWidgetColors {
+    /**
+     * Teal before the app's first sync, copied from
+     * `QuranWidgetColors.payload(AppColorTheme.teal)`.
+     */
+    internal const val FALLBACK =
+        """{"version":1,"palette":"teal",""" +
+            """"light":{"field":"#FFD1DCDB","fieldEnd":"#FFBFD0CE","strapEdge":"#8C806C1E",""" +
+            """"strapFill":"#FFDFE6E5","medallion":"#FFF1F3F2","medallionEnd":"#FFF1F3F2",""" +
+            """"rim":"#FF806C1E","cartouche":"#FFF1F3F2","name":"#FF806C1E","ayah":"#FF0E3936",""" +
+            """"translation":"#B31A1C1B","rosette":"#FF806C1E"},""" +
+            """"dark":{"field":"#FF0B2D2B","fieldEnd":"#FF114642","strapEdge":"#9EDECB7C",""" +
+            """"strapFill":"#FF0B2D2B","medallion":"#FF265348","medallionEnd":"#FF0B2D2B",""" +
+            """"rim":"#FFDECB7C","cartouche":"#FF0B2D2B","name":"#FFDECB7C","ayah":"#FFF7F3EA",""" +
+            """"translation":"#B8F7F3EA","rosette":"#FFDECB7C"}}"""
 
-        "rose" -> palette(0x3D1A2E, 0x532740, 0xFCE4EC, 0xDFC5CF, 0xF06292)
-        "lavender" -> palette(0x2E2450, 0x3D3168, 0xEDE7F6, 0xCBC2DE, 0xBA68C8)
-        "charcoal" -> palette(0x2C2C2C, 0x3D3D3D, 0xF5F5F5, 0xD6D6D6, 0xFFB74D)
-        "amber" -> palette(0x4A3000, 0x63430A, 0xFFF8E1, 0xE6D8AD, 0xFFD740)
-        "arctic" -> palette(
-            0xE3F2FD,
-            0xF6FAFE,
-            0x0D2137,
-            0x40566D,
-            0x1976D2,
-            ornament = 0xC18445,
-            isLight = true,
-        )
+    private val entry = Regex("\"(\\w+)\"\\s*:\\s*\"#([0-9A-Fa-f]{8})\"")
 
-        "burgundy" -> palette(0x4A0E1E, 0x62152A, 0xFDE8EF, 0xE6BEC9, 0xEF5350)
-        "sage" -> palette(0x3B4A3A, 0x4D5F4C, 0xF1F5E8, 0xD0DACA, 0x81C784)
-        else -> autoPalette(appThemeName, isDarkMode)
-    }
+    fun resolve(payload: String?, dark: Boolean): QuranWidgetColorSet =
+        payload?.let { parse(it, dark) } ?: parse(FALLBACK, dark)!!
 
-    private fun autoPalette(themeName: String, isDarkMode: Boolean): QuranWidgetPalette {
-        if (themeName == "teal" && isDarkMode) {
-            return palette(0x061821, 0x0A3339, 0xF6F5EA, 0xD7E7E5, 0x62E6D2)
+    /** The `light` or `dark` set from a payload, or null when it is unusable. */
+    internal fun parse(payload: String, dark: Boolean): QuranWidgetColorSet? {
+        val key = if (dark) "dark" else "light"
+        val body = Regex("\"$key\"\\s*:\\s*\\{([^}]*)\\}").find(payload)?.groupValues?.get(1)
+            ?: return null
+        val values = entry.findAll(body).associate { match ->
+            match.groupValues[1] to match.groupValues[2].toLong(16).toInt()
         }
-
-        val app = WidgetThemeColors.getThemeColors(themeName, isDarkMode)
-        return QuranWidgetPalette(
-            background = app.gradientStart,
-            surface = app.gradientEnd,
-            ayah = app.quoteTextColor,
-            translation = app.secondaryTextColor,
-            accent = app.accent,
-            ornament = if (isDarkMode) 0xFFD9BE72.toInt() else 0xFFC18445.toInt(),
-            isLight = !isDarkMode,
+        fun c(name: String) = values[name]
+        return QuranWidgetColorSet(
+            field = c("field") ?: return null,
+            fieldEnd = c("fieldEnd") ?: return null,
+            strapEdge = c("strapEdge") ?: return null,
+            strapFill = c("strapFill") ?: return null,
+            medallion = c("medallion") ?: return null,
+            medallionEnd = c("medallionEnd") ?: return null,
+            rim = c("rim") ?: return null,
+            cartouche = c("cartouche") ?: return null,
+            name = c("name") ?: return null,
+            ayah = c("ayah") ?: return null,
+            translation = c("translation") ?: return null,
+            rosette = c("rosette") ?: return null,
         )
     }
+}
 
-    private fun palette(
-        background: Long,
-        surface: Long,
-        ayah: Long,
-        translation: Long,
-        accent: Long,
-        ornament: Long = 0xD9BE72,
-        isLight: Boolean = false,
-    ) = QuranWidgetPalette(
-        background = (0xFF000000L or background).toInt(),
-        surface = (0xFF000000L or surface).toInt(),
-        ayah = (0xFF000000L or ayah).toInt(),
-        translation = (0xFF000000L or translation).toInt(),
-        accent = (0xFF000000L or accent).toInt(),
-        ornament = (0xFF000000L or ornament).toInt(),
-        isLight = isLight,
-    )
+/** Mirrors `QuranWidgetGeometry.cycle` / `patternAt` in quran_widget_style.dart. */
+object QuranPatternCycle {
+    /**
+     * All thirteen patterns, the owner's four favourites twice, never the
+     * same one twice running.
+     */
+    val cycle = intArrayOf(4, 5, 0, 6, 2, 7, 3, 8, 1, 9, 4, 10, 0, 11, 2, 12, 3)
+
+    fun index(position: Int, count: Int): Int {
+        var k = position.coerceAtLeast(0) % cycle.size
+        if (count > 1 && position == count - 1 && cycle[k] == cycle[0]) {
+            k = (k + 1) % cycle.size
+        }
+        return cycle[k]
+    }
 }

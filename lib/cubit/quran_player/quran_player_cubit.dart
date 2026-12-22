@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:huda/core/bootstrap/audio_service_ready.dart';
 import 'package:huda/core/quran/quran.dart';
 import 'package:huda/core/services/audio_coordinator.dart';
+import 'package:huda/core/services/media_artwork.dart';
 import 'package:huda/core/services/quran_audio_progress_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 
@@ -94,6 +95,15 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
         }
       }).toList();
 
+      // The notification's artwork, drawn on the phone for each surah.
+      MediaArtwork? art;
+      try {
+        art = await MediaArtwork.instance();
+      } catch (e) {
+        debugPrint('Media artwork unavailable: $e');
+      }
+      final reciterName = '${reciter.name ?? ''}';
+
       var playList = reciterLinks.map((e) {
         return AudioSource.uri(
           e["link"] as Uri,
@@ -105,8 +115,8 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
                     element["id"].toString() == e["suraNumber"].toString())
                 .first["name"]
                 .toString(),
-            artUri: Uri.parse(
-                'https://images.pexels.com/photos/318451/pexels-photo-318451.jpeg?auto=compress&cs=tinysrgb&w=600'),
+            artUri: art?.surahUri(
+                int.tryParse(e["suraNumber"].toString()) ?? 0, reciterName),
           ),
         );
       }).toList();
@@ -128,6 +138,16 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
       audioPlayer.setLoopMode(LoopMode.off);
 
       await audioServiceReady;
+
+      if (art != null) {
+        final numbers =
+            surahNumbers.map((n) => int.tryParse(n.trim()) ?? 0).toList();
+        final first = initialIndex.clamp(0, numbers.length - 1);
+        if (numbers.isNotEmpty) {
+          await art.ensureSurah(numbers[first], reciterName);
+        }
+        unawaited(art.prepareSurahs(numbers, reciterName, first: first));
+      }
 
       try {
         await audioPlayer.setAudioSource(

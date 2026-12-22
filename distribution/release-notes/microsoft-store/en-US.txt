@@ -1,4 +1,5 @@
-Simpler prayer setup: choose your place, then set up alerts, one step at a time.
-Prayer alerts and the taskbar countdown recover better from errors.
-Notification taps now open the right screen.
-Quran recitation recovers after a dropped connection or a failed load.
+New Numerals and Time format settings: choose your digits and 12/24-hour time across the app.
+Redesigned taskbar countdown, prayer panel and Focus mode.
+Huda no longer asks for location before you choose to use it.
+Fridays now show Jumu'ah, and countdowns tick live.
+Refreshed Home themes, and you can update yesterday's checklist.

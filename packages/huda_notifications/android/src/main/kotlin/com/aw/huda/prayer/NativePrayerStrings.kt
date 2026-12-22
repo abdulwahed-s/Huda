@@ -44,12 +44,12 @@ internal data class NativePrayerStrings(val stop: String, val open: String,
             return names[if (mode == "short") 1 else 0]
         }
         /** The reminder before a prayer: its title and "{prayer} in {minutes} minutes". */
-        fun advance(locale: String, prayer: String, minutes: Int): Pair<String, String> {
+        fun advance(locale: String, prayer: String, minutes: Int, localDate: String? = null): Pair<String, String> {
             val language = locale.substringBefore('-').substringBefore('_')
             // Arabic-script and Bengali locales show their own digits, as Huda does.
             val zero = when (language) { "ar" -> '٠'; "ur" -> '۰'; "bn" -> '০'; else -> '0' }
             val n = minutes.toString().map { zero + (it - '0') }.joinToString("")
-            val name = prayerName(locale, prayer)
+            val name = prayerName(locale, prayer, localDate)
             return when (language) {
                 "ar" -> "تذكير بالصلاة" to "$name بعد $n ${if (minutes <= 10) "دقائق" else "دقيقة"}"
                 "fr" -> "Rappel de prière" to "$name dans $n minutes"
@@ -63,7 +63,14 @@ internal data class NativePrayerStrings(val stop: String, val open: String,
                 else -> "Prayer reminder" to "$name in $n minutes"
             }
         }
-        fun prayerName(locale: String, prayer: String): String {
+        /** Friday's Dhuhr is Jumu'ah, judged by the occurrence's date at the prayer location. */
+        fun isJumuah(prayer: String, localDate: String?): Boolean = prayer == "dhuhr" && localDate != null &&
+            runCatching { java.time.LocalDate.parse(localDate).dayOfWeek == java.time.DayOfWeek.FRIDAY }.getOrDefault(false)
+        fun isJumuah(prayer: String, utcMillis: Long, zone: String?): Boolean = isJumuah(prayer, runCatching {
+            java.time.Instant.ofEpochMilli(utcMillis).atZone(zone?.let { java.time.ZoneId.of(it) } ?: java.time.ZoneId.systemDefault())
+                .toLocalDate().toString() }.getOrNull())
+        fun prayerName(locale: String, prayer: String, localDate: String? = null): String {
+            if (isJumuah(prayer, localDate)) return jumuahName(locale)
             val index = PrayerRules.prayers.indexOf(prayer).coerceAtLeast(0)
             return when (locale.substringBefore('-').substringBefore('_')) {
                 "ar" -> listOf("الفجر", "الظهر", "العصر", "المغرب", "العشاء")
@@ -74,6 +81,19 @@ internal data class NativePrayerStrings(val stop: String, val open: String,
                 "ms" -> listOf("Subuh", "Zohor", "Asar", "Maghrib", "Isyak")
                 else -> listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
             }[index]
+        }
+        /** Matches the app's `jumuah` string in each language. */
+        fun jumuahName(locale: String): String = when (locale.substringBefore('-').substringBefore('_')) {
+            "ar" -> "الجمعة"
+            "fr" -> "Joumou’a"
+            "de" -> "Dschumu'a"
+            "es" -> "Yumu'a"
+            "tr" -> "Cuma"
+            "ru" -> "Джума"
+            "ur" -> "جمعہ"
+            "bn" -> "জুমা"
+            "ms" -> "Jumaat"
+            else -> "Jumu'ah"
         }
         private val english = NativePrayerStrings("Stop sound", "Open prayer times", "Preparing Adhan", "Playing Adhan",
             "Or turn your phone face down")

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/services/get_fonts.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:huda/cubit/surah/surah_cubit.dart';
@@ -935,7 +936,8 @@ class _QuranPageViewState extends State<QuranPageView>
     final l10n = AppLocalizations.of(context)!;
     final language = Localizations.localeOf(context).languageCode;
     final surah = QuranSurahRef.number(widget.surahNumber, language);
-    return '${surah.title} · ${l10n.ayahNumber(ayah)}';
+    return '${surah.title} · '
+        '${context.hudaFormat.localize(l10n.ayahNumber(ayah))}';
   }
 
   void _showAyahBottomSheet(int index) async {
@@ -1090,8 +1092,13 @@ class _QuranPageViewState extends State<QuranPageView>
                               surah: widget.surahNumber,
                               ayah: ayah.numberInSurah ?? index + 1,
                               text: _getAyahText(ayah),
+                              verses: widget.surah.ayahs?.map(_getAyahText).toList(),
+                              edition: currentTranslation,
+                              selectedEdition: selectedTranslationId,
+                              loading: isLoadingTranslation,
                               translation: translation,
                               tafsir: tafsir,
+                              readerId: selectedReaderId,
                             );
                           },
                           ayah: ayah,

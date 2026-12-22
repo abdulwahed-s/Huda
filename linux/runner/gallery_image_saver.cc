@@ -1,5 +1,6 @@
 #include "gallery_image_saver.h"
 
+#include <gtk/gtk.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <glib/gstdio.h>
@@ -56,14 +57,91 @@ gchar* save(const uint8_t* bytes, size_t length, const char* name) {
   return g_strdup("Too many files with this name in Downloads.");
 }
 
+struct PendingCopy {
+  FlMethodCall* call;
+  GdkPixbuf* expected;
+};
+
+bool same_pixels(GdkPixbuf* a, GdkPixbuf* b) {
+  if (!b || gdk_pixbuf_get_width(a) != gdk_pixbuf_get_width(b) ||
+      gdk_pixbuf_get_height(a) != gdk_pixbuf_get_height(b) ||
+      gdk_pixbuf_get_n_channels(a) != gdk_pixbuf_get_n_channels(b) ||
+      gdk_pixbuf_get_bits_per_sample(b) != 8) return false;
+  const size_t bytes = gdk_pixbuf_get_width(a) * gdk_pixbuf_get_n_channels(a);
+  for (int y = 0; y < gdk_pixbuf_get_height(a); ++y) {
+    if (memcmp(gdk_pixbuf_get_pixels(a) + y * gdk_pixbuf_get_rowstride(a),
+               gdk_pixbuf_get_pixels(b) + y * gdk_pixbuf_get_rowstride(b), bytes) != 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void confirm_copy(GtkClipboard*, GdkPixbuf* image, gpointer data) {
+  auto* pending = static_cast<PendingCopy*>(data);
+  if (same_pixels(pending->expected, image)) {
+    g_autoptr(FlValue) copied = fl_value_new_bool(TRUE);
+    fl_method_call_respond_success(pending->call, copied, nullptr);
+  } else {
+    fl_method_call_respond_error(pending->call, "unconfirmed", nullptr, nullptr, nullptr);
+  }
+  g_object_unref(pending->expected);
+  g_object_unref(pending->call);
+  delete pending;
+}
+
+GtkClipboard* clipboard() {
+  GdkDisplay* display = gdk_display_get_default();
+  return display ? gtk_clipboard_get_for_display(display, GDK_SELECTION_CLIPBOARD) : nullptr;
+}
+
+void copy_image(FlMethodCall* call, FlValue* bytes) {
+  GtkClipboard* board = clipboard();
+  if (!board) {
+    fl_method_call_respond_error(call, "unsupported", nullptr, nullptr, nullptr);
+    return;
+  }
+  g_autoptr(GdkPixbufLoader) loader = gdk_pixbuf_loader_new_with_type("png", nullptr);
+  const bool loaded = loader && bytes && fl_value_get_type(bytes) == FL_VALUE_TYPE_UINT8_LIST &&
+      fl_value_get_length(bytes) > 0 &&
+      gdk_pixbuf_loader_write(loader, fl_value_get_uint8_list(bytes),
+                              fl_value_get_length(bytes), nullptr);
+  const bool closed = loader && gdk_pixbuf_loader_close(loader, nullptr);
+  GdkPixbuf* image = loaded && closed ? gdk_pixbuf_loader_get_pixbuf(loader) : nullptr;
+  if (!image || gdk_pixbuf_get_width(image) <= 0 || gdk_pixbuf_get_height(image) <= 0 ||
+      gdk_pixbuf_get_bits_per_sample(image) != 8) {
+    fl_method_call_respond_error(call, "decode", nullptr, nullptr, nullptr);
+    return;
+  }
+  gtk_clipboard_set_image(board, image);
+  gtk_clipboard_set_can_store(board, nullptr, 0);
+  // The callback may run synchronously for a local offer.
+  auto* pending = new PendingCopy{FL_METHOD_CALL(g_object_ref(call)),
+                                  GDK_PIXBUF(g_object_ref(image))};
+  gtk_clipboard_request_image(board, confirm_copy, pending);
+}
+
 void method_call(FlMethodChannel*, FlMethodCall* call, gpointer) {
-  if (!g_str_equal(fl_method_call_get_name(call), "saveImage")) {
+  const char* method = fl_method_call_get_name(call);
+  if (g_str_equal(method, "capabilities")) {
+    g_autoptr(FlValue) flags = fl_value_new_map();
+    fl_value_set_string_take(flags, "copyImage", fl_value_new_bool(clipboard() != nullptr));
+    fl_value_set_string_take(flags, "setWallpaper", fl_value_new_bool(FALSE));
+    fl_method_call_respond_success(call, flags, nullptr);
+    return;
+  }
+  const bool copying = g_str_equal(method, "copyImage");
+  if (!copying && !g_str_equal(method, "saveImage")) {
     fl_method_call_respond_not_implemented(call, nullptr);
     return;
   }
   FlValue* args = fl_method_call_get_args(call);
   FlValue* bytes = args && fl_value_get_type(args) == FL_VALUE_TYPE_MAP
                        ? fl_value_lookup_string(args, "bytes") : nullptr;
+  if (copying) {
+    copy_image(call, bytes);
+    return;
+  }
   FlValue* name = args && fl_value_get_type(args) == FL_VALUE_TYPE_MAP
                       ? fl_value_lookup_string(args, "name") : nullptr;
   if (!bytes || fl_value_get_type(bytes) != FL_VALUE_TYPE_UINT8_LIST ||

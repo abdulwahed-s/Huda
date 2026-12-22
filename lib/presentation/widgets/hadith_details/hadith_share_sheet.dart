@@ -1,18 +1,83 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:huda/presentation/widgets/design/huda_motion.dart';
-import 'package:huda/presentation/widgets/design/huda_sheet.dart';
-import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/hadith/hadith_refs.dart';
 import 'package:huda/presentation/widgets/hadith_details/hadith_share_card.dart';
 import 'package:huda/presentation/widgets/hadith_details/hadith_text.dart';
 import 'package:huda/presentation/widgets/share/huda_share_sheet.dart';
-import 'package:huda/presentation/widgets/share/share_image_capture.dart';
-import 'package:huda/presentation/widgets/share/share_image_saver.dart';
+import 'package:huda/presentation/widgets/share/share_style.dart';
+import 'package:huda/presentation/widgets/share/styles/catalogue.dart';
+import 'package:huda/presentation/widgets/share/shared_text.dart';
 import 'package:share_plus/share_plus.dart';
+
+final _marks = RegExp('[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]');
+final _transmission = RegExp(
+  r'(?:^|\s)(?:قال\s+(?:رسول الله|النبي)(?:\s*(?:ﷺ|صلى الله عليه وسلم))?|يقول)\s*[:،]?\s*$',
+);
+
+int _narrationStart(HadithEntry entry) {
+  if (!entry.unmarkedChain) return 0;
+  var offset = 0;
+  for (final run in entry.arabic) {
+    if (run.matn) return offset;
+    offset += run.text.length;
+  }
+  final text = entry.arabicText;
+  final quote = text.indexOf('«');
+  if (quote < 1 || text.indexOf('»', quote) < 0) return 0;
+  final prefix = text.substring(0, quote).replaceAll(_marks, '');
+  return _transmission.hasMatch(prefix) ? quote : 0;
+}
+
+/// Only a source boundary or a clear transmission ending can make text
+/// eligible for the quieter, Arabic-only chain.
+Iterable<ShareText> hadithImageArabic(
+  HadithEntry entry, {
+  required bool arabicUi,
+}) sync* {
+  final chain = hadithShareRuns(entry.isnad);
+  var body = hadithShareRuns(entry.arabic);
+  final start = _narrationStart(entry);
+  if (start > 0) {
+    final narration = <ShareTextRun>[];
+    var offset = 0;
+    for (final run in body) {
+      final cut = (start - offset).clamp(0, run.text.length);
+      if (cut > 0) {
+        chain.add(ShareTextRun(run.text.substring(0, cut), run.marks));
+      }
+      if (cut < run.text.length) {
+        narration.add(ShareTextRun(run.text.substring(cut), run.marks));
+      }
+      offset += run.text.length;
+    }
+    body = narration;
+  }
+  if (arabicUi && chain.isNotEmpty) {
+    yield ShareText(ShareTextKind.hadith, '', runs: chain, quiet: true);
+  }
+  if (body.isNotEmpty) {
+    yield ShareText(ShareTextKind.hadith, '', runs: body);
+  }
+}
+
+// Quoted headings need wrapping and the same minimum as the narration.
+// Older records sometimes have only the introductory formula or braces.
+ShareText? hadithSacredHeading(HadithEntry entry, bool arabicUi, String? title) {
+  if (title == null) return null;
+  final runs = entry.babRuns(arabicUi: arabicUi);
+  if (!runs.any((r) => r.quran) &&
+      !RegExp(r'قول الله|قوله تعالى|[﴿{]').hasMatch(title.replaceAll(_marks, ''))) {
+    return null;
+  }
+  return ShareText(
+    ShareTextKind.hadith,
+    title,
+    runs: runs.isEmpty ? null : hadithShareRuns(runs),
+    keepWithNext: true,
+  );
+}
 
 Future<void> shareHadith(
   BuildContext context, {
@@ -21,10 +86,9 @@ Future<void> shareHadith(
   required HadithBookRef book,
 }) {
   final l10n = AppLocalizations.of(context)!;
-  return showHudaSheet<void>(
+  return showQuickShareSheet(
     context: context,
     title: l10n.hadithShare,
-    maxDialogWidth: 760,
     builder: (_) => HadithShareSheet(
       screenContext: context,
       entry: entry,
@@ -54,22 +118,6 @@ class HadithShareSheet extends StatefulWidget {
 
 class _HadithShareSheetState extends State<HadithShareSheet> {
   bool? _withTranslation;
-  final _renders = <bool, Future<Uint8List>>{};
-  Timer? _ahead;
-
-  static const _loadingHold = Duration(milliseconds: 900);
-
-  @override
-  void initState() {
-    super.initState();
-    _renderAhead(const Duration(milliseconds: 450));
-  }
-
-  @override
-  void dispose() {
-    _ahead?.cancel();
-    super.dispose();
-  }
 
   HadithEntry get _entry => widget.entry;
 
@@ -86,99 +134,63 @@ class _HadithShareSheetState extends State<HadithShareSheet> {
       _entry.bab(arabicUi: _arabicUi) ??
       (widget.book.title.isEmpty ? null : widget.book.title);
 
-  HadithShareCard get _card => HadithShareCard(
-    key: ValueKey(_showTranslation),
+  HadithShareContent _content(ShareText? heading) => HadithShareContent(
     collection: widget.collection.title,
     collectionArabic: widget.collection.arabicTitle,
     number: _entry.number,
-    rubric: _rubric,
-    arabic: _entry.arabic,
-    translation: _showTranslation ? _entry.translation : const [],
+    rubric: heading == null ? _rubric : null,
     narrators: _entry.narrators,
     grade: _entry.grade,
     gradedBy: _entry.gradedBy,
-    quietArabic: !_arabicUi && _entry.unmarkedChain,
+    texts: [
+      ?heading,
+      ...hadithImageArabic(_entry, arabicUi: _arabicUi),
+      if (_showTranslation && _entry.translation.isNotEmpty)
+        ShareText(
+          ShareTextKind.translation,
+          '',
+          runs: hadithShareRuns(_entry.translation),
+        ),
+    ],
   );
 
-  void _renderAhead([Duration delay = const Duration(milliseconds: 300)]) {
-    _ahead?.cancel();
-    _ahead = Timer(delay, () {
-      if (mounted) _render().ignore();
-    });
+  String get _citation {
+    final collection = widget.collection;
+    final title = _arabicUi && (collection.arabicTitle?.trim().isNotEmpty ?? false)
+        ? collection.arabicTitle! : collection.title;
+    return [
+      title.trim(),
+      sharedReference(context.hudaFormat, _entry.number.trim()),
+    ].where((s) => s.isNotEmpty).join(' ');
   }
-
-  Future<Uint8List> _render() {
-    _ahead?.cancel();
-    final key = _showTranslation;
-    final rendered = _renders[key];
-    if (rendered != null) return rendered;
-    final render = ShareImageCapture.capturePng(
-      context: widget.screenContext,
-      card: _card,
-    );
-    _renders[key] = render;
-    render.then<void>((_) {}, onError: (Object _) => _renders.remove(key));
-    return render;
-  }
-
-  String get _citation => '${widget.collection.title} ${_entry.number}';
 
   String get _text {
     final l10n = AppLocalizations.of(context)!;
-    final grade = _entry.grade;
+    final grade = _entry.grade?.trim();
+    final grader = hadithGraderName(_entry.gradedBy, arabic: _arabicUi);
+    final arabic = hadithImageArabic(_entry, arabicUi: _arabicUi)
+        .map((t) => t.text)
+        .join(_entry.isnad.isEmpty ? '' : ' ')
+        .trim();
+    final citation = _citation;
+    final grading = [
+      if (grade != null && grade.isNotEmpty) hadithGradeLabel(l10n, grade),
+      if (grader != null && grader.isNotEmpty) grader,
+    ].join(_arabicUi ? '، ' : ', ');
     return [
       ?_rubric,
-      if (_entry.arabicText.isNotEmpty) _entry.arabicText,
+      if (arabic.isNotEmpty) arabic,
       if (_showTranslation && _entry.translationText.isNotEmpty)
         _entry.translationText,
-      [
-        _citation,
-        if (grade != null)
-          [
-            hadithGradeLabel(l10n, grade),
-            ?hadithGraderName(_entry.gradedBy, arabic: _arabicUi),
-          ].join(', '),
-      ].join(' · '),
-      l10n.sharedViaHuda,
+      if (citation.isNotEmpty || grading.isNotEmpty)
+        [if (citation.isNotEmpty) citation, if (grading.isNotEmpty) grading]
+            .join(' · '),
+      l10n.shareDownload,
     ].join('\n\n');
   }
 
   String get _fileName => 'hadith_${widget.collection.slug}_${_entry.number}'
       .replaceAll(RegExp(r'[^A-Za-z0-9_]'), '_');
-
-  Future<void> _shareImage() async {
-    final shown = Stopwatch()..start();
-    final l10n = AppLocalizations.of(context)!;
-    final screen = widget.screenContext;
-    void failed(Object _) {
-      if (screen.mounted) {
-        showHudaToast(
-          screen,
-          message: l10n.failedToShareImage,
-          kind: HudaToastKind.failed,
-        );
-      }
-    }
-
-    final Uint8List png;
-    try {
-      png = await _render();
-    } catch (error) {
-      failed(error);
-      return;
-    }
-    if (!screen.mounted) return;
-    unawaited(
-      ShareImageCapture.sharePng(
-        context: screen,
-        pngBytes: png,
-        fileName: '$_fileName.png',
-        text: '$_citation\n\n${l10n.sharedViaHuda}',
-      ).catchError(failed),
-    );
-    final rest = _loadingHold - shown.elapsed;
-    if (rest > Duration.zero) await Future<void>.delayed(rest);
-  }
 
   void _shareText() {
     final size = MediaQuery.sizeOf(context);
@@ -195,43 +207,28 @@ class _HadithShareSheetState extends State<HadithShareSheet> {
     );
   }
 
-  Future<ShareImageSaveResult> _saveImage() async {
-    try {
-      final png = await _render();
-      return ShareImageSaver.save(png, name: _fileName);
-    } catch (_) {
-      return ShareImageSaveResult.failed;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return HudaShareSheetBody(
-      card: _card,
-      cardWidth: HadithShareCard.width,
-      cardAspect: HadithShareCard.cardRatio(
-        arabic: _entry.arabicText,
-        translation: _showTranslation ? _entry.translationText : '',
-      ),
+      captureContext: widget.screenContext,
+      content: _content(hadithSacredHeading(_entry, _arabicUi, _rubric)),
+      style: ShareCatalogue.fallback(ShareContentKind.hadith),
+      catalogue: true,
+      fileName: _fileName,
+      imageText: '$_citation\n\n${l10n.shareDownload}',
+      imageSubject: _citation,
       previewLabel: l10n.hadithShare,
-      controls: !_canChoose
+      toggle: !_canChoose
           ? null
-          : HudaTickOption(
-              key: const ValueKey('hadith_share_translation'),
-              label: l10n.shareIncludeTranslation,
+          : ShareToggle(
+              label: l10n.translation,
               icon: Icons.translate_rounded,
               value: _showTranslation,
-              onChanged: (value) {
-                HudaHaptics.selection(context);
-                setState(() => _withTranslation = value);
-                _renderAhead();
-              },
+              onChanged: (value) => setState(() => _withTranslation = value),
             ),
-      onShareImage: _shareImage,
       onShareText: _shareText,
       onCopyText: () => Clipboard.setData(ClipboardData(text: _text)),
-      onSaveImage: _saveImage,
     );
   }
 }

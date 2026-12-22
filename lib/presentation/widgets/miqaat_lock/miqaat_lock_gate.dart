@@ -46,13 +46,12 @@ class MiqaatGate {
       windowsDone: done,
     );
 
-    if (!settings.isEnabled) {
-      return gate(
-        miqaatNeedsAccess(state.permissions)
-            ? MiqaatGateStatus.needsAccess
-            : MiqaatGateStatus.off,
-      );
+    // Without access nothing can lock, even when the switch is on (e.g. after
+    // an update dropped the accessibility service, or Xiaomi blocks pop-ups).
+    if (miqaatNeedsAccess(state.permissions)) {
+      return gate(MiqaatGateStatus.needsAccess);
     }
+    if (!settings.isEnabled) return gate(MiqaatGateStatus.off);
     if (settings.timeSlots.isEmpty) return gate(MiqaatGateStatus.noWindows);
     final active = settings.timeSlots
         .where((slot) => slot.isActiveAt(at))

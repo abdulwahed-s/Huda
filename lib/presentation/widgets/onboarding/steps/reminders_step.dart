@@ -104,6 +104,13 @@ class _RemindersStepState extends State<RemindersStep> {
         ? state.loadingKeys
         : const <String>{};
     return OnboardingStepFrame(
+      art: OnboardingArt(
+        reminders: (
+          OnboardingReminder.athkar.isOn(state),
+          OnboardingReminder.kahf.isOn(state),
+          OnboardingReminder.quran.isOn(state),
+        ),
+      ),
       message: l10n.setupRemindersMessage,
       primary: OnboardingAction(
         l10n.continueButton,
@@ -111,32 +118,28 @@ class _RemindersStepState extends State<RemindersStep> {
         onPressed: () => onboarding.next(),
       ),
       children: [
-        HudaCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              for (final reminder in OnboardingReminder.values) ...[
-                if (reminder.index > 0) const Divider(height: 1),
-                MergeSemantics(
-                  child: HudaSettingsRow(
-                    icon: reminder.icon,
-                    title: reminder.title(l10n),
-                    subtitle: reminder.subtitle(l10n),
-                    trailing: Switch(
-                      key: ValueKey('onboarding-reminder-${reminder.name}'),
-                      value: reminder.isOn(state),
-                      onChanged:
-                          state is! NotificationPreferencesLoaded ||
-                              loading.contains(reminder.key)
-                          ? null
-                          : (on) => _toggle(reminder, on),
-                    ),
-                  ),
+        for (final reminder in OnboardingReminder.values) ...[
+          if (reminder.index > 0) SizedBox(height: context.tokens.space.xs),
+          HudaCard(
+            padding: EdgeInsets.zero,
+            child: MergeSemantics(
+              child: HudaSettingsRow(
+                icon: reminder.icon,
+                title: reminder.title(l10n),
+                subtitle: reminder.subtitle(l10n),
+                trailing: Switch(
+                  key: ValueKey('onboarding-reminder-${reminder.name}'),
+                  value: reminder.isOn(state),
+                  onChanged:
+                      state is! NotificationPreferencesLoaded ||
+                          loading.contains(reminder.key)
+                      ? null
+                      : (on) => _toggle(reminder, on),
                 ),
-              ],
-            ],
+              ),
+            ),
           ),
-        ),
+        ],
         HudaStateSwitcher(
           stateKey: _refused?.name ?? 'fine',
           child: _refused == null

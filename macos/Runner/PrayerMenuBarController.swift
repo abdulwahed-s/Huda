@@ -281,6 +281,20 @@ struct PrayerMenuTokens {
 private final class PrayerMenuPanel: NSPanel {
   override var canBecomeKey: Bool { true }
   override var canBecomeMain: Bool { false }
+
+  /// Closes it like Escape (VoiceOver's own Escape gesture included).
+  var onCancel: (() -> Void)?
+  override func cancelOperation(_ sender: Any?) { onCancel?() }
+
+  // A borderless panel has no title bar for VoiceOver to name or class it
+  // by: it says what it is itself.
+  override func isAccessibilityElement() -> Bool { true }
+  override func accessibilityRole() -> NSAccessibility.Role? { .window }
+  override func accessibilitySubrole() -> NSAccessibility.Subrole? { .dialog }
+  override func accessibilityPerformCancel() -> Bool {
+    onCancel?()
+    return onCancel != nil
+  }
 }
 
 private struct PrayerMenuBackground: NSViewRepresentable {
@@ -340,6 +354,9 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
   @Published private(set) var engravings: [String: NSImage] = [:]
   /// Bumped each time the popover opens, so it can set its page again.
   @Published private(set) var openCount = 0
+  /// A video being made (or just made): a row at the popover's top
+  /// (HudaVideoMacSurfaces.swift).
+  @Published private(set) var video: PrayerMenuVideoRow?
   /// Engravings lived in shared defaults (loaded by every widget process);
   /// they are files now. The old key is cleared on start.
   private static let legacyEngravingsKey = "prayer_menu_bar_engravings_v1"
@@ -399,6 +416,7 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     let host = NSHostingController(
       rootView: AnyView(PrayerMenuPopover(controller: self).background(PrayerMenuBackground()))
     )
+    menuPanel.onCancel = { [weak self] in self?.closePanel() }
     // Height is fitted manually so the panel stays anchored under the status item.
     if #available(macOS 13.0, *) { host.sizingOptions = [] }
     menuPanel.contentViewController = host
@@ -582,7 +600,7 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
 
   /// Measures the popover; skipped while it's hidden (status updates run
   /// often), and done when it opens.
-  private func fitPanelToContent(opening: Bool = false) {
+  fileprivate func fitPanelToContent(opening: Bool = false) {
     guard let panel, let host, opening || panel.isVisible else { return }
     let fitted = host.sizeThatFits(
       in: NSSize(width: Self.panelWidth, height: CGFloat.greatestFiniteMagnitude)
@@ -636,6 +654,22 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     reloadSnapshot()
   }
   func stopAdhan() { (NSApp.delegate as? AppDelegate)?.prayerService.audio.stop() }
+
+  func setVideo(_ row: PrayerMenuVideoRow?) {
+    guard row != video else { return }
+    video = row
+  }
+
+  /// The video row's links. Cancel stays in the popover; Share… and the row
+  /// itself bring Huda's window forward (as Settings does) on the result.
+  func videoAction(_ action: String) {
+    guard let job = video?.job else { return }
+    if action != "cancel" {
+      closePanel()
+      (NSApp.delegate as? AppDelegate)?.revealMainWindow()
+    }
+    HudaVideoMacSurfaces.shared.perform(job: job, action: action)
+  }
   func dismissFocus() { (NSApp.delegate as? AppDelegate)?.prayerService.panels.dismiss() }
 
   private func updateStatusItem() {
@@ -761,9 +795,13 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     fitPanelToContent(opening: true)
     positionPanel(below: button)
     openCount += 1
+    panel.setAccessibilityTitle(localized("prayerTimes", fallback: "Prayer Times"))
     panel.orderFrontRegardless()
     panel.makeKey()
     button.highlight(true)
+    // Huda stays in the background, so VoiceOver isn't told by an app switch
+    // that the keyboard is now in here.
+    NSAccessibility.post(element: panel, notification: .focusedWindowChanged)
     // The button clears its highlight when the press it's tracking ends;
     // set it again once that tracking is over (the run loop is back in its
     // default mode).
@@ -943,6 +981,11 @@ private struct PrayerMenuPopover: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
+      if let video = controller.video {
+        PrayerMenuVideoLine(
+          row: video, strong: strong, soft: soft, ornament: ornament, outline: outline,
+          font: { amiri($0, bold: $1) }, action: controller.videoAction)
+      }
       statusLines
       if let snapshot = controller.snapshot, let today = snapshot.today(at: controller.now),
         let moment = snapshot.moment(at: controller.now) {
@@ -959,6 +1002,12 @@ private struct PrayerMenuPopover: View {
     .fixedSize(horizontal: false, vertical: true)
     .foregroundColor(ink)
     .background(background)
+    .background(GeometryReader { geometry in
+      Color.clear.onChangeCompat(of: geometry.size.height) { _ in
+        // Wait for the new SwiftUI layout, including row removal.
+        DispatchQueue.main.async { controller.fitPanelToContent() }
+      }
+    })
     .clipShape(RoundedRectangle(cornerRadius: PrayerMenuBarController.cornerRadius, style: .continuous))
     .overlay(
       RoundedRectangle(cornerRadius: PrayerMenuBarController.cornerRadius, style: .continuous)
@@ -966,8 +1015,8 @@ private struct PrayerMenuPopover: View {
     )
     .environment(\.locale, Locale(identifier: controller.localeCode))
     .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
-    .onChange(of: controller.openCount) { _, _ in setPage() }
-    .onChange(of: arrivalName) { _, name in if name != nil { runShine() } }
+    .onChangeCompat(of: controller.openCount) { _ in setPage() }
+    .onChangeCompat(of: arrivalName) { name in if name != nil { runShine() } }
   }
 
   // MARK: The opening
@@ -1008,7 +1057,7 @@ private struct PrayerMenuPopover: View {
     ZStack {
       surface.opacity(0.97)
       // A lantern glow of the palette behind the headline.
-      EllipticalGradient(
+      EllipticalGlow(
         colors: [tokens.chromeEnd.color.opacity(tint.glow), .clear],
         center: UnitPoint(x: rtl ? 0.12 : 0.88, y: -0.06),
         startRadiusFraction: 0,
@@ -1082,7 +1131,7 @@ private struct PrayerMenuPopover: View {
         }
       }
       .padding(.bottom, 10)
-      .overlay(alignment: .bottom) { Rectangle().fill(outline).frame(height: 1) }
+      .overlayCompat(alignment: .bottom) { Rectangle().fill(outline).frame(height: 1) }
       .padding(.top, -2)
       .padding(.bottom, 12)
     }
@@ -1095,9 +1144,9 @@ private struct PrayerMenuPopover: View {
       ZStack {
         if pulsing {
           // A slow breath, as long as the adhan plays.
-          PhaseAnimator([false, true]) { out in
+          PulseLoop(animation: .easeInOut(duration: 0.8)) { out in
             Circle().fill(color.opacity(out ? 0 : 0.22)).frame(width: out ? 19 : 13, height: out ? 19 : 13)
-          } animation: { _ in .easeInOut(duration: 0.8) }
+          }
         } else {
           Circle().fill(color.opacity(0.22)).frame(width: 13, height: 13)
         }
@@ -1192,7 +1241,7 @@ private struct PrayerMenuPopover: View {
       Text(prayerName(name))
         .font(font)
         .foregroundColor(strong)
-        .overlay {
+        .overlayCompat {
           GeometryReader { proxy in
             let band = proxy.size.width * 0.7
             let travel = rtl ? 1 - shine : shine
@@ -1216,14 +1265,13 @@ private struct PrayerMenuPopover: View {
       pieces.reduce(Text("")) { result, piece in
         if piece.unit {
           return result + Text("\u{2009}\(piece.text)\u{2002}")
-            .font(amiri(piece.small ? 18 : 22)).foregroundColor(unitColor)
+            .font(amiri(piece.small ? 18 : 22).monospacedDigit()).foregroundColor(unitColor)
         }
         let digits = zeroed ? String(repeating: controller.numeral(0), count: piece.text.count) : piece.text
-        return result + Text(digits).font(amiri(size)).foregroundColor(strong)
+        return result + Text(digits).font(amiri(size).monospacedDigit()).foregroundColor(strong)
       }
-      .monospacedDigit()
       .lineLimit(1)
-      .contentTransition(.numericText(countsDown: peekTime == nil))
+      .numericTransition(countsDown: peekTime == nil)
       .animation(.spring(response: 0.7, dampingFraction: 0.72), value: pieces.map(\.text).joined() + "\(zeroed)")
       .amiriLine(size, 1.05)
     }
@@ -1336,7 +1384,7 @@ private struct PrayerMenuPopover: View {
         dots: peek == prayer ? strong : soft.opacity(0.45), gilt: ornament, beating: isNext && approaching, rtl: rtl
       )
       .alignmentGuide(.firstTextBaseline) { dimensions in dimensions[.bottom] + 5 }
-      Text(parts.time).font(amiri(size, bold: isNext, italic: sunrise)).monospacedDigit()
+      Text(parts.time).font(amiri(size, bold: isNext, italic: sunrise).monospacedDigit())
         .opacity(isPast ? 0.55 : 1)
       if let period = parts.period {
         Text(period).font(amiri(12, italic: sunrise)).foregroundColor(soft).opacity(isPast ? 0.55 : 1)
@@ -1345,6 +1393,15 @@ private struct PrayerMenuPopover: View {
     .foregroundColor(color)
     .frame(height: 30)
     .contentShape(Rectangle())
+    // One stop per prayer, without the diamond and the leader.
+    // The time is in the label: AppKit drops the value of a plain element.
+    .accessibilityElement(children: .ignore)
+    .accessibilityAddTraits(.isStaticText)
+    .accessibilityLabel(Text(
+      (isNext && !moment.isElapsed
+        ? "\(text("nextPrayer", "Next prayer")): \(prayerName(prayer, at: time))"
+        : prayerName(prayer, at: time))
+        + ", " + [parts.time, parts.period].compactMap { $0 }.joined(separator: " ")))
     .onHover { inside in
       withAnimation(.easeOut(duration: 0.2)) {
         if inside { peek = prayer } else if peek == prayer { peek = nil }
@@ -1383,7 +1440,7 @@ private struct PrayerMenuPopover: View {
     }
     .buttonStyle(PrayerMenuQuietButtonStyle(rest: soft, hover: ink))
     .padding(.top, 8)
-    .overlay(alignment: .top) { Rectangle().fill(outline).frame(height: 1) }
+    .overlayCompat(alignment: .top) { Rectangle().fill(outline).frame(height: 1) }
     .padding(.top, 10)
   }
 
@@ -1392,6 +1449,7 @@ private struct PrayerMenuPopover: View {
       Text(title).font(amiri(13)).amiriLine(13, 1.5)
       Text(shortcut).font(.system(size: 10, weight: .medium)).opacity(0.7)
         .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
     }
   }
 }
@@ -1435,11 +1493,11 @@ struct PrayerLeader: View {
   @ViewBuilder private var diamond: some View {
     let shape = Rectangle().fill(gilt).frame(width: 5, height: 5).rotationEffect(.degrees(45))
     if beating {
-      PhaseAnimator([false, true]) { lit in
+      PulseLoop(animation: .easeInOut(duration: 0.5)) { lit in
         shape.background(
           Circle().fill(gilt.opacity(lit ? 0.25 : 0)).frame(width: lit ? 15 : 7, height: lit ? 15 : 7)
         )
-      } animation: { _ in .easeInOut(duration: 0.5) }
+      }
       .frame(width: 7, height: 7)
     } else {
       shape.frame(width: 7, height: 7)
@@ -1468,6 +1526,106 @@ struct PrayerMenuQuietButtonStyle: ButtonStyle {
         .opacity(configuration.isPressed ? 0.7 : 1)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
+    }
+  }
+}
+
+// MARK: macOS 11 compatibility
+//
+// Huda ships to macOS 11, but the prayer surfaces use newer SwiftUI. These
+// keep the macOS 14 look and give older systems a still version of it.
+
+/// `EllipticalGradient` (macOS 12): a radial gradient stretched to the frame.
+struct EllipticalGlow: View {
+  let colors: [Color]
+  let center: UnitPoint
+  var startRadiusFraction: CGFloat = 0
+  let endRadiusFraction: CGFloat
+
+  var body: some View {
+    if #available(macOS 12.0, *) {
+      EllipticalGradient(colors: colors, center: center,
+                         startRadiusFraction: startRadiusFraction, endRadiusFraction: endRadiusFraction)
+    } else {
+      GeometryReader { proxy in
+        let base = max(1, min(proxy.size.width, proxy.size.height))
+        RadialGradient(gradient: Gradient(colors: colors), center: center,
+                       startRadius: startRadiusFraction * base, endRadius: endRadiusFraction * base)
+          .frame(width: base, height: base)
+          .scaleEffect(x: proxy.size.width / base, y: proxy.size.height / base)
+          .frame(width: proxy.size.width, height: proxy.size.height)
+      }
+    }
+  }
+}
+
+/// `PhaseAnimator([false, true])` (macOS 14); before it, the same two
+/// phases as a repeating, reversing animation.
+struct PulseLoop<Content: View>: View {
+  let animation: Animation
+  @ViewBuilder let content: (Bool) -> Content
+  @State private var on = false
+
+  var body: some View {
+    if #available(macOS 14.0, *) {
+      PhaseAnimator([false, true], content: content) { _ in animation }
+    } else {
+      content(on).onAppear {
+        withAnimation(animation.repeatForever(autoreverses: true)) { on = true }
+      }
+    }
+  }
+}
+
+/// `ViewThatFits(in: .vertical)` (macOS 13) between [content] and a scrolling
+/// copy; before it, always the scrolling copy.
+struct FitsOrScrolls<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    if #available(macOS 13.0, *) {
+      ViewThatFits(in: .vertical) {
+        content
+        ScrollView { content }
+      }
+    } else {
+      ScrollView { content }
+    }
+  }
+}
+
+extension View {
+  /// `overlay(alignment:content:)` (macOS 12) through the macOS 10.15 form.
+  func overlayCompat<V: View>(alignment: Alignment = .center, @ViewBuilder _ content: () -> V) -> some View {
+    overlay(content(), alignment: alignment)
+  }
+
+  /// Rolling digits (macOS 13); earlier systems swap the text in place.
+  @ViewBuilder func numericTransition(countsDown: Bool) -> some View {
+    if #available(macOS 13.0, *) {
+      contentTransition(.numericText(countsDown: countsDown))
+    } else {
+      self
+    }
+  }
+
+  /// The two-value `onChange` (macOS 14), falling back to the macOS 11 form.
+  @ViewBuilder func onChangeCompat<V: Equatable>(of value: V, perform action: @escaping (V) -> Void) -> some View {
+    if #available(macOS 14.0, *) {
+      onChange(of: value) { _, new in action(new) }
+    } else {
+      onChange(of: value, perform: action)
+    }
+  }
+}
+
+extension NSApplication {
+  /// `activate()` (macOS 14) or the older forced activation.
+  func activateCompat() {
+    if #available(macOS 14.0, *) {
+      activate()
+    } else {
+      activate(ignoringOtherApps: true)
     }
   }
 }

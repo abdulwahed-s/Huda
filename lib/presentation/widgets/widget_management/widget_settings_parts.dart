@@ -13,6 +13,7 @@ import 'package:huda/presentation/widgets/design/huda_dialog.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
+import 'package:huda/presentation/widgets/design/slider_semantics.dart';
 import 'package:huda/presentation/widgets/settings/settings_layout.dart';
 import 'package:huda/presentation/widgets/widget_management/samsung_lock_widget_setup.dart';
 
@@ -549,7 +550,7 @@ class WidgetSizeControl extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Slider(
+              child: SliderSemantics(child: Slider(
                 min: min.toDouble(),
                 max: max.toDouble(),
                 divisions: (max - min) ~/ 5,
@@ -566,7 +567,7 @@ class WidgetSizeControl extends StatelessWidget {
                 onChangeEnd: enabled
                     ? (next) => onChangeEnd(next.round())
                     : null,
-              ),
+              )),
             ),
             ExcludeSemantics(
               child: Text(

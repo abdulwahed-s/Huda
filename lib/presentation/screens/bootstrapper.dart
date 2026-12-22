@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'package:huda/core/bootstrap/boot_timings.dart';
 import 'package:huda/core/bootstrap/bootstrap.dart';
 import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
@@ -99,14 +100,20 @@ class _BootstrapperState extends State<Bootstrapper> {
           });
         })
         .catchError((Object e, StackTrace stack) {
-          debugPrint('Critical bootstrap failed: $e');
+          final steps = BootTimings.critical.summary;
+          debugPrint('Critical bootstrap failed: $e ($steps)');
           debugPrintStack(stackTrace: stack);
           if (!mounted) return;
           if (!_onScreen) {
             _retryWhenOnScreen();
             return;
           }
-          CrashReporter.recordHandled(e, stack, reason: 'boot_critical');
+          CrashReporter.recordHandled(
+            e,
+            stack,
+            reason: 'boot_critical',
+            extra: {'boot_steps': steps},
+          );
           setState(() {
             _retrying = false;
             _error = e;

@@ -4,7 +4,6 @@ import WidgetKit
 struct PrayerWidgetEntry: TimelineEntry {
     let date: Date
     let settings: PrayerWidgetSettings
-    let themeColors: ThemeColors
 
     let currentPrayer: Prayer?
     let currentPrayerDate: Date?
@@ -20,6 +19,18 @@ struct PrayerWidgetEntry: TimelineEntry {
     let countdownMode: PrayerWidgetCountdownMode
     let countdownStateEnd: Date?
     let isEmptyState: Bool
+    /// The line from the Qur'an or Sunnah for this moment (large widget).
+    var lineKey: String? = nil
+
+    /// How far the wait has come, 0 to 1: from the prayer that began to the
+    /// coming one, or to the end of the iqamah while it counts to it. The
+    /// garland's roses open with it.
+    var progress: Double {
+        guard let start = currentPrayerDate, let end = countdownTargetDate else { return 0 }
+        let span = end.timeIntervalSince(start)
+        guard span > 0 else { return 1 }
+        return min(1, max(0, date.timeIntervalSince(start) / span))
+    }
 
     var nextPrayer: Prayer? {
         countdownMode == .elapsed ? currentPrayer : upcomingPrayer
@@ -63,7 +74,7 @@ struct PrayerWidgetEntry: TimelineEntry {
         countdownMode == .elapsed ? "current" : "next_prayer"
     }
 
-    static func placeholder(themeColors: ThemeColors, settings: PrayerWidgetSettings) -> PrayerWidgetEntry {
+    static func placeholder(settings: PrayerWidgetSettings) -> PrayerWidgetEntry {
         let now = Date()
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = settings.displayTimeZone
@@ -84,17 +95,16 @@ struct PrayerWidgetEntry: TimelineEntry {
         let maghrib = time(18, 24)
         let isha = time(19, 39)
         return PrayerWidgetEntry(
-            date: time(17, 5),
+            date: time(14, 31),
             settings: settings,
-            themeColors: themeColors,
-            currentPrayer: .asr,
-            currentPrayerDate: asr,
-            previousPrayer: .dhuhr,
-            previousPrayerDate: dhuhr,
-            upcomingPrayer: .maghrib,
-            upcomingPrayerDate: maghrib,
-            followingPrayer: .isha,
-            followingPrayerDate: isha,
+            currentPrayer: .dhuhr,
+            currentPrayerDate: dhuhr,
+            previousPrayer: .fajr,
+            previousPrayerDate: fajr,
+            upcomingPrayer: .asr,
+            upcomingPrayerDate: asr,
+            followingPrayer: .maghrib,
+            followingPrayerDate: maghrib,
             dayPrayers: [
                 (.fajr, fajr),
                 (.sunrise, sunrise),
@@ -106,16 +116,16 @@ struct PrayerWidgetEntry: TimelineEntry {
             middleOfNight: nil,
             lastThirdOfNight: nil,
             countdownMode: .countdown,
-            countdownStateEnd: maghrib,
-            isEmptyState: false
+            countdownStateEnd: asr,
+            isEmptyState: false,
+            lineKey: "middle"
         )
     }
 
-    static func empty(themeColors: ThemeColors, settings: PrayerWidgetSettings) -> PrayerWidgetEntry {
+    static func empty(settings: PrayerWidgetSettings) -> PrayerWidgetEntry {
         PrayerWidgetEntry(
             date: Date(),
             settings: settings,
-            themeColors: themeColors,
             currentPrayer: nil,
             currentPrayerDate: nil,
             previousPrayer: nil,
@@ -146,11 +156,7 @@ struct PrayerWidgetProvider: TimelineProvider {
     func placeholder(in _: Context) -> PrayerWidgetEntry {
         registerWidgetFonts()
         let settings = PrayerWidgetDataLoader.loadSettings()
-        let theme = WidgetThemeColors.getThemeColors(
-            themeName: settings.themeName,
-            isDarkMode: settings.isDarkMode
-        )
-        return PrayerWidgetEntry.placeholder(themeColors: theme, settings: settings)
+        return PrayerWidgetEntry.placeholder(settings: settings)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (PrayerWidgetEntry) -> Void) {
@@ -171,11 +177,7 @@ struct PrayerWidgetProvider: TimelineProvider {
         let entries = buildEntries(now: now, maximumEntries: Self.maximumEntryCount)
         if entries.isEmpty || entries.allSatisfy(\.isEmptyState) {
             let settings = PrayerWidgetDataLoader.loadSettings()
-            let theme = WidgetThemeColors.getThemeColors(
-                themeName: settings.themeName,
-                isDarkMode: settings.isDarkMode
-            )
-            let fallback = PrayerWidgetEntry.empty(themeColors: theme, settings: settings)
+            let fallback = PrayerWidgetEntry.empty(settings: settings)
             let nextRefresh = now.addingTimeInterval(60 * 60)
             completion(Timeline(entries: [fallback], policy: .after(nextRefresh)))
             return
@@ -194,13 +196,9 @@ struct PrayerWidgetProvider: TimelineProvider {
 
     private func buildEntries(now: Date, maximumEntries: Int) -> [PrayerWidgetEntry] {
         let settings = PrayerWidgetDataLoader.loadSettings()
-        let theme = WidgetThemeColors.getThemeColors(
-            themeName: settings.themeName,
-            isDarkMode: settings.isDarkMode
-        )
 
         guard let coordinates = settings.coordinates else {
-            return [PrayerWidgetEntry.empty(themeColors: theme, settings: settings)]
+            return [PrayerWidgetEntry.empty(settings: settings)]
         }
 
         var calendar = Calendar(identifier: .gregorian)
@@ -216,7 +214,7 @@ struct PrayerWidgetProvider: TimelineProvider {
         )
 
         guard !allTransitions.isEmpty else {
-            return [PrayerWidgetEntry.empty(themeColors: theme, settings: settings)]
+            return [PrayerWidgetEntry.empty(settings: settings)]
         }
 
         var entries: [PrayerWidgetEntry] = []
@@ -293,10 +291,28 @@ struct PrayerWidgetProvider: TimelineProvider {
                 sunnahByDay[anchorDay] = sunnah
             }
 
+            let civilDay = calendar.startOfDay(for: activeFrom)
+            func dayMap(_ times: PrayerWidgetDayTimes?) -> [Prayer: Date] {
+                guard let times else { return [:] }
+                return Dictionary(uniqueKeysWithValues: PrayerWidgetCalculator.displayMap(from: times))
+            }
+            let yesterday = calendar.date(byAdding: .day, value: -1, to: civilDay).flatMap(cachedTimes(for:))
+            let tomorrow = calendar.date(byAdding: .day, value: 1, to: civilDay).flatMap(cachedTimes(for:))
+            let lineKey = PrayerWidgetVoice.lineKey(
+                at: activeFrom,
+                today: dayMap(civilTimes),
+                yesterdayMaghrib: yesterday?.time(for: .maghrib),
+                tomorrowFajr: tomorrow?.time(for: .fajr),
+                iqamah: settings.iqamah,
+                countdown: moment.mode,
+                current: currentTransition.map { ($0.prayer, $0.date) },
+                upcoming: nextTransition?.date,
+                friday: calendar.component(.weekday, from: activeFrom) == 6
+            )
+
             return PrayerWidgetEntry(
                 date: activeFrom,
                 settings: settings,
-                themeColors: theme,
                 currentPrayer: currentTransition?.prayer,
                 currentPrayerDate: currentTransition?.date,
                 previousPrayer: previousTransition?.prayer,
@@ -310,7 +326,8 @@ struct PrayerWidgetProvider: TimelineProvider {
                 lastThirdOfNight: sunnah.lastThird,
                 countdownMode: moment.mode,
                 countdownStateEnd: moment.stateEnd,
-                isEmptyState: false
+                isEmptyState: false,
+                lineKey: lineKey
             )
         }
 
@@ -322,13 +339,81 @@ struct PrayerWidgetProvider: TimelineProvider {
             iqamah: settings.iqamah
         )
 
-        for at in uniquePoints.prefix(max(1, maximumEntries)) {
+        // The engine's points stay as they were (transitions, the hour
+        // before each prayer, iqamah ends, up to the cap). On top, for the
+        // next hours only: the garland's bloom steps, the moments the large
+        // widget's line changes, and midnight (the day's date).
+        var points = Array(uniquePoints.prefix(max(1, maximumEntries)))
+        if maximumEntries > 1 {
+            points = Self.withDetail(
+                points,
+                now: now,
+                transitions: resolverTransitions,
+                calendar: calendar,
+                settings: settings,
+                times: cachedTimes(for:)
+            )
+        }
+        for at in points {
             if let entry = makeEntry(at: at) {
                 entries.append(entry)
             }
         }
 
         return entries
+    }
+}
+
+extension PrayerWidgetProvider {
+    /// How far ahead the extra points go: past the next reload on iOS.
+    static let detailWindow: TimeInterval = 13 * 60 * 60
+    /// Steps between two prayers at which the garland opens a little more.
+    static let bloomSteps = 6
+
+    static func withDetail(
+        _ base: [Date],
+        now: Date,
+        transitions: [PrayerWidgetTransition],
+        calendar: Calendar,
+        settings: PrayerWidgetSettings,
+        times: (Date) -> PrayerWidgetDayTimes?
+    ) -> [Date] {
+        let end = now.addingTimeInterval(detailWindow)
+        var extra: [Date] = []
+        // Bloom: between each prayer (or iqamah end) and the next prayer.
+        let starts = transitions.filter { $0.prayer != .sunrise }
+        for (index, start) in starts.enumerated() where index + 1 < starts.count {
+            let next = starts[index + 1].date
+            guard next > now, start.date < end else { continue }
+            let window = settings.iqamah.window(for: start.prayer)
+            if window > 0 {
+                extra += [start.date.addingTimeInterval(window / 3), start.date.addingTimeInterval(window * 2 / 3)]
+            }
+            let from = start.date.addingTimeInterval(window)
+            for step in 1..<bloomSteps {
+                extra.append(from.addingTimeInterval(next.timeIntervalSince(from) * Double(step) / Double(bloomSteps)))
+            }
+        }
+        // The line and the date.
+        var day = calendar.startOfDay(for: now)
+        while day < end {
+            func map(_ date: Date) -> [Prayer: Date] {
+                guard let t = times(date) else { return [:] }
+                return Dictionary(uniqueKeysWithValues: PrayerWidgetCalculator.displayMap(from: t))
+            }
+            let yesterday = calendar.date(byAdding: .day, value: -1, to: day) ?? day
+            let tomorrow = calendar.date(byAdding: .day, value: 1, to: day) ?? day
+            extra += PrayerWidgetVoice.boundaries(
+                today: map(day),
+                yesterdayMaghrib: map(yesterday)[.maghrib],
+                tomorrowFajr: map(tomorrow)[.fajr],
+                iqamah: settings.iqamah
+            )
+            extra.append(tomorrow)
+            day = tomorrow
+        }
+        let detail = extra.filter { $0 > now && $0 <= end }
+        return Array(Set(base + detail)).sorted()
     }
 }
 
@@ -363,64 +448,30 @@ struct HudaPrayerWidget: Widget {
     }
 }
 
+/// The plate (`PrayerPlate`): the palette's chrome deepened in dark, the
+/// page tinted in light, lit from above and by the next prayer's rose, with
+/// a hairline rim. Off ("transparent background") the garland sits on the
+/// wallpaper.
 struct PrayerWidgetBackground: View {
     let entry: PrayerWidgetEntry
 
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.widgetFamily) private var widgetFamily
+
     var body: some View {
-        ZStack {
-            baseLayer
-
-            if entry.settings.backgroundEnabled
-                || parseColor(entry.settings.backgroundColor) != nil
-            {
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(0.10),
-                        Color.clear,
-                        Color.black.opacity(0.04),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .allowsHitTesting(false)
+        if entry.settings.backgroundEnabled {
+            let colors = PrayerGarlandColors.resolve(entry.settings.appearance, scheme: colorScheme)
+            Canvas { ctx, size in
+                let f = PrayerFaceContext.make(entry, family: widgetFamily, size: size, colors: colors, tinted: false)
+                PrayerPlate.draw(ctx, size: size, colors: colors,
+                                 light: PrayerPlate.light(f, family: widgetFamily, size: size),
+                                 near: entry.isEmptyState ? 0.25 : entry.progress)
             }
-        }
-    }
-
-    @ViewBuilder
-    private var baseLayer: some View {
-        if let custom = parseColor(entry.settings.backgroundColor) {
-            ZStack {
-                custom
-                if entry.settings.glassify {
-                    Color.white.opacity(0.08)
-                }
-            }
-        } else if entry.settings.backgroundEnabled {
-            LinearGradient(
-                colors: [
-                    entry.themeColors.gradientStart,
-                    entry.themeColors.gradientEnd,
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            .environment(\.layoutDirection, .leftToRight)
+            .overlay(ContainerRelativeShape().strokeBorder(colors.rim, lineWidth: 1))
         } else {
             Color.clear
         }
-    }
-
-    private func parseColor(_ hex: String?) -> Color? {
-        guard let raw = hex, !raw.isEmpty else { return nil }
-        let cleaned = raw.hasPrefix("#") ? String(raw.dropFirst()) : raw
-        guard cleaned.count == 8, let value = UInt64(cleaned, radix: 16) else {
-            return nil
-        }
-        let a = Double((value >> 24) & 0xFF) / 255.0
-        let r = Double((value >> 16) & 0xFF) / 255.0
-        let g = Double((value >> 8) & 0xFF) / 255.0
-        let b = Double(value & 0xFF) / 255.0
-        return Color(.sRGB, red: r, green: g, blue: b, opacity: a)
     }
 }
 

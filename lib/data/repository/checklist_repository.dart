@@ -1,19 +1,31 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import '../models/checklist_item.dart';
 
+/// Whether [date]'s checks can still change: today, or yesterday until
+/// today ends, for a check forgotten the day before.
+bool checklistDayIsEditable(DateTime date, [DateTime? now]) {
+  now ??= DateTime.now();
+  final day = DateTime(date.year, date.month, date.day);
+  final today = DateTime(now.year, now.month, now.day);
+  return day == today ||
+      day == DateTime(today.year, today.month, today.day - 1);
+}
+
 class ChecklistRepository {
   static const String _checklistItemsKey = 'checklist_items';
   static const String _dailyChecklistsKey = 'daily_checklists';
-  static const String _streakCountKey = 'streak_count';
-  static const String _lastStreakDateKey = 'last_streak_date';
 
   static final Map<String, DailyChecklist> _dailyChecklistCache = {};
 
   void _clearCache() {
     _dailyChecklistCache.clear();
   }
+
+  @visibleForTesting
+  static void resetCache() => _dailyChecklistCache.clear();
 
   static List<ChecklistItem> getLocalizedDefaultItems(
           AppLocalizations localizations) =>
@@ -449,206 +461,23 @@ class ChecklistRepository {
     final updatedChecklist =
         checklist.copyWith(completedItems: updatedCompletedItems);
     await saveDailyChecklist(updatedChecklist);
-
-    await _updateStreak(date);
   }
 
+  /// Consecutive complete days, ending today once today is complete and
+  /// otherwise yesterday. Yesterday stays editable until today ends, so a
+  /// check forgotten there can still restore the streak.
   Future<int> getStreakCount() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await _checkForMissedDays();
-
-    return prefs.getInt(_streakCountKey) ?? 0;
-  }
-
-  Future<void> _checkForMissedDays() async {
-    final prefs = await SharedPreferences.getInstance();
-    final lastStreakDateStr = prefs.getString(_lastStreakDateKey);
-
-    if (lastStreakDateStr == null) return;
-
-    final today = DateTime.now();
-    final todayOnly = DateTime(today.year, today.month, today.day);
-
-    final dateParts = lastStreakDateStr.split('-');
-    final lastStreakDate = DateTime(
-      int.parse(dateParts[0]),
-      int.parse(dateParts[1]),
-      int.parse(dateParts[2]),
-    );
-
-    if (lastStreakDate.isAtSameMomentAs(todayOnly)) return;
-
-    final daysSinceLastStreak = todayOnly.difference(lastStreakDate).inDays;
-
-    if (daysSinceLastStreak > 1) {
-      bool foundMissedDay = false;
-
-      for (int i = 1; i < daysSinceLastStreak; i++) {
-        final checkDate = lastStreakDate.add(Duration(days: i));
-        final checklist = await getDailyChecklist(checkDate);
-
-        if (checklist.items.isNotEmpty && !checklist.isCompleted) {
-          foundMissedDay = true;
-          break;
-        }
-      }
-
-      if (foundMissedDay) {
-        await prefs.setInt(_streakCountKey, 0);
-        await prefs.remove(_lastStreakDateKey);
-      }
+    final now = DateTime.now();
+    var day = DateTime(now.year, now.month, now.day);
+    if (!(await getDailyChecklist(day)).isCompleted) {
+      day = DateTime(day.year, day.month, day.day - 1);
     }
-  }
-
-  Future<void> _updateStreak(DateTime date) async {
-    final today = DateTime.now();
-    final dateOnly = DateTime(date.year, date.month, date.day);
-    final todayOnly = DateTime(today.year, today.month, today.day);
-
-    if (dateOnly.isAfter(todayOnly)) return;
-
-    await _updateStreakWithPersistence(dateOnly);
-  }
-
-  Future<void> _updateStreakWithPersistence(DateTime dateOnly) async {
-    final today = DateTime.now();
-    final todayOnly = DateTime(today.year, today.month, today.day);
-
-    final checklist = await getDailyChecklist(dateOnly);
-    final isDateCompleted = checklist.isCompleted && checklist.items.isNotEmpty;
-
-    if (dateOnly.isAtSameMomentAs(todayOnly)) {
-      await _handleTodayStreakUpdate(isDateCompleted);
-    } else {
-      await _recalculateFullStreak();
+    var streak = 0;
+    while ((await getDailyChecklist(day)).isCompleted) {
+      streak++;
+      day = DateTime(day.year, day.month, day.day - 1);
     }
-  }
-
-  Future<void> _handleTodayStreakUpdate(bool isTodayCompleted) async {
-    final prefs = await SharedPreferences.getInstance();
-    final today = DateTime.now();
-    final todayOnly = DateTime(today.year, today.month, today.day);
-
-    final currentStoredStreak = prefs.getInt(_streakCountKey) ?? 0;
-    final lastStreakDateStr = prefs.getString(_lastStreakDateKey);
-
-    int baseStreak = 0;
-    DateTime? lastCompletedDate;
-
-    if (lastStreakDateStr != null) {
-      final dateParts = lastStreakDateStr.split('-');
-      lastCompletedDate = DateTime(
-        int.parse(dateParts[0]),
-        int.parse(dateParts[1]),
-        int.parse(dateParts[2]),
-      );
-
-      if (lastCompletedDate.isBefore(todayOnly)) {
-        baseStreak = await _calculateStreakUpToDate(lastCompletedDate);
-
-        final yesterday = todayOnly.subtract(const Duration(days: 1));
-        final daysBetween = yesterday.difference(lastCompletedDate).inDays;
-
-        if (daysBetween > 0) {
-          bool gapFound = false;
-          for (int i = 1; i <= daysBetween; i++) {
-            final checkDate = lastCompletedDate.add(Duration(days: i));
-            final checkChecklist = await getDailyChecklist(checkDate);
-            if (checkChecklist.items.isNotEmpty &&
-                !checkChecklist.isCompleted) {
-              gapFound = true;
-              break;
-            }
-          }
-
-          if (gapFound) {
-            baseStreak = 0;
-            lastCompletedDate = null;
-          }
-        }
-      } else if (lastCompletedDate.isAtSameMomentAs(todayOnly)) {
-        baseStreak = currentStoredStreak > 0 ? currentStoredStreak - 1 : 0;
-
-        if (baseStreak > 0) {
-          lastCompletedDate = todayOnly.subtract(const Duration(days: 1));
-        } else {
-          lastCompletedDate = null;
-        }
-      }
-    }
-
-    int newStreak;
-    DateTime? newLastCompletedDate;
-
-    if (isTodayCompleted) {
-      final yesterday = todayOnly.subtract(const Duration(days: 1));
-
-      if (lastCompletedDate != null &&
-          (lastCompletedDate.isAtSameMomentAs(yesterday) || baseStreak > 0)) {
-        newStreak = baseStreak + 1;
-      } else {
-        newStreak = 1;
-      }
-      newLastCompletedDate = todayOnly;
-    } else {
-      newStreak = baseStreak;
-      newLastCompletedDate = lastCompletedDate;
-    }
-
-    await prefs.setInt(_streakCountKey, newStreak);
-    if (newLastCompletedDate != null) {
-      await prefs.setString(
-          _lastStreakDateKey, _formatDateKey(newLastCompletedDate));
-    } else {
-      await prefs.remove(_lastStreakDateKey);
-    }
-  }
-
-  Future<int> _calculateStreakUpToDate(DateTime endDate) async {
-    int streak = 0;
-
-    for (int i = 0; i < 365; i++) {
-      final checkDate = endDate.subtract(Duration(days: i));
-      final checklist = await getDailyChecklist(checkDate);
-
-      if (checklist.isCompleted && checklist.items.isNotEmpty) {
-        streak++;
-      } else {
-        break;
-      }
-    }
-
     return streak;
-  }
-
-  Future<void> _recalculateFullStreak() async {
-    final prefs = await SharedPreferences.getInstance();
-    final today = DateTime.now();
-    final todayOnly = DateTime(today.year, today.month, today.day);
-
-    int streakCount = 0;
-
-    for (int i = 0; i < 365; i++) {
-      final checkDate = todayOnly.subtract(Duration(days: i));
-      final checklist = await getDailyChecklist(checkDate);
-
-      if (checklist.isCompleted && checklist.items.isNotEmpty) {
-        streakCount++;
-      } else {
-        break;
-      }
-    }
-
-    await prefs.setInt(_streakCountKey, streakCount);
-    if (streakCount > 0) {
-      final mostRecentCompletedDay =
-          todayOnly.subtract(Duration(days: streakCount - 1));
-      await prefs.setString(
-          _lastStreakDateKey, _formatDateKey(mostRecentCompletedDay));
-    } else {
-      await prefs.remove(_lastStreakDateKey);
-    }
   }
 
   DailyChecklist _migrateAthkarCompletions(DailyChecklist checklist) {

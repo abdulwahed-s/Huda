@@ -1,6 +1,6 @@
-Configuración más sencilla: elige tu ubicación y luego las alertas, paso a paso.
-La ubicación funciona al instante tras activarla en Ajustes.
-Corregidas las descargas del Adhan que mostraban por error «No hay espacio suficiente».
-Las notificaciones y las acciones rápidas de la pantalla de inicio ahora abren la pantalla correcta.
-La recitación del Corán se recupera tras perder la conexión o un fallo de carga.
-Informes de errores mejorados para solucionar problemas más rápido.
+Nuevos ajustes de Numerales y Formato de hora: elige tus dígitos y la hora de 12/24 h en toda la app.
+Widgets de oración y del Corán rediseñados, y un nuevo escudo Miqaat.
+Los viernes ahora muestran Yumu'a en alertas y widgets.
+Siri y Atajos ahora responden en tu idioma.
+Temas de inicio renovados, y ahora puedes actualizar la lista de ayer.
+Corregidos los nombres de oración cortados en los widgets de la pantalla de bloqueo.

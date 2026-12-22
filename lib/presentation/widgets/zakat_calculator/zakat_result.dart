@@ -227,7 +227,7 @@ class _Summary extends StatelessWidget {
     } else if (due) {
       headline = l10n.zakatIsDue;
       detail =
-          '${l10n.zakatRateOf(ZakatAmounts.shown(context, currency, calc.netAssets))}\n'
+          '${context.hudaFormat.localize(l10n.zakatRateOf(ZakatAmounts.shown(context, currency, calc.netAssets)))}\n'
           '${l10n.zakatAboveNisab(ZakatAmounts.shown(context, currency, calc.netAssets - calc.nisabValue))}';
     } else {
       headline = l10n.noZakatDue;

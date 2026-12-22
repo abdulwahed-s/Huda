@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/ahtkar_item_model.dart';
+import 'package:huda/data/repository/athkar_repository.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/screens/athkar_details.dart';
 import 'package:huda/presentation/widgets/athkar/athkar_identity.dart';
@@ -10,7 +11,13 @@ import 'package:huda/presentation/widgets/design/huda_states.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 
-const athkarDailyChapters = [27, 1, 28, 25];
+const athkarDailyChapters = [
+  AthkarRepository.morningChapterId,
+  AthkarRepository.eveningChapterId,
+  1,
+  28,
+  25,
+];
 
 class AthkarCategoryTile extends StatelessWidget {
   const AthkarCategoryTile({super.key, required this.item});

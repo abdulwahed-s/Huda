@@ -1,6 +1,6 @@
-Einfachere Einrichtung: Ort wählen, dann Gebetshinweise – Schritt für Schritt.
-Der Standort funktioniert sofort nach dem Aktivieren in den Einstellungen.
-Adhan-Downloads, die fälschlich „Nicht genug Speicherplatz“ meldeten, wurden behoben.
-Benachrichtigungen und Schnellaktionen auf dem Home-Bildschirm öffnen jetzt den richtigen Bildschirm.
-Die Koran-Rezitation läuft nach Verbindungsabbrüchen oder fehlgeschlagenem Laden weiter.
-Bessere Absturzberichte, damit wir Fehler schneller beheben.
+Neue Einstellungen für Ziffern und Zeitformat: Ziffern und 12/24-Stunden-Zeit für die ganze App wählen.
+Neu gestaltete Gebets- und Koran-Widgets und ein neuer Miqaat-Schutz.
+Freitags steht jetzt Dschumu'a in Hinweisen und Widgets.
+Siri und Kurzbefehle antworten jetzt in deiner Sprache.
+Überarbeitete Startseiten-Designs, und die Checkliste von gestern lässt sich noch bearbeiten.
+Abgeschnittene Gebetsnamen in Sperrbildschirm-Widgets behoben.

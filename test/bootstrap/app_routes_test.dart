@@ -8,9 +8,9 @@ import 'package:huda/core/notifications/test_notification.dart';
 import 'package:huda/core/routes/app_route.dart';
 import 'package:huda/core/routes/page_router.dart';
 import 'package:huda/core/services/notification_ids.dart';
+import 'package:huda/core/services/prayer_times_calculator.dart';
 import 'package:huda/core/services/quick_actions_service.dart';
 import 'package:huda/core/services/widget_link_queue.dart';
-import 'package:huda/presentation/screens/app.dart';
 
 void main() {
   testWidgets('an unknown platform route push falls back to Home', (
@@ -74,8 +74,10 @@ void main() {
       [ReminderPlanner.athkarPayloadVersion]: AppRoute.athkar,
       [ReminderPlanner.repeatingAthkarPayloadVersion]: AppRoute.athkar,
       [ReminderPlanner.liveAthkarPayloadVersion]: AppRoute.athkar,
-      ['huda-reminder-v1', NotificationIds.morningAthkar]: AppRoute.athkar,
-      ['huda-reminder-v1', NotificationIds.eveningAthkar]: AppRoute.athkar,
+      ['huda-reminder-v1', NotificationIds.morningAthkar]:
+          AppRoute.morningAthkar,
+      ['huda-reminder-v1', NotificationIds.eveningAthkar]:
+          AppRoute.eveningAthkar,
       ['huda-reminder-v1', NotificationIds.checklistReminder]:
           AppRoute.islamicChecklist,
       ['huda-reminder-v1', NotificationIds.kahfFriday]: AppRoute.homeQuran,
@@ -92,33 +94,54 @@ void main() {
     expect(NotificationTaps.routeForPayload('{truncated'), isNull);
   });
 
-  testWidgets('Android and iOS launcher action IDs open their named pages', (
+  testWidgets('App-icon shortcut ids reach Home, old plugin ids included', (
     tester,
   ) async {
-    final router = PageRouter();
-    final routes = <String?>[];
-    await tester.pumpWidget(
-      MaterialApp(
-        navigatorKey: App.navigatorKey,
-        home: const SizedBox(),
-        onGenerateRoute: (settings) {
-          routes.add(router.generateRoute(settings).settings.name);
-          return MaterialPageRoute<void>(
-            settings: settings,
-            builder: (_) => const SizedBox(),
-          );
-        },
-      ),
-    );
-    for (final action in [
+    QuickActionsService.resetForTest();
+    addTearDown(QuickActionsService.resetForTest);
+    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    final opened = <AppShortcut>[];
+    // Taps before Home exists wait for it.
+    QuickActionsService.open('quran');
+    expect(opened, isEmpty);
+    QuickActionsService.attach(opened.add);
+    await tester.pump();
+    for (final id in [
       'action_quran',
       'action_prayer_time',
       'action_athkar',
+      'recitation',
+      'tasbih',
       'unknown',
     ]) {
-      QuickActionsService.open(action);
-      await tester.pumpAndSettle();
+      QuickActionsService.open(id);
     }
-    expect(routes, [AppRoute.homeQuran, AppRoute.prayerTimes, AppRoute.athkar]);
+    expect(opened, [
+      AppShortcut.quran,
+      AppShortcut.quran,
+      AppShortcut.prayer,
+      AppShortcut.athkar,
+      AppShortcut.recitation,
+      AppShortcut.tasbih,
+    ]);
+  });
+
+  test('The Athkar shortcut opens the athkar for the hour', () {
+    final times = DailyPrayerTimes(
+      fajr: DateTime(2026, 12, 13, 5),
+      dhuhr: DateTime(2026, 12, 13, 12),
+      asr: DateTime(2026, 12, 13, 15),
+      isha: DateTime(2026, 12, 13, 19),
+    );
+    String at(int hour) =>
+        QuickActionsService.athkarRoute(times, DateTime(2026, 12, 13, hour));
+    expect(at(6), AppRoute.morningAthkar);
+    expect(at(13), AppRoute.athkar);
+    expect(at(16), AppRoute.eveningAthkar);
+    expect(at(21), AppRoute.athkar);
+    expect(
+      QuickActionsService.athkarRoute(null, DateTime(2026, 12, 13, 6)),
+      AppRoute.athkar,
+    );
   });
 }

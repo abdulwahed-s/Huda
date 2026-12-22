@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/slider_semantics.dart';
 import 'package:just_audio/just_audio.dart';
 
 class AudioControlsWidget extends StatelessWidget {
@@ -57,7 +58,7 @@ class AudioControlsWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (totalDuration.inMilliseconds > 0) ...[
-          Slider(
+          SliderSemantics(child: Slider(
             value:
                 (currentPosition.inMilliseconds / totalDuration.inMilliseconds)
                     .clamp(0.0, 1.0),
@@ -66,7 +67,7 @@ class AudioControlsWidget extends StatelessWidget {
               onSeek(value);
             },
             onChangeEnd: (_) => onUserSeekingChanged(false),
-          ),
+          )),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: space.md),
             child: Row(

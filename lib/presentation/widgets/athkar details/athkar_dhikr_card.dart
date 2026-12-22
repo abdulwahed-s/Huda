@@ -9,6 +9,7 @@ import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
 import 'package:huda/presentation/widgets/design/huda_countdown.dart';
 import 'package:huda/presentation/widgets/audio/audio_format.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
+import 'package:huda/presentation/widgets/design/slider_semantics.dart';
 
 @immutable
 class AthkarCardAudio {
@@ -265,7 +266,7 @@ class _AudioRow extends StatelessWidget {
             spring: HudaSpring.focus,
           ),
           Expanded(
-            child: Slider(
+            child: SliderSemantics(child: Slider(
               max: total <= 0 ? 1 : total.toDouble(),
               value: total <= 0
                   ? 0
@@ -273,7 +274,7 @@ class _AudioRow extends StatelessWidget {
               onChanged: total <= 0 || onSeek == null
                   ? null
                   : (value) => onSeek!(Duration(milliseconds: value.round())),
-            ),
+            )),
           ),
           Text(
             formatAudioDuration(audio.duration, DigitSystem.of(context)),

@@ -1,82 +1,46 @@
 {
   "ar": [
     "prayerSetupReliableSkipped",
-    "prayerSetupReliableSkippedHint",
-    "setupAlertsMessageSilent",
-    "setupAlertsMessageShort",
-    "setupAlertsMessageFocus",
-    "setupAlertsWaitingLocation"
+    "prayerSetupReliableSkippedHint"
   ],
 
   "bn": [
     "prayerSetupReliableSkipped",
-    "prayerSetupReliableSkippedHint",
-    "setupAlertsMessageSilent",
-    "setupAlertsMessageShort",
-    "setupAlertsMessageFocus",
-    "setupAlertsWaitingLocation"
+    "prayerSetupReliableSkippedHint"
   ],
 
   "de": [
     "prayerSetupReliableSkipped",
-    "prayerSetupReliableSkippedHint",
-    "setupAlertsMessageSilent",
-    "setupAlertsMessageShort",
-    "setupAlertsMessageFocus",
-    "setupAlertsWaitingLocation"
+    "prayerSetupReliableSkippedHint"
   ],
 
   "es": [
     "prayerSetupReliableSkipped",
-    "prayerSetupReliableSkippedHint",
-    "setupAlertsMessageSilent",
-    "setupAlertsMessageShort",
-    "setupAlertsMessageFocus",
-    "setupAlertsWaitingLocation"
+    "prayerSetupReliableSkippedHint"
   ],
 
   "fr": [
     "prayerSetupReliableSkipped",
-    "prayerSetupReliableSkippedHint",
-    "setupAlertsMessageSilent",
-    "setupAlertsMessageShort",
-    "setupAlertsMessageFocus",
-    "setupAlertsWaitingLocation"
+    "prayerSetupReliableSkippedHint"
   ],
 
   "ms": [
     "prayerSetupReliableSkipped",
-    "prayerSetupReliableSkippedHint",
-    "setupAlertsMessageSilent",
-    "setupAlertsMessageShort",
-    "setupAlertsMessageFocus",
-    "setupAlertsWaitingLocation"
+    "prayerSetupReliableSkippedHint"
   ],
 
   "ru": [
     "prayerSetupReliableSkipped",
-    "prayerSetupReliableSkippedHint",
-    "setupAlertsMessageSilent",
-    "setupAlertsMessageShort",
-    "setupAlertsMessageFocus",
-    "setupAlertsWaitingLocation"
+    "prayerSetupReliableSkippedHint"
   ],
 
   "tr": [
     "prayerSetupReliableSkipped",
-    "prayerSetupReliableSkippedHint",
-    "setupAlertsMessageSilent",
-    "setupAlertsMessageShort",
-    "setupAlertsMessageFocus",
-    "setupAlertsWaitingLocation"
+    "prayerSetupReliableSkippedHint"
   ],
 
   "ur": [
     "prayerSetupReliableSkipped",
-    "prayerSetupReliableSkippedHint",
-    "setupAlertsMessageSilent",
-    "setupAlertsMessageShort",
-    "setupAlertsMessageFocus",
-    "setupAlertsWaitingLocation"
+    "prayerSetupReliableSkippedHint"
   ]
 }

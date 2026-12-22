@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/services/android_prayer_experience.dart';
+import 'package:huda/core/services/native_alarm_look.dart';
 import 'package:huda/core/services/prayer_notification_gateway.dart';
 import 'package:huda/core/services/prayer_notification_models.dart';
 import 'package:huda/core/services/prayer_reconciliation_state.dart';
@@ -65,6 +66,9 @@ class AndroidPrayerNotificationGateway
         snapshot = await api.getSnapshot();
       }
     }
+    // The alarm screen's words follow the language and its dates move on
+    // each day, so the look is refreshed with every reconcile.
+    await NativeAlarmLook.publish(api: api);
   }
 
   @override

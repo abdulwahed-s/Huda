@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App-icon shortcut plate: the app icon's ink, lit from the top left. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:type="radial"
+        android:centerX="0.38"
+        android:centerY="0.32"
+        android:gradientRadius="76dp"
+        android:startColor="#3A3124"
+        android:endColor="#231F19" />
+</shape>

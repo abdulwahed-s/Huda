@@ -20,6 +20,7 @@ existing contracts.
 | Rollback | `beginRollback`, `completeRollback` | Checkpoint native cancellation, return compatible future events, verify durable legacy installation and transfer ownership. |
 | Assets | `getAudioStorage`, `isAudioReady`, `registerVerifiedAudio`, `removeUnreferencedAudio` | Private staging roots and atomic immutable paired manifests; selection/active pinning prevents cleanup races. |
 | Reminders | `applyReminders`, `getReminders`, `takeReminderTap` | App-owned reminders as `ReminderData` rules (`once`, `daily`, `weekly`, `interval`). A batch cancels first, then schedules; it returns the IDs not accepted. Repeats re-arm natively; `takeReminderTap` returns a tapped reminder's payload once. |
+| Alarm screen | `setAlarmLook` | The Adhan alarm screen's colours, digits, clock words and dated text as versioned JSON (`version: 1`), stored in device-protected state so the screen has it before the first unlock. Rejected unless it parses and carries all nine colours; a look sent in another language keeps only its colours and numerals. |
 | Foreground controls | `startPreview`, `stopPreview`, `runDeliveryTest`, `setSessionGain`, `openAlarmOverview`, `openSettings`, `requestNotificationPermission` | Require an attached Activity where applicable. Preview/test never use a real prayer identity. |
 | Native controls | `stopSession`, `dismissSession` | Name a session; stale identities are harmless. Automatic playback survives Flutter detachment. |
 

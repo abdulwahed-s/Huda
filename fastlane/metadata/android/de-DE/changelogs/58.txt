@@ -1,0 +1,6 @@
+Neue Einstellungen für Ziffern und Zeitformat: Ziffern und 12/24-Stunden-Zeit für die ganze App wählen.
+Neu gestaltete Gebets- und Koran-Widgets, Vollbild-Adhan und Miqaat-Sperre.
+Freitags steht jetzt Dschumu'a in Hinweisen, Widgets und beim Adhan.
+Überarbeitete Startseiten-Designs „Weg des Gebets“ und „Koran-Reise“.
+Die Checkliste von gestern bearbeiten und Wochen- und Monatsserien erreichen.
+Genauere Gebetszeiten in hohen Breiten und viele Fehlerbehebungen.

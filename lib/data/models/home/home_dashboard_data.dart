@@ -19,6 +19,8 @@ class KhatmaSnapshot {
     required this.progress,
     required this.startSurah,
     required this.startAyah,
+    this.endSurah,
+    this.endAyah,
   });
 
   final bool isActive;
@@ -28,4 +30,8 @@ class KhatmaSnapshot {
   final double progress;
   final int? startSurah;
   final int? startAyah;
+
+  /// Where today's portion ends (null when there is no active plan).
+  final int? endSurah;
+  final int? endAyah;
 }

@@ -32,7 +32,8 @@ internal object PrayerCapabilities {
         return CapabilityData(NotificationManagerCompat.from(context).areNotificationsEnabled(),
             channel(PrayerNotifications.SILENT_CHANNEL), channel(PrayerNotifications.ADHAN_CHANNEL),
             Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms(),
-            Build.VERSION.SDK_INT < 34 || notifications.canUseFullScreenIntent(),
+            // On Xiaomi the alarm screen also needs "Show on lock screen", or it stays behind the lock screen.
+            systemFullScreen(context) && MiuiPermissions.showOnLockScreen(context),
             sensor != null, sensor?.isWakeUpSensor == true,
             context.getSystemService(UserManager::class.java).isUserUnlocked,
             context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName),
@@ -40,6 +41,9 @@ internal object PrayerCapabilities {
             audio.getStreamVolume(AudioManager.STREAM_ALARM).toDouble() /
                 audio.getStreamMaxVolume(AudioManager.STREAM_ALARM).coerceAtLeast(1))
     }
+    /** Android's own full-screen grant: whether the alarm may use a full-screen intent at all. */
+    fun systemFullScreen(context: Context) = Build.VERSION.SDK_INT < 34 ||
+        context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
     fun audioBlockReason(capabilities: CapabilityData, policy: EffectivePolicy): String? = when {
         !capabilities.notifications || !capabilities.adhanChannel -> "notificationsBlocked"
         !capabilities.exactAlarms -> "exactAccessDenied"

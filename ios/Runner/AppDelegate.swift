@@ -1,5 +1,7 @@
+import AVKit
 import CoreLocation
 import Flutter
+import LinkPresentation
 import MapKit
 import Photos
 import UIKit
@@ -20,6 +22,7 @@ import workmanager_apple
   private var reminderNotificationsChannel: FlutterMethodChannel?
   private var foldBridge: IOSFoldBridge?
   private var galleryChannel: FlutterMethodChannel?
+  private var videoChannel: FlutterMethodChannel?
   private var diagnosticsChannel: FlutterMethodChannel?
 
   private var apnsEnvironment: String {
@@ -78,6 +81,9 @@ import workmanager_apple
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "IOSFoldBridge") {
       foldBridge = IOSFoldBridge(registrar: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "HudaShortcuts") {
+      HudaShortcuts.register(with: registrar)
+    }
     let messenger = engineBridge.applicationRegistrar.messenger()
     iosPrayerBridge = IOSPrayerBridge(messenger: messenger)
     reminderNotificationsChannel = ReminderNotificationsChannel.register(
@@ -85,6 +91,8 @@ import workmanager_apple
     )
     miqaatLockHandler = MiqaatLockMethodHandler(messenger: messenger)
     galleryChannel = GalleryImageChannel.register(messenger: messenger)
+    videoChannel = HudaVideoChannel.register(messenger: messenger)
+    HudaVideoJobs.register(messenger: messenger)
     diagnosticsChannel = HudaDiagnostics.register(messenger: messenger)
     let channel = FlutterMethodChannel(
       name: "com.aw.huda/prayer_push",
@@ -776,9 +784,81 @@ enum ReminderNotificationsChannel {
 /// returns `true`. Add-only access, so Huda never sees the library; a refusal
 /// is a `permission_denied` error.
 enum GalleryImageChannel {
+  /// `saveVideo {path, name}`: adds a finished MP4 to Photos with add-only
+  /// access; `true` once Photos confirms.
+  static func saveVideo(_ arguments: Any?, _ result: @escaping FlutterResult) {
+    guard
+      let arguments = arguments as? [String: Any],
+      let path = arguments["path"] as? String,
+      FileManager.default.fileExists(atPath: path)
+    else {
+      result(FlutterError(code: "invalid_arguments", message: "saveVideo needs an MP4 path.", details: nil))
+      return
+    }
+    let name = (arguments["name"] as? String).map { "\($0).mp4" }
+    let reply: (Any?) -> Void = { value in DispatchQueue.main.async { result(value) } }
+    PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+      guard status == .authorized || status == .limited else {
+        reply(FlutterError(code: "permission_denied", message: "Photos access was refused.", details: nil))
+        return
+      }
+      PHPhotoLibrary.shared().performChanges({
+        let options = PHAssetResourceCreationOptions()
+        options.originalFilename = name
+        options.uniformTypeIdentifier = "public.mpeg-4"
+        PHAssetCreationRequest.forAsset().addResource(
+          with: .video, fileURL: URL(fileURLWithPath: path), options: options)
+      }) { success, error in
+        reply(
+          success
+            ? true
+            : FlutterError(
+              code: "save_failed",
+              message: error?.localizedDescription ?? "Photos didn't save the video.",
+              details: nil))
+      }
+    }
+  }
+
   static func register(messenger: FlutterBinaryMessenger) -> FlutterMethodChannel {
     let channel = FlutterMethodChannel(name: "com.aw.huda/gallery", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
+      if call.method == "capabilities" {
+        result(["copyImage": true, "setWallpaper": false])
+        return
+      }
+      if call.method == "copyImage" {
+        guard
+          let arguments = call.arguments as? [String: Any],
+          let bytes = arguments["bytes"] as? FlutterStandardTypedData,
+          bytes.data.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]),
+          let image = UIImage(data: bytes.data), image.cgImage != nil
+        else {
+          result(FlutterError(code: "decode", message: nil, details: nil))
+          return
+        }
+        let board = UIPasteboard.general
+        let before = board.changeCount
+        board.image = image
+        guard board.changeCount > before && board.hasImages else {
+          result(FlutterError(code: "unconfirmed", message: nil, details: nil))
+          return
+        }
+        result(true)
+        return
+      }
+      if call.method == "saveVideo" {
+        saveVideo(call.arguments, result)
+        return
+      }
+      if call.method == "shareVideos" {
+        HudaVideoHandoff.share(call.arguments, result)
+        return
+      }
+      if call.method == "playVideo" {
+        HudaVideoHandoff.play(call.arguments, result)
+        return
+      }
       guard call.method == "saveImage" else {
         result(FlutterMethodNotImplemented)
         return
@@ -815,5 +895,131 @@ enum GalleryImageChannel {
       }
     }
     return channel
+  }
+}
+
+/// Finished videos handed to the system: the share sheet and the player
+/// (`VideoShare` in Dart).
+enum HudaVideoHandoff {
+  /// `shareVideos {paths, subject, cover, origin: [x, y, w, h]}`: the share
+  /// sheet with every part, named and pictured. Answers `success` or `dismissed` when it closes.
+  static func share(_ arguments: Any?, _ result: @escaping FlutterResult) {
+    let arguments = arguments as? [String: Any] ?? [:]
+    let paths = arguments["paths"] as? [String] ?? []
+    guard !paths.isEmpty, paths.allSatisfy(FileManager.default.fileExists(atPath:)) else {
+      result(FlutterError(code: "invalid_arguments", message: "shareVideos needs MP4 paths.", details: nil))
+      return
+    }
+    guard let host = topController() else {
+      result(FlutterError(code: "unavailable", message: "No window to present from.", details: nil))
+      return
+    }
+    let title = arguments["subject"] as? String ?? "Huda"
+    let cover = (arguments["cover"] as? String).flatMap(UIImage.init(contentsOfFile:))
+    // Only the first file carries the title and poster: with several titled
+    // items the sheet says "5 Documents".
+    var items: [Any] = paths.map(URL.init(fileURLWithPath:))
+    items[0] = HudaVideoShareItem(url: URL(fileURLWithPath: paths[0]), title: title, cover: cover)
+    let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+    // iPad: from the Share button.
+    if let popover = sheet.popoverPresentationController {
+      popover.sourceView = host.view
+      let origin = (arguments["origin"] as? [Double]) ?? []
+      popover.sourceRect =
+        origin.count == 4
+        ? CGRect(x: origin[0], y: origin[1], width: origin[2], height: origin[3])
+          .intersection(host.view.bounds)
+        : .null
+      if popover.sourceRect.isEmpty {
+        popover.sourceRect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
+      }
+    }
+    var answered = false
+    sheet.completionWithItemsHandler = { activity, completed, _, _ in
+      // Called again when an app's own sheet, opened from here, is cancelled
+      // and the share sheet stays up.
+      if !completed && activity != nil && sheet.presentingViewController != nil { return }
+      guard !answered else { return }
+      answered = true
+      result(completed ? "success" : "dismissed")
+    }
+    host.present(sheet, animated: true)
+  }
+
+  /// `playVideo {path}`: the system player, full screen; `true` once shown.
+  static func play(_ arguments: Any?, _ result: @escaping FlutterResult) {
+    guard
+      let path = (arguments as? [String: Any])?["path"] as? String,
+      FileManager.default.fileExists(atPath: path)
+    else {
+      result(FlutterError(code: "invalid_arguments", message: "playVideo needs an MP4 path.", details: nil))
+      return
+    }
+    guard let host = topController() else {
+      result(FlutterError(code: "unavailable", message: "No window to present from.", details: nil))
+      return
+    }
+    // The recitation is heard with the silent switch on, like the reader's.
+    let session = AVAudioSession.sharedInstance()
+    if session.category != .playback { try? session.setCategory(.playback) }
+    let screen = AVPlayerViewController()
+    screen.player = AVPlayer(url: URL(fileURLWithPath: path))
+    screen.allowsPictureInPicturePlayback = false
+    // The Lock Screen controls belong to the Quran player.
+    screen.updatesNowPlayingInfoCenter = false
+    host.present(screen, animated: true) { screen.player?.play() }
+    result(true)
+  }
+
+  private static func topController() -> UIViewController? {
+    let windows = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .filter { $0.activationState != .background && $0.activationState != .unattached }
+      .flatMap(\.windows)
+    var top = (windows.first(where: \.isKeyWindow) ?? windows.first)?.rootViewController
+    while let next = top?.presentedViewController, !next.isBeingDismissed { top = next }
+    return top
+  }
+}
+
+/// One finished video in the share sheet, with the film's title and poster.
+final class HudaVideoShareItem: NSObject, UIActivityItemSource {
+  init(url: URL, title: String, cover: UIImage?) {
+    self.url = url
+    self.title = title
+    self.cover = cover
+  }
+
+  private let url: URL
+  private let title: String
+  private let cover: UIImage?
+
+  func activityViewControllerPlaceholderItem(_: UIActivityViewController) -> Any { url }
+
+  func activityViewController(
+    _: UIActivityViewController, itemForActivityType _: UIActivity.ActivityType?
+  ) -> Any? { url }
+
+  func activityViewController(
+    _: UIActivityViewController, subjectForActivityType _: UIActivity.ActivityType?
+  ) -> String { title }
+
+  func activityViewController(
+    _: UIActivityViewController, dataTypeIdentifierForActivityType _: UIActivity.ActivityType?
+  ) -> String { "public.mpeg-4" }
+
+  func activityViewController(
+    _: UIActivityViewController, thumbnailImageForActivityType _: UIActivity.ActivityType?,
+    suggestedSize _: CGSize
+  ) -> UIImage? { cover }
+
+  func activityViewControllerLinkMetadata(_: UIActivityViewController) -> LPLinkMetadata? {
+    let metadata = LPLinkMetadata()
+    metadata.title = title
+    if let cover {
+      metadata.iconProvider = NSItemProvider(object: cover)
+      metadata.imageProvider = NSItemProvider(object: cover)
+    }
+    return metadata
   }
 }

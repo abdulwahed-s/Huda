@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:huda/core/bootstrap/boot_timings.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/cache/quran_content_store.dart';
@@ -28,10 +29,18 @@ Future<void> initializeCriticalServices() async {
   await PerformanceUtils.timeAsyncOperation('Critical Services', () async {
     final tracker = ServiceInitializationTracker();
 
-    await getIt<CacheHelper>().init();
-    await getIt<PrayerLocationRepository>().initialize();
-    await getIt<ChatHistoryRepository>().initialize();
-    await getIt<HijriCalendarService>().initialize();
+    final steps = BootTimings.critical;
+
+    await steps.time('cache', getIt<CacheHelper>().init);
+    await steps.time(
+      'prayer_location',
+      getIt<PrayerLocationRepository>().initialize,
+    );
+    await steps.time(
+      'chat_history',
+      getIt<ChatHistoryRepository>().initialize,
+    );
+    await steps.time('hijri', getIt<HijriCalendarService>().initialize);
     unawaited(getIt<HijriCalendarService>().refreshAutomaticAdjustmentIfDue());
     tracker.markServiceReady('cache');
   });

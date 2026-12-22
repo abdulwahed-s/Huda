@@ -90,7 +90,7 @@ class PdfPreparingDocumentOverlay extends StatelessWidget {
     final progress = _fraction(bytesDownloaded, totalBytes);
     final label = progress == null
         ? l10n.booksOpening
-        : '${l10n.booksOpening} ${(progress * 100).round()}%';
+        : '${l10n.booksOpening} ${context.hudaFormat.percent(progress)}';
     return AbsorbPointer(
       child: Align(
         alignment: Alignment.topCenter,
@@ -118,9 +118,11 @@ class PdfPreparingDocumentOverlay extends StatelessWidget {
                     Flexible(
                       child: Text(
                         label,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: tokens.onChrome,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                        style: context.hudaFormat.style(
+                          theme.textTheme.labelLarge!.copyWith(
+                            color: tokens.onChrome,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ),
                     ),

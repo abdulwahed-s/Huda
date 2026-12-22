@@ -7,12 +7,12 @@ import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
-import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_identity.dart';
 import 'package:huda/presentation/widgets/onboarding/steps/location_step.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
+import 'package:huda/presentation/widgets/onboarding/petal.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_labels.dart';
 
@@ -47,16 +47,37 @@ class _PrayerAlertsStepState extends State<PrayerAlertsStep> {
     if (!_declined) HudaHaptics.light(context);
   }
 
+  bool _saving = false;
+
   Future<void> _answer(StepOutcome outcome) async {
-    if (!mounted) return;
+    if (_saving) return;
+    _saving = true;
     final scope = OnboardingScope.read(context);
     final onboarding = context.read<OnboardingCubit>();
-    await scope.environment.cache.saveData(
-      key: PrayerAlertsStep.answeredKey,
-      value: true,
-    );
-    if (!mounted || onboarding.isClosed) return;
-    onboarding.next(outcome);
+    try {
+      if (outcome == StepOutcome.done) {
+        final alerts = scope.environment.alerts?.call();
+        await alerts?.flush();
+        if (!mounted || alerts?.saveState == PrayerAlertSaveState.failed) {
+          return;
+        }
+      }
+      final saved = await scope.environment.cache.saveData(
+        key: PrayerAlertsStep.answeredKey,
+        value: true,
+      );
+      if (!mounted || onboarding.isClosed) return;
+      if (!saved) {
+        showOnboardingError(context);
+        return;
+      }
+      onboarding.next(outcome);
+    } catch (error) {
+      debugPrint('Onboarding alerts not saved: $error');
+      if (mounted) showOnboardingError(context);
+    } finally {
+      _saving = false;
+    }
   }
 
   @override
@@ -87,10 +108,7 @@ class _PrayerAlertsStepState extends State<PrayerAlertsStep> {
             l10n.continueButton,
             advances: true,
             key: const ValueKey('onboarding-alerts-continue'),
-            onPressed: () async {
-              await scope.environment.alerts?.call().flush();
-              await _answer(StepOutcome.done);
-            },
+            onPressed: () => _answer(StepOutcome.done),
           );
           quiet = null;
           status = Column(
@@ -99,12 +117,13 @@ class _PrayerAlertsStepState extends State<PrayerAlertsStep> {
             children: [
               if (scope.environment.alerts != null) ...[
                 _AlertStyleChoice(controller: scope.environment.alerts!()),
-                SizedBox(height: space.md),
+                SizedBox(height: space.xxs),
               ],
               const _AdhanPreview(on: true),
-              SizedBox(height: space.sm),
+              SizedBox(height: space.xs),
               Text(
                 l10n.setupAdhanVoiceLater,
+                textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -169,8 +188,16 @@ class _PrayerAlertsStepState extends State<PrayerAlertsStep> {
           );
         }
         return OnboardingStepFrame(
+          art: OnboardingArt(
+            alert: granted
+                ? alerts?.settings?.style ?? PrayerAlertStyle.full
+                : PrayerAlertStyle.off,
+          ),
           message: granted
-              ? _grantedMessage(l10n, scope.environment.alerts?.call().settings?.style)
+              ? _grantedMessage(
+                  l10n,
+                  scope.environment.alerts?.call().settings?.style,
+                )
               : l10n.prayerSetupAlertsIntro,
           primary: primary,
           quiet: quiet,
@@ -215,17 +242,21 @@ class _AdhanPreview extends StatelessWidget {
     final next = prayer is PrayerTimesLoaded
         ? onboardingNextPrayer(prayer, DateTime.now())
         : null;
-    final name = prayerDisplayName(l10n, next?.prayer ?? Prayer.dhuhr, next?.time);
+    final name = prayerDisplayName(
+      l10n,
+      next?.prayer ?? Prayer.dhuhr,
+      next?.time,
+    );
     final time = next == null ? null : context.hudaFormat.time(next.time);
     final card = Container(
-      padding: EdgeInsets.all(space.md),
+      padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: 9),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(tokens.radius.xl),
+        borderRadius: BorderRadius.circular(19),
         border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           on
               ? HudaLamp(
@@ -271,19 +302,20 @@ class _AdhanPreview extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: space.xxs),
+                const SizedBox(height: 1),
                 Text(
                   time == null
                       ? name
                       : '$name${context.hudaFormat.separator}$time',
                   style: theme.textTheme.titleSmall,
                 ),
-                SizedBox(height: space.xxs),
+                const SizedBox(height: 1),
                 Text(
                   l10n.notificationPrayerTimeBody(name),
-                  maxLines: MediaQuery.sizeOf(context).width < 600 ? 1 : 3,
+                  maxLines: MediaQuery.sizeOf(context).width < 600 ? 2 : 3,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
+                    height: 1.25,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -342,8 +374,8 @@ class _AlertStyleChoiceState extends State<_AlertStyleChoice> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            HudaEyebrow(l10n.setupAlertStyleLabel, header: true),
-            SizedBox(height: space.sm),
+            PetalHeading(l10n.setupAlertStyleLabel),
+            SizedBox(height: space.xs),
             OnboardingOptionGrid(
               minTileWidth: 96,
               maxColumns: styles.length,
@@ -354,11 +386,11 @@ class _AlertStyleChoiceState extends State<_AlertStyleChoice> {
                     key: ValueKey('onboarding-alert-style-${style.name}'),
                     title: l10n.alertStyleOn(style, capabilities),
                     selected: settings.style == style,
-                    previewWidth: 56,
-                    preview: _StyleMark(
-                      icon: prayerAlertStyleIcon(style),
-                      selected: settings.style == style,
-                    ),
+                    icon: switch (style) {
+                      PrayerAlertStyle.short => Icons.music_note_outlined,
+                      PrayerAlertStyle.full => Icons.volume_up_outlined,
+                      _ => prayerAlertStyleIcon(style),
+                    },
                     onTap: () => controller.edit(SetPrayerAlertStyle(style)),
                   ),
               ],
@@ -369,6 +401,7 @@ class _AlertStyleChoiceState extends State<_AlertStyleChoice> {
               child: Text(
                 l10n.alertStyleHintOn(settings.style, capabilities),
                 key: ValueKey(settings.style),
+                textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
@@ -386,40 +419,6 @@ class _AlertStyleChoiceState extends State<_AlertStyleChoice> {
           ],
         );
       },
-    );
-  }
-}
-
-class _StyleMark extends StatelessWidget {
-  const _StyleMark({required this.icon, required this.selected});
-
-  final IconData icon;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final scheme = Theme.of(context).colorScheme;
-    return ExcludeSemantics(
-      child: AspectRatio(
-        aspectRatio: 1.6,
-        child: AnimatedContainer(
-          duration: tokens.motion.of(context, tokens.motion.short),
-          decoration: BoxDecoration(
-            color: selected
-                ? scheme.primary.withValues(alpha: 0.12)
-                : scheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(tokens.radius.sm),
-          ),
-          padding: EdgeInsetsDirectional.only(start: tokens.space.sm),
-          alignment: AlignmentDirectional.centerStart,
-          child: Icon(
-            icon,
-            size: 28,
-            color: selected ? scheme.primary : scheme.onSurfaceVariant,
-          ),
-        ),
-      ),
     );
   }
 }

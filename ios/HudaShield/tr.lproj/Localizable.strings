@@ -1,7 +1,6 @@
+/* The Screen Time shield before Huda sends its words (MiqaatShieldText). */
 "miqaat_lock_title" = "Mikat Kilidi";
-"miqaat_lock_message" = "Bu uygulama odaklanma süreniz boyunca kilitli.\nKilidi açmak için Mikat hedefinizi tamamlayın.";
-"miqaat_lock_goal_info" = "Hüda'da %d dakika geçirin 📖\nbu zaman dilimindeki tüm uygulamaların kilidini açmak için";
-"miqaat_lock_goal_completed" = "Hedef tamamlandı! 🎉\nOturumunuzu yenilemek için Hüda'yı açın.";
-"miqaat_lock_goal_remaining" = "%d dk %d sn kaldı ⏳\nKilidi açmak için Hüda'da hedefinizi tamamlayın.";
-"miqaat_lock_goal_default" = "Devam etmek için 🕌\nHüda'da Mikat hedefinizi tamamlayın.";
-"miqaat_lock_open_huda" = "Hüda'yı Aç →";
+"miqaat_shield_subtitle" = "Huda’da %2$@ dakikanın %1$@ dakikası. Devam etmek için Huda’yı ana ekrandan açın. Uygulamalar en geç %3$@ itibarıyla açılır.";
+"miqaat_shield_subtitle_no_end" = "Huda’da %2$@ dakikanın %1$@ dakikası. Devam etmek için Huda’yı ana ekrandan açın.";
+"miqaat_shield_done" = "Hedefe ulaşıldı. Uygulamalarının açılması için Huda’yı ana ekrandan bir kez aç.";
+"miqaat_shield_close" = "Kapat";

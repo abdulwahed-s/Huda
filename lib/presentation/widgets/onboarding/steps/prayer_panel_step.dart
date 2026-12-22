@@ -72,6 +72,7 @@ class _PrayerPanelStepState extends State<PrayerPanelStep> {
         phase == LinuxPrayerPanelPhase.incompatible ||
         _setup.copied;
     return OnboardingStepFrame(
+      art: OnboardingArt(panel: phase == LinuxPrayerPanelPhase.ready),
       message: l10n.linuxPanelIntro,
       primary: settled
           ? OnboardingAction(

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The prayer widget before its first drawing, and when the garland can't be
+  drawn: the coming prayer and its time as plain text. Everything else is
+  drawn by PrayerWidgetCanvasRenderer into prayer_widget_bitmap_container.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/prayer_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/prayer_widget_corner_outline"
+    android:clipToOutline="true">
+
+    <TextView
+        android:id="@+id/prayer_widget_fallback_text"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:ellipsize="end"
+        android:fontFamily="serif"
+        android:gravity="center"
+        android:maxLines="3"
+        android:padding="12dp"
+        android:textSize="16sp" />
+</FrameLayout>

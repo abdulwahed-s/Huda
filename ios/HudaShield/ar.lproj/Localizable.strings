@@ -1,7 +1,6 @@
+/* The Screen Time shield before Huda sends its words (MiqaatShieldText). */
 "miqaat_lock_title" = "قفل الميقات";
-"miqaat_lock_message" = "هذا التطبيق مقفل أثناء وقت تركيزك.\nأكمل هدف الميقات لفتحه.";
-"miqaat_lock_goal_info" = "أَمْضِ %d دقائق في هُدَى 📖\nلفتح جميع التطبيقات لهذه الفترة";
-"miqaat_lock_goal_completed" = "تم إنجاز الهدف! 🎉\nافتح هُدَى لتحديث جلستك.";
-"miqaat_lock_goal_remaining" = "%d د %d ث متبقية ⏳\nأكمل هدفك في هُدَى لفتح القفل.";
-"miqaat_lock_goal_default" = "أكمل هدف الميقات 🕌\nفي هُدَى للمتابعة.";
-"miqaat_lock_open_huda" = "افتح هُدَى ←";
+"miqaat_shield_subtitle" = "%1$@ من %2$@ دقائق في هدى. افتح هدى من الشاشة الرئيسية للمتابعة. تُفتح التطبيقات عند %3$@ على الأكثر.";
+"miqaat_shield_subtitle_no_end" = "%1$@ من %2$@ دقائق في هدى. افتح هدى من الشاشة الرئيسية للمتابعة.";
+"miqaat_shield_done" = "بلغتَ الهدف. افتح هدى مرة من الشاشة الرئيسية لتُفتح تطبيقاتك.";
+"miqaat_shield_close" = "إغلاق";

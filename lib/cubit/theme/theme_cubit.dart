@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/cache/cache_helper.dart';
+import 'package:huda/core/services/native_alarm_look.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/prayer_widget_service.dart';
 import 'package:huda/core/services/quran_widget_service.dart';
@@ -200,6 +201,7 @@ class ThemeCubit extends Cubit<ThemeState>
     try {
       await QuranWidgetService.onThemeChanged();
       await PrayerWidgetService.onAppThemeChanged();
+      await NativeAlarmLook.publish();
     } catch (error) {
       debugPrint('Could not refresh widget theme: $error');
     }
@@ -242,11 +244,13 @@ class ThemeCubit extends Cubit<ThemeState>
     await _updateWidgetTheme();
   }
 
-  /// The "Pure black" switch. Home-screen widgets don't follow it.
+  /// The "Pure black" switch. Home-screen widgets don't follow it; the
+  /// Adhan alarm screen does.
   Future<void> setPureBlack(bool enabled) async {
     emit(state.copyWith(pureBlack: enabled));
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_pureBlackKey, enabled);
+    await NativeAlarmLook.publish();
   }
 
   /// The app's "Haptic feedback" switch: `HudaHaptics` follows it at once.

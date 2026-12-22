@@ -17,6 +17,7 @@ import 'package:huda/presentation/widgets/miqaat_lock/miqaat_lock_format.dart';
 import 'package:huda/presentation/widgets/miqaat_lock/miqaat_lock_sections.dart';
 import 'package:uuid/uuid.dart';
 import 'package:huda/core/utils/text_utils.dart';
+import 'package:huda/presentation/widgets/design/slider_semantics.dart';
 
 Widget _actions(
   BuildContext context, {
@@ -405,7 +406,7 @@ Future<int?> showMiqaatGoalSheet(BuildContext context, {required int current}) {
             ),
             Text(l10n.minutes, style: text.labelLarge),
             SizedBox(height: space.md),
-            Slider(
+            SliderSemantics(child: Slider(
               value: minutes.toDouble(),
               min: MiqaatLockSettings.minCustomDuration.toDouble(),
               max: MiqaatLockSettings.maxCustomDuration.toDouble(),
@@ -417,7 +418,7 @@ Future<int?> showMiqaatGoalSheet(BuildContext context, {required int current}) {
                 if (v.round() != value.value) HudaHaptics.selection(context);
                 value.value = v.round();
               },
-            ),
+            )),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

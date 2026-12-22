@@ -7,11 +7,15 @@
 
 #include <memory>
 
-#include "gallery_image_saver.h"
 #include "huda_diagnostics.h"
 #include "win32_window.h"
 #include "prayer_taskbar_bridge.h"
+#include "video_encoder.h"
+#include "video_jobs_taskbar.h"
 #include "windows_notification_bridge.h"
+
+std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+RegisterGalleryChannel(flutter::BinaryMessenger* messenger, HWND owner);
 
 // A window that does nothing but host a Flutter view.
 class FlutterWindow : public Win32Window {
@@ -41,7 +45,11 @@ private:
   std::unique_ptr<PrayerTaskbarBridge> prayer_taskbar_bridge_;
   std::unique_ptr<WindowsNotificationBridge> notification_bridge_;
   std::unique_ptr<HudaDiagnostics> diagnostics_;
-  std::unique_ptr<GalleryImageSaver> gallery_image_saver_;
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> gallery_image_saver_;
+  // Video sharing: `com.aw.huda/video` (Media Foundation MP4 encoder).
+  std::unique_ptr<VideoEncoderBridge> video_encoder_;
+  // Video jobs: the taskbar button's progress (`com.aw.huda/video_jobs`).
+  std::unique_ptr<VideoJobsTaskbar> video_jobs_taskbar_;
 };
 
 #endif // RUNNER_FLUTTER_WINDOW_H_

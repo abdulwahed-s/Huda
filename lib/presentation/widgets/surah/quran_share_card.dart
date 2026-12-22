@@ -6,161 +6,224 @@ import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_identity.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_surah_headers.dart';
 import 'package:huda/presentation/widgets/share/share_image_frame.dart';
+import 'package:huda/presentation/widgets/share/share_pagination.dart';
+import 'package:huda/presentation/widgets/share/share_style.dart';
 
-class QuranShareCard extends StatelessWidget {
-  const QuranShareCard({
-    super.key,
-    required this.ayahText,
-    required this.ayahNumber,
-    this.surahNumber,
-    this.quranFontFamily,
-    this.translation,
-    this.tafsir,
-    this.reference,
-  });
+/// The Quran share look (interim, phase 1): illuminated gold bands around a
+/// vellum page with the surah headpiece, the ayah in the reader's Quran
+/// font with its rosette, then the translation and tafsir. The reference
+/// sits at the foot with the Huda mark; a series' page number rides the
+/// frame's bottom border.
+class QuranShareStyle extends ShareStyle {
+  const QuranShareStyle({this.quranFontFamily});
 
-  final String ayahText;
-  final int ayahNumber;
-
-  final int? surahNumber;
+  /// The reader's Quran font (Settings), as today's card used.
   final String? quranFontFamily;
-  final String? translation;
-  final String? tafsir;
-  final String? reference;
 
-  static const double width = BrandedShareFrame.width;
-  static const _band = 22.0;
-  static const _inset = 22.0;
-  static const _arabic = 25.0;
-  static const _body = 15.0;
+  @override
+  String get id => 'quran-illuminated';
 
-  static double cardRatio({
-    required String arabic,
-    String translation = '',
-    String tafsir = '',
-  }) {
-    const room = width - 2 * (_band + _inset);
-    int lines(int chars, double em, double size) =>
-        math.max(1, (chars * em * size * 1.08 / room).ceil());
-    final letters = arabic.replaceAll(RegExp('[ً-ٰٟۖ-ۭ]'), '').length;
-    var text = lines(letters, 0.37, _arabic) * _arabic * 2.1;
-    for (final extra in [translation, tafsir]) {
-      if (extra.isNotEmpty) {
-        text += 36 + lines(extra.length, 0.45, _body) * _body * 1.55;
-      }
+  @override
+  bool fits(ShareContent content) => content is QuranShareContent;
+
+  /// Space between the ayah, translation and tafsir (the rosette rule).
+  static const double blockGap = 12 + 12 + 12;
+
+  static const _band = 20.0;
+  static const _inset = 20.0;
+  static const _foot = 34.0;
+
+  static Color _vellum(HudaTokens tokens) =>
+      Color.lerp(Colors.white, tokens.gilt, 0.08)!;
+
+  static Color _ink(HudaTokens tokens) =>
+      Color.lerp(tokens.chrome, Colors.black, 0.35)!;
+
+  @override
+  ShareBlock block(
+    BuildContext context,
+    ShareFormat format,
+    ShareContent content,
+    int index,
+  ) {
+    final tokens = context.tokens;
+    final ink = _ink(tokens);
+    final text = content.texts[index];
+    final role = shareRoleOf(text);
+    if (text.kind == ShareTextKind.ayah) {
+      final ayah = shareResolve(
+        context,
+        context.type.ayah.copyWith(
+          fontFamily: quranFontFamily,
+          height: 2.1,
+          color: ink,
+        ),
+      );
+      return ShareBlock(
+        role: ShareTextRole.sacred,
+        text: text.text,
+        direction: TextDirection.rtl,
+        range: ShareTypeScale.of(format, ShareTextRole.sacred),
+        gapBefore: blockGap,
+        style: (s) => ayah.copyWith(fontSize: s),
+        endMark: (s) => (s * 1.15).roundToDouble(),
+      );
     }
-    const chrome = 280.0;
-    return math.max(width, chrome + text) / width;
+    final body = shareResolve(context, Theme.of(context).textTheme.bodyLarge);
+    return ShareBlock(
+      role: role,
+      text: text.text,
+      direction: text.direction,
+      range: ShareTypeScale.of(format, role),
+      gapBefore: blockGap,
+      style: (s) => body.copyWith(
+        fontSize: s,
+        height: role == ShareTextRole.arabicProse ? 1.75 : 1.55,
+        color: ink.withValues(alpha: 0.86),
+      ),
+    );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget separator(
+    BuildContext context,
+    ShareContent content,
+    int index,
+    double height,
+  ) {
+    final gold = HudaTokensGold.onPaper(
+      Theme.of(context).colorScheme,
+      context.tokens,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: _Divider(color: gold),
+    );
+  }
+
+  @override
+  Widget endMark(
+    BuildContext context,
+    ShareContent content,
+    int index,
+    double side,
+  ) {
+    final tokens = context.tokens;
+    return QuranAyahRosette(
+      number: (content as QuranShareContent).ayah,
+      size: side,
+      color: HudaTokensGold.onPaper(Theme.of(context).colorScheme, tokens),
+      background: _vellum(tokens),
+      mushafDigits: true,
+    );
+  }
+
+  @override
+  Widget page(BuildContext context, SharePageSpec spec, Widget text) {
+    final content = spec.content as QuranShareContent;
+    final format = spec.format;
     final tokens = context.tokens;
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final vellum = Color.lerp(Colors.white, tokens.gilt, 0.08)!;
-    final ink = Color.lerp(tokens.chrome, Colors.black, 0.35)!;
+    final vellum = _vellum(tokens);
+    final ink = _ink(tokens);
     final gold = HudaTokensGold.onPaper(scheme, tokens);
-    final translation = this.translation?.trim();
-    final tafsir = this.tafsir?.trim();
-    final surahNumber = this.surahNumber;
-    return SizedBox(
-      width: width,
-      child: DecoratedBox(
-        decoration: BoxDecoration(gradient: tokens.chromeGradient),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _IlluminatedBandPainter(
-                  gold: tokens.gilt,
-                  band: _band,
-                ),
-              ),
+    final square = format == ShareFormat.square;
+    final headpiece = square ? 44.0 : 54.0;
+    const top = _band + 14;
+    const bottom = 12 + _foot + 14 + _band;
+    // Story: the headpiece starts below the 250 px line and the text room
+    // ends on the 400 px line; the foot rests in the bottom zone.
+    final storyTop = format == ShareFormat.story
+        ? math.max(0.0, format.safeTop - top)
+        : 0.0;
+    final storyBottom = format == ShareFormat.story
+        ? math.max(0.0, format.safeBottom - bottom)
+        : 0.0;
+    final reference = content.reference;
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: tokens.chromeGradient),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _IlluminatedBandPainter(gold: tokens.gilt, band: _band),
             ),
-            Padding(
-              padding: const EdgeInsets.all(_band),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: vellum,
-                  border: Border.all(color: gold, width: 1.2),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    _inset,
-                    _inset,
-                    _inset,
-                    18,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (surahNumber != null)
-                        SizedBox(
-                          height: 72,
-                          child: QuranHeadpiece(
-                            surah: surahNumber,
-                            style: QuranHeadpieceStyle.finials,
-                            colors: QuranHeadpieceColors(
-                              accent: gold,
-                              page: vellum,
-                              ink: ink,
-                              muted: ink.withValues(alpha: 0.72),
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: 18),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(text: '$ayahText '),
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: QuranAyahRosette(
-                                number: ayahNumber,
-                                size: 30,
-                                color: gold,
-                                background: vellum,
-                                mushafDigits: true,
-                              ),
-                            ),
-                          ],
-                        ),
-                        key: const ValueKey('quran_share_ayah'),
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                        style: context.type.ayah.copyWith(
-                          fontFamily: quranFontFamily,
-                          fontSize: _arabic,
-                          height: 2.1,
-                          color: ink,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(_band),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: vellum,
+                border: Border.all(color: gold, width: 1.2),
+              ),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(_inset, 14 + storyTop, _inset, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: headpiece,
+                      child: QuranHeadpiece(
+                        surah: content.surah,
+                        style: QuranHeadpieceStyle.finials,
+                        colors: QuranHeadpieceColors(
+                          accent: gold,
+                          page: vellum,
+                          ink: ink,
+                          muted: ink.withValues(alpha: 0.72),
                         ),
                       ),
-                      for (final extra in [translation, tafsir])
-                        if (extra != null && extra.isNotEmpty) ...[
-                          const SizedBox(height: 14),
-                          _Divider(color: gold),
-                          const SizedBox(height: 14),
-                          Text(
-                            extra,
-                            textAlign: TextAlign.center,
-                            textDirection: shareTextDirection(extra),
-                            style: text.bodyLarge?.copyWith(
-                              fontSize: _body,
-                              color: ink.withValues(alpha: 0.86),
+                    ),
+                    const SizedBox(height: 10),
+                    Expanded(child: Center(child: text)),
+                    SizedBox(height: 12 + storyBottom),
+                    SizedBox(
+                      height: _foot,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              reference,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textDirection: shareTextDirection(reference),
+                              style: Theme.of(
+                                context,
+                              ).textTheme.labelMedium?.copyWith(color: ink),
                             ),
                           ),
+                          _QuranLogo(gold: gold),
                         ],
-                      const SizedBox(height: 20),
-                      _Foot(reference: reference, ink: ink, gold: gold),
-                    ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // The page number rides the frame's foot like a small tab.
+          if (spec.count > 1)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: _band - 12,
+              child: Center(
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: vellum,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: SharePageMark(
+                    index: spec.index,
+                    count: spec.count,
+                    color: ink,
+                    line: gold,
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -171,6 +234,42 @@ abstract final class HudaTokensGold {
       scheme.brightness == Brightness.light
       ? scheme.tertiary
       : Color.lerp(tokens.gilt, Colors.black, 0.35)!;
+}
+
+class _QuranLogo extends StatelessWidget {
+  const _QuranLogo({required this.gold});
+
+  final Color gold;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    key: const ValueKey('quran_share_logo'),
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SizedBox(
+        width: 34,
+        height: 16,
+        child: OverflowBox(
+          maxWidth: 38,
+          maxHeight: 38,
+          child: ColorFiltered(
+            colorFilter: ColorFilter.mode(gold, BlendMode.srcIn),
+            child: Image.asset(
+              BrandedShareFrame.logoAsset,
+              width: 38,
+              height: 38,
+              filterQuality: FilterQuality.medium,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 2),
+      Text(
+        'Huda',
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: gold),
+      ),
+    ],
+  );
 }
 
 class _Divider extends StatelessWidget {
@@ -207,59 +306,6 @@ class _Divider extends StatelessWidget {
           ),
         ),
         rule(false),
-      ],
-    );
-  }
-}
-
-class _Foot extends StatelessWidget {
-  const _Foot({required this.reference, required this.ink, required this.gold});
-
-  final String? reference;
-  final Color ink;
-  final Color gold;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final reference = this.reference;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: reference == null
-              ? const SizedBox.shrink()
-              : Text(
-                  reference,
-                  textDirection: shareTextDirection(reference),
-                  style: text.labelLarge?.copyWith(color: ink),
-                ),
-        ),
-        Column(
-          key: const ValueKey('quran_share_logo'),
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 34,
-              height: 16,
-              child: OverflowBox(
-                maxWidth: 38,
-                maxHeight: 38,
-                child: ColorFiltered(
-                  colorFilter: ColorFilter.mode(gold, BlendMode.srcIn),
-                  child: Image.asset(
-                    BrandedShareFrame.logoAsset,
-                    width: 38,
-                    height: 38,
-                    filterQuality: FilterQuality.medium,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text('Huda', style: text.labelSmall?.copyWith(color: gold)),
-          ],
-        ),
       ],
     );
   }

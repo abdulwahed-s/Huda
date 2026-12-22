@@ -54,13 +54,19 @@ internal class PrayerNotifications(private val runtime: PrayerNotificationRuntim
         }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     fun foreground(session: SessionData, title: String, body: String): Notification {
         val strings = NativePrayerStrings.forLocale(runtime.livePolicy.values["localeCode"] as? String ?: "en")
-        val builder = NotificationCompat.Builder(context, ADHAN_CHANNEL).setSmallIcon(icon())
+        val builder = NotificationCompat.Builder(context, ADHAN_CHANNEL).setSmallIcon(icon()).setColor(runtime.accent())
             .setContentTitle(title).setContentText(body).setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setSilent(true).setOnlyAlertOnce(true).setOngoing(true).setContentIntent(overview(session))
+            // Its own group, so Android never bundles it with Huda's other
+            // notifications: an auto-grouped notification is reposted silent,
+            // which suppresses the full-screen alarm (Android 15+).
+            .setGroup(ADHAN_GROUP)
             .addAction(0, if (session.prayer == "sahur") runtime.sahur.settings.stop else strings.stop, action(session, "STOP"))
         val policy = runtime.effective(session.prayer)
-        if (session.automatic && policy.screen && PrayerCapabilities.read(context).fullScreen) {
+        // The system grant, not the reported one: on Xiaomi without "Show on lock screen" the
+        // full-screen intent still wakes the screen and heads up.
+        if (session.automatic && policy.screen && PrayerCapabilities.systemFullScreen(context)) {
             // setSilent also suppresses visual interruptions and can block the
             // full-screen intent. The adhan channel already has no sound
             // or vibration; let Android present this explicitly enabled alarm UI.
@@ -79,7 +85,8 @@ internal class PrayerNotifications(private val runtime: PrayerNotificationRuntim
         val capability = PrayerCapabilities.read(context)
         val advance = row.purpose == "advance"
         if (!capability.notifications || !(if (advance) channelEnabled(BEFORE_CHANNEL) else capability.silentChannel)) return
-        val builder = NotificationCompat.Builder(context, if (advance) BEFORE_CHANNEL else SILENT_CHANNEL).setSmallIcon(icon()).setContentTitle(row.title).setContentText(row.body)
+        val builder = NotificationCompat.Builder(context, if (advance) BEFORE_CHANNEL else SILENT_CHANNEL).setSmallIcon(icon()).setColor(runtime.accent())
+            .setContentTitle(row.title).setContentText(row.body)
             .setWhen(row.utcMillis).setShowWhen(true)
             // A reminder before a prayer alerts with its channel's sound; it is never an alarm.
             .setCategory(if (advance) NotificationCompat.CATEGORY_REMINDER else NotificationCompat.CATEGORY_ALARM)
@@ -114,6 +121,7 @@ internal class PrayerNotifications(private val runtime: PrayerNotificationRuntim
         const val STATUS_CHANNEL = "huda_prayer_status_v1"
         const val BEFORE_CHANNEL = "huda_prayer_before_v1"
         const val TAG = "huda.native.prayer"
+        const val ADHAN_GROUP = "huda.native.adhan"
         const val FOREGROUND_ID = 410_000_001
     }
 }

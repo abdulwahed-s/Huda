@@ -1,0 +1,6 @@
+Yeni Rakamlar ve Saat biçimi ayarları: tüm uygulamada rakamları ve 12/24 saat biçimini seçin.
+Yeniden tasarlanan Namaz ve Kur'an widget'ları, tam ekran ezan ve Mikat Kilidi.
+Cuma günleri uyarılarda, widget'larda ve ezanda artık Cuma yazıyor.
+Namaz Yolu ve Kur'an Yolculuğu ana sayfa temaları yenilendi.
+Dünün kontrol listesini güncelleyin, haftalık ve aylık serilere ulaşın.
+Yüksek enlemlerde daha doğru namaz vakitleri ve birçok düzeltme.

@@ -245,11 +245,6 @@ class PrayerWidgetCalculationResilienceTest {
         language = PrayerWidgetLanguage.EN,
         numerals = PrayerWidgetNumerals.LATIN,
         backgroundEnabled = true,
-        backgroundColor = null,
-        glassify = false,
-        rounded = false,
-        contentColor = null,
-        highlightColor = null,
         contentSize = 100,
         timeZoneId = timeZoneId,
     )

@@ -36,8 +36,12 @@ bool FlutterWindow::OnCreate() {
       flutter_controller_->engine()->messenger(), GetHandle());
   prayer_taskbar_bridge_ = std::make_unique<PrayerTaskbarBridge>(
       flutter_controller_->engine()->messenger(), GetHandle());
-  gallery_image_saver_ = std::make_unique<GalleryImageSaver>(
-      flutter_controller_->engine()->messenger());
+  gallery_image_saver_ = RegisterGalleryChannel(
+      flutter_controller_->engine()->messenger(), GetHandle());
+  video_encoder_ = std::make_unique<VideoEncoderBridge>(
+      flutter_controller_->engine()->messenger(), GetHandle());
+  video_jobs_taskbar_ = std::make_unique<VideoJobsTaskbar>(
+      flutter_controller_->engine()->messenger(), GetHandle());
   notification_taps_ =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
           flutter_controller_->engine()->messenger(),
@@ -79,6 +83,8 @@ void FlutterWindow::OnDestroy() {
   notification_bridge_.reset();
   prayer_taskbar_bridge_.reset();
   gallery_image_saver_.reset();
+  video_encoder_.reset();  // Cancels open sessions and answers their replies.
+  video_jobs_taskbar_.reset();
   prayer_system_channel_.reset();
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -98,6 +104,8 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   if (prayer_taskbar_bridge_ && prayer_taskbar_bridge_->HandleMessage(message)) {
     return 0;
   }
+  if (video_encoder_ && video_encoder_->HandleMessage(message)) return 0;
+  if (video_jobs_taskbar_) video_jobs_taskbar_->HandleMessage(message, wparam);
   if (prayer_taskbar_bridge_) {
     // Sign-out, restart and installers never wait on the exit question.
     if (message == WM_QUERYENDSESSION || message == WM_ENDSESSION) {

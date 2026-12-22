@@ -2,6 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Permissions -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
@@ -17,6 +18,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Video sharing renders in a mediaProcessing foreground service (Android 15+). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -36,6 +39,16 @@
         android:label="@string/app_name"
         android:name=".diagnostics.HudaApplication"
         android:icon="@mipmap/ic_launcher">
+
+        <provider
+            android:name=".share.ClipboardImageProvider"
+            android:authorities="${applicationId}.clipboard.images"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/clipboard_image_paths" />
+        </provider>
 
         <activity
             android:name=".MainActivity"
@@ -142,6 +155,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- App-icon shortcuts: the alarm at each prayer that rewrites their labels.
+             Boot and clock changes reach them through PrayerWidgetSystemReceiver. -->
+        <receiver
+            android:name="com.aw.huda.shortcuts.HudaShortcutsReceiver"
+            android:exported="false" />
+
         <!-- The prayer countdown: no service. Its alarms and dismissal land here;
              boot and clock changes reach it through PrayerWidgetSystemReceiver. -->
         <receiver
@@ -165,7 +184,7 @@
         <service
             android:name=".tile.HudaTileService"
             android:label="@string/tile_label"
-            android:icon="@drawable/ic_launcher_monochrome"
+            android:icon="@drawable/ic_pray_notification"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">
             <intent-filter>
@@ -190,10 +209,17 @@
         <!-- Miqaat Lock Overlay Activity -->
         <activity
             android:name=".miqaat.MiqaatLockOverlayActivity"
-            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:theme="@style/HudaMiqaatLockTheme"
             android:excludeFromRecents="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
+            android:exported="false" />
+
+        <!-- Video sharing: keeps the process in front while a video renders.
+             mediaProcessing on Android 15+, shortService on 14 (VideoRenderService). -->
+        <service
+            android:name=".video.VideoRenderService"
+            android:foregroundServiceType="mediaProcessing|shortService"
             android:exported="false" />
 
         <!-- 🔧 JUST_AUDIO_BACKGROUND Service -->

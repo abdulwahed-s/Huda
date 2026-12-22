@@ -9,8 +9,7 @@ internal fun lockPrayerSnapshot() = PrayerWidgetSnapshot(
     offsets = emptyMap(), themeName = "teal", themeMode = "dark", appLocale = "en",
     design = PrayerWidgetDesign.HERO, language = PrayerWidgetLanguage.EN,
     numerals = PrayerWidgetNumerals.LATIN, backgroundEnabled = true,
-    backgroundColor = null, glassify = false, rounded = false,
-    contentColor = null, highlightColor = null, contentSize = 100,
+    contentSize = 100,
     timeZoneId = "UTC", timeFormat = PrayerWidgetTimeFormat.TWENTY_FOUR_HOUR, revision = 42L,
     precomputedDays = (13..14).associate { day ->
         "2026-10-$day" to mapOf(

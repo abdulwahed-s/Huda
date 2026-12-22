@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/chat/chat_cubit.dart';
 import 'package:huda/data/models/chat_message_model.dart';
@@ -101,8 +102,20 @@ class _ChatScreenState extends State<ChatScreen> {
       ..selection = TextSelection.collapsed(offset: text.length);
   }
 
-  void _copy(String text) {
-    Clipboard.setData(ClipboardData(text: text));
+  Future<void> _copy(String text) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+    } catch (_) {
+      if (mounted) {
+        showHudaToast(
+          context,
+          message: AppLocalizations.of(context)!.shareCopyFailed,
+          kind: HudaToastKind.failed,
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
     showHudaToast(
       context,
       message: AppLocalizations.of(context)!.messageCopied,
@@ -276,7 +289,7 @@ class _ChatScreenState extends State<ChatScreen> {
         onAnother: _startNewChat,
         onCopy: () {
           if (response != null) {
-            _copy(hudaAiCounselText(AppLocalizations.of(context)!, response));
+            _copy(hudaAiCounselText(context.hudaFormat, response));
           }
         },
         onShare: () {

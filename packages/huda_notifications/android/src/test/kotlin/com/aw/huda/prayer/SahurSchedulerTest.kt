@@ -54,13 +54,16 @@ class SahurSchedulerTest {
         assertTrue(runtime.sahur.rows().last().utcMillis > before.last().utcMillis)
     }
     @Test fun beforeFajrUsesOwnedInstantsAndKeepsThePreviousCivilDayWhenNeeded() = offMain {
-        val fajr = parent(tomorrow, 1)
+        // Two days out: 150 minutes before a 01:00 Fajr tomorrow is 22:30 today,
+        // which is already past when the suite runs late in the evening.
+        val day = tomorrow.plusDays(1)
+        val fajr = parent(day, 1)
         runtime.sahur.apply(SahurSettings(enabled = true, type = 1, minutesBeforeFajr = 150))
         val row = runtime.sahur.rows().single()
         assertEquals(fajr.utcMillis - 150 * 60_000L, row.utcMillis)
         assertEquals(fajr.localDate, row.localDate)
-        assertEquals(tomorrow.minusDays(1), Instant.ofEpochMilli(row.utcMillis).atZone(ZoneId.systemDefault()).toLocalDate())
-        val next = parent(tomorrow.plusDays(1))
+        assertEquals(day.minusDays(1), Instant.ofEpochMilli(row.utcMillis).atZone(ZoneId.systemDefault()).toLocalDate())
+        val next = parent(day.plusDays(1))
         runtime.plans.repair()
         assertTrue(runtime.sahur.rows().any { it.utcMillis == next.utcMillis - 150 * 60_000L })
     }

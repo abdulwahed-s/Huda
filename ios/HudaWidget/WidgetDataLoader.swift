@@ -20,30 +20,121 @@ struct QuranWidgetSurah: Codable {
     let displayNames: [String: String]
 }
 
-struct QuranWidgetPalette {
-    let background: Color
-    let surface: Color
+/// The widget's colours for one appearance ("gilt strapwork"). Computed in
+/// Dart from the app's Lantern tokens (`QuranWidgetColors` in
+/// quran_widget_style.dart) and sent as `quranWidgetColors`.
+struct QuranWidgetColorSet {
+    let field: Color
+    let fieldEnd: Color
+    let strapEdge: Color
+    let strapFill: Color
+    let medallion: Color
+    let medallionEnd: Color
+    let rim: Color
+    let cartouche: Color
+    let name: Color
     let ayah: Color
     let translation: Color
-    let accent: Color
-    let ornament: Color
-    let isLight: Bool
+    let rosette: Color
+
+    init?(json: [String: Any]?) {
+        guard let json else { return nil }
+        func color(_ key: String) -> Color? {
+            guard let raw = json[key] as? String else { return nil }
+            return Color(argbHex: raw)
+        }
+        guard let field = color("field"), let fieldEnd = color("fieldEnd"),
+              let strapEdge = color("strapEdge"), let strapFill = color("strapFill"),
+              let medallion = color("medallion"), let medallionEnd = color("medallionEnd"),
+              let rim = color("rim"), let cartouche = color("cartouche"),
+              let name = color("name"), let ayah = color("ayah"),
+              let translation = color("translation"), let rosette = color("rosette")
+        else { return nil }
+        self.field = field
+        self.fieldEnd = fieldEnd
+        self.strapEdge = strapEdge
+        self.strapFill = strapFill
+        self.medallion = medallion
+        self.medallionEnd = medallionEnd
+        self.rim = rim
+        self.cartouche = cartouche
+        self.name = name
+        self.ayah = ayah
+        self.translation = translation
+        self.rosette = rosette
+    }
+}
+
+/// Both appearances, so the widget follows the device's light/dark switch.
+struct QuranWidgetColors {
+    let light: QuranWidgetColorSet
+    let dark: QuranWidgetColorSet
+
+    /// Teal, for before the app's first sync (same values the app computes).
+    static let fallback: QuranWidgetColors = {
+        let json = ##"{"light":{"field":"#FFD1DCDB","fieldEnd":"#FFBFD0CE","strapEdge":"#8C806C1E","strapFill":"#FFDFE6E5","medallion":"#FFF1F3F2","medallionEnd":"#FFF1F3F2","rim":"#FF806C1E","cartouche":"#FFF1F3F2","name":"#FF806C1E","ayah":"#FF0E3936","translation":"#B31A1C1B","rosette":"#FF806C1E"},"dark":{"field":"#FF0B2D2B","fieldEnd":"#FF114642","strapEdge":"#9EDECB7C","strapFill":"#FF0B2D2B","medallion":"#FF265348","medallionEnd":"#FF0B2D2B","rim":"#FFDECB7C","cartouche":"#FF0B2D2B","name":"#FFDECB7C","ayah":"#FFF7F3EA","translation":"#B8F7F3EA","rosette":"#FFDECB7C"}}"##
+        return QuranWidgetColors(payload: json)!
+    }()
+
+    init?(payload: String?) {
+        guard let data = payload?.data(using: .utf8),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let light = QuranWidgetColorSet(json: root["light"] as? [String: Any]),
+              let dark = QuranWidgetColorSet(json: root["dark"] as? [String: Any])
+        else { return nil }
+        self.light = light
+        self.dark = dark
+    }
+
+    func resolve(dark isDark: Bool) -> QuranWidgetColorSet { isDark ? dark : light }
+}
+
+extension Color {
+    /// `#AARRGGBB` (or `#RRGGBB`).
+    init?(argbHex raw: String) {
+        let hex = raw.hasPrefix("#") ? String(raw.dropFirst()) : raw
+        guard let value = UInt64(hex, radix: 16), hex.count == 8 || hex.count == 6 else { return nil }
+        let argb = hex.count == 6 ? (0xFF00_0000 | value) : value
+        self.init(
+            .sRGB,
+            red: Double((argb >> 16) & 0xFF) / 255,
+            green: Double((argb >> 8) & 0xFF) / 255,
+            blue: Double(argb & 0xFF) / 255,
+            opacity: Double((argb >> 24) & 0xFF) / 255
+        )
+    }
 }
 
 struct QuranWidgetSnapshot {
     let verse: QuranWidgetVerse
     let translation: String?
     let translationLanguage: String?
-    let translationSource: String?
-    let displayReference: String
+    /// The surah's name in the app's language: shown once, in the cartouche.
+    let surahName: String?
+    /// The ayah's pattern (`QuranStrapGeometry.patterns`), from its place
+    /// in the rotation: fixed per ayah, never the same twice running.
+    let pattern: Int
     let appLanguage: String
-    let palette: QuranWidgetPalette
+    let colors: QuranWidgetColors
+    /// `light`, `dark`, or `system` (follow the device).
+    let appearance: String
     let ayahTextScale: CGFloat
     let translationTextScale: CGFloat
-    let ayahAutoFit: Bool
-    let translationAutoFit: Bool
     let ayahBold: Bool
     let translationBold: Bool
+}
+
+/// Mirrors `QuranWidgetGeometry.cycle` / `patternAt` in quran_widget_style.dart.
+enum QuranPatternCycle {
+    static let cycle = [4, 5, 0, 6, 2, 7, 3, 8, 1, 9, 4, 10, 0, 11, 2, 12, 3]
+
+    static func index(position: Int, count: Int) -> Int {
+        var k = max(position, 0) % cycle.count
+        if count > 1, position == count - 1, cycle[k] == cycle[0] {
+            k = (k + 1) % cycle.count
+        }
+        return cycle[k]
+    }
 }
 
 struct WidgetDataLoader {
@@ -100,24 +191,20 @@ struct WidgetDataLoader {
         let verse = verses[index]
         let language = resolvedLanguage()
         let appLanguage = resolvedAppLanguage()
-        let surahName =
-            data?.surahs?[String(verse.surah)]?.displayNames[appLanguage]
-            ?? data?.surahs?[String(verse.surah)]?.displayNames["en"]
-        let reference =
-            surahName.flatMap { $0.isEmpty ? nil : "\($0) • \(verse.ayah)" }
-            ?? "\(verse.surah):\(verse.ayah)"
+        let names = data?.surahs?[String(verse.surah)]?.displayNames
+        let surahName = (names?[appLanguage] ?? names?["en"]).flatMap { $0.isEmpty ? nil : $0 }
         return QuranWidgetSnapshot(
             verse: verse,
             translation: language.flatMap { verse.translations[$0] },
             translationLanguage: language,
-            translationSource: language.flatMap { data?.sources[$0]?.name },
-            displayReference: reference,
+            surahName: surahName,
+            pattern: QuranPatternCycle.index(position: index, count: verses.count),
             appLanguage: appLanguage,
-            palette: resolvedPalette(),
+            colors: QuranWidgetColors(payload: defaults?.string(forKey: "quranWidgetColors"))
+                ?? .fallback,
+            appearance: defaults?.string(forKey: "quranWidgetAppearance") ?? "system",
             ayahTextScale: textScale(forKey: "quranWidgetAyahTextSize"),
             translationTextScale: textScale(forKey: "quranWidgetTranslationTextSize"),
-            ayahAutoFit: boolValue(forKey: "quranWidgetAyahAutoFit", defaultValue: true),
-            translationAutoFit: boolValue(forKey: "quranWidgetTranslationAutoFit", defaultValue: true),
             ayahBold: defaults?.bool(forKey: "quranWidgetAyahBold") ?? false,
             translationBold: defaults?.bool(forKey: "quranWidgetTranslationBold") ?? false
         )
@@ -127,11 +214,6 @@ struct WidgetDataLoader {
         let storedValue = defaults?.integer(forKey: key) ?? 0
         let percentage = storedValue == 0 ? 100 : min(max(storedValue, 70), 140)
         return CGFloat(percentage) / 100
-    }
-
-    private static func boolValue(forKey key: String, defaultValue: Bool) -> Bool {
-        guard defaults?.object(forKey: key) != nil else { return defaultValue }
-        return defaults?.bool(forKey: key) ?? defaultValue
     }
 
     private static func resolvedLanguage() -> String? {
@@ -151,83 +233,5 @@ struct WidgetDataLoader {
             .first
             .map { String($0).lowercased() } ?? "en"
         return supportedLanguages.contains(locale) || locale == "ar" ? locale : "en"
-    }
-
-    private static func resolvedPalette() -> QuranWidgetPalette {
-        switch defaults?.string(forKey: "quranWidgetVisualTheme") ?? "auto" {
-        case "ocean": return palette(0x1A3A5C, 0x244B73, 0xF0F4F8, 0xD2DEE8, 0x4DD0E1)
-        case "sunset": return palette(0x5C2A0E, 0x743816, 0xFFF5EB, 0xE6D6C7, 0xFFD54F)
-        case "forest": return palette(0x1B3A2A, 0x244D38, 0xE8F5E9, 0xC9DDCB, 0x66BB6A)
-        case "midnight": return palette(0x121218, 0x20202A, 0xE0E0E8, 0xC9C6D5, 0x7986CB)
-        case "sandstone":
-            return palette(
-                0xF5E6D3,
-                0xFFF8EF,
-                0x3E2C1A,
-                0x5E4932,
-                0xD84315,
-                ornament: 0xC18445,
-                isLight: true
-            )
-        case "rose": return palette(0x3D1A2E, 0x532740, 0xFCE4EC, 0xDFC5CF, 0xF06292)
-        case "lavender": return palette(0x2E2450, 0x3D3168, 0xEDE7F6, 0xCBC2DE, 0xBA68C8)
-        case "charcoal": return palette(0x2C2C2C, 0x3D3D3D, 0xF5F5F5, 0xD6D6D6, 0xFFB74D)
-        case "amber": return palette(0x4A3000, 0x63430A, 0xFFF8E1, 0xE6D8AD, 0xFFD740)
-        case "arctic":
-            return palette(
-                0xE3F2FD,
-                0xF6FAFE,
-                0x0D2137,
-                0x40566D,
-                0x1976D2,
-                ornament: 0xC18445,
-                isLight: true
-            )
-        case "burgundy": return palette(0x4A0E1E, 0x62152A, 0xFDE8EF, 0xE6BEC9, 0xEF5350)
-        case "sage": return palette(0x3B4A3A, 0x4D5F4C, 0xF1F5E8, 0xD0DACA, 0x81C784)
-        default:
-            if themeName() == "teal" && isDarkMode() {
-                return palette(0x061821, 0x0A3339, 0xF6F5EA, 0xD7E7E5, 0x62E6D2)
-            }
-            let app = WidgetThemeColors.getThemeColors(themeName: themeName(), isDarkMode: isDarkMode())
-            return QuranWidgetPalette(
-                background: app.gradientStart,
-                surface: app.gradientEnd,
-                ayah: app.quoteTextColor,
-                translation: app.secondaryTextColor,
-                accent: app.accent,
-                ornament: Color(hex: isDarkMode() ? 0xD9BE72 : 0xC18445),
-                isLight: !isDarkMode()
-            )
-        }
-    }
-
-    private static func palette(
-        _ background: UInt,
-        _ cardBackground: UInt,
-        _ ayah: UInt,
-        _ translation: UInt,
-        _ accent: UInt,
-        ornament: UInt = 0xD9BE72,
-        isLight: Bool = false
-    ) -> QuranWidgetPalette {
-        QuranWidgetPalette(
-            background: Color(hex: background),
-            surface: Color(hex: cardBackground),
-            ayah: Color(hex: ayah),
-            translation: Color(hex: translation),
-            accent: Color(hex: accent),
-            ornament: Color(hex: ornament),
-            isLight: isLight
-        )
-    }
-
-    private static func themeName() -> String { defaults?.string(forKey: "themeName") ?? "teal" }
-
-    private static func isDarkMode() -> Bool {
-        switch defaults?.string(forKey: "themeMode") ?? "light" {
-        case "dark": return true
-        default: return false
-        }
     }
 }

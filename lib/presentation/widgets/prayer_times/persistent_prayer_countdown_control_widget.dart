@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
@@ -346,43 +347,63 @@ class _StyleChoice extends StatelessWidget {
           ),
         );
 
+    // The notification's "String of lights": a rosette for each prayer on
+    // a thread, the next one lit (PrayerCountdownThread on Android).
+    final gold = colors.primary;
+    Widget thread({bool cells = false}) => SizedBox(
+      height: cells ? 12 : 10,
+      child: CustomPaint(
+        painter: _ThreadSketch(
+          gold: gold,
+          muted: palette.muted,
+          rtl: Directionality.of(context) == TextDirection.rtl,
+        ),
+        size: Size.infinite,
+      ),
+    );
+    Widget lead(double widthFactor) => Row(
+      children: [
+        CustomPaint(
+          painter: _ThreadSketch(
+            gold: gold,
+            muted: palette.muted,
+            single: true,
+          ),
+          size: const Size(9, 9),
+        ),
+        const SizedBox(width: 5),
+        Expanded(
+          child: bar(widthFactor, color: palette.ink.withValues(alpha: 0.55)),
+        ),
+      ],
+    );
+
     final sketch = switch (style) {
       PrayerCountdownStyle.minimal => [
-        bar(0.75, color: palette.ink.withValues(alpha: 0.55)),
+        lead(0.75),
         const SizedBox(height: 5),
         bar(0.4),
       ],
       PrayerCountdownStyle.progress => [
-        bar(0.7, color: palette.ink.withValues(alpha: 0.55)),
-        const SizedBox(height: 5),
-        bar(0.45),
+        lead(0.7),
         const SizedBox(height: 7),
-        Stack(
-          children: [
-            bar(1, height: 5),
-            bar(0.35, color: colors.primary, height: 5),
-          ],
-        ),
+        thread(),
       ],
       PrayerCountdownStyle.timetable => [
+        lead(0.8),
+        const SizedBox(height: 5),
+        thread(cells: true),
+        const SizedBox(height: 3),
         Row(
           children: [
-            Expanded(child: bar(0.8, color: colors.primary)),
-            const SizedBox(width: 6),
-            Expanded(child: bar(0.6)),
-          ],
-        ),
-        const SizedBox(height: 7),
-        Row(
-          children: [
-            for (var i = 0; i < 5; i++) ...[
+            for (var i = 0; i < 6; i++) ...[
               if (i > 0) const SizedBox(width: 3),
               Expanded(
                 child: Container(
-                  height: 12,
+                  height: 4,
                   decoration: BoxDecoration(
-                    color: i == 1 ? colors.primary : line,
-                    borderRadius: BorderRadius.circular(3),
+                    color: i == 3 ? gold : line,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
@@ -442,4 +463,76 @@ class _StyleChoice extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A tiny "String of lights": six rosettes (dots at this size) on a thread,
+/// lit up to the fourth, which is the next prayer.
+class _ThreadSketch extends CustomPainter {
+  const _ThreadSketch({
+    required this.gold,
+    required this.muted,
+    this.single = false,
+    this.rtl = false,
+  });
+
+  final Color gold;
+  final Color muted;
+  final bool single;
+  final bool rtl;
+
+  void _rosette(Canvas canvas, Offset c, double r, Color color) {
+    final paint = Paint()..color = color;
+    for (var i = 0; i < 5; i++) {
+      final a = (-90 + i * 72) * math.pi / 180;
+      canvas.drawCircle(
+        c + Offset(math.cos(a), math.sin(a)) * r * 0.5,
+        r * 0.42,
+        paint,
+      );
+    }
+    canvas.drawCircle(c, r * 0.26, paint);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (single) {
+      _rosette(canvas, size.center(Offset.zero), size.shortestSide / 2, gold);
+      return;
+    }
+    final y = size.height / 2, cell = size.width / 6;
+    double x(int i) => rtl ? size.width - cell * (i + .5) : cell * (i + .5);
+    canvas.drawLine(
+      Offset(x(0), y),
+      Offset(x(5), y),
+      Paint()
+        ..color = muted.withValues(alpha: 0.4)
+        ..strokeWidth = 1,
+    );
+    canvas.drawLine(
+      Offset(x(0), y),
+      Offset(x(2) + cell * 0.6, y),
+      Paint()
+        ..color = gold
+        ..strokeWidth = 1.2,
+    );
+    for (var i = 0; i < 6; i++) {
+      _rosette(
+        canvas,
+        Offset(x(i), y),
+        i == 3 ? size.height * 0.5 : size.height * 0.3,
+        i == 3
+            ? gold
+            : i < 3
+            ? gold.withValues(alpha: 0.55)
+            : muted.withValues(alpha: 0.45),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ThreadSketch old) =>
+      old.gold != gold ||
+      old.muted != muted ||
+      old.single != single ||
+      old.rtl != rtl;
 }

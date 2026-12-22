@@ -1,7 +1,6 @@
-"miqaat_lock_title" = "Verrou Miqaat";
-"miqaat_lock_message" = "Cette application est verrouillée pendant votre temps de concentration.\nComplétez votre objectif Miqaat pour la déverrouiller.";
-"miqaat_lock_goal_info" = "Passez %d minutes dans Houda 📖\npour déverrouiller toutes les apps pour ce créneau";
-"miqaat_lock_goal_completed" = "Objectif atteint ! 🎉\nOuvrez Houda pour actualiser votre session.";
-"miqaat_lock_goal_remaining" = "%d min %d sec restantes ⏳\nComplétez votre objectif dans Houda pour déverrouiller.";
-"miqaat_lock_goal_default" = "Complétez votre objectif Miqaat 🕌\ndans Houda pour continuer.";
-"miqaat_lock_open_huda" = "Ouvrir Houda →";
+/* The Screen Time shield before Huda sends its words (MiqaatShieldText). */
+"miqaat_lock_title" = "Verrouillage Miqaat";
+"miqaat_shield_subtitle" = "%1$@ min sur %2$@ dans Huda. Ouvrez Huda depuis l’écran d’accueil pour continuer. Les applis s’ouvrent au plus tard à %3$@.";
+"miqaat_shield_subtitle_no_end" = "%1$@ min sur %2$@ dans Huda. Ouvrez Huda depuis l’écran d’accueil pour continuer.";
+"miqaat_shield_done" = "Objectif atteint. Ouvrez Huda une fois depuis l’écran d’accueil pour rouvrir vos applis.";
+"miqaat_shield_close" = "Fermer";

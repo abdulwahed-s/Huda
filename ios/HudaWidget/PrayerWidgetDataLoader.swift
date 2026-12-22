@@ -21,11 +21,6 @@ enum PrayerWidgetDataLoader {
   private static let keyLanguage = "prayerWidgetLanguage"
   private static let keyNumerals = "prayerWidgetNumerals"
   private static let keyBgEnabled = "prayerWidgetBgEnabled"
-  private static let keyBgColor = "prayerWidgetBgColor"
-  private static let keyBgGlassify = "prayerWidgetBgGlassify"
-  private static let keyBgRounded = "prayerWidgetBgRounded"
-  private static let keyContentColor = "prayerWidgetContentColor"
-  private static let keyHighlightColor = "prayerWidgetHighlightColor"
   private static let keyContentSize = "prayerWidgetContentSize"
   private static let keyTimeZoneId = "prayer_time_zone_id"
   private static let keyLocationMode = "prayer_location_mode"
@@ -77,12 +72,11 @@ enum PrayerWidgetDataLoader {
       customMaghribAngle: schedule.customAngles.maghrib, customIshaAngle: schedule.customAngles.isha,
       themeName: stored.themeName, themeMode: stored.themeMode, locale: schedule.localeCode, design: stored.design,
       language: stored.language, numerals: stored.numerals, backgroundEnabled: stored.backgroundEnabled,
-      backgroundColor: stored.backgroundColor, glassify: stored.glassify, rounded: stored.rounded,
-      contentColor: stored.contentColor, highlightColor: stored.highlightColor, contentSize: stored.contentSize,
+      contentSize: stored.contentSize,
       timeFormat: stored.timeFormat, locationRevision: Int(schedule.location.revision), scheduleRevision: Int(native.configuration.revision),
       publicationRevision: stored.publicationRevision,
       configurationSignature: "\(native.configuration.configurationSignature)|ios:\(native.configuration.revision):\(native.configuration.policyRevision)",
-      iqamah: stored.iqamah)
+      iqamah: stored.iqamah, appearance: stored.appearance, needsVerification: stored.needsVerification)
   }
   #else
   // The macOS widget doesn't compile the iOS prayer store.
@@ -232,24 +226,6 @@ enum PrayerWidgetDataLoader {
       backgroundEnabled: hasPayload
         ? readBool(appearance?["backgroundEnabled"]) ?? true
         : readBool(defaults, keyBgEnabled, default: true),
-      backgroundColor: optionalString(
-        appearance?["backgroundColor"],
-        legacyKey: keyBgColor
-      ),
-      glassify: hasPayload
-        ? readBool(appearance?["glassify"]) ?? false
-        : readBool(defaults, keyBgGlassify, default: false),
-      rounded: hasPayload
-        ? readBool(appearance?["rounded"]) ?? false
-        : readBool(defaults, keyBgRounded, default: false),
-      contentColor: optionalString(
-        appearance?["contentColor"],
-        legacyKey: keyContentColor
-      ),
-      highlightColor: optionalString(
-        appearance?["highlightColor"],
-        legacyKey: keyHighlightColor
-      ),
       contentSize: hasPayload
         ? readInt(appearance?["contentSize"]) ?? 100
         : readInt(defaults, keyContentSize, default: 100),
@@ -268,7 +244,9 @@ enum PrayerWidgetDataLoader {
       configurationSignature: readString(payload?["configurationSignature"])
         ?? "legacy-v2",
       precomputedDays: payload?["precomputedDays"] as? [String: [String: Double]] ?? [:],
-      iqamah: PrayerIqamahWindows(payload?["iqamahMinutes"])
+      iqamah: PrayerIqamahWindows(payload?["iqamahMinutes"]),
+      appearance: PrayerWidgetAppearance(appearance),
+      needsVerification: (payload?["verificationReasons"] as? [Any])?.isEmpty == false
     )
   }
 
@@ -453,11 +431,6 @@ struct PrayerWidgetSettings {
   let language: String
   let numerals: PrayerWidgetNumerals
   let backgroundEnabled: Bool
-  let backgroundColor: String?
-  let glassify: Bool
-  let rounded: Bool
-  let contentColor: String?
-  let highlightColor: String?
   let contentSize: Int
   let timeFormat: PrayerWidgetTimeFormat
   let locationRevision: Int
@@ -466,6 +439,10 @@ struct PrayerWidgetSettings {
   let configurationSignature: String
   var precomputedDays: [String: [String: Double]] = [:]
   var iqamah = PrayerIqamahWindows()
+  /// The garland's colours and words, sent by the app.
+  var appearance = PrayerWidgetAppearance()
+  /// The saved location needs confirming in the app.
+  var needsVerification = false
 
   var effectiveLanguage: String {
     if language == "auto" || language.isEmpty {
@@ -523,5 +500,27 @@ struct PrayerWidgetSettings {
       return .current
     }
     return timeZone
+  }
+}
+
+/// The garland's look from `appearance` (see `PrayerWidgetColors` and
+/// `PrayerWidgetText` in Dart): both colour sets as `#AARRGGBB`, the app's
+/// light/dark choice, and the widget's words.
+struct PrayerWidgetAppearance {
+  var light: [String: String] = [:]
+  var dark: [String: String] = [:]
+  /// "light", "dark", or "system" (follow the device).
+  var mode = "system"
+  var text: PrayerWidgetText?
+
+  init() {}
+
+  init(_ raw: [String: Any]?) {
+    let colors = raw?["colors"] as? [String: Any]
+    light = colors?["light"] as? [String: String] ?? [:]
+    dark = colors?["dark"] as? [String: String] ?? [:]
+    mode = raw?["appearanceMode"] as? String
+      ?? (raw?["themeMode"] as? String == "dark" ? "dark" : "system")
+    text = PrayerWidgetText(raw?["text"])
   }
 }

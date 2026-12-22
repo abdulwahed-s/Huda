@@ -13,9 +13,25 @@ class AppReviewService {
   static const String _minDateKey = 'app_review_min_date';
   static const String _launchesKey = 'app_review_launches';
   static const String _dontAskKey = 'app_review_dont_ask';
+  static const String _lowRatingVersionKey = 'app_review_low_rating_version';
 
   static Future<bool> recordLaunchAndEvaluate() async {
     final cache = getIt<CacheHelper>();
+
+    final lowRatingVersion = cache.getData(key: _lowRatingVersionKey);
+    if (lowRatingVersion is String) {
+      final currentVersion = (await PackageInfo.fromPlatform()).version;
+      if (currentVersion == lowRatingVersion) return false;
+
+      await cache.removeData(key: _lowRatingVersionKey);
+      await cache.saveData(
+        key: _minDateKey,
+        value: DateTime.now()
+            .add(const Duration(days: _minDays))
+            .millisecondsSinceEpoch,
+      );
+      await cache.saveData(key: _launchesKey, value: 0);
+    }
 
     int? minDateMs = cache.getData(key: _minDateKey) as int?;
     if (minDateMs == null) {
@@ -50,6 +66,15 @@ class AppReviewService {
     await cache.saveData(key: _launchesKey, value: newLaunches);
   }
 
+  /// Hides the prompt until the app updates past the current version.
+  static Future<void> recordLowRating() async {
+    final version = (await PackageInfo.fromPlatform()).version;
+    await getIt<CacheHelper>().saveData(
+      key: _lowRatingVersionKey,
+      value: version,
+    );
+  }
+
   static Future<void> recordDoNotAskAgain() async {
     await getIt<CacheHelper>().saveData(key: _dontAskKey, value: true);
   }
@@ -59,6 +84,7 @@ class AppReviewService {
     await cache.removeData(key: _minDateKey);
     await cache.removeData(key: _launchesKey);
     await cache.removeData(key: _dontAskKey);
+    await cache.removeData(key: _lowRatingVersionKey);
   }
 
   static Future<void> launchReviewPage() async {

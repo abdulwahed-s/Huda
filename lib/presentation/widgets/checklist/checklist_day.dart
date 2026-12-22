@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/core/utils/hijri_date_utils.dart';
+import 'package:huda/data/repository/checklist_repository.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/checklist/checklist_identity.dart';
 import 'package:huda/presentation/widgets/checklist/checklist_streak.dart';
@@ -345,14 +346,22 @@ class ChecklistDayCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              past ? Icons.history_rounded : Icons.schedule_rounded,
+              !past
+                  ? Icons.schedule_rounded
+                  : checklistDayIsEditable(date)
+                  ? Icons.edit_calendar_rounded
+                  : Icons.history_rounded,
               size: 20,
               color: theme.colorScheme.onSurfaceVariant,
             ),
             SizedBox(width: space.xs),
             Flexible(
               child: Text(
-                past ? l10n.checklistPastNote : l10n.checklistFutureNote,
+                !past
+                    ? l10n.checklistFutureNote
+                    : checklistDayIsEditable(date)
+                    ? l10n.checklistYesterdayNote
+                    : l10n.checklistPastNote,
                 style: noteStyle,
               ),
             ),

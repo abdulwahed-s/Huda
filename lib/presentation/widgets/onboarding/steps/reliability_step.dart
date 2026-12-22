@@ -77,7 +77,7 @@ class _ReliabilityStepState extends State<ReliabilityStep> {
         value: true,
       );
     }
-    onboarding.next(outcome);
+    if (mounted && !onboarding.isClosed) onboarding.next(outcome);
   }
 
   @override
@@ -94,6 +94,7 @@ class _ReliabilityStepState extends State<ReliabilityStep> {
         if (pending.isEmpty) {
           final skipped = onboardingReliabilitySkipped(context);
           return OnboardingStepFrame(
+            art: OnboardingArt(reliable: !skipped),
             primary: OnboardingAction(
               l10n.continueButton,
               advances: true,

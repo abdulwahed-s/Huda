@@ -120,8 +120,10 @@ class PrayerWidgetDisplayLogicTest {
                 useArabicNumerals = true,
             ),
         )
-        assertEquals("−%s", PrayerWidgetUpdater.liveCountdownFormat(countDown = true))
-        assertEquals("+%s", PrayerWidgetUpdater.liveCountdownFormat(countDown = false))
+        // The garland counts down, to the prayer or to the iqamah's end.
+        assertEquals("%s", PrayerWidgetUpdater.liveCountdownFormat("{time}"))
+        assertEquals("Asr in %s", PrayerWidgetUpdater.liveCountdownFormat("Asr in {time}"))
+        assertEquals("%%5 %s", PrayerWidgetUpdater.liveCountdownFormat("%5 {time}"))
     }
 
     @Test
@@ -247,11 +249,6 @@ class PrayerWidgetDisplayLogicTest {
         language = PrayerWidgetLanguage.EN,
         numerals = PrayerWidgetNumerals.LATIN,
         backgroundEnabled = true,
-        backgroundColor = null,
-        glassify = false,
-        rounded = false,
-        contentColor = null,
-        highlightColor = null,
         contentSize = 100,
     )
 }

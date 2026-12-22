@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private const val QURAN_WIDGET_STATE_STORE_NAME = "quran_widget_state"
-private const val QURAN_WIDGET_STATE_SCHEMA_VERSION = 1
+private const val QURAN_WIDGET_STATE_SCHEMA_VERSION = 2
 
 private val Context.quranWidgetStateDataStore by preferencesDataStore(
     name = QURAN_WIDGET_STATE_STORE_NAME,
@@ -40,6 +40,8 @@ internal object QuranWidgetStateStore {
     private val locale = stringPreferencesKey("locale")
     private val appThemeName = stringPreferencesKey("app_theme_name")
     private val appThemeMode = stringPreferencesKey("app_theme_mode")
+    private val colors = stringPreferencesKey("colors")
+    private val appearance = stringPreferencesKey("appearance")
 
     fun states(context: Context): Flow<QuranWidgetReactiveState> =
         dataStore(context).data
@@ -106,6 +108,8 @@ internal object QuranWidgetStateStore {
         this[locale] = configuration.locale
         this[appThemeName] = configuration.appThemeName
         this[appThemeMode] = configuration.appThemeMode
+        this[colors] = configuration.colors
+        this[appearance] = configuration.appearance
     }
 
     private fun MutablePreferences.incrementRevision() {
@@ -128,6 +132,8 @@ internal object QuranWidgetStateStore {
             locale = preferences[locale] ?: "en",
             appThemeName = preferences[appThemeName] ?: "teal",
             appThemeMode = preferences[appThemeMode] ?: "light",
+            colors = preferences[colors] ?: "",
+            appearance = preferences[appearance] ?: "system",
         ),
         refreshRevision = preferences[refreshRevision] ?: 0L,
     )

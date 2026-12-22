@@ -210,6 +210,42 @@ std::string EscapeXml(const std::string& value) {
   return escaped;
 }
 
+// A local path as a file URI for a toast image: forward slashes, and
+// everything but unreserved characters percent-encoded (UTF-8 bytes).
+std::string FileUri(const std::string& path) {
+  static const char kHex[] = "0123456789ABCDEF";
+  std::string uri = "file:///";
+  for (const char raw : path) {
+    auto c = static_cast<unsigned char>(raw);
+    if (c == '\\') c = '/';
+    if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+        c == '-' || c == '.' || c == '_' || c == '~' || c == '/' || c == ':') {
+      uri += static_cast<char>(c);
+    } else {
+      uri += '%';
+      uri += kHex[c >> 4];
+      uri += kHex[c & 0xF];
+    }
+  }
+  return uri;
+}
+
+// The video toast's picture and buttons (empty for prayer toasts).
+std::string ExtrasVisual(const WindowsToastExtras& extras) {
+  if (extras.image.empty()) return "";
+  return "<image placement=\"appLogoOverride\" src=\"" + EscapeXml(FileUri(extras.image)) + "\"/>";
+}
+
+std::string ExtrasActions(const WindowsToastExtras& extras) {
+  if (extras.actions.empty()) return "<actions/>";
+  std::string xml = "<actions>";
+  for (const auto& [label, arguments] : extras.actions) {
+    xml += "<action activationType=\"foreground\" content=\"" + EscapeXml(label) +
+           "\" arguments=\"" + EscapeXml(arguments) + "\"/>";
+  }
+  return xml + "</actions>";
+}
+
 WindowsPendingToast Describe(const ScheduledToastNotification& toast) {
   const auto document = toast.Content();
   const auto texts = document.GetElementsByTagName(L"text");
@@ -351,7 +387,8 @@ WindowsToastSnapshot WindowsNotificationWorker::Pending(
 WindowsToastMutation WindowsNotificationWorker::Schedule(
     const std::string& app_id, int64_t token, int id, int64_t delivery_seconds,
     const std::string& title, const std::string& body, const std::string& payload,
-    bool protect_near_due, bool silent_audio, bool short_duration) {
+    bool protect_near_due, bool silent_audio, bool short_duration,
+    const WindowsToastExtras& extras) {
   auto& snapshot = state_->Find(app_id, token);
   auto notifier = state_->Notifier(app_id);
   const auto tag = std::to_wstring(id);
@@ -390,7 +427,8 @@ WindowsToastMutation WindowsNotificationWorker::Schedule(
         " launch=\"" + EscapeXml(payload) +
         "\" useButtonStyle=\"true\"><visual><binding template=\"ToastGeneric\">"
         "<text>" + EscapeXml(title) + "</text><text>" + EscapeXml(body) +
-        "</text></binding></visual>" + (silent_audio ? "<audio silent=\"true\"/>" : "") + "<actions/></toast>"));
+        "</text>" + ExtrasVisual(extras) + "</binding></visual>" +
+        (silent_audio ? "<audio silent=\"true\"/>" : "") + ExtrasActions(extras) + "</toast>"));
     matching = ScheduledToastNotification(
         document, winrt::clock::from_time_t(static_cast<time_t>(delivery_seconds)));
     matching.Tag(tag);

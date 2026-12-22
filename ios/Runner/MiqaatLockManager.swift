@@ -34,6 +34,17 @@ class MiqaatLockManager: NSObject {
         #if canImport(FamilyControls)
         loadSavedSelection()
         #endif
+        // Windows saved before the shield read them: hand them over once.
+        if let timeSlots = loadSettings()?["timeSlots"] as? [[String: Any]] {
+            mirrorWindowsForShield(timeSlots)
+        }
+    }
+
+    /// The shield reads the windows to say when the current one ends.
+    private func mirrorWindowsForShield(_ timeSlots: [[String: Any]]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: timeSlots),
+              let json = String(data: data, encoding: .utf8) else { return }
+        sharedDefaults?.set(json, forKey: "miqaat_shield_slots")
     }
     
     func requestAuthorization() async -> Bool {
@@ -129,6 +140,7 @@ class MiqaatLockManager: NSObject {
         }
         
         sharedDefaults?.set(goalDuration, forKey: "miqaat_goal_duration")
+        mirrorWindowsForShield(timeSlots)
         sharedDefaults?.synchronize()
         
         if isEnabled {
@@ -262,6 +274,16 @@ class MiqaatLockManager: NSObject {
         return Set(ids)
     }
     
+    /// The shield's palette and words, from Huda (`NativeMiqaatLook`). Only a
+    /// readable version-1 look is kept.
+    func updateLook(_ json: String) -> Bool {
+        guard let data = json.data(using: .utf8), data.count <= 256_000,
+              let look = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              look["version"] as? Int == 1 else { return false }
+        sharedDefaults?.set(json, forKey: "miqaat_shield_look")
+        return true
+    }
+
     func updateSessionProgress(accumulatedSeconds: Int, goalMinutes: Int, timeSlotId: String, isCompleted: Bool) {
         sharedDefaults?.set(accumulatedSeconds, forKey: "miqaat_accumulated_seconds")
         sharedDefaults?.set(goalMinutes, forKey: "miqaat_goal_minutes")
@@ -372,6 +394,13 @@ class MiqaatLockMethodHandler: NSObject {
             )
             result(true)
             
+        case "updateLook":
+            guard let json = (call.arguments as? [String: Any])?["json"] as? String, manager.updateLook(json) else {
+                result(FlutterError(code: "INVALID_LOOK", message: "Unreadable look", details: nil))
+                return
+            }
+            result(true)
+
         case "hasSelectedApps":
             result(manager.hasSelectedApps())
             

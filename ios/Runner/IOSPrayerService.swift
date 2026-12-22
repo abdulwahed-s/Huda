@@ -15,7 +15,20 @@ actor IOSPrayerService {
   init(directory: URL? = nil) {
     let group = directory ?? IOSPrayerStore.sharedDirectory
     groupAvailable = group != nil
-    store = IOSPrayerStore(directory: group ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("IOSPrayer"))
+    let local = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("IOSPrayer")
+    // The lock stays in the app's own container; a lock held in the App Group
+    // at suspension gets the app killed with 0xdead10cc.
+    store = IOSPrayerStore(directory: group ?? local, lockDirectory: directory == nil ? local : nil)
+  }
+  /// Takes the store lock and asks iOS for background time until it's released,
+  /// so a reconcile started near suspension finishes instead of freezing midway.
+  private func beginExclusive() async throws -> IOSPrayerBackgroundLease {
+    try store.beginExclusive()
+    return await MainActor.run { IOSPrayerBackgroundLease() }
+  }
+  private func endExclusive(_ lease: IOSPrayerBackgroundLease) {
+    store.endExclusive()
+    Task { @MainActor in lease.end() }
   }
   private func capabilities(_ state: IOSPrayerState) async -> (IOSPrayerCapabilities, UNNotificationSettings) {
     let settings = await notifications.center.notificationSettings()
@@ -44,7 +57,7 @@ actor IOSPrayerService {
     guard groupAvailable else { throw IOSPrayerError.invalid("appGroupUnavailable") }
     guard !running else { throw IOSPrayerError.invalid("busy") }
     running = true; defer { running = false }
-    try store.beginExclusive(); defer { store.endExclusive() }
+    let lease = try await beginExclusive(); defer { endExclusive(lease) }
     var state = try store.load()
     guard state.operation == nil else {
       try await reconcileLocked(&state)
@@ -81,7 +94,7 @@ actor IOSPrayerService {
   func reconcile() async throws -> [String: Any] {
     guard !running else { throw IOSPrayerError.invalid("busy") }
     running = true; defer { running = false }
-    try store.beginExclusive(); defer { store.endExclusive() }
+    let lease = try await beginExclusive(); defer { endExclusive(lease) }
     var state = try store.load()
     try await reconcileLocked(&state)
     return await statusLocked(state)
@@ -90,7 +103,7 @@ actor IOSPrayerService {
     try Task.checkCancellation()
     guard !running else { throw IOSPrayerError.invalid("busy") }
     running = true; defer { running = false }
-    try store.beginExclusive(); defer { store.endExclusive() }
+    let lease = try await beginExclusive(); defer { endExclusive(lease) }
     var state = try store.load()
     let defaults = UserDefaults.standard
     guard defaults.bool(forKey: "flutter.prayer_background_travel_enabled"),
@@ -308,7 +321,7 @@ actor IOSPrayerService {
   func installAudio(arguments: [String: Any]) async throws -> [String: Any] {
     guard !running else { throw IOSPrayerError.invalid("busy") }
     running = true; defer { running = false }
-    try store.beginExclusive(); defer { store.endExclusive() }
+    let lease = try await beginExclusive(); defer { endExclusive(lease) }
     guard let path = arguments["path"] as? String, let reciter = arguments["reciterId"] as? String,
       let version = arguments["audioVersion"] as? String, let bytes = arguments["bytes"] as? Int,
       let hash = arguments["sha256"] as? String, let duration = arguments["durationMs"] as? Int
@@ -331,21 +344,21 @@ actor IOSPrayerService {
     // observed outcome may be retried; silencing the system alert cannot wait.
     if let alarmID { try alarms.stop(alarmID) }
     guard !running else { throw IOSPrayerError.invalid("busy") }
-    try store.beginExclusive(); defer { store.endExclusive() }
+    let lease = try await beginExclusive(); defer { endExclusive(lease) }
     var state = try store.load()
     guard state.accepted[key] != nil || state.operation?.desired.contains(where: { $0.key == key }) == true else { return }
     state.outcomes[key] = outcome; state.outcomeDates[key] = Date()
     try store.save(state)
   }
-  func backgroundError(_ category: String?) throws {
+  func backgroundError(_ category: String?) async throws {
     guard !running else { return }
-    try store.beginExclusive(); defer { store.endExclusive() }
+    let lease = try await beginExclusive(); defer { endExclusive(lease) }
     var state = try store.load(); state.backgroundError = category; try store.save(state)
   }
   func cancel(ids: Set<Int>? = nil, disable: Bool = false) async throws -> [String: Any] {
     guard !running else { throw IOSPrayerError.invalid("busy") }
     running = true; defer { running = false }
-    try store.beginExclusive(); defer { store.endExclusive() }
+    let lease = try await beginExclusive(); defer { endExclusive(lease) }
     var state = try store.load()
     let actualAlarms = try alarms.snapshot()
     let candidates = Array(state.accepted.values) + (state.operation?.desired ?? [])
@@ -366,5 +379,22 @@ actor IOSPrayerService {
     }
     try store.save(state)
     return await statusLocked(state)
+  }
+}
+
+/// Background time for one exclusive store section. Ends when the section
+/// finishes or when iOS expires it, whichever comes first.
+@MainActor final class IOSPrayerBackgroundLease {
+  private var identifier: UIBackgroundTaskIdentifier = .invalid
+  init() {
+    identifier = UIApplication.shared.beginBackgroundTask(withName: "Huda prayer schedule") { [weak self] in
+      MainActor.assumeIsolated { self?.end() }
+    }
+  }
+  func end() {
+    guard identifier != .invalid else { return }
+    let ending = identifier
+    identifier = .invalid
+    UIApplication.shared.endBackgroundTask(ending)
   }
 }

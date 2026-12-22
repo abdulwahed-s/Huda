@@ -9,6 +9,595 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get occasionRead => 'Открыть чтение на сегодня';
+
+  @override
+  String get occasionFriday => 'Пятница';
+
+  @override
+  String get occasionFridayEve => 'Канун пятницы';
+
+  @override
+  String get occasionSalawat => 'Призывайте благословение на Пророка ﷺ.';
+
+  @override
+  String get occasionDua => 'Уделите минутку дуа.';
+
+  @override
+  String get occasionRamadan => 'Рамадан карим';
+
+  @override
+  String get occasionFitr => 'Ид мубарак';
+
+  @override
+  String get occasionAdha => 'Ид мубарак';
+
+  @override
+  String get occasionFirstTen => 'Первые десять дней';
+
+  @override
+  String get occasionAshura => 'День Ашура';
+
+  @override
+  String get occasionMonday => 'Пост в понедельник';
+
+  @override
+  String get occasionThursday => 'Пост в четверг';
+
+  @override
+  String get occasionWhiteMonday => 'Белый день в понедельник';
+
+  @override
+  String get occasionWhiteThursday => 'Белый день в четверг';
+
+  @override
+  String occasionMonth(String month) {
+    return 'Начинается месяц $month';
+  }
+
+  @override
+  String get occasionRamadanWish => 'Пусть Аллах примет ваш пост.';
+
+  @override
+  String get occasionLastWish => 'Пусть Аллах дарует вам Ночь предопределения.';
+
+  @override
+  String get occasionFitrWish => 'Пусть Ураза-байрам принесёт вам радость.';
+
+  @override
+  String get occasionAdhaWish => 'Пусть Курбан-байрам принесёт вам мир.';
+
+  @override
+  String get occasionArafahWish => 'Пусть Аллах ответит на ваши мольбы.';
+
+  @override
+  String get occasionFirstWish => 'Пусть зуль-хиджа приблизит вас к Аллаху.';
+
+  @override
+  String get occasionAshuraWish => 'Пусть Аллах простит вас.';
+
+  @override
+  String get occasionTashreeqWish =>
+      'Пусть ваш дом наполнится радостью и благодарностью.';
+
+  @override
+  String get occasionWhiteWish => 'Если вы поститесь, пусть пост будет лёгким.';
+
+  @override
+  String get occasionFastWish =>
+      'Если вы держите пост, пусть Аллах даст вам сил.';
+
+  @override
+  String get occasionMonthWish =>
+      'Пусть этот священный месяц принесёт вам покой.';
+
+  @override
+  String get occasionFridayGuide =>
+      'Уделите минуту, чтобы призвать благословение на Пророка ﷺ и помолиться за близкого человека.';
+
+  @override
+  String get occasionLastGuide =>
+      'Ищите Ночь предопределения в нечётные ночи. Уделите молитве хотя бы немного времени.';
+
+  @override
+  String get occasionArafahGuide =>
+      'Уделите сегодня время мольбам и поминанию Аллаха. Пост в день Арафа желателен для тех, кто не совершает хадж.';
+
+  @override
+  String get occasionWhiteGuide =>
+      'Белые дни приходятся на 13, 14 и 15-е числа месяца по хиджре. Поститесь по мере сил.';
+
+  @override
+  String get occasionFastGuide =>
+      'Пост по понедельникам и четвергам добровольный. Если вы собираетесь поститься, до фаджра есть время для сухура.';
+
+  @override
+  String get occasionMondayGuide =>
+      'Этот понедельник приходится на один из белых дней. Если можете поститься, уделите время поминанию Аллаха и мольбам.';
+
+  @override
+  String get occasionThursdayGuide =>
+      'Этот четверг приходится на один из белых дней. Если можете поститься, уделите время поминанию Аллаха и мольбам.';
+
+  @override
+  String occasionMonthGuide(String month) {
+    return '$month — один из священных месяцев. Старайтесь не причинять зла себе и другим.';
+  }
+
+  @override
+  String get occasionMake => 'Сделать открытку';
+
+  @override
+  String get occasionPick => 'Выберите текст';
+
+  @override
+  String get occasionEdit => 'Открыть редактор';
+
+  @override
+  String get occasionRamadanChoice =>
+      'Начало Рамадана, последние десять ночей или ифтар?';
+
+  @override
+  String get occasionCustomary => 'Традиционное поздравление';
+
+  @override
+  String get occasionWord03 => 'Час для дуа';
+
+  @override
+  String get occasionWord03b => 'После асра';
+
+  @override
+  String get occasionWord04 => 'Омовение и ранний выход';
+
+  @override
+  String get occasionWord04b => 'У дверей мечети';
+
+  @override
+  String get occasionWord04c => 'Благовония и внимательное слушание';
+
+  @override
+  String get occasionWord05 => 'Врата Рая';
+
+  @override
+  String get occasionWord05b => 'Благословенный месяц';
+
+  @override
+  String get occasionWord05c => 'Месяц Корана';
+
+  @override
+  String get occasionWord06 => 'Мольба о прощении';
+
+  @override
+  String get occasionWord06b => 'Ночная молитва';
+
+  @override
+  String get occasionWord06c => 'Поиск Ночи предопределения';
+
+  @override
+  String get occasionWord08 => 'Благие дела';
+
+  @override
+  String get occasionWord08b => 'Заря и десять ночей';
+
+  @override
+  String get occasionWord09 => 'Такбир Ибн Масуда';
+
+  @override
+  String get occasionWord09b => 'Такбир Сальмана';
+
+  @override
+  String get occasionWord10 => 'Пост для тех, кто не совершает хадж';
+
+  @override
+  String get occasionWord10b => 'Освобождение от Огня';
+
+  @override
+  String get occasionWord13 => 'Пост в день Ашура';
+
+  @override
+  String get occasionWord13b => 'Девятый день мухаррама';
+
+  @override
+  String get occasionWord13c => 'Пример Пророка ﷺ';
+
+  @override
+  String get occasionWord16 => 'Когда представляются дела';
+
+  @override
+  String get occasionWord16b => 'Пост по понедельникам и четвергам';
+
+  @override
+  String get occasionWord17 => 'В какие дни поститься';
+
+  @override
+  String get occasionWord17b => 'Награда за пост';
+
+  @override
+  String get occasionWord17c => 'Три дня каждый месяц';
+
+  @override
+  String get occasionWordEid => 'Ид мубарак';
+
+  @override
+  String get occasionWordAccept => 'Мольба о принятии дел';
+
+  @override
+  String get occasionRefSalawat => 'Abu Dawud 1531 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefKahf => 'Sahih al-Jami’ 6470 · al-Albani';
+
+  @override
+  String get occasionRefHour => 'Sahih al-Bukhari 935';
+
+  @override
+  String get occasionRefAsr => 'an-Nasa’i 1389 · Sahih (Darussalam)';
+
+  @override
+  String get occasionRefGates => 'Sahih Muslim 1079a';
+
+  @override
+  String get occasionRefPardon => 'Ibn Majah 3850 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefIftar => 'Abu Dawud 2357 · Hasan (al-Albani)';
+
+  @override
+  String get occasionRefGoodDeeds => 'al-Tirmidhi 757 · Sahih';
+
+  @override
+  String get occasionRefMasud =>
+      'Ibn Mas‘ud · Musannaf Ibn Abi Shaybah 5751 · достоверный иснад';
+
+  @override
+  String get occasionRefSalman =>
+      'Salman · Musannaf ‘Abd al-Razzaq 20581 · достоверный иснад';
+
+  @override
+  String get occasionRefExpiation => 'Sahih Muslim 1162a';
+
+  @override
+  String get occasionRefEid =>
+      'Практика сподвижников · Ibn Hajar, Juz’ fi al-Tahni’a fi al-A‘yad · Hasan';
+
+  @override
+  String get occasionRefAshura => 'Sahih Muslim 1134a';
+
+  @override
+  String get occasionRefMonths => 'Sahih al-Bukhari 4662';
+
+  @override
+  String get occasionRefFast => 'al-Tirmidhi 747 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefWeekly => 'al-Tirmidhi 745 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefWhite => 'al-Tirmidhi 761 · Hasan';
+
+  @override
+  String get occasionRefWhiteReward => 'an-Nasa’i 2420 · Hasan (al-Albani)';
+
+  @override
+  String get cardsMake => 'Создать открытку';
+
+  @override
+  String get cardsClearFailed =>
+      'Не удалось удалить сохранённое имя. Оно останется скрытым до следующей попытки.';
+
+  @override
+  String get cardsTitle => 'Открытки';
+
+  @override
+  String get cardsFriday => 'Пятница';
+
+  @override
+  String get cardsSeasons => 'Особые периоды';
+
+  @override
+  String get cardsRegular => 'Постоянная сунна';
+
+  @override
+  String get cardsLife => 'События жизни';
+
+  @override
+  String get cardsPersonalise => 'Оформить';
+
+  @override
+  String get cardsSeeAll => 'Все';
+
+  @override
+  String get cardsWording => 'Вариант текста';
+
+  @override
+  String get cardsSender => 'Ваше имя';
+
+  @override
+  String get cardsRecipient => 'Получатель';
+
+  @override
+  String cardsFrom(Object name) {
+    return 'От кого — $name';
+  }
+
+  @override
+  String cardsTo(Object name) {
+    return 'Кому — $name';
+  }
+
+  @override
+  String get cardsNoMatch => 'Открыток не найдено';
+
+  @override
+  String get cardsSalawat => 'Благословение Пророку ﷺ';
+
+  @override
+  String get cardsNight => 'Мольба в Ночь предопределения';
+
+  @override
+  String get cardsDeeds => 'Благие дела в первые десять дней';
+
+  @override
+  String get cardsTitle01 => 'Салават';
+
+  @override
+  String get cardsTitle02 => 'Сура «Аль-Кахф»';
+
+  @override
+  String get cardsTitle03 => 'Час в пятницу';
+
+  @override
+  String get cardsTitle04 => 'Ранний приход';
+
+  @override
+  String get cardsTitle05 => 'Начало Рамадана';
+
+  @override
+  String get cardsTitle06 => 'Последние десять ночей';
+
+  @override
+  String get cardsTitle07 => 'Разговение';
+
+  @override
+  String get cardsTitle08 => 'Десять дней зуль-хиджи';
+
+  @override
+  String get cardsTitle09 => 'Такбир';
+
+  @override
+  String get cardsTitle10 => 'Арафат для тех, кто не в хадже';
+
+  @override
+  String get cardsTitle11 => 'Ураза-байрам';
+
+  @override
+  String get cardsTitle12 => 'Курбан-байрам';
+
+  @override
+  String get cardsTitle13 => 'Пост в день Ашура';
+
+  @override
+  String get cardsTitle14 => 'Пост в мухарраме';
+
+  @override
+  String get cardsTitle15 => 'Запретные месяцы';
+
+  @override
+  String get cardsTitle16 => 'Понедельник и четверг';
+
+  @override
+  String get cardsTitle17 => 'Белые дни';
+
+  @override
+  String get cardsTitle18 => 'Свадьба';
+
+  @override
+  String get cardsTitle19 => 'Рождение ребёнка';
+
+  @override
+  String get cardsTitle20 => 'С пожеланием выздоровления';
+
+  @override
+  String get cardsTitle21 => 'Соболезнования';
+
+  @override
+  String get cardsTitle22 => 'Счастливого пути';
+
+  @override
+  String get cardsTitle23 => 'Сухур';
+
+  @override
+  String get cardsTitle24 => 'Накормить постящегося';
+
+  @override
+  String get cardsTitle25 => 'Спасибо за ифтар';
+
+  @override
+  String get cardsTitle26 => 'Дни ташрика';
+
+  @override
+  String get cardsTitle27 => 'Хадж и умра';
+
+  @override
+  String get cardsTitle28 => 'Шесть дней шавваля';
+
+  @override
+  String get cardsTitle29 => 'Шаабан';
+
+  @override
+  String get cardsTitle30 => 'Последняя треть ночи';
+
+  @override
+  String get cardsTitle31 => 'С возвращением';
+
+  @override
+  String get cardsTitle32 => 'Новый дом';
+
+  @override
+  String get cardsTitle33 => 'Экзамены и новые начинания';
+
+  @override
+  String get cardsTitle34 => 'Добро пожаловать в ислам';
+
+  @override
+  String get cardsTitle35 => 'Поздравляем';
+
+  @override
+  String get cardsTitle36 => 'Спасибо';
+
+  @override
+  String get cardsTitle37 => 'Люблю тебя ради Аллаха';
+
+  @override
+  String get cardsTitle38 => 'Молюсь за тебя';
+
+  @override
+  String get cardsTitle39 => 'С тягостью — облегчение';
+
+  @override
+  String get cardsTitle40 => 'Моим родителям';
+
+  @override
+  String get cardsTitle41 => 'Подарок';
+
+  @override
+  String get cardsTitle42 => 'Спасибо за гостеприимство';
+
+  @override
+  String get cardsTitle43 => 'Улыбка';
+
+  @override
+  String get cardsShelfEid => 'Ид и хадж';
+
+  @override
+  String get cardsShelfKind => 'Добрые слова';
+
+  @override
+  String get cardsShelfFasts => 'Посты и запретные месяцы';
+
+  @override
+  String get cardsEyebrow => 'Отправьте доброе слово';
+
+  @override
+  String get cardsSearchHint => 'Поиск: свадьба, Ид, спасибо…';
+
+  @override
+  String get cardsToday => 'Сегодня';
+
+  @override
+  String get cardsMakeThis => 'Создать эту открытку';
+
+  @override
+  String get cardsRecent => 'Недавно отправленные';
+
+  @override
+  String cardsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count открытки',
+      many: '$count открыток',
+      few: '$count открытки',
+      one: '$count открытка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsNames => 'Имена';
+
+  @override
+  String get cardsOptional => 'Необязательно';
+
+  @override
+  String get cardsNamesNote =>
+      'Пустые имена не попадают на открытку. Ваше имя остаётся на этом устройстве.';
+
+  @override
+  String get cardsSend => 'Отправить открытку';
+
+  @override
+  String get shareSend => 'Отправить';
+
+  @override
+  String get shareVerses => 'Аяты';
+
+  @override
+  String get occasionSend => 'Отправить открытку';
+
+  @override
+  String get cardsMore => 'Другие действия';
+
+  @override
+  String get cardsMoreImage => 'Как изображение';
+
+  @override
+  String get cardsMoreText => 'Как текст';
+
+  @override
+  String get cardsCopyImageHint => 'Вставьте картинку в любой чат';
+
+  @override
+  String get cardsWallpaperHint => 'Главный экран, экран блокировки или оба';
+
+  @override
+  String get cardsCopyTextHint =>
+      'Слова и их источник, чтобы вставить куда угодно';
+
+  @override
+  String get cardsShareTextHint => 'Отправьте слова без картинки';
+
+  @override
+  String get shareAyat => 'Аяты';
+
+  @override
+  String get sharePreparingRange => 'Подготовка…';
+
+  @override
+  String get shareMushaf => 'Мусхаф';
+
+  @override
+  String get shareFrom => 'С';
+
+  @override
+  String get shareTo => 'По';
+
+  @override
+  String shareStartDecrease(String value) {
+    return 'Начальный аят $value. Уменьшить';
+  }
+
+  @override
+  String shareStartIncrease(String value) {
+    return 'Начальный аят $value. Увеличить';
+  }
+
+  @override
+  String shareEndDecrease(String value) {
+    return 'Конечный аят $value. Уменьшить';
+  }
+
+  @override
+  String shareEndIncrease(String value) {
+    return 'Конечный аят $value. Увеличить';
+  }
+
+  @override
+  String get shareFromAyah => 'С какого аята';
+
+  @override
+  String get shareToAyah => 'По какой аят';
+
+  @override
+  String get shareAyahSearchHint => 'Номер аята или слово из него';
+
+  @override
+  String get shareChooseAyah => 'Выбрать аят';
+
+  @override
+  String get sharePageShort => 'с.';
+
+  @override
   String get updateAvailableTitle => 'Доступно обновление';
 
   @override
@@ -724,6 +1313,110 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unknownSurah => 'Неизвестная сура';
+
+  @override
+  String get shareDownload => 'Скачать Huda: https://huda.awrs.me/download';
+
+  @override
+  String get shareCopyImage => 'Копировать изображение';
+
+  @override
+  String shareCopyPage(String page) {
+    return 'Копировать страницу $page';
+  }
+
+  @override
+  String get shareCopying => 'Копирование…';
+
+  @override
+  String get shareImageCopied => 'Изображение скопировано';
+
+  @override
+  String get shareCopyUnavailable => 'Копирование изображений недоступно.';
+
+  @override
+  String get shareCopyInstead => 'Сохраните изображение.';
+
+  @override
+  String get shareImageCopyFailed =>
+      'Не удалось скопировать изображение. Повторите попытку.';
+
+  @override
+  String get shareCopyUnconfirmed =>
+      'Не удалось подтвердить копирование. Повторите попытку.';
+
+  @override
+  String get shareWallpaper => 'Установить как обои';
+
+  @override
+  String get shareFit => 'Страница целиком помещается на подходящем фоне.';
+
+  @override
+  String get shareZoom => 'Телефон может увеличить изображение.';
+
+  @override
+  String get shareHome => 'Главный экран';
+
+  @override
+  String get shareLock => 'Экран блокировки';
+
+  @override
+  String get shareBoth => 'Оба';
+
+  @override
+  String get shareSetHome => 'На главный экран';
+
+  @override
+  String get shareSetLock => 'На экран блокировки';
+
+  @override
+  String get shareSetBoth => 'На оба экрана';
+
+  @override
+  String get shareSettingHome => 'Установка на главный экран…';
+
+  @override
+  String get shareSettingLock => 'Установка на экран блокировки…';
+
+  @override
+  String get shareSettingBoth => 'Установка на оба экрана…';
+
+  @override
+  String get shareHomeSet => 'Обои главного экрана установлены';
+
+  @override
+  String get shareLockSet => 'Обои экрана блокировки установлены';
+
+  @override
+  String get shareBothSet => 'Обои установлены на оба экрана';
+
+  @override
+  String get sharePolicy => 'Администратор запретил менять обои.';
+
+  @override
+  String get shareDenied => 'Android не разрешил изменить обои.';
+
+  @override
+  String get shareWallpaperFailed =>
+      'Не удалось сохранить обои. Повторите попытку.';
+
+  @override
+  String get shareWallpaperZero => 'Android не установил обои.';
+
+  @override
+  String get shareWallpaperUnknown =>
+      'Изменение не подтверждено. Проверьте обои.';
+
+  @override
+  String get shareWallpaperUnavailable => 'Смена обоев недоступна.';
+
+  @override
+  String get shareResized =>
+      'Размер экрана изменился. Проверьте вид и снова выберите экран.';
+
+  @override
+  String get shareCopyFailed =>
+      'Не удалось скопировать текст. Попробуйте ещё раз.';
 
   @override
   String get sharedViaHuda =>
@@ -2235,6 +2928,33 @@ class AppLocalizationsRu extends AppLocalizations {
       'Исправления ошибок и повышение стабильности.';
 
   @override
+  String get whatsNew520Feature1 =>
+      'Выберите, как выглядят числа и время в Huda: арабские, урду, бенгальские или западные цифры, 12- или 24-часовой формат.';
+
+  @override
+  String get whatsNew520Feature2Mobile => 'Новые виджеты молитв и Корана.';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'Новые виджеты молитв и Корана, строка меню и панель молитв.';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'Новые обратный отсчёт на панели задач и панель молитв.';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'По пятницам теперь указан Джума, а обратный отсчёт идёт в реальном времени.';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'Две обновлённые темы главного экрана, а вчерашний список теперь можно изменить.';
+
+  @override
+  String get whatsNew520Feature5 =>
+      'Исправления ошибок и повышение стабильности.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Показано $count загруженных книг';
   }
@@ -2821,14 +3541,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get eventEidAlFitrArabic =>
-      'لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِندَ فِطْرِهِ، وَفَرْحَةٌ عِندَ لِقَاءِ رَبِّهِ';
+      'يَا أَبَا بَكْرٍ، إِنَّ لِكُلِّ قَوْمٍ عِيدًا، وَهَذَا عِيدُنَا';
 
   @override
   String get eventEidAlFitrTranslation =>
-      'У постящегося две радости: радость при разговении и радость при встрече со своим Господом.';
+      'О Абу Бакр! У каждого народа есть праздник, и это наш праздник.';
 
   @override
-  String get eventEidAlFitrSource => 'Бухари и Муслим';
+  String get eventEidAlFitrSource => 'Sahih al-Bukhari 952';
 
   @override
   String get eventEidAlAdhaArabic =>
@@ -3373,7 +4093,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get themeQuranJourneyDescription =>
-      'Сначала чтение Корана и прогресс хатмы.';
+      'Сначала аят дня, затем ваше чтение и хатма.';
 
   @override
   String get onHome => 'На главном экране';
@@ -3825,7 +4545,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String prayerCalendarShareText(Object location, Object period) {
-    return 'Время намаза на $period в $location';
+    return 'Время намаза · $location\n$period';
   }
 
   @override
@@ -5526,19 +6246,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setupAlertsMessageSilent =>
-      'At each prayer time Huda shows a notification. It does not play the adhan.';
+      'При наступлении времени каждого намаза Huda показывает уведомление без азана.';
 
   @override
   String get setupAlertsMessageShort =>
-      'At each prayer time Huda shows a notification with a short part of the adhan.';
+      'При наступлении времени каждого намаза Huda показывает уведомление и воспроизводит начало азана.';
 
   @override
   String get setupAlertsMessageFocus =>
-      'At each prayer time Huda opens a Focus screen while it is running.';
+      'Если Huda запущена, при наступлении времени каждого намаза открывается экран «Фокус».';
 
   @override
   String get setupAlertsWaitingLocation =>
-      'Alerts start once your location is confirmed';
+      'Оповещения начнут приходить после подтверждения местоположения';
 
   @override
   String get setupAsrShadowOnce => 'Когда тень равна высоте предмета';
@@ -6636,6 +7356,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get checklistPastNote => 'Прошедшие дни остаются как были';
 
   @override
+  String get checklistYesterdayNote =>
+      'Вчерашний день можно изменить до полуночи';
+
+  @override
   String get checklistFutureNote =>
       'Этот день можно отметить, когда он наступит';
 
@@ -7136,4 +7860,812 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get jumuahPrayer => 'Намаз Джума';
+
+  @override
+  String prayerWidgetAtTime(String time) {
+    return 'в $time';
+  }
+
+  @override
+  String prayerWidgetInTime(String time) {
+    return 'через $time';
+  }
+
+  @override
+  String prayerWidgetPrayerInTime(String prayer, String time) {
+    return '$prayer через $time';
+  }
+
+  @override
+  String get prayerWidgetUntilIqamah => 'до икамы';
+
+  @override
+  String prayerWidgetIqamahInTime(String time) {
+    return 'икама через $time';
+  }
+
+  @override
+  String get prayerWidgetMiddleOfNight => 'Середина ночи';
+
+  @override
+  String get prayerWidgetLastThird => 'Последняя треть';
+
+  @override
+  String get prayerWidgetSetTitle => 'Укажите местоположение';
+
+  @override
+  String get prayerWidgetSetBody =>
+      'Откройте Huda, чтобы увидеть время намазов на сегодня.';
+
+  @override
+  String get prayerWidgetVerify => 'Проверьте местоположение · откройте Huda';
+
+  @override
+  String get prayerWidgetVerifyShort => 'Проверьте местоположение';
+
+  @override
+  String get prayerWidgetDesignNext => 'Следующий намаз';
+
+  @override
+  String get prayerWidgetDesignNextDescription =>
+      'Гирлянда из роз раскрывается вокруг обратного отсчёта по мере приближения намаза.';
+
+  @override
+  String get prayerWidgetDesignDay => 'День';
+
+  @override
+  String get prayerWidgetDesignDayDescription =>
+      'Пять намазов на цветущей лозе, с григорианской датой и датой по хиджре.';
+
+  @override
+  String get prayerWidgetTransparent => 'Прозрачный фон';
+
+  @override
+  String get adhanAlarmCallFajrMeaning => 'Молитва лучше сна';
+
+  @override
+  String get adhanAlarmCallMeaning => 'Спешите на молитву';
+
+  @override
+  String get adhanAlarmRecordingMissing =>
+      'Выбранного азана нет на этом телефоне. Звучит азан Худы.';
+
+  @override
+  String adhanAlarmTimeLeft(String time) {
+    return 'осталось $time';
+  }
+
+  @override
+  String miqaatOverlayUntil(String time) {
+    return 'Микаат · до $time';
+  }
+
+  @override
+  String miqaatOverlayResting(String app) {
+    return '$app отдыхает';
+  }
+
+  @override
+  String miqaatOverlayProgress(String done, String goal, String left) {
+    return '$done из $goal мин в Huda. Ещё $left мин — и приложения откроются.';
+  }
+
+  @override
+  String miqaatOverlayWindowEnds(String time) {
+    return 'Окно закончится в $time, раньше цели. Тогда приложения и откроются.';
+  }
+
+  @override
+  String get miqaatOverlayHome => 'На главный экран';
+
+  @override
+  String miqaatShieldSubtitle(String done, String goal, String time) {
+    return '$done из $goal мин в Huda. Откройте Huda с экрана «Домой», чтобы продолжить. Приложения откроются не позже $time.';
+  }
+
+  @override
+  String miqaatShieldSubtitleNoEnd(String done, String goal) {
+    return '$done из $goal мин в Huda. Откройте Huda с экрана «Домой», чтобы продолжить.';
+  }
+
+  @override
+  String get miqaatShieldDone =>
+      'Цель достигнута. Откройте Huda с экрана «Домой», и приложения откроются.';
+
+  @override
+  String siriPrayerNext(String prayer, String time, String place, String left) {
+    return '$prayer в $time ($place), $left.';
+  }
+
+  @override
+  String siriPrayerToday(String prayer, String time, String place) {
+    return '$prayer сегодня в $time ($place).';
+  }
+
+  @override
+  String siriPrayerTomorrow(String prayer, String time, String place) {
+    return '$prayer завтра в $time ($place).';
+  }
+
+  @override
+  String siriPrayerOnDate(
+    String prayer,
+    String date,
+    String time,
+    String place,
+  ) {
+    return '$prayer $date в $time ($place).';
+  }
+
+  @override
+  String siriPrayerTodayList(String place, String times) {
+    return 'Сегодня ($place): $times.';
+  }
+
+  @override
+  String get homeQuranReading => 'Чтение';
+
+  @override
+  String get homeQuranListening => 'Слушание';
+
+  @override
+  String get homeQuranListenStart => 'Послушать чтение';
+
+  @override
+  String homeKhatmaDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count дня',
+      many: 'Осталось $count дней',
+      few: 'Осталось $count дня',
+      one: 'Остался $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeKhatmaReadToday => 'Читать сегодняшнюю часть';
+
+  @override
+  String shortcutNextPrayer(String prayer, String time) {
+    return 'Далее: $prayer в $time';
+  }
+
+  @override
+  String get sahurLabel => 'Сухур';
+
+  @override
+  String get shareFormat => 'Формат';
+
+  @override
+  String get shareFormatStory => 'История';
+
+  @override
+  String get shareFormatPost => 'Пост';
+
+  @override
+  String get shareFormatSquare => 'Квадрат';
+
+  @override
+  String get shareFormatCard => 'Карточка';
+
+  @override
+  String shareImageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count изображений',
+      few: '$count изображения',
+      one: '$count изображение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareTooLong => 'Слишком длинно';
+
+  @override
+  String get shareTooLongTryCard =>
+      'Слишком длинно для изображений в этом формате. Выберите «Карточка» или поделитесь текстом.';
+
+  @override
+  String get shareTooLongText =>
+      'Слишком длинно для изображений. Поделитесь текстом.';
+
+  @override
+  String get sharePreparingPages => 'Подготовка страниц…';
+
+  @override
+  String sharePreparingImage(int current, int total) {
+    return 'Подготовка изображения $current из $total…';
+  }
+
+  @override
+  String get sharePrepareFailed => 'Не удалось подготовить изображения.';
+
+  @override
+  String shareAsImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Поделиться $count изображениями',
+      one: 'Поделиться $count изображением',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSaveImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сохранить $count изображений',
+      few: 'Сохранить $count изображения',
+      one: 'Сохранить $count изображение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSavePartial(int saved, int total) {
+    return 'Сохранено $saved из $total. Повторите попытку для остальных.';
+  }
+
+  @override
+  String sharePageOf(int current, int total) {
+    return 'Страница $current из $total';
+  }
+
+  @override
+  String get shareFormatFailed => 'Ошибка';
+
+  @override
+  String get shareStyle => 'Стиль';
+
+  @override
+  String get shareSprigs => 'Ночь фонарей';
+
+  @override
+  String get shareGarland => 'Гирлянда фонарей';
+
+  @override
+  String get shareTiles => 'Андалусская мозаика';
+
+  @override
+  String get sharePlaster => 'Андалусский рельеф';
+
+  @override
+  String get shareEbru => 'Эбру';
+
+  @override
+  String get shareIznik => 'Цветы Изника';
+
+  @override
+  String get shareMidnight => 'Полночь';
+
+  @override
+  String get shareDawn => 'Рассвет';
+
+  @override
+  String get shareDusk => 'Сумерки';
+
+  @override
+  String get shareJasmine => 'Жасмин';
+
+  @override
+  String get shareAlabaster => 'Алебастр';
+
+  @override
+  String get shareAlhambra => 'Альгамбра';
+
+  @override
+  String get shareTerracotta => 'Терракота';
+
+  @override
+  String get shareRose => 'Роза';
+
+  @override
+  String get sharePeacock => 'Павлин';
+
+  @override
+  String get shareTurquoise => 'Бирюза';
+
+  @override
+  String get shareSaffron => 'Шафран';
+
+  @override
+  String get sharePorcelain => 'Фарфор';
+
+  @override
+  String get shareCobalt => 'Кобальт';
+
+  @override
+  String get shareCeladon => 'Селадон';
+
+  @override
+  String get shareDome => 'Купол света';
+
+  @override
+  String get shareMashrabiya => 'Машрабия';
+
+  @override
+  String get shareHoney => 'Мёд';
+
+  @override
+  String get shareRoseDusk => 'Розовые сумерки';
+
+  @override
+  String get shareNight => 'Ночь';
+
+  @override
+  String get sharePattern => 'Узор';
+
+  @override
+  String get prayerDayUnavailable => 'Недоступно для этой даты';
+
+  @override
+  String get prayerDayNext => 'На следующий день';
+
+  @override
+  String get prayerDayPrevious => 'Накануне';
+
+  @override
+  String get shareHoneycomb => 'Соты';
+
+  @override
+  String get shareBasraBays => 'Эркеры Басры';
+
+  @override
+  String get shareQuatrefoil => 'Четырёхлистник';
+
+  @override
+  String get shareSahrawi => 'Сахрави';
+
+  @override
+  String get shareRoseLight => 'Розовый свет';
+
+  @override
+  String get shareLapis => 'Лазурит';
+
+  @override
+  String get shareViolet => 'Фиолетовый';
+
+  @override
+  String get shareAlmanac => 'Лист календаря';
+
+  @override
+  String get shareParchment => 'Пергамент';
+
+  @override
+  String get shareInk => 'Чернила';
+
+  @override
+  String get shareFontsDownloading => 'Загрузка шрифтов… Просмотр в Amiri';
+
+  @override
+  String get shareFontsFailed => 'Шрифты недоступны. Используется Amiri.';
+
+  @override
+  String shareSurahTitle(String name) {
+    return 'Сура $name';
+  }
+
+  @override
+  String get videoTypeRecitation => 'Чтение';
+
+  @override
+  String get videoTypeMushaf => 'По мусхафу';
+
+  @override
+  String get videoTypeLoop => 'Один аят по кругу';
+
+  @override
+  String get videoLook => 'Стиль';
+
+  @override
+  String get videoLookHighPass => 'Горный перевал';
+
+  @override
+  String get videoLookCaravanserai => 'Караван-сарай';
+
+  @override
+  String get videoLookSunflowers => 'Подсолнухи в сумерках';
+
+  @override
+  String get videoLookIznik => 'Изник';
+
+  @override
+  String get videoLookDamask => 'Дамаск';
+
+  @override
+  String get videoLookRoseFountain => 'Фонтан роз';
+
+  @override
+  String get videoOptions => 'Опции';
+
+  @override
+  String get videoClosingFrame => 'Заключительный кадр';
+
+  @override
+  String get videoQuality => 'Качество';
+
+  @override
+  String get videoSplit => 'Разделить на части';
+
+  @override
+  String get videoSplitHint => 'Части заканчиваются на целом аяте.';
+
+  @override
+  String get videoPreviewBusy => 'Готовим предпросмотр…';
+
+  @override
+  String get videoPreviewLater =>
+      'Превью вернётся, когда текущее видео будет готово.';
+
+  @override
+  String get videoPreviewFailed => 'Не удалось подготовить предпросмотр.';
+
+  @override
+  String get videoStart => 'Создать видео';
+
+  @override
+  String videoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count мин',
+      few: '$count мин',
+      one: '$count мин',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSeconds(int count) {
+    return '$count с';
+  }
+
+  @override
+  String get videoMaking => 'Создаём ваше видео';
+
+  @override
+  String get videoQueued => 'Ждёт предыдущего видео';
+
+  @override
+  String videoPartOf(String index, String count) {
+    return 'Часть $index из $count';
+  }
+
+  @override
+  String get videoEstimating => 'Оцениваем оставшееся время…';
+
+  @override
+  String videoTimeLeft(String time) {
+    return 'Осталось $time';
+  }
+
+  @override
+  String get videoCancelled => 'Отменено';
+
+  @override
+  String get videoMakeAgain => 'Создать заново';
+
+  @override
+  String get videoReady => 'Ваше видео готово';
+
+  @override
+  String videoPartsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count частей',
+      few: '$count части',
+      one: '$count часть',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSaving(int done, int total) {
+    return 'Сохраняем $done из $total…';
+  }
+
+  @override
+  String get videoSavedGallery => 'Сохранено в Галерею';
+
+  @override
+  String get videoSavedDownloads => 'Сохранено в «Загрузки»';
+
+  @override
+  String get videoSaveDenied =>
+      'Huda нужен доступ к фото, чтобы сохранить видео. Его можно разрешить в Настройках.';
+
+  @override
+  String get videoSaveUnavailable =>
+      'На этом устройстве нельзя сохранять видео. Используйте «Поделиться».';
+
+  @override
+  String get videoSaveFailed => 'Не удалось сохранить видео.';
+
+  @override
+  String videoSavePartial(int saved, int total) {
+    return 'Сохранено $saved из $total.';
+  }
+
+  @override
+  String get videoNotFinished => 'Видео не было завершено';
+
+  @override
+  String get videoFailOffline =>
+      'Не удалось загрузить чтение. Проверьте подключение.';
+
+  @override
+  String get videoFailAudio => 'Не удалось загрузить чтение.';
+
+  @override
+  String get videoFailStorage => 'Недостаточно места для этого видео.';
+
+  @override
+  String get videoFailStalled => 'Видеокодер перестал отвечать.';
+
+  @override
+  String get videoFailInterrupted => 'Huda закрылась до завершения видео.';
+
+  @override
+  String get videoFailUnsupported => 'Это устройство не может создавать видео.';
+
+  @override
+  String get videoFailOther => 'При создании видео что-то пошло не так.';
+
+  @override
+  String videoPillMaking(String percent) {
+    return 'Создаём ваше видео, $percent';
+  }
+
+  @override
+  String get videoPillReady => 'Видео готово';
+
+  @override
+  String get videoPillFailed => 'Видео остановлено';
+
+  @override
+  String get videoChannel => 'Видео';
+
+  @override
+  String videoNotifyMaking(String title) {
+    return 'Создаём ваше видео: $title';
+  }
+
+  @override
+  String videoNotifyDone(String title) {
+    return '$title. Нажмите, чтобы поделиться';
+  }
+
+  @override
+  String videoNotifyDoneParts(String title, String parts) {
+    return '$title: $parts. Нажмите, чтобы поделиться';
+  }
+
+  @override
+  String videoNotifyFailedOffline(String title) {
+    return '$title: нет соединения для чтения. Нажмите, чтобы повторить';
+  }
+
+  @override
+  String videoNotifyFailed(String title) {
+    return '$title. Нажмите, чтобы узнать причину';
+  }
+
+  @override
+  String get videoNotifyPaused => 'Видео приостановлено';
+
+  @override
+  String videoNotifyPausedBody(String title) {
+    return '$title продолжится, когда вы откроете Huda';
+  }
+
+  @override
+  String get videoNotifyPausedOpen =>
+      'Приостановлено. Откройте Huda, чтобы продолжить';
+
+  @override
+  String get videoFilmRecitedBy => 'Читает';
+
+  @override
+  String videoFilmAyah(String number) {
+    return 'Аят $number';
+  }
+
+  @override
+  String videoFilmAyat(String first, String last) {
+    return 'Аяты $first–$last';
+  }
+
+  @override
+  String videoFilmPage(String number) {
+    return 'Страница $number';
+  }
+
+  @override
+  String get videoModeImage => 'Фото';
+
+  @override
+  String get videoModeVideo => 'Видео';
+
+  @override
+  String get videoSound => 'Звук';
+
+  @override
+  String get videoReciter => 'Чтец';
+
+  @override
+  String get videoPreview => 'Просмотр';
+
+  @override
+  String get videoPlay => 'Смотреть';
+
+  @override
+  String videoToMake(String time) {
+    return 'Создание займёт около $time';
+  }
+
+  @override
+  String get videoForOneAyah => 'Для одного аята';
+
+  @override
+  String get videoTooLongToLoop => 'Слишком длинный для повтора';
+
+  @override
+  String get videoFaster => 'Создаётся быстрее';
+
+  @override
+  String get videoRecited => 'С чтением';
+
+  @override
+  String get videoSilent => 'Без звука';
+
+  @override
+  String get videoPreparingAudio => 'Готовим чтение';
+
+  @override
+  String get videoPausedShort => 'На паузе';
+
+  @override
+  String videoIosPauses(String device) {
+    return '$device приостанавливает создание, пока Huda в фоне.';
+  }
+
+  @override
+  String get videoIosBack => 'Пауза, пока вас не было. Продолжаем.';
+
+  @override
+  String get videoAskTitle => 'Сообщить, когда будет готово?';
+
+  @override
+  String get videoNotNow => 'Не сейчас';
+
+  @override
+  String get videoAllow => 'Разрешить';
+
+  @override
+  String get videoKeepReading => 'Читать дальше';
+
+  @override
+  String get videoBackToCards => 'Назад к открыткам';
+
+  @override
+  String get videoStopTitle => 'Остановить это видео?';
+
+  @override
+  String get videoStopBody => 'Уже созданное не сохранится.';
+
+  @override
+  String get videoStop => 'Остановить';
+
+  @override
+  String get videoKeepMaking => 'Продолжить';
+
+  @override
+  String videoPart(String number) {
+    return 'Часть $number';
+  }
+
+  @override
+  String get videoParts => 'Части';
+
+  @override
+  String get videoKeptDay => 'Хранится в Huda один день';
+
+  @override
+  String videoShareParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Поделиться $count частями',
+      one: 'Поделиться $count частью',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoSavingOne => 'Сохраняем…';
+
+  @override
+  String get videoSavedPhotos => 'Сохранено в Фото';
+
+  @override
+  String get videoSavedVideosFolder => 'Сохранено в Видео › Huda';
+
+  @override
+  String get videoSaveNoAnswer => 'Галерея перестала отвечать.';
+
+  @override
+  String get videoNotMade => 'Видео не создано';
+
+  @override
+  String videoTry720(String quality) {
+    return 'Попробовать $quality';
+  }
+
+  @override
+  String get videoCancelledBody =>
+      'Вы отменили это видео. Ничего не сохранено.';
+
+  @override
+  String videoPercent(String value) {
+    return '$value %';
+  }
+
+  @override
+  String videoPillProgress(String percent) {
+    return 'Видео $percent';
+  }
+
+  @override
+  String get videoOpenToContinue => 'Откройте Huda, чтобы продолжить';
+
+  @override
+  String get videoOpenFolder => 'Открыть папку';
+
+  @override
+  String videoPartPlay(String part, String duration) {
+    return '$part, $duration, воспроизвести';
+  }
+
+  @override
+  String videoHoursMinutes(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours ч',
+      one: '$hours ч',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: ' $minutes мин',
+      one: ' $minutes мин',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get videoFinishing => 'Завершаем видео…';
+
+  @override
+  String get videoNeedsMushaf => 'Сначала загрузите мусхаф';
+
+  @override
+  String get videoMushafHafs => 'Хафс';
+
+  @override
+  String get videoMushafTajweed => 'Таджвид';
+
+  @override
+  String get videoMushafIndopak => 'ИндоПак';
+
+  @override
+  String get videoPlayFailed => 'Не удалось открыть видео';
 }

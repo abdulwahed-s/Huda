@@ -20,6 +20,9 @@ add_executable(${BINARY_NAME} WIN32
   "windows_notification_worker.cpp"
   "main.cpp"
   "utils.cpp"
+  "video_encoder.cpp"
+  "video_encoder_media.cpp"
+  "video_jobs_taskbar.cpp"
   "win32_window.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
   "Runner.rc"
@@ -46,6 +49,11 @@ target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib" "wevtapi.lib" "dxgi.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "shell32.lib" "advapi32.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "windowsapp.lib" "propsys.lib")
+# Video sharing (video_encoder*.cpp): Media Foundation, delay-loaded so Huda
+# still starts on Windows N editions without the Media Feature Pack (the
+# encoder checks for the DLLs before its first call).
+target_link_libraries(${BINARY_NAME} PRIVATE "mfplat.lib" "mfreadwrite.lib" "mfuuid.lib" "delayimp.lib")
+target_link_options(${BINARY_NAME} PRIVATE "/DELAYLOAD:mfplat.dll" "/DELAYLOAD:mfreadwrite.dll")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

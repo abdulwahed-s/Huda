@@ -1,4 +1,5 @@
-Configuración más sencilla: elige tu ubicación y luego las alertas, paso a paso.
-Las alertas de oración y la cuenta atrás de la barra de tareas se recuperan mejor de los errores.
-Las notificaciones ahora abren la pantalla correcta.
-La recitación del Corán se recupera tras perder la conexión o un fallo de carga.
+Nuevos ajustes de Numerales y Formato de hora: elige tus dígitos y la hora de 12/24 h en toda la app.
+Cuenta atrás de la barra de tareas, panel de oración y modo concentración rediseñados.
+Huda ya no pide la ubicación antes de que decidas usarla.
+Los viernes ahora muestran Yumu'a, y las cuentas atrás avanzan en directo.
+Temas de inicio renovados, y ahora puedes actualizar la lista de ayer.

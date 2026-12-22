@@ -51,7 +51,7 @@ class RatingCubit extends Cubit<RatingState>
           comment ?? '',
           contactEmail: contactEmail,
         );
-        await AppReviewService.recordRemindLater();
+        await AppReviewService.recordLowRating();
         emit(RatingSubmitted(rating: rating, message: 'Feedback collected'));
       }
     } catch (e) {

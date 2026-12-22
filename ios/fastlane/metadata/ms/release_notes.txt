@@ -1,6 +1,6 @@
-Persediaan solat lebih mudah: pilih lokasi, kemudian amaran, langkah demi langkah.
-Lokasi berfungsi serta-merta selepas dihidupkan dalam Tetapan.
-Membaiki muat turun azan yang tersilap menunjukkan "Storan tidak mencukupi".
-Ketikan pemberitahuan dan tindakan pantas Skrin Utama kini membuka skrin yang betul.
-Bacaan al-Quran pulih selepas sambungan terputus atau gagal dimuatkan.
-Laporan ranap dipertingkat untuk membaiki masalah dengan lebih cepat.
+Tetapan Angka dan Format masa baharu: pilih digit dan masa 12/24 jam di seluruh aplikasi.
+Widget Solat dan al-Quran direka semula, serta perisai Miqaat baharu.
+Hari Jumaat kini memaparkan Jumaat dalam amaran dan widget.
+Siri dan Pintasan kini menjawab dalam bahasa anda.
+Tema halaman utama diperbaharui, dan anda boleh mengemas kini senarai semak semalam.
+Membaiki nama solat yang terpotong dalam widget Skrin Kunci.

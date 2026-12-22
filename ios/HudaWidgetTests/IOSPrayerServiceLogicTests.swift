@@ -125,6 +125,22 @@ final class IOSPrayerServiceLogicTests: XCTestCase {
     XCTAssertEqual(try store.load().configuration.revision, 1)
     store.endExclusive(); try second.beginExclusive(); second.endExclusive()
   }
+  func testWriterLockStaysOutOfSharedContainer() throws {
+    // A flock held in the App Group at suspension is a 0xdead10cc kill.
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let shared = root.appendingPathComponent("group"), local = root.appendingPathComponent("local")
+    let store = IOSPrayerStore(directory: shared, lockDirectory: local)
+    let second = IOSPrayerStore(directory: shared, lockDirectory: local)
+    try store.beginExclusive(); defer { store.endExclusive() }
+    XCTAssertFalse(FileManager.default.fileExists(atPath: shared.appendingPathComponent("service.lock").path))
+    XCTAssertTrue(FileManager.default.fileExists(atPath: local.appendingPathComponent("service.lock").path))
+    XCTAssertThrowsError(try second.beginExclusive())
+    var state = IOSPrayerState(); state.configuration.revision = 3
+    try store.save(state)
+    XCTAssertEqual(try IOSPrayerStore(directory: shared).load().configuration.revision, 3)
+    store.endExclusive(); try second.beginExclusive(); second.endExclusive()
+  }
   func testInvalidLocationAndUnsupportedPoliciesFailBeforePublication() throws {
     var wire = try IOSPrayerJSON.object(schedule())
     var location = wire["location"] as! [String: Any]; location["schemaVersion"] = 2; wire["location"] = location
@@ -149,11 +165,12 @@ final class IOSPrayerServiceLogicTests: XCTestCase {
   func testAlarmsCarryTheThemeColorAndOpenButton() throws {
     var p = IOSPrayerExperience()
     p.overrides["fajr"] = IOSPrayerOverride(mode: .alarm, reciterId: nil, advanceMinutes: nil, advanceMode: nil)
-    let strings = ["alarmTint": "0f766e", "openApp": "افتح هدى"]
+    let strings = ["alarmTint": "decb7c", "alarmInk": "0b2d2b", "openApp": "افتح هدى"]
     let all = IOSPrayerPlanner.occurrences(schedule: try schedule(), experience: p, capabilities: authorized,
       now: now, revision: 1, signature: "fixture", strings: strings)
     let alarm = try XCTUnwrap(all.first { $0.policy.backend == "alarm" })
-    XCTAssertEqual(alarm.eventDictionary["tint"] as? String, "0f766e")
+    XCTAssertEqual(alarm.eventDictionary["tint"] as? String, "decb7c")
+    XCTAssertEqual(alarm.eventDictionary["ink"] as? String, "0b2d2b")
     XCTAssertEqual(alarm.eventDictionary["openApp"] as? String, "افتح هدى")
     XCTAssertNil(try XCTUnwrap(all.first { $0.policy.backend != "alarm" }).eventDictionary["tint"])
     // A theme change alters the event, so the alarm is submitted again.
@@ -161,5 +178,6 @@ final class IOSPrayerServiceLogicTests: XCTestCase {
       now: now, revision: 1, signature: "fixture", strings: strings.merging(["alarmTint": "991b1b"]) { _, new in new })
     XCTAssertNotEqual(other.first { $0.key == alarm.key }?.eventJSON, alarm.eventJSON)
     XCTAssertNil(IOSPrayerPlanner.alarmPresentation(["alarmTint": "#FFF; x"])["tint"])
+    XCTAssertNil(IOSPrayerPlanner.alarmPresentation(["alarmInk": "0B2D2B"])["ink"])
   }
 }

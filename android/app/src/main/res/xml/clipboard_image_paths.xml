@@ -1,0 +1,4 @@
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="images" path="clipboard-images/" />
+    <cache-path name="videos" path="huda_video/out/" />
+</paths>

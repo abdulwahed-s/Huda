@@ -1373,11 +1373,7 @@ interface PrayerHostApi {
   fun acknowledgeHistory(cursor: Long, callback: (Result<Unit>) -> Unit)
   fun getLegacyInventory(ids: List<Long>, callback: (Result<List<EventData>>) -> Unit)
   fun suppressUnmappedLegacy(ids: List<Long>, callback: (Result<Unit>) -> Unit)
-  /**
-   * Everything flutter_local_notifications scheduled in Huda 4.3.0 and
-   * earlier and still holds. `prayer` is empty for a prayer, `standard`
-   * otherwise.
-   */
+  /** Lists stored plugin alarms. `prayer` is empty for a prayer, `standard` otherwise. */
   fun getLegacyNotifications(callback: (Result<List<EventData>>) -> Unit)
   /** Cancels these old alarms and forgets them. */
   fun cancelLegacyNotifications(ids: List<Long>, callback: (Result<Unit>) -> Unit)
@@ -1410,6 +1406,12 @@ interface PrayerHostApi {
   fun getReminders(callback: (Result<List<ReminderData>>) -> Unit)
   /** The payload of a reminder tapped since the last call, once. */
   fun takeReminderTap(callback: (Result<String?>) -> Unit)
+  /**
+   * How the Adhan alarm screen looks and speaks (palette colours, digits,
+   * clock words and dated text), as JSON from Huda's settings. Kept in
+   * device-protected storage so the screen has it before the first unlock.
+   */
+  fun setAlarmLook(json: String, callback: (Result<Unit>) -> Unit)
 
   companion object {
     /** The codec used by PrayerHostApi. */
@@ -2167,6 +2169,25 @@ interface PrayerHostApi {
               } else {
                 val data = result.getOrNull()
                 reply.reply(PrayerApiPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.huda_notifications.PrayerHostApi.setAlarmLook$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val jsonArg = args[0] as String
+            api.setAlarmLook(jsonArg) { result: Result<Unit> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(PrayerApiPigeonUtils.wrapError(error))
+              } else {
+                reply.reply(PrayerApiPigeonUtils.wrapResult(null))
               }
             }
           }

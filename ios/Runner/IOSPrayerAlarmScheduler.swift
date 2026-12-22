@@ -45,13 +45,18 @@ struct IOSPrayerAlarmScheduler {
     if #available(iOS 26.0, *) {
       let event = occurrence.eventDictionary
       let title = LocalizedStringResource(stringLiteral: event["title"] as? String ?? "Prayer alarm")
-      // The secondary button fill and the Lock Screen title use the app's
-      // theme color; white text reads on every theme's primary.
-      let tint = (event["tint"] as? String).flatMap { UInt32($0, radix: 16) }.map {
-        Color(red: Double($0 >> 16 & 0xFF) / 255, green: Double($0 >> 8 & 0xFF) / 255, blue: Double($0 & 0xFF) / 255)
-      } ?? .teal
+      // The Adhan alarm's voice ("Lantern light"): the palette's gilt fills
+      // the secondary button and colours the Lock Screen title; the deep
+      // palette tone writes on it. Huda's default gilt and teal until sent.
+      func color(_ key: String) -> Color? {
+        (event[key] as? String).flatMap { UInt32($0, radix: 16) }.map {
+          Color(red: Double($0 >> 16 & 0xFF) / 255, green: Double($0 >> 8 & 0xFF) / 255, blue: Double($0 & 0xFF) / 255)
+        }
+      }
+      let tint = color("tint") ?? Color(red: 0xDE / 255, green: 0xCB / 255, blue: 0x7C / 255)
+      let ink = color("ink") ?? Color(red: 0x0B / 255, green: 0x2D / 255, blue: 0x2B / 255)
       let open = AlarmButton(text: LocalizedStringResource(stringLiteral: event["openApp"] as? String ?? "Open Huda"),
-        textColor: .white, systemImageName: "moon.stars.fill")
+        textColor: ink, systemImageName: "moon.stars.fill")
       let alert: AlarmPresentation.Alert
       let sahur = occurrence.kind == "sahur"
       if #available(iOS 26.1, *) { alert = .init(title: title, secondaryButton: sahur ? nil : open, secondaryButtonBehavior: sahur ? nil : .custom) }

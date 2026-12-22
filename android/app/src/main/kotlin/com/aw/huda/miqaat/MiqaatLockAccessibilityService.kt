@@ -62,7 +62,8 @@ class MiqaatLockAccessibilityService : AccessibilityService() {
         val packageName = event.packageName?.toString() ?: return
 
 
-        if (packageName == "com.aw.huda" ||
+        // Huda itself (any build: store, side-by-side) is never limited.
+        if (packageName == this.packageName ||
             packageName == "com.android.systemui" ||
             packageName.startsWith("com.android.launcher")
         ) {
@@ -79,8 +80,15 @@ class MiqaatLockAccessibilityService : AccessibilityService() {
 
         if (isTimeSlotCompleted(activeSlot.id)) return
 
+        // The goal was met in Huda (reported as it went to the background): the apps are open.
+        val progress = MiqaatProgress.parse(prefs.getString(MiqaatProgress.KEY, null))
+        if (progress != null && progress.slotId == activeSlot.id && progress.date == today() &&
+            (progress.completed || progress.seconds >= goalDurationMinutes * 60)) {
+            completeTimeSlot(activeSlot.id)
+            return
+        }
 
-        showLockOverlay(packageName)
+        showLockOverlay(packageName, activeSlot)
     }
 
     override fun onInterrupt() {
@@ -218,12 +226,29 @@ class MiqaatLockAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun showLockOverlay(packageName: String) {
+    private fun today() = android.icu.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+
+    /** Today's windows (at most five, as the door's lintel shows them) and how many are done. */
+    private fun todaysWindows(): Pair<Int, Int> {
+        val dayOfWeek = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
+        val iso = if (dayOfWeek == 1) 7 else dayOfWeek - 1
+        val today = timeSlots.filter { it.weekdays.isEmpty() || it.weekdays.contains(iso) }
+        val completed = if (prefs.getString(KEY_COMPLETED_SLOTS_DATE, null) == today())
+            prefs.getStringSet(KEY_COMPLETED_SLOTS, emptySet()) ?: emptySet() else emptySet()
+        return today.size.coerceIn(1, 5) to today.count { it.id in completed }.coerceAtMost(5)
+    }
+
+    private fun showLockOverlay(packageName: String, slot: TimeSlotData) {
+        val (windows, done) = todaysWindows()
         val intent = Intent(this, MiqaatLockOverlayActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
             putExtra("package_name", packageName)
             putExtra("goal_duration", goalDurationMinutes)
+            putExtra("slot_id", slot.id)
+            putExtra("slot_end", slot.endHour * 60 + slot.endMinute)
+            putExtra("windows_today", windows)
+            putExtra("windows_done", done)
         }
         startActivity(intent)
     }

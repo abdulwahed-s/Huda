@@ -15,6 +15,8 @@ class IslamicEventConfig {
   final String iconName;
   final int priority;
   final IslamicEventSource source;
+  // Local reminder shown the night before the fast and again before Fajr.
+  final int? fastingWeekday;
 
   const IslamicEventConfig({
     required this.id,
@@ -26,6 +28,7 @@ class IslamicEventConfig {
     required this.iconName,
     required this.priority,
     this.source = IslamicEventSource.remote,
+    this.fastingWeekday,
   });
 
   bool get isRemoteConfigured => source == IslamicEventSource.remote;
@@ -82,7 +85,8 @@ class IslamicEventConfig {
         other.actionRoute == actionRoute &&
         other.iconName == iconName &&
         other.priority == priority &&
-        other.source == source;
+        other.source == source &&
+        other.fastingWeekday == fastingWeekday;
   }
 
   @override
@@ -96,5 +100,6 @@ class IslamicEventConfig {
         iconName,
         priority,
         source,
+        fastingWeekday,
       );
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'quran_range.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/data/models/ayah_audio_range.dart';
 import 'package:flutter/foundation.dart';
@@ -349,7 +350,10 @@ class _AyahBottomSheetModalTabbedState
                 selected: false,
                 showCheckmark: false,
                 onSelected: (_) => widget.onShare!(
-                  _textOf(widget.currentTranslation),
+                  QuranRange.matches(widget.currentTranslation,
+                      widget.selectedTranslationId, widget.isLoadingTranslation)
+                      ? _textOf(widget.currentTranslation)
+                      : null,
                   _textOf(widget.currentTafsir),
                 ),
               ),
@@ -375,8 +379,10 @@ class _AyahBottomSheetModalTabbedState
         text = text.trim().replaceFirst(bismillah, '').trim();
       }
     }
+    final font = getQuranFonts();
     final style = context.type.ayah.copyWith(
-      fontFamily: getQuranFonts(),
+      fontFamily: font,
+      locale: font == 'uthmanic' ? const Locale('ar') : null,
       fontSize: 24,
       color: Theme.of(context).colorScheme.onSurface,
     );
@@ -638,16 +644,8 @@ class _AyahBottomSheetModalTabbedState
   }
 
   String? _textOf(tafsir.TafsirModel? model) {
-    final surahs = model?.data?.surahs;
-    if (surahs == null) return null;
-    for (final surah in surahs) {
-      if (surah.number != widget.surahNumber) continue;
-      final ayahs = surah.ayahs;
-      final i = (widget.ayah.numberInSurah ?? widget.index + 1) - 1;
-      if (ayahs == null || i < 0 || i >= ayahs.length) return null;
-      return ayahs[i].text;
-    }
-    return null;
+    final number = widget.ayah.numberInSurah ?? widget.index + 1;
+    return QuranRange.numbered(model, widget.surahNumber)[number];
   }
 
   Widget _buildBookmarkTab() => BookmarkSection(
@@ -764,6 +762,7 @@ class _AyahBottomSheetModalTabbedState
 
   Widget _buildHighlightedAyahText(String verse, List<dynamic> matchWords) {
     final scheme = Theme.of(context).colorScheme;
+    final font = getQuranFonts();
     final words = verse.split(' ');
     final highlighted = <int>{};
     for (final range in matchWords) {
@@ -791,7 +790,8 @@ class _AyahBottomSheetModalTabbedState
       ),
       textDirection: TextDirection.rtl,
       style: context.type.ayah.copyWith(
-        fontFamily: getQuranFonts(),
+        fontFamily: font,
+        locale: font == 'uthmanic' ? const Locale('ar') : null,
         fontSize: 20,
         color: scheme.onSurface,
       ),
