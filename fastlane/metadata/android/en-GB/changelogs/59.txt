@@ -1,0 +1,2 @@
+Fixed Mushaf pages failing to download.
+If your connection drops, the download now continues where it stopped.

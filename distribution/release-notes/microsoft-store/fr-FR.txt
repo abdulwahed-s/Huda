@@ -1,5 +1,2 @@
-Nouveaux réglages Chiffres et Format de l’heure : vos chiffres et l’heure 12/24 h dans toute l’app.
-Compte à rebours de la barre des tâches, panneau de prière et mode concentration repensés.
-Huda ne demande plus la localisation avant que vous choisissiez de l’utiliser.
-Le vendredi affiche désormais Joumou’a, et les comptes à rebours défilent en direct.
-Thèmes d’accueil rafraîchis, et vous pouvez modifier la liste d’hier.
+Correction de l’échec du téléchargement des pages du Mushaf.
+Si la connexion est coupée, le téléchargement reprend désormais là où il s’était arrêté.

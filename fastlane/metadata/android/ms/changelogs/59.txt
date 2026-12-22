@@ -1,0 +1,2 @@
+Membaiki masalah halaman Mushaf gagal dimuat turun.
+Jika sambungan terputus, muat turun kini disambung dari tempat ia terhenti.

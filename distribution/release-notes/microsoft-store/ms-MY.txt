@@ -1,5 +1,2 @@
-Tetapan Angka dan Format masa baharu: pilih digit dan masa 12/24 jam di seluruh aplikasi.
-Kiraan detik bar tugas, panel solat dan mod fokus direka semula.
-Huda tidak lagi meminta lokasi sebelum anda memilih untuk menggunakannya.
-Hari Jumaat kini memaparkan Jumaat, dan kiraan detik bergerak secara langsung.
-Tema halaman utama diperbaharui, dan anda boleh mengemas kini senarai semak semalam.
+Membaiki masalah halaman Mushaf gagal dimuat turun.
+Jika sambungan terputus, muat turun kini disambung dari tempat ia terhenti.

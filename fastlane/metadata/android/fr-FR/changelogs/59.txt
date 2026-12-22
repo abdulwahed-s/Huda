@@ -1,0 +1,2 @@
+Correction de l’échec du téléchargement des pages du Mushaf.
+Si la connexion est coupée, le téléchargement reprend désormais là où il s’était arrêté.

@@ -1,6 +1,2 @@
-Neue Einstellungen für Ziffern und Zeitformat: Ziffern und 12/24-Stunden-Zeit für die ganze App wählen.
-Neu gestaltete Gebets- und Koran-Widgets und ein neuer Miqaat-Schutz.
-Freitags steht jetzt Dschumu'a in Hinweisen und Widgets.
-Siri und Kurzbefehle antworten jetzt in deiner Sprache.
-Überarbeitete Startseiten-Designs, und die Checkliste von gestern lässt sich noch bearbeiten.
-Abgeschnittene Gebetsnamen in Sperrbildschirm-Widgets behoben.
+Behoben: Mushaf-Seiten ließen sich nicht herunterladen.
+Bricht die Verbindung ab, wird der Download jetzt an derselben Stelle fortgesetzt.

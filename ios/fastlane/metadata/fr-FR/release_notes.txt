@@ -1,6 +1,2 @@
-Nouveaux réglages Chiffres et Format de l’heure : vos chiffres et l’heure 12/24 h dans toute l’app.
-Widgets de prière et du Coran repensés, et un nouveau bouclier Miqaat.
-Le vendredi affiche désormais Joumou’a dans les alertes et les widgets.
-Siri et Raccourcis répondent désormais dans votre langue.
-Thèmes d’accueil rafraîchis, et vous pouvez modifier la liste d’hier.
-Correction des noms de prière tronqués dans les widgets de l’écran verrouillé.
+Correction de l’échec du téléchargement des pages du Mushaf.
+Si la connexion est coupée, le téléchargement reprend désormais là où il s’était arrêté.

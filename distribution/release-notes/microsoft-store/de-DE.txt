@@ -1,5 +1,2 @@
-Neue Einstellungen für Ziffern und Zeitformat: Ziffern und 12/24-Stunden-Zeit für die ganze App wählen.
-Neu gestalteter Taskleisten-Countdown, Gebetsbereich und Fokusmodus.
-Huda fragt nicht mehr nach dem Standort, bevor du ihn nutzen willst.
-Freitags steht jetzt Dschumu'a, und Countdowns laufen live.
-Überarbeitete Startseiten-Designs, und die Checkliste von gestern lässt sich noch bearbeiten.
+Behoben: Mushaf-Seiten ließen sich nicht herunterladen.
+Bricht die Verbindung ab, wird der Download jetzt an derselben Stelle fortgesetzt.

@@ -1,6 +1,2 @@
-New Numerals and Time format settings: choose your digits and 12/24-hour time across the app.
-Redesigned Prayer and Quran widgets, and a new Miqaat shield.
-Fridays now show Jumu'ah in alerts and widgets.
-Siri and Shortcuts now answer in your language.
-Refreshed Home themes, and you can update yesterday's checklist.
-Fixed prayer names being cut off in Lock Screen widgets.
+Fixed Mushaf pages failing to download.
+If your connection drops, the download now continues where it stopped.

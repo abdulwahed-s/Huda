@@ -1,5 +1,2 @@
-New Numerals and Time format settings: choose your digits and 12/24-hour time across the app.
-Redesigned Prayer and Quran widgets, menu bar prayer times and Focus panel.
-Huda now tells you what will stop before you quit.
-Fridays now show Jumu'ah, and countdowns tick live.
-Refreshed Home themes, and you can update yesterday's checklist.
+Fixed Mushaf pages failing to download.
+If your connection drops, the download now continues where it stopped.
