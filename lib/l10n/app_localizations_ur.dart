@@ -2223,6 +2223,32 @@ class AppLocalizationsUr extends AppLocalizations {
   String get whatsNew510Feature3 => 'خرابیوں کی اصلاح اور استحکام میں بہتری۔';
 
   @override
+  String get whatsNew520Feature1 =>
+      'منتخب کریں کہ Huda میں نمبر اور اوقات کیسے دکھیں: عربی، اردو، بنگالی یا مغربی ہندسے، 12 یا 24 گھنٹے کے فارمیٹ میں۔';
+
+  @override
+  String get whatsNew520Feature2Mobile => 'نئے ڈیزائن کے نماز اور قرآن وجٹس۔';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'نئے ڈیزائن کے نماز اور قرآن وجٹس، مینو بار اور نماز پینل۔';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'نئے ڈیزائن کا ٹاسک بار کاؤنٹ ڈاؤن اور نماز پینل۔';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'جمعہ کے دن اب جمعہ دکھایا جاتا ہے، اور کاؤنٹ ڈاؤن براہِ راست چلتے ہیں۔';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'دو ہوم تھیمز کو نیا روپ دیا گیا، اور اب آپ کل کی چیک لسٹ اپڈیٹ کر سکتے ہیں۔';
+
+  @override
+  String get whatsNew520Feature5 => 'خرابیوں کی اصلاح اور استحکام میں بہتری۔';
+
+  @override
   String showingDownloadedBooks(int count) {
     return '$count ڈاؤن لوڈ کی گئی کتابیں دکھا رہا ہے';
   }

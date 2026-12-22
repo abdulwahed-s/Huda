@@ -2233,6 +2233,34 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hata düzeltmeleri ve kararlılık iyileştirmeleri.';
 
   @override
+  String get whatsNew520Feature1 =>
+      'Huda\'da sayıların ve saatlerin görünümünü seçin: Arapça, Urduca, Bengalce veya Batı rakamları, 12 ya da 24 saat biçiminde.';
+
+  @override
+  String get whatsNew520Feature2Mobile =>
+      'Yeniden tasarlanan Namaz ve Kur\'an widget\'ları.';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'Yeniden tasarlanan Namaz ve Kur\'an widget\'ları, menü çubuğu ve namaz paneli.';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'Yeniden tasarlanan görev çubuğu geri sayımı ve namaz paneli.';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'Cuma günleri artık Cuma yazıyor, geri sayımlar canlı ilerliyor.';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'İki ana sayfa teması yenilendi, artık dünün kontrol listesini de güncelleyebilirsiniz.';
+
+  @override
+  String get whatsNew520Feature5 =>
+      'Hata düzeltmeleri ve kararlılık iyileştirmeleri.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'İndirilen $count kitap gösteriliyor';
   }

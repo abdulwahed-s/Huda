@@ -4176,6 +4176,48 @@ abstract class AppLocalizations {
   /// **'Bug fixes and stability improvements.'**
   String get whatsNew510Feature3;
 
+  /// What's new feature 1 for v5.2.0 (Numerals and Time format)
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how numbers and times look across Huda: Arabic, Urdu, Bengali or Western digits, in 12- or 24-hour time.'**
+  String get whatsNew520Feature1;
+
+  /// What's new feature 2 for v5.2.0 (Android and iOS widgets)
+  ///
+  /// In en, this message translates to:
+  /// **'Redesigned Prayer and Quran widgets.'**
+  String get whatsNew520Feature2Mobile;
+
+  /// What's new feature 2 for v5.2.0 (macOS widgets and menu bar)
+  ///
+  /// In en, this message translates to:
+  /// **'Redesigned Prayer and Quran widgets, menu bar and prayer panel.'**
+  String get whatsNew520Feature2macOS;
+
+  /// What's new feature 2 for v5.2.0 (Windows taskbar and flyout)
+  ///
+  /// In en, this message translates to:
+  /// **'A redesigned taskbar countdown and prayer panel.'**
+  String get whatsNew520Feature2Windows;
+
+  /// What's new feature 3 for v5.2.0 (Jumu'ah and live countdowns)
+  ///
+  /// In en, this message translates to:
+  /// **'Fridays now show Jumu\'ah, and countdowns tick live.'**
+  String get whatsNew520Feature3;
+
+  /// What's new feature 4 for v5.2.0 (Home themes and checklist)
+  ///
+  /// In en, this message translates to:
+  /// **'Two refreshed Home themes, and you can now update yesterday\'s checklist.'**
+  String get whatsNew520Feature4;
+
+  /// What's new feature 5 for v5.2.0 (bug fixes)
+  ///
+  /// In en, this message translates to:
+  /// **'Bug fixes and stability improvements.'**
+  String get whatsNew520Feature5;
+
   /// Shows the number of available downloaded books
   ///
   /// In en, this message translates to:

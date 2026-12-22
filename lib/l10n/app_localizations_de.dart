@@ -2256,6 +2256,34 @@ class AppLocalizationsDe extends AppLocalizations {
       'Fehlerbehebungen und Stabilitätsverbesserungen.';
 
   @override
+  String get whatsNew520Feature1 =>
+      'Wähle, wie Zahlen und Zeiten in Huda aussehen: arabische, urdu, bengalische oder westliche Ziffern, im 12- oder 24-Stunden-Format.';
+
+  @override
+  String get whatsNew520Feature2Mobile =>
+      'Neu gestaltete Gebets- und Koran-Widgets.';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'Neu gestaltete Gebets- und Koran-Widgets, Menüleiste und Gebetsbereich.';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'Ein neu gestalteter Taskleisten-Countdown und Gebetsbereich.';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'Freitags steht jetzt Dschumu\'a, und Countdowns laufen live.';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'Zwei überarbeitete Startseiten-Designs, und die Checkliste von gestern lässt sich jetzt noch bearbeiten.';
+
+  @override
+  String get whatsNew520Feature5 =>
+      'Fehlerbehebungen und Stabilitätsverbesserungen.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Zeige $count heruntergeladene Bücher';
   }

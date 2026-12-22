@@ -2199,6 +2199,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whatsNew510Feature3 => 'إصلاحات للأخطاء وتحسينات في الثبات.';
 
   @override
+  String get whatsNew520Feature1 =>
+      'اختر شكل الأرقام والأوقات في هُدَى: أرقام عربية أو أردية أو بنغالية أو غربية، بنظام 12 أو 24 ساعة.';
+
+  @override
+  String get whatsNew520Feature2Mobile => 'تصميم جديد لأدوات الصلاة والقرآن.';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'تصميم جديد لأدوات الصلاة والقرآن، ولشريط القوائم ولوحة الصلاة.';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'تصميم جديد لعدّاد شريط المهام ولوحة الصلاة.';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'يظهر اسم «الجمعة» الآن يوم الجمعة، والعدّ التنازلي يتحرك مباشرة.';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'نمطان متجدّدان للرئيسية، ويمكنك الآن تعديل قائمة مهام الأمس.';
+
+  @override
+  String get whatsNew520Feature5 => 'إصلاحات للأخطاء وتحسينات في الثبات.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'عرض $count من الكتب المحمّلة';
   }

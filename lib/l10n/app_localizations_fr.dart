@@ -2266,6 +2266,34 @@ class AppLocalizationsFr extends AppLocalizations {
       'Corrections de bugs et amélioration de la stabilité.';
 
   @override
+  String get whatsNew520Feature1 =>
+      'Choisissez l’affichage des nombres et des heures dans Huda : chiffres arabes, ourdou, bengalis ou occidentaux, au format 12 ou 24 heures.';
+
+  @override
+  String get whatsNew520Feature2Mobile =>
+      'Widgets de prière et du Coran repensés.';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'Widgets de prière et du Coran, barre des menus et panneau de prière repensés.';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'Compte à rebours de la barre des tâches et panneau de prière repensés.';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'Le vendredi affiche désormais Joumou’a, et les comptes à rebours défilent en direct.';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'Deux thèmes d’accueil rafraîchis, et vous pouvez désormais modifier la liste d’hier.';
+
+  @override
+  String get whatsNew520Feature5 =>
+      'Corrections de bugs et amélioration de la stabilité.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Affichage de $count livres téléchargés';
   }

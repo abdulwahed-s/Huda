@@ -2234,6 +2234,34 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pembaikan pepijat dan peningkatan kestabilan.';
 
   @override
+  String get whatsNew520Feature1 =>
+      'Pilih rupa nombor dan masa dalam Huda: digit Arab, Urdu, Bengali atau Barat, dalam format 12 atau 24 jam.';
+
+  @override
+  String get whatsNew520Feature2Mobile =>
+      'Widget Solat dan al-Quran direka semula.';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'Widget Solat dan al-Quran, bar menu dan panel solat direka semula.';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'Kiraan detik bar tugas dan panel solat direka semula.';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'Hari Jumaat kini memaparkan Jumaat, dan kiraan detik bergerak secara langsung.';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'Dua tema halaman utama diperbaharui, dan anda kini boleh mengemas kini senarai semak semalam.';
+
+  @override
+  String get whatsNew520Feature5 =>
+      'Pembaikan pepijat dan peningkatan kestabilan.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Menunjukkan $count buku yang dimuat turun';
   }

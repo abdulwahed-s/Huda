@@ -2224,6 +2224,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatsNew510Feature3 => 'Bug fixes and stability improvements.';
 
   @override
+  String get whatsNew520Feature1 =>
+      'Choose how numbers and times look across Huda: Arabic, Urdu, Bengali or Western digits, in 12- or 24-hour time.';
+
+  @override
+  String get whatsNew520Feature2Mobile =>
+      'Redesigned Prayer and Quran widgets.';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'Redesigned Prayer and Quran widgets, menu bar and prayer panel.';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'A redesigned taskbar countdown and prayer panel.';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'Fridays now show Jumu\'ah, and countdowns tick live.';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'Two refreshed Home themes, and you can now update yesterday\'s checklist.';
+
+  @override
+  String get whatsNew520Feature5 => 'Bug fixes and stability improvements.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Showing $count downloaded books';
   }

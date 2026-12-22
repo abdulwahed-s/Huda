@@ -2235,6 +2235,33 @@ class AppLocalizationsRu extends AppLocalizations {
       'Исправления ошибок и повышение стабильности.';
 
   @override
+  String get whatsNew520Feature1 =>
+      'Выберите, как выглядят числа и время в Huda: арабские, урду, бенгальские или западные цифры, 12- или 24-часовой формат.';
+
+  @override
+  String get whatsNew520Feature2Mobile => 'Новые виджеты молитв и Корана.';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'Новые виджеты молитв и Корана, строка меню и панель молитв.';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'Новые обратный отсчёт на панели задач и панель молитв.';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'По пятницам теперь указан Джума, а обратный отсчёт идёт в реальном времени.';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'Две обновлённые темы главного экрана, а вчерашний список теперь можно изменить.';
+
+  @override
+  String get whatsNew520Feature5 =>
+      'Исправления ошибок и повышение стабильности.';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'Показано $count загруженных книг';
   }

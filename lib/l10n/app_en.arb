@@ -2444,6 +2444,34 @@
   "@whatsNew510Feature3": {
     "description": "What's new feature 3 for v5.1.0 (bug fixes)"
   },
+  "whatsNew520Feature1": "Choose how numbers and times look across Huda: Arabic, Urdu, Bengali or Western digits, in 12- or 24-hour time.",
+  "@whatsNew520Feature1": {
+    "description": "What's new feature 1 for v5.2.0 (Numerals and Time format)"
+  },
+  "whatsNew520Feature2Mobile": "Redesigned Prayer and Quran widgets.",
+  "@whatsNew520Feature2Mobile": {
+    "description": "What's new feature 2 for v5.2.0 (Android and iOS widgets)"
+  },
+  "whatsNew520Feature2macOS": "Redesigned Prayer and Quran widgets, menu bar and prayer panel.",
+  "@whatsNew520Feature2macOS": {
+    "description": "What's new feature 2 for v5.2.0 (macOS widgets and menu bar)"
+  },
+  "whatsNew520Feature2Windows": "A redesigned taskbar countdown and prayer panel.",
+  "@whatsNew520Feature2Windows": {
+    "description": "What's new feature 2 for v5.2.0 (Windows taskbar and flyout)"
+  },
+  "whatsNew520Feature3": "Fridays now show Jumu'ah, and countdowns tick live.",
+  "@whatsNew520Feature3": {
+    "description": "What's new feature 3 for v5.2.0 (Jumu'ah and live countdowns)"
+  },
+  "whatsNew520Feature4": "Two refreshed Home themes, and you can now update yesterday's checklist.",
+  "@whatsNew520Feature4": {
+    "description": "What's new feature 4 for v5.2.0 (Home themes and checklist)"
+  },
+  "whatsNew520Feature5": "Bug fixes and stability improvements.",
+  "@whatsNew520Feature5": {
+    "description": "What's new feature 5 for v5.2.0 (bug fixes)"
+  },
   "showingDownloadedBooks": "Showing {count} downloaded books",
   "@showingDownloadedBooks": {
     "description": "Shows the number of available downloaded books",

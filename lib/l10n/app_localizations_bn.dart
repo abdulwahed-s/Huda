@@ -2233,6 +2233,32 @@ class AppLocalizationsBn extends AppLocalizations {
   String get whatsNew510Feature3 => 'বাগ সংশোধন ও স্থিতিশীলতার উন্নতি।';
 
   @override
+  String get whatsNew520Feature1 =>
+      'Huda-তে সংখ্যা ও সময় কেমন দেখাবে বেছে নিন: আরবি, উর্দু, বাংলা বা পশ্চিমা অঙ্ক, ১২ বা ২৪ ঘণ্টার সময়ে।';
+
+  @override
+  String get whatsNew520Feature2Mobile => 'নতুন ডিজাইনের নামাজ ও কুরআন উইজেট।';
+
+  @override
+  String get whatsNew520Feature2macOS =>
+      'নতুন ডিজাইনের নামাজ ও কুরআন উইজেট, মেনু বার ও নামাজ প্যানেল।';
+
+  @override
+  String get whatsNew520Feature2Windows =>
+      'নতুন ডিজাইনের টাস্কবার কাউন্টডাউন ও নামাজ প্যানেল।';
+
+  @override
+  String get whatsNew520Feature3 =>
+      'শুক্রবারে এখন জুমা দেখায়, আর কাউন্টডাউন সরাসরি চলে।';
+
+  @override
+  String get whatsNew520Feature4 =>
+      'নতুন রূপে দুটি হোম থিম, আর এখন গতকালের চেকলিস্ট হালনাগাদ করতে পারবেন।';
+
+  @override
+  String get whatsNew520Feature5 => 'বাগ সংশোধন ও স্থিতিশীলতার উন্নতি।';
+
+  @override
   String showingDownloadedBooks(int count) {
     return 'ডাউনলোড করা $count বই দেখানো হচ্ছে';
   }

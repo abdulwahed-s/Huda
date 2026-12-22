@@ -1258,6 +1258,13 @@
   "whatsNew510Feature2iOS": "تنزيلات الأذان تعمل الآن مع كل المؤذنين.",
   "whatsNew510FeatureCrashReportsFoss": "يمكنك الآن اختيار إرسال تقارير الأعطال لمساعدتنا في إصلاح المشكلات. غيّر ذلك متى شئت من الإعدادات.",
   "whatsNew510Feature3": "إصلاحات للأخطاء وتحسينات في الثبات.",
+  "whatsNew520Feature1": "اختر شكل الأرقام والأوقات في هُدَى: أرقام عربية أو أردية أو بنغالية أو غربية، بنظام 12 أو 24 ساعة.",
+  "whatsNew520Feature2Mobile": "تصميم جديد لأدوات الصلاة والقرآن.",
+  "whatsNew520Feature2macOS": "تصميم جديد لأدوات الصلاة والقرآن، ولشريط القوائم ولوحة الصلاة.",
+  "whatsNew520Feature2Windows": "تصميم جديد لعدّاد شريط المهام ولوحة الصلاة.",
+  "whatsNew520Feature3": "يظهر اسم «الجمعة» الآن يوم الجمعة، والعدّ التنازلي يتحرك مباشرة.",
+  "whatsNew520Feature4": "نمطان متجدّدان للرئيسية، ويمكنك الآن تعديل قائمة مهام الأمس.",
+  "whatsNew520Feature5": "إصلاحات للأخطاء وتحسينات في الثبات.",
   "showingDownloadedBooks": "عرض {count} من الكتب المحمّلة",
   "@showingDownloadedBooks": {
     "description": "Shows the number of available downloaded books",
