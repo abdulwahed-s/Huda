@@ -6,13 +6,14 @@ import 'dart:isolate';
 import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show debugPrint, kIsWeb, visibleForTesting;
 import 'package:flutter/painting.dart' show Offset, Rect;
 import 'package:path_provider/path_provider.dart';
 
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/diagnostics/crash_reporter.dart';
-import 'package:huda/core/keys/hadith_key.dart';
+import 'package:huda/core/keys/files_host.dart';
 import 'package:huda/core/services/active_downloads.dart';
 
 /// Downloadable Mushaf page-image packs, rendered from the KFGQPC V4 fonts
@@ -71,8 +72,7 @@ enum MushafPack {
 
   String get cacheKey => 'mushaf_pack_${id}_installed';
 
-  String get baseUrl =>
-      '$supabaseUrl/storage/v1/object/public/Quran/mushaf/v1/$id';
+  String get baseUrl => '$hudaFilesUrl/mushaf/v1/$id';
 }
 
 enum MushafPackStatus { idle, downloading, extracting, loading, ready, error }
@@ -215,6 +215,7 @@ class MushafPackPart {
   const MushafPackPart(this.file, this.bytes, this.sha256);
 }
 
+/// Downloads [url] to [savePath], continuing a partial file already there.
 typedef MushafPackDownloader =
     Future<void> Function(
       String url,
@@ -229,6 +230,7 @@ typedef MushafPackDownloader =
 /// a staging directory, and only then replaces the installed pack.
 class MushafPackService {
   static const _layoutFile = 'layout.json';
+  static const _partialLifetime = Duration(days: 7);
 
   final MushafPack pack;
   final CacheHelper _cache;
@@ -323,7 +325,8 @@ class MushafPackService {
     } catch (_) {}
   }
 
-  /// Staging and part zips left by an install the app was killed during.
+  /// Staging left by an install the app was killed during, and part zips that
+  /// are no longer needed. Recent zips stay: the next download resumes them.
   Future<void> _removeInterruptedInstall() async {
     try {
       final staging = Directory('${_packDir!.path}.partial');
@@ -331,7 +334,11 @@ class MushafPackService {
       final temp = await _tempDirectory();
       for (final part in ['01', '02']) {
         final zip = File('${temp.path}/${pack.id}_$part.zip');
-        if (await zip.exists()) await zip.delete();
+        if (!await zip.exists()) continue;
+        final age = DateTime.now().difference(await zip.lastModified());
+        if (wasPreviouslyInstalled || age > _partialLifetime) {
+          await zip.delete();
+        }
       }
     } catch (error) {
       debugPrint('MushafPackService(${pack.id}): cleanup error: $error');
@@ -374,17 +381,27 @@ class MushafPackService {
         for (final part in parts) {
           final zip = File('${temp.path}/${part.file}');
           zips.add(zip);
-          await _download('${pack.baseUrl}/${part.file}', zip.path, (
-            received,
-            _,
-          ) {
-            _emit(
-              MushafPackState.downloading(
-                ((completedBytes + received) / totalBytes).clamp(0.0, 1.0),
-              ),
-            );
-          });
-          await _verify(zip, part);
+          final saved = await zip.exists() ? await zip.length() : 0;
+          if (saved > part.bytes) await zip.delete();
+          if (saved != part.bytes) {
+            await _download('${pack.baseUrl}/${part.file}', zip.path, (
+              received,
+              _,
+            ) {
+              _emit(
+                MushafPackState.downloading(
+                  ((completedBytes + received) / totalBytes).clamp(0.0, 1.0),
+                ),
+              );
+            });
+          }
+          try {
+            await _verify(zip, part);
+          } catch (_) {
+            // Resuming a damaged file would only fail again.
+            if (await zip.exists()) await zip.delete();
+            rethrow;
+          }
           completedBytes += part.bytes;
         }
 
@@ -398,13 +415,13 @@ class MushafPackService {
         final installed = _packDir!;
         if (await installed.exists()) await installed.delete(recursive: true);
         await staging.rename(installed.path);
-      } catch (_) {
-        if (await staging.exists()) await staging.delete(recursive: true);
-        rethrow;
-      } finally {
         for (final zip in zips) {
           if (await zip.exists()) await zip.delete();
         }
+      } catch (_) {
+        // The zips stay, so a retry continues where this one stopped.
+        if (await staging.exists()) await staging.delete(recursive: true);
+        rethrow;
       }
 
       _emit(const MushafPackState.loading());
@@ -511,5 +528,65 @@ Future<void> _dioDownload(
   String savePath,
   void Function(int received, int total) onProgress,
 ) => ActiveDownloads.track(
-  () => Dio().download(url, savePath, onReceiveProgress: onProgress),
+  () => downloadResumable(url, File(savePath), onProgress: onProgress),
 );
+
+/// Appends to [file] from where it stopped. A server that ignores the range,
+/// or a range it cannot serve, starts the file again.
+@visibleForTesting
+Future<void> downloadResumable(
+  String url,
+  File file, {
+  void Function(int received, int total)? onProgress,
+}) async {
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 20),
+      receiveTimeout: const Duration(seconds: 30),
+      responseType: ResponseType.stream,
+      validateStatus: (status) =>
+          status == 200 || status == 206 || status == 416,
+    ),
+  );
+  try {
+    var offset = await file.exists() ? await file.length() : 0;
+    var response = await dio.get<ResponseBody>(url, options: _from(offset));
+    final resumed =
+        response.statusCode == 206 &&
+        (response.headers.value('content-range') ?? '').startsWith(
+          'bytes $offset-',
+        );
+    if (offset > 0 && !resumed) {
+      offset = 0;
+      if (response.statusCode != 200) {
+        response = await dio.get<ResponseBody>(url);
+      }
+    }
+    if (offset == 0 && response.statusCode != 200) {
+      throw HttpException(
+        'Unexpected status ${response.statusCode}',
+        uri: Uri.parse(url),
+      );
+    }
+    final body = response.data!;
+    final total = body.contentLength < 0 ? -1 : offset + body.contentLength;
+    var received = offset;
+    final output = await file.open(
+      mode: offset > 0 ? FileMode.append : FileMode.write,
+    );
+    try {
+      await for (final chunk in body.stream) {
+        await output.writeFrom(chunk);
+        received += chunk.length;
+        onProgress?.call(received, total);
+      }
+    } finally {
+      await output.close();
+    }
+  } finally {
+    dio.close(force: true);
+  }
+}
+
+Options _from(int offset) =>
+    Options(headers: {if (offset > 0) 'range': 'bytes=$offset-'});
