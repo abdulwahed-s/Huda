@@ -1,12 +1,16 @@
-## What's new in 5.1.0
+## What's new in 5.2.0
 
-- Step-by-step first-run prayer setup: place → prayer alerts → reliable delivery, with "Not now" on each step.
-- Location: permission is asked before location services; Prayer, onboarding, and Qibla continue automatically after returning from Settings.
-- Crash reporting on every platform (Dart errors, native crashes, prayer-alert failures). On by default in store builds; opt-in in the Android FOSS build.
-- Android: fixed "Huda couldn't start" on Huawei/EMUI phones caused by app preloading; Restart now fully restarts the app.
-- Android: the prayer alarm settings show when the full-screen alarm permission is missing.
-- iOS: fixed Adhan downloads failing with a misleading "Not enough storage" error.
-- Notification taps and quick actions that arrive during startup are no longer lost.
-- Quran: recovers from interrupted or failed ayah audio loads.
-- Windows and Linux: prayer companion and connectivity failures are handled instead of failing silently.
-- Stability fixes across onboarding, permissions, theme/widget refresh, and language switching.
+- App-wide Numerals (Automatic/Western/Arabic/Urdu/Bengali) and Time format (Automatic/12h/24h) settings, applied to the app, notifications, widgets, Siri/Shortcuts and desktop companions; bundled Bengali numeral font.
+- Animated, accessible countdowns everywhere (Home, Prayer, Ramadan, Miqaat, reminders, time pickers).
+- Jumu'ah labels resolved by the scheduled date in alerts, advance reminders, widgets and the Android Adhan.
+- Widgets: redesigned Prayer and Quran widgets on Android, iOS and macOS; Android widgets fit the launcher's exact cell sizes and redraw without waking the device.
+- Android: redesigned full-screen Adhan, persistent countdown notification and Miqaat Lock overlay; vector notification icons; full-screen Adhan preserved on Xiaomi; compatibility fixes for older Android versions.
+- iOS: redesigned Miqaat shield; localized Siri and Shortcuts answers; fixed clipped Lock Screen prayer names; prayer-store locks are safe during suspension.
+- macOS: redesigned menu bar and Focus surfaces; the quit prompt explains what stops; recovers damaged prayer ledgers; keeps notification capacity free for reminders.
+- Windows: almanac-style prayer flyout, redesigned Focus with mode preview, localized/repositioned taskbar countdown; no unsolicited location prompts; MSIX asset and companion reload fixes.
+- High-latitude/polar prayer times aligned across Dart, Android, iOS and Windows.
+- Home: redesigned Path of Prayer and Quran Journey themes.
+- Checklist: edit yesterday until midnight; week and month streak milestones.
+- Athkar reminders open the morning/evening chapter; search matches normalized and localized names.
+- Engraved dialogs, sheets and toasts; refreshed Quran emblem and audio artwork.
+- Fixes: zakat zero state, PDF reading position, fasting iftar→imsaak interval, rating prompt timing.
