@@ -139,14 +139,20 @@ struct PrayerAccessoryPathView: View {
             : entry.followingPrayer.flatMap { p in entry.followingPrayerDate.map { (p, $0) } }
         VStack(spacing: 2) {
             HStack(alignment: .lastTextBaseline, spacing: 4) {
-                if let before { Text(format.prayerName(before.0, on: before.1)).font(.system(size: 12)).opacity(0.8) }
+                // The rules are the most flexible children, so without
+                // priorities the HStack splits the width evenly and the
+                // coming prayer (the widest label) is cut first. The coming
+                // prayer claims its width first, then its neighbours, and
+                // the rules take what is left.
+                if let before { Text(format.prayerName(before.0, on: before.1)).font(.system(size: 12)).opacity(0.8).layoutPriority(1) }
                 rule
                 HStack(spacing: 3) {
                     PrayerRoseMark(size: 8)
                     Text(entry.targetName).font(.system(size: 15, weight: .bold))
                 }
+                .layoutPriority(2)
                 rule
-                if let after { Text(format.prayerName(after.0, on: after.1)).font(.system(size: 12)).opacity(0.8) }
+                if let after { Text(format.prayerName(after.0, on: after.1)).font(.system(size: 12)).opacity(0.8).layoutPriority(1) }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -178,20 +184,24 @@ struct PrayerAccessoryAlmanacView: View {
             .padding(.trailing, 2)
             Rectangle().frame(width: 1).opacity(0.35).padding(.vertical, 6)
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(entry.targetName).font(.system(size: 15, weight: .bold))
-                    if let date = entry.displayedPrayerDate {
-                        accessoryTime(format, date, size: 13, weight: .medium)
-                    }
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                // One Text, not an HStack: split across two views, the
+                // name was offered only part of the width and truncated
+                // ("Magh…"); as one run the whole line scales together.
+                nameAndTime(format)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 accessoryCountdown(entry, size: 15, weight: .medium).opacity(0.9)
                 Text(day["hijriShort"] ?? "").font(.system(size: 10.5)).opacity(0.7).lineLimit(1)
             }
             Spacer(minLength: 0)
         }
         .environment(\.layoutDirection, entry.rtl ? .rightToLeft : .leftToRight)
+    }
+
+    private func nameAndTime(_ format: PrayerWidgetFormat) -> Text {
+        let name = Text(entry.targetName).font(.system(size: 15, weight: .bold))
+        guard let date = entry.displayedPrayerDate else { return name }
+        return name + Text(" ").font(.system(size: 13)) + accessoryTime(format, date, size: 13, weight: .medium)
     }
 }
 
