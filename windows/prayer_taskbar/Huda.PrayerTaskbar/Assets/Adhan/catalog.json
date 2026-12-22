@@ -3,7 +3,7 @@
   "audio_version": "v2",
   "generated_at": "2026-10-26T09:31:57+00:00",
   "bucket": "athan",
-  "base_url": "https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan",
+  "base_url": "https://files.awrs.me/athan",
   "full_playback_platforms": [
     "android",
     "ios",
@@ -50,7 +50,7 @@
       },
       "full": {
         "path": "v2/mishary-rashid-alafasy/full.mp3",
-        "url": "https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/v2/mishary-rashid-alafasy/full.mp3",
+        "url": "https://files.awrs.me/athan/v2/mishary-rashid-alafasy/full.mp3",
         "content_type": "audio/mpeg",
         "bytes": 1704507,
         "sha256": "5b32eb5f6617f64bb7de7ea7ca37b8d3027f4060ed61b8a1cc1795d4b9a17ec7",
@@ -63,7 +63,7 @@
       },
       "notification": {
         "path": "v2/mishary-rashid-alafasy/notification.wav",
-        "url": "https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/v2/mishary-rashid-alafasy/notification.wav",
+        "url": "https://files.awrs.me/athan/v2/mishary-rashid-alafasy/notification.wav",
         "content_type": "audio/wav",
         "bytes": 715340,
         "sha256": "5d64aac7188446ed6096b77adb6c79b85fa9dcbbb5aae0ceac44aeee6fbf1b7d",
@@ -89,7 +89,7 @@
       },
       "full": {
         "path": "v2/ahmad-al-nafees/full.mp3",
-        "url": "https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/v2/ahmad-al-nafees/full.mp3",
+        "url": "https://files.awrs.me/athan/v2/ahmad-al-nafees/full.mp3",
         "content_type": "audio/mpeg",
         "bytes": 1648912,
         "sha256": "c04bb97f1687b77145bbca193170bdcdd9ab646d6586e0af0c0a8ce705f89382",
@@ -102,7 +102,7 @@
       },
       "notification": {
         "path": "v2/ahmad-al-nafees/notification.wav",
-        "url": "https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/v2/ahmad-al-nafees/notification.wav",
+        "url": "https://files.awrs.me/athan/v2/ahmad-al-nafees/notification.wav",
         "content_type": "audio/wav",
         "bytes": 563788,
         "sha256": "7f981e2de39b0354e4bf5ce7dc81fc120180fbf793a04b4438475b8ee616556b",
@@ -128,7 +128,7 @@
       },
       "full": {
         "path": "v2/ali-hassan-abd-al-khaliq/full.mp3",
-        "url": "https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/v2/ali-hassan-abd-al-khaliq/full.mp3",
+        "url": "https://files.awrs.me/athan/v2/ali-hassan-abd-al-khaliq/full.mp3",
         "content_type": "audio/mpeg",
         "bytes": 1064823,
         "sha256": "810c5f382a80eacee1c92ef069e79daca21cabf1b331ecd46455bedf417cf91c",
@@ -141,7 +141,7 @@
       },
       "notification": {
         "path": "v2/ali-hassan-abd-al-khaliq/notification.wav",
-        "url": "https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/v2/ali-hassan-abd-al-khaliq/notification.wav",
+        "url": "https://files.awrs.me/athan/v2/ali-hassan-abd-al-khaliq/notification.wav",
         "content_type": "audio/wav",
         "bytes": 842540,
         "sha256": "bd9a8b81b8fe28151460b99eb4c919b09d97bed2283fee519abb0c3fe9a3b60b",
@@ -167,7 +167,7 @@
       },
       "full": {
         "path": "v2/nasser-al-qatami/full.mp3",
-        "url": "https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/v2/nasser-al-qatami/full.mp3",
+        "url": "https://files.awrs.me/athan/v2/nasser-al-qatami/full.mp3",
         "content_type": "audio/mpeg",
         "bytes": 1018839,
         "sha256": "8cc8d6c3590b8ea3713c1a4ba510fe733a10c7592a3bf2dd6c73b366cecc0242",
@@ -180,7 +180,7 @@
       },
       "notification": {
         "path": "v2/nasser-al-qatami/notification.wav",
-        "url": "https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/v2/nasser-al-qatami/notification.wav",
+        "url": "https://files.awrs.me/athan/v2/nasser-al-qatami/notification.wav",
         "content_type": "audio/wav",
         "bytes": 928044,
         "sha256": "8ad8e22ef3a76f4f467d8cfafebc8c90f3ef65cbb377b5822bd1e12114d10e61",
@@ -206,7 +206,7 @@
       },
       "full": {
         "path": "v2/muhammad-siddiq-al-minshawi/full.mp3",
-        "url": "https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/v2/muhammad-siddiq-al-minshawi/full.mp3",
+        "url": "https://files.awrs.me/athan/v2/muhammad-siddiq-al-minshawi/full.mp3",
         "content_type": "audio/mpeg",
         "bytes": 1975977,
         "sha256": "16127a9d24a41e9cbb1090d065c3cc80122828441bceddd7fd6d22e8c338b478",
@@ -219,7 +219,7 @@
       },
       "notification": {
         "path": "v2/muhammad-siddiq-al-minshawi/notification.wav",
-        "url": "https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/v2/muhammad-siddiq-al-minshawi/notification.wav",
+        "url": "https://files.awrs.me/athan/v2/muhammad-siddiq-al-minshawi/notification.wav",
         "content_type": "audio/wav",
         "bytes": 928044,
         "sha256": "e797ae0c2f1dbbec3c84a9cfe8ec0a71dd859fc5dad02dd81fd437788e942e66",
