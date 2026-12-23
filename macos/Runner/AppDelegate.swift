@@ -102,7 +102,7 @@ class AppDelegate: FlutterAppDelegate {
       window.orderOut(nil)
     }
     NSApp.setActivationPolicy(.regular)
-    NSApp.activate()
+    NSApp.activateCompat()
     window.makeKeyAndOrderFront(nil)
     // If macOS declines the activation, the window still comes forward.
     if !NSApp.isActive { window.orderFrontRegardless() }
@@ -178,7 +178,7 @@ class AppDelegate: FlutterAppDelegate {
     alert.window.collectionBehavior.insert([.moveToActiveSpace, .fullScreenAuxiliary])
     quitAlertWindow = alert.window
     defer { quitAlertWindow = nil }
-    NSApp.activate()
+    NSApp.activateCompat()
     let quit = alert.runModal() == .alertFirstButtonReturn
     if quit && alert.suppressionButton?.state == .on {
       UserDefaults.standard.set(true, forKey: Self.quitConfirmationSuppressedKey)

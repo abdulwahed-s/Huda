@@ -240,7 +240,7 @@ private struct MacPrayerFocusView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .foregroundColor(ink)
     .clipShape(RoundedRectangle(cornerRadius: immersive ? 0 : 16, style: .continuous))
-    .overlay {
+    .overlayCompat {
       if !immersive {
         RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(outline, lineWidth: 1)
       }
@@ -273,11 +273,11 @@ private struct MacPrayerFocusView: View {
       ZStack {
         LinearGradient(colors: [tokens.chromeEnd.color, tokens.chrome.color],
                        startPoint: UnitPoint(x: 0.4, y: 0), endPoint: UnitPoint(x: 0.6, y: 1))
-        EllipticalGradient(colors: [tokens.gilt.color.opacity(0.16), .clear],
-                           center: UnitPoint(x: 0.5, y: -0.1), startRadiusFraction: 0, endRadiusFraction: 0.7)
+        EllipticalGlow(colors: [tokens.gilt.color.opacity(0.16), .clear],
+                       center: UnitPoint(x: 0.5, y: -0.1), startRadiusFraction: 0, endRadiusFraction: 0.7)
         // The lantern glow breathes slowly while Focus lasts.
-        EllipticalGradient(colors: [tokens.gilt.color.opacity(0.12), .clear],
-                           center: UnitPoint(x: 0.5, y: 0), startRadiusFraction: 0, endRadiusFraction: 0.4)
+        EllipticalGlow(colors: [tokens.gilt.color.opacity(0.12), .clear],
+                       center: UnitPoint(x: 0.5, y: 0), startRadiusFraction: 0, endRadiusFraction: 0.4)
           .opacity(breathing ? 0.35 : 1)
           .animation(reduceMotion ? nil : .easeInOut(duration: 3).repeatForever(autoreverses: true), value: breathing)
         engraving(reach: 150, corner: .topLeading, inset: 60)
@@ -287,9 +287,9 @@ private struct MacPrayerFocusView: View {
     } else {
       ZStack {
         tokens.surfaceLow.mixed(with: tokens.chromeEnd, tint.surface).color
-        EllipticalGradient(colors: [tokens.chromeEnd.color.opacity(tint.glow), .clear],
-                           center: UnitPoint(x: rtl ? 0.12 : 0.88, y: -0.06),
-                           startRadiusFraction: 0, endRadiusFraction: 0.85)
+        EllipticalGlow(colors: [tokens.chromeEnd.color.opacity(tint.glow), .clear],
+                       center: UnitPoint(x: rtl ? 0.12 : 0.88, y: -0.06),
+                       startRadiusFraction: 0, endRadiusFraction: 0.85)
         engraving(reach: 90, corner: .bottomTrailing, inset: 6)
       }
     }
@@ -320,10 +320,7 @@ private struct MacPrayerFocusView: View {
   private var column: some View {
     VStack(alignment: .leading, spacing: 0) {
       // Large text scrolls; the timer and the exits always stay in view.
-      ViewThatFits(in: .vertical) {
-        content
-        ScrollView { content }
-      }
+      FitsOrScrolls { content }
       if !immersive { Spacer(minLength: 12) } else { Spacer().frame(height: 56) }
       timer.rise(opened, 0.8)
       status.rise(opened, 1.05)
@@ -354,7 +351,7 @@ private struct MacPrayerFocusView: View {
         .rise(opened, 0.25)
       verse
         .padding(.top, immersive ? 30 : 16)
-        .overlay(alignment: .top) { Rectangle().fill(outline).frame(height: 1) }
+        .overlayCompat(alignment: .top) { Rectangle().fill(outline).frame(height: 1) }
         .padding(.top, immersive ? 34 : 18)
         .rise(opened, 0.55)
     }
@@ -370,7 +367,7 @@ private struct MacPrayerFocusView: View {
       .foregroundColor(strong)
       .lineLimit(1)
       .minimumScaleFactor(0.5)
-      .overlay {
+      .overlayCompat {
         GeometryReader { proxy in
           let band = proxy.size.width * 0.7
           let travel = rtl ? 1 - shine : shine
@@ -424,10 +421,9 @@ private struct MacPrayerFocusView: View {
       }
         .alignmentGuide(.firstTextBaseline) { dimensions in dimensions[.bottom] + 7 }
       Text(controller.countdown)
-        .font(amiri(immersive ? 56 : 40))
+        .font(amiri(immersive ? 56 : 40).monospacedDigit())
         .foregroundColor(strong)
-        .monospacedDigit()
-        .contentTransition(.numericText(countsDown: true))
+        .numericTransition(countsDown: true)
         .animation(reduceMotion ? nil : .spring(response: 0.6, dampingFraction: 0.75), value: controller.countdown)
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityLabel(controller.text("remaining", "Time remaining"))
@@ -464,9 +460,9 @@ private struct MacPrayerFocusView: View {
   private func dot(pulsing: Bool) -> some View {
     ZStack {
       if pulsing && !reduceMotion {
-        PhaseAnimator([false, true]) { out in
+        PulseLoop(animation: .easeInOut(duration: 0.8)) { out in
           Circle().fill(ornament.opacity(out ? 0 : 0.22)).frame(width: out ? 19 : 13, height: out ? 19 : 13)
-        } animation: { _ in .easeInOut(duration: 0.8) }
+        }
       } else {
         Circle().fill(ornament.opacity(0.22)).frame(width: 13, height: 13)
       }
@@ -500,7 +496,7 @@ private struct MacPrayerFocusView: View {
     }
     .frame(maxWidth: .infinity, alignment: immersive ? .center : .leading)
     .padding(.top, immersive ? 30 : 12)
-    .overlay(alignment: .top) {
+    .overlayCompat(alignment: .top) {
       if !immersive { Rectangle().fill(outline).frame(height: 1) }
     }
     .padding(.top, immersive ? 0 : 14)
