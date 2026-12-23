@@ -549,7 +549,9 @@ final class MacPrayerServiceTests: XCTestCase {
     defer { audio.stop() }
     var policy = MacPrayerExperience(); policy.volume = 0; policy.stopAfterSeconds = 1
     XCTAssertTrue(audio.play(policy, session: "preview:cutoff-test"))
-    let deadline = Date().addingTimeInterval(1.5)
+    // Generous: the host app's Flutter startup can hold the main thread for
+    // seconds on CI. A timer missing from event-tracking mode never fires.
+    let deadline = Date().addingTimeInterval(10)
     while Date() < deadline && audio.session != nil {
       _ = RunLoop.main.run(mode: .eventTracking, before: deadline)
     }
