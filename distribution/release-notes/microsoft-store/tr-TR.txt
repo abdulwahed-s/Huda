@@ -1,4 +1,5 @@
-Daha kolay kurulum: konumunu seç, ardından uyarıları ayarla, adım adım.
-Namaz uyarıları ve görev çubuğu geri sayımı hatalardan daha iyi toparlanıyor.
-Bildirimlere dokunmak artık doğru ekranı açıyor.
-Kur'an tilaveti, bağlantı kopması veya yükleme hatasından sonra devam ediyor.
+Yeni Rakamlar ve Saat biçimi ayarları: tüm uygulamada rakamları ve 12/24 saat biçimini seçin.
+Yeniden tasarlanan görev çubuğu geri sayımı, namaz paneli ve Odak modu.
+Huda artık siz kullanmayı seçmeden konum istemiyor.
+Cuma günleri artık Cuma yazıyor, geri sayımlar canlı ilerliyor.
+Ana sayfa temaları yenilendi, dünün kontrol listesini de güncelleyebilirsiniz.

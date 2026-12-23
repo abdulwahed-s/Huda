@@ -1,4 +1,5 @@
-Einfachere Einrichtung: Ort wählen, dann Gebetshinweise – Schritt für Schritt.
-Gebetshinweise und der Countdown in der Taskleiste erholen sich besser von Fehlern.
-Benachrichtigungen öffnen jetzt den richtigen Bildschirm.
-Die Koran-Rezitation läuft nach Verbindungsabbrüchen oder fehlgeschlagenem Laden weiter.
+Neue Einstellungen für Ziffern und Zeitformat: Ziffern und 12/24-Stunden-Zeit für die ganze App wählen.
+Neu gestalteter Taskleisten-Countdown, Gebetsbereich und Fokusmodus.
+Huda fragt nicht mehr nach dem Standort, bevor du ihn nutzen willst.
+Freitags steht jetzt Dschumu'a, und Countdowns laufen live.
+Überarbeitete Startseiten-Designs, und die Checkliste von gestern lässt sich noch bearbeiten.
