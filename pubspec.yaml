@@ -2,7 +2,7 @@ name: huda
 description: "A Islamic Companion App."
 publish_to: "none"
 
-version: 5.1.0+57
+version: 5.2.0+58
 
 environment:
   sdk: ^3.8.0
