@@ -1,6 +1,6 @@
-Simpler prayer setup: choose your place, then set up alerts, one step at a time.
-Location now works right away after you turn it on in Settings.
-Fixed Adhan downloads that wrongly showed "Not enough storage".
-Notification taps and Home Screen quick actions now open the right screen.
-Quran recitation recovers after a dropped connection or a failed load.
-Improved crash reporting to help us find and fix problems faster.
+New Numerals and Time format settings: choose your digits and 12/24-hour time across the app.
+Redesigned Prayer and Quran widgets, and a new Miqaat shield.
+Fridays now show Jumu'ah in alerts and widgets.
+Siri and Shortcuts now answer in your language.
+Refreshed Home themes, and you can update yesterday's checklist.
+Fixed prayer names being cut off in Lock Screen widgets.
