@@ -320,16 +320,15 @@ jobs:
         # The smoke build below raises the deployment target to 14.0, which
         # hides newer SwiftUI/AppKit calls that lack #available. Release
         # ships at the project's own minimum, so compile exactly that here.
+        # Nothing runs this build, so it is left unsigned: an ad hoc app
+        # signature fails on the unsigned x86_64 Pods frameworks.
         run: |
           config="$RUNNER_TEMP/huda-release-check.xcconfig"
           cat > "$config" <<'EOF'
-          CODE_SIGN_STYLE = Manual
-          CODE_SIGN_IDENTITY = -
-          CODE_SIGN_IDENTITY[sdk=macosx*] = -
+          CODE_SIGNING_ALLOWED = NO
           DEVELOPMENT_TEAM =
           PROVISIONING_PROFILE_SPECIFIER =
           CODE_SIGN_ENTITLEMENTS =
-          CODE_SIGNING_REQUIRED = NO
           EOF
           XCODE_XCCONFIG_FILE="$config" flutter build macos --release
       - name: Configure ad hoc signing for the smoke build
