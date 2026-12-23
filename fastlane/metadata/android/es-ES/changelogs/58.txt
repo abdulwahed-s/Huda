@@ -1,0 +1,6 @@
+Nuevos ajustes de Numerales y Formato de hora: elige tus dígitos y la hora de 12/24 h en toda la app.
+Widgets de oración y del Corán rediseñados, adhan a pantalla completa y Bloqueo Miqaat.
+Los viernes ahora muestran Yumu'a en alertas, widgets y el adhan.
+Temas de inicio Camino de la oración y Viaje por el Corán renovados.
+Actualiza la lista de ayer y alcanza rachas semanales y mensuales.
+Horarios de oración más precisos en latitudes altas, y muchas correcciones.
