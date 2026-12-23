@@ -316,6 +316,22 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
+      - name: Build Release for the shipped minimum macOS
+        # The smoke build below raises the deployment target to 14.0, which
+        # hides newer SwiftUI/AppKit calls that lack #available. Release
+        # ships at the project's own minimum, so compile exactly that here.
+        run: |
+          config="$RUNNER_TEMP/huda-release-check.xcconfig"
+          cat > "$config" <<'EOF'
+          CODE_SIGN_STYLE = Manual
+          CODE_SIGN_IDENTITY = -
+          CODE_SIGN_IDENTITY[sdk=macosx*] = -
+          DEVELOPMENT_TEAM =
+          PROVISIONING_PROFILE_SPECIFIER =
+          CODE_SIGN_ENTITLEMENTS =
+          CODE_SIGNING_REQUIRED = NO
+          EOF
+          XCODE_XCCONFIG_FILE="$config" flutter build macos --release
       - name: Configure ad hoc signing for the smoke build
         run: |
           config="$RUNNER_TEMP/huda-launch.xcconfig"
