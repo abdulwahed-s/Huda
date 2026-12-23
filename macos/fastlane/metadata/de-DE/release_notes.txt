@@ -1,4 +1,5 @@
-Einfachere Einrichtung: Ort wählen, dann Gebetshinweise – Schritt für Schritt.
-Benachrichtigungen öffnen jetzt den richtigen Bildschirm.
-Die Koran-Rezitation läuft nach Verbindungsabbrüchen oder fehlgeschlagenem Laden weiter.
-Bessere Absturzberichte, damit wir Fehler schneller beheben.
+Neue Einstellungen für Ziffern und Zeitformat: Ziffern und 12/24-Stunden-Zeit für die ganze App wählen.
+Neu gestaltete Gebets- und Koran-Widgets, Gebetszeiten in der Menüleiste und Fokus-Ansicht.
+Huda zeigt jetzt vor dem Beenden, was dadurch stoppt.
+Freitags steht jetzt Dschumu'a, und Countdowns laufen live.
+Überarbeitete Startseiten-Designs, und die Checkliste von gestern lässt sich noch bearbeiten.

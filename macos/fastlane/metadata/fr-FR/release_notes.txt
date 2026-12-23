@@ -1,4 +1,5 @@
-Configuration simplifiée : votre lieu, puis les alertes, étape par étape.
-Les notifications ouvrent désormais le bon écran.
-La récitation du Coran reprend après une coupure de connexion ou un échec de chargement.
-Rapports de plantage améliorés pour corriger les problèmes plus vite.
+Nouveaux réglages Chiffres et Format de l’heure : vos chiffres et l’heure 12/24 h dans toute l’app.
+Widgets de prière et du Coran repensés, horaires dans la barre des menus et panneau Concentration.
+Huda vous indique désormais ce qui s’arrêtera avant de quitter.
+Le vendredi affiche désormais Joumou’a, et les comptes à rebours défilent en direct.
+Thèmes d’accueil rafraîchis, et vous pouvez modifier la liste d’hier.

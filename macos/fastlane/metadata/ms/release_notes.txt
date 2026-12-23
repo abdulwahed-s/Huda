@@ -1,4 +1,5 @@
-Persediaan solat lebih mudah: pilih lokasi, kemudian amaran, langkah demi langkah.
-Ketikan pemberitahuan kini membuka skrin yang betul.
-Bacaan al-Quran pulih selepas sambungan terputus atau gagal dimuatkan.
-Laporan ranap dipertingkat untuk membaiki masalah dengan lebih cepat.
+Tetapan Angka dan Format masa baharu: pilih digit dan masa 12/24 jam di seluruh aplikasi.
+Widget Solat dan al-Quran, waktu solat di bar menu dan panel Fokus direka semula.
+Huda kini memberitahu apa yang akan berhenti sebelum anda keluar.
+Hari Jumaat kini memaparkan Jumaat, dan kiraan detik bergerak secara langsung.
+Tema halaman utama diperbaharui, dan anda boleh mengemas kini senarai semak semalam.
