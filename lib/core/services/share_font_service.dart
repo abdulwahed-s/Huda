@@ -5,7 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:huda/core/keys/hadith_key.dart';
+import 'package:huda/core/keys/files_host.dart';
 import 'package:huda/core/services/active_downloads.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -20,8 +20,7 @@ enum ShareFont {
   const ShareFont(this.id, this.family, this.files);
   final String id, family;
   final List<String> files;
-  String get baseUrl =>
-      '$supabaseUrl/storage/v1/object/public/Quran/fonts/v1/$id';
+  String get baseUrl => '$hudaFilesUrl/fonts/v1/$id';
 }
 
 /// One process-wide registration per family. A sheet owns retry policy.
