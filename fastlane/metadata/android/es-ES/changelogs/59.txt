@@ -1,0 +1,2 @@
+Corregido el fallo al descargar las páginas del Mushaf.
+Si se corta la conexión, la descarga ahora continúa donde se detuvo.

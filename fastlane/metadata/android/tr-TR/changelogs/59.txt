@@ -1,0 +1,2 @@
+Mushaf sayfalarının indirilememesi sorunu düzeltildi.
+Bağlantı koparsa indirme artık kaldığı yerden devam eder.

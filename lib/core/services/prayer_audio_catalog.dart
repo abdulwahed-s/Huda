@@ -1,11 +1,11 @@
+import 'package:huda/core/keys/files_host.dart';
+
 /// Shared manifest rules. Bundled descriptors remain platform-specific.
 abstract final class PrayerAudioCatalogRules {
   static const bundledReciterId = 'huda-default';
   static final idPattern = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');
   static final versionPattern = RegExp(r'^v[1-9][0-9]*$');
-  static final catalogUrl = Uri.parse(
-    'https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/catalog.json',
-  );
+  static final catalogUrl = Uri.parse('$hudaFilesUrl/athan/catalog.json');
 }
 
 class PrayerAudioVariant {
@@ -21,7 +21,7 @@ class PrayerAudioVariant {
             (url == null ||
                 url!.scheme != 'https' ||
                 url!.host != PrayerAudioCatalogRules.catalogUrl.host ||
-                !url!.path.startsWith('/storage/v1/object/public/athan/'))) ||
+                !url!.path.startsWith('/athan/'))) ||
         bytes < 1 ||
         bytes > 8388608 ||
         durationMs < 1 ||

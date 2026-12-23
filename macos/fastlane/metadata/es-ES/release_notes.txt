@@ -1,5 +1,2 @@
-Nuevos ajustes de Numerales y Formato de hora: elige tus dígitos y la hora de 12/24 h en toda la app.
-Widgets de oración y del Corán rediseñados, horarios en la barra de menús y panel de concentración.
-Huda ahora te dice qué se detendrá antes de salir.
-Los viernes ahora muestran Yumu'a, y las cuentas atrás avanzan en directo.
-Temas de inicio renovados, y ahora puedes actualizar la lista de ayer.
+Corregido el fallo al descargar las páginas del Mushaf.
+Si se corta la conexión, la descarga ahora continúa donde se detuvo.

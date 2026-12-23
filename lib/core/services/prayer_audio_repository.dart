@@ -82,9 +82,7 @@ class PrayerAudioRepository {
            bundledCatalogLoader ??
            (() => rootBundle.loadString('assets/json/athan_catalog.json'));
 
-  static final catalogUrl = Uri.parse(
-    'https://aiheljvapaxaztcehufr.supabase.co/storage/v1/object/public/athan/catalog.json',
-  );
+  static final catalogUrl = PrayerAudioCatalogRules.catalogUrl;
   final Directory cacheDirectory, bundledDirectory;
   final http.Client _client;
   final Future<String> Function() _bundledCatalogLoader;

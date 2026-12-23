@@ -1,0 +1,2 @@
+Behoben: Mushaf-Seiten ließen sich nicht herunterladen.
+Bricht die Verbindung ab, wird der Download jetzt an derselben Stelle fortgesetzt.

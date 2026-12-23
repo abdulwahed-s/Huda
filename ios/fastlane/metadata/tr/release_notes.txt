@@ -1,6 +1,2 @@
-Yeni Rakamlar ve Saat biçimi ayarları: tüm uygulamada rakamları ve 12/24 saat biçimini seçin.
-Yeniden tasarlanan Namaz ve Kur'an widget'ları ve yeni Mikat kalkanı.
-Cuma günleri uyarılarda ve widget'larda artık Cuma yazıyor.
-Siri ve Kestirmeler artık sizin dilinizde yanıt veriyor.
-Ana sayfa temaları yenilendi, dünün kontrol listesini de güncelleyebilirsiniz.
-Kilit Ekranı widget'larında kesilen namaz adları düzeltildi.
+Mushaf sayfalarının indirilememesi sorunu düzeltildi.
+Bağlantı koparsa indirme artık kaldığı yerden devam eder.
