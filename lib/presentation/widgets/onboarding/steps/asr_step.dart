@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/theme/huda_format.dart';
@@ -9,6 +7,7 @@ import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
+import 'package:huda/presentation/widgets/onboarding/petal.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_time_adjustment_bottom_sheet.dart'
@@ -17,8 +16,20 @@ import 'package:prayer_time_plus/prayer_time_plus.dart';
 import 'package:huda/core/utils/text_utils.dart';
 
 const Set<String> onboardingHanafiCountries = {
-  'PK', 'IN', 'BD', 'AF', 'TR', 'UZ', 'TJ', 'KZ', 'KG', 'TM', 'BA', 'AL',
-  'XK', 'MK',
+  'PK',
+  'IN',
+  'BD',
+  'AF',
+  'TR',
+  'UZ',
+  'TJ',
+  'KZ',
+  'KG',
+  'TM',
+  'BA',
+  'AL',
+  'XK',
+  'MK',
 };
 
 const Set<String> onboardingHanafiLanguages = {'ur', 'bn', 'tr'};
@@ -107,7 +118,7 @@ class _AsrStepState extends State<AsrStep> {
     final coordinates = PrayerTimesCalculator.coordinatesFromCache(cache);
     if (coordinates == null) return null;
     try {
-      return PrayerTimesCalculator.compute(
+      final times = PrayerTimesCalculator.compute(
         coordinates,
         DateTime.now(),
         methodToken: _method,
@@ -118,13 +129,19 @@ class _AsrStepState extends State<AsrStep> {
           cubit.highLatitudeRuleToken,
         ),
         customAngles: cubit.customPrayerAngles,
-      ).asr;
+      );
+      return PrayerTimesCalculator.adjustedTimeFor(
+        times,
+        Prayer.asr,
+        cubit.prayerOffsets,
+      );
     } catch (_) {
       return null;
     }
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final cubit = context.read<PrayerTimesCubit>();
     final onboarding = context.read<OnboardingCubit>();
     if (_token != cubit.madhabToken ||
@@ -140,9 +157,11 @@ class _AsrStepState extends State<AsrStep> {
         );
       } catch (error) {
         debugPrint('Onboarding calculation not saved: $error');
+        if (mounted) showOnboardingError(context);
+        return;
+      } finally {
+        if (mounted) setState(() => _saving = false);
       }
-      if (!mounted) return;
-      setState(() => _saving = false);
     }
     if (!mounted) return;
     onboarding.next();
@@ -175,6 +194,7 @@ class _AsrStepState extends State<AsrStep> {
           token,
     ];
     return OnboardingStepFrame(
+      art: OnboardingArt(hanafi: hanafi),
       message: l10n.setupAsrMessage,
       primary: OnboardingAction(
         l10n.continueButton,
@@ -183,8 +203,8 @@ class _AsrStepState extends State<AsrStep> {
         onPressed: _save,
       ),
       children: [
-        HudaEyebrow(l10n.asr, header: true),
-        SizedBox(height: space.sm),
+        PetalHeading(l10n.asr),
+        SizedBox(height: space.xs),
         OnboardingOptionGrid(
           minTileWidth: 150,
           children: [
@@ -195,8 +215,6 @@ class _AsrStepState extends State<AsrStep> {
                   '${l10n.setupAsrStandardSchools}\n${l10n.setupAsrShadowOnce}',
               detail: today(Madhab.shafi),
               selected: !hanafi,
-              previewAbove: true,
-              preview: AsrShadowDiagram(lengths: 1, lit: !hanafi),
               badge: _suggestion.suggested && _suggestion.token != 'hanafi'
                   ? l10n.setupSuggested
                   : null,
@@ -211,8 +229,6 @@ class _AsrStepState extends State<AsrStep> {
                   '${l10n.setupAsrHanafiNote}\n${l10n.setupAsrShadowTwice}',
               detail: today(Madhab.hanafi),
               selected: hanafi,
-              previewAbove: true,
-              preview: AsrShadowDiagram(lengths: 2, lit: hanafi),
               badge: _suggestion.suggested && _suggestion.token == 'hanafi'
                   ? l10n.setupSuggested
                   : null,
@@ -220,9 +236,9 @@ class _AsrStepState extends State<AsrStep> {
             ),
           ],
         ),
-        SizedBox(height: space.xl),
-        HudaEyebrow(l10n.prayerCalculationMethod, header: true),
-        SizedBox(height: space.sm),
+        SizedBox(height: space.md),
+        PetalHeading(l10n.prayerCalculationMethod),
+        SizedBox(height: space.xs),
         OnboardingOption(
           key: const ValueKey('onboarding-method-auto'),
           title: l10n.prayerMethodAuto,
@@ -395,132 +411,4 @@ class _MethodListState extends State<_MethodList> {
       ],
     );
   }
-}
-
-class AsrShadowDiagram extends StatelessWidget {
-  const AsrShadowDiagram({super.key, required this.lengths, this.lit = false});
-
-  final int lengths;
-  final bool lit;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final scheme = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return ExcludeSemantics(
-      child: AspectRatio(
-        aspectRatio: 2,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Color.alphaBlend(
-              tokens.gilt.withValues(alpha: dark ? 0.08 : 0.06),
-              scheme.surfaceContainerLow,
-            ),
-            borderRadius: BorderRadius.circular(tokens.radius.sm),
-          ),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: lit ? 1 : 0),
-            duration: tokens.motion.of(context, tokens.motion.medium),
-            builder: (context, t, _) => CustomPaint(
-              painter: _ShadowPainter(
-                lengths: lengths,
-                line: Color.lerp(scheme.onSurfaceVariant, scheme.primary, t)!,
-                shadow: Color.lerp(
-                  scheme.onSurfaceVariant.withValues(alpha: 0.35),
-                  scheme.primary.withValues(alpha: 0.55),
-                  t,
-                )!,
-                sun: scheme.tertiary,
-                ghost: scheme.outline,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ShadowPainter extends CustomPainter {
-  const _ShadowPainter({
-    required this.lengths,
-    required this.line,
-    required this.shadow,
-    required this.sun,
-    required this.ghost,
-  });
-
-  final int lengths;
-  final Color line;
-  final Color shadow;
-  final Color sun;
-  final Color ghost;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final ground = h * 0.84;
-    final stick = h * 0.5;
-    final base = Offset(w * 0.3, ground);
-    final top = Offset(base.dx, ground - stick);
-    final unit = math.min(stick, w * 0.3);
-    final end = Offset(base.dx + unit * lengths, ground);
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 1.5
-      ..color = line;
-
-    canvas.drawLine(
-      Offset(w * 0.06, ground),
-      Offset(w * 0.94, ground),
-      Paint()
-        ..strokeWidth = 1
-        ..color = ghost,
-    );
-    final other = Offset(base.dx + unit * (lengths == 1 ? 2 : 1), ground);
-    canvas.drawLine(
-      other.translate(0, -h * 0.06),
-      other.translate(0, h * 0.06),
-      Paint()
-        ..strokeWidth = 1
-        ..color = ghost,
-    );
-    canvas.drawLine(
-      base,
-      end,
-      Paint()
-        ..strokeWidth = math.max(4, h * 0.07)
-        ..strokeCap = StrokeCap.round
-        ..color = shadow,
-    );
-    canvas.drawLine(
-      end.translate(0, -h * 0.08),
-      end.translate(0, h * 0.08),
-      stroke,
-    );
-    final direction = top - end;
-    final sunAt = top + direction * (0.42 / lengths);
-    final ray = Paint()
-      ..strokeWidth = 1
-      ..color = sun.withValues(alpha: 0.6);
-    const dashes = 7;
-    for (var i = 0; i < dashes; i++) {
-      final a = Offset.lerp(sunAt, end, i / dashes)!;
-      final b = Offset.lerp(sunAt, end, (i + 0.5) / dashes)!;
-      canvas.drawLine(a, b, ray);
-    }
-    canvas.drawCircle(sunAt, h * 0.08, Paint()..color = sun);
-    canvas.drawLine(base, top, stroke..strokeWidth = 2.5);
-  }
-
-  @override
-  bool shouldRepaint(_ShadowPainter old) =>
-      old.lengths != lengths ||
-      old.line != line ||
-      old.shadow != shadow ||
-      old.sun != sun ||
-      old.ghost != ghost;
 }

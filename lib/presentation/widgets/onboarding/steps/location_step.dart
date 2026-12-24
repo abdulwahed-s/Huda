@@ -9,8 +9,10 @@ import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
-import 'package:huda/presentation/widgets/onboarding/onboarding_identity.dart';
+import 'package:huda/presentation/widgets/home/home_lit_hour.dart'
+    show HomeRosette;
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
+import 'package:huda/presentation/widgets/onboarding/petal.dart';
 import 'package:huda/presentation/widgets/prayer_times/manual_location_search_dialog.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_setup_checklist.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
@@ -241,6 +243,7 @@ class _LocationStepState extends State<LocationStep> {
     }
 
     return OnboardingStepFrame(
+      art: OnboardingArt(located: found),
       message: found ? null : l10n.prayerSetupLocationIntro,
       primary: primary,
       quiet: found
@@ -309,15 +312,10 @@ class _PrayerDay extends StatelessWidget {
     ];
     final tabular = const [FontFeature.tabularFigures()];
 
-    Widget arch(bool lit) => SizedBox(
-      width: 22,
-      height: 30,
-      child: CustomPaint(
-        painter: _ArchMarkPainter(
-          color: lit ? scheme.primary : scheme.onSurfaceVariant,
-          fill: lit ? scheme.primary.withValues(alpha: 0.16) : null,
-        ),
-      ),
+    Widget rosette(bool lit) => HomeRosette(
+      size: 21,
+      color: lit ? scheme.primary : scheme.onSurfaceVariant,
+      filled: lit,
     );
 
     return Semantics(
@@ -361,7 +359,7 @@ class _PrayerDay extends StatelessWidget {
                             lit: times[i].prayer == next,
                             child: Column(
                               children: [
-                                arch(times[i].prayer == next),
+                                rosette(times[i].prayer == next),
                                 SizedBox(height: space.xs),
                                 Text(
                                   times[i].name,
@@ -401,7 +399,7 @@ class _PrayerDay extends StatelessWidget {
                       lit: times[i].prayer == next,
                       child: Row(
                         children: [
-                          arch(times[i].prayer == next),
+                          rosette(times[i].prayer == next),
                           SizedBox(width: space.sm),
                           Expanded(
                             child: Text(
@@ -458,19 +456,13 @@ class _PrayerCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scheme = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: tokens.space.xs,
-        vertical: tokens.space.sm,
+        horizontal: tokens.space.sm,
+        vertical: tokens.space.xs,
       ),
       decoration: BoxDecoration(
-        color: lit
-            ? Color.alphaBlend(
-                scheme.primary.withValues(alpha: dark ? 0.16 : 0.07),
-                scheme.surface,
-              )
-            : scheme.surfaceContainerLow,
+        color: lit ? petalSelection(scheme) : scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(tokens.radius.md),
         border: Border.all(
           color: lit ? scheme.primary : scheme.outlineVariant,
@@ -480,44 +472,4 @@ class _PrayerCell extends StatelessWidget {
       child: child,
     );
   }
-}
-
-class _ArchMarkPainter extends CustomPainter {
-  const _ArchMarkPainter({required this.color, this.fill});
-
-  final Color color;
-  final Color? fill;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final box = Rect.fromLTWH(1, 1, size.width - 2, size.height - 2);
-    final (left, right) = OnboardingArcadePainter.archHalves(box);
-    final fill = this.fill;
-    if (fill != null) {
-      canvas.drawPath(
-        Path.combine(
-          PathOperation.union,
-          Path.from(left)
-            ..lineTo(box.center.dx, box.bottom)
-            ..close(),
-          Path.from(right)
-            ..lineTo(box.center.dx, box.bottom)
-            ..close(),
-        ),
-        Paint()..color = fill,
-      );
-    }
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..strokeJoin = StrokeJoin.round
-      ..color = color;
-    canvas
-      ..drawPath(left, paint)
-      ..drawPath(right, paint);
-  }
-
-  @override
-  bool shouldRepaint(_ArchMarkPainter old) =>
-      old.color != color || old.fill != fill;
 }
