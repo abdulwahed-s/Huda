@@ -12,8 +12,8 @@ import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/notifications/notification_access_controller.dart';
+import 'package:huda/presentation/widgets/onboarding/home_arrival.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
-import 'package:huda/presentation/widgets/onboarding/onboarding_identity.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_shell.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_alerts_ready_card.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_setup_checklist.dart';
@@ -36,23 +36,25 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       );
   late final Listenable _sources = prayerReadinessSources(_access);
 
-  late final AnimationController _flood;
   late final StreamSubscription<OnboardingState> _steps;
 
   late final AnimationController _veil = AnimationController(
     vsync: this,
     value: 1,
   );
-  bool _switching = false;
+  // A continuous phase keeps the breeze and light in sync between steps.
+  // Only the small moving details listen to this clock.
+  late final _ambient = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 24),
+  );
+  bool _visible = false;
+  Future<void> _languageChange = Future.value();
   final _sheet = OnboardingSession();
 
   @override
   void initState() {
     super.initState();
-    _flood = AnimationController(
-      vsync: this,
-      duration: OnboardingArcade.floodIn,
-    );
     WidgetsBinding.instance.addObserver(this);
     _sources.addListener(_syncAvailability);
     _steps = _cubit.stream.listen((_) => _syncAvailability());
@@ -64,6 +66,22 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     super.didChangeDependencies();
     final l10n = AppLocalizations.of(context);
     if (l10n != null) _prayer.setLocalizations(l10n);
+    _visible =
+        !MediaQuery.disableAnimationsOf(context) &&
+        TickerMode.valuesOf(context).enabled &&
+        (ModalRoute.isCurrentOf(context) ?? true);
+    _syncMotion(WidgetsBinding.instance.lifecycleState);
+  }
+
+  void _syncMotion(AppLifecycleState? state) {
+    final active =
+        _visible && (state == null || state == AppLifecycleState.resumed);
+    if (active == _ambient.isAnimating) return;
+    if (active) {
+      _ambient.repeat();
+    } else {
+      _ambient.stop();
+    }
   }
 
   @override
@@ -72,7 +90,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     _sources.removeListener(_syncAvailability);
     _steps.cancel();
     _access.dispose();
-    _flood.dispose();
+    _sheet.paneArt.dispose();
+    _ambient.dispose();
     _veil.dispose();
     super.dispose();
   }
@@ -109,6 +128,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _syncMotion(state);
     if (state != AppLifecycleState.resumed || !mounted) return;
     if (_cubit.state.current != OnboardingStep.permissions &&
         _cubit.state.current != OnboardingStep.location) {
@@ -132,72 +152,63 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     await _prayer.refreshLocationAndPrayerTimes();
   }
 
-  Future<void> _switchLanguage(Locale locale) async {
+  // Sequence the preference writes, never the drawing. A second tap can
+  // reverse the language even when the previous reveal is still running.
+  Future<void> _switchLanguage(Locale locale) {
     final languages = context.read<LocalizationCubit>();
-    if (_switching ||
-        languages.state.locale.languageCode == locale.languageCode) {
-      return;
-    }
-    _switching = true;
-    final tokens = context.tokens;
-    final fadeOut = tokens.motion.of(context, tokens.motion.medium);
-    final fadeIn = tokens.motion.of(context, tokens.motion.long);
-    Future<void> apply() async {
-      final changed = languages.stream
-          .firstWhere(
-            (state) => state.locale.languageCode == locale.languageCode,
-          )
-          .timeout(
-            const Duration(seconds: 2),
-            onTimeout: () => languages.state,
-          );
-      unawaited(
-        languages.setLocale(locale).catchError((Object error) {
-          debugPrint('Onboarding language not saved: $error');
-        }),
-      );
-      await changed;
-    }
-
-    try {
-      if (fadeOut == Duration.zero) {
-        await apply();
+    return _languageChange = _languageChange.then((_) async {
+      if (!mounted ||
+          languages.state.locale.languageCode == locale.languageCode) {
         return;
       }
-      _veil.duration = fadeOut;
-      await _veil.reverse().orCancel;
-      await apply();
-      await WidgetsBinding.instance.endOfFrame;
-      if (!mounted) return;
-      _veil.duration = fadeIn;
-      await _veil.forward().orCancel;
-    } on TickerCanceled {
-      return;
-    } finally {
-      _switching = false;
-      if (mounted && !_veil.isAnimating && _veil.value < 1) _veil.value = 1;
-    }
+      // setLocale also updates widgets and schedules after emitting. Only
+      // the locale itself is needed here.
+      final changed = Completer<void>();
+      final listener = languages.stream.listen((state) {
+        if (state.locale.languageCode == locale.languageCode &&
+            !changed.isCompleted) {
+          changed.complete();
+        }
+      });
+      try {
+        await Future.any<void>([
+          changed.future,
+          languages.setLocale(locale),
+        ]).timeout(const Duration(seconds: 2));
+        if (!mounted) return;
+        final motion = context.tokens.motion;
+        _veil.duration = motion.of(context, motion.medium);
+        if (_veil.duration != Duration.zero) _veil.forward(from: .8);
+      } catch (error) {
+        debugPrint('Onboarding language not saved: $error');
+        if (mounted) showOnboardingError(context);
+      } finally {
+        await listener.cancel();
+      }
+    });
   }
 
   Future<void> _finish() async {
     if (_cubit.state.finishing) return;
     HudaHaptics.medium(context);
-    final tokens = context.tokens;
-    _flood.duration = tokens.motion.of(context, OnboardingArcade.floodIn);
-    Future<void> flooded() async {
-      if (_flood.duration == Duration.zero) return;
-      try {
-        await _flood.forward(from: 0).orCancel;
-      } on TickerCanceled {
-        return;
-      }
+    // The route transition takes over as soon as the writes finish.
+    try {
+      await _cubit.finish();
+    } catch (error) {
+      debugPrint('Onboarding could not finish: $error');
+      if (mounted) showOnboardingError(context);
+      return;
     }
-
-    await Future.wait([_cubit.finish(), flooded()]);
     if (!mounted) return;
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil(AppRoute.home, (route) => false);
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoute.home,
+      (route) => false,
+      arguments: HomeArrival(
+        _cubit.environment.homePreferences.load().selectedTheme,
+        reducedMotion: MediaQuery.disableAnimationsOf(context),
+      ),
+    );
   }
 
   @override
@@ -216,6 +227,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         finish: _finish,
         switchLanguage: _switchLanguage,
         veil: _veil,
+        ambient: _ambient.view,
         sheet: _sheet,
         child: OnboardingShell(onSkip: _finish),
       ),

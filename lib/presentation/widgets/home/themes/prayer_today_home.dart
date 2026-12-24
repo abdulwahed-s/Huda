@@ -299,7 +299,7 @@ class _Hero extends StatelessWidget {
     final logo = Semantics(
       header: true,
       label: l10n.huda,
-      child: const HomeLogo(height: 22),
+      child: const HomeEntryMark(height: 22),
     );
     final double halo = switch (mode) {
       _HeroMode.column => math.min(

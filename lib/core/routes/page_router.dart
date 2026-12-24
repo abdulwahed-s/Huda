@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/routes/app_route.dart';
+import 'package:huda/presentation/widgets/onboarding/home_arrival.dart';
 import 'package:huda/core/services/bookmark_service.dart';
 import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/cubit/athkar/athkar_cubit.dart';
@@ -80,9 +81,9 @@ class PageRouter {
           ),
         );
       case AppRoute.home:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => MultiBlocProvider(
+        return HomeArrival.route(
+          settings,
+          (_) => MultiBlocProvider(
             providers: [
               BlocProvider<HomeCubit>(create: (_) => HomeCubit()),
               BlocProvider<HomeCustomizationCubit>(

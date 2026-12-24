@@ -285,7 +285,7 @@ class _Hero extends StatelessWidget {
     final logo = Semantics(
       header: true,
       label: l10n.huda,
-      child: HomeLogo(height: mode == _HeroMode.tabletop ? 18 : 24),
+      child: HomeEntryMark(height: mode == _HeroMode.tabletop ? 18 : 24),
     );
     final loaded = state is HomeLoaded ? state : null;
     final ayah = HomeTodayAyah(

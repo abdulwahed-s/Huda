@@ -262,6 +262,24 @@ class HomePlate extends StatelessWidget {
   }
 }
 
+/// Connect the single leading mark on first run to the selected Home.
+/// The collapsing toolbar has a second logo which stays out of the flight.
+class HomeEntryMark extends StatelessWidget {
+  const HomeEntryMark({super.key, required this.height});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final logo = HomeLogo(height: height);
+    if (MediaQuery.disableAnimationsOf(context)) return logo;
+    return Hero(
+      tag: HomeEntryMark,
+      child: FittedBox(fit: BoxFit.contain, child: logo),
+    );
+  }
+}
+
 class HomeLogo extends StatelessWidget {
   const HomeLogo({super.key, required this.height, this.ink = false});
 

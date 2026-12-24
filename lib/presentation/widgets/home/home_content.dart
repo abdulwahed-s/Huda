@@ -103,7 +103,7 @@ class HomeLanding extends StatelessWidget {
     title: AppLocalizations.of(context)!.huda,
     titleMark: const Align(
       alignment: AlignmentDirectional.centerStart,
-      child: HomeLogo(height: _logoHeight),
+      child: HomeEntryMark(height: _logoHeight),
     ),
     titleMarkHeight: _logoHeight,
     toolbarMark: const Align(
