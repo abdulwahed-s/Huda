@@ -155,8 +155,19 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   Future<void> finish() async {
     if (state.finishing) return;
     emit(state.copyWith(finishing: true));
+    try {
+      await _writeCompletion();
+    } catch (_) {
+      if (!isClosed) emit(state.copyWith(finishing: false));
+      rethrow;
+    }
+  }
+
+  Future<void> _writeCompletion() async {
     final cache = environment.cache;
-    await cache.saveData(key: setupVersionKey, value: setupVersion);
+    if (!await cache.saveData(key: setupVersionKey, value: setupVersion)) {
+      throw StateError('Setup version was not saved');
+    }
     // New people shouldn't get a "What's new" dialog on their first Home.
     try {
       final version = await environment.appVersion();
@@ -166,6 +177,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     } catch (error) {
       debugPrint('Onboarding: no app version: $error');
     }
-    await cache.saveData(key: completedKey, value: true);
+    if (!await cache.saveData(key: completedKey, value: true)) {
+      throw StateError('Setup completion was not saved');
+    }
   }
 }
