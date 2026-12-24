@@ -7,239 +7,166 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
-import 'package:huda/presentation/widgets/onboarding/onboarding_identity.dart';
+import 'package:huda/presentation/widgets/onboarding/art/illustration.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_steps.dart';
 
 class OnboardingStage extends StatelessWidget {
   const OnboardingStage({
     super.key,
     required this.step,
+    required this.art,
     this.artOnly = false,
-    this.band = false,
   });
 
   final OnboardingStep step;
-
-  final bool band;
-
+  final OnboardingArt art;
   final bool artOnly;
 
-  static double tallFrom(double scale) => 72 + 140 * scale;
-
   @override
-  Widget build(BuildContext context) {
-    final night = context.tokens.night();
-    return Theme(
-      data: night,
-      child: Builder(builder: _build),
-    );
-  }
+  Widget build(BuildContext context) => Theme(
+    data: context.tokens.night(),
+    child: Builder(builder: _build),
+  );
 
   Widget _build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final tokens = context.tokens;
     final space = tokens.space;
-    final textTheme = Theme.of(context).textTheme;
     final media = MediaQuery.of(context);
+    final visual = OnboardingIllustration(
+      key: ValueKey(step),
+      ambient: OnboardingScope.of(context).ambient,
+      step: step,
+      art: art,
+    );
+    if (artOnly) {
+      return Center(
+        child: AspectRatio(aspectRatio: 390 / 228, child: visual),
+      );
+    }
+
     final state = context.watch<OnboardingCubit>().state;
     final choices = state.steps.where((step) => step.isChoice).toList();
-    final number = choices.indexOf(step) + 1;
+    final l10n = AppLocalizations.of(context)!;
     final eyebrow = state.reviewing
         ? step.label(l10n)
         : step.isChoice
-        ? context.hudaFormat.localize(l10n.prayerSetupStepLabel(number, choices.length))
+        ? context.hudaFormat.localize(
+            l10n.prayerSetupStepLabel(
+              choices.indexOf(step) + 1,
+              choices.length,
+            ),
+          )
         : null;
-    final subtitle = step == OnboardingStep.welcome
-        ? l10n.setupWelcomeMessage
-        : null;
-    final scale = (media.textScaler.scale(16) / 16).clamp(1.0, 1.6);
-
-    Widget art() => switch (step) {
-      OnboardingStep.welcome => OnboardingArcade(
-        count: state.total,
-        lit: 1,
-        entrance: true,
-        logo: true,
-      ),
-      OnboardingStep.summary => OnboardingArcade(
-        count: state.total,
-        lit: state.total,
-        flood: state.finishing,
-      ),
-      _ => OnboardingDoorway(step: step),
-    };
-
-    final veil =
-        context.getInheritedWidgetOfExactType<OnboardingScope>()?.veil ??
-        kAlwaysCompleteAnimation;
-    Widget words(Widget child) => FadeTransition(opacity: veil, child: child);
-
-    Widget title(TextStyle? style, TextAlign align) =>
-        MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.6,
-          child: Semantics(
+    final textTheme = Theme.of(context).textTheme;
+    final slim = media.size.height < 480;
+    final gutter = space.gutter(media.size.width);
+    final words = FadeTransition(
+      opacity: OnboardingScope.of(context).veil,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (eyebrow != null) ...[
+            Text(
+              eyebrow.toUpperCase(),
+              textAlign: slim ? TextAlign.start : TextAlign.center,
+              style: context.type.eyebrow.copyWith(
+                color: tokens.gilt,
+                fontFamilyFallback: textTheme.labelSmall?.fontFamilyFallback,
+              ),
+            ),
+            SizedBox(height: space.xxs),
+          ],
+          Semantics(
             header: true,
             child: Text(
               step.title(l10n),
-              textAlign: align,
-              style: style?.copyWith(color: tokens.onChrome),
+              textAlign: slim ? TextAlign.start : TextAlign.center,
+              style:
+                  (slim
+                          ? textTheme.titleLarge
+                          : media.size.width >= 600
+                          ? textTheme.headlineMedium
+                          : textTheme.headlineSmall)
+                      ?.copyWith(color: tokens.onChrome),
             ),
           ),
-        );
-
+          if (step == OnboardingStep.welcome && !slim) ...[
+            SizedBox(height: space.xxs),
+            Text(
+              l10n.setupWelcomeMessage,
+              textAlign: TextAlign.center,
+              style: textTheme.bodyLarge?.copyWith(color: tokens.onChromeMuted),
+            ),
+          ],
+        ],
+      ),
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
-        var height = constraints.hasBoundedHeight
-            ? constraints.maxHeight
-            : constraints.minHeight;
         final width = constraints.maxWidth;
-        final gutter = space.gutter(media.size.width);
-        final start = gutter + media.padding.left;
-        final end = gutter + media.padding.right;
-        final wide = width >= 600;
-        if (artOnly) {
-          final side = (height * 0.66).clamp(96.0, 640.0);
-          return Padding(
-            padding: EdgeInsets.fromLTRB(start, space.lg, end, space.xxl),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: side,
-                  maxWidth: side * 0.8,
-                ),
-                child: AspectRatio(
-                  aspectRatio: 0.8,
-                  child: ExcludeSemantics(child: art()),
-                ),
-              ),
-            ),
-          );
-        }
-        if (!band) {
-          height = math.max(height, tallFrom(scale));
-          final maxArt = wide ? 440.0 : 300.0;
-          return SizedBox(
-            height: height,
+        final top = constraints.minHeight;
+        final inset = EdgeInsets.fromLTRB(
+          media.padding.left + gutter,
+          0,
+          media.padding.right + gutter,
+          space.md,
+        );
+        if (slim && width > 350) {
+          return ConstrainedBox(
+            constraints: BoxConstraints(minHeight: top),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(start, space.xs, end, space.xl),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: maxArt,
-                          maxWidth: maxArt * 0.8,
-                        ),
-                        child: AspectRatio(
-                          aspectRatio: 0.8,
-                          child: ExcludeSemantics(child: art()),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: space.md),
-                  words(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (eyebrow != null) ...[
-                          Text(
-                            eyebrow.toUpperCase(),
-                            textAlign: TextAlign.center,
-                            style: context.type.eyebrow.copyWith(
-                              color: tokens.gilt,
-                            ),
-                          ),
-                          SizedBox(height: space.xs),
-                        ],
-                        title(
-                          wide
-                              ? textTheme.headlineMedium
-                              : textTheme.headlineSmall,
-                          TextAlign.center,
-                        ),
-                        if (subtitle != null) ...[
-                          SizedBox(height: space.xs),
-                          Text(
-                            subtitle,
-                            textAlign: TextAlign.center,
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: tokens.onChromeMuted,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-        final slim = media.size.height < 480;
-        final artHeight = slim
-            ? 58.0
-            : (height - space.xs - space.lg).clamp(88.0, 180.0);
-        final showArt = !(scale >= 1.5 && media.size.height < 760);
-        return ConstrainedBox(
-          constraints: BoxConstraints(minHeight: height),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                start,
-                slim ? 0 : space.xs,
-                end,
-                slim ? space.md : space.lg,
-              ),
+              padding: inset,
               child: Row(
                 children: [
-                  Expanded(
-                    child: words(
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (eyebrow != null) ...[
-                            Text(
-                              eyebrow.toUpperCase(),
-                              style: context.type.eyebrow.copyWith(
-                                color: tokens.gilt,
-                              ),
-                            ),
-                            SizedBox(height: space.xxs),
-                          ],
-                          title(
-                            slim
-                                ? textTheme.titleLarge
-                                : textTheme.headlineSmall,
-                            TextAlign.start,
-                          ),
-                        ],
-                      ),
-                    ),
+                  Expanded(child: words),
+                  SizedBox(width: space.sm),
+                  SizedBox(
+                    width: math.min(174, width * .34),
+                    height: 98,
+                    child: visual,
                   ),
-                  if (showArt) ...[
-                    SizedBox(width: space.md),
-                    SizedBox(
-                      width: artHeight * 0.8,
-                      height: artHeight,
-                      child: ExcludeSemantics(
-                        child: switch (step) {
-                          OnboardingStep.welcome ||
-                          OnboardingStep.summary => art(),
-                          _ => OnboardingArcade(
-                            count: state.total,
-                            lit: state.index + 1,
-                          ),
-                        },
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
+          );
+        }
+        // Let the heading take as many lines as its language and scale need.
+        // Only the illustration shrinks on short screens. The whole header
+        // scrolls with the fields, leaving the actions within reach.
+        final compact =
+            media.size.height < 735 || media.textScaler.scale(16) > 20;
+        final maxWidth = math.min(680.0, width);
+        final desired = math.min(maxWidth * .585, compact ? 145.0 : 222.0);
+        final minimum = switch (step) {
+          OnboardingStep.welcome => desired * .8,
+          // On larger portrait screens keep the size tied to the
+          // viewport, independent of the selection below the painting.
+          OnboardingStep.alerts ||
+          OnboardingStep.mushaf when !compact && width >= 600 => math.max(
+            desired,
+            math.min(
+              maxWidth * .585,
+              media.size.height * (step == OnboardingStep.mushaf ? .24 : .34),
+            ),
+          ),
+          OnboardingStep.focus => math.max(
+            desired,
+            math.min(maxWidth * .58, 202.0),
+          ),
+          _ => desired,
+        };
+        final height = math.max(minimum, math.min(maxWidth * .73, top - 96));
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: top),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(width: maxWidth, height: height, child: visual),
+              SizedBox(height: space.xs),
+              Padding(padding: inset, child: words),
+            ],
           ),
         );
       },
@@ -272,28 +199,29 @@ class OnboardingStepHeading extends StatelessWidget {
           Text(
             (state.reviewing
                     ? step.label(l10n)
-                    : context.hudaFormat.localize(l10n.prayerSetupStepLabel(number, choices.length)))
+                    : context.hudaFormat.localize(
+                        l10n.prayerSetupStepLabel(number, choices.length),
+                      ))
                 .toUpperCase(),
             style: context.type.eyebrow.copyWith(
               color: theme.colorScheme.tertiary,
+              fontFamilyFallback:
+                  theme.textTheme.labelSmall?.fontFamilyFallback,
             ),
           ),
           SizedBox(height: space.xs),
         ],
-        MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.6,
-          child: Semantics(
-            header: true,
-            child: Text(
-              step.title(l10n),
-              style: large
-                  ? theme.textTheme.displaySmall
-                  : wide
-                  ? theme.textTheme.headlineLarge
-                  : size.height < 480
-                  ? theme.textTheme.titleLarge
-                  : theme.textTheme.headlineSmall,
-            ),
+        Semantics(
+          header: true,
+          child: Text(
+            step.title(l10n),
+            style: large
+                ? theme.textTheme.displaySmall
+                : wide
+                ? theme.textTheme.headlineLarge
+                : size.height < 480
+                ? theme.textTheme.titleLarge
+                : theme.textTheme.headlineSmall,
           ),
         ),
         if (step == OnboardingStep.welcome) ...[

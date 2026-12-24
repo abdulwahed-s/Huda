@@ -14,10 +14,12 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
+import 'package:huda/presentation/widgets/home/home_identity.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_identity.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_stage.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_steps.dart';
+import 'package:huda/presentation/widgets/onboarding/petal.dart';
 
 enum _Layout { stacked, panes, tabletop }
 
@@ -56,9 +58,8 @@ class _OnboardingShellState extends State<OnboardingShell> {
       context: context,
       title: l10n.setupSkipAllTitle,
       maxDialogWidth: 440,
-      builder: (context) => const _SkipAllSheet(
-        key: ValueKey('onboarding-skip-confirm'),
-      ),
+      builder: (context) =>
+          const _SkipAllSheet(key: ValueKey('onboarding-skip-confirm')),
     );
     if (skip == true && mounted) widget.onSkip();
   }
@@ -69,6 +70,7 @@ class _OnboardingShellState extends State<OnboardingShell> {
     final cubit = context.read<OnboardingCubit>();
     final tokens = context.tokens;
     final page = Theme.of(context);
+    final paper = petalTheme(page);
     final layout = _layoutOf(context);
     final compactHeight = context.windowClass.isCompactHeight;
     final back = !state.canGoBack || state.finishing || state.reviewing
@@ -92,7 +94,7 @@ class _OnboardingShellState extends State<OnboardingShell> {
     Widget steps(OnboardingFrameMode mode) => KeyedSubtree(
       key: _stepsKey,
       child: Theme(
-        data: page,
+        data: paper,
         child: _StepSwitcher(state: state, mode: mode),
       ),
     );
@@ -127,7 +129,7 @@ class _OnboardingShellState extends State<OnboardingShell> {
       _Layout.tabletop => TabletopSplit(
         top: chromePane(),
         bottom: Material(
-          color: page.colorScheme.surface,
+          color: paper.colorScheme.surface,
           child: steps(OnboardingFrameMode.pane),
         ),
       ),
@@ -141,7 +143,7 @@ class _OnboardingShellState extends State<OnboardingShell> {
           secondary: Directionality(
             textDirection: direction,
             child: Material(
-              color: page.colorScheme.surface,
+              color: paper.colorScheme.surface,
               child: steps(OnboardingFrameMode.pane),
             ),
           ),
@@ -221,31 +223,8 @@ class _Chrome extends StatelessWidget {
   @override
   Widget build(BuildContext context) => HudaNight(
     child: Builder(
-      builder: (context) {
-        final tokens = context.tokens;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            Positioned.fill(
-              child: Opacity(
-                opacity: 0.3,
-                child: Ornament(
-                  painter: StarFieldPainter(
-                    style: OrnamentStyle(
-                      color: tokens.gilt.withValues(alpha: 0.5),
-                      stroke: tokens.stroke.hairline,
-                      render: OrnamentRender.line,
-                    ),
-                    module: 44,
-                    fade: AlignmentDirectional.bottomStart,
-                  ),
-                ),
-              ),
-            ),
-            child,
-          ],
-        );
-      },
+      builder: (context) =>
+          ColoredBox(color: context.tokens.chrome, child: child),
     ),
   );
 }
@@ -271,37 +250,41 @@ class _TopRow extends StatelessWidget {
         ? choices.length
         : number;
     final labelStyle = Theme.of(context).textTheme.labelLarge;
-    bool fits(String text, double room) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: labelStyle),
-        textScaler: media.textScaler,
-        textDirection: Directionality.of(context),
-        maxLines: 1,
-      )..layout();
-      final width = painter.width;
-      painter.dispose();
-      return width <= room;
-    }
+    final label = TextPainter(
+      text: TextSpan(text: l10n.setupSkipAll, style: labelStyle),
+      textScaler: media.textScaler,
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout();
+    final labelWidth = label.width.ceilToDouble();
+    label.dispose();
 
     final scale = media.textScaler.scale(16) / 16;
     final rowWidth =
         media.size.width - media.padding.horizontal - 2 * (gutter - space.xs);
-    int linesFor(double room) => fits(l10n.setupSkipAll, room)
+    int linesFor(double room) => labelWidth <= room
         ? 1
-        : scale < 1.3 && fits(l10n.setupSkipAll, room * 2)
+        : scale < 1.3 && labelWidth <= room * 2
         ? 2
         : 0;
+    // The progress track keeps its position and state when Skip all
+    // disappears for permissions or review, even with a two-row header.
     final besideLines = linesFor(media.size.width * 0.4 - 58);
-    final split =
-        onSkip != null &&
-        !inColumn &&
-        (besideLines == 0 || media.size.width < 360);
+    final split = !inColumn && (besideLines == 0 || media.size.width < 360);
     final skipLines = split ? linesFor(rowWidth - 58) : besideLines;
+    final skipWidth = inColumn || skipLines == 0
+        ? kMinInteractiveDimension
+        : (labelWidth + space.sm + space.xs + 24).clamp(
+            kMinInteractiveDimension,
+            media.size.width * 0.4,
+          );
     final progress = OnboardingProgress(
       count: choices.length,
       lit: lit,
       semanticLabel: state.current.isChoice
-          ? context.hudaFormat.localize(l10n.prayerSetupStepLabel(number, choices.length))
+          ? context.hudaFormat.localize(
+              l10n.prayerSetupStepLabel(number, choices.length),
+            )
           : null,
     );
     final Widget? pill = onSkip == null || inColumn
@@ -312,13 +295,30 @@ class _TopRow extends StatelessWidget {
       right: media.padding.right + gutter - space.xs,
       top: space.xxs,
     );
+    final brand = SizedBox(
+      height: kMinInteractiveDimension,
+      width: kMinInteractiveDimension,
+      child: state.current == OnboardingStep.welcome
+          ? null
+          : const Center(child: HomeEntryMark(height: 19)),
+    );
     if (split) {
       return Padding(
         padding: padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Align(alignment: AlignmentDirectional.centerEnd, child: pill),
+            Row(
+              children: [
+                brand,
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: pill,
+                  ),
+                ),
+              ],
+            ),
             SizedBox(height: space.xxs),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: space.xs),
@@ -334,20 +334,14 @@ class _TopRow extends StatelessWidget {
         height: kMinInteractiveDimension,
         child: Row(
           children: [
-            const SizedBox(width: kMinInteractiveDimension),
+            brand,
             Expanded(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: space.xs),
                 child: progress,
               ),
             ),
-            if (pill != null)
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: media.size.width * 0.4),
-                child: pill,
-              )
-            else
-              const SizedBox(width: kMinInteractiveDimension),
+            SizedBox(width: skipWidth, child: pill),
           ],
         ),
       ),
@@ -510,17 +504,12 @@ class _StageSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return AnimatedSwitcher(
-      duration: tokens.motion.of(context, tokens.motion.long),
-      switchInCurve: tokens.motion.standard,
-      switchOutCurve: tokens.motion.standard,
-      layoutBuilder: (current, previous) =>
-          Stack(fit: StackFit.expand, children: [...previous, ?current]),
-      child: KeyedSubtree(
-        key: ValueKey(step),
-        child: OnboardingStage(step: step, artOnly: true),
-      ),
+    return ValueListenableBuilder(
+      valueListenable: OnboardingScope.of(context).sheet.paneArt,
+      builder: (context, scene, _) {
+        if (scene == null || scene.step != step) return const SizedBox.shrink();
+        return OnboardingStage(step: step, art: scene.art, artOnly: true);
+      },
     );
   }
 }
@@ -563,10 +552,8 @@ class _SkipAllSheet extends StatelessWidget {
             if (scale < 1.5) ...[
               Ornament(
                 size: Size(space.xxxl, space.huge),
-                painter: OnboardingDoorwayPainter(
-                  step: OnboardingStep.summary,
-                  style: OrnamentStyle.of(context),
-                  ground: scheme.surfaceContainerLow,
+                painter: onboardingIdentity.headerArt(
+                  OrnamentStyle.of(context),
                 ),
               ),
               SizedBox(width: space.md),
@@ -587,7 +574,11 @@ class _SkipAllSheet extends StatelessWidget {
             if (constraints.maxWidth < 300 * scale) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [keep, SizedBox(height: space.xs), skip],
+                children: [
+                  keep,
+                  SizedBox(height: space.xs),
+                  skip,
+                ],
               );
             }
             return Row(
@@ -604,30 +595,6 @@ class _SkipAllSheet extends StatelessWidget {
   }
 }
 
-class _PageBackdrop extends StatelessWidget {
-  const _PageBackdrop({required this.mode, required this.child});
-
-  final OnboardingFrameMode mode;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (mode == OnboardingFrameMode.pane) {
-      return ColoredBox(
-        color: Theme.of(context).colorScheme.surface,
-        child: child,
-      );
-    }
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const Positioned.fill(child: _Chrome(child: SizedBox.expand())),
-        child,
-      ],
-    );
-  }
-}
-
 class _StepSwitcher extends StatelessWidget {
   const _StepSwitcher({required this.state, required this.mode});
 
@@ -636,45 +603,13 @@ class _StepSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final key = ValueKey(state.current);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final shift = state.direction * (rtl ? -1.0 : 1.0);
-    final curve = tokens.motion.emphasized;
-    return ClipRect(
-      child: AnimatedSwitcher(
-        duration: tokens.motion.of(context, tokens.motion.long),
-        switchInCurve: Curves.linear,
-        switchOutCurve: Curves.linear,
-        layoutBuilder: (current, previous) =>
-            Stack(fit: StackFit.expand, children: [...previous, ?current]),
-        transitionBuilder: (child, animation) {
-          final step = (child.key! as ValueKey<OnboardingStep>).value;
-          final incoming = child.key == key;
-          final position = Tween<Offset>(
-            begin: Offset(incoming ? shift : -shift, 0),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(parent: animation, curve: curve));
-          return IgnorePointer(
-            ignoring: !incoming,
-            child: SlideTransition(
-              position: position,
-              child: _PageBackdrop(
-                mode: mode,
-                child: OnboardingStepSlot(
-                  step: step,
-                  mode: mode,
-                  incoming: incoming,
-                  animation: animation,
-                  direction: state.direction,
-                  child: child,
-                ),
-              ),
-            ),
-          );
-        },
-        child: KeyedSubtree(key: key, child: state.current.build()),
-      ),
+    // Only the painting animates between pages. Keep the action bar still
+    // and one live step in the tree, even on rapid Back / Continue.
+    return OnboardingStepSlot(
+      key: ValueKey(state.current),
+      step: state.current,
+      mode: mode,
+      child: state.current.build(),
     );
   }
 }

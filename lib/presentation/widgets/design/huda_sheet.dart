@@ -126,14 +126,18 @@ Future<T?> showHudaSheet<T>({
 
   if (context.windowClass.isCompact) {
     final column = SideChrome.sideOf(context);
+    // From the window: a caller under an app bar has the top inset removed.
+    final statusBar = MediaQueryData.fromView(View.of(context)).viewPadding.top;
     final top = column == null
-        ? MediaQuery.viewPaddingOf(context).top
-        : math.max(
-            MediaQuery.viewPaddingOf(context).top,
-            SideChrome.freeTop(context, column),
-          );
+        ? statusBar
+        : math.max(statusBar, SideChrome.freeTop(context, column));
     // A backdrop paints behind the handle too, so the frame draws it.
     final ownHandle = column != null || backdrop != null;
+    final handle =
+        !ownHandle &&
+            (Theme.of(context).bottomSheetTheme.showDragHandle ?? false)
+        ? kMinInteractiveDimension
+        : 0.0;
     return showModalBottomSheet<T>(
       context: context,
       barrierColor: scrim,
@@ -148,6 +152,11 @@ Future<T?> showHudaSheet<T>({
       builder: (context) => onSide(
         context,
         _AboveKeyboard(
+          // Pickers built to be tall (expand) may rise higher than content
+          // sheets, but neither covers the whole screen.
+          heightFactor: expand ? 0.9 : 0.75,
+          top: top,
+          handle: handle,
           child: Builder(
             builder: (context) => HudaSheetFrame(
               title: title,
@@ -431,20 +440,50 @@ class HudaSheetFrame extends StatelessWidget {
 /// a search field or form inside them would sit under the keyboard. The
 /// inset is consumed here, so content that reads `viewInsets` doesn't pad
 /// for it twice.
+///
+/// With [heightFactor], the sheet also never rises past that share of the
+/// space above the keyboard, so a strip of the page always shows above it
+/// and it reads as a sheet, not a new screen. Content scrolls inside.
 class _AboveKeyboard extends StatelessWidget {
-  const _AboveKeyboard({required this.child});
+  const _AboveKeyboard({
+    required this.child,
+    this.heightFactor,
+    this.top = 0,
+    this.handle = 0,
+  });
 
   final Widget child;
+  final double? heightFactor;
+
+  /// The status bar or side column above the sheet, outside the share.
+  final double top;
+
+  /// The modal sheet's own drag handle above [child], inside the share.
+  final double handle;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: MediaQuery.removeViewInsets(
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final factor = heightFactor;
+    Widget content = MediaQuery.removeViewInsets(
       context: context,
       removeBottom: true,
       child: child,
-    ),
-  );
+    );
+    if (factor != null) {
+      final above = MediaQuery.sizeOf(context).height - keyboard - top;
+      content = ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: math.max(0, above * factor - handle),
+        ),
+        child: content,
+      );
+    }
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: content,
+    );
+  }
 }
 
 /// The colour a sheet's handle, title and close button take over a dark
