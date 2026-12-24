@@ -17,6 +17,7 @@ class _PrivacyStepState extends State<PrivacyStep> {
   bool? _saving;
 
   Future<void> _answer(bool allow) async {
+    if (_saving != null) return;
     final environment = OnboardingScope.read(context).environment;
     final onboarding = context.read<OnboardingCubit>();
     setState(() => _saving = allow);
@@ -24,6 +25,10 @@ class _PrivacyStepState extends State<PrivacyStep> {
       await environment.setCrashConsent(allow);
     } catch (error) {
       debugPrint('Onboarding crash consent not saved: $error');
+      if (!mounted) return;
+      setState(() => _saving = null);
+      showOnboardingError(context);
+      return;
     }
     if (!mounted) return;
     setState(() => _saving = null);

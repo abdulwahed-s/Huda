@@ -4,9 +4,8 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/data/models/home/home_preferences.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:huda/presentation/widgets/design/huda_motion.dart';
-import 'package:huda/presentation/widgets/home_customization/home_theme_preview.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
+import 'package:huda/presentation/widgets/onboarding/petal.dart';
 
 class FocusStep extends StatefulWidget {
   const FocusStep({super.key});
@@ -27,13 +26,31 @@ class _FocusStepState extends State<FocusStep> {
     context,
   ).environment.homePreferences.load().selectedTheme;
 
+  bool _saving = false;
+
   Future<void> _save() async {
+    if (_saving) return;
+    _saving = true;
     final preferences = OnboardingScope.read(
       context,
     ).environment.homePreferences;
-    await preferences.save(preferences.load().copyWith(selectedTheme: _theme));
-    if (!mounted) return;
-    context.read<OnboardingCubit>().next();
+    try {
+      await preferences.save(
+        preferences.load().copyWith(selectedTheme: _theme),
+      );
+      if (!mounted) return;
+      // The preferences service returns void even if the cache refuses a write.
+      if (preferences.load().selectedTheme != _theme) {
+        showOnboardingError(context);
+        return;
+      }
+      context.read<OnboardingCubit>().next();
+    } catch (_) {
+      if (!mounted) return;
+      showOnboardingError(context);
+    } finally {
+      _saving = false;
+    }
   }
 
   @override
@@ -45,8 +62,38 @@ class _FocusStepState extends State<FocusStep> {
       HomeThemeId.quranJourney => l10n.themeQuranJourneyDescription,
       HomeThemeId.classic => l10n.themeClassicDescription,
     };
+    final tokens = context.tokens;
+    final page = Theme.of(context);
+    final scheme = page.colorScheme;
+
+    Widget option(HomeThemeId theme) {
+      final selected = theme == _theme;
+      return PetalChoice(
+        key: ValueKey('onboarding-focus-${theme.name}'),
+        selected: selected,
+        solid: true,
+        minHeight: 52,
+        onTap: () {
+          if (selected || _saving) return;
+          setState(() => _theme = theme);
+        },
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(space.xxs),
+            child: Text(
+              FocusStep.titleOf(l10n, theme),
+              textAlign: TextAlign.center,
+              style: page.textTheme.titleSmall?.copyWith(
+                color: selected ? tokens.onChrome : scheme.onSurface,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return OnboardingStepFrame(
-      message: l10n.setupFocusMessage,
+      art: OnboardingArt(home: _theme),
       primary: OnboardingAction(
         l10n.continueButton,
         advances: true,
@@ -54,53 +101,32 @@ class _FocusStepState extends State<FocusStep> {
       ),
       children: [
         OnboardingOptionGrid(
-          minTileWidth: 100,
+          minTileWidth: 86,
           maxColumns: 3,
           columnChoices: const [1, 3],
           children: [
-            for (final theme in const [
-              HomeThemeId.prayerToday,
-              HomeThemeId.quranJourney,
-              HomeThemeId.classic,
-            ])
-              OnboardingOption(
-                key: ValueKey('onboarding-focus-${theme.name}'),
-                title: FocusStep.titleOf(l10n, theme),
-                selected: _theme == theme,
-                previewWidth: 72,
-                preview: AspectRatio(
-                  aspectRatio: 3 / 4,
-                  child: FittedBox(
-                    child: SizedBox(
-                      width: 120,
-                      height: 160,
-                      child: HomeThemePreview(theme: theme),
-                    ),
-                  ),
-                ),
-                onTap: () => setState(() => _theme = theme),
-              ),
+            option(HomeThemeId.prayerToday),
+            option(HomeThemeId.quranJourney),
+            option(HomeThemeId.classic),
           ],
         ),
         SizedBox(height: space.md),
-        HudaStateSwitcher(
-          stateKey: _theme,
-          child: Row(
-            key: ValueKey(_theme),
-            crossAxisAlignment: CrossAxisAlignment.start,
+        // Reserve the tallest translation so the drawing stays put as
+        // the user tries the three Home styles.
+        Semantics(
+          liveRegion: true,
+          child: IndexedStack(
+            alignment: Alignment.center,
+            index: _theme.index,
             children: [
-              Icon(
-                Icons.auto_awesome_outlined,
-                size: 20,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              SizedBox(width: space.xs),
-              Expanded(
-                child: Text(
-                  description(_theme),
-                  style: Theme.of(context).textTheme.bodyMedium,
+              for (final theme in HomeThemeId.values)
+                Text(
+                  description(theme),
+                  textAlign: TextAlign.center,
+                  style: page.textTheme.bodyLarge?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
