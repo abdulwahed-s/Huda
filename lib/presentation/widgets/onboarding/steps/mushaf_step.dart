@@ -43,14 +43,34 @@ class _MushafStepState extends State<MushafStep> {
     });
   }
 
+  bool _saving = false;
+
   Future<void> _save() async {
+    if (_saving) return;
+    _saving = true;
+    try {
+      await _saveMode();
+    } catch (error) {
+      debugPrint('Onboarding reading mode not saved: $error');
+      if (mounted) showOnboardingError(context);
+    } finally {
+      _saving = false;
+    }
+  }
+
+  Future<void> _saveMode() async {
     final scope = OnboardingScope.read(context);
     final onboarding = context.read<OnboardingCubit>();
     final environment = scope.environment;
-    await environment.cache.saveData(
+    final saved = await environment.cache.saveData(
       key: QuranReadingMode.key,
       value: _mode.storageValue,
     );
+    if (!mounted) return;
+    if (!saved) {
+      showOnboardingError(context);
+      return;
+    }
     final pack = _mode.pack;
     if (pack != null &&
         (_download ?? _wifi ?? false) &&
@@ -118,6 +138,7 @@ class _MushafStepState extends State<MushafStep> {
     }
 
     return OnboardingStepFrame(
+      art: OnboardingArt(reading: _mode),
       message: l10n.setupMushafMessage,
       primary: OnboardingAction(
         l10n.continueButton,
@@ -136,7 +157,9 @@ class _MushafStepState extends State<MushafStep> {
                 selected: _mode == mode,
                 previewWidth: 96,
                 preview: _MushafPreview(mode: mode),
-                onTap: () => setState(() => _mode = mode),
+                onTap: () {
+                  if (!_saving) setState(() => _mode = mode);
+                },
               ),
           ],
         ),
@@ -222,30 +245,35 @@ class _MushafPreview extends StatelessWidget {
       );
     }
     return ExcludeSemantics(
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color:
-                mode.pack != null &&
-                    !mode.pack!.tinted &&
-                    theme.brightness == Brightness.dark
-                ? Color.alphaBlend(
-                    scheme.surface.withValues(alpha: 0.32),
-                    scheme.inverseSurface,
-                  )
-                : Color.alphaBlend(
-                    tokens.gilt.withValues(alpha: 0.06),
-                    scheme.surfaceContainerLow,
-                  ),
-            borderRadius: BorderRadius.circular(tokens.radius.sm),
-            border: Border.all(color: scheme.outlineVariant),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(tokens.radius.sm),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(4, path == null ? 4 : 28, 4, 4),
-              child: page,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: AspectRatio(
+          aspectRatio: 2.64,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color:
+                  mode.pack != null &&
+                      !mode.pack!.tinted &&
+                      theme.brightness == Brightness.dark
+                  ? Color.alphaBlend(
+                      scheme.surface.withValues(alpha: 0.32),
+                      scheme.inverseSurface,
+                    )
+                  : Color.alphaBlend(
+                      tokens.gilt.withValues(alpha: 0.06),
+                      scheme.surfaceContainerLow,
+                    ),
+              borderRadius: BorderRadius.circular(tokens.radius.sm),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(tokens.radius.sm),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                // The three IndoPak lines occupy less of the source page.
+                child: mode == QuranReadingMode.indopak
+                    ? FractionallySizedBox(heightFactor: .83, child: page)
+                    : page,
+              ),
             ),
           ),
         ),

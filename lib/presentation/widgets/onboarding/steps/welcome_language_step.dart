@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:huda/core/theme/huda_lantern_border.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/localization/localization_cubit.dart';
 import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:huda/presentation/widgets/design/huda_motion.dart';
-import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
+import 'package:huda/presentation/widgets/onboarding/petal.dart';
 
 const Map<String, String> onboardingGreetings = {
   'en': 'Welcome',
@@ -35,10 +33,11 @@ class _WelcomeLanguageStepState extends State<WelcomeLanguageStep> {
   String? _pending;
 
   Future<void> _choose(Locale locale) async {
-    HudaHaptics.selection(context);
     setState(() => _pending = locale.languageCode);
     await OnboardingScope.read(context).switchLanguage(locale);
-    if (mounted) setState(() => _pending = null);
+    if (mounted && _pending == locale.languageCode) {
+      setState(() => _pending = null);
+    }
   }
 
   @override
@@ -57,11 +56,8 @@ class _WelcomeLanguageStepState extends State<WelcomeLanguageStep> {
         onPressed: () => context.read<OnboardingCubit>().next(),
       ),
       children: [
-        FadeTransition(
-          opacity: veil,
-          child: HudaEyebrow(l10n.language, header: true),
-        ),
-        SizedBox(height: space.sm),
+        FadeTransition(opacity: veil, child: PetalHeading(l10n.language)),
+        SizedBox(height: space.xs),
         _LanguageGrid(
           children: [
             for (final locale in LocalizationCubit.supportedLocales)
@@ -145,70 +141,58 @@ class _LanguageTile extends StatelessWidget {
     final space = tokens.space;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final textTheme = theme.textTheme;
     final name = LocalizationCubit.languageNames[code] ?? code;
     final greeting = onboardingGreetings[code] ?? name;
     final direction = _rtlLanguages.contains(code)
         ? TextDirection.rtl
         : TextDirection.ltr;
-    final foreground = selected ? tokens.onChrome : scheme.onSurface;
-    final muted = selected ? tokens.onChromeMuted : scheme.onSurfaceVariant;
-    final duration = tokens.motion.of(context, tokens.motion.short);
-    final shape = HudaLanternBorder(
-      radius: tokens.radius.md,
-      engraving: selected ? tokens.onChrome.withValues(alpha: 0.24) : null,
-      side: selected ? BorderSide.none : BorderSide(color: scheme.outline),
-    );
     return Semantics(
+      label: name,
+      excludeSemantics: true,
       inMutuallyExclusiveGroup: true,
       checked: selected,
       button: true,
-      label: name,
-      excludeSemantics: true,
-      child: HudaPressable(
-        child: AnimatedContainer(
-          duration: duration,
-          decoration: ShapeDecoration(
-            color: selected ? tokens.lit : scheme.surface,
-            shape: shape,
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            shape: shape,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: selected ? null : onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 56),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: space.md,
-                    vertical: space.xs,
-                  ),
-                  child: Directionality(
-                    textDirection: direction,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AnimatedDefaultTextStyle(
-                          duration: duration,
-                          style: (textTheme.titleMedium ?? const TextStyle())
-                              .copyWith(color: foreground),
-                          child: Text(name),
+      onTap: selected ? null : onTap,
+      child: PetalChoice(
+        selected: selected,
+        onTap: selected ? null : onTap,
+        minHeight: 59,
+        child: Directionality(
+          textDirection: direction,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: space.xs,
+              vertical: space.xxs,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        name,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontSize: 16,
+                          height: 1.35,
+                          color: selected ? scheme.primary : scheme.onSurface,
                         ),
-                        const SizedBox(height: 2),
-                        AnimatedDefaultTextStyle(
-                          duration: duration,
-                          style: (textTheme.bodySmall ?? const TextStyle())
-                              .copyWith(color: muted),
-                          child: Text(greeting),
+                      ),
+                      Text(
+                        greeting,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          height: 1.32,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
+                const SizedBox(width: 4),
+                PetalSeal(selected),
+              ],
             ),
           ),
         ),

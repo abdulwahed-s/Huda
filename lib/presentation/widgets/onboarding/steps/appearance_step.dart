@@ -6,8 +6,8 @@ import 'package:huda/cubit/onboarding/onboarding_cubit.dart';
 import 'package:huda/cubit/theme/theme_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
-import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
+import 'package:huda/presentation/widgets/onboarding/petal.dart';
 import 'package:huda/presentation/widgets/settings/color_theme_picker.dart';
 
 class AppearanceStep extends StatefulWidget {
@@ -26,6 +26,9 @@ class _AppearanceStepState extends State<AppearanceStep> {
     final state = themes.state;
     final onboarding = context.read<OnboardingCubit>();
     return OnboardingStepFrame(
+      art: OnboardingArt(
+        night: Theme.of(context).brightness == Brightness.dark,
+      ),
       message: l10n.setupLookMessage,
       primary: OnboardingAction(
         l10n.continueButton,
@@ -33,8 +36,8 @@ class _AppearanceStepState extends State<AppearanceStep> {
         onPressed: () => onboarding.next(),
       ),
       children: [
-        HudaEyebrow(l10n.theme, header: true),
-        SizedBox(height: space.sm),
+        PetalHeading(l10n.theme),
+        SizedBox(height: space.xs),
         _ThemeModeChoice(
           selected: state.themeMode,
           state: state,
@@ -46,9 +49,9 @@ class _AppearanceStepState extends State<AppearanceStep> {
             }
           },
         ),
-        SizedBox(height: space.xl),
-        HudaEyebrow(l10n.colorTheme, header: true),
-        SizedBox(height: space.sm),
+        SizedBox(height: space.md),
+        PetalHeading(l10n.colorTheme),
+        SizedBox(height: space.xs),
         ColorThemePicker(
           selectedTheme: state.colorTheme,
           showHeader: false,
@@ -113,7 +116,7 @@ class _ThemeModeChoice extends StatelessWidget {
             title: label,
             selected: selected == mode,
             previewWidth: 64,
-            preview: AspectRatio(aspectRatio: 1.25, child: page),
+            preview: AspectRatio(aspectRatio: 1.4, child: page),
             onTap: () => onSelected(mode),
           ),
       ],
