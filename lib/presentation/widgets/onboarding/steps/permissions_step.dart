@@ -9,6 +9,7 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
+import 'package:huda/presentation/widgets/onboarding/petal.dart';
 import 'package:huda/presentation/widgets/onboarding/steps/location_step.dart';
 import 'package:huda/presentation/widgets/onboarding/steps/prayer_alerts_step.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_setup_checklist.dart';
@@ -66,6 +67,7 @@ class _PermissionsStepState extends State<PermissionsStep> {
   }
 
   Future<void> _askNotifications() async {
+    if (_requesting) return;
     final scope = OnboardingScope.read(context);
     final access = scope.access;
     setState(() => _requesting = true);
@@ -241,6 +243,13 @@ class _PermissionsStepState extends State<PermissionsStep> {
             alertsStatus == OnboardingPermissionStatus.notAsked;
 
         return OnboardingStepFrame(
+          art: OnboardingArt(
+            located:
+                found &&
+                context.read<PrayerTimesCubit>().locationMode ==
+                    PrayerLocationMode.automatic,
+            notifications: granted,
+          ),
           message: l10n.setupPermissionsMessage,
           primary: primary,
           quiet: continuing || promptsPending
@@ -326,14 +335,7 @@ class OnboardingPermissionCard extends StatelessWidget {
             alignment: Alignment.center,
             child: Icon(icon, size: 24, color: scheme.error),
           )
-        : HudaLamp(
-            size: 48,
-            child: Icon(
-              allowed ? Icons.check_rounded : icon,
-              size: 24,
-              color: tokens.gilt,
-            ),
-          );
+        : HudaLamp(size: 48, child: Icon(icon, size: 24, color: tokens.gilt));
 
     final Color statusColor = switch (status) {
       OnboardingPermissionStatus.allowed => scheme.primary,
@@ -344,11 +346,7 @@ class OnboardingPermissionCard extends StatelessWidget {
       OnboardingPermissionStatus.working => HudaLampSpinner(
         size: MediaQuery.textScalerOf(context).scale(14),
       ),
-      OnboardingPermissionStatus.allowed => Icon(
-        Icons.check_circle_rounded,
-        size: 18,
-        color: statusColor,
-      ),
+      OnboardingPermissionStatus.allowed => const PetalSeal(true, size: 20),
       OnboardingPermissionStatus.problem => Icon(
         Icons.block_rounded,
         size: 18,
@@ -369,23 +367,23 @@ class OnboardingPermissionCard extends StatelessWidget {
           color: problem
               ? tint(scheme.error, 0.04, 0.08)
               : allowed
-              ? tint(scheme.primary, 0.05, 0.1)
-              : scheme.surface,
+              ? petalSelection(scheme)
+              : scheme.surfaceContainerLowest,
           borderRadius: tokens.radius.card,
           border: Border.all(
             color: problem
                 ? tint(scheme.error, 0.24, 0.32)
                 : allowed
                 ? scheme.primary.withValues(alpha: 0.4)
-                : scheme.outline,
+                : scheme.outlineVariant,
           ),
         ),
-        padding: EdgeInsets.all(space.md),
+        padding: EdgeInsets.all(space.sm),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ExcludeSemantics(child: mark),
-            SizedBox(width: space.md),
+            SizedBox(width: space.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,7 +396,7 @@ class OnboardingPermissionCard extends StatelessWidget {
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
-                  SizedBox(height: space.sm),
+                  SizedBox(height: space.xs),
                   HudaStateSwitcher(
                     stateKey: '$status$detail',
                     child: Semantics(
