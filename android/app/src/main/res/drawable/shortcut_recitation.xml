@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 7.1 has no adaptive icons: the plate as a disc. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:centerX="0.38"
+                android:centerY="0.32"
+                android:gradientRadius="40dp"
+                android:startColor="#3A3124"
+                android:endColor="#231F19" />
+            <size android:width="48dp" android:height="48dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/shortcut_glyph_recitation" android:left="-8dp" android:top="-8dp" android:right="-8dp" android:bottom="-8dp" />
+</layer-list>
