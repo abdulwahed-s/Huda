@@ -2549,5 +2549,7 @@
   "homeQuranListening": "سماعت",
   "homeQuranListenStart": "کوئی تلاوت سنیں",
   "homeKhatmaDaysLeft": "{count, plural, =1{1 دن باقی} other{{count} دن باقی}}",
-  "homeKhatmaReadToday": "آج کا حصہ پڑھیں"
+  "homeKhatmaReadToday": "آج کا حصہ پڑھیں",
+  "shortcutNextPrayer": "اگلی: {prayer} {time} بجے",
+  "sahurLabel": "سحری"
 }

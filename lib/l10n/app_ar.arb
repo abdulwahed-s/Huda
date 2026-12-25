@@ -2903,5 +2903,7 @@
   "homeQuranListening": "الاستماع",
   "homeQuranListenStart": "استمع إلى تلاوة",
   "homeKhatmaDaysLeft": "{count, plural, =0{لم يبقَ يوم} =1{بقي يوم واحد} =2{بقي يومان} few{بقي {count} أيام} many{بقي {count} يومًا} other{بقي {count} يوم}}",
-  "homeKhatmaReadToday": "اقرأ ورد اليوم"
+  "homeKhatmaReadToday": "اقرأ ورد اليوم",
+  "shortcutNextPrayer": "التالية: {prayer} عند {time}",
+  "sahurLabel": "السحور"
 }

@@ -7319,4 +7319,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeKhatmaReadToday => 'Lee la porción de hoy';
+
+  @override
+  String shortcutNextPrayer(String prayer, String time) {
+    return 'Siguiente: $prayer a las $time';
+  }
+
+  @override
+  String get sahurLabel => 'Suhur';
 }

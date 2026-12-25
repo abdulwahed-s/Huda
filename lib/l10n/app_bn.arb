@@ -2636,5 +2636,7 @@
   "homeQuranListening": "শোনা",
   "homeQuranListenStart": "একটি তিলাওয়াত শুনুন",
   "homeKhatmaDaysLeft": "{count, plural, other{আর {count} দিন বাকি}}",
-  "homeKhatmaReadToday": "আজকের অংশ পড়ুন"
+  "homeKhatmaReadToday": "আজকের অংশ পড়ুন",
+  "shortcutNextPrayer": "পরবর্তী: {prayer}, {time}",
+  "sahurLabel": "সাহুর"
 }

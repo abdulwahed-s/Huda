@@ -2620,5 +2620,7 @@
   "homeQuranListening": "Dengaran",
   "homeQuranListenStart": "Dengar bacaan",
   "homeKhatmaDaysLeft": "{count, plural, other{{count} hari lagi}}",
-  "homeKhatmaReadToday": "Baca bahagian hari ini"
+  "homeKhatmaReadToday": "Baca bahagian hari ini",
+  "shortcutNextPrayer": "Seterusnya: {prayer} pada {time}",
+  "sahurLabel": "Sahur"
 }

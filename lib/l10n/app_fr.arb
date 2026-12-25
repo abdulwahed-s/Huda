@@ -2537,5 +2537,7 @@
   "homeQuranListening": "Écoute",
   "homeQuranListenStart": "Écouter une récitation",
   "homeKhatmaDaysLeft": "{count, plural, =1{Encore 1 jour} other{Encore {count} jours}}",
-  "homeKhatmaReadToday": "Lire la portion du jour"
+  "homeKhatmaReadToday": "Lire la portion du jour",
+  "shortcutNextPrayer": "Prochaine : {prayer} à {time}",
+  "sahurLabel": "Souhour"
 }

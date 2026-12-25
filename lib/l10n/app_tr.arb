@@ -2533,5 +2533,7 @@
   "homeQuranListening": "Dinleme",
   "homeQuranListenStart": "Bir tilavet dinle",
   "homeKhatmaDaysLeft": "{count, plural, other{{count} gün kaldı}}",
-  "homeKhatmaReadToday": "Bugünün cüzünü oku"
+  "homeKhatmaReadToday": "Bugünün cüzünü oku",
+  "shortcutNextPrayer": "Sıradaki: {prayer}, {time}",
+  "sahurLabel": "Sahur"
 }

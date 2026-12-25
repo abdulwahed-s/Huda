@@ -7345,4 +7345,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeKhatmaReadToday => 'Lire la portion du jour';
+
+  @override
+  String shortcutNextPrayer(String prayer, String time) {
+    return 'Prochaine : $prayer à $time';
+  }
+
+  @override
+  String get sahurLabel => 'Souhour';
 }

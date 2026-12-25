@@ -7307,4 +7307,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeKhatmaReadToday => 'Читать сегодняшнюю часть';
+
+  @override
+  String shortcutNextPrayer(String prayer, String time) {
+    return 'Далее: $prayer в $time';
+  }
+
+  @override
+  String get sahurLabel => 'Сухур';
 }

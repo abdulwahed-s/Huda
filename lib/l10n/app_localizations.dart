@@ -12538,6 +12538,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read today’s portion'**
   String get homeKhatmaReadToday;
+
+  /// App-icon shortcut (Android): the next prayer and its time
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {prayer} at {time}'**
+  String shortcutNextPrayer(String prayer, String time);
+
+  /// Ramadan: the pre-dawn meal, as a label before its time
+  ///
+  /// In en, this message translates to:
+  /// **'Sahur'**
+  String get sahurLabel;
 }
 
 class _AppLocalizationsDelegate

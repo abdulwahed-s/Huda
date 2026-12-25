@@ -2533,5 +2533,7 @@
   "homeQuranListening": "Слушание",
   "homeQuranListenStart": "Послушать чтение",
   "homeKhatmaDaysLeft": "{count, plural, one{Остался {count} день} few{Осталось {count} дня} many{Осталось {count} дней} other{Осталось {count} дня}}",
-  "homeKhatmaReadToday": "Читать сегодняшнюю часть"
+  "homeKhatmaReadToday": "Читать сегодняшнюю часть",
+  "shortcutNextPrayer": "Далее: {prayer} в {time}",
+  "sahurLabel": "Сухур"
 }

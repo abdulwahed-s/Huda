@@ -7038,5 +7038,9 @@
   "homeKhatmaDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
   "@homeKhatmaDaysLeft": {"description": "Home, Quran journey: days left in the Khatma plan", "placeholders": {"count": {"type": "int"}}},
   "homeKhatmaReadToday": "Read today’s portion",
-  "@homeKhatmaReadToday": {"description": "Home, Quran journey: opens today's Khatma portion"}
+  "@homeKhatmaReadToday": {"description": "Home, Quran journey: opens today's Khatma portion"},
+  "shortcutNextPrayer": "Next: {prayer} at {time}",
+  "@shortcutNextPrayer": {"description": "App-icon shortcut (Android): the next prayer and its time", "placeholders": {"prayer": {"type": "String"}, "time": {"type": "String"}}},
+  "sahurLabel": "Sahur",
+  "@sahurLabel": {"description": "Ramadan: the pre-dawn meal, as a label before its time"}
 }

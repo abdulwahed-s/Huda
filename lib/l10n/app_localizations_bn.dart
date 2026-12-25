@@ -7213,4 +7213,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeKhatmaReadToday => 'আজকের অংশ পড়ুন';
+
+  @override
+  String shortcutNextPrayer(String prayer, String time) {
+    return 'পরবর্তী: $prayer, $time';
+  }
+
+  @override
+  String get sahurLabel => 'সাহুর';
 }

@@ -7252,4 +7252,12 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get homeKhatmaReadToday => 'Baca bahagian hari ini';
+
+  @override
+  String shortcutNextPrayer(String prayer, String time) {
+    return 'Seterusnya: $prayer pada $time';
+  }
+
+  @override
+  String get sahurLabel => 'Sahur';
 }
