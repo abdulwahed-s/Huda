@@ -4,15 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/routes/app_route.dart';
+import 'package:huda/core/services/audio_progress_service.dart';
+import 'package:huda/core/services/quick_actions_service.dart';
 import 'package:huda/core/services/quran_audio_progress_service.dart';
 import 'package:huda/core/services/quran_radio_progress_service.dart';
 import 'package:huda/core/services/rating_service.dart';
+import 'package:huda/core/services/reading_position_service.dart';
+import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/update_service.dart';
 import 'package:huda/core/services/whats_new_service.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/home/home_cubit.dart';
 import 'package:huda/cubit/home_customization/home_customization_cubit.dart';
 import 'package:huda/cubit/islamic_event/islamic_event_cubit.dart';
+import 'package:huda/cubit/localization/localization_cubit.dart';
 import 'package:huda/cubit/quran/quran_cubit.dart';
 import 'package:huda/cubit/quran_player/download_progress_cubit.dart';
 import 'package:huda/cubit/quran_player/player_bar_cubit.dart';
@@ -49,6 +54,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    QuickActionsService.attach(_openShortcut);
     context.read<HomeCubit>().loadHomeData();
     context.read<PrayerTimesCubit>().loadCachedPrayerTimes();
     if (widget.startupDialogs) {
@@ -112,6 +118,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    QuickActionsService.detach(_openShortcut);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -242,6 +249,72 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   Future<void> _openQuran() async {
     await Navigator.pushNamed(context, AppRoute.homeQuran);
     if (mounted) _refreshHomeData();
+  }
+
+  /// An app-icon shortcut tap, resolved now: the latest reading or listening
+  /// place, and the athkar for this hour.
+  void _openShortcut(AppShortcut shortcut) {
+    if (!mounted) return;
+    void route(String name) => Navigator.pushNamed(context, name);
+    switch (shortcut) {
+      case AppShortcut.quran:
+        final summary = getIt<ReadingPositionService>().getLastReadSummary();
+        if (summary == null) {
+          _openQuran();
+        } else {
+          _openSurah(summary['surahNumber'] as int, null);
+        }
+      case AppShortcut.kahf:
+        _openSurah(18, null);
+      case AppShortcut.prayer:
+        route(AppRoute.prayerTimes);
+      case AppShortcut.athkar:
+        final state = context.read<PrayerTimesCubit>().state;
+        route(
+          QuickActionsService.athkarRoute(
+            state is PrayerTimesLoaded ? state.prayerTimes : null,
+            DateTime.now(),
+          ),
+        );
+      case AppShortcut.recitation:
+        final progress = getIt<QuranAudioProgressService>().getLastPlayed();
+        if (progress == null) {
+          route(AppRoute.quranAudio);
+        } else {
+          _openLastReciterAudio(progress);
+        }
+      case AppShortcut.radio:
+        final station = getIt<QuranRadioProgressService>().getLastStation();
+        if (station == null) {
+          _openRadio();
+        } else {
+          _openLastRadioStation(station);
+        }
+      case AppShortcut.audiobook:
+        final book = getIt<AudioProgressService>().getLastPlayed();
+        final title = book?.title;
+        if (book == null || title == null) {
+          route(AppRoute.audios);
+        } else {
+          Navigator.pushNamed(
+            context,
+            AppRoute.audioDetail,
+            arguments: {
+              'audioId': book.audiobookId.toString(),
+              'language': context
+                  .read<LocalizationCubit>()
+                  .state
+                  .locale
+                  .languageCode,
+              'title': title,
+            },
+          );
+        }
+      case AppShortcut.tasbih:
+        route(AppRoute.tasbih);
+      case AppShortcut.ramadan:
+        route(AppRoute.ramadan);
+    }
   }
 
   Future<bool> _confirmExit() async {
