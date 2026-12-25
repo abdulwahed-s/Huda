@@ -142,6 +142,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- App-icon shortcuts: the alarm at each prayer that rewrites their labels.
+             Boot and clock changes reach them through PrayerWidgetSystemReceiver. -->
+        <receiver
+            android:name="com.aw.huda.shortcuts.HudaShortcutsReceiver"
+            android:exported="false" />
+
         <!-- The prayer countdown: no service. Its alarms and dismissal land here;
              boot and clock changes reach it through PrayerWidgetSystemReceiver. -->
         <receiver

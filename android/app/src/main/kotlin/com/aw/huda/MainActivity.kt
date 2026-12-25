@@ -14,6 +14,7 @@ import com.aw.huda.widget.prayer.PrayerWidgetUpdater
 import com.aw.huda.widget.prayer.PrayerLocationTimeZoneResolver
 import com.aw.huda.miqaat.MiqaatLockMethodHandler
 import com.aw.huda.share.GalleryImageSaver
+import com.aw.huda.shortcuts.HudaShortcuts
 import com.aw.huda.location.LocationSource
 import com.aw.huda.location.LocationSupport
 import com.aw.huda.location.PrayerTravelReliabilityManager
@@ -31,36 +32,56 @@ class MainActivity : AudioServiceActivity() {
         "com.aw.huda/prayer_location_monitor"
     private val PRAYER_COUNTDOWN_CHANNEL = "com.aw.huda/prayer_countdown"
     private var galleryImageSaver: GalleryImageSaver? = null
-    private val quickActions = PendingQuickActions()
-    private var quickActionsChannel: MethodChannel? = null
+    private val shortcuts = PendingShortcuts()
+    private var shortcutsChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        quickActions.onCreate(intent, savedInstanceState)
+        shortcuts.onCreate(intent, savedInstanceState)
         HudaPrayerNotificationsPlugin.discardRestoredNavigation(intent, savedInstanceState)
         super.onCreate(savedInstanceState)
     }
 
     override fun onNewIntent(intent: Intent) {
-        quickActions.onNewIntent(intent)
+        val tapped = shortcuts.onNewIntent(intent)
         super.onNewIntent(intent)
+        if (tapped) shortcutsChannel?.invokeMethod("pending", null)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        quickActions.save(outState)
+        shortcuts.save(outState)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        quickActionsChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.aw.huda/quick_actions").also { channel ->
+        shortcutsChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.aw.huda/shortcuts").also { channel ->
             channel.setMethodCallHandler { call, result ->
-                if (call.method == "takePending") result.success(quickActions.takePending())
-                else result.notImplemented()
+                when (call.method) {
+                    "takePending" -> result.success(
+                        shortcuts.takePending().onEach { HudaShortcuts.reportUsed(applicationContext, it) },
+                    )
+                    "update" -> {
+                        val spec = call.arguments as? String
+                        if (spec == null) {
+                            result.error("BAD_ARGS", "Expected the shortcut words as JSON", null)
+                        } else {
+                            val context = applicationContext
+                            CoroutineScope(Dispatchers.Default).launch {
+                                val published = HudaShortcuts.update(context, spec)
+                                withContext(Dispatchers.Main) { result.success(published) }
+                            }
+                        }
+                    }
+                    "clear" -> {
+                        HudaShortcuts.clear(applicationContext)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
             }
-            // The cached audio engine may already be running Dart. A restored selection
-            // can outlive the plugin's intent extra and no longer trigger its callback.
-            if (quickActions.hasPending) channel.invokeMethod("pending", null)
+            // The cached audio engine may already be running Dart, so it won't ask on its own.
+            if (shortcuts.hasPending) channel.invokeMethod("pending", null)
         }
 
         val locationSource = LocationSource(applicationContext)
@@ -284,8 +305,8 @@ class MainActivity : AudioServiceActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
-        quickActionsChannel?.setMethodCallHandler(null)
-        quickActionsChannel = null
+        shortcutsChannel?.setMethodCallHandler(null)
+        shortcutsChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -299,30 +320,37 @@ class MainActivity : AudioServiceActivity() {
     }
 }
 
-// quick_actions_android 1.0.27 can notify Dart on both activity attach and getLaunchAction
-// for one intent. Record each selection at the activity boundary before either callback.
-internal class PendingQuickActions {
+/**
+ * App-icon shortcut taps, recorded at the activity boundary so a tap that
+ * restarts the activity (or arrives before Dart listens) isn't lost. Ids are
+ * checked: the activity is exported, so other apps can send anything.
+ */
+internal class PendingShortcuts {
     private val actions = arrayListOf<String>()
     val hasPending get() = actions.isNotEmpty()
 
     fun onCreate(intent: Intent, state: Bundle?) {
         val action = shortcut(intent)
         if (state != null) {
-            state.getStringArrayList(STATE_KEY)?.filterTo(actions) { it in KNOWN_ACTIONS }
+            state.getStringArrayList(STATE_KEY)?.filterTo(actions) { it in HudaShortcuts.ids }
         } else if (action != null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
             actions.add(action)
         }
     }
 
-    fun onNewIntent(intent: Intent) {
-        shortcut(intent)?.let(actions::add)
+    /** Whether [intent] was a shortcut tap. */
+    fun onNewIntent(intent: Intent): Boolean {
+        val action = shortcut(intent) ?: return false
+        actions.add(action)
+        return true
     }
 
     private fun shortcut(intent: Intent): String? {
-        val action = intent.getStringExtra(EXTRA_ACTION) ?: return null
-        if (intent.action == Intent.ACTION_RUN && action in KNOWN_ACTIONS) return action
-        // The exported activity can receive other values. Keep them out of the plugin too.
-        intent.removeExtra(EXTRA_ACTION)
+        val id = intent.getStringExtra(HudaShortcuts.EXTRA_SHORTCUT)
+            ?: intent.getStringExtra(HudaShortcuts.LEGACY_EXTRA)?.let { HudaShortcuts.legacy[it] }
+        intent.removeExtra(HudaShortcuts.EXTRA_SHORTCUT)
+        intent.removeExtra(HudaShortcuts.LEGACY_EXTRA)
+        if (intent.action == Intent.ACTION_RUN && id != null && id in HudaShortcuts.ids) return id
         return null
     }
 
@@ -331,8 +359,6 @@ internal class PendingQuickActions {
     fun takePending(): List<String> = actions.toList().also { actions.clear() }
 
     private companion object {
-        const val EXTRA_ACTION = "some unique action key"
-        const val STATE_KEY = "com.aw.huda.pendingQuickActions"
-        val KNOWN_ACTIONS = setOf("action_quran", "action_prayer_time", "action_athkar")
+        const val STATE_KEY = "com.aw.huda.pendingShortcuts"
     }
 }
