@@ -40,8 +40,6 @@ PODS:
     - Flutter
   - precise_compass (0.1.0):
     - Flutter
-  - quick_actions_ios (0.0.1):
-    - Flutter
   - restart_app (1.7.3):
     - Flutter
   - share_plus (0.0.1):
@@ -83,7 +81,6 @@ DEPENDENCIES:
   - path_provider_foundation (from `.symlinks/plugins/path_provider_foundation/darwin`)
   - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
   - precise_compass (from `.symlinks/plugins/precise_compass/ios`)
-  - quick_actions_ios (from `.symlinks/plugins/quick_actions_ios/ios`)
   - restart_app (from `.symlinks/plugins/restart_app/ios`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
@@ -134,8 +131,6 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/permission_handler_apple/ios"
   precise_compass:
     :path: ".symlinks/plugins/precise_compass/ios"
-  quick_actions_ios:
-    :path: ".symlinks/plugins/quick_actions_ios/ios"
   restart_app:
     :path: ".symlinks/plugins/restart_app/ios"
   share_plus:
@@ -175,7 +170,6 @@ SPEC CHECKSUMS:
   path_provider_foundation: 080d55be775b7414fd5a5ef3ac137b97b097e564
   permission_handler_apple: 4ed2196e43d0651e8ff7ca3483a069d469701f2d
   precise_compass: 8b28e15b38b3abb688c0cce0fb1a35ea70be4afb
-  quick_actions_ios: 500fcc11711d9f646739093395c4ae8eec25f779
   restart_app: 0714144901e260eae68f7afc2fc4aacc1a323ad2
   share_plus: 50da8cb520a8f0f65671c6c6a99b3617ed10a58a
   shared_preferences_foundation: 9e1978ff2562383bd5676f64ec4e9aa8fa06a6f7
