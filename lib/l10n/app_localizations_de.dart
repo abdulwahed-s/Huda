@@ -5599,19 +5599,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupAlertsMessageSilent =>
-      'At each prayer time Huda shows a notification. It does not play the adhan.';
+      'Zu jeder Gebetszeit zeigt Huda eine Mitteilung ohne Adhan an.';
 
   @override
   String get setupAlertsMessageShort =>
-      'At each prayer time Huda shows a notification with a short part of the adhan.';
+      'Zu jeder Gebetszeit zeigt Huda eine Mitteilung an und spielt den Anfang des Adhans ab.';
 
   @override
   String get setupAlertsMessageFocus =>
-      'At each prayer time Huda opens a Focus screen while it is running.';
+      'Wenn Huda läuft, öffnet sich zu jeder Gebetszeit der Fokusbildschirm.';
 
   @override
   String get setupAlertsWaitingLocation =>
-      'Alerts start once your location is confirmed';
+      'Die Hinweise beginnen, sobald dein Standort bestätigt ist';
 
   @override
   String get setupAsrShadowOnce =>
