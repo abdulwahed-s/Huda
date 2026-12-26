@@ -46,6 +46,7 @@ class LocalRecurringFastingEventCalculator {
         displayDay: localDay,
         hijriMonth: whiteDays.hijriMonth,
         hijriDay: whiteDays.hijriDayStart,
+        fastingWeekday: mondayThursday.fastingWeekday!,
       );
     }
 
@@ -86,6 +87,7 @@ class LocalRecurringFastingEventCalculator {
       return IslamicEventConfig(
         id: 'local-$mondayThursdayFastingKey-${_localDayId(localDay)}',
         eventKey: mondayThursdayFastingKey,
+        fastingWeekday: targetDay.weekday,
         hijriMonth: targetHijri.month,
         hijriDayStart: targetHijri.day,
         hijriDayEnd: targetHijri.day,
@@ -131,10 +133,12 @@ class LocalRecurringFastingEventCalculator {
     required DateTime displayDay,
     required int hijriMonth,
     required int hijriDay,
+    required int fastingWeekday,
   }) {
     return IslamicEventConfig(
       id: 'local-$whiteDaysMondayThursdayFastingKey-${_localDayId(displayDay)}',
       eventKey: whiteDaysMondayThursdayFastingKey,
+      fastingWeekday: fastingWeekday,
       hijriMonth: hijriMonth,
       hijriDayStart: hijriDay,
       hijriDayEnd: hijriDay,
