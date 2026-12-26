@@ -8,6 +8,7 @@ import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:huda/core/bootstrap/audio_service_ready.dart';
+import 'package:huda/core/bootstrap/boot_timings.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/diagnostics/crash_reporter.dart';
 import 'package:huda/core/config/service_initializer.dart';
@@ -76,7 +77,10 @@ Future<String> initCriticalAndGetRoute({
 
   _startBackgroundInit();
 
-  await withinActiveBudget(getIt.allReady(), _criticalBudget);
+  await withinActiveBudget(
+    BootTimings.critical.time('locator', getIt.allReady),
+    _criticalBudget,
+  );
 
   final onboardingCompleted =
       getIt<CacheHelper>().getData(key: 'onboarding_completed') as bool?;
