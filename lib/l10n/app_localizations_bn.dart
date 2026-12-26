@@ -511,6 +511,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get cardsSend => 'কার্ড পাঠান';
 
   @override
+  String get shareSend => 'পাঠান';
+
+  @override
+  String get shareVerses => 'আয়াত';
+
+  @override
   String get occasionSend => 'একটি কার্ড পাঠান';
 
   @override
@@ -534,6 +540,56 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get cardsShareTextHint => 'ছবি ছাড়া কথাগুলো পাঠান';
+
+  @override
+  String get shareAyat => 'আয়াতসমূহ';
+
+  @override
+  String get sharePreparingRange => 'প্রস্তুত করা হচ্ছে…';
+
+  @override
+  String get shareMushaf => 'মুসহাফ';
+
+  @override
+  String get shareFrom => 'থেকে';
+
+  @override
+  String get shareTo => 'পর্যন্ত';
+
+  @override
+  String shareStartDecrease(String value) {
+    return 'শুরুর আয়াত $value। কমান';
+  }
+
+  @override
+  String shareStartIncrease(String value) {
+    return 'শুরুর আয়াত $value। বাড়ান';
+  }
+
+  @override
+  String shareEndDecrease(String value) {
+    return 'শেষ আয়াত $value। কমান';
+  }
+
+  @override
+  String shareEndIncrease(String value) {
+    return 'শেষ আয়াত $value। বাড়ান';
+  }
+
+  @override
+  String get shareFromAyah => 'শুরুর আয়াত';
+
+  @override
+  String get shareToAyah => 'শেষের আয়াত';
+
+  @override
+  String get shareAyahSearchHint => 'আয়াত নম্বর বা তার একটি শব্দ';
+
+  @override
+  String get shareChooseAyah => 'আয়াত বেছে নিন';
+
+  @override
+  String get sharePageShort => 'পৃ.';
 
   @override
   String get updateAvailableTitle => 'আপডেট উপলব্ধ';
@@ -1247,6 +1303,109 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get unknownSurah => 'অজানা সুরা';
+
+  @override
+  String get shareDownload =>
+      'হুদা ডাউনলোড করুন: https://huda.awrs.me/download';
+
+  @override
+  String get shareCopyImage => 'ছবি কপি করুন';
+
+  @override
+  String shareCopyPage(String page) {
+    return '$page নম্বর পৃষ্ঠা কপি করুন';
+  }
+
+  @override
+  String get shareCopying => 'কপি হচ্ছে…';
+
+  @override
+  String get shareImageCopied => 'ছবি কপি হয়েছে';
+
+  @override
+  String get shareCopyUnavailable => 'ছবি কপি করা যাচ্ছে না।';
+
+  @override
+  String get shareCopyInstead => 'এর বদলে ছবি সংরক্ষণ করুন।';
+
+  @override
+  String get shareImageCopyFailed => 'ছবি কপি করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get shareCopyUnconfirmed =>
+      'কপি নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get shareWallpaper => 'ওয়ালপেপার হিসেবে সেট করুন';
+
+  @override
+  String get shareFit => 'মানানসই পটভূমিতে পুরো পৃষ্ঠাটি দেখা যাবে।';
+
+  @override
+  String get shareZoom => 'ফোনটি ছবি বড় করে দেখাতে পারে।';
+
+  @override
+  String get shareHome => 'হোম';
+
+  @override
+  String get shareLock => 'লক';
+
+  @override
+  String get shareBoth => 'উভয়';
+
+  @override
+  String get shareSetHome => 'হোম স্ক্রিনে সেট করুন';
+
+  @override
+  String get shareSetLock => 'লক স্ক্রিনে সেট করুন';
+
+  @override
+  String get shareSetBoth => 'উভয় স্ক্রিনে সেট করুন';
+
+  @override
+  String get shareSettingHome => 'হোম স্ক্রিনে সেট হচ্ছে…';
+
+  @override
+  String get shareSettingLock => 'লক স্ক্রিনে সেট হচ্ছে…';
+
+  @override
+  String get shareSettingBoth => 'উভয় স্ক্রিনে সেট হচ্ছে…';
+
+  @override
+  String get shareHomeSet => 'হোম স্ক্রিনের ওয়ালপেপার সেট হয়েছে';
+
+  @override
+  String get shareLockSet => 'লক স্ক্রিনের ওয়ালপেপার সেট হয়েছে';
+
+  @override
+  String get shareBothSet => 'উভয় স্ক্রিনের ওয়ালপেপার সেট হয়েছে';
+
+  @override
+  String get sharePolicy => 'প্রশাসক ওয়ালপেপার পরিবর্তন বন্ধ রেখেছেন।';
+
+  @override
+  String get shareDenied => 'Android ওয়ালপেপার পরিবর্তনের অনুমতি দেয়নি।';
+
+  @override
+  String get shareWallpaperFailed =>
+      'ওয়ালপেপার সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get shareWallpaperZero => 'Android ওয়ালপেপার সেট করেনি।';
+
+  @override
+  String get shareWallpaperUnknown =>
+      'পরিবর্তন নিশ্চিত করা যায়নি। ওয়ালপেপার দেখুন।';
+
+  @override
+  String get shareWallpaperUnavailable => 'ওয়ালপেপার পরিবর্তন করা যাচ্ছে না।';
+
+  @override
+  String get shareResized =>
+      'স্ক্রিনের আকার বদলেছে। প্রিভিউ দেখে আবার স্ক্রিন বেছে নিন।';
+
+  @override
+  String get shareCopyFailed => 'লেখা কপি করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
   String get sharedViaHuda =>
@@ -4371,7 +4530,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String prayerCalendarShareText(Object location, Object period) {
-    return '$location-এ $period-এর নামাজের সময়';
+    return 'নামাজের সময় · $location\n$period';
   }
 
   @override
@@ -7748,3 +7907,214 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get sahurLabel => 'সাহুর';
+
+  @override
+  String get shareFormat => 'ফরম্যাট';
+
+  @override
+  String get shareFormatStory => 'স্টোরি';
+
+  @override
+  String get shareFormatPost => 'পোস্ট';
+
+  @override
+  String get shareFormatSquare => 'বর্গাকার';
+
+  @override
+  String get shareFormatCard => 'কার্ড';
+
+  @override
+  String shareImageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ছবি',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareTooLong => 'অনেক দীর্ঘ';
+
+  @override
+  String get shareTooLongTryCard =>
+      'এই ফরম্যাটে ছবির জন্য অনেক দীর্ঘ। কার্ড চেষ্টা করুন, অথবা লেখা হিসেবে শেয়ার করুন।';
+
+  @override
+  String get shareTooLongText =>
+      'ছবির জন্য অনেক দীর্ঘ। এর বদলে লেখা হিসেবে শেয়ার করুন।';
+
+  @override
+  String get sharePreparingPages => 'পৃষ্ঠা তৈরি হচ্ছে…';
+
+  @override
+  String sharePreparingImage(int current, int total) {
+    return '$totalটির মধ্যে $current নম্বর ছবি তৈরি হচ্ছে…';
+  }
+
+  @override
+  String get sharePrepareFailed => 'ছবিগুলো তৈরি করা যায়নি।';
+
+  @override
+  String shareAsImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ছবি শেয়ার করুন',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSaveImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ছবি সংরক্ষণ করুন',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSavePartial(int saved, int total) {
+    return '$totalটির মধ্যে $savedটি ছবি সংরক্ষিত হয়েছে। বাকিগুলোর জন্য আবার চেষ্টা করুন।';
+  }
+
+  @override
+  String sharePageOf(int current, int total) {
+    return '$totalটির মধ্যে $current নম্বর পৃষ্ঠা';
+  }
+
+  @override
+  String get shareFormatFailed => 'ব্যর্থ';
+
+  @override
+  String get shareStyle => 'শৈলী';
+
+  @override
+  String get shareSprigs => 'ফানুসের রাত';
+
+  @override
+  String get shareGarland => 'ফানুসের মালা';
+
+  @override
+  String get shareTiles => 'আন্দালুসীয় জেলিজ';
+
+  @override
+  String get sharePlaster => 'আন্দালুসীয় খোদাই';
+
+  @override
+  String get shareEbru => 'এব্রু';
+
+  @override
+  String get shareIznik => 'ইজনিকের ফুল';
+
+  @override
+  String get shareMidnight => 'মধ্যরাত';
+
+  @override
+  String get shareDawn => 'ভোর';
+
+  @override
+  String get shareDusk => 'গোধূলি';
+
+  @override
+  String get shareJasmine => 'জুঁই';
+
+  @override
+  String get shareAlabaster => 'শ্বেতপাথর';
+
+  @override
+  String get shareAlhambra => 'আলহামব্রা';
+
+  @override
+  String get shareTerracotta => 'পোড়ামাটি';
+
+  @override
+  String get shareRose => 'গোলাপ';
+
+  @override
+  String get sharePeacock => 'ময়ূর';
+
+  @override
+  String get shareTurquoise => 'ফিরোজা';
+
+  @override
+  String get shareSaffron => 'জাফরান';
+
+  @override
+  String get sharePorcelain => 'চিনামাটি';
+
+  @override
+  String get shareCobalt => 'কোবাল্ট নীল';
+
+  @override
+  String get shareCeladon => 'ফিকে সবুজ';
+
+  @override
+  String get shareDome => 'আলোর গম্বুজ';
+
+  @override
+  String get shareMashrabiya => 'মাশরাবিয়া';
+
+  @override
+  String get shareHoney => 'মধুরঙা';
+
+  @override
+  String get shareRoseDusk => 'গোলাপি গোধূলি';
+
+  @override
+  String get shareNight => 'রাত';
+
+  @override
+  String get sharePattern => 'নকশা';
+
+  @override
+  String get prayerDayUnavailable => 'এই তারিখের জন্য উপলব্ধ নয়';
+
+  @override
+  String get prayerDayNext => 'পরের দিন';
+
+  @override
+  String get prayerDayPrevious => 'আগের দিন';
+
+  @override
+  String get shareHoneycomb => 'মৌচাক';
+
+  @override
+  String get shareBasraBays => 'বসরার ঝুলবারান্দা';
+
+  @override
+  String get shareQuatrefoil => 'চার পাপড়ি';
+
+  @override
+  String get shareSahrawi => 'সাহরাওয়ি';
+
+  @override
+  String get shareRoseLight => 'গোলাপি আলো';
+
+  @override
+  String get shareLapis => 'লাজবর্দ';
+
+  @override
+  String get shareViolet => 'বেগুনি';
+
+  @override
+  String get shareAlmanac => 'পঞ্জিকার পাতা';
+
+  @override
+  String get shareParchment => 'পার্চমেন্ট';
+
+  @override
+  String get shareInk => 'কালি';
+
+  @override
+  String get shareFontsDownloading => 'ফন্ট ডাউনলোড হচ্ছে… নমুনায় আমিরি ফন্ট';
+
+  @override
+  String get shareFontsFailed => 'ফন্ট পাওয়া যায়নি। আমিরি ব্যবহার করা হচ্ছে।';
+
+  @override
+  String shareSurahTitle(String name) {
+    return 'সূরা $name';
+  }

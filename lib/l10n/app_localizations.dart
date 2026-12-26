@@ -1062,6 +1062,18 @@ abstract class AppLocalizations {
   /// **'Send card'**
   String get cardsSend;
 
+  /// No description provided for @shareSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get shareSend;
+
+  /// No description provided for @shareVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses'**
+  String get shareVerses;
+
   /// No description provided for @occasionSend.
   ///
   /// In en, this message translates to:
@@ -1109,6 +1121,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send the words without the picture'**
   String get cardsShareTextHint;
+
+  /// No description provided for @shareAyat.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayat'**
+  String get shareAyat;
+
+  /// No description provided for @sharePreparingRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get sharePreparingRange;
+
+  /// No description provided for @shareMushaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Mushaf'**
+  String get shareMushaf;
+
+  /// No description provided for @shareFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get shareFrom;
+
+  /// No description provided for @shareTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get shareTo;
+
+  /// No description provided for @shareStartDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Start ayah {value}. Decrease'**
+  String shareStartDecrease(String value);
+
+  /// No description provided for @shareStartIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Start ayah {value}. Increase'**
+  String shareStartIncrease(String value);
+
+  /// No description provided for @shareEndDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'End ayah {value}. Decrease'**
+  String shareEndDecrease(String value);
+
+  /// No description provided for @shareEndIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'End ayah {value}. Increase'**
+  String shareEndIncrease(String value);
+
+  /// Choose ayah sheet title when picking where the range starts
+  ///
+  /// In en, this message translates to:
+  /// **'From ayah'**
+  String get shareFromAyah;
+
+  /// Choose ayah sheet title when picking where the range ends
+  ///
+  /// In en, this message translates to:
+  /// **'To ayah'**
+  String get shareToAyah;
+
+  /// Choose ayah sheet: search field hint (an ayah number jumps to it, a word filters)
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah number or a word from it'**
+  String get shareAyahSearchHint;
+
+  /// Accessibility hint on the From/To numbers: a tap opens the ayah list
+  ///
+  /// In en, this message translates to:
+  /// **'Choose ayah'**
+  String get shareChooseAyah;
+
+  /// No description provided for @sharePageShort.
+  ///
+  /// In en, this message translates to:
+  /// **'p.'**
+  String get sharePageShort;
 
   /// Title of the update-available dialog
   ///
@@ -2471,6 +2567,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown Surah'**
   String get unknownSurah;
+
+  /// No description provided for @shareDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Huda: https://huda.awrs.me/download'**
+  String get shareDownload;
+
+  /// No description provided for @shareCopyImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy image'**
+  String get shareCopyImage;
+
+  /// No description provided for @shareCopyPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy page {page}'**
+  String shareCopyPage(String page);
+
+  /// No description provided for @shareCopying.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying…'**
+  String get shareCopying;
+
+  /// No description provided for @shareImageCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Image copied'**
+  String get shareImageCopied;
+
+  /// No description provided for @shareCopyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Image copying isn’t available.'**
+  String get shareCopyUnavailable;
+
+  /// No description provided for @shareCopyInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the image instead.'**
+  String get shareCopyInstead;
+
+  /// No description provided for @shareImageCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t copy the image. Try again.'**
+  String get shareImageCopyFailed;
+
+  /// No description provided for @shareCopyUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t confirm the copy. Try again.'**
+  String get shareCopyUnconfirmed;
+
+  /// No description provided for @shareWallpaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as wallpaper'**
+  String get shareWallpaper;
+
+  /// No description provided for @shareFit.
+  ///
+  /// In en, this message translates to:
+  /// **'The full page fits on a matching background.'**
+  String get shareFit;
+
+  /// No description provided for @shareZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone may zoom the image.'**
+  String get shareZoom;
+
+  /// No description provided for @shareHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get shareHome;
+
+  /// No description provided for @shareLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get shareLock;
+
+  /// No description provided for @shareBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get shareBoth;
+
+  /// No description provided for @shareSetHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Set home screen'**
+  String get shareSetHome;
+
+  /// No description provided for @shareSetLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Set lock screen'**
+  String get shareSetLock;
+
+  /// No description provided for @shareSetBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Set both screens'**
+  String get shareSetBoth;
+
+  /// No description provided for @shareSettingHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting home screen…'**
+  String get shareSettingHome;
+
+  /// No description provided for @shareSettingLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting lock screen…'**
+  String get shareSettingLock;
+
+  /// No description provided for @shareSettingBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting both screens…'**
+  String get shareSettingBoth;
+
+  /// No description provided for @shareHomeSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen wallpaper set'**
+  String get shareHomeSet;
+
+  /// No description provided for @shareLockSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock screen wallpaper set'**
+  String get shareLockSet;
+
+  /// No description provided for @shareBothSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper set on both screens'**
+  String get shareBothSet;
+
+  /// No description provided for @sharePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your administrator blocks wallpaper changes.'**
+  String get sharePolicy;
+
+  /// No description provided for @shareDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Android denied permission to change the wallpaper.'**
+  String get shareDenied;
+
+  /// No description provided for @shareWallpaperFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t write the wallpaper. Try again.'**
+  String get shareWallpaperFailed;
+
+  /// No description provided for @shareWallpaperZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Android didn’t set the wallpaper.'**
+  String get shareWallpaperZero;
+
+  /// No description provided for @shareWallpaperUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t confirm the change. Check your wallpaper.'**
+  String get shareWallpaperUnknown;
+
+  /// No description provided for @shareWallpaperUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper changes aren’t available.'**
+  String get shareWallpaperUnavailable;
+
+  /// No description provided for @shareResized.
+  ///
+  /// In en, this message translates to:
+  /// **'The display changed. Check the fit and select a screen again.'**
+  String get shareResized;
+
+  /// No description provided for @shareCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t copy the text. Try again.'**
+  String get shareCopyFailed;
 
   /// Localized attribution and download link appended to all shared content
   ///
@@ -8019,7 +8307,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerCalendarShareText.
   ///
   /// In en, this message translates to:
-  /// **'Prayer times for {period} in {location}'**
+  /// **'Prayer times · {location}\n{period}'**
   String prayerCalendarShareText(Object location, Object period);
 
   /// No description provided for @prayerCalendarSunriseColumn.
@@ -13546,6 +13834,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sahur'**
   String get sahurLabel;
+
+  /// Share sheet: group label of the image format picker
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get shareFormat;
+
+  /// Share format: a 9:16 image for Instagram or WhatsApp stories
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get shareFormatStory;
+
+  /// Share format: a 4:5 image for a feed post or a chat
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get shareFormatPost;
+
+  /// Share format: a 1:1 square image
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get shareFormatSquare;
+
+  /// Share format: an image as tall as its content (up to 1:2), for saving
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get shareFormatCard;
+
+  /// Share format picker: how many images the content needs in a format
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image} other{{count} images}}'**
+  String shareImageCount(int count);
+
+  /// Share format picker: the content needs more than 10 images in this format
+  ///
+  /// In en, this message translates to:
+  /// **'Too long'**
+  String get shareTooLong;
+
+  /// Share sheet: the content needs more than 10 images in this format; suggests the Card format or text
+  ///
+  /// In en, this message translates to:
+  /// **'Too long for images in this format. Try Card, or share it as text.'**
+  String get shareTooLongTryCard;
+
+  /// Share sheet: the content needs more than 10 images even as a Card
+  ///
+  /// In en, this message translates to:
+  /// **'Too long for images. Share it as text instead.'**
+  String get shareTooLongText;
+
+  /// Share sheet preview: while the pages are measured
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing pages…'**
+  String get sharePreparingPages;
+
+  /// Share sheet: share or save button while a series renders
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing image {current} of {total}…'**
+  String sharePreparingImage(int current, int total);
+
+  /// Share sheet: banner when the images couldn't be prepared
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t prepare the images.'**
+  String get sharePrepareFailed;
+
+  /// Share sheet: primary button when the content is a series of images
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Share 1 image} other{Share {count} images}}'**
+  String shareAsImages(int count);
+
+  /// Share sheet: save button when the content is a series of images
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Save 1 image} other{Save {count} images}}'**
+  String shareSaveImages(int count);
+
+  /// Share sheet: banner when only some images of a series were saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {saved} of {total} images. Try again for the rest.'**
+  String shareSavePartial(int saved, int total);
+
+  /// Share sheet preview: which page of the series is shown (screen readers)
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String sharePageOf(int current, int total);
+
+  /// Share format picker: the images for this format could not be prepared (short, fits a small tile)
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get shareFormatFailed;
+
+  /// No description provided for @shareStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get shareStyle;
+
+  /// No description provided for @shareSprigs.
+  ///
+  /// In en, this message translates to:
+  /// **'Lantern night'**
+  String get shareSprigs;
+
+  /// No description provided for @shareGarland.
+  ///
+  /// In en, this message translates to:
+  /// **'Lantern garland'**
+  String get shareGarland;
+
+  /// No description provided for @shareTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Andalusian zellige'**
+  String get shareTiles;
+
+  /// No description provided for @sharePlaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Andalusian relief'**
+  String get sharePlaster;
+
+  /// No description provided for @shareEbru.
+  ///
+  /// In en, this message translates to:
+  /// **'Ebru'**
+  String get shareEbru;
+
+  /// No description provided for @shareIznik.
+  ///
+  /// In en, this message translates to:
+  /// **'Iznik blossoms'**
+  String get shareIznik;
+
+  /// No description provided for @shareMidnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight'**
+  String get shareMidnight;
+
+  /// No description provided for @shareDawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn'**
+  String get shareDawn;
+
+  /// No description provided for @shareDusk.
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk'**
+  String get shareDusk;
+
+  /// No description provided for @shareJasmine.
+  ///
+  /// In en, this message translates to:
+  /// **'Jasmine'**
+  String get shareJasmine;
+
+  /// No description provided for @shareAlabaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Alabaster'**
+  String get shareAlabaster;
+
+  /// No description provided for @shareAlhambra.
+  ///
+  /// In en, this message translates to:
+  /// **'Alhambra'**
+  String get shareAlhambra;
+
+  /// No description provided for @shareTerracotta.
+  ///
+  /// In en, this message translates to:
+  /// **'Terracotta'**
+  String get shareTerracotta;
+
+  /// No description provided for @shareRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get shareRose;
+
+  /// No description provided for @sharePeacock.
+  ///
+  /// In en, this message translates to:
+  /// **'Peacock'**
+  String get sharePeacock;
+
+  /// No description provided for @shareTurquoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Turquoise'**
+  String get shareTurquoise;
+
+  /// No description provided for @shareSaffron.
+  ///
+  /// In en, this message translates to:
+  /// **'Saffron'**
+  String get shareSaffron;
+
+  /// No description provided for @sharePorcelain.
+  ///
+  /// In en, this message translates to:
+  /// **'Porcelain'**
+  String get sharePorcelain;
+
+  /// No description provided for @shareCobalt.
+  ///
+  /// In en, this message translates to:
+  /// **'Cobalt'**
+  String get shareCobalt;
+
+  /// No description provided for @shareCeladon.
+  ///
+  /// In en, this message translates to:
+  /// **'Celadon'**
+  String get shareCeladon;
+
+  /// No description provided for @shareDome.
+  ///
+  /// In en, this message translates to:
+  /// **'Dome of light'**
+  String get shareDome;
+
+  /// No description provided for @shareMashrabiya.
+  ///
+  /// In en, this message translates to:
+  /// **'Mashrabiya'**
+  String get shareMashrabiya;
+
+  /// No description provided for @shareHoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Honey'**
+  String get shareHoney;
+
+  /// No description provided for @shareRoseDusk.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose dusk'**
+  String get shareRoseDusk;
+
+  /// No description provided for @shareNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get shareNight;
+
+  /// No description provided for @sharePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get sharePattern;
+
+  /// No description provided for @prayerDayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available for this date'**
+  String get prayerDayUnavailable;
+
+  /// No description provided for @prayerDayNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get prayerDayNext;
+
+  /// No description provided for @prayerDayPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get prayerDayPrevious;
+
+  /// No description provided for @shareHoneycomb.
+  ///
+  /// In en, this message translates to:
+  /// **'Honeycomb'**
+  String get shareHoneycomb;
+
+  /// No description provided for @shareBasraBays.
+  ///
+  /// In en, this message translates to:
+  /// **'Basra bays'**
+  String get shareBasraBays;
+
+  /// No description provided for @shareQuatrefoil.
+  ///
+  /// In en, this message translates to:
+  /// **'Quatrefoil'**
+  String get shareQuatrefoil;
+
+  /// No description provided for @shareSahrawi.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahrawi'**
+  String get shareSahrawi;
+
+  /// No description provided for @shareRoseLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose light'**
+  String get shareRoseLight;
+
+  /// No description provided for @shareLapis.
+  ///
+  /// In en, this message translates to:
+  /// **'Lapis'**
+  String get shareLapis;
+
+  /// No description provided for @shareViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get shareViolet;
+
+  /// No description provided for @shareAlmanac.
+  ///
+  /// In en, this message translates to:
+  /// **'Almanac leaf'**
+  String get shareAlmanac;
+
+  /// No description provided for @shareParchment.
+  ///
+  /// In en, this message translates to:
+  /// **'Parchment'**
+  String get shareParchment;
+
+  /// No description provided for @shareInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get shareInk;
+
+  /// No description provided for @shareFontsDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading fonts… Preview in Amiri'**
+  String get shareFontsDownloading;
+
+  /// No description provided for @shareFontsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts unavailable. Using Amiri.'**
+  String get shareFontsFailed;
+
+  /// Surah with its name in share headings
+  ///
+  /// In en, this message translates to:
+  /// **'Surah {name}'**
+  String shareSurahTitle(String name);
 
 class _AppLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {

@@ -511,6 +511,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cardsSend => 'Kartı gönder';
 
   @override
+  String get shareSend => 'Gönder';
+
+  @override
+  String get shareVerses => 'Ayetler';
+
+  @override
   String get occasionSend => 'Kart gönder';
 
   @override
@@ -534,6 +540,56 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cardsShareTextHint => 'Sözleri görsel olmadan gönderin';
+
+  @override
+  String get shareAyat => 'Ayetler';
+
+  @override
+  String get sharePreparingRange => 'Hazırlanıyor…';
+
+  @override
+  String get shareMushaf => 'Mushaf';
+
+  @override
+  String get shareFrom => 'Başlangıç';
+
+  @override
+  String get shareTo => 'Bitiş';
+
+  @override
+  String shareStartDecrease(String value) {
+    return 'Başlangıç ayeti $value. Azalt';
+  }
+
+  @override
+  String shareStartIncrease(String value) {
+    return 'Başlangıç ayeti $value. Artır';
+  }
+
+  @override
+  String shareEndDecrease(String value) {
+    return 'Bitiş ayeti $value. Azalt';
+  }
+
+  @override
+  String shareEndIncrease(String value) {
+    return 'Bitiş ayeti $value. Artır';
+  }
+
+  @override
+  String get shareFromAyah => 'Başlangıç ayeti';
+
+  @override
+  String get shareToAyah => 'Bitiş ayeti';
+
+  @override
+  String get shareAyahSearchHint => 'Ayet numarası ya da içinden bir kelime';
+
+  @override
+  String get shareChooseAyah => 'Ayet seç';
+
+  @override
+  String get sharePageShort => 's.';
 
   @override
   String get updateAvailableTitle => 'Güncelleme Mevcut';
@@ -1250,6 +1306,108 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get unknownSurah => 'Bilinmeyen Sure';
+
+  @override
+  String get shareDownload => 'Huda\'yı indirin: https://huda.awrs.me/download';
+
+  @override
+  String get shareCopyImage => 'Görseli kopyala';
+
+  @override
+  String shareCopyPage(String page) {
+    return '$page. sayfayı kopyala';
+  }
+
+  @override
+  String get shareCopying => 'Kopyalanıyor…';
+
+  @override
+  String get shareImageCopied => 'Görsel kopyalandı';
+
+  @override
+  String get shareCopyUnavailable => 'Görsel kopyalama kullanılamıyor.';
+
+  @override
+  String get shareCopyInstead => 'Bunun yerine görseli kaydedin.';
+
+  @override
+  String get shareImageCopyFailed => 'Görsel kopyalanamadı. Tekrar deneyin.';
+
+  @override
+  String get shareCopyUnconfirmed => 'Kopyalama doğrulanamadı. Tekrar deneyin.';
+
+  @override
+  String get shareWallpaper => 'Duvar kâğıdı olarak ayarla';
+
+  @override
+  String get shareFit => 'Sayfanın tamamı uyumlu bir arka plana sığdırılır.';
+
+  @override
+  String get shareZoom => 'Telefonunuz görseli büyütebilir.';
+
+  @override
+  String get shareHome => 'Ana ekran';
+
+  @override
+  String get shareLock => 'Kilit ekranı';
+
+  @override
+  String get shareBoth => 'İkisi de';
+
+  @override
+  String get shareSetHome => 'Ana ekrana uygula';
+
+  @override
+  String get shareSetLock => 'Kilit ekranına uygula';
+
+  @override
+  String get shareSetBoth => 'İki ekrana uygula';
+
+  @override
+  String get shareSettingHome => 'Ana ekrana uygulanıyor…';
+
+  @override
+  String get shareSettingLock => 'Kilit ekranına uygulanıyor…';
+
+  @override
+  String get shareSettingBoth => 'İki ekrana uygulanıyor…';
+
+  @override
+  String get shareHomeSet => 'Ana ekran duvar kâğıdı ayarlandı';
+
+  @override
+  String get shareLockSet => 'Kilit ekranı duvar kâğıdı ayarlandı';
+
+  @override
+  String get shareBothSet => 'Her iki ekranın duvar kâğıdı ayarlandı';
+
+  @override
+  String get sharePolicy =>
+      'Yöneticiniz duvar kâğıdı değişikliklerini engelliyor.';
+
+  @override
+  String get shareDenied => 'Android duvar kâğıdı değişikliğine izin vermedi.';
+
+  @override
+  String get shareWallpaperFailed =>
+      'Duvar kâğıdı kaydedilemedi. Tekrar deneyin.';
+
+  @override
+  String get shareWallpaperZero => 'Android duvar kâğıdını ayarlamadı.';
+
+  @override
+  String get shareWallpaperUnknown =>
+      'Değişiklik doğrulanamadı. Duvar kâğıdınızı kontrol edin.';
+
+  @override
+  String get shareWallpaperUnavailable => 'Duvar kâğıdı değiştirilemiyor.';
+
+  @override
+  String get shareResized =>
+      'Ekran değişti. Önizlemeyi kontrol edip ekranı yeniden seçin.';
+
+  @override
+  String get shareCopyFailed => 'Metin kopyalanamadı. Tekrar deneyin.';
 
   @override
   String get sharedViaHuda =>
@@ -4372,7 +4530,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String prayerCalendarShareText(Object location, Object period) {
-    return '$location için $period namaz vakitleri';
+    return 'Namaz vakitleri · $location\n$period';
   }
 
   @override
@@ -7746,3 +7904,215 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sahurLabel => 'Sahur';
+
+  @override
+  String get shareFormat => 'Biçim';
+
+  @override
+  String get shareFormatStory => 'Hikâye';
+
+  @override
+  String get shareFormatPost => 'Gönderi';
+
+  @override
+  String get shareFormatSquare => 'Kare';
+
+  @override
+  String get shareFormatCard => 'Kart';
+
+  @override
+  String shareImageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count görsel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareTooLong => 'Çok uzun';
+
+  @override
+  String get shareTooLongTryCard =>
+      'Bu biçimde görsel için çok uzun. Kart’ı deneyin ya da metin olarak paylaşın.';
+
+  @override
+  String get shareTooLongText =>
+      'Görsel için çok uzun. Bunun yerine metin olarak paylaşın.';
+
+  @override
+  String get sharePreparingPages => 'Sayfalar hazırlanıyor…';
+
+  @override
+  String sharePreparingImage(int current, int total) {
+    return 'Görsel $current/$total hazırlanıyor…';
+  }
+
+  @override
+  String get sharePrepareFailed => 'Görseller hazırlanamadı.';
+
+  @override
+  String shareAsImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count görseli paylaş',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSaveImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count görseli kaydet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSavePartial(int saved, int total) {
+    return '$total görselden $saved tanesi kaydedildi. Geri kalanı için tekrar deneyin.';
+  }
+
+  @override
+  String sharePageOf(int current, int total) {
+    return 'Sayfa $current/$total';
+  }
+
+  @override
+  String get shareFormatFailed => 'Hata';
+
+  @override
+  String get shareStyle => 'Stil';
+
+  @override
+  String get shareSprigs => 'Fener gecesi';
+
+  @override
+  String get shareGarland => 'Fener dizisi';
+
+  @override
+  String get shareTiles => 'Endülüs çinisi';
+
+  @override
+  String get sharePlaster => 'Endülüs kabartması';
+
+  @override
+  String get shareEbru => 'Ebru';
+
+  @override
+  String get shareIznik => 'İznik çiçekleri';
+
+  @override
+  String get shareMidnight => 'Gece yarısı';
+
+  @override
+  String get shareDawn => 'Şafak';
+
+  @override
+  String get shareDusk => 'Alacakaranlık';
+
+  @override
+  String get shareJasmine => 'Yasemin';
+
+  @override
+  String get shareAlabaster => 'Kaymak taşı';
+
+  @override
+  String get shareAlhambra => 'Elhamra';
+
+  @override
+  String get shareTerracotta => 'Pişmiş toprak';
+
+  @override
+  String get shareRose => 'Gül';
+
+  @override
+  String get sharePeacock => 'Tavus kuşu';
+
+  @override
+  String get shareTurquoise => 'Turkuaz';
+
+  @override
+  String get shareSaffron => 'Safran';
+
+  @override
+  String get sharePorcelain => 'Porselen';
+
+  @override
+  String get shareCobalt => 'Kobalt';
+
+  @override
+  String get shareCeladon => 'Seladon';
+
+  @override
+  String get shareDome => 'Işık kubbesi';
+
+  @override
+  String get shareMashrabiya => 'Maşrabiye';
+
+  @override
+  String get shareHoney => 'Bal';
+
+  @override
+  String get shareRoseDusk => 'Pembe alacakaranlık';
+
+  @override
+  String get shareNight => 'Gece';
+
+  @override
+  String get sharePattern => 'Desen';
+
+  @override
+  String get prayerDayUnavailable => 'Bu tarih için kullanılamıyor';
+
+  @override
+  String get prayerDayNext => 'Ertesi gün';
+
+  @override
+  String get prayerDayPrevious => 'Önceki gün';
+
+  @override
+  String get shareHoneycomb => 'Bal peteği';
+
+  @override
+  String get shareBasraBays => 'Basra cumbaları';
+
+  @override
+  String get shareQuatrefoil => 'Dört yaprak';
+
+  @override
+  String get shareSahrawi => 'Sahravi';
+
+  @override
+  String get shareRoseLight => 'Pembe ışık';
+
+  @override
+  String get shareLapis => 'Lacivert taşı';
+
+  @override
+  String get shareViolet => 'Mor';
+
+  @override
+  String get shareAlmanac => 'Takvim yaprağı';
+
+  @override
+  String get shareParchment => 'Parşömen';
+
+  @override
+  String get shareInk => 'Mürekkep';
+
+  @override
+  String get shareFontsDownloading =>
+      'Yazı tipleri indiriliyor… Önizlemede Amiri kullanılıyor';
+
+  @override
+  String get shareFontsFailed => 'Yazı tipleri alınamadı. Amiri kullanılıyor.';
+
+  @override
+  String shareSurahTitle(String name) {
+    return '$name Suresi';
+  }

@@ -514,6 +514,12 @@ class AppLocalizationsMs extends AppLocalizations {
   String get cardsSend => 'Hantar kad';
 
   @override
+  String get shareSend => 'Hantar';
+
+  @override
+  String get shareVerses => 'Ayat';
+
+  @override
   String get occasionSend => 'Hantar kad';
 
   @override
@@ -537,6 +543,56 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get cardsShareTextHint => 'Hantar kata-kata tanpa gambar';
+
+  @override
+  String get shareAyat => 'Ayat';
+
+  @override
+  String get sharePreparingRange => 'Sedang menyediakan…';
+
+  @override
+  String get shareMushaf => 'Mushaf';
+
+  @override
+  String get shareFrom => 'Dari';
+
+  @override
+  String get shareTo => 'Hingga';
+
+  @override
+  String shareStartDecrease(String value) {
+    return 'Ayat mula $value. Kurangkan';
+  }
+
+  @override
+  String shareStartIncrease(String value) {
+    return 'Ayat mula $value. Tambah';
+  }
+
+  @override
+  String shareEndDecrease(String value) {
+    return 'Ayat akhir $value. Kurangkan';
+  }
+
+  @override
+  String shareEndIncrease(String value) {
+    return 'Ayat akhir $value. Tambah';
+  }
+
+  @override
+  String get shareFromAyah => 'Dari ayat';
+
+  @override
+  String get shareToAyah => 'Hingga ayat';
+
+  @override
+  String get shareAyahSearchHint => 'Nombor ayat atau satu perkataannya';
+
+  @override
+  String get shareChooseAyah => 'Pilih ayat';
+
+  @override
+  String get sharePageShort => 'ms.';
 
   @override
   String get updateAvailableTitle => 'Kemas Kini Tersedia';
@@ -1253,6 +1309,109 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get unknownSurah => 'Surah tidak diketahui';
+
+  @override
+  String get shareDownload => 'Muat turun Huda: https://huda.awrs.me/download';
+
+  @override
+  String get shareCopyImage => 'Salin imej';
+
+  @override
+  String shareCopyPage(String page) {
+    return 'Salin halaman $page';
+  }
+
+  @override
+  String get shareCopying => 'Menyalin…';
+
+  @override
+  String get shareImageCopied => 'Imej disalin';
+
+  @override
+  String get shareCopyUnavailable => 'Salinan imej tidak tersedia.';
+
+  @override
+  String get shareCopyInstead => 'Simpan imej sebagai alternatif.';
+
+  @override
+  String get shareImageCopyFailed => 'Imej tidak dapat disalin. Cuba lagi.';
+
+  @override
+  String get shareCopyUnconfirmed => 'Salinan tidak dapat disahkan. Cuba lagi.';
+
+  @override
+  String get shareWallpaper => 'Tetapkan sebagai kertas dinding';
+
+  @override
+  String get shareFit => 'Seluruh halaman dimuatkan pada latar yang sepadan.';
+
+  @override
+  String get shareZoom => 'Telefon anda mungkin membesarkan imej.';
+
+  @override
+  String get shareHome => 'Utama';
+
+  @override
+  String get shareLock => 'Kunci';
+
+  @override
+  String get shareBoth => 'Kedua-duanya';
+
+  @override
+  String get shareSetHome => 'Tetapkan skrin utama';
+
+  @override
+  String get shareSetLock => 'Tetapkan skrin kunci';
+
+  @override
+  String get shareSetBoth => 'Tetapkan kedua-dua skrin';
+
+  @override
+  String get shareSettingHome => 'Menetapkan skrin utama…';
+
+  @override
+  String get shareSettingLock => 'Menetapkan skrin kunci…';
+
+  @override
+  String get shareSettingBoth => 'Menetapkan kedua-dua skrin…';
+
+  @override
+  String get shareHomeSet => 'Kertas dinding skrin utama ditetapkan';
+
+  @override
+  String get shareLockSet => 'Kertas dinding skrin kunci ditetapkan';
+
+  @override
+  String get shareBothSet => 'Kertas dinding kedua-dua skrin ditetapkan';
+
+  @override
+  String get sharePolicy => 'Pentadbir anda menyekat perubahan kertas dinding.';
+
+  @override
+  String get shareDenied =>
+      'Android menolak kebenaran untuk menukar kertas dinding.';
+
+  @override
+  String get shareWallpaperFailed =>
+      'Kertas dinding tidak dapat disimpan. Cuba lagi.';
+
+  @override
+  String get shareWallpaperZero => 'Android tidak menetapkan kertas dinding.';
+
+  @override
+  String get shareWallpaperUnknown =>
+      'Perubahan tidak dapat disahkan. Semak kertas dinding anda.';
+
+  @override
+  String get shareWallpaperUnavailable =>
+      'Perubahan kertas dinding tidak tersedia.';
+
+  @override
+  String get shareResized =>
+      'Paparan berubah. Semak pratonton dan pilih skrin sekali lagi.';
+
+  @override
+  String get shareCopyFailed => 'Teks tidak dapat disalin. Cuba lagi.';
 
   @override
   String get sharedViaHuda =>
@@ -4381,7 +4540,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String prayerCalendarShareText(Object location, Object period) {
-    return 'Waktu solat untuk $period di $location';
+    return 'Waktu solat · $location\n$period';
   }
 
   @override
@@ -7790,3 +7949,214 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get sahurLabel => 'Sahur';
+
+  @override
+  String get shareFormat => 'Format';
+
+  @override
+  String get shareFormatStory => 'Cerita';
+
+  @override
+  String get shareFormatPost => 'Hantaran';
+
+  @override
+  String get shareFormatSquare => 'Segi empat';
+
+  @override
+  String get shareFormatCard => 'Kad';
+
+  @override
+  String shareImageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imej',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareTooLong => 'Terlalu panjang';
+
+  @override
+  String get shareTooLongTryCard =>
+      'Terlalu panjang untuk imej dalam format ini. Cuba Kad, atau kongsi sebagai teks.';
+
+  @override
+  String get shareTooLongText =>
+      'Terlalu panjang untuk imej. Kongsi sebagai teks.';
+
+  @override
+  String get sharePreparingPages => 'Menyediakan halaman…';
+
+  @override
+  String sharePreparingImage(int current, int total) {
+    return 'Menyediakan imej $current daripada $total…';
+  }
+
+  @override
+  String get sharePrepareFailed => 'Tidak dapat menyediakan imej.';
+
+  @override
+  String shareAsImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kongsi $count imej',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSaveImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Simpan $count imej',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSavePartial(int saved, int total) {
+    return '$saved daripada $total imej disimpan. Cuba lagi untuk selebihnya.';
+  }
+
+  @override
+  String sharePageOf(int current, int total) {
+    return 'Halaman $current daripada $total';
+  }
+
+  @override
+  String get shareFormatFailed => 'Gagal';
+
+  @override
+  String get shareStyle => 'Gaya';
+
+  @override
+  String get shareSprigs => 'Malam pelita';
+
+  @override
+  String get shareGarland => 'Untaian pelita';
+
+  @override
+  String get shareTiles => 'Zelig Andalusia';
+
+  @override
+  String get sharePlaster => 'Ukiran timbul Andalusia';
+
+  @override
+  String get shareEbru => 'Ebru';
+
+  @override
+  String get shareIznik => 'Bunga İznik';
+
+  @override
+  String get shareMidnight => 'Tengah malam';
+
+  @override
+  String get shareDawn => 'Fajar';
+
+  @override
+  String get shareDusk => 'Senja';
+
+  @override
+  String get shareJasmine => 'Melur';
+
+  @override
+  String get shareAlabaster => 'Pualam';
+
+  @override
+  String get shareAlhambra => 'Alhambra';
+
+  @override
+  String get shareTerracotta => 'Terakota';
+
+  @override
+  String get shareRose => 'Mawar';
+
+  @override
+  String get sharePeacock => 'Merak';
+
+  @override
+  String get shareTurquoise => 'Firus';
+
+  @override
+  String get shareSaffron => 'Kuma-kuma';
+
+  @override
+  String get sharePorcelain => 'Porselin';
+
+  @override
+  String get shareCobalt => 'Biru kobalt';
+
+  @override
+  String get shareCeladon => 'Seladon';
+
+  @override
+  String get shareDome => 'Kubah cahaya';
+
+  @override
+  String get shareMashrabiya => 'Masyrabiah';
+
+  @override
+  String get shareHoney => 'Madu';
+
+  @override
+  String get shareRoseDusk => 'Senja merah jambu';
+
+  @override
+  String get shareNight => 'Malam';
+
+  @override
+  String get sharePattern => 'Corak';
+
+  @override
+  String get prayerDayUnavailable => 'Tidak tersedia untuk tarikh ini';
+
+  @override
+  String get prayerDayNext => 'Hari berikutnya';
+
+  @override
+  String get prayerDayPrevious => 'Hari sebelumnya';
+
+  @override
+  String get shareHoneycomb => 'Sarang lebah';
+
+  @override
+  String get shareBasraBays => 'Jendela Basrah';
+
+  @override
+  String get shareQuatrefoil => 'Empat kelopak';
+
+  @override
+  String get shareSahrawi => 'Sahrawi';
+
+  @override
+  String get shareRoseLight => 'Cahaya merah jambu';
+
+  @override
+  String get shareLapis => 'Lazuardi';
+
+  @override
+  String get shareViolet => 'Ungu';
+
+  @override
+  String get shareAlmanac => 'Helaian takwim';
+
+  @override
+  String get shareParchment => 'Kertas kulit';
+
+  @override
+  String get shareInk => 'Dakwat';
+
+  @override
+  String get shareFontsDownloading => 'Memuat turun fon… Pratonton dalam Amiri';
+
+  @override
+  String get shareFontsFailed => 'Fon tidak tersedia. Amiri digunakan.';
+
+  @override
+  String shareSurahTitle(String name) {
+    return 'Surah $name';
+  }

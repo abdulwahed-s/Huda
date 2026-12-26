@@ -517,6 +517,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cardsSend => 'Отправить открытку';
 
   @override
+  String get shareSend => 'Отправить';
+
+  @override
+  String get shareVerses => 'Аяты';
+
+  @override
   String get occasionSend => 'Отправить открытку';
 
   @override
@@ -540,6 +546,56 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardsShareTextHint => 'Отправьте слова без картинки';
+
+  @override
+  String get shareAyat => 'Аяты';
+
+  @override
+  String get sharePreparingRange => 'Подготовка…';
+
+  @override
+  String get shareMushaf => 'Мусхаф';
+
+  @override
+  String get shareFrom => 'С';
+
+  @override
+  String get shareTo => 'По';
+
+  @override
+  String shareStartDecrease(String value) {
+    return 'Начальный аят $value. Уменьшить';
+  }
+
+  @override
+  String shareStartIncrease(String value) {
+    return 'Начальный аят $value. Увеличить';
+  }
+
+  @override
+  String shareEndDecrease(String value) {
+    return 'Конечный аят $value. Уменьшить';
+  }
+
+  @override
+  String shareEndIncrease(String value) {
+    return 'Конечный аят $value. Увеличить';
+  }
+
+  @override
+  String get shareFromAyah => 'С какого аята';
+
+  @override
+  String get shareToAyah => 'По какой аят';
+
+  @override
+  String get shareAyahSearchHint => 'Номер аята или слово из него';
+
+  @override
+  String get shareChooseAyah => 'Выбрать аят';
+
+  @override
+  String get sharePageShort => 'с.';
 
   @override
   String get updateAvailableTitle => 'Доступно обновление';
@@ -1257,6 +1313,110 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unknownSurah => 'Неизвестная сура';
+
+  @override
+  String get shareDownload => 'Скачать Huda: https://huda.awrs.me/download';
+
+  @override
+  String get shareCopyImage => 'Копировать изображение';
+
+  @override
+  String shareCopyPage(String page) {
+    return 'Копировать страницу $page';
+  }
+
+  @override
+  String get shareCopying => 'Копирование…';
+
+  @override
+  String get shareImageCopied => 'Изображение скопировано';
+
+  @override
+  String get shareCopyUnavailable => 'Копирование изображений недоступно.';
+
+  @override
+  String get shareCopyInstead => 'Сохраните изображение.';
+
+  @override
+  String get shareImageCopyFailed =>
+      'Не удалось скопировать изображение. Повторите попытку.';
+
+  @override
+  String get shareCopyUnconfirmed =>
+      'Не удалось подтвердить копирование. Повторите попытку.';
+
+  @override
+  String get shareWallpaper => 'Установить как обои';
+
+  @override
+  String get shareFit => 'Страница целиком помещается на подходящем фоне.';
+
+  @override
+  String get shareZoom => 'Телефон может увеличить изображение.';
+
+  @override
+  String get shareHome => 'Главный экран';
+
+  @override
+  String get shareLock => 'Экран блокировки';
+
+  @override
+  String get shareBoth => 'Оба';
+
+  @override
+  String get shareSetHome => 'На главный экран';
+
+  @override
+  String get shareSetLock => 'На экран блокировки';
+
+  @override
+  String get shareSetBoth => 'На оба экрана';
+
+  @override
+  String get shareSettingHome => 'Установка на главный экран…';
+
+  @override
+  String get shareSettingLock => 'Установка на экран блокировки…';
+
+  @override
+  String get shareSettingBoth => 'Установка на оба экрана…';
+
+  @override
+  String get shareHomeSet => 'Обои главного экрана установлены';
+
+  @override
+  String get shareLockSet => 'Обои экрана блокировки установлены';
+
+  @override
+  String get shareBothSet => 'Обои установлены на оба экрана';
+
+  @override
+  String get sharePolicy => 'Администратор запретил менять обои.';
+
+  @override
+  String get shareDenied => 'Android не разрешил изменить обои.';
+
+  @override
+  String get shareWallpaperFailed =>
+      'Не удалось сохранить обои. Повторите попытку.';
+
+  @override
+  String get shareWallpaperZero => 'Android не установил обои.';
+
+  @override
+  String get shareWallpaperUnknown =>
+      'Изменение не подтверждено. Проверьте обои.';
+
+  @override
+  String get shareWallpaperUnavailable => 'Смена обоев недоступна.';
+
+  @override
+  String get shareResized =>
+      'Размер экрана изменился. Проверьте вид и снова выберите экран.';
+
+  @override
+  String get shareCopyFailed =>
+      'Не удалось скопировать текст. Попробуйте ещё раз.';
 
   @override
   String get sharedViaHuda =>
@@ -4385,7 +4545,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String prayerCalendarShareText(Object location, Object period) {
-    return 'Время намаза на $period в $location';
+    return 'Время намаза · $location\n$period';
   }
 
   @override
@@ -7848,3 +8008,219 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sahurLabel => 'Сухур';
+
+  @override
+  String get shareFormat => 'Формат';
+
+  @override
+  String get shareFormatStory => 'История';
+
+  @override
+  String get shareFormatPost => 'Пост';
+
+  @override
+  String get shareFormatSquare => 'Квадрат';
+
+  @override
+  String get shareFormatCard => 'Карточка';
+
+  @override
+  String shareImageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count изображений',
+      few: '$count изображения',
+      one: '$count изображение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareTooLong => 'Слишком длинно';
+
+  @override
+  String get shareTooLongTryCard =>
+      'Слишком длинно для изображений в этом формате. Выберите «Карточка» или поделитесь текстом.';
+
+  @override
+  String get shareTooLongText =>
+      'Слишком длинно для изображений. Поделитесь текстом.';
+
+  @override
+  String get sharePreparingPages => 'Подготовка страниц…';
+
+  @override
+  String sharePreparingImage(int current, int total) {
+    return 'Подготовка изображения $current из $total…';
+  }
+
+  @override
+  String get sharePrepareFailed => 'Не удалось подготовить изображения.';
+
+  @override
+  String shareAsImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Поделиться $count изображениями',
+      one: 'Поделиться $count изображением',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSaveImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сохранить $count изображений',
+      few: 'Сохранить $count изображения',
+      one: 'Сохранить $count изображение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSavePartial(int saved, int total) {
+    return 'Сохранено $saved из $total. Повторите попытку для остальных.';
+  }
+
+  @override
+  String sharePageOf(int current, int total) {
+    return 'Страница $current из $total';
+  }
+
+  @override
+  String get shareFormatFailed => 'Ошибка';
+
+  @override
+  String get shareStyle => 'Стиль';
+
+  @override
+  String get shareSprigs => 'Ночь фонарей';
+
+  @override
+  String get shareGarland => 'Гирлянда фонарей';
+
+  @override
+  String get shareTiles => 'Андалусская мозаика';
+
+  @override
+  String get sharePlaster => 'Андалусский рельеф';
+
+  @override
+  String get shareEbru => 'Эбру';
+
+  @override
+  String get shareIznik => 'Цветы Изника';
+
+  @override
+  String get shareMidnight => 'Полночь';
+
+  @override
+  String get shareDawn => 'Рассвет';
+
+  @override
+  String get shareDusk => 'Сумерки';
+
+  @override
+  String get shareJasmine => 'Жасмин';
+
+  @override
+  String get shareAlabaster => 'Алебастр';
+
+  @override
+  String get shareAlhambra => 'Альгамбра';
+
+  @override
+  String get shareTerracotta => 'Терракота';
+
+  @override
+  String get shareRose => 'Роза';
+
+  @override
+  String get sharePeacock => 'Павлин';
+
+  @override
+  String get shareTurquoise => 'Бирюза';
+
+  @override
+  String get shareSaffron => 'Шафран';
+
+  @override
+  String get sharePorcelain => 'Фарфор';
+
+  @override
+  String get shareCobalt => 'Кобальт';
+
+  @override
+  String get shareCeladon => 'Селадон';
+
+  @override
+  String get shareDome => 'Купол света';
+
+  @override
+  String get shareMashrabiya => 'Машрабия';
+
+  @override
+  String get shareHoney => 'Мёд';
+
+  @override
+  String get shareRoseDusk => 'Розовые сумерки';
+
+  @override
+  String get shareNight => 'Ночь';
+
+  @override
+  String get sharePattern => 'Узор';
+
+  @override
+  String get prayerDayUnavailable => 'Недоступно для этой даты';
+
+  @override
+  String get prayerDayNext => 'На следующий день';
+
+  @override
+  String get prayerDayPrevious => 'Накануне';
+
+  @override
+  String get shareHoneycomb => 'Соты';
+
+  @override
+  String get shareBasraBays => 'Эркеры Басры';
+
+  @override
+  String get shareQuatrefoil => 'Четырёхлистник';
+
+  @override
+  String get shareSahrawi => 'Сахрави';
+
+  @override
+  String get shareRoseLight => 'Розовый свет';
+
+  @override
+  String get shareLapis => 'Лазурит';
+
+  @override
+  String get shareViolet => 'Фиолетовый';
+
+  @override
+  String get shareAlmanac => 'Лист календаря';
+
+  @override
+  String get shareParchment => 'Пергамент';
+
+  @override
+  String get shareInk => 'Чернила';
+
+  @override
+  String get shareFontsDownloading => 'Загрузка шрифтов… Просмотр в Amiri';
+
+  @override
+  String get shareFontsFailed => 'Шрифты недоступны. Используется Amiri.';
+
+  @override
+  String shareSurahTitle(String name) {
+    return 'Сура $name';
+  }
