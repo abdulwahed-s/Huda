@@ -114,6 +114,1002 @@ abstract class AppLocalizations {
     Locale('ur'),
   ];
 
+  /// No description provided for @occasionRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Open today’s reading'**
+  String get occasionRead;
+
+  /// No description provided for @occasionFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu’ah'**
+  String get occasionFriday;
+
+  /// No description provided for @occasionFridayEve.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday eve'**
+  String get occasionFridayEve;
+
+  /// No description provided for @occasionSalawat.
+  ///
+  /// In en, this message translates to:
+  /// **'Send blessings upon the Prophet ﷺ.'**
+  String get occasionSalawat;
+
+  /// No description provided for @occasionDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment for du‘a.'**
+  String get occasionDua;
+
+  /// No description provided for @occasionRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan Kareem'**
+  String get occasionRamadan;
+
+  /// No description provided for @occasionFitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid Mubarak'**
+  String get occasionFitr;
+
+  /// No description provided for @occasionAdha.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid Mubarak'**
+  String get occasionAdha;
+
+  /// No description provided for @occasionFirstTen.
+  ///
+  /// In en, this message translates to:
+  /// **'The first ten days'**
+  String get occasionFirstTen;
+
+  /// No description provided for @occasionAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashura'**
+  String get occasionAshura;
+
+  /// No description provided for @occasionMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday’s fast'**
+  String get occasionMonday;
+
+  /// No description provided for @occasionThursday.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday’s fast'**
+  String get occasionThursday;
+
+  /// No description provided for @occasionWhiteMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'A white day on Monday'**
+  String get occasionWhiteMonday;
+
+  /// No description provided for @occasionWhiteThursday.
+  ///
+  /// In en, this message translates to:
+  /// **'A white day on Thursday'**
+  String get occasionWhiteThursday;
+
+  /// Opening of a sacred month on Home. The month name is localized.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} begins'**
+  String occasionMonth(String month);
+
+  /// No description provided for @occasionRamadanWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah accept your fasts.'**
+  String get occasionRamadanWish;
+
+  /// No description provided for @occasionLastWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May you find Laylat al-Qadr.'**
+  String get occasionLastWish;
+
+  /// No description provided for @occasionFitrWish.
+  ///
+  /// In en, this message translates to:
+  /// **'Joy to you this Eid al‑Fitr.'**
+  String get occasionFitrWish;
+
+  /// No description provided for @occasionAdhaWish.
+  ///
+  /// In en, this message translates to:
+  /// **'Peace to you this Eid al‑Adha.'**
+  String get occasionAdhaWish;
+
+  /// No description provided for @occasionArafahWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah answer your du‘a.'**
+  String get occasionArafahWish;
+
+  /// No description provided for @occasionFirstWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May Dhul Hijjah bring you closer to Allah.'**
+  String get occasionFirstWish;
+
+  /// No description provided for @occasionAshuraWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah grant you forgiveness.'**
+  String get occasionAshuraWish;
+
+  /// No description provided for @occasionTashreeqWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May joy and gratitude fill your home.'**
+  String get occasionTashreeqWish;
+
+  /// No description provided for @occasionWhiteWish.
+  ///
+  /// In en, this message translates to:
+  /// **'If you’re fasting, may it be easy.'**
+  String get occasionWhiteWish;
+
+  /// No description provided for @occasionFastWish.
+  ///
+  /// In en, this message translates to:
+  /// **'If you fast, may Allah give you strength.'**
+  String get occasionFastWish;
+
+  /// No description provided for @occasionMonthWish.
+  ///
+  /// In en, this message translates to:
+  /// **'May this sacred month bring you peace.'**
+  String get occasionMonthWish;
+
+  /// No description provided for @occasionFridayGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment to send blessings upon the Prophet ﷺ and pray for someone you love.'**
+  String get occasionFridayGuide;
+
+  /// No description provided for @occasionLastGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Seek Laylat al-Qadr on the odd nights. Make time for prayer, even if it’s only a little.'**
+  String get occasionLastGuide;
+
+  /// No description provided for @occasionArafahGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Make time for du‘a and remembrance today. The fast of Arafah is for those who are not performing Hajj.'**
+  String get occasionArafahGuide;
+
+  /// No description provided for @occasionWhiteGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'The white days fall on the 13th, 14th and 15th of the Hijri month. Fast as you are able.'**
+  String get occasionWhiteGuide;
+
+  /// No description provided for @occasionFastGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting on Mondays and Thursdays is voluntary. If you plan to fast, there’s time for suhoor before Fajr.'**
+  String get occasionFastGuide;
+
+  /// No description provided for @occasionMondayGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'This Monday is also a white day. If you’re able to fast, set aside some time for remembrance and du‘a.'**
+  String get occasionMondayGuide;
+
+  /// No description provided for @occasionThursdayGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'This Thursday is also a white day. If you’re able to fast, set aside some time for remembrance and du‘a.'**
+  String get occasionThursdayGuide;
+
+  /// Opening of a sacred month on Home. The month name is localized.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} is one of the sacred months. Take care to avoid wronging yourself or others.'**
+  String occasionMonthGuide(String month);
+
+  /// No description provided for @occasionMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it a card'**
+  String get occasionMake;
+
+  /// No description provided for @occasionPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the words'**
+  String get occasionPick;
+
+  /// No description provided for @occasionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Open editor'**
+  String get occasionEdit;
+
+  /// No description provided for @occasionRamadanChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan’s arrival, the last ten nights or breaking the fast?'**
+  String get occasionRamadanChoice;
+
+  /// No description provided for @occasionCustomary.
+  ///
+  /// In en, this message translates to:
+  /// **'Customary greeting'**
+  String get occasionCustomary;
+
+  /// No description provided for @occasionWord03.
+  ///
+  /// In en, this message translates to:
+  /// **'An hour for du‘a'**
+  String get occasionWord03;
+
+  /// No description provided for @occasionWord03b.
+  ///
+  /// In en, this message translates to:
+  /// **'After Asr'**
+  String get occasionWord03b;
+
+  /// No description provided for @occasionWord04.
+  ///
+  /// In en, this message translates to:
+  /// **'Bathing and going early'**
+  String get occasionWord04;
+
+  /// No description provided for @occasionWord04b.
+  ///
+  /// In en, this message translates to:
+  /// **'At the mosque doors'**
+  String get occasionWord04b;
+
+  /// No description provided for @occasionWord04c.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfume and listening attentively'**
+  String get occasionWord04c;
+
+  /// No description provided for @occasionWord05.
+  ///
+  /// In en, this message translates to:
+  /// **'The gates of Paradise'**
+  String get occasionWord05;
+
+  /// No description provided for @occasionWord05b.
+  ///
+  /// In en, this message translates to:
+  /// **'A blessed month'**
+  String get occasionWord05b;
+
+  /// No description provided for @occasionWord05c.
+  ///
+  /// In en, this message translates to:
+  /// **'The month of the Qur’an'**
+  String get occasionWord05c;
+
+  /// No description provided for @occasionWord06.
+  ///
+  /// In en, this message translates to:
+  /// **'A prayer for pardon'**
+  String get occasionWord06;
+
+  /// No description provided for @occasionWord06b.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer through the night'**
+  String get occasionWord06b;
+
+  /// No description provided for @occasionWord06c.
+  ///
+  /// In en, this message translates to:
+  /// **'Seeking Laylat al-Qadr'**
+  String get occasionWord06c;
+
+  /// No description provided for @occasionWord08.
+  ///
+  /// In en, this message translates to:
+  /// **'Good deeds'**
+  String get occasionWord08;
+
+  /// No description provided for @occasionWord08b.
+  ///
+  /// In en, this message translates to:
+  /// **'The dawn and ten nights'**
+  String get occasionWord08b;
+
+  /// No description provided for @occasionWord09.
+  ///
+  /// In en, this message translates to:
+  /// **'Ibn Mas‘ud’s takbir'**
+  String get occasionWord09;
+
+  /// No description provided for @occasionWord09b.
+  ///
+  /// In en, this message translates to:
+  /// **'Salman’s takbir'**
+  String get occasionWord09b;
+
+  /// No description provided for @occasionWord10.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting for non-pilgrims'**
+  String get occasionWord10;
+
+  /// No description provided for @occasionWord10b.
+  ///
+  /// In en, this message translates to:
+  /// **'Freedom from the Fire'**
+  String get occasionWord10b;
+
+  /// No description provided for @occasionWord13.
+  ///
+  /// In en, this message translates to:
+  /// **'The fast of Ashura'**
+  String get occasionWord13;
+
+  /// No description provided for @occasionWord13b.
+  ///
+  /// In en, this message translates to:
+  /// **'The ninth of Muharram'**
+  String get occasionWord13b;
+
+  /// No description provided for @occasionWord13c.
+  ///
+  /// In en, this message translates to:
+  /// **'The Prophet’s example'**
+  String get occasionWord13c;
+
+  /// No description provided for @occasionWord16.
+  ///
+  /// In en, this message translates to:
+  /// **'When deeds are presented'**
+  String get occasionWord16;
+
+  /// No description provided for @occasionWord16b.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting on Mondays and Thursdays'**
+  String get occasionWord16b;
+
+  /// No description provided for @occasionWord17.
+  ///
+  /// In en, this message translates to:
+  /// **'Which days to fast'**
+  String get occasionWord17;
+
+  /// No description provided for @occasionWord17b.
+  ///
+  /// In en, this message translates to:
+  /// **'The reward of fasting'**
+  String get occasionWord17b;
+
+  /// No description provided for @occasionWord17c.
+  ///
+  /// In en, this message translates to:
+  /// **'Three days each month'**
+  String get occasionWord17c;
+
+  /// No description provided for @occasionWordEid.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid Mubarak'**
+  String get occasionWordEid;
+
+  /// No description provided for @occasionWordAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'A prayer for acceptance'**
+  String get occasionWordAccept;
+
+  /// No description provided for @occasionRefSalawat.
+  ///
+  /// In en, this message translates to:
+  /// **'Abu Dawud 1531 · Sahih (al-Albani)'**
+  String get occasionRefSalawat;
+
+  /// No description provided for @occasionRefKahf.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Jami’ 6470 · al-Albani'**
+  String get occasionRefKahf;
+
+  /// No description provided for @occasionRefHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Bukhari 935'**
+  String get occasionRefHour;
+
+  /// No description provided for @occasionRefAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'an-Nasa’i 1389 · Sahih (Darussalam)'**
+  String get occasionRefAsr;
+
+  /// No description provided for @occasionRefGates.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Muslim 1079a'**
+  String get occasionRefGates;
+
+  /// No description provided for @occasionRefPardon.
+  ///
+  /// In en, this message translates to:
+  /// **'Ibn Majah 3850 · Sahih (al-Albani)'**
+  String get occasionRefPardon;
+
+  /// No description provided for @occasionRefIftar.
+  ///
+  /// In en, this message translates to:
+  /// **'Abu Dawud 2357 · Hasan (al-Albani)'**
+  String get occasionRefIftar;
+
+  /// No description provided for @occasionRefGoodDeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'al-Tirmidhi 757 · Sahih'**
+  String get occasionRefGoodDeeds;
+
+  /// No description provided for @occasionRefMasud.
+  ///
+  /// In en, this message translates to:
+  /// **'Ibn Mas‘ud · Musannaf Ibn Abi Shaybah 5751 · Sahih chain'**
+  String get occasionRefMasud;
+
+  /// No description provided for @occasionRefSalman.
+  ///
+  /// In en, this message translates to:
+  /// **'Salman · Musannaf ‘Abd al-Razzaq 20581 · Sahih chain'**
+  String get occasionRefSalman;
+
+  /// No description provided for @occasionRefExpiation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Muslim 1162a'**
+  String get occasionRefExpiation;
+
+  /// No description provided for @occasionRefEid.
+  ///
+  /// In en, this message translates to:
+  /// **'Companions’ practice · Ibn Hajar, Juz’ fi al-Tahni’a fi al-A‘yad · Hasan'**
+  String get occasionRefEid;
+
+  /// No description provided for @occasionRefAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Muslim 1134a'**
+  String get occasionRefAshura;
+
+  /// No description provided for @occasionRefMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Bukhari 4662'**
+  String get occasionRefMonths;
+
+  /// No description provided for @occasionRefFast.
+  ///
+  /// In en, this message translates to:
+  /// **'al-Tirmidhi 747 · Sahih (al-Albani)'**
+  String get occasionRefFast;
+
+  /// No description provided for @occasionRefWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'al-Tirmidhi 745 · Sahih (al-Albani)'**
+  String get occasionRefWeekly;
+
+  /// No description provided for @occasionRefWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'al-Tirmidhi 761 · Hasan'**
+  String get occasionRefWhite;
+
+  /// No description provided for @occasionRefWhiteReward.
+  ///
+  /// In en, this message translates to:
+  /// **'an-Nasa’i 2420 · Hasan (al-Albani)'**
+  String get occasionRefWhiteReward;
+
+  /// No description provided for @cardsMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a card'**
+  String get cardsMake;
+
+  /// No description provided for @cardsClearFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t remove the saved name. It will stay hidden until you retry.'**
+  String get cardsClearFailed;
+
+  /// No description provided for @cardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get cardsTitle;
+
+  /// No description provided for @cardsFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu’ah'**
+  String get cardsFriday;
+
+  /// No description provided for @cardsSeasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasons'**
+  String get cardsSeasons;
+
+  /// No description provided for @cardsRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular Sunnah'**
+  String get cardsRegular;
+
+  /// No description provided for @cardsLife.
+  ///
+  /// In en, this message translates to:
+  /// **'Life events'**
+  String get cardsLife;
+
+  /// No description provided for @cardsPersonalise.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalise'**
+  String get cardsPersonalise;
+
+  /// No description provided for @cardsSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get cardsSeeAll;
+
+  /// No description provided for @cardsWording.
+  ///
+  /// In en, this message translates to:
+  /// **'Wording'**
+  String get cardsWording;
+
+  /// No description provided for @cardsSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get cardsSender;
+
+  /// No description provided for @cardsRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient'**
+  String get cardsRecipient;
+
+  /// No description provided for @cardsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String cardsFrom(Object name);
+
+  /// No description provided for @cardsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To {name}'**
+  String cardsTo(Object name);
+
+  /// No description provided for @cardsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards found'**
+  String get cardsNoMatch;
+
+  /// No description provided for @cardsSalawat.
+  ///
+  /// In en, this message translates to:
+  /// **'Blessings on the Prophet ﷺ'**
+  String get cardsSalawat;
+
+  /// No description provided for @cardsNight.
+  ///
+  /// In en, this message translates to:
+  /// **'A prayer for Laylat al-Qadr'**
+  String get cardsNight;
+
+  /// No description provided for @cardsDeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Good deeds in the first ten days'**
+  String get cardsDeeds;
+
+  /// No description provided for @cardsTitle01.
+  ///
+  /// In en, this message translates to:
+  /// **'Salawat'**
+  String get cardsTitle01;
+
+  /// No description provided for @cardsTitle02.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah al-Kahf'**
+  String get cardsTitle02;
+
+  /// No description provided for @cardsTitle03.
+  ///
+  /// In en, this message translates to:
+  /// **'The hour on Friday'**
+  String get cardsTitle03;
+
+  /// No description provided for @cardsTitle04.
+  ///
+  /// In en, this message translates to:
+  /// **'Going early'**
+  String get cardsTitle04;
+
+  /// No description provided for @cardsTitle05.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan begins'**
+  String get cardsTitle05;
+
+  /// No description provided for @cardsTitle06.
+  ///
+  /// In en, this message translates to:
+  /// **'The last ten nights'**
+  String get cardsTitle06;
+
+  /// No description provided for @cardsTitle07.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaking the fast'**
+  String get cardsTitle07;
+
+  /// No description provided for @cardsTitle08.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten days of Dhul Hijjah'**
+  String get cardsTitle08;
+
+  /// No description provided for @cardsTitle09.
+  ///
+  /// In en, this message translates to:
+  /// **'Takbir'**
+  String get cardsTitle09;
+
+  /// No description provided for @cardsTitle10.
+  ///
+  /// In en, this message translates to:
+  /// **'Arafah for non-pilgrims'**
+  String get cardsTitle10;
+
+  /// No description provided for @cardsTitle11.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Fitr'**
+  String get cardsTitle11;
+
+  /// No description provided for @cardsTitle12.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Adha'**
+  String get cardsTitle12;
+
+  /// No description provided for @cardsTitle13.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting on Ashura'**
+  String get cardsTitle13;
+
+  /// No description provided for @cardsTitle14.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting in Muharram'**
+  String get cardsTitle14;
+
+  /// No description provided for @cardsTitle15.
+  ///
+  /// In en, this message translates to:
+  /// **'The sacred months'**
+  String get cardsTitle15;
+
+  /// No description provided for @cardsTitle16.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday & Thursday'**
+  String get cardsTitle16;
+
+  /// No description provided for @cardsTitle17.
+  ///
+  /// In en, this message translates to:
+  /// **'The white days'**
+  String get cardsTitle17;
+
+  /// No description provided for @cardsTitle18.
+  ///
+  /// In en, this message translates to:
+  /// **'Wedding'**
+  String get cardsTitle18;
+
+  /// No description provided for @cardsTitle19.
+  ///
+  /// In en, this message translates to:
+  /// **'New baby'**
+  String get cardsTitle19;
+
+  /// No description provided for @cardsTitle20.
+  ///
+  /// In en, this message translates to:
+  /// **'Get well soon'**
+  String get cardsTitle20;
+
+  /// No description provided for @cardsTitle21.
+  ///
+  /// In en, this message translates to:
+  /// **'Condolences'**
+  String get cardsTitle21;
+
+  /// No description provided for @cardsTitle22.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe travels'**
+  String get cardsTitle22;
+
+  /// No description provided for @cardsTitle23.
+  ///
+  /// In en, this message translates to:
+  /// **'Suhoor'**
+  String get cardsTitle23;
+
+  /// No description provided for @cardsTitle24.
+  ///
+  /// In en, this message translates to:
+  /// **'Iftar for others'**
+  String get cardsTitle24;
+
+  /// No description provided for @cardsTitle25.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for the iftar'**
+  String get cardsTitle25;
+
+  /// No description provided for @cardsTitle26.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of Tashreeq'**
+  String get cardsTitle26;
+
+  /// No description provided for @cardsTitle27.
+  ///
+  /// In en, this message translates to:
+  /// **'Hajj & Umrah'**
+  String get cardsTitle27;
+
+  /// No description provided for @cardsTitle28.
+  ///
+  /// In en, this message translates to:
+  /// **'Six days of Shawwal'**
+  String get cardsTitle28;
+
+  /// No description provided for @cardsTitle29.
+  ///
+  /// In en, this message translates to:
+  /// **'Sha’ban'**
+  String get cardsTitle29;
+
+  /// No description provided for @cardsTitle30.
+  ///
+  /// In en, this message translates to:
+  /// **'The last third of the night'**
+  String get cardsTitle30;
+
+  /// No description provided for @cardsTitle31.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome home'**
+  String get cardsTitle31;
+
+  /// No description provided for @cardsTitle32.
+  ///
+  /// In en, this message translates to:
+  /// **'New home'**
+  String get cardsTitle32;
+
+  /// No description provided for @cardsTitle33.
+  ///
+  /// In en, this message translates to:
+  /// **'Exams & new starts'**
+  String get cardsTitle33;
+
+  /// No description provided for @cardsTitle34.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Islam'**
+  String get cardsTitle34;
+
+  /// No description provided for @cardsTitle35.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations'**
+  String get cardsTitle35;
+
+  /// No description provided for @cardsTitle36.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you'**
+  String get cardsTitle36;
+
+  /// No description provided for @cardsTitle37.
+  ///
+  /// In en, this message translates to:
+  /// **'I love you for Allah’s sake'**
+  String get cardsTitle37;
+
+  /// No description provided for @cardsTitle38.
+  ///
+  /// In en, this message translates to:
+  /// **'I prayed for you'**
+  String get cardsTitle38;
+
+  /// No description provided for @cardsTitle39.
+  ///
+  /// In en, this message translates to:
+  /// **'With hardship, ease'**
+  String get cardsTitle39;
+
+  /// No description provided for @cardsTitle40.
+  ///
+  /// In en, this message translates to:
+  /// **'For my parents'**
+  String get cardsTitle40;
+
+  /// No description provided for @cardsTitle41.
+  ///
+  /// In en, this message translates to:
+  /// **'A gift'**
+  String get cardsTitle41;
+
+  /// No description provided for @cardsTitle42.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for hosting'**
+  String get cardsTitle42;
+
+  /// No description provided for @cardsTitle43.
+  ///
+  /// In en, this message translates to:
+  /// **'A smile'**
+  String get cardsTitle43;
+
+  /// No description provided for @cardsShelfEid.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid & Hajj'**
+  String get cardsShelfEid;
+
+  /// No description provided for @cardsShelfKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind words'**
+  String get cardsShelfKind;
+
+  /// No description provided for @cardsShelfFasts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasts & sacred months'**
+  String get cardsShelfFasts;
+
+  /// Cards landing: the line above the title
+  ///
+  /// In en, this message translates to:
+  /// **'Send a good word'**
+  String get cardsEyebrow;
+
+  /// No description provided for @cardsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search: wedding, Eid, thank you…'**
+  String get cardsSearchHint;
+
+  /// No description provided for @cardsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get cardsToday;
+
+  /// No description provided for @cardsMakeThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this card'**
+  String get cardsMakeThis;
+
+  /// No description provided for @cardsRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent recently'**
+  String get cardsRecent;
+
+  /// Cards: how many cards a shelf or a search has
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String cardsCount(int count);
+
+  /// No description provided for @cardsNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get cardsNames;
+
+  /// No description provided for @cardsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get cardsOptional;
+
+  /// Card maker: under the To and From fields
+  ///
+  /// In en, this message translates to:
+  /// **'Empty names stay off the card. Your name stays on this device.'**
+  String get cardsNamesNote;
+
+  /// No description provided for @cardsSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send card'**
+  String get cardsSend;
+
+  /// No description provided for @occasionSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a card'**
+  String get occasionSend;
+
+  /// No description provided for @cardsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get cardsMore;
+
+  /// No description provided for @cardsMoreImage.
+  ///
+  /// In en, this message translates to:
+  /// **'As an image'**
+  String get cardsMoreImage;
+
+  /// No description provided for @cardsMoreText.
+  ///
+  /// In en, this message translates to:
+  /// **'As text'**
+  String get cardsMoreText;
+
+  /// No description provided for @cardsCopyImageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the picture into any chat'**
+  String get cardsCopyImageHint;
+
+  /// No description provided for @cardsWallpaperHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen, lock screen or both'**
+  String get cardsWallpaperHint;
+
+  /// No description provided for @cardsCopyTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The words and their source, to paste anywhere'**
+  String get cardsCopyTextHint;
+
+  /// No description provided for @cardsShareTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the words without the picture'**
+  String get cardsShareTextHint;
+
   /// Title of the update-available dialog
   ///
   /// In en, this message translates to:
@@ -5241,19 +6237,19 @@ abstract class AppLocalizations {
   /// Arabic text of hadith for Eid al-Fitr dialog
   ///
   /// In en, this message translates to:
-  /// **'لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِندَ فِطْرِهِ، وَفَرْحَةٌ عِندَ لِقَاءِ رَبِّهِ'**
+  /// **'يَا أَبَا بَكْرٍ، إِنَّ لِكُلِّ قَوْمٍ عِيدًا، وَهَذَا عِيدُنَا'**
   String get eventEidAlFitrArabic;
 
   /// Translation of Eid al-Fitr hadith
   ///
   /// In en, this message translates to:
-  /// **'The fasting person has two moments of joy: one when breaking the fast, and one when meeting his Lord.'**
+  /// **'O Abu Bakr! There is an \'Id for every nation and this is our \'Id.'**
   String get eventEidAlFitrTranslation;
 
   /// Source reference for Eid al-Fitr hadith
   ///
   /// In en, this message translates to:
-  /// **'Bukhari & Muslim'**
+  /// **'Sahih al-Bukhari 952'**
   String get eventEidAlFitrSource;
 
   /// Arabic text of Quran 22:37 for Eid al-Adha dialog
@@ -12550,7 +13546,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sahur'**
   String get sahurLabel;
-}
 
 class _AppLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {

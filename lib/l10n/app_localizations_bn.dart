@@ -9,6 +9,533 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get occasionRead => 'আজকের পাঠ খুলুন';
+
+  @override
+  String get occasionFriday => 'জুমার দিন';
+
+  @override
+  String get occasionFridayEve => 'জুমার রাত';
+
+  @override
+  String get occasionSalawat => 'নবী ﷺ-এর প্রতি দরুদ পাঠ করুন।';
+
+  @override
+  String get occasionDua => 'একটু সময় নিয়ে দোয়া করুন।';
+
+  @override
+  String get occasionRamadan => 'রমজান কারিম';
+
+  @override
+  String get occasionFitr => 'ঈদ মোবারক';
+
+  @override
+  String get occasionAdha => 'ঈদ মোবারক';
+
+  @override
+  String get occasionFirstTen => 'জিলহজের প্রথম দশ দিন';
+
+  @override
+  String get occasionAshura => 'আশুরা';
+
+  @override
+  String get occasionMonday => 'সোমবারের রোজা';
+
+  @override
+  String get occasionThursday => 'বৃহস্পতিবারের রোজা';
+
+  @override
+  String get occasionWhiteMonday => 'সোমবার আইয়ামে বীজের একটি দিন';
+
+  @override
+  String get occasionWhiteThursday => 'বৃহস্পতিবার আইয়ামে বীজের একটি দিন';
+
+  @override
+  String occasionMonth(String month) {
+    return '$month মাস শুরু';
+  }
+
+  @override
+  String get occasionRamadanWish => 'আল্লাহ আপনার রোজা কবুল করুন।';
+
+  @override
+  String get occasionLastWish => 'আল্লাহ আপনাকে লাইলাতুল কদর নসিব করুন।';
+
+  @override
+  String get occasionFitrWish => 'ঈদুল ফিতর আনন্দে কাটুক।';
+
+  @override
+  String get occasionAdhaWish => 'ঈদুল আজহায় আপনার জীবনে শান্তি আসুক।';
+
+  @override
+  String get occasionArafahWish => 'আল্লাহ আপনার দোয়া কবুল করুন।';
+
+  @override
+  String get occasionFirstWish => 'জিলহজে আপনি আল্লাহর আরও কাছে আসুন।';
+
+  @override
+  String get occasionAshuraWish => 'আল্লাহ আপনাকে ক্ষমা করুন।';
+
+  @override
+  String get occasionTashreeqWish => 'আপনার ঘর আনন্দ ও কৃতজ্ঞতায় ভরে উঠুক।';
+
+  @override
+  String get occasionWhiteWish => 'রোজা রাখলে আল্লাহ তা সহজ করে দিন।';
+
+  @override
+  String get occasionFastWish => 'রোজা রাখলে আল্লাহ আপনাকে শক্তি দিন।';
+
+  @override
+  String get occasionMonthWish =>
+      'এই সম্মানিত মাস আপনার জন্য শান্তি বয়ে আনুক।';
+
+  @override
+  String get occasionFridayGuide =>
+      'একটু সময় নিয়ে নবী ﷺ-এর প্রতি দরুদ পড়ুন এবং প্রিয়জনের জন্য দোয়া করুন।';
+
+  @override
+  String get occasionLastGuide =>
+      'বেজোড় রাতগুলোতে লাইলাতুল কদর খুঁজুন। অল্প হলেও নামাজের জন্য সময় রাখুন।';
+
+  @override
+  String get occasionArafahGuide =>
+      'আজ দোয়া ও জিকিরের জন্য সময় রাখুন। যাঁরা হজ করছেন না তাঁদের জন্য আরাফার রোজা।';
+
+  @override
+  String get occasionWhiteGuide =>
+      'হিজরি মাসের 13, 14 ও 15 তারিখ আইয়ামে বীজ। সাধ্যমতো রোজা রাখুন।';
+
+  @override
+  String get occasionFastGuide =>
+      'সোমবার ও বৃহস্পতিবারের রোজা নফল। রোজার নিয়ত থাকলে ফজরের আগে সাহরি খেতে পারেন।';
+
+  @override
+  String get occasionMondayGuide =>
+      'এই সোমবার আইয়ামে বীজের একটি দিন। রোজা রাখতে পারলে জিকির ও দোয়ার জন্য কিছু সময় রাখুন।';
+
+  @override
+  String get occasionThursdayGuide =>
+      'এই বৃহস্পতিবার আইয়ামে বীজের একটি দিন। রোজা রাখতে পারলে জিকির ও দোয়ার জন্য কিছু সময় রাখুন।';
+
+  @override
+  String occasionMonthGuide(String month) {
+    return '$month সম্মানিত মাসগুলোর একটি। নিজের বা অন্যের প্রতি অন্যায় করা থেকে বিরত থাকুন।';
+  }
+
+  @override
+  String get occasionMake => 'এটি দিয়ে কার্ড তৈরি করুন';
+
+  @override
+  String get occasionPick => 'কার্ডের লেখা বেছে নিন';
+
+  @override
+  String get occasionEdit => 'এডিটর খুলুন';
+
+  @override
+  String get occasionRamadanChoice => 'রমজানের আগমন, শেষ দশ রাত নাকি ইফতার?';
+
+  @override
+  String get occasionCustomary => 'প্রচলিত শুভেচ্ছা';
+
+  @override
+  String get occasionWord03 => 'দোয়া কবুলের সময়';
+
+  @override
+  String get occasionWord03b => 'আসরের পর';
+
+  @override
+  String get occasionWord04 => 'গোসল ও আগে যাওয়া';
+
+  @override
+  String get occasionWord04b => 'মসজিদের দরজায়';
+
+  @override
+  String get occasionWord04c => 'সুগন্ধি ও মনোযোগ দিয়ে শোনা';
+
+  @override
+  String get occasionWord05 => 'জান্নাতের দরজা';
+
+  @override
+  String get occasionWord05b => 'বরকতময় মাস';
+
+  @override
+  String get occasionWord05c => 'কুরআনের মাস';
+
+  @override
+  String get occasionWord06 => 'ক্ষমা চাওয়ার দোয়া';
+
+  @override
+  String get occasionWord06b => 'রাতভর ইবাদত';
+
+  @override
+  String get occasionWord06c => 'লাইলাতুল কদরের সন্ধান';
+
+  @override
+  String get occasionWord08 => 'নেক আমল';
+
+  @override
+  String get occasionWord08b => 'ভোর ও দশ রাত';
+
+  @override
+  String get occasionWord09 => 'ইবনে মাসউদের তাকবির';
+
+  @override
+  String get occasionWord09b => 'সালমানের তাকবির';
+
+  @override
+  String get occasionWord10 => 'যাঁরা হজ করছেন না তাঁদের রোজা';
+
+  @override
+  String get occasionWord10b => 'জাহান্নাম থেকে মুক্তি';
+
+  @override
+  String get occasionWord13 => 'আশুরার রোজা';
+
+  @override
+  String get occasionWord13b => 'মহররমের নবম দিন';
+
+  @override
+  String get occasionWord13c => 'নবী ﷺ-এর আদর্শ';
+
+  @override
+  String get occasionWord16 => 'যখন আমল পেশ করা হয়';
+
+  @override
+  String get occasionWord16b => 'সোমবার ও বৃহস্পতিবারের রোজা';
+
+  @override
+  String get occasionWord17 => 'যেসব দিনে রোজা রাখা যায়';
+
+  @override
+  String get occasionWord17b => 'রোজার সওয়াব';
+
+  @override
+  String get occasionWord17c => 'প্রতি মাসে তিন দিন';
+
+  @override
+  String get occasionWordEid => 'ঈদ মোবারক';
+
+  @override
+  String get occasionWordAccept => 'কবুলের দোয়া';
+
+  @override
+  String get occasionRefSalawat => 'আবু দাউদ 1531 · সহিহ (আলবানি)';
+
+  @override
+  String get occasionRefKahf => 'সহিহুল জামি 6470 · আলবানি';
+
+  @override
+  String get occasionRefHour => 'সহিহ বুখারি 935';
+
+  @override
+  String get occasionRefAsr => 'নাসাঈ 1389 · সহিহ (দারুসসালাম)';
+
+  @override
+  String get occasionRefGates => 'সহিহ মুসলিম 1079a';
+
+  @override
+  String get occasionRefPardon => 'ইবনে মাজাহ 3850 · সহিহ (আলবানি)';
+
+  @override
+  String get occasionRefIftar => 'আবু দাউদ 2357 · হাসান (আলবানি)';
+
+  @override
+  String get occasionRefGoodDeeds => 'তিরমিজি 757 · সহিহ';
+
+  @override
+  String get occasionRefMasud =>
+      'ইবনে মাসউদ · মুসান্নাফ ইবনে আবি শাইবা 5751 · সহিহ সনদ';
+
+  @override
+  String get occasionRefSalman =>
+      'সালমান · মুসান্নাফ আবদুর রাজ্জাক 20581 · সহিহ সনদ';
+
+  @override
+  String get occasionRefExpiation => 'সহিহ মুসলিম 1162a';
+
+  @override
+  String get occasionRefEid =>
+      'সাহাবিদের আমল · ইবনে হাজার, জুয ফিত তাহনিয়া ফিল আয়াদ · হাসান';
+
+  @override
+  String get occasionRefAshura => 'সহিহ মুসলিম 1134a';
+
+  @override
+  String get occasionRefMonths => 'সহিহ বুখারি 4662';
+
+  @override
+  String get occasionRefFast => 'তিরমিজি 747 · সহিহ (আলবানি)';
+
+  @override
+  String get occasionRefWeekly => 'তিরমিজি 745 · সহিহ (আলবানি)';
+
+  @override
+  String get occasionRefWhite => 'তিরমিজি 761 · হাসান';
+
+  @override
+  String get occasionRefWhiteReward => 'নাসাঈ 2420 · হাসান (আলবানি)';
+
+  @override
+  String get cardsMake => 'কার্ড তৈরি করুন';
+
+  @override
+  String get cardsClearFailed =>
+      'সংরক্ষিত নাম মুছতে পারিনি। আবার চেষ্টা না করা পর্যন্ত নামটি লুকানো থাকবে।';
+
+  @override
+  String get cardsTitle => 'কার্ড';
+
+  @override
+  String get cardsFriday => 'জুমুআ';
+
+  @override
+  String get cardsSeasons => 'মৌসুম';
+
+  @override
+  String get cardsRegular => 'নিয়মিত সুন্নাহ';
+
+  @override
+  String get cardsLife => 'জীবনের উপলক্ষ';
+
+  @override
+  String get cardsPersonalise => 'সাজিয়ে নিন';
+
+  @override
+  String get cardsSeeAll => 'সব দেখুন';
+
+  @override
+  String get cardsWording => 'বাণী';
+
+  @override
+  String get cardsSender => 'আপনার নাম';
+
+  @override
+  String get cardsRecipient => 'প্রাপক';
+
+  @override
+  String cardsFrom(Object name) {
+    return 'প্রেরক $name';
+  }
+
+  @override
+  String cardsTo(Object name) {
+    return 'প্রাপক $name';
+  }
+
+  @override
+  String get cardsNoMatch => 'কোনো কার্ড পাওয়া যায়নি';
+
+  @override
+  String get cardsSalawat => 'নবী ﷺ এর প্রতি দরুদ';
+
+  @override
+  String get cardsNight => 'লাইলাতুল কদরের দোয়া';
+
+  @override
+  String get cardsDeeds => 'প্রথম দশ দিনের নেক আমল';
+
+  @override
+  String get cardsTitle01 => 'দরুদ';
+
+  @override
+  String get cardsTitle02 => 'সূরা আল-কাহফ';
+
+  @override
+  String get cardsTitle03 => 'জুমুআয় কবুলের সময়';
+
+  @override
+  String get cardsTitle04 => 'গোসল ও আগে যাওয়া';
+
+  @override
+  String get cardsTitle05 => 'রমজানের আগমন';
+
+  @override
+  String get cardsTitle06 => 'শেষ দশ রাত';
+
+  @override
+  String get cardsTitle07 => 'ইফতার';
+
+  @override
+  String get cardsTitle08 => 'জিলহজের দশ দিন';
+
+  @override
+  String get cardsTitle09 => 'তাকবির';
+
+  @override
+  String get cardsTitle10 => 'হাজি ছাড়া অন্যদের আরাফার রোজা';
+
+  @override
+  String get cardsTitle11 => 'ঈদুল ফিতর';
+
+  @override
+  String get cardsTitle12 => 'ঈদুল আজহা';
+
+  @override
+  String get cardsTitle13 => 'আশুরার রোজা';
+
+  @override
+  String get cardsTitle14 => 'মহররমের রোজা';
+
+  @override
+  String get cardsTitle15 => 'সম্মানিত মাসগুলো';
+
+  @override
+  String get cardsTitle16 => 'সোম ও বৃহস্পতিবার';
+
+  @override
+  String get cardsTitle17 => 'আইয়ামে বীজ';
+
+  @override
+  String get cardsTitle18 => 'বিয়ে';
+
+  @override
+  String get cardsTitle19 => 'নবজাতক';
+
+  @override
+  String get cardsTitle20 => 'আরোগ্য কামনা';
+
+  @override
+  String get cardsTitle21 => 'সমবেদনা';
+
+  @override
+  String get cardsTitle22 => 'শুভ যাত্রা';
+
+  @override
+  String get cardsTitle23 => 'সাহরি';
+
+  @override
+  String get cardsTitle24 => 'ইফতার করানো';
+
+  @override
+  String get cardsTitle25 => 'ইফতারের জন্য ধন্যবাদ';
+
+  @override
+  String get cardsTitle26 => 'তাশরিকের দিনগুলো';
+
+  @override
+  String get cardsTitle27 => 'হজ ও উমরা';
+
+  @override
+  String get cardsTitle28 => 'শাওয়ালের ছয় রোজা';
+
+  @override
+  String get cardsTitle29 => 'শাবান';
+
+  @override
+  String get cardsTitle30 => 'রাতের শেষ তৃতীয়াংশ';
+
+  @override
+  String get cardsTitle31 => 'ফিরে আসায় স্বাগতম';
+
+  @override
+  String get cardsTitle32 => 'নতুন বাড়ি';
+
+  @override
+  String get cardsTitle33 => 'পরীক্ষা ও নতুন শুরু';
+
+  @override
+  String get cardsTitle34 => 'ইসলামে স্বাগতম';
+
+  @override
+  String get cardsTitle35 => 'অভিনন্দন';
+
+  @override
+  String get cardsTitle36 => 'ধন্যবাদ';
+
+  @override
+  String get cardsTitle37 => 'আল্লাহর জন্য ভালোবাসি';
+
+  @override
+  String get cardsTitle38 => 'তোমার জন্য দোয়া করেছি';
+
+  @override
+  String get cardsTitle39 => 'কষ্টের সাথে স্বস্তি';
+
+  @override
+  String get cardsTitle40 => 'আমার বাবা-মায়ের জন্য';
+
+  @override
+  String get cardsTitle41 => 'উপহার';
+
+  @override
+  String get cardsTitle42 => 'আতিথেয়তার জন্য ধন্যবাদ';
+
+  @override
+  String get cardsTitle43 => 'একটি হাসি';
+
+  @override
+  String get cardsShelfEid => 'ঈদ ও হজ';
+
+  @override
+  String get cardsShelfKind => 'ভালো কথা';
+
+  @override
+  String get cardsShelfFasts => 'রোজা ও সম্মানিত মাস';
+
+  @override
+  String get cardsEyebrow => 'একটি ভালো কথা পাঠান';
+
+  @override
+  String get cardsSearchHint => 'খুঁজুন: বিয়ে, ঈদ, ধন্যবাদ…';
+
+  @override
+  String get cardsToday => 'আজ';
+
+  @override
+  String get cardsMakeThis => 'এই কার্ড তৈরি করুন';
+
+  @override
+  String get cardsRecent => 'সম্প্রতি পাঠানো';
+
+  @override
+  String cardsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি কার্ড',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsNames => 'নাম';
+
+  @override
+  String get cardsOptional => 'ঐচ্ছিক';
+
+  @override
+  String get cardsNamesNote =>
+      'খালি নাম কার্ডে থাকে না। আপনার নাম এই ডিভাইসেই থাকে।';
+
+  @override
+  String get cardsSend => 'কার্ড পাঠান';
+
+  @override
+  String get occasionSend => 'একটি কার্ড পাঠান';
+
+  @override
+  String get cardsMore => 'আরও বিকল্প';
+
+  @override
+  String get cardsMoreImage => 'ছবি হিসেবে';
+
+  @override
+  String get cardsMoreText => 'লেখা হিসেবে';
+
+  @override
+  String get cardsCopyImageHint => 'ছবিটি যেকোনো চ্যাটে পেস্ট করুন';
+
+  @override
+  String get cardsWallpaperHint => 'হোম স্ক্রিন, লক স্ক্রিন বা দুটোই';
+
+  @override
+  String get cardsCopyTextHint =>
+      'কথাগুলো ও তার সূত্র, যেকোনো জায়গায় পেস্ট করতে';
+
+  @override
+  String get cardsShareTextHint => 'ছবি ছাড়া কথাগুলো পাঠান';
+
+  @override
   String get updateAvailableTitle => 'আপডেট উপলব্ধ';
 
   @override
@@ -2845,14 +3372,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get eventEidAlFitrArabic =>
-      'لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِندَ فِطْرِهِ، وَفَرْحَةٌ عِندَ لِقَاءِ رَبِّهِ';
+      'يَا أَبَا بَكْرٍ، إِنَّ لِكُلِّ قَوْمٍ عِيدًا، وَهَذَا عِيدُنَا';
 
   @override
   String get eventEidAlFitrTranslation =>
-      'রোজাদারের দুটি আনন্দ রয়েছে: একটি ইফতারের সময় এবং একটি তার রবের সাথে সাক্ষাতের সময়।';
+      'হে আবু বকর! প্রত্যেক জাতিরই উৎসব আছে, আর এটি আমাদের উৎসব।';
 
   @override
-  String get eventEidAlFitrSource => 'বুখারী ও মুসলিম';
+  String get eventEidAlFitrSource => 'সহিহ বুখারি 952';
 
   @override
   String get eventEidAlAdhaArabic =>
@@ -7221,4 +7748,3 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get sahurLabel => 'সাহুর';
-}

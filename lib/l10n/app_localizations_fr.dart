@@ -9,6 +9,537 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get occasionRead => 'Ouvrir la lecture du jour';
+
+  @override
+  String get occasionFriday => 'Vendredi';
+
+  @override
+  String get occasionFridayEve => 'Veille du vendredi';
+
+  @override
+  String get occasionSalawat => 'Priez sur le Prophète ﷺ.';
+
+  @override
+  String get occasionDua => 'Prenez un instant pour invoquer Allah.';
+
+  @override
+  String get occasionRamadan => 'Ramadan Karim';
+
+  @override
+  String get occasionFitr => 'Aïd Moubarak';
+
+  @override
+  String get occasionAdha => 'Aïd Moubarak';
+
+  @override
+  String get occasionFirstTen => 'Les dix premiers jours';
+
+  @override
+  String get occasionAshura => 'Achoura';
+
+  @override
+  String get occasionMonday => 'Jeûne du lundi';
+
+  @override
+  String get occasionThursday => 'Jeûne du jeudi';
+
+  @override
+  String get occasionWhiteMonday => 'Un jour blanc ce lundi';
+
+  @override
+  String get occasionWhiteThursday => 'Un jour blanc ce jeudi';
+
+  @override
+  String occasionMonth(String month) {
+    return 'Début du mois de $month';
+  }
+
+  @override
+  String get occasionRamadanWish => 'Qu’Allah accepte votre jeûne.';
+
+  @override
+  String get occasionLastWish => 'Puissiez-vous vivre la nuit du Destin.';
+
+  @override
+  String get occasionFitrWish => 'Que cet Aïd al-Fitr vous apporte la joie.';
+
+  @override
+  String get occasionAdhaWish => 'Que cet Aïd al-Adha vous apporte la paix.';
+
+  @override
+  String get occasionArafahWish => 'Qu’Allah exauce vos invocations.';
+
+  @override
+  String get occasionFirstWish => 'Que Dhoul-Hijja vous rapproche d’Allah.';
+
+  @override
+  String get occasionAshuraWish => 'Qu’Allah vous pardonne.';
+
+  @override
+  String get occasionTashreeqWish =>
+      'Que la joie et la gratitude emplissent votre foyer.';
+
+  @override
+  String get occasionWhiteWish => 'Si vous jeûnez, que cela vous soit facile.';
+
+  @override
+  String get occasionFastWish =>
+      'Si vous jeûnez, qu’Allah vous donne des forces.';
+
+  @override
+  String get occasionMonthWish => 'Que ce mois sacré vous apporte la paix.';
+
+  @override
+  String get occasionFridayGuide =>
+      'Prenez un instant pour prier sur le Prophète ﷺ et invoquer Allah pour un être cher.';
+
+  @override
+  String get occasionLastGuide =>
+      'Recherchez la nuit du Destin durant les nuits impaires. Consacrez un peu de temps à la prière, même quelques instants.';
+
+  @override
+  String get occasionArafahGuide =>
+      'Consacrez du temps aujourd’hui aux invocations et au rappel d’Allah. Le jeûne d’Arafat s’adresse à ceux qui n’accomplissent pas le Hajj.';
+
+  @override
+  String get occasionWhiteGuide =>
+      'Les jours blancs sont les 13, 14 et 15 du mois hégirien. Jeûnez selon vos possibilités.';
+
+  @override
+  String get occasionFastGuide =>
+      'Le jeûne du lundi et du jeudi est volontaire. Si vous souhaitez jeûner, vous pouvez prendre le souhour avant le Fajr.';
+
+  @override
+  String get occasionMondayGuide =>
+      'Ce lundi est aussi un jour blanc. Si vous pouvez jeûner, prenez le temps d’évoquer Allah et de L’invoquer.';
+
+  @override
+  String get occasionThursdayGuide =>
+      'Ce jeudi est aussi un jour blanc. Si vous pouvez jeûner, prenez le temps d’évoquer Allah et de L’invoquer.';
+
+  @override
+  String occasionMonthGuide(String month) {
+    return '$month fait partie des mois sacrés. Veillez à ne faire de tort ni à vous-même ni aux autres.';
+  }
+
+  @override
+  String get occasionMake => 'En faire une carte';
+
+  @override
+  String get occasionPick => 'Choisir le texte';
+
+  @override
+  String get occasionEdit => 'Ouvrir l’éditeur';
+
+  @override
+  String get occasionRamadanChoice =>
+      'Le début du Ramadan, les dix dernières nuits ou la rupture du jeûne ?';
+
+  @override
+  String get occasionCustomary => 'Vœux traditionnels';
+
+  @override
+  String get occasionWord03 => 'Une heure pour invoquer Allah';
+
+  @override
+  String get occasionWord03b => 'Après l’Asr';
+
+  @override
+  String get occasionWord04 => 'Se laver et partir tôt';
+
+  @override
+  String get occasionWord04b => 'Aux portes de la mosquée';
+
+  @override
+  String get occasionWord04c => 'Se parfumer et écouter attentivement';
+
+  @override
+  String get occasionWord05 => 'Les portes du Paradis';
+
+  @override
+  String get occasionWord05b => 'Un mois béni';
+
+  @override
+  String get occasionWord05c => 'Le mois du Coran';
+
+  @override
+  String get occasionWord06 => 'Invocation pour le pardon';
+
+  @override
+  String get occasionWord06b => 'Prière nocturne';
+
+  @override
+  String get occasionWord06c => 'À la recherche de la nuit du Destin';
+
+  @override
+  String get occasionWord08 => 'Les bonnes actions';
+
+  @override
+  String get occasionWord08b => 'L’aube et les dix nuits';
+
+  @override
+  String get occasionWord09 => 'Takbir d’Ibn Mas‘oud';
+
+  @override
+  String get occasionWord09b => 'Takbir de Salman';
+
+  @override
+  String get occasionWord10 => 'Jeûne pour ceux qui ne font pas le pèlerinage';
+
+  @override
+  String get occasionWord10b => 'La délivrance du Feu';
+
+  @override
+  String get occasionWord13 => 'Le jeûne d’Achoura';
+
+  @override
+  String get occasionWord13b => 'Le neuf de Mouharram';
+
+  @override
+  String get occasionWord13c => 'L’exemple du Prophète';
+
+  @override
+  String get occasionWord16 => 'La présentation des œuvres';
+
+  @override
+  String get occasionWord16b => 'Jeûne du lundi et du jeudi';
+
+  @override
+  String get occasionWord17 => 'Les jours de jeûne';
+
+  @override
+  String get occasionWord17b => 'La récompense du jeûne';
+
+  @override
+  String get occasionWord17c => 'Trois jours par mois';
+
+  @override
+  String get occasionWordEid => 'Aïd Moubarak';
+
+  @override
+  String get occasionWordAccept => 'Invocation pour l’acceptation';
+
+  @override
+  String get occasionRefSalawat => 'Abu Dawud 1531 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefKahf => 'Sahih al-Jami’ 6470 · al-Albani';
+
+  @override
+  String get occasionRefHour => 'Sahih al-Bukhari 935';
+
+  @override
+  String get occasionRefAsr => 'an-Nasa’i 1389 · Sahih (Darussalam)';
+
+  @override
+  String get occasionRefGates => 'Sahih Muslim 1079a';
+
+  @override
+  String get occasionRefPardon => 'Ibn Majah 3850 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefIftar => 'Abu Dawud 2357 · Hasan (al-Albani)';
+
+  @override
+  String get occasionRefGoodDeeds => 'al-Tirmidhi 757 · Sahih';
+
+  @override
+  String get occasionRefMasud =>
+      'Ibn Mas‘ud · Musannaf Ibn Abi Shaybah 5751 · chaîne authentique';
+
+  @override
+  String get occasionRefSalman =>
+      'Salman · Musannaf ‘Abd al-Razzaq 20581 · chaîne authentique';
+
+  @override
+  String get occasionRefExpiation => 'Sahih Muslim 1162a';
+
+  @override
+  String get occasionRefEid =>
+      'Pratique des Compagnons · Ibn Hajar, Juz’ fi al-Tahni’a fi al-A‘yad · Hasan';
+
+  @override
+  String get occasionRefAshura => 'Sahih Muslim 1134a';
+
+  @override
+  String get occasionRefMonths => 'Sahih al-Bukhari 4662';
+
+  @override
+  String get occasionRefFast => 'al-Tirmidhi 747 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefWeekly => 'al-Tirmidhi 745 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefWhite => 'al-Tirmidhi 761 · Hasan';
+
+  @override
+  String get occasionRefWhiteReward => 'an-Nasa’i 2420 · Hasan (al-Albani)';
+
+  @override
+  String get cardsMake => 'Créer une carte';
+
+  @override
+  String get cardsClearFailed =>
+      'Impossible de supprimer le nom enregistré. Il restera masqué jusqu’à votre prochaine tentative.';
+
+  @override
+  String get cardsTitle => 'Cartes';
+
+  @override
+  String get cardsFriday => 'Vendredi';
+
+  @override
+  String get cardsSeasons => 'Temps forts';
+
+  @override
+  String get cardsRegular => 'Sunna régulière';
+
+  @override
+  String get cardsLife => 'Étapes de la vie';
+
+  @override
+  String get cardsPersonalise => 'Personnaliser';
+
+  @override
+  String get cardsSeeAll => 'Tout voir';
+
+  @override
+  String get cardsWording => 'Formulation';
+
+  @override
+  String get cardsSender => 'Votre nom';
+
+  @override
+  String get cardsRecipient => 'Destinataire';
+
+  @override
+  String cardsFrom(Object name) {
+    return 'De $name';
+  }
+
+  @override
+  String cardsTo(Object name) {
+    return 'À $name';
+  }
+
+  @override
+  String get cardsNoMatch => 'Aucune carte trouvée';
+
+  @override
+  String get cardsSalawat => 'Bénédictions sur le Prophète ﷺ';
+
+  @override
+  String get cardsNight => 'Une invocation pour la Nuit du Destin';
+
+  @override
+  String get cardsDeeds => 'Les bonnes œuvres des dix premiers jours';
+
+  @override
+  String get cardsTitle01 => 'Prières sur le Prophète';
+
+  @override
+  String get cardsTitle02 => 'Sourate Al-Kahf';
+
+  @override
+  String get cardsTitle03 => 'L’heure du vendredi';
+
+  @override
+  String get cardsTitle04 => 'Arriver tôt';
+
+  @override
+  String get cardsTitle05 => 'Début du Ramadan';
+
+  @override
+  String get cardsTitle06 => 'Les dix dernières nuits';
+
+  @override
+  String get cardsTitle07 => 'Rupture du jeûne';
+
+  @override
+  String get cardsTitle08 => 'Dix jours de Dhul-Hijja';
+
+  @override
+  String get cardsTitle09 => 'Takbir';
+
+  @override
+  String get cardsTitle10 => 'Arafat pour les non-pèlerins';
+
+  @override
+  String get cardsTitle11 => 'Aïd al-Fitr';
+
+  @override
+  String get cardsTitle12 => 'Aïd al-Adha';
+
+  @override
+  String get cardsTitle13 => 'Jeûne d’Achoura';
+
+  @override
+  String get cardsTitle14 => 'Jeûne de Mouharram';
+
+  @override
+  String get cardsTitle15 => 'Les mois sacrés';
+
+  @override
+  String get cardsTitle16 => 'Lundi et jeudi';
+
+  @override
+  String get cardsTitle17 => 'Les jours blancs';
+
+  @override
+  String get cardsTitle18 => 'Mariage';
+
+  @override
+  String get cardsTitle19 => 'Naissance';
+
+  @override
+  String get cardsTitle20 => 'Bon rétablissement';
+
+  @override
+  String get cardsTitle21 => 'Condoléances';
+
+  @override
+  String get cardsTitle22 => 'Bon voyage';
+
+  @override
+  String get cardsTitle23 => 'Le suhour';
+
+  @override
+  String get cardsTitle24 => 'Offrir l’iftar';
+
+  @override
+  String get cardsTitle25 => 'Merci pour l’iftar';
+
+  @override
+  String get cardsTitle26 => 'Les jours de Tachriq';
+
+  @override
+  String get cardsTitle27 => 'Hajj et ‘omra';
+
+  @override
+  String get cardsTitle28 => 'Six jours de Chawwal';
+
+  @override
+  String get cardsTitle29 => 'Cha‘bane';
+
+  @override
+  String get cardsTitle30 => 'Le dernier tiers de la nuit';
+
+  @override
+  String get cardsTitle31 => 'Bon retour';
+
+  @override
+  String get cardsTitle32 => 'Nouveau foyer';
+
+  @override
+  String get cardsTitle33 => 'Examens et nouveaux départs';
+
+  @override
+  String get cardsTitle34 => 'Bienvenue en islam';
+
+  @override
+  String get cardsTitle35 => 'Félicitations';
+
+  @override
+  String get cardsTitle36 => 'Merci';
+
+  @override
+  String get cardsTitle37 => 'Je t’aime pour Allah';
+
+  @override
+  String get cardsTitle38 => 'J’ai prié pour toi';
+
+  @override
+  String get cardsTitle39 => 'Avec la difficulté, la facilité';
+
+  @override
+  String get cardsTitle40 => 'Pour mes parents';
+
+  @override
+  String get cardsTitle41 => 'Un cadeau';
+
+  @override
+  String get cardsTitle42 => 'Merci pour l’accueil';
+
+  @override
+  String get cardsTitle43 => 'Un sourire';
+
+  @override
+  String get cardsShelfEid => 'Aïd et Hajj';
+
+  @override
+  String get cardsShelfKind => 'Bonnes paroles';
+
+  @override
+  String get cardsShelfFasts => 'Jeûnes et mois sacrés';
+
+  @override
+  String get cardsEyebrow => 'Envoyez une bonne parole';
+
+  @override
+  String get cardsSearchHint => 'Rechercher : mariage, Aïd, merci…';
+
+  @override
+  String get cardsToday => 'Aujourd’hui';
+
+  @override
+  String get cardsMakeThis => 'Créer cette carte';
+
+  @override
+  String get cardsRecent => 'Envoyées récemment';
+
+  @override
+  String cardsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cartes',
+      one: '1 carte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsNames => 'Noms';
+
+  @override
+  String get cardsOptional => 'Facultatif';
+
+  @override
+  String get cardsNamesNote =>
+      'Un nom vide n’apparaît pas sur la carte. Votre nom reste sur cet appareil.';
+
+  @override
+  String get cardsSend => 'Envoyer la carte';
+
+  @override
+  String get occasionSend => 'Envoyer une carte';
+
+  @override
+  String get cardsMore => 'Plus d’options';
+
+  @override
+  String get cardsMoreImage => 'En image';
+
+  @override
+  String get cardsMoreText => 'En texte';
+
+  @override
+  String get cardsCopyImageHint =>
+      'Collez l’image dans n’importe quelle discussion';
+
+  @override
+  String get cardsWallpaperHint =>
+      'Écran d’accueil, écran de verrouillage ou les deux';
+
+  @override
+  String get cardsCopyTextHint => 'Le texte et sa source, à coller partout';
+
+  @override
+  String get cardsShareTextHint => 'Envoyez le texte sans l’image';
+
+  @override
   String get updateAvailableTitle => 'Mise à jour disponible';
 
   @override
@@ -2885,14 +3416,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get eventEidAlFitrArabic =>
-      'لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِندَ فِطْرِهِ، وَفَرْحَةٌ عِندَ لِقَاءِ رَبِّهِ';
+      'يَا أَبَا بَكْرٍ، إِنَّ لِكُلِّ قَوْمٍ عِيدًا، وَهَذَا عِيدُنَا';
 
   @override
   String get eventEidAlFitrTranslation =>
-      'Le jeuneur a deux joies : une joie au moment de la rupture du jeune, et une joie au moment de la rencontre de son Seigneur.';
+      'Ô Abou Bakr ! Chaque peuple a sa fête, et voici la nôtre.';
 
   @override
-  String get eventEidAlFitrSource => 'Bukhari et Muslim';
+  String get eventEidAlFitrSource => 'Sahih al-Bukhari 952';
 
   @override
   String get eventEidAlAdhaArabic =>
@@ -7353,4 +7884,3 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sahurLabel => 'Souhour';
-}

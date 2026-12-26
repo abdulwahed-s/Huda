@@ -9,6 +9,533 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get occasionRead => 'Bugünün metnini aç';
+
+  @override
+  String get occasionFriday => 'Cuma';
+
+  @override
+  String get occasionFridayEve => 'Cuma gecesi';
+
+  @override
+  String get occasionSalawat => 'Peygamberimize ﷺ salavat getir.';
+
+  @override
+  String get occasionDua => 'Duaya biraz vakit ayır.';
+
+  @override
+  String get occasionRamadan => 'Hayırlı Ramazanlar';
+
+  @override
+  String get occasionFitr => 'Ramazan Bayramınız mübarek olsun';
+
+  @override
+  String get occasionAdha => 'Kurban Bayramınız mübarek olsun';
+
+  @override
+  String get occasionFirstTen => 'Zilhiccenin ilk on günü';
+
+  @override
+  String get occasionAshura => 'Aşure günü';
+
+  @override
+  String get occasionMonday => 'Pazartesi orucu';
+
+  @override
+  String get occasionThursday => 'Perşembe orucu';
+
+  @override
+  String get occasionWhiteMonday => 'Pazartesi beyaz günlerden biri';
+
+  @override
+  String get occasionWhiteThursday => 'Perşembe beyaz günlerden biri';
+
+  @override
+  String occasionMonth(String month) {
+    return '$month ayı başlıyor';
+  }
+
+  @override
+  String get occasionRamadanWish => 'Allah orucunu kabul etsin.';
+
+  @override
+  String get occasionLastWish => 'Allah seni Kadir Gecesi’ne ulaştırsın.';
+
+  @override
+  String get occasionFitrWish => 'Bayramın sevinçle geçsin.';
+
+  @override
+  String get occasionAdhaWish => 'Bayramın huzurla geçsin.';
+
+  @override
+  String get occasionArafahWish => 'Allah duanı kabul etsin.';
+
+  @override
+  String get occasionFirstWish => 'Zilhicce seni Allah’a yakınlaştırsın.';
+
+  @override
+  String get occasionAshuraWish => 'Allah seni bağışlasın.';
+
+  @override
+  String get occasionTashreeqWish => 'Evin sevinç ve şükürle dolsun.';
+
+  @override
+  String get occasionWhiteWish => 'Oruç tutuyorsan Allah kolaylık versin.';
+
+  @override
+  String get occasionFastWish => 'Oruç tutarsan Allah sana güç versin.';
+
+  @override
+  String get occasionMonthWish => 'Bu haram ay sana huzur getirsin.';
+
+  @override
+  String get occasionFridayGuide =>
+      'Peygamberimize ﷺ salavat getirmek ve sevdiğin biri için dua etmek üzere biraz vakit ayır.';
+
+  @override
+  String get occasionLastGuide =>
+      'Kadir Gecesi’ni tek gecelerde ara. Az da olsa namaza zaman ayır.';
+
+  @override
+  String get occasionArafahGuide =>
+      'Bugün duaya ve zikre zaman ayır. Arefe orucu hacda olmayanlar için müstehaptır.';
+
+  @override
+  String get occasionWhiteGuide =>
+      'Beyaz günler hicri ayın 13, 14 ve 15. günleridir. Gücün yettiğince oruç tut.';
+
+  @override
+  String get occasionFastGuide =>
+      'Pazartesi ve perşembe orucu nafiledir. Oruç tutmayı düşünüyorsan imsak vaktinden önce sahur yapabilirsin.';
+
+  @override
+  String get occasionMondayGuide =>
+      'Bu pazartesi aynı zamanda beyaz günlerden biri. Oruç tutabiliyorsan zikre ve duaya vakit ayır.';
+
+  @override
+  String get occasionThursdayGuide =>
+      'Bu perşembe aynı zamanda beyaz günlerden biri. Oruç tutabiliyorsan zikre ve duaya vakit ayır.';
+
+  @override
+  String occasionMonthGuide(String month) {
+    return '$month haram aylardan biridir. Kendine ve başkalarına haksızlık etmekten sakın.';
+  }
+
+  @override
+  String get occasionMake => 'Karta dönüştür';
+
+  @override
+  String get occasionPick => 'Metni seç';
+
+  @override
+  String get occasionEdit => 'Düzenleyiciyi aç';
+
+  @override
+  String get occasionRamadanChoice =>
+      'Ramazan’ın gelişi, son on gece veya iftar?';
+
+  @override
+  String get occasionCustomary => 'Geleneksel tebrik';
+
+  @override
+  String get occasionWord03 => 'Duanın kabul saati';
+
+  @override
+  String get occasionWord03b => 'İkindi sonrası';
+
+  @override
+  String get occasionWord04 => 'Gusül ve erken gitmek';
+
+  @override
+  String get occasionWord04b => 'Cami kapılarında';
+
+  @override
+  String get occasionWord04c => 'Güzel koku ve dikkatle dinlemek';
+
+  @override
+  String get occasionWord05 => 'Cennetin kapıları';
+
+  @override
+  String get occasionWord05b => 'Bereketli bir ay';
+
+  @override
+  String get occasionWord05c => 'Kur’an ayı';
+
+  @override
+  String get occasionWord06 => 'Af duası';
+
+  @override
+  String get occasionWord06b => 'Geceyi ibadetle geçirmek';
+
+  @override
+  String get occasionWord06c => 'Kadir Gecesi’ni aramak';
+
+  @override
+  String get occasionWord08 => 'Salih ameller';
+
+  @override
+  String get occasionWord08b => 'Fecr ve on gece';
+
+  @override
+  String get occasionWord09 => 'İbn Mesud’un tekbiri';
+
+  @override
+  String get occasionWord09b => 'Selman’ın tekbiri';
+
+  @override
+  String get occasionWord10 => 'Hacda olmayanlar için oruç';
+
+  @override
+  String get occasionWord10b => 'Ateşten kurtuluş';
+
+  @override
+  String get occasionWord13 => 'Aşure orucu';
+
+  @override
+  String get occasionWord13b => 'Muharremin dokuzuncu günü';
+
+  @override
+  String get occasionWord13c => 'Peygamberimizin örnekliği';
+
+  @override
+  String get occasionWord16 => 'Amellerin sunulduğu zaman';
+
+  @override
+  String get occasionWord16b => 'Pazartesi ve perşembe orucu';
+
+  @override
+  String get occasionWord17 => 'Oruç tutulacak günler';
+
+  @override
+  String get occasionWord17b => 'Orucun sevabı';
+
+  @override
+  String get occasionWord17c => 'Her ay üç gün';
+
+  @override
+  String get occasionWordEid => 'Bayramınız mübarek olsun';
+
+  @override
+  String get occasionWordAccept => 'Kabul duası';
+
+  @override
+  String get occasionRefSalawat => 'Abu Dawud 1531 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefKahf => 'Sahih al-Jami’ 6470 · al-Albani';
+
+  @override
+  String get occasionRefHour => 'Sahih al-Bukhari 935';
+
+  @override
+  String get occasionRefAsr => 'an-Nasa’i 1389 · Sahih (Darussalam)';
+
+  @override
+  String get occasionRefGates => 'Sahih Muslim 1079a';
+
+  @override
+  String get occasionRefPardon => 'Ibn Majah 3850 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefIftar => 'Abu Dawud 2357 · Hasan (al-Albani)';
+
+  @override
+  String get occasionRefGoodDeeds => 'al-Tirmidhi 757 · Sahih';
+
+  @override
+  String get occasionRefMasud =>
+      'Ibn Mas‘ud · Musannaf Ibn Abi Shaybah 5751 · sahih isnat';
+
+  @override
+  String get occasionRefSalman =>
+      'Salman · Musannaf ‘Abd al-Razzaq 20581 · sahih isnat';
+
+  @override
+  String get occasionRefExpiation => 'Sahih Muslim 1162a';
+
+  @override
+  String get occasionRefEid =>
+      'Sahabenin uygulaması · Ibn Hajar, Juz’ fi al-Tahni’a fi al-A‘yad · Hasan';
+
+  @override
+  String get occasionRefAshura => 'Sahih Muslim 1134a';
+
+  @override
+  String get occasionRefMonths => 'Sahih al-Bukhari 4662';
+
+  @override
+  String get occasionRefFast => 'al-Tirmidhi 747 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefWeekly => 'al-Tirmidhi 745 · Sahih (al-Albani)';
+
+  @override
+  String get occasionRefWhite => 'al-Tirmidhi 761 · Hasan';
+
+  @override
+  String get occasionRefWhiteReward => 'an-Nasa’i 2420 · Hasan (al-Albani)';
+
+  @override
+  String get cardsMake => 'Kart oluştur';
+
+  @override
+  String get cardsClearFailed =>
+      'Kayıtlı ad silinemedi. Yeniden deneyene kadar gizli kalacak.';
+
+  @override
+  String get cardsTitle => 'Kartlar';
+
+  @override
+  String get cardsFriday => 'Cuma';
+
+  @override
+  String get cardsSeasons => 'Özel günler';
+
+  @override
+  String get cardsRegular => 'Düzenli sünnetler';
+
+  @override
+  String get cardsLife => 'Hayatın dönüm noktaları';
+
+  @override
+  String get cardsPersonalise => 'Kişiselleştir';
+
+  @override
+  String get cardsSeeAll => 'Tümünü gör';
+
+  @override
+  String get cardsWording => 'Metin';
+
+  @override
+  String get cardsSender => 'Adınız';
+
+  @override
+  String get cardsRecipient => 'Alıcı';
+
+  @override
+  String cardsFrom(Object name) {
+    return 'Gönderen $name';
+  }
+
+  @override
+  String cardsTo(Object name) {
+    return 'Alıcı $name';
+  }
+
+  @override
+  String get cardsNoMatch => 'Kart bulunamadı';
+
+  @override
+  String get cardsSalawat => 'Peygamberimize ﷺ salavat';
+
+  @override
+  String get cardsNight => 'Kadir Gecesi duası';
+
+  @override
+  String get cardsDeeds => 'İlk on günde salih ameller';
+
+  @override
+  String get cardsTitle01 => 'Salavat';
+
+  @override
+  String get cardsTitle02 => 'Kehf suresi';
+
+  @override
+  String get cardsTitle03 => 'Cuma günündeki saat';
+
+  @override
+  String get cardsTitle04 => 'Erken gitmek';
+
+  @override
+  String get cardsTitle05 => 'Ramazan’ın gelişi';
+
+  @override
+  String get cardsTitle06 => 'Son on gece';
+
+  @override
+  String get cardsTitle07 => 'İftar';
+
+  @override
+  String get cardsTitle08 => 'Zilhicce’nin ilk on günü';
+
+  @override
+  String get cardsTitle09 => 'Tekbir';
+
+  @override
+  String get cardsTitle10 => 'Hacda olmayanlar için arefe';
+
+  @override
+  String get cardsTitle11 => 'Ramazan Bayramı';
+
+  @override
+  String get cardsTitle12 => 'Kurban Bayramı';
+
+  @override
+  String get cardsTitle13 => 'Aşure orucu';
+
+  @override
+  String get cardsTitle14 => 'Muharrem orucu';
+
+  @override
+  String get cardsTitle15 => 'Haram aylar';
+
+  @override
+  String get cardsTitle16 => 'Pazartesi ve perşembe';
+
+  @override
+  String get cardsTitle17 => 'Eyyâm-ı bîz';
+
+  @override
+  String get cardsTitle18 => 'Düğün';
+
+  @override
+  String get cardsTitle19 => 'Yeni doğan bebek';
+
+  @override
+  String get cardsTitle20 => 'Geçmiş olsun';
+
+  @override
+  String get cardsTitle21 => 'Başsağlığı';
+
+  @override
+  String get cardsTitle22 => 'İyi yolculuklar';
+
+  @override
+  String get cardsTitle23 => 'Sahur';
+
+  @override
+  String get cardsTitle24 => 'İftar ettirmek';
+
+  @override
+  String get cardsTitle25 => 'İftar için teşekkürler';
+
+  @override
+  String get cardsTitle26 => 'Teşrik günleri';
+
+  @override
+  String get cardsTitle27 => 'Hac ve umre';
+
+  @override
+  String get cardsTitle28 => 'Şevval’in altı günü';
+
+  @override
+  String get cardsTitle29 => 'Şaban';
+
+  @override
+  String get cardsTitle30 => 'Gecenin son üçte biri';
+
+  @override
+  String get cardsTitle31 => 'Hoş geldin';
+
+  @override
+  String get cardsTitle32 => 'Yeni ev';
+
+  @override
+  String get cardsTitle33 => 'Sınavlar ve yeni başlangıçlar';
+
+  @override
+  String get cardsTitle34 => 'İslam’a hoş geldin';
+
+  @override
+  String get cardsTitle35 => 'Tebrikler';
+
+  @override
+  String get cardsTitle36 => 'Teşekkürler';
+
+  @override
+  String get cardsTitle37 => 'Seni Allah için seviyorum';
+
+  @override
+  String get cardsTitle38 => 'Sana dua ettim';
+
+  @override
+  String get cardsTitle39 => 'Zorlukla beraber kolaylık';
+
+  @override
+  String get cardsTitle40 => 'Annem ve babam için';
+
+  @override
+  String get cardsTitle41 => 'Bir hediye';
+
+  @override
+  String get cardsTitle42 => 'Ağırladığın için teşekkürler';
+
+  @override
+  String get cardsTitle43 => 'Bir tebessüm';
+
+  @override
+  String get cardsShelfEid => 'Bayram ve hac';
+
+  @override
+  String get cardsShelfKind => 'Güzel sözler';
+
+  @override
+  String get cardsShelfFasts => 'Oruçlar ve haram aylar';
+
+  @override
+  String get cardsEyebrow => 'Güzel bir söz gönder';
+
+  @override
+  String get cardsSearchHint => 'Ara: düğün, bayram, teşekkür…';
+
+  @override
+  String get cardsToday => 'Bugün';
+
+  @override
+  String get cardsMakeThis => 'Bu kartı hazırla';
+
+  @override
+  String get cardsRecent => 'Son gönderilenler';
+
+  @override
+  String cardsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsNames => 'İsimler';
+
+  @override
+  String get cardsOptional => 'İsteğe bağlı';
+
+  @override
+  String get cardsNamesNote =>
+      'Boş bırakılan isimler kartta görünmez. Adınız bu cihazda kalır.';
+
+  @override
+  String get cardsSend => 'Kartı gönder';
+
+  @override
+  String get occasionSend => 'Kart gönder';
+
+  @override
+  String get cardsMore => 'Diğer seçenekler';
+
+  @override
+  String get cardsMoreImage => 'Görsel olarak';
+
+  @override
+  String get cardsMoreText => 'Metin olarak';
+
+  @override
+  String get cardsCopyImageHint => 'Görseli herhangi bir sohbete yapıştırın';
+
+  @override
+  String get cardsWallpaperHint => 'Ana ekran, kilit ekranı veya ikisi';
+
+  @override
+  String get cardsCopyTextHint =>
+      'Sözler ve kaynağı, her yere yapıştırmak için';
+
+  @override
+  String get cardsShareTextHint => 'Sözleri görsel olmadan gönderin';
+
+  @override
   String get updateAvailableTitle => 'Güncelleme Mevcut';
 
   @override
@@ -2845,14 +3372,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get eventEidAlFitrArabic =>
-      'لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِندَ فِطْرِهِ، وَفَرْحَةٌ عِندَ لِقَاءِ رَبِّهِ';
+      'يَا أَبَا بَكْرٍ، إِنَّ لِكُلِّ قَوْمٍ عِيدًا، وَهَذَا عِيدُنَا';
 
   @override
   String get eventEidAlFitrTranslation =>
-      'Oruc tutanin iki sevinci vardir: birisi iftar ettigindeki, digeri ise Rabbine kavustugundaki sevincidir.';
+      'Ey Ebû Bekir! Her kavmin bir bayramı vardır, bu da bizim bayramımızdır.';
 
   @override
-  String get eventEidAlFitrSource => 'Buhari ve Muslim';
+  String get eventEidAlFitrSource => 'Sahih al-Bukhari 952';
 
   @override
   String get eventEidAlAdhaArabic =>
@@ -7219,4 +7746,3 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sahurLabel => 'Sahur';
-}

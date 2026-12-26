@@ -9,6 +9,535 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get occasionRead => 'افتح تذكير اليوم';
+
+  @override
+  String get occasionFriday => 'يوم الجمعة';
+
+  @override
+  String get occasionFridayEve => 'ليلة الجمعة';
+
+  @override
+  String get occasionSalawat => 'أكثر من الصلاة على النبي ﷺ';
+
+  @override
+  String get occasionDua => 'خذ لحظة للدعاء';
+
+  @override
+  String get occasionRamadan => 'رمضان كريم';
+
+  @override
+  String get occasionFitr => 'عيد فطر مبارك';
+
+  @override
+  String get occasionAdha => 'عيد أضحى مبارك';
+
+  @override
+  String get occasionFirstTen => 'عشر ذي الحجة';
+
+  @override
+  String get occasionAshura => 'يوم عاشوراء';
+
+  @override
+  String get occasionMonday => 'صيام الاثنين';
+
+  @override
+  String get occasionThursday => 'صيام الخميس';
+
+  @override
+  String get occasionWhiteMonday => 'يوم الاثنين من الأيام البيض';
+
+  @override
+  String get occasionWhiteThursday => 'خميسٌ من الأيام البيض';
+
+  @override
+  String occasionMonth(String month) {
+    return 'أهلّ $month';
+  }
+
+  @override
+  String get occasionRamadanWish => 'تقبّل الله صيامك وقيامك';
+
+  @override
+  String get occasionLastWish => 'بلّغك الله ليلة القدر';
+
+  @override
+  String get occasionFitrWish => 'أتمّ الله فرحتكم';
+
+  @override
+  String get occasionAdhaWish => 'أعاده الله عليكم بالخير';
+
+  @override
+  String get occasionArafahWish => 'تقبّل الله دعاءك وغفر لك';
+
+  @override
+  String get occasionFirstWish => 'بارك الله لك في هذه الأيام';
+
+  @override
+  String get occasionAshuraWish => 'تقبّل الله منك وغفر لك';
+
+  @override
+  String get occasionTashreeqWish => 'أيامكم عامرة بالذكر والفرح';
+
+  @override
+  String get occasionWhiteWish => 'إن نويت الصيام، يسّره الله لك';
+
+  @override
+  String get occasionFastWish => 'يسّر الله لك الصيام إن نويته';
+
+  @override
+  String get occasionMonthWish => 'شهر حرام، أعانك الله فيه على الخير';
+
+  @override
+  String get occasionFridayGuide =>
+      'خذ لحظة للصلاة على النبي ﷺ والدعاء لمن تحب.';
+
+  @override
+  String get occasionLastGuide =>
+      'تحرّ ليلة القدر في الليالي الوترية، واجعل لك نصيبًا من قيام الليل والدعاء.';
+
+  @override
+  String get occasionArafahGuide =>
+      'أكثر من الدعاء والذكر اليوم. ويُستحب صيام عرفة لغير الحاج.';
+
+  @override
+  String get occasionWhiteGuide =>
+      'الأيام البيض هي الثالث عشر والرابع عشر والخامس عشر من الشهر الهجري. صم منها ما تيسّر لك.';
+
+  @override
+  String get occasionFastGuide =>
+      'صيام الاثنين والخميس تطوّع. إن نويت الصيام فلك أن تتسحّر قبل الفجر.';
+
+  @override
+  String get occasionMondayGuide =>
+      'يوافق يوم الاثنين أحد الأيام البيض. إن تيسّر لك الصيام فاجعله يومًا للذكر والدعاء.';
+
+  @override
+  String get occasionThursdayGuide =>
+      'يوافق هذا الخميس أحد الأيام البيض. إن تيسّر لك الصيام فاجعله يومًا للذكر والدعاء.';
+
+  @override
+  String occasionMonthGuide(String month) {
+    return '$month من الأشهر الحرم. لنجتنب الظلم ولنرفق بمن حولنا.';
+  }
+
+  @override
+  String get occasionMake => 'حوّلها إلى بطاقة';
+
+  @override
+  String get occasionPick => 'اختر نص البطاقة';
+
+  @override
+  String get occasionEdit => 'فتح المحرّر';
+
+  @override
+  String get occasionRamadanChoice =>
+      'بداية رمضان أم العشر الأواخر أم الإفطار؟';
+
+  @override
+  String get occasionCustomary => 'تهنئة معتادة';
+
+  @override
+  String get occasionWord03 => 'ساعة الإجابة';
+
+  @override
+  String get occasionWord03b => 'بعد العصر';
+
+  @override
+  String get occasionWord04 => 'الغسل والتبكير';
+
+  @override
+  String get occasionWord04b => 'على أبواب المسجد';
+
+  @override
+  String get occasionWord04c => 'الطيب والإنصات';
+
+  @override
+  String get occasionWord05 => 'تُفتح أبواب الجنة';
+
+  @override
+  String get occasionWord05b => 'شهر مبارك';
+
+  @override
+  String get occasionWord05c => 'شهر القرآن';
+
+  @override
+  String get occasionWord06 => 'دعاء العفو';
+
+  @override
+  String get occasionWord06b => 'إحياء الليل';
+
+  @override
+  String get occasionWord06c => 'تحرّي ليلة القدر';
+
+  @override
+  String get occasionWord08 => 'فضل العمل الصالح';
+
+  @override
+  String get occasionWord08b => 'الفجر وليالٍ عشر';
+
+  @override
+  String get occasionWord09 => 'تكبير ابن مسعود';
+
+  @override
+  String get occasionWord09b => 'تكبير سلمان';
+
+  @override
+  String get occasionWord10 => 'صيام عرفة لغير الحاج';
+
+  @override
+  String get occasionWord10b => 'العتق من النار';
+
+  @override
+  String get occasionWord13 => 'فضل صيام عاشوراء';
+
+  @override
+  String get occasionWord13b => 'صيام التاسع';
+
+  @override
+  String get occasionWord13c => 'من هدي النبي ﷺ';
+
+  @override
+  String get occasionWord16 => 'عرض الأعمال';
+
+  @override
+  String get occasionWord16b => 'صيام الاثنين والخميس';
+
+  @override
+  String get occasionWord17 => 'أيام الصيام';
+
+  @override
+  String get occasionWord17b => 'فضل صيامها';
+
+  @override
+  String get occasionWord17c => 'ثلاثة أيام من كل شهر';
+
+  @override
+  String get occasionWordEid => 'عيد مبارك';
+
+  @override
+  String get occasionWordAccept => 'تقبّل الله منا ومنكم';
+
+  @override
+  String get occasionRefSalawat => 'أبو داود 1531 · صححه الألباني';
+
+  @override
+  String get occasionRefKahf => 'صحيح الجامع 6470 · الألباني';
+
+  @override
+  String get occasionRefHour => 'صحيح البخاري 935';
+
+  @override
+  String get occasionRefAsr => 'النسائي 1389 · صحيح (دار السلام)';
+
+  @override
+  String get occasionRefGates => 'صحيح مسلم 1079 أ';
+
+  @override
+  String get occasionRefPardon => 'ابن ماجه 3850 · صححه الألباني';
+
+  @override
+  String get occasionRefIftar => 'أبو داود 2357 · حسنه الألباني';
+
+  @override
+  String get occasionRefGoodDeeds => 'الترمذي 757 · صحيح';
+
+  @override
+  String get occasionRefMasud =>
+      'أثر ابن مسعود · مصنف ابن أبي شيبة 5751 · إسناده صحيح';
+
+  @override
+  String get occasionRefSalman =>
+      'أثر سلمان · مصنف عبد الرزاق 20581 · إسناده صحيح';
+
+  @override
+  String get occasionRefExpiation => 'صحيح مسلم 1162 أ';
+
+  @override
+  String get occasionRefEid =>
+      'من فعل الصحابة · ابن حجر، جزء في التهنئة في الأعياد · حسن';
+
+  @override
+  String get occasionRefAshura => 'صحيح مسلم 1134 أ';
+
+  @override
+  String get occasionRefMonths => 'صحيح البخاري 4662';
+
+  @override
+  String get occasionRefFast => 'الترمذي 747 · صححه الألباني';
+
+  @override
+  String get occasionRefWeekly => 'الترمذي 745 · صححه الألباني';
+
+  @override
+  String get occasionRefWhite => 'الترمذي 761 · حسن';
+
+  @override
+  String get occasionRefWhiteReward => 'النسائي 2420 · حسنه الألباني';
+
+  @override
+  String get cardsMake => 'أنشئ بطاقة';
+
+  @override
+  String get cardsClearFailed =>
+      'تعذّر حذف الاسم المحفوظ. لن يظهر حتى تعيد المحاولة.';
+
+  @override
+  String get cardsTitle => 'بطاقات';
+
+  @override
+  String get cardsFriday => 'الجمعة';
+
+  @override
+  String get cardsSeasons => 'المواسم';
+
+  @override
+  String get cardsRegular => 'السنن الدورية';
+
+  @override
+  String get cardsLife => 'مناسبات الحياة';
+
+  @override
+  String get cardsPersonalise => 'خصّص البطاقة';
+
+  @override
+  String get cardsSeeAll => 'الكل';
+
+  @override
+  String get cardsWording => 'الصيغة';
+
+  @override
+  String get cardsSender => 'اسمك';
+
+  @override
+  String get cardsRecipient => 'اسم المُهدى إليه';
+
+  @override
+  String cardsFrom(Object name) {
+    return 'من $name';
+  }
+
+  @override
+  String cardsTo(Object name) {
+    return 'إلى $name';
+  }
+
+  @override
+  String get cardsNoMatch => 'لم نجد بطاقات';
+
+  @override
+  String get cardsSalawat => 'الصلاة على النبي ﷺ';
+
+  @override
+  String get cardsNight => 'دعاء ليلة القدر';
+
+  @override
+  String get cardsDeeds => 'فضل العمل الصالح';
+
+  @override
+  String get cardsTitle01 => 'الصلاة على النبي ﷺ';
+
+  @override
+  String get cardsTitle02 => 'سورة الكهف';
+
+  @override
+  String get cardsTitle03 => 'ساعة الإجابة يوم الجمعة';
+
+  @override
+  String get cardsTitle04 => 'الغسل والتبكير';
+
+  @override
+  String get cardsTitle05 => 'قدوم رمضان';
+
+  @override
+  String get cardsTitle06 => 'العشر الأواخر';
+
+  @override
+  String get cardsTitle07 => 'دعاء الإفطار';
+
+  @override
+  String get cardsTitle08 => 'عشر ذي الحجة';
+
+  @override
+  String get cardsTitle09 => 'التكبير';
+
+  @override
+  String get cardsTitle10 => 'صيام عرفة لغير الحاج';
+
+  @override
+  String get cardsTitle11 => 'عيد الفطر';
+
+  @override
+  String get cardsTitle12 => 'عيد الأضحى';
+
+  @override
+  String get cardsTitle13 => 'صيام عاشوراء';
+
+  @override
+  String get cardsTitle14 => 'صيام المحرّم';
+
+  @override
+  String get cardsTitle15 => 'الأشهر الحرم';
+
+  @override
+  String get cardsTitle16 => 'الاثنين والخميس';
+
+  @override
+  String get cardsTitle17 => 'الأيام البيض';
+
+  @override
+  String get cardsTitle18 => 'زواج مبارك';
+
+  @override
+  String get cardsTitle19 => 'مولود جديد';
+
+  @override
+  String get cardsTitle20 => 'شفاك الله';
+
+  @override
+  String get cardsTitle21 => 'التعزية';
+
+  @override
+  String get cardsTitle22 => 'سفر آمن';
+
+  @override
+  String get cardsTitle23 => 'السحور';
+
+  @override
+  String get cardsTitle24 => 'تفطير الصائم';
+
+  @override
+  String get cardsTitle25 => 'شكرًا على الإفطار';
+
+  @override
+  String get cardsTitle26 => 'أيام التشريق';
+
+  @override
+  String get cardsTitle27 => 'الحج والعمرة';
+
+  @override
+  String get cardsTitle28 => 'ست من شوال';
+
+  @override
+  String get cardsTitle29 => 'شعبان';
+
+  @override
+  String get cardsTitle30 => 'الثلث الأخير من الليل';
+
+  @override
+  String get cardsTitle31 => 'حمدًا لله على السلامة';
+
+  @override
+  String get cardsTitle32 => 'بيت جديد';
+
+  @override
+  String get cardsTitle33 => 'الامتحانات والبدايات';
+
+  @override
+  String get cardsTitle34 => 'أهلًا بك في الإسلام';
+
+  @override
+  String get cardsTitle35 => 'مبارك';
+
+  @override
+  String get cardsTitle36 => 'جزاك الله خيرًا';
+
+  @override
+  String get cardsTitle37 => 'أحبك في الله';
+
+  @override
+  String get cardsTitle38 => 'دعوت لك';
+
+  @override
+  String get cardsTitle39 => 'إن مع العسر يسرًا';
+
+  @override
+  String get cardsTitle40 => 'لوالديّ';
+
+  @override
+  String get cardsTitle41 => 'هدية';
+
+  @override
+  String get cardsTitle42 => 'شكرًا لضيافتك';
+
+  @override
+  String get cardsTitle43 => 'ابتسامة';
+
+  @override
+  String get cardsShelfEid => 'العيد والحج';
+
+  @override
+  String get cardsShelfKind => 'كلمات طيبة';
+
+  @override
+  String get cardsShelfFasts => 'الصيام والأشهر الحرم';
+
+  @override
+  String get cardsEyebrow => 'أرسل كلمة طيبة';
+
+  @override
+  String get cardsSearchHint => 'ابحث: زواج، عيد، شكر…';
+
+  @override
+  String get cardsToday => 'اليوم';
+
+  @override
+  String get cardsMakeThis => 'أنشئ هذه البطاقة';
+
+  @override
+  String get cardsRecent => 'أرسلتها مؤخرًا';
+
+  @override
+  String cardsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بطاقة',
+      few: '$count بطاقات',
+      two: 'بطاقتان',
+      one: 'بطاقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsNames => 'الأسماء';
+
+  @override
+  String get cardsOptional => 'اختياري';
+
+  @override
+  String get cardsNamesNote =>
+      'الاسم الفارغ لا يظهر على البطاقة. يبقى اسمك على هذا الجهاز.';
+
+  @override
+  String get cardsSend => 'أرسل البطاقة';
+
+  @override
+  String get occasionSend => 'أرسل بطاقة';
+
+  @override
+  String get cardsMore => 'خيارات أخرى';
+
+  @override
+  String get cardsMoreImage => 'كصورة';
+
+  @override
+  String get cardsMoreText => 'كنص';
+
+  @override
+  String get cardsCopyImageHint => 'الصق الصورة في أي محادثة';
+
+  @override
+  String get cardsWallpaperHint => 'الشاشة الرئيسية أو شاشة القفل أو كلتاهما';
+
+  @override
+  String get cardsCopyTextHint => 'النص ومصدره للصقه في أي مكان';
+
+  @override
+  String get cardsShareTextHint => 'أرسل النص دون الصورة';
+
+  @override
   String get updateAvailableTitle => 'يتوفر تحديث';
 
   @override
@@ -2804,14 +3333,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get eventEidAlFitrArabic =>
-      'لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِندَ فِطْرِهِ، وَفَرْحَةٌ عِندَ لِقَاءِ رَبِّهِ';
+      'يَا أَبَا بَكْرٍ، إِنَّ لِكُلِّ قَوْمٍ عِيدًا، وَهَذَا عِيدُنَا';
 
   @override
   String get eventEidAlFitrTranslation =>
-      'للصائم فرحتان: فرحة عند فطره، وفرحة عند لقاء ربه';
+      'يَا أَبَا بَكْرٍ، إِنَّ لِكُلِّ قَوْمٍ عِيدًا، وَهَذَا عِيدُنَا';
 
   @override
-  String get eventEidAlFitrSource => 'البخاري ومسلم';
+  String get eventEidAlFitrSource => 'صحيح البخاري 952';
 
   @override
   String get eventEidAlAdhaArabic =>
@@ -7228,4 +7757,3 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sahurLabel => 'السحور';
-}
