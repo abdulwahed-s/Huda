@@ -15,6 +15,7 @@ import 'package:huda/presentation/widgets/audio/audiobook_swatch.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
+import 'package:huda/presentation/widgets/design/slider_semantics.dart';
 
 class AudiobookPlayerArt extends StatelessWidget {
   const AudiobookPlayerArt({
@@ -157,7 +158,7 @@ class _AudiobookSeekState extends State<AudiobookSeek> {
                     alpha: 0.5,
                   ),
                 ),
-                child: Slider(
+                child: SliderSemantics(child: Slider(
                 min: 0,
                 max: total > 0 ? total : 1,
                 value: total > 0 ? value : 0,
@@ -173,7 +174,7 @@ class _AudiobookSeekState extends State<AudiobookSeek> {
                         setState(() => _drag = null);
                       }
                     : null,
-              ),
+              )),
               ),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: tokens.space.lg),

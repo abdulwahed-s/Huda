@@ -13,6 +13,7 @@ import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
 import 'package:huda/presentation/widgets/design/huda_time_picker.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
+import 'package:huda/presentation/widgets/design/slider_semantics.dart';
 import 'package:huda/presentation/widgets/notifications/reminder_row.dart';
 
 Future<int?> showReminderFrequencySheet(BuildContext context, int current) {
@@ -294,7 +295,7 @@ class _SahurSheetState extends State<_SahurSheet> {
           },
           child: exact
               ? null
-              : Slider(
+              : SliderSemantics(child: Slider(
                   value: minutes.toDouble(),
                   min: 10,
                   max: 150,
@@ -312,7 +313,7 @@ class _SahurSheetState extends State<_SahurSheet> {
                     );
                     if (mounted) setState(() => _dragging = null);
                   },
-                ),
+                )),
         ),
         SizedBox(height: space.lg),
         Align(
