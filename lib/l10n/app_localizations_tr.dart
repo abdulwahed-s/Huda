@@ -8116,3 +8116,416 @@ class AppLocalizationsTr extends AppLocalizations {
   String shareSurahTitle(String name) {
     return '$name Suresi';
   }
+
+  @override
+  String get videoTypeRecitation => 'Tilavet';
+
+  @override
+  String get videoTypeMushaf => 'Mushaf’tan takip';
+
+  @override
+  String get videoTypeLoop => 'Tek ayet döngüsü';
+
+  @override
+  String get videoLook => 'Görünüm';
+
+  @override
+  String get videoLookHighPass => 'Yüksek geçit';
+
+  @override
+  String get videoLookCaravanserai => 'Kervansaray';
+
+  @override
+  String get videoLookSunflowers => 'Alacakaranlıkta ayçiçekleri';
+
+  @override
+  String get videoLookIznik => 'İznik';
+
+  @override
+  String get videoLookDamask => 'Şam işi';
+
+  @override
+  String get videoLookRoseFountain => 'Gül çeşmesi';
+
+  @override
+  String get videoOptions => 'Seçenekler';
+
+  @override
+  String get videoClosingFrame => 'Kapanış karesi';
+
+  @override
+  String get videoQuality => 'Kalite';
+
+  @override
+  String get videoSplit => 'Bölümlere ayır';
+
+  @override
+  String get videoSplitHint => 'Bölümler tam bir ayetle biter.';
+
+  @override
+  String get videoPreviewBusy => 'Önizleme hazırlanıyor…';
+
+  @override
+  String get videoPreviewLater => 'Önizleme, mevcut video bitince geri gelir.';
+
+  @override
+  String get videoPreviewFailed => 'Önizleme hazırlanamadı.';
+
+  @override
+  String get videoStart => 'Video oluştur';
+
+  @override
+  String videoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dk',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSeconds(int count) {
+    return '$count sn';
+  }
+
+  @override
+  String get videoMaking => 'Videonuz oluşturuluyor';
+
+  @override
+  String get videoQueued => 'Önceki video bekleniyor';
+
+  @override
+  String videoPartOf(String index, String count) {
+    return 'Bölüm $index/$count';
+  }
+
+  @override
+  String get videoEstimating => 'Kalan süre hesaplanıyor…';
+
+  @override
+  String videoTimeLeft(String time) {
+    return '$time kaldı';
+  }
+
+  @override
+  String get videoCancelled => 'İptal edildi';
+
+  @override
+  String get videoMakeAgain => 'Yeniden oluştur';
+
+  @override
+  String get videoReady => 'Videonuz hazır';
+
+  @override
+  String videoPartsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bölüm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSaving(int done, int total) {
+    return '$done/$total kaydediliyor…';
+  }
+
+  @override
+  String get videoSavedGallery => 'Galeriye kaydedildi';
+
+  @override
+  String get videoSavedDownloads => 'İndirilenler\'e kaydedildi';
+
+  @override
+  String get videoSaveDenied =>
+      'Huda\'nın videoyu kaydetmek için fotoğraflarınıza erişmesi gerekiyor. Ayarlar\'dan izin verebilirsiniz.';
+
+  @override
+  String get videoSaveUnavailable =>
+      'Bu cihazda video kaydedilemiyor. Bunun yerine Paylaş’ı kullanın.';
+
+  @override
+  String get videoSaveFailed => 'Video kaydedilemedi.';
+
+  @override
+  String videoSavePartial(int saved, int total) {
+    return '$total bölümden $saved tanesi kaydedildi.';
+  }
+
+  @override
+  String get videoNotFinished => 'Videonuz tamamlanmadı';
+
+  @override
+  String get videoFailOffline =>
+      'Tilavet indirilemedi. Bağlantınızı kontrol edin.';
+
+  @override
+  String get videoFailAudio => 'Tilavet indirilemedi.';
+
+  @override
+  String get videoFailStorage => 'Bu video için yeterli alan yok.';
+
+  @override
+  String get videoFailStalled => 'Video kodlayıcı yanıt vermiyor.';
+
+  @override
+  String get videoFailInterrupted => 'Video bitmeden Huda kapandı.';
+
+  @override
+  String get videoFailUnsupported => 'Bu cihaz video oluşturamıyor.';
+
+  @override
+  String get videoFailOther => 'Video oluşturulurken bir sorun çıktı.';
+
+  @override
+  String videoPillMaking(String percent) {
+    return 'Videonuz oluşturuluyor, $percent';
+  }
+
+  @override
+  String get videoPillReady => 'Video hazır';
+
+  @override
+  String get videoPillFailed => 'Video durdu';
+
+  @override
+  String get videoChannel => 'Video';
+
+  @override
+  String videoNotifyMaking(String title) {
+    return 'Videonuz oluşturuluyor: $title';
+  }
+
+  @override
+  String videoNotifyDone(String title) {
+    return '$title. Paylaşmak için dokunun';
+  }
+
+  @override
+  String videoNotifyDoneParts(String title, String parts) {
+    return '$title: $parts. Paylaşmak için dokunun';
+  }
+
+  @override
+  String videoNotifyFailedOffline(String title) {
+    return '$title: tilavet için bağlantı yok. Tekrar denemek için dokunun';
+  }
+
+  @override
+  String videoNotifyFailed(String title) {
+    return '$title. Nedenini görmek için dokunun';
+  }
+
+  @override
+  String get videoNotifyPaused => 'Video duraklatıldı';
+
+  @override
+  String videoNotifyPausedBody(String title) {
+    return '$title, Huda\'yı açtığınızda devam edecek';
+  }
+
+  @override
+  String get videoNotifyPausedOpen =>
+      'Duraklatıldı. Devam etmek için Huda\'yı açın';
+
+  @override
+  String get videoFilmRecitedBy => 'Okuyan';
+
+  @override
+  String videoFilmAyah(String number) {
+    return 'Ayet $number';
+  }
+
+  @override
+  String videoFilmAyat(String first, String last) {
+    return 'Ayetler $first–$last';
+  }
+
+  @override
+  String videoFilmPage(String number) {
+    return 'Sayfa $number';
+  }
+
+  @override
+  String get videoModeImage => 'Görsel';
+
+  @override
+  String get videoModeVideo => 'Video';
+
+  @override
+  String get videoSound => 'Ses';
+
+  @override
+  String get videoReciter => 'Kâri';
+
+  @override
+  String get videoPreview => 'Önizleme';
+
+  @override
+  String get videoPlay => 'Oynat';
+
+  @override
+  String videoToMake(String time) {
+    return 'Hazırlanması yaklaşık $time sürer';
+  }
+
+  @override
+  String get videoForOneAyah => 'Tek bir ayet için';
+
+  @override
+  String get videoTooLongToLoop => 'Döngü için çok uzun';
+
+  @override
+  String get videoFaster => 'Daha hızlı hazırlanır';
+
+  @override
+  String get videoRecited => 'Tilavetli';
+
+  @override
+  String get videoSilent => 'Sessiz';
+
+  @override
+  String get videoPreparingAudio => 'Tilavet hazırlanıyor';
+
+  @override
+  String get videoPausedShort => 'Duraklatıldı';
+
+  @override
+  String videoIosPauses(String device) {
+    return 'Huda arka plandayken $device bunu duraklatır.';
+  }
+
+  @override
+  String get videoIosBack => 'Siz yokken duraklatıldı. Devam ediyor.';
+
+  @override
+  String get videoAskTitle => 'Hazır olunca haber verelim mi?';
+
+  @override
+  String get videoNotNow => 'Şimdi değil';
+
+  @override
+  String get videoAllow => 'İzin ver';
+
+  @override
+  String get videoKeepReading => 'Okumaya devam et';
+
+  @override
+  String get videoBackToCards => 'Kartlara dön';
+
+  @override
+  String get videoStopTitle => 'Bu video durdurulsun mu?';
+
+  @override
+  String get videoStopBody => 'Şimdiye kadar yapılan saklanmayacak.';
+
+  @override
+  String get videoStop => 'Durdur';
+
+  @override
+  String get videoKeepMaking => 'Devam et';
+
+  @override
+  String videoPart(String number) {
+    return 'Bölüm $number';
+  }
+
+  @override
+  String get videoParts => 'Bölümler';
+
+  @override
+  String get videoKeptDay => 'Huda’da bir gün kalır';
+
+  @override
+  String videoShareParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bölümü paylaş',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoSavingOne => 'Kaydediliyor…';
+
+  @override
+  String get videoSavedPhotos => 'Fotoğraflar’a kaydedildi';
+
+  @override
+  String get videoSavedVideosFolder => 'Videolar › Huda’ya kaydedildi';
+
+  @override
+  String get videoSaveNoAnswer => 'Galeri yanıt vermiyor.';
+
+  @override
+  String get videoNotMade => 'Video oluşturulamadı';
+
+  @override
+  String videoTry720(String quality) {
+    return '$quality dene';
+  }
+
+  @override
+  String get videoCancelledBody =>
+      'Bu videoyu iptal ettiniz. Hiçbir şey saklanmadı.';
+
+  @override
+  String videoPercent(String value) {
+    return '%$value';
+  }
+
+  @override
+  String videoPillProgress(String percent) {
+    return 'Video $percent';
+  }
+
+  @override
+  String get videoOpenToContinue => 'Devam etmek için Huda’yı açın';
+
+  @override
+  String get videoOpenFolder => 'Klasörü aç';
+
+  @override
+  String videoPartPlay(String part, String duration) {
+    return '$part, $duration, oynat';
+  }
+
+  @override
+  String videoHoursMinutes(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours sa',
+      one: '$hours sa',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: ' $minutes dk',
+      one: ' $minutes dk',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get videoFinishing => 'Video tamamlanıyor…';
+
+  @override
+  String get videoNeedsMushaf => 'Önce bir mushaf indirin';
+
+  @override
+  String get videoMushafHafs => 'Hafs';
+
+  @override
+  String get videoMushafTajweed => 'Tecvid';
+
+  @override
+  String get videoMushafIndopak => 'IndoPak';
+
+  @override
+  String get videoPlayFailed => 'Video açılamadı';
+}

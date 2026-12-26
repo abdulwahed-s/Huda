@@ -8145,3 +8145,419 @@ class AppLocalizationsEn extends AppLocalizations {
   String shareSurahTitle(String name) {
     return 'Surah $name';
   }
+
+  @override
+  String get videoTypeRecitation => 'Recitation';
+
+  @override
+  String get videoTypeMushaf => 'Mushaf follow-along';
+
+  @override
+  String get videoTypeLoop => 'Single-ayah loop';
+
+  @override
+  String get videoLook => 'Look';
+
+  @override
+  String get videoLookHighPass => 'High pass';
+
+  @override
+  String get videoLookCaravanserai => 'Caravanserai';
+
+  @override
+  String get videoLookSunflowers => 'Sunflowers at dusk';
+
+  @override
+  String get videoLookIznik => 'Iznik';
+
+  @override
+  String get videoLookDamask => 'Damask';
+
+  @override
+  String get videoLookRoseFountain => 'Rose fountain';
+
+  @override
+  String get videoOptions => 'Options';
+
+  @override
+  String get videoClosingFrame => 'Closing frame';
+
+  @override
+  String get videoQuality => 'Quality';
+
+  @override
+  String get videoSplit => 'Split into parts';
+
+  @override
+  String get videoSplitHint => 'Parts end on a whole ayah.';
+
+  @override
+  String get videoPreviewBusy => 'Painting the preview…';
+
+  @override
+  String get videoPreviewLater =>
+      'The preview returns when the current video is done.';
+
+  @override
+  String get videoPreviewFailed => 'The preview couldn\'t be painted.';
+
+  @override
+  String get videoStart => 'Make video';
+
+  @override
+  String videoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min',
+      one: '1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get videoMaking => 'Making your video';
+
+  @override
+  String get videoQueued => 'Waiting for the video before it';
+
+  @override
+  String videoPartOf(String index, String count) {
+    return 'Part $index of $count';
+  }
+
+  @override
+  String get videoEstimating => 'Estimating time left…';
+
+  @override
+  String videoTimeLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String get videoCancelled => 'Cancelled';
+
+  @override
+  String get videoMakeAgain => 'Make it again';
+
+  @override
+  String get videoReady => 'Your video is ready';
+
+  @override
+  String videoPartsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSaving(int done, int total) {
+    return 'Saving $done of $total…';
+  }
+
+  @override
+  String get videoSavedGallery => 'Saved to Gallery';
+
+  @override
+  String get videoSavedDownloads => 'Saved to Downloads';
+
+  @override
+  String get videoSaveDenied =>
+      'Huda needs access to your photos to save the video. You can allow it in Settings.';
+
+  @override
+  String get videoSaveUnavailable =>
+      'Saving videos isn’t available on this device. Use Share instead.';
+
+  @override
+  String get videoSaveFailed => 'The video couldn\'t be saved.';
+
+  @override
+  String videoSavePartial(int saved, int total) {
+    return 'Saved $saved of $total.';
+  }
+
+  @override
+  String get videoNotFinished => 'Your video wasn\'t finished';
+
+  @override
+  String get videoFailOffline =>
+      'Couldn’t download the recitation. Check your connection.';
+
+  @override
+  String get videoFailAudio => 'Couldn’t download the recitation.';
+
+  @override
+  String get videoFailStorage => 'Not enough space for this video.';
+
+  @override
+  String get videoFailStalled => 'The video encoder stopped responding.';
+
+  @override
+  String get videoFailInterrupted =>
+      'Huda closed before the video was finished.';
+
+  @override
+  String get videoFailUnsupported => 'This device can\'t make videos.';
+
+  @override
+  String get videoFailOther => 'Something went wrong while making the video.';
+
+  @override
+  String videoPillMaking(String percent) {
+    return 'Making your video, $percent';
+  }
+
+  @override
+  String get videoPillReady => 'Video ready';
+
+  @override
+  String get videoPillFailed => 'Video stopped';
+
+  @override
+  String get videoChannel => 'Video';
+
+  @override
+  String videoNotifyMaking(String title) {
+    return 'Making your video: $title';
+  }
+
+  @override
+  String videoNotifyDone(String title) {
+    return '$title. Tap to share';
+  }
+
+  @override
+  String videoNotifyDoneParts(String title, String parts) {
+    return '$title: $parts. Tap to share';
+  }
+
+  @override
+  String videoNotifyFailedOffline(String title) {
+    return '$title: no connection for the recitation. Tap to try again';
+  }
+
+  @override
+  String videoNotifyFailed(String title) {
+    return '$title. Tap to see why';
+  }
+
+  @override
+  String get videoNotifyPaused => 'Video paused';
+
+  @override
+  String videoNotifyPausedBody(String title) {
+    return '$title will continue when you open Huda';
+  }
+
+  @override
+  String get videoNotifyPausedOpen => 'Paused. Open Huda to continue';
+
+  @override
+  String get videoFilmRecitedBy => 'Recited by';
+
+  @override
+  String videoFilmAyah(String number) {
+    return 'Ayah $number';
+  }
+
+  @override
+  String videoFilmAyat(String first, String last) {
+    return 'Ayat $first–$last';
+  }
+
+  @override
+  String videoFilmPage(String number) {
+    return 'Page $number';
+  }
+
+  @override
+  String get videoModeImage => 'Image';
+
+  @override
+  String get videoModeVideo => 'Video';
+
+  @override
+  String get videoSound => 'Sound';
+
+  @override
+  String get videoReciter => 'Reciter';
+
+  @override
+  String get videoPreview => 'Preview';
+
+  @override
+  String get videoPlay => 'Play';
+
+  @override
+  String videoToMake(String time) {
+    return 'About $time to make';
+  }
+
+  @override
+  String get videoForOneAyah => 'For a single ayah';
+
+  @override
+  String get videoTooLongToLoop => 'Too long to loop';
+
+  @override
+  String get videoFaster => 'Faster to make';
+
+  @override
+  String get videoRecited => 'Recited';
+
+  @override
+  String get videoSilent => 'Silent';
+
+  @override
+  String get videoPreparingAudio => 'Preparing the recitation';
+
+  @override
+  String get videoPausedShort => 'Paused';
+
+  @override
+  String videoIosPauses(String device) {
+    return '$device pauses this while Huda is in the background.';
+  }
+
+  @override
+  String get videoIosBack => 'Paused while you were away. Carrying on.';
+
+  @override
+  String get videoAskTitle => 'Tell you when it’s ready?';
+
+  @override
+  String get videoNotNow => 'Not now';
+
+  @override
+  String get videoAllow => 'Allow';
+
+  @override
+  String get videoKeepReading => 'Keep reading';
+
+  @override
+  String get videoBackToCards => 'Back to cards';
+
+  @override
+  String get videoStopTitle => 'Stop this video?';
+
+  @override
+  String get videoStopBody => 'What’s made so far won’t be kept.';
+
+  @override
+  String get videoStop => 'Stop';
+
+  @override
+  String get videoKeepMaking => 'Keep making';
+
+  @override
+  String videoPart(String number) {
+    return 'Part $number';
+  }
+
+  @override
+  String get videoParts => 'Parts';
+
+  @override
+  String get videoKeptDay => 'Kept in Huda for a day';
+
+  @override
+  String videoShareParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Share $count parts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoSavingOne => 'Saving…';
+
+  @override
+  String get videoSavedPhotos => 'Saved to Photos';
+
+  @override
+  String get videoSavedVideosFolder => 'Saved to Videos › Huda';
+
+  @override
+  String get videoSaveNoAnswer => 'The gallery stopped responding.';
+
+  @override
+  String get videoNotMade => 'Video not made';
+
+  @override
+  String videoTry720(String quality) {
+    return 'Try $quality';
+  }
+
+  @override
+  String get videoCancelledBody =>
+      'You cancelled this video. Nothing was kept.';
+
+  @override
+  String videoPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String videoPillProgress(String percent) {
+    return 'Video $percent';
+  }
+
+  @override
+  String get videoOpenToContinue => 'Open Huda to continue';
+
+  @override
+  String get videoOpenFolder => 'Open folder';
+
+  @override
+  String videoPartPlay(String part, String duration) {
+    return '$part, $duration, play';
+  }
+
+  @override
+  String videoHoursMinutes(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours h',
+      one: '$hours h',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: ' $minutes min',
+      one: ' $minutes min',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get videoFinishing => 'Finishing the video…';
+
+  @override
+  String get videoNeedsMushaf => 'Download a Mushaf first';
+
+  @override
+  String get videoMushafHafs => 'Hafs';
+
+  @override
+  String get videoMushafTajweed => 'Tajweed';
+
+  @override
+  String get videoMushafIndopak => 'IndoPak';
+
+  @override
+  String get videoPlayFailed => 'The video couldn’t be opened';
+}

@@ -8131,3 +8131,418 @@ class AppLocalizationsUr extends AppLocalizations {
   String shareSurahTitle(String name) {
     return 'سورۃ $name';
   }
+
+  @override
+  String get videoTypeRecitation => 'تلاوت';
+
+  @override
+  String get videoTypeMushaf => 'مصحف کے ساتھ';
+
+  @override
+  String get videoTypeLoop => 'ایک آیت، بار بار';
+
+  @override
+  String get videoLook => 'انداز';
+
+  @override
+  String get videoLookHighPass => 'بلند درّہ';
+
+  @override
+  String get videoLookCaravanserai => 'کاروان سرائے';
+
+  @override
+  String get videoLookSunflowers => 'شام کے سورج مکھی';
+
+  @override
+  String get videoLookIznik => 'ازنیق';
+
+  @override
+  String get videoLookDamask => 'دمشقی';
+
+  @override
+  String get videoLookRoseFountain => 'گلاب کا فوارہ';
+
+  @override
+  String get videoOptions => 'اختیارات';
+
+  @override
+  String get videoClosingFrame => 'اختتامی فریم';
+
+  @override
+  String get videoQuality => 'معیار';
+
+  @override
+  String get videoSplit => 'حصوں میں بانٹیں';
+
+  @override
+  String get videoSplitHint => 'ہر حصہ پوری آیت پر ختم ہوتا ہے۔';
+
+  @override
+  String get videoPreviewBusy => 'پیش منظر بن رہا ہے…';
+
+  @override
+  String get videoPreviewLater =>
+      'موجودہ ویڈیو مکمل ہونے پر پیش منظر واپس آئے گا۔';
+
+  @override
+  String get videoPreviewFailed => 'پیش منظر نہیں بن سکا۔';
+
+  @override
+  String get videoStart => 'ویڈیو بنائیں';
+
+  @override
+  String videoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منٹ',
+      one: '1 منٹ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSeconds(int count) {
+    return '$count سیکنڈ';
+  }
+
+  @override
+  String get videoMaking => 'آپ کی ویڈیو بن رہی ہے';
+
+  @override
+  String get videoQueued => 'پچھلی ویڈیو کا انتظار ہے';
+
+  @override
+  String videoPartOf(String index, String count) {
+    return 'حصہ $index از $count';
+  }
+
+  @override
+  String get videoEstimating => 'باقی وقت کا اندازہ…';
+
+  @override
+  String videoTimeLeft(String time) {
+    return '$time باقی';
+  }
+
+  @override
+  String get videoCancelled => 'منسوخ';
+
+  @override
+  String get videoMakeAgain => 'دوبارہ بنائیں';
+
+  @override
+  String get videoReady => 'آپ کی ویڈیو تیار ہے';
+
+  @override
+  String videoPartsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصے',
+      one: '1 حصہ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSaving(int done, int total) {
+    return '$total میں سے $done محفوظ ہو رہی ہے…';
+  }
+
+  @override
+  String get videoSavedGallery => 'گیلری میں محفوظ';
+
+  @override
+  String get videoSavedDownloads => 'ڈاؤن لوڈز میں محفوظ ہو گئی';
+
+  @override
+  String get videoSaveDenied =>
+      'ویڈیو محفوظ کرنے کے لیے ہدیٰ کو آپ کی تصاویر تک رسائی چاہیے۔ آپ سیٹنگز میں اجازت دے سکتے ہیں۔';
+
+  @override
+  String get videoSaveUnavailable =>
+      'اس ڈیوائس پر ویڈیو محفوظ کرنا دستیاب نہیں۔ اس کی جگہ شیئر کریں۔';
+
+  @override
+  String get videoSaveFailed => 'ویڈیو محفوظ نہیں ہو سکی۔';
+
+  @override
+  String videoSavePartial(int saved, int total) {
+    return '$total میں سے $saved محفوظ ہوئے۔';
+  }
+
+  @override
+  String get videoNotFinished => 'آپ کی ویڈیو مکمل نہیں ہوئی';
+
+  @override
+  String get videoFailOffline => 'تلاوت ڈاؤن لوڈ نہ ہو سکی۔ کنکشن دیکھیں۔';
+
+  @override
+  String get videoFailAudio => 'تلاوت ڈاؤن لوڈ نہ ہو سکی۔';
+
+  @override
+  String get videoFailStorage => 'اس ویڈیو کے لیے جگہ کافی نہیں۔';
+
+  @override
+  String get videoFailStalled => 'ویڈیو انکوڈر رک گیا۔';
+
+  @override
+  String get videoFailInterrupted => 'ویڈیو مکمل ہونے سے پہلے ہدیٰ بند ہو گیا۔';
+
+  @override
+  String get videoFailUnsupported => 'یہ ڈیوائس ویڈیو نہیں بنا سکتی۔';
+
+  @override
+  String get videoFailOther => 'ویڈیو بناتے وقت کچھ غلط ہو گیا۔';
+
+  @override
+  String videoPillMaking(String percent) {
+    return 'آپ کی ویڈیو بن رہی ہے، $percent';
+  }
+
+  @override
+  String get videoPillReady => 'ویڈیو تیار ہے';
+
+  @override
+  String get videoPillFailed => 'ویڈیو رک گئی';
+
+  @override
+  String get videoChannel => 'ویڈیو';
+
+  @override
+  String videoNotifyMaking(String title) {
+    return 'آپ کی ویڈیو بن رہی ہے: $title';
+  }
+
+  @override
+  String videoNotifyDone(String title) {
+    return '$title۔ شیئر کرنے کے لیے ٹیپ کریں';
+  }
+
+  @override
+  String videoNotifyDoneParts(String title, String parts) {
+    return '$title: $parts۔ شیئر کرنے کے لیے ٹیپ کریں';
+  }
+
+  @override
+  String videoNotifyFailedOffline(String title) {
+    return '$title: تلاوت کے لیے کنکشن نہیں۔ دوبارہ کوشش کے لیے ٹیپ کریں';
+  }
+
+  @override
+  String videoNotifyFailed(String title) {
+    return '$title۔ وجہ دیکھنے کے لیے ٹیپ کریں';
+  }
+
+  @override
+  String get videoNotifyPaused => 'ویڈیو رکی ہوئی ہے';
+
+  @override
+  String videoNotifyPausedBody(String title) {
+    return '$title: ہدیٰ کھولنے پر کام جاری رہے گا';
+  }
+
+  @override
+  String get videoNotifyPausedOpen =>
+      'رکی ہوئی ہے۔ جاری رکھنے کے لیے ہدیٰ کھولیں';
+
+  @override
+  String get videoFilmRecitedBy => 'بآوازِ قاری';
+
+  @override
+  String videoFilmAyah(String number) {
+    return 'آیت $number';
+  }
+
+  @override
+  String videoFilmAyat(String first, String last) {
+    return 'آیات $first–$last';
+  }
+
+  @override
+  String videoFilmPage(String number) {
+    return 'صفحہ $number';
+  }
+
+  @override
+  String get videoModeImage => 'تصویر';
+
+  @override
+  String get videoModeVideo => 'ویڈیو';
+
+  @override
+  String get videoSound => 'آواز';
+
+  @override
+  String get videoReciter => 'قاری';
+
+  @override
+  String get videoPreview => 'پیش منظر';
+
+  @override
+  String get videoPlay => 'چلائیں';
+
+  @override
+  String videoToMake(String time) {
+    return 'بننے میں تقریباً $time';
+  }
+
+  @override
+  String get videoForOneAyah => 'ایک آیت کے لیے';
+
+  @override
+  String get videoTooLongToLoop => 'دہرانے کے لیے بہت لمبی';
+
+  @override
+  String get videoFaster => 'جلدی بنتی ہے';
+
+  @override
+  String get videoRecited => 'تلاوت کے ساتھ';
+
+  @override
+  String get videoSilent => 'بغیر آواز';
+
+  @override
+  String get videoPreparingAudio => 'تلاوت تیار ہو رہی ہے';
+
+  @override
+  String get videoPausedShort => 'رکی ہوئی ہے';
+
+  @override
+  String videoIosPauses(String device) {
+    return 'ہدیٰ پس منظر میں ہو تو $device اسے روک دیتا ہے۔';
+  }
+
+  @override
+  String get videoIosBack => 'آپ کی غیر موجودگی میں رکی، اب جاری ہے۔';
+
+  @override
+  String get videoAskTitle => 'تیار ہونے پر بتائیں؟';
+
+  @override
+  String get videoNotNow => 'ابھی نہیں';
+
+  @override
+  String get videoAllow => 'اجازت دیں';
+
+  @override
+  String get videoKeepReading => 'پڑھتے رہیں';
+
+  @override
+  String get videoBackToCards => 'کارڈز پر واپس';
+
+  @override
+  String get videoStopTitle => 'یہ ویڈیو روکیں؟';
+
+  @override
+  String get videoStopBody => 'اب تک کا بنا ہوا محفوظ نہیں رہے گا۔';
+
+  @override
+  String get videoStop => 'روکیں';
+
+  @override
+  String get videoKeepMaking => 'بناتے رہیں';
+
+  @override
+  String videoPart(String number) {
+    return 'حصہ $number';
+  }
+
+  @override
+  String get videoParts => 'حصے';
+
+  @override
+  String get videoKeptDay => 'ہدیٰ میں ایک دن رہتی ہے';
+
+  @override
+  String videoShareParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصے شیئر کریں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoSavingOne => 'محفوظ ہو رہی ہے…';
+
+  @override
+  String get videoSavedPhotos => 'تصاویر میں محفوظ';
+
+  @override
+  String get videoSavedVideosFolder => 'ویڈیوز › Huda میں محفوظ';
+
+  @override
+  String get videoSaveNoAnswer => 'گیلری نے جواب دینا بند کر دیا۔';
+
+  @override
+  String get videoNotMade => 'ویڈیو نہیں بنی';
+
+  @override
+  String videoTry720(String quality) {
+    return '$quality آزمائیں';
+  }
+
+  @override
+  String get videoCancelledBody =>
+      'آپ نے یہ ویڈیو منسوخ کی۔ کچھ محفوظ نہیں ہوا۔';
+
+  @override
+  String videoPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String videoPillProgress(String percent) {
+    return 'ویڈیو $percent';
+  }
+
+  @override
+  String get videoOpenToContinue => 'جاری رکھنے کے لیے ہدیٰ کھولیں';
+
+  @override
+  String get videoOpenFolder => 'فولڈر کھولیں';
+
+  @override
+  String videoPartPlay(String part, String duration) {
+    return '$part، $duration، چلائیں';
+  }
+
+  @override
+  String videoHoursMinutes(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours گھنٹے',
+      one: '$hours گھنٹہ',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: ' $minutes منٹ',
+      one: ' $minutes منٹ',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get videoFinishing => 'ویڈیو مکمل ہو رہی ہے…';
+
+  @override
+  String get videoNeedsMushaf => 'پہلے کوئی مصحف ڈاؤن لوڈ کریں';
+
+  @override
+  String get videoMushafHafs => 'حفص';
+
+  @override
+  String get videoMushafTajweed => 'تجوید';
+
+  @override
+  String get videoMushafIndopak => 'انڈو پاک';
+
+  @override
+  String get videoPlayFailed => 'ویڈیو نہیں کھل سکی';
+}

@@ -14195,6 +14195,661 @@ abstract class AppLocalizations {
   /// **'Surah {name}'**
   String shareSurahTitle(String name);
 
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Recitation'**
+  String get videoTypeRecitation;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Mushaf follow-along'**
+  String get videoTypeMushaf;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Single-ayah loop'**
+  String get videoTypeLoop;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get videoLook;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'High pass'**
+  String get videoLookHighPass;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Caravanserai'**
+  String get videoLookCaravanserai;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Sunflowers at dusk'**
+  String get videoLookSunflowers;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Iznik'**
+  String get videoLookIznik;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Damask'**
+  String get videoLookDamask;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Rose fountain'**
+  String get videoLookRoseFountain;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get videoOptions;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Closing frame'**
+  String get videoClosingFrame;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get videoQuality;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Split into parts'**
+  String get videoSplit;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Parts end on a whole ayah.'**
+  String get videoSplitHint;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Painting the preview…'**
+  String get videoPreviewBusy;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'The preview returns when the current video is done.'**
+  String get videoPreviewLater;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'The preview couldn\'t be painted.'**
+  String get videoPreviewFailed;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Make video'**
+  String get videoStart;
+
+  /// A duration in minutes, inside other video strings
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 min} other{{count} min}}'**
+  String videoMinutes(int count);
+
+  /// A duration in seconds, inside other video strings
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s'**
+  String videoSeconds(int count);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Making your video'**
+  String get videoMaking;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the video before it'**
+  String get videoQueued;
+
+  /// Video progress and the film closing frame: which part of a split video
+  ///
+  /// In en, this message translates to:
+  /// **'Part {index} of {count}'**
+  String videoPartOf(String index, String count);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Estimating time left…'**
+  String get videoEstimating;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String videoTimeLeft(String time);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get videoCancelled;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Make it again'**
+  String get videoMakeAgain;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Your video is ready'**
+  String get videoReady;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part} other{{count} parts}}'**
+  String videoPartsCount(int count);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Saving {done} of {total}…'**
+  String videoSaving(int done, int total);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Gallery'**
+  String get videoSavedGallery;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Downloads'**
+  String get videoSavedDownloads;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Huda needs access to your photos to save the video. You can allow it in Settings.'**
+  String get videoSaveDenied;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Saving videos isn’t available on this device. Use Share instead.'**
+  String get videoSaveUnavailable;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'The video couldn\'t be saved.'**
+  String get videoSaveFailed;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {saved} of {total}.'**
+  String videoSavePartial(int saved, int total);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Your video wasn\'t finished'**
+  String get videoNotFinished;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t download the recitation. Check your connection.'**
+  String get videoFailOffline;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t download the recitation.'**
+  String get videoFailAudio;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough space for this video.'**
+  String get videoFailStorage;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'The video encoder stopped responding.'**
+  String get videoFailStalled;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Huda closed before the video was finished.'**
+  String get videoFailInterrupted;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'This device can\'t make videos.'**
+  String get videoFailUnsupported;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while making the video.'**
+  String get videoFailOther;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Making your video, {percent}'**
+  String videoPillMaking(String percent);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Video ready'**
+  String get videoPillReady;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Video stopped'**
+  String get videoPillFailed;
+
+  /// Android notification channel name for video progress
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get videoChannel;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Making your video: {title}'**
+  String videoNotifyMaking(String title);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'{title}. Tap to share'**
+  String videoNotifyDone(String title);
+
+  /// Done notification for a split video. {parts} is the localized count, like 3 parts (videoPartsCount)
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: {parts}. Tap to share'**
+  String videoNotifyDoneParts(String title, String parts);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: no connection for the recitation. Tap to try again'**
+  String videoNotifyFailedOffline(String title);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'{title}. Tap to see why'**
+  String videoNotifyFailed(String title);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Video paused'**
+  String get videoNotifyPaused;
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'{title} will continue when you open Huda'**
+  String videoNotifyPausedBody(String title);
+
+  /// Video sharing (phase 4)
+  ///
+  /// In en, this message translates to:
+  /// **'Paused. Open Huda to continue'**
+  String get videoNotifyPausedOpen;
+
+  /// Painted on the video's closing frame above the reciter's name
+  ///
+  /// In en, this message translates to:
+  /// **'Recited by'**
+  String get videoFilmRecitedBy;
+
+  /// Painted on the video's closing frame: one ayah
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {number}'**
+  String videoFilmAyah(String number);
+
+  /// Painted on the video's closing frame: a range of ayat
+  ///
+  /// In en, this message translates to:
+  /// **'Ayat {first}–{last}'**
+  String videoFilmAyat(String first, String last);
+
+  /// Painted on the Mushaf video: the printed page number
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String videoFilmPage(String number);
+
+  /// Share sheet title row: the Image side of the Image | Video switch
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get videoModeImage;
+
+  /// Share sheet title row: the Video side of the Image | Video switch
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get videoModeVideo;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get videoSound;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Reciter'**
+  String get videoReciter;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get videoPreview;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get videoPlay;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'About {time} to make'**
+  String videoToMake(String time);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'For a single ayah'**
+  String get videoForOneAyah;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Too long to loop'**
+  String get videoTooLongToLoop;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Faster to make'**
+  String get videoFaster;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Recited'**
+  String get videoRecited;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get videoSilent;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the recitation'**
+  String get videoPreparingAudio;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get videoPausedShort;
+
+  /// Video progress on iOS. {device} is iPhone or iPad (not translated)
+  ///
+  /// In en, this message translates to:
+  /// **'{device} pauses this while Huda is in the background.'**
+  String videoIosPauses(String device);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while you were away. Carrying on.'**
+  String get videoIosBack;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Tell you when it’s ready?'**
+  String get videoAskTitle;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get videoNotNow;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get videoAllow;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Keep reading'**
+  String get videoKeepReading;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Back to cards'**
+  String get videoBackToCards;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this video?'**
+  String get videoStopTitle;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'What’s made so far won’t be kept.'**
+  String get videoStopBody;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get videoStop;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Keep making'**
+  String get videoKeepMaking;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Part {number}'**
+  String videoPart(String number);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get videoParts;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Kept in Huda for a day'**
+  String get videoKeptDay;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Share {count} parts}}'**
+  String videoShareParts(int count);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get videoSavingOne;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Photos'**
+  String get videoSavedPhotos;
+
+  /// Windows: where a saved video goes (the Videos folder, Huda subfolder)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Videos › Huda'**
+  String get videoSavedVideosFolder;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'The gallery stopped responding.'**
+  String get videoSaveNoAnswer;
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'Video not made'**
+  String get videoNotMade;
+
+  /// Failed video: make it again at the lighter quality. {quality} is 720p in the reader digits
+  ///
+  /// In en, this message translates to:
+  /// **'Try {quality}'**
+  String videoTry720(String quality);
+
+  /// Video sharing (phase 4b)
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled this video. Nothing was kept.'**
+  String get videoCancelledBody;
+
+  /// Video progress percentage. The number already uses the reader’s Numerals setting.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String videoPercent(String value);
+
+  /// The small in-app pill while a video is made. {percent} is like 62%
+  ///
+  /// In en, this message translates to:
+  /// **'Video {percent}'**
+  String videoPillProgress(String percent);
+
+  /// System progress surfaces while the video is paused (iOS)
+  ///
+  /// In en, this message translates to:
+  /// **'Open Huda to continue'**
+  String get videoOpenToContinue;
+
+  /// Windows notification button: show the video in File Explorer
+  ///
+  /// In en, this message translates to:
+  /// **'Open folder'**
+  String get videoOpenFolder;
+
+  /// Accessibility label for a playable video part with known duration
+  ///
+  /// In en, this message translates to:
+  /// **'{part}, {duration}, play'**
+  String videoPartPlay(String part, String duration);
+
+  /// A long duration (1 h 30 min) inside other video strings
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, one{{hours} h} other{{hours} h}}{minutes, plural, =0{} one{ {minutes} min} other{ {minutes} min}}'**
+  String videoHoursMinutes(int hours, int minutes);
+
+  /// The last step of making a video: every picture is in and the file is being completed (up to a minute for a long one)
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing the video…'**
+  String get videoFinishing;
+
+  /// Why Mushaf follow-along videos are not offered: no Mushaf pages are on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Download a Mushaf first'**
+  String get videoNeedsMushaf;
+
+  /// A Mushaf edition, short (one of three choices side by side)
+  ///
+  /// In en, this message translates to:
+  /// **'Hafs'**
+  String get videoMushafHafs;
+
+  /// A Mushaf edition, short (one of three choices side by side)
+  ///
+  /// In en, this message translates to:
+  /// **'Tajweed'**
+  String get videoMushafTajweed;
+
+  /// A Mushaf edition, short (one of three choices side by side)
+  ///
+  /// In en, this message translates to:
+  /// **'IndoPak'**
+  String get videoMushafIndopak;
+
+  /// Shown when the phone has no app that can open the finished video, or it refused
+  ///
+  /// In en, this message translates to:
+  /// **'The video couldn’t be opened'**
+  String get videoPlayFailed;
+}
+
 class _AppLocalizationsDelegate
     extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();

@@ -8160,3 +8160,417 @@ class AppLocalizationsMs extends AppLocalizations {
   String shareSurahTitle(String name) {
     return 'Surah $name';
   }
+
+  @override
+  String get videoTypeRecitation => 'Bacaan';
+
+  @override
+  String get videoTypeMushaf => 'Ikut dalam Mushaf';
+
+  @override
+  String get videoTypeLoop => 'Satu ayat berulang';
+
+  @override
+  String get videoLook => 'Rupa';
+
+  @override
+  String get videoLookHighPass => 'Laluan tinggi';
+
+  @override
+  String get videoLookCaravanserai => 'Karavanserai';
+
+  @override
+  String get videoLookSunflowers => 'Bunga matahari waktu senja';
+
+  @override
+  String get videoLookIznik => 'Iznik';
+
+  @override
+  String get videoLookDamask => 'Damsyik';
+
+  @override
+  String get videoLookRoseFountain => 'Pancutan mawar';
+
+  @override
+  String get videoOptions => 'Pilihan';
+
+  @override
+  String get videoClosingFrame => 'Bingkai penutup';
+
+  @override
+  String get videoQuality => 'Kualiti';
+
+  @override
+  String get videoSplit => 'Bahagikan kepada bahagian';
+
+  @override
+  String get videoSplitHint =>
+      'Setiap bahagian berakhir pada ayat yang lengkap.';
+
+  @override
+  String get videoPreviewBusy => 'Menyediakan pratonton…';
+
+  @override
+  String get videoPreviewLater =>
+      'Pratonton kembali apabila video semasa siap.';
+
+  @override
+  String get videoPreviewFailed => 'Pratonton tidak dapat disediakan.';
+
+  @override
+  String get videoStart => 'Buat video';
+
+  @override
+  String videoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSeconds(int count) {
+    return '$count s';
+  }
+
+  @override
+  String get videoMaking => 'Membuat video anda';
+
+  @override
+  String get videoQueued => 'Menunggu video sebelumnya';
+
+  @override
+  String videoPartOf(String index, String count) {
+    return 'Bahagian $index daripada $count';
+  }
+
+  @override
+  String get videoEstimating => 'Menganggar baki masa…';
+
+  @override
+  String videoTimeLeft(String time) {
+    return '$time lagi';
+  }
+
+  @override
+  String get videoCancelled => 'Dibatalkan';
+
+  @override
+  String get videoMakeAgain => 'Buat semula';
+
+  @override
+  String get videoReady => 'Video anda sudah siap';
+
+  @override
+  String videoPartsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bahagian',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSaving(int done, int total) {
+    return 'Menyimpan $done daripada $total…';
+  }
+
+  @override
+  String get videoSavedGallery => 'Disimpan ke Galeri';
+
+  @override
+  String get videoSavedDownloads => 'Disimpan ke Muat Turun';
+
+  @override
+  String get videoSaveDenied =>
+      'Huda memerlukan akses kepada foto anda untuk menyimpan video. Anda boleh membenarkannya dalam Tetapan.';
+
+  @override
+  String get videoSaveUnavailable =>
+      'Menyimpan video tidak tersedia pada peranti ini. Gunakan Kongsi.';
+
+  @override
+  String get videoSaveFailed => 'Video tidak dapat disimpan.';
+
+  @override
+  String videoSavePartial(int saved, int total) {
+    return '$saved daripada $total disimpan.';
+  }
+
+  @override
+  String get videoNotFinished => 'Video anda tidak siap';
+
+  @override
+  String get videoFailOffline =>
+      'Bacaan tidak dapat dimuat turun. Semak sambungan anda.';
+
+  @override
+  String get videoFailAudio => 'Bacaan tidak dapat dimuat turun.';
+
+  @override
+  String get videoFailStorage => 'Ruang tidak mencukupi untuk video ini.';
+
+  @override
+  String get videoFailStalled => 'Pengekod video berhenti bertindak balas.';
+
+  @override
+  String get videoFailInterrupted => 'Huda ditutup sebelum video siap.';
+
+  @override
+  String get videoFailUnsupported => 'Peranti ini tidak boleh membuat video.';
+
+  @override
+  String get videoFailOther => 'Berlaku masalah semasa membuat video.';
+
+  @override
+  String videoPillMaking(String percent) {
+    return 'Membuat video anda, $percent';
+  }
+
+  @override
+  String get videoPillReady => 'Video siap';
+
+  @override
+  String get videoPillFailed => 'Video terhenti';
+
+  @override
+  String get videoChannel => 'Video';
+
+  @override
+  String videoNotifyMaking(String title) {
+    return 'Membuat video anda: $title';
+  }
+
+  @override
+  String videoNotifyDone(String title) {
+    return '$title. Ketik untuk berkongsi';
+  }
+
+  @override
+  String videoNotifyDoneParts(String title, String parts) {
+    return '$title: $parts. Ketik untuk berkongsi';
+  }
+
+  @override
+  String videoNotifyFailedOffline(String title) {
+    return '$title: tiada sambungan untuk bacaan. Ketik untuk cuba lagi';
+  }
+
+  @override
+  String videoNotifyFailed(String title) {
+    return '$title. Ketik untuk melihat sebabnya';
+  }
+
+  @override
+  String get videoNotifyPaused => 'Video dijeda';
+
+  @override
+  String videoNotifyPausedBody(String title) {
+    return '$title akan bersambung apabila anda membuka Huda';
+  }
+
+  @override
+  String get videoNotifyPausedOpen => 'Dijeda. Buka Huda untuk meneruskan';
+
+  @override
+  String get videoFilmRecitedBy => 'Dibacakan oleh';
+
+  @override
+  String videoFilmAyah(String number) {
+    return 'Ayat $number';
+  }
+
+  @override
+  String videoFilmAyat(String first, String last) {
+    return 'Ayat $first–$last';
+  }
+
+  @override
+  String videoFilmPage(String number) {
+    return 'Halaman $number';
+  }
+
+  @override
+  String get videoModeImage => 'Imej';
+
+  @override
+  String get videoModeVideo => 'Video';
+
+  @override
+  String get videoSound => 'Bunyi';
+
+  @override
+  String get videoReciter => 'Qari';
+
+  @override
+  String get videoPreview => 'Pratonton';
+
+  @override
+  String get videoPlay => 'Main';
+
+  @override
+  String videoToMake(String time) {
+    return 'Kira-kira $time untuk dibuat';
+  }
+
+  @override
+  String get videoForOneAyah => 'Untuk satu ayat';
+
+  @override
+  String get videoTooLongToLoop => 'Terlalu panjang untuk diulang';
+
+  @override
+  String get videoFaster => 'Lebih cepat dibuat';
+
+  @override
+  String get videoRecited => 'Dengan bacaan';
+
+  @override
+  String get videoSilent => 'Tanpa bunyi';
+
+  @override
+  String get videoPreparingAudio => 'Menyediakan bacaan';
+
+  @override
+  String get videoPausedShort => 'Dijeda';
+
+  @override
+  String videoIosPauses(String device) {
+    return '$device menjedanya semasa Huda di latar belakang.';
+  }
+
+  @override
+  String get videoIosBack => 'Dijeda semasa anda tiada. Diteruskan.';
+
+  @override
+  String get videoAskTitle => 'Beritahu anda apabila siap?';
+
+  @override
+  String get videoNotNow => 'Bukan sekarang';
+
+  @override
+  String get videoAllow => 'Benarkan';
+
+  @override
+  String get videoKeepReading => 'Teruskan membaca';
+
+  @override
+  String get videoBackToCards => 'Kembali ke kad';
+
+  @override
+  String get videoStopTitle => 'Hentikan video ini?';
+
+  @override
+  String get videoStopBody => 'Apa yang telah dibuat tidak akan disimpan.';
+
+  @override
+  String get videoStop => 'Hentikan';
+
+  @override
+  String get videoKeepMaking => 'Teruskan membuat';
+
+  @override
+  String videoPart(String number) {
+    return 'Bahagian $number';
+  }
+
+  @override
+  String get videoParts => 'Bahagian';
+
+  @override
+  String get videoKeptDay => 'Disimpan dalam Huda selama sehari';
+
+  @override
+  String videoShareParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kongsi $count bahagian',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoSavingOne => 'Menyimpan…';
+
+  @override
+  String get videoSavedPhotos => 'Disimpan ke Foto';
+
+  @override
+  String get videoSavedVideosFolder => 'Disimpan ke Video › Huda';
+
+  @override
+  String get videoSaveNoAnswer => 'Galeri berhenti bertindak balas.';
+
+  @override
+  String get videoNotMade => 'Video tidak dibuat';
+
+  @override
+  String videoTry720(String quality) {
+    return 'Cuba $quality';
+  }
+
+  @override
+  String get videoCancelledBody =>
+      'Anda membatalkan video ini. Tiada apa disimpan.';
+
+  @override
+  String videoPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String videoPillProgress(String percent) {
+    return 'Video $percent';
+  }
+
+  @override
+  String get videoOpenToContinue => 'Buka Huda untuk meneruskan';
+
+  @override
+  String get videoOpenFolder => 'Buka folder';
+
+  @override
+  String videoPartPlay(String part, String duration) {
+    return '$part, $duration, mainkan';
+  }
+
+  @override
+  String videoHoursMinutes(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours j',
+      one: '$hours j',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: ' $minutes min',
+      one: ' $minutes min',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get videoFinishing => 'Memuktamadkan video…';
+
+  @override
+  String get videoNeedsMushaf => 'Muat turun Mushaf dahulu';
+
+  @override
+  String get videoMushafHafs => 'Hafs';
+
+  @override
+  String get videoMushafTajweed => 'Tajwid';
+
+  @override
+  String get videoMushafIndopak => 'IndoPak';
+
+  @override
+  String get videoPlayFailed => 'Video tidak dapat dibuka';
+}
