@@ -281,6 +281,20 @@ struct PrayerMenuTokens {
 private final class PrayerMenuPanel: NSPanel {
   override var canBecomeKey: Bool { true }
   override var canBecomeMain: Bool { false }
+
+  /// Closes it like Escape (VoiceOver's own Escape gesture included).
+  var onCancel: (() -> Void)?
+  override func cancelOperation(_ sender: Any?) { onCancel?() }
+
+  // A borderless panel has no title bar for VoiceOver to name or class it
+  // by: it says what it is itself.
+  override func isAccessibilityElement() -> Bool { true }
+  override func accessibilityRole() -> NSAccessibility.Role? { .window }
+  override func accessibilitySubrole() -> NSAccessibility.Subrole? { .dialog }
+  override func accessibilityPerformCancel() -> Bool {
+    onCancel?()
+    return onCancel != nil
+  }
 }
 
 private struct PrayerMenuBackground: NSViewRepresentable {
@@ -399,6 +413,7 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     let host = NSHostingController(
       rootView: AnyView(PrayerMenuPopover(controller: self).background(PrayerMenuBackground()))
     )
+    menuPanel.onCancel = { [weak self] in self?.closePanel() }
     // Height is fitted manually so the panel stays anchored under the status item.
     if #available(macOS 13.0, *) { host.sizingOptions = [] }
     menuPanel.contentViewController = host
@@ -761,9 +776,13 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     fitPanelToContent(opening: true)
     positionPanel(below: button)
     openCount += 1
+    panel.setAccessibilityTitle(localized("prayerTimes", fallback: "Prayer Times"))
     panel.orderFrontRegardless()
     panel.makeKey()
     button.highlight(true)
+    // Huda stays in the background, so VoiceOver isn't told by an app switch
+    // that the keyboard is now in here.
+    NSAccessibility.post(element: panel, notification: .focusedWindowChanged)
     // The button clears its highlight when the press it's tracking ends;
     // set it again once that tracking is over (the run loop is back in its
     // default mode).
@@ -1344,6 +1363,15 @@ private struct PrayerMenuPopover: View {
     .foregroundColor(color)
     .frame(height: 30)
     .contentShape(Rectangle())
+    // One stop per prayer, without the diamond and the leader.
+    // The time is in the label: AppKit drops the value of a plain element.
+    .accessibilityElement(children: .ignore)
+    .accessibilityAddTraits(.isStaticText)
+    .accessibilityLabel(Text(
+      (isNext && !moment.isElapsed
+        ? "\(text("nextPrayer", "Next prayer")): \(prayerName(prayer, at: time))"
+        : prayerName(prayer, at: time))
+        + ", " + [parts.time, parts.period].compactMap { $0 }.joined(separator: " ")))
     .onHover { inside in
       withAnimation(.easeOut(duration: 0.2)) {
         if inside { peek = prayer } else if peek == prayer { peek = nil }
@@ -1391,6 +1419,7 @@ private struct PrayerMenuPopover: View {
       Text(title).font(amiri(13)).amiriLine(13, 1.5)
       Text(shortcut).font(.system(size: 10, weight: .medium)).opacity(0.7)
         .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
     }
   }
 }
