@@ -183,6 +183,8 @@ class WindowsPrayerNotificationGateway
     required String payload,
     bool silent = false,
     bool shortDuration = false,
+    String? image,
+    List<(String, String)> actions = const [],
   }) async {
     await _ensureSnapshot();
     _recordMutation(
@@ -194,6 +196,14 @@ class WindowsPrayerNotificationGateway
         'payload': payload,
         'silent': silent,
         if (shortDuration) 'shortDuration': true,
+        // A local picture beside the text (the video's cover) and buttons
+        // whose arguments are tap payloads (video toasts only).
+        if (image != null) 'image': image,
+        if (actions.isNotEmpty)
+          'actions': [
+            for (final (label, arguments) in actions)
+              {'label': label, 'arguments': arguments},
+          ],
       }))!,
     );
   }

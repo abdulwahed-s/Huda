@@ -67,6 +67,27 @@ Value Execute(WindowsNotificationWorker& worker, const std::string& method,
   const bool protect = std::get<bool>(Field(args, "protectNearDue"));
   WindowsToastMutation mutation;
   if (method == "schedule") {
+    WindowsToastExtras extras;
+    if (const auto image = args.find(Value("image"));
+        image != args.end() && std::holds_alternative<std::string>(image->second)) {
+      extras.image = std::get<std::string>(image->second);
+    }
+    if (const auto actions = args.find(Value("actions"));
+        actions != args.end() && std::holds_alternative<List>(actions->second)) {
+      for (const auto& item : std::get<List>(actions->second)) {
+        const auto* action = std::get_if<Map>(&item);
+        if (action == nullptr) continue;
+        const auto label = action->find(Value("label"));
+        const auto arguments = action->find(Value("arguments"));
+        if (label == action->end() || arguments == action->end() ||
+            !std::holds_alternative<std::string>(label->second) ||
+            !std::holds_alternative<std::string>(arguments->second)) {
+          continue;
+        }
+        extras.actions.emplace_back(std::get<std::string>(label->second),
+                                    std::get<std::string>(arguments->second));
+      }
+    }
     mutation = worker.Schedule(
         app_id, token, Id(args), Integer(Field(args, "seconds")),
         std::get<std::string>(Field(args, "title")),
@@ -74,7 +95,8 @@ Value Execute(WindowsNotificationWorker& worker, const std::string& method,
         std::get<std::string>(Field(args, "payload")), protect,
         args.find(Value("silent")) != args.end() && std::get<bool>(Field(args, "silent")),
         args.find(Value("shortDuration")) != args.end() &&
-            std::get<bool>(Field(args, "shortDuration")));
+            std::get<bool>(Field(args, "shortDuration")),
+        extras);
   } else if (method == "cancel") {
     mutation = worker.Cancel(app_id, token, Id(args), protect);
   } else {
