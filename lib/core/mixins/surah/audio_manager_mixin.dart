@@ -9,6 +9,7 @@ import 'package:huda/core/diagnostics/breadcrumbs.dart';
 import 'package:huda/core/services/audio_coordinator.dart';
 import 'package:huda/core/services/media_artwork.dart';
 import 'package:huda/core/services/service_locator.dart';
+import 'package:huda/core/services/video/video_reciter_choice.dart';
 import 'package:huda/cubit/audio/audio_cubit.dart';
 import 'package:huda/data/models/surah_audio_model.dart' as audio;
 import 'package:huda/data/models/surah_model.dart';
@@ -315,6 +316,8 @@ mixin AudioManagerMixin<T extends StatefulWidget> on State<T> {
     }
 
     setModalState?.call(() {});
+    // Videos made elsewhere (occasion cards) recite with this reciter too.
+    unawaited(VideoReciterChoice.remember(newReaderId));
     context.read<AudioCubit>().fetchSurahAudio(newReaderId, surah);
   }
 

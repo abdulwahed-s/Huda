@@ -11,6 +11,8 @@ import 'package:huda/core/notifications/test_notification.dart';
 import 'package:huda/core/routes/app_route.dart';
 import 'package:huda/core/services/linux_prayer_tray_bridge.dart';
 import 'package:huda/core/services/notification_ids.dart';
+import 'package:huda/core/services/video/video_background.dart';
+import 'package:huda/core/services/video/video_render_jobs.dart';
 import 'package:huda/presentation/screens/app.dart';
 
 /// Opens the page of a tapped notification, including the tap that launched
@@ -66,6 +68,15 @@ abstract final class NotificationTaps {
 
   /// Opens [payload]'s page once the navigator exists.
   static void open(String? payload, {int attempts = 20}) {
+    // A finished (or paused) video: the share flow shows its result.
+    final videoJob = VideoBackground.jobOf(payload);
+    if (videoJob != null) {
+      VideoRenderJobs.instance.openFromNotification(
+        videoJob,
+        action: VideoBackground.actionOf(payload),
+      );
+      return;
+    }
     final route = routeForPayload(payload);
     if (route == null) return;
     CrashReporter.noteLaunch(

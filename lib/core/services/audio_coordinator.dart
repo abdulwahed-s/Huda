@@ -11,6 +11,9 @@ class AudioCoordinator {
   /// Sound previews in the adhan settings.
   static const String adhanPreview = 'adhanPreview';
 
+  /// A finished video playing in the system's player.
+  static const String video = 'video';
+
   String? _currentOwner;
   final Map<String, VoidCallback> _preemptCallbacks = {};
 
