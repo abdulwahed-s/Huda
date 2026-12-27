@@ -32,6 +32,7 @@ class MainActivity : AudioServiceActivity() {
         "com.aw.huda/prayer_location_monitor"
     private val PRAYER_COUNTDOWN_CHANNEL = "com.aw.huda/prayer_countdown"
     private var galleryImageSaver: GalleryImageSaver? = null
+    private var galleryChannel: MethodChannel? = null
     private val shortcuts = PendingShortcuts()
     private var shortcutsChannel: MethodChannel? = null
 
@@ -293,10 +294,11 @@ class MainActivity : AudioServiceActivity() {
         // Share sheets: "Save image" to Pictures/Huda.
         val gallery = GalleryImageSaver(this)
         galleryImageSaver = gallery
-        MethodChannel(
+        galleryChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             GalleryImageSaver.CHANNEL_NAME,
-        ).setMethodCallHandler(gallery)
+        ).also { it.setMethodCallHandler(gallery) }
+
 
         PrayerTravelReliabilityManager.sync(applicationContext)
 
@@ -305,6 +307,10 @@ class MainActivity : AudioServiceActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        galleryChannel?.setMethodCallHandler(null)
+        galleryChannel = null
+        galleryImageSaver?.detach()
+        galleryImageSaver = null
         shortcutsChannel?.setMethodCallHandler(null)
         shortcutsChannel = null
         super.cleanUpFlutterEngine(flutterEngine)

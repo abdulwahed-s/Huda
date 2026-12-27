@@ -7,4 +7,6 @@
     <exclude domain="device_file" path="PrayerAudio/" />
     <!-- Crash-report outbox, sessions and install_id: never copied to another device. -->
     <exclude domain="file" path="diagnostics/" />
+    <!-- Keep the encrypted card sender on this device. -->
+    <exclude domain="sharedpref" path="huda_share_sender.xml" />
 </full-backup-content>
