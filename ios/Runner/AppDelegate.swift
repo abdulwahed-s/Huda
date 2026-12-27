@@ -782,6 +782,30 @@ enum GalleryImageChannel {
   static func register(messenger: FlutterBinaryMessenger) -> FlutterMethodChannel {
     let channel = FlutterMethodChannel(name: "com.aw.huda/gallery", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
+      if call.method == "capabilities" {
+        result(["copyImage": true, "setWallpaper": false])
+        return
+      }
+      if call.method == "copyImage" {
+        guard
+          let arguments = call.arguments as? [String: Any],
+          let bytes = arguments["bytes"] as? FlutterStandardTypedData,
+          bytes.data.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]),
+          let image = UIImage(data: bytes.data), image.cgImage != nil
+        else {
+          result(FlutterError(code: "decode", message: nil, details: nil))
+          return
+        }
+        let board = UIPasteboard.general
+        let before = board.changeCount
+        board.image = image
+        guard board.changeCount > before && board.hasImages else {
+          result(FlutterError(code: "unconfirmed", message: nil, details: nil))
+          return
+        }
+        result(true)
+        return
+      }
       guard call.method == "saveImage" else {
         result(FlutterMethodNotImplemented)
         return
