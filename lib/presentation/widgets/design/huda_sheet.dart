@@ -131,19 +131,14 @@ Future<T?> showHudaSheet<T>({
     final top = column == null
         ? statusBar
         : math.max(statusBar, SideChrome.freeTop(context, column));
-    // A backdrop paints behind the handle too, so the frame draws it.
-    final ownHandle = column != null || backdrop != null;
-    final handle =
-        !ownHandle &&
-            (Theme.of(context).bottomSheetTheme.showDragHandle ?? false)
-        ? kMinInteractiveDimension
-        : 0.0;
     return showModalBottomSheet<T>(
       context: context,
       barrierColor: scrim,
       sheetAnimationStyle: style,
       isScrollControlled: true,
-      showDragHandle: ownHandle ? false : null,
+      // The frame draws its own: a backdrop paints behind it, and a tap on
+      // it closes the sheet (Flutter's only answers screen readers).
+      showDragHandle: false,
       constraints: BoxConstraints(
         maxWidth: 640,
         maxHeight: math.max(0, size.height - top - 8),
@@ -156,12 +151,11 @@ Future<T?> showHudaSheet<T>({
           // sheets, but neither covers the whole screen.
           heightFactor: expand ? 0.9 : 0.75,
           top: top,
-          handle: handle,
           child: Builder(
             builder: (context) => HudaSheetFrame(
               title: title,
               dialog: false,
-              dragHandle: ownHandle,
+              dragHandle: true,
               expand: expand,
               footer: footer?.call(context),
               backdrop: backdrop,
@@ -220,7 +214,8 @@ class HudaSheetFrame extends StatelessWidget {
   /// Paints behind the whole sheet, handle and title included: it wraps
   /// the frame and is clipped to the sheet's shape. Where it is dark, put a
   /// [HudaSheetInk] above the frame so the handle, title and close button
-  /// stay readable. Not used by [expand] sheets.
+  /// stay readable. In an [expand] sheet the child lays out everything
+  /// under the handle, so it can keep a head over the painted part.
   final Widget Function(BuildContext context, Widget frame)? backdrop;
 
   final Widget? footer;
@@ -259,21 +254,7 @@ class HudaSheetFrame extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (dragHandle)
-                  SizedBox(
-                    height: kMinInteractiveDimension,
-                    child: Center(
-                      child: Container(
-                        width: 32,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).bottomSheetTheme.dragHandleColor,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                  ),
+                  const _SheetHandle(),
                 Expanded(
                   child: edge
                       ? child
@@ -288,10 +269,20 @@ class HudaSheetFrame extends StatelessWidget {
           ),
         ),
       );
-      if (!edge) return body;
+      Widget sheet = body;
+      if (backdrop case final backdrop?) {
+        sheet = ClipPath(
+          clipper: ShapeBorderClipper(
+            shape: _shape(context),
+            textDirection: Directionality.of(context),
+          ),
+          child: backdrop(context, body),
+        );
+      }
+      if (!edge) return sheet;
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: HudaSystemUi.over(top: surface, bottom: surface),
-        child: body,
+        child: sheet,
       );
     }
     final frame = Column(
@@ -301,24 +292,7 @@ class HudaSheetFrame extends StatelessWidget {
         if (dragHandle)
           Padding(
             padding: EdgeInsets.only(left: insets.left, right: insets.right),
-            child: SizedBox(
-              height: kMinInteractiveDimension,
-              child: Center(
-                child: _Inked(
-                  color: Theme.of(context).bottomSheetTheme.dragHandleColor ??
-                      Theme.of(context).colorScheme.onSurfaceVariant,
-                  alpha: 0.5,
-                  builder: (color) => Container(
-                    width: 32,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: color,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            child: const _SheetHandle(),
           ),
         Padding(
           padding:
@@ -358,7 +332,12 @@ class HudaSheetFrame extends StatelessWidget {
                         MaterialLocalizations.of(context).closeButtonTooltip,
                     onPressed: () => Navigator.maybePop(context),
                     color: color,
-                    icon: const Icon(Icons.close_rounded),
+                    // macOS VoiceOver ignores tooltips; name the icon.
+                    icon: Icon(
+                      Icons.close_rounded,
+                      semanticLabel:
+                          MaterialLocalizations.of(context).closeButtonTooltip,
+                    ),
                   ),
                 ),
             ],
@@ -435,6 +414,53 @@ class HudaSheetFrame extends StatelessWidget {
   }
 }
 
+/// The sheet's drag handle. Dragging it moves the sheet; a tap, or a screen
+/// reader's activate, closes it.
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    void close() => Navigator.maybePop(context);
+    return SizedBox(
+      height: kMinInteractiveDimension,
+      child: Center(
+        child: Semantics(
+          container: true,
+          button: true,
+          label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+          onTap: close,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: close,
+            child: SizedBox.square(
+              dimension: kMinInteractiveDimension,
+              child: Center(
+                child: _Inked(
+                  color:
+                      theme.bottomSheetTheme.dragHandleColor ??
+                      theme.colorScheme.onSurfaceVariant,
+                  alpha: 0.5,
+                  builder: (color) => Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Lifts a sheet's content above the on-screen keyboard. The modal bottom
 /// sheet (scroll-controlled) and the side sheet don't do this themselves, so
 /// a search field or form inside them would sit under the keyboard. The
@@ -449,7 +475,6 @@ class _AboveKeyboard extends StatelessWidget {
     required this.child,
     this.heightFactor,
     this.top = 0,
-    this.handle = 0,
   });
 
   final Widget child;
@@ -457,9 +482,6 @@ class _AboveKeyboard extends StatelessWidget {
 
   /// The status bar or side column above the sheet, outside the share.
   final double top;
-
-  /// The modal sheet's own drag handle above [child], inside the share.
-  final double handle;
 
   @override
   Widget build(BuildContext context) {
@@ -474,7 +496,7 @@ class _AboveKeyboard extends StatelessWidget {
       final above = MediaQuery.sizeOf(context).height - keyboard - top;
       content = ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: math.max(0, above * factor - handle),
+          maxHeight: math.max(0, above * factor),
         ),
         child: content,
       );
