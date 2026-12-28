@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:huda/core/services/prayer_iqamah_settings.dart';
 import 'package:huda/core/services/prayer_iqamah_sync.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:huda/core/diagnostics/nav_observer.dart';
 import 'package:huda/core/notifications/notification_taps.dart';
+import 'package:huda/core/services/video/video_render_jobs.dart';
+import 'package:huda/presentation/widgets/share/video/ui/video_jobs_indicator.dart';
 import 'package:huda/core/routes/page_router.dart';
 import 'package:huda/core/services/quick_actions_service.dart';
 import 'package:huda/core/services/mac_prayer_menu_bridge.dart';
@@ -74,6 +77,13 @@ class _AppState extends State<App> {
     super.initState();
     WidgetDeepLinkHandler.start();
     unawaited(NotificationTaps.install());
+    // Video renders killed with the app are reported as unfinished, and
+    // old or shared outputs are deleted (off the first frame).
+    if (!kIsWeb && defaultTargetPlatform != TargetPlatform.linux) {
+      Future<void>.delayed(const Duration(seconds: 3), () {
+        if (mounted) unawaited(VideoRenderJobs.instance.restore());
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && HudaPrayerNotifications.isSupported) {
         unawaited(
@@ -213,7 +223,7 @@ class _AppState extends State<App> {
               builder: (context, localizationState) {
                 return MaterialApp(
                   navigatorKey: App.navigatorKey,
-                  navigatorObservers: [_navObserver],
+                  navigatorObservers: [_navObserver, VideoJobsIndicator.observer],
                   debugShowCheckedModeBanner: false,
                   initialRoute: widget.initialRoute,
                   themeMode: themeState.themeMode,
@@ -368,7 +378,11 @@ class _AppState extends State<App> {
                         ),
                       ),
                       child: IOSFoldDisplayFeatures(
-                        child: child ?? const SizedBox.shrink(),
+                        // Video renders stay reachable on every page.
+                        child: VideoJobsIndicator(
+                          navigatorKey: App.navigatorKey,
+                          child: child ?? const SizedBox.shrink(),
+                        ),
                       ),
                     ),
                     );

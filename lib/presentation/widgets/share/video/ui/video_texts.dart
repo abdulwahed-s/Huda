@@ -1,0 +1,220 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:huda/core/services/video/video_render_jobs.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
+import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/share/video/quran/quran_film.dart';
+
+/// Numbers in the reader's Numerals setting, for words the platform or a
+/// film shows (no bidi marks: films and notifications set their own
+/// direction).
+class VideoDigits {
+  const VideoDigits(this.system);
+  VideoDigits.of(BuildContext context) : system = DigitSystem.of(context);
+  final DigitSystem system;
+
+  String n(int value) => system.number(value);
+  String text(String s) => system.localize(s);
+
+  /// Arabic-script digits take no `·` before them (house rule).
+  bool get arabicScript =>
+      system == DigitSystem.arabicIndic || system == DigitSystem.urdu;
+
+  /// A duration as the reader says it: `45 s`, `3 min`.
+  String time(AppLocalizations l, Duration d) {
+    if (d.inSeconds < 60) return text(l.videoSeconds(max(1, d.inSeconds)));
+    return text(l.videoMinutes((d.inSeconds / 60).ceil()));
+  }
+}
+
+/// The films' own words in the reader's language and Numerals.
+class AppQuranFilmLabels extends QuranFilmLabels {
+  AppQuranFilmLabels(
+    this.l,
+    this.digits, {
+    required super.reciter,
+    required super.language,
+  });
+
+  final AppLocalizations l;
+  final VideoDigits digits;
+
+  @override
+  String get recitedBy => l.videoFilmRecitedBy;
+
+  @override
+  String range(int first, int last) => first == last
+      ? l.videoFilmAyah(digits.n(first))
+      : l.videoFilmAyat(digits.n(first), digits.n(last));
+
+  @override
+  String reference(String title, int first, [int? last]) {
+    final span = last == null || last == first
+        ? digits.n(first)
+        : '${digits.n(first)}–${digits.n(last)}';
+    return digits.arabicScript || language == 'ar' || language == 'ur'
+        ? '$title $span'
+        : '$title · $span';
+  }
+
+  @override
+  String page(int page) => l.videoFilmPage(digits.n(page));
+
+  @override
+  String part(int index, int count) =>
+      l.videoPartOf(digits.n(index + 1), digits.n(count));
+}
+
+/// The notification words in the reader's language.
+class AppVideoJobTexts extends VideoJobTexts {
+  const AppVideoJobTexts(this.l, this.digits);
+  final AppLocalizations l;
+  final VideoDigits digits;
+
+  @override
+  String get channel => l.videoChannel;
+  @override
+  String get cancel => l.cancel;
+  @override
+  String making(String title) => l.videoNotifyMaking(title);
+
+  @override
+  String progress(VideoJobState s) => videoStatusLine(l, digits, s);
+
+  @override
+  String get doneTitle => l.videoReady;
+  @override
+  String doneBody(String title, int parts) => parts > 1
+      ? l.videoNotifyDoneParts(title, this.parts(parts))
+      : l.videoNotifyDone(title);
+  @override
+  String get failedTitle => l.videoNotFinished;
+  @override
+  String failedBody(String title, VideoJobFailure failure) =>
+      failure == VideoJobFailure.offline
+      ? l.videoNotifyFailedOffline(title)
+      : l.videoNotifyFailed(title);
+  @override
+  String get pausedTitle => l.videoNotifyPaused;
+  @override
+  String pausedBody(String title) => l.videoNotifyPausedBody(title);
+
+  // The system surfaces (phase 4c).
+  @override
+  String get makingTitle => l.videoMaking;
+  @override
+  String get pausedOpen => l.videoOpenToContinue;
+  @override
+  String get waiting => l.videoQueued;
+  @override
+  String get preparing => l.videoPreparingAudio;
+  @override
+  String get estimating => l.videoEstimating;
+  @override
+  String get finishing => l.videoFinishing;
+  @override
+  String get separator => videoSeparator(l, digits);
+  @override
+  String timeLeft(Duration d) => l.videoTimeLeft(videoDuration(l, digits, d));
+  @override
+  String chip(Duration d) => videoDuration(l, digits, d);
+  @override
+  String percent(double progress) => videoPercent(l, digits, progress);
+  @override
+  String partOf(int part, int parts) =>
+      l.videoPartOf(digits.n(part), digits.n(parts));
+  @override
+  String parts(int count) => digits.text(l.videoPartsCount(count));
+  @override
+  String get share => l.share;
+  @override
+  String get save => l.save;
+  @override
+  String get openFolder => l.videoOpenFolder;
+}
+
+/// Between facts on one line: ` · `, or two spaces in Arabic script (a
+/// middle dot beside Arabic-Indic digits reads as a zero).
+String videoSeparator(AppLocalizations l, VideoDigits digits) =>
+    digits.arabicScript || const {'ar', 'ur'}.contains(l.localeName)
+    ? '  '
+    : ' · ';
+
+/// One line for a running job: where it is, the share done and the time
+/// left (never a number while estimating).
+String videoStatusLine(
+  AppLocalizations l,
+  VideoDigits digits,
+  VideoJobState s, {
+  bool withTime = true,
+}) {
+  switch (s.phase) {
+    case VideoJobPhase.queued:
+      return l.videoQueued;
+    case VideoJobPhase.preparingAudio:
+      return l.videoPreparingAudio;
+    case VideoJobPhase.paused:
+      return l.videoNotifyPausedOpen;
+    case _ when s.finishing:
+      return l.videoFinishing;
+    default:
+      final sep = videoSeparator(l, digits);
+      return [
+        if (s.parts > 1) l.videoPartOf(digits.n(s.part + 1), digits.n(s.parts)),
+        videoPercent(l, digits, s.progress),
+        if (withTime)
+          s.eta == null
+              ? l.videoEstimating
+              : l.videoTimeLeft(videoDuration(l, digits, s.eta!)),
+      ].join(sep);
+  }
+}
+
+/// What went wrong, in one sentence, for a failed job.
+String videoFailureMessage(AppLocalizations l, VideoJobFailure? f) =>
+    switch (f) {
+      VideoJobFailure.offline => l.videoFailOffline,
+      VideoJobFailure.audioDownload ||
+      VideoJobFailure.audioUnreadable => l.videoFailAudio,
+      VideoJobFailure.storage => l.videoFailStorage,
+      VideoJobFailure.encoderStalled => l.videoFailStalled,
+      VideoJobFailure.interrupted => l.videoFailInterrupted,
+      VideoJobFailure.unsupported ||
+      VideoJobFailure.encoderUnavailable => l.videoFailUnsupported,
+      _ => l.videoFailOther,
+    };
+
+/// A film's length as a clock: `0:28`, `2:05:21`, in the reader's digits.
+String videoClock(VideoDigits digits, double seconds) {
+  final s = seconds.round();
+  final zero = digits.n(0);
+  String two(int v) => digits.n(v).padLeft(2, zero);
+  if (s >= 3600) {
+    return '${digits.n(s ~/ 3600)}:${two(s % 3600 ~/ 60)}:${two(s % 60)}';
+  }
+  return '${digits.n(s ~/ 60)}:${two(s % 60)}';
+}
+
+/// A longer duration as the reader says it: `45 s`, `3 min`, `1 h 30 min`.
+String videoDuration(AppLocalizations l, VideoDigits digits, Duration d) {
+  if (d.inSeconds < 60) return digits.time(l, d);
+  final minutes = (d.inMilliseconds / Duration.millisecondsPerMinute).ceil();
+  if (minutes < 60) return digits.text(l.videoMinutes(minutes));
+  return digits.text(l.videoHoursMinutes(minutes ~/ 60, minutes % 60));
+}
+
+/// A percentage in the reader's digits (`62%`, `٦٢٪`).
+String videoPercent(AppLocalizations l, VideoDigits digits, double progress) {
+  final p = (progress.clamp(0.0, 1.0) * 100).floor();
+  return l.videoPercent(digits.n(p));
+}
+
+String videoLookName(AppLocalizations l, QuranLook look) => switch (look) {
+  QuranLook.highPass => l.videoLookHighPass,
+  QuranLook.caravanserai => l.videoLookCaravanserai,
+  QuranLook.sunflowers => l.videoLookSunflowers,
+  QuranLook.iznik => l.videoLookIznik,
+  QuranLook.damask => l.videoLookDamask,
+  QuranLook.roseFountain => l.videoLookRoseFountain,
+};
