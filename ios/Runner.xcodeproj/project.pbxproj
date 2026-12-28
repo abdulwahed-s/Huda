@@ -28,6 +28,10 @@
 		6F7BBD631956D7AC2D23074A /* PrayerTimes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FD4D8E7D6394AEE2B8B7719 /* PrayerTimes.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		D1A6D1A60000000000000002 /* HudaDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A6D1A60000000000000001 /* HudaDiagnostics.swift */; };
+		A1DE0A1DE000000000000002 /* HudaVideoEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1DE0A1DE000000000000001 /* HudaVideoEncoder.swift */; };
+		A1DE0A1DE000000000000004 /* HudaVideoJobs.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1DE0A1DE000000000000003 /* HudaVideoJobs.swift */; };
+		A1DE0A1DE000000000000022 /* HudaVideoActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1DE0A1DE000000000000021 /* HudaVideoActivityController.swift */; };
+		A1DE0A1DE000000000000024 /* HudaVideoActivityShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1DE0A1DE000000000000023 /* HudaVideoActivityShared.swift */; };
 		5C0A7C0E2F8D4B1A00E1A002 /* HudaShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0A7C0E2F8D4B1A00E1A001 /* HudaShortcuts.swift */; };
 		7747CAEB38878EAC58A0CCFF /* ManagedSettings.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C282291A2F390CC600DE1448 /* ManagedSettings.framework */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
@@ -40,6 +44,7 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		A11B8E93BF418DB4713B945A /* PrayerAdjustments.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE9DBC1637DD7804F3747EA0 /* PrayerAdjustments.swift */; };
+		A1DE0A1DE000000000000026 /* VideoIntents.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1DE0A1DE000000000000025 /* VideoIntents.xcstrings */; };
 		A1L10N0001000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1L10N0001000000000000 /* InfoPlist.strings */; };
 		A4284F3CED208BDF319C55BE /* ShieldActionExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 245133971C96B8916F5AF55F /* ShieldActionExtension.swift */; };
 		B4BE427B2ACAED4E1D18C346 /* ManagedSettingsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C282291C2F390CC600DE1448 /* ManagedSettingsUI.framework */; };
@@ -152,6 +157,10 @@
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		D1A6D1A60000000000000001 /* HudaDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HudaDiagnostics.swift; sourceTree = "<group>"; };
+		A1DE0A1DE000000000000001 /* HudaVideoEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HudaVideoEncoder.swift; sourceTree = "<group>"; };
+		A1DE0A1DE000000000000003 /* HudaVideoJobs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HudaVideoJobs.swift; sourceTree = "<group>"; };
+		A1DE0A1DE000000000000021 /* HudaVideoActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HudaVideoActivityController.swift; sourceTree = "<group>"; };
+		A1DE0A1DE000000000000023 /* HudaVideoActivityShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HudaVideoActivityShared.swift; path = HudaWidget/HudaVideoActivityShared.swift; sourceTree = SOURCE_ROOT; };
 		5C0A7C0E2F8D4B1A00E1A001 /* HudaShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HudaShortcuts.swift; sourceTree = "<group>"; };
 		7639391E0956FD26B262C4B9 /* HudaShieldAction.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = HudaShieldAction.entitlements; sourceTree = "<group>"; };
 		76F5C1567F673F5A7A766D9F /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -174,6 +183,7 @@
 		9BAF64DF97F52D707235C570 /* IOSPrayerNotificationRouter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = IOSPrayerNotificationRouter.swift; sourceTree = "<group>"; };
 		9BB3CC35A13347DC6E11AE59 /* CalculationParameters.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CalculationParameters.swift; path = Methods/CalculationParameters.swift; sourceTree = "<group>"; };
 		9FB930CF4EBAC86E34B5FF6A /* IOSPrayerBackgroundRefresh.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = IOSPrayerBackgroundRefresh.swift; sourceTree = "<group>"; };
+		A1DE0A1DE000000000000025 /* VideoIntents.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = VideoIntents.xcstrings; path = HudaWidget/VideoIntents.xcstrings; sourceTree = SOURCE_ROOT; };
 		A1L10N0001000000000AR1 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1L10N0001000000000BN1 /* bn */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bn; path = bn.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1L10N0001000000000DE1 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -408,10 +418,15 @@
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				D1A6D1A60000000000000001 /* HudaDiagnostics.swift */,
+				A1DE0A1DE000000000000001 /* HudaVideoEncoder.swift */,
+				A1DE0A1DE000000000000003 /* HudaVideoJobs.swift */,
+				A1DE0A1DE000000000000021 /* HudaVideoActivityController.swift */,
+				A1DE0A1DE000000000000023 /* HudaVideoActivityShared.swift */,
 				5C0A7C0E2F8D4B1A00E1A001 /* HudaShortcuts.swift */,
 				C3MIQAAT12345678901235 /* MiqaatLockManager.swift */,
 				C3FAMACT12345678901235 /* FamilyActivityPickerView.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
+				A1DE0A1DE000000000000025 /* VideoIntents.xcstrings */,
 				A1L10N0001000000000000 /* InfoPlist.strings */,
 				907DBEE17D60FD455704E55D /* IOSPrayerAlarmScheduler.swift */,
 				821AC1D3296116A220055A95 /* IOSPrayerAudioStore.swift */,
@@ -685,6 +700,7 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				C24FF2842F08C50400FAB435 /* huda_icon.icon in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
+				A1DE0A1DE000000000000026 /* VideoIntents.xcstrings in Resources */,
 				A1L10N0001000000000001 /* InfoPlist.strings in Resources */,
 				CB6CEAD8ED398FD9A98A8160 /* Adhan in Resources */,
 			);
@@ -842,6 +858,10 @@
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				D1A6D1A60000000000000002 /* HudaDiagnostics.swift in Sources */,
+				A1DE0A1DE000000000000002 /* HudaVideoEncoder.swift in Sources */,
+				A1DE0A1DE000000000000004 /* HudaVideoJobs.swift in Sources */,
+				A1DE0A1DE000000000000022 /* HudaVideoActivityController.swift in Sources */,
+				A1DE0A1DE000000000000024 /* HudaVideoActivityShared.swift in Sources */,
 				5C0A7C0E2F8D4B1A00E1A002 /* HudaShortcuts.swift in Sources */,
 				C3MIQAAT12345678901234 /* MiqaatLockManager.swift in Sources */,
 				C3FAMACT12345678901234 /* FamilyActivityPickerView.swift in Sources */,
