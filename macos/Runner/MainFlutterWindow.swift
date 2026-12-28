@@ -38,6 +38,7 @@ class MainFlutterWindow: NSWindow {
   private var prayerMenuChannel: FlutterMethodChannel?
   private var notificationsChannel: FlutterMethodChannel?
   private var galleryChannel: FlutterMethodChannel?
+  private var videoChannel: FlutterMethodChannel?
   private var diagnosticsChannel: FlutterMethodChannel?
   private var prayerSystemObservers: [NSObjectProtocol] = []
 
@@ -156,6 +157,10 @@ class MainFlutterWindow: NSWindow {
     galleryChannel = GalleryImageChannel.register(
       messenger: flutterViewController.engine.binaryMessenger
     )
+    videoChannel = HudaVideoChannel.register(
+      messenger: flutterViewController.engine.binaryMessenger
+    )
+    HudaVideoJobs.register(messenger: flutterViewController.engine.binaryMessenger)
 
     let locationChannel = FlutterMethodChannel(
       name: "com.aw.huda/prayer_location",
@@ -598,6 +603,14 @@ enum GalleryImageChannel {
         result(true)
         return
       }
+      if call.method == "saveVideo" {
+        saveVideo(call.arguments, result)
+        return
+      }
+      if call.method == "shareVideos" {
+        shareVideos(call.arguments, result)
+        return
+      }
       guard call.method == "saveImage" else {
         result(FlutterMethodNotImplemented)
         return
@@ -629,6 +642,79 @@ enum GalleryImageChannel {
     return channel
   }
 
+  /// `saveVideo {path, name}`: copies a finished MP4 to Downloads, like
+  /// images (`name 2.mp4` beside an existing one); `true` once copied.
+  static func saveVideo(_ arguments: Any?, _ result: @escaping FlutterResult) {
+    guard
+      let arguments = arguments as? [String: Any],
+      let path = arguments["path"] as? String,
+      FileManager.default.fileExists(atPath: path),
+      let name = (arguments["name"] as? String).map(sanitize),
+      !name.isEmpty
+    else {
+      result(FlutterError(code: "invalid_arguments", message: "saveVideo needs an MP4 path and a name.", details: nil))
+      return
+    }
+    DispatchQueue.global(qos: .userInitiated).async {
+      let reply: (Any?) -> Void = { value in DispatchQueue.main.async { result(value) } }
+      do {
+        let downloads = try FileManager.default.url(
+          for: .downloadsDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        var target = downloads.appendingPathComponent("\(name).mp4")
+        var index = 2
+        while FileManager.default.fileExists(atPath: target.path) {
+          target = downloads.appendingPathComponent("\(name) \(index).mp4")
+          index += 1
+        }
+        // copyItem fails rather than replacing a file that appears meanwhile.
+        try FileManager.default.copyItem(at: URL(fileURLWithPath: path), to: target)
+        reply(true)
+      } catch {
+        reply(FlutterError(code: "save_failed", message: error.localizedDescription, details: nil))
+      }
+    }
+  }
+
+  /// The open share panel's delegate, which the picker holds weakly.
+  private static var sharing: HudaVideoSharePicker?
+
+  /// `shareVideos {paths, subject, cover, origin}`: the system share panel
+  /// with the film's title and poster. Answers `success` once a service was
+  /// chosen, `dismissed` otherwise.
+  static func shareVideos(_ arguments: Any?, _ result: @escaping FlutterResult) {
+    guard
+      let arguments = arguments as? [String: Any],
+      let paths = arguments["paths"] as? [String], !paths.isEmpty,
+      paths.allSatisfy(FileManager.default.fileExists(atPath:)),
+      let origin = arguments["origin"] as? [Double], origin.count == 4,
+      let window = NSApp.windows.first(where: { $0 is MainFlutterWindow }),
+      let view = (window.contentViewController as? FlutterViewController)?.view
+    else {
+      result(FlutterError(code: "invalid_arguments", message: "shareVideos needs MP4 paths and an origin.", details: nil))
+      return
+    }
+    let subject = arguments["subject"] as? String
+    let cover = (arguments["cover"] as? String).flatMap(NSImage.init(contentsOfFile:))
+    var items: [Any] = paths.map(URL.init(fileURLWithPath:))
+    if #available(macOS 13.0, *) {
+      // Only the first: with several titled items the panel says "4 Images".
+      items[0] = NSPreviewRepresentingActivityItem(item: items[0], title: subject, image: cover, icon: cover)
+    }
+    sharing?.finish("dismissed")
+    let delegate = HudaVideoSharePicker(subject: subject) { status in
+      sharing = nil
+      result(status)
+    }
+    sharing = delegate
+    let picker = NSSharingServicePicker(items: items)
+    picker.delegate = delegate
+    // Dart measures from the top; an unflipped view, from the bottom.
+    let top = view.isFlipped ? origin[1] : view.bounds.height - origin[1] - origin[3]
+    picker.show(
+      relativeTo: NSRect(x: origin[0], y: top, width: origin[2], height: origin[3]),
+      of: view, preferredEdge: view.isFlipped ? .minY : .maxY)
+  }
+
   private static func uniqueURL(in directory: URL, name: String) -> URL {
     var url = directory.appendingPathComponent("\(name).png")
     var index = 2
@@ -643,5 +729,33 @@ enum GalleryImageChannel {
     let invalid = CharacterSet(charactersIn: "/:\\").union(.controlCharacters)
     return String(name.unicodeScalars.map { invalid.contains($0) ? "_" : Character($0) })
       .trimmingCharacters(in: .whitespaces)
+  }
+}
+
+/// Hears what the share panel did with a finished video, once.
+private final class HudaVideoSharePicker: NSObject, NSSharingServicePickerDelegate {
+  init(subject: String?, done: @escaping (String) -> Void) {
+    self.subject = subject
+    self.done = done
+  }
+
+  private let subject: String?
+  private var done: ((String) -> Void)?
+
+  func finish(_ status: String) {
+    let done = self.done
+    self.done = nil
+    done?(status)
+  }
+
+  func sharingServicePicker(
+    _: NSSharingServicePicker, delegateFor service: NSSharingService
+  ) -> NSSharingServiceDelegate? {
+    service.subject = subject
+    return service.delegate
+  }
+
+  func sharingServicePicker(_: NSSharingServicePicker, didChoose service: NSSharingService?) {
+    finish(service == nil ? "dismissed" : "success")
   }
 }

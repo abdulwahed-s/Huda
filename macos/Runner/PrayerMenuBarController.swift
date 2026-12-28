@@ -354,6 +354,9 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
   @Published private(set) var engravings: [String: NSImage] = [:]
   /// Bumped each time the popover opens, so it can set its page again.
   @Published private(set) var openCount = 0
+  /// A video being made (or just made): a row at the popover's top
+  /// (HudaVideoMacSurfaces.swift).
+  @Published private(set) var video: PrayerMenuVideoRow?
   /// Engravings lived in shared defaults (loaded by every widget process);
   /// they are files now. The old key is cleared on start.
   private static let legacyEngravingsKey = "prayer_menu_bar_engravings_v1"
@@ -597,7 +600,7 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
 
   /// Measures the popover; skipped while it's hidden (status updates run
   /// often), and done when it opens.
-  private func fitPanelToContent(opening: Bool = false) {
+  fileprivate func fitPanelToContent(opening: Bool = false) {
     guard let panel, let host, opening || panel.isVisible else { return }
     let fitted = host.sizeThatFits(
       in: NSSize(width: Self.panelWidth, height: CGFloat.greatestFiniteMagnitude)
@@ -651,6 +654,22 @@ final class PrayerMenuBarController: NSObject, ObservableObject {
     reloadSnapshot()
   }
   func stopAdhan() { (NSApp.delegate as? AppDelegate)?.prayerService.audio.stop() }
+
+  func setVideo(_ row: PrayerMenuVideoRow?) {
+    guard row != video else { return }
+    video = row
+  }
+
+  /// The video row's links. Cancel stays in the popover; Share… and the row
+  /// itself bring Huda's window forward (as Settings does) on the result.
+  func videoAction(_ action: String) {
+    guard let job = video?.job else { return }
+    if action != "cancel" {
+      closePanel()
+      (NSApp.delegate as? AppDelegate)?.revealMainWindow()
+    }
+    HudaVideoMacSurfaces.shared.perform(job: job, action: action)
+  }
   func dismissFocus() { (NSApp.delegate as? AppDelegate)?.prayerService.panels.dismiss() }
 
   private func updateStatusItem() {
@@ -962,6 +981,11 @@ private struct PrayerMenuPopover: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
+      if let video = controller.video {
+        PrayerMenuVideoLine(
+          row: video, strong: strong, soft: soft, ornament: ornament, outline: outline,
+          font: { amiri($0, bold: $1) }, action: controller.videoAction)
+      }
       statusLines
       if let snapshot = controller.snapshot, let today = snapshot.today(at: controller.now),
         let moment = snapshot.moment(at: controller.now) {
@@ -978,6 +1002,12 @@ private struct PrayerMenuPopover: View {
     .fixedSize(horizontal: false, vertical: true)
     .foregroundColor(ink)
     .background(background)
+    .background(GeometryReader { geometry in
+      Color.clear.onChangeCompat(of: geometry.size.height) { _ in
+        // Wait for the new SwiftUI layout, including row removal.
+        DispatchQueue.main.async { controller.fitPanelToContent() }
+      }
+    })
     .clipShape(RoundedRectangle(cornerRadius: PrayerMenuBarController.cornerRadius, style: .continuous))
     .overlay(
       RoundedRectangle(cornerRadius: PrayerMenuBarController.cornerRadius, style: .continuous)
