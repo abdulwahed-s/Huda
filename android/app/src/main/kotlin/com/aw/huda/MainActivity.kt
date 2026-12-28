@@ -14,6 +14,8 @@ import com.aw.huda.widget.prayer.PrayerWidgetUpdater
 import com.aw.huda.widget.prayer.PrayerLocationTimeZoneResolver
 import com.aw.huda.miqaat.MiqaatLockMethodHandler
 import com.aw.huda.share.GalleryImageSaver
+import com.aw.huda.video.VideoEncoderChannel
+import com.aw.huda.video.VideoJobsChannel
 import com.aw.huda.shortcuts.HudaShortcuts
 import com.aw.huda.location.LocationSource
 import com.aw.huda.location.LocationSupport
@@ -33,6 +35,7 @@ class MainActivity : AudioServiceActivity() {
     private val PRAYER_COUNTDOWN_CHANNEL = "com.aw.huda/prayer_countdown"
     private var galleryImageSaver: GalleryImageSaver? = null
     private var galleryChannel: MethodChannel? = null
+    private var videoChannel: VideoEncoderChannel? = null
     private val shortcuts = PendingShortcuts()
     private var shortcutsChannel: MethodChannel? = null
 
@@ -299,6 +302,10 @@ class MainActivity : AudioServiceActivity() {
             GalleryImageSaver.CHANNEL_NAME,
         ).also { it.setMethodCallHandler(gallery) }
 
+        // Video sharing: native H.264 + AAC encoder (com.aw.huda/video) and the
+        // render jobs' foreground service (com.aw.huda/video_jobs). Both live
+        // with the engine, not this Activity, so a render survives it.
+        videoChannel = VideoEncoderChannel.attach(flutterEngine)
 
         PrayerTravelReliabilityManager.sync(applicationContext)
 
@@ -311,6 +318,8 @@ class MainActivity : AudioServiceActivity() {
         galleryChannel = null
         galleryImageSaver?.detach()
         galleryImageSaver = null
+        // The video channels are disposed with the engine (EngineScoped).
+        videoChannel = null
         shortcutsChannel?.setMethodCallHandler(null)
         shortcutsChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
