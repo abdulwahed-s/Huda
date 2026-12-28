@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Video sharing renders in a mediaProcessing foreground service (Android 15+). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -211,6 +213,13 @@
             android:excludeFromRecents="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
+            android:exported="false" />
+
+        <!-- Video sharing: keeps the process in front while a video renders.
+             mediaProcessing on Android 15+, shortService on 14 (VideoRenderService). -->
+        <service
+            android:name=".video.VideoRenderService"
+            android:foregroundServiceType="mediaProcessing|shortService"
             android:exported="false" />
 
         <!-- 🔧 JUST_AUDIO_BACKGROUND Service -->

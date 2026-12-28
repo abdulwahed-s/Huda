@@ -306,6 +306,7 @@ class MainActivity : AudioServiceActivity() {
         // render jobs' foreground service (com.aw.huda/video_jobs). Both live
         // with the engine, not this Activity, so a render survives it.
         videoChannel = VideoEncoderChannel.attach(flutterEngine)
+        VideoJobsChannel.attach(flutterEngine, applicationContext)
 
         PrayerTravelReliabilityManager.sync(applicationContext)
 
