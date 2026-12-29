@@ -4,12 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart';
 import 'package:huda/core/services/prayer_display_name.dart';
 import 'package:huda/core/theme/huda_format.dart';
+import 'package:huda/core/utils/hijri_date_utils.dart';
 import 'package:huda/core/services/prayer_calendar_data.dart';
 import 'package:huda/core/services/prayer_country_names.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_calendar_method_label.dart';
 import 'package:huda/presentation/widgets/share/share_image_capture.dart';
 import 'package:huda/presentation/widgets/share/share_image_frame.dart';
+import 'package:huda/presentation/widgets/share/share_pagination.dart';
+import 'package:huda/presentation/widgets/share/share_style.dart';
+import 'package:huda/presentation/widgets/share/styles/day_style.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf_document/pdf_document.dart';
 
@@ -32,6 +36,52 @@ class PrayerCalendarExporter {
   static const _a4Width = 595.28;
   static const _rowsPerPage = 17;
 
+  static PrayerDayContent dayContent(
+    BuildContext context,
+    PrayerCalendarData data,
+    DateTime date,
+  ) {
+    final f = context.hudaFormat;
+    final l = f.l10n;
+    final h = hijriDateFromDateTime(date);
+    final times = data.calculate(date);
+    final adjusted = {for (final key in _keys) key: data.adjusted(times, key)};
+    // Compare wall-calendar dates, independent of DST and the device zone.
+    DateTime civil(DateTime t) => DateTime.utc(t.year, t.month, t.day);
+    final selectedDay = civil(date);
+    final method = prayerCalendarMethodLabel(l, data.resolvedMethod.name);
+    final school = data.madhabToken == 'hanafi'
+        ? l.prayerMadhabHanafi
+        : l.prayerMadhabShafi;
+    return PrayerDayContent(
+      title: l.prayerTimes,
+      language: Localizations.localeOf(context).languageCode,
+      weekday: f.weekday(date),
+      date: f.date(date, 'yMMMMd'),
+      hijri: '${f.number(h.day)} ${hijriMonthName(l, h.month)} ${f.number(h.year)}',
+      city: locationLabel(data, l, f.locale),
+      method: '${l.prayerCalculationMethod}: $method · ${l.asr}: $school',
+      friday: isJumuah(Prayer.dhuhr, adjusted['dhuhr'] ?? times.dhuhr),
+      periodFirst: f.clock.periodFirst,
+      rows: _keys.map((key) {
+        final t = adjusted[key];
+        final offset = t == null ? 0 : civil(t).difference(selectedDay).inDays;
+        return (
+          name: prayerDisplayNameForKey(l, key, t ?? times.dhuhr),
+          digits: t == null ? f.digits('--:--') : f.clock.clock(t.hour, t.minute),
+          period: t == null ? null : f.clock.period(t.hour),
+          dayOffset: offset,
+          dayLabel: switch (offset) {
+            0 => null,
+            1 => l.prayerDayNext,
+            -1 => l.prayerDayPrevious,
+            _ => f.date(t!, 'MMMd'),
+          },
+        );
+      }).toList(growable: false),
+    );
+  }
+
   static Future<PrayerCalendarExport> generate({
     required BuildContext context,
     required PrayerCalendarData data,
@@ -39,6 +89,9 @@ class PrayerCalendarExporter {
     required DateTime selectedDate,
     required void Function(int current, int total) onProgress,
     required bool Function() isCancelled,
+    ShareFormat shareFormat = ShareFormat.card,
+    PrayerDayStyle? dayStyle,
+    PrayerDayContent? preparedDay,
   }) async {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toString();
@@ -66,18 +119,30 @@ class PrayerCalendarExporter {
       await Future<void>.delayed(const Duration(milliseconds: 30));
       _checkCancelled(isCancelled);
       if (!context.mounted) throw const PrayerCalendarCancelled();
-      final bytes = await ShareImageCapture.capturePng(
-        context: context,
-        card: _PrayerDayCard(
-          data: data,
-          date: selectedDate,
-          palette: palette,
-          locale: locale,
-          format: format,
-          l10n: l10n,
-          location: location,
-        ),
+      final day = (dayStyle ?? PrayerDayStyle.standard).card(
+        preparedDay ?? dayContent(context, data, selectedDate),
+        shareFormat,
       );
+      // Exact pixels per share format; the Card grows with its content
+      // between a square and 1:2.
+      final bytes = shareFormat.autoHeight
+          ? await ShareImageCapture.capturePng(
+              context: context,
+              width: ShareFormat.width,
+              pixelRatio: ShareFormat.pixelRatio,
+              card: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: shareFormat.minHeight!,
+                  maxHeight: shareFormat.height,
+                ),
+                child: day,
+              ),
+            )
+          : await ShareImageCapture.capturePage(
+              context: context,
+              page: day,
+              size: Size(ShareFormat.width, shareFormat.height),
+            );
       _checkCancelled(isCancelled);
       return PrayerCalendarExport(bytes, '$baseName.png', 'image/png', title);
     }
@@ -211,6 +276,8 @@ List<String> _labels(AppLocalizations l10n, DateTime date) => [
 String _formattedTime(DateTime? adjusted, HudaFormat format) =>
     adjusted == null ? format.digits('--:--') : format.time(adjusted);
 
+// Retained interim design for owner review.
+// ignore: unused_element
 class _PrayerDayCard extends StatelessWidget {
   const _PrayerDayCard({
     required this.data,
@@ -220,6 +287,8 @@ class _PrayerDayCard extends StatelessWidget {
     required this.format,
     required this.l10n,
     required this.location,
+    // ignore: unused_element_parameter
+    this.shareFormat = ShareFormat.card,
   });
   final PrayerCalendarData data;
   final DateTime date;
@@ -228,58 +297,84 @@ class _PrayerDayCard extends StatelessWidget {
   final HudaFormat format;
   final AppLocalizations l10n;
   final String location;
+  final ShareFormat shareFormat;
 
   @override
   Widget build(BuildContext context) {
     final times = data.calculate(date);
     final labels = _labels(l10n, date);
+    final fixed = !shareFormat.autoHeight;
+    final square = shareFormat == ShareFormat.square;
+    final compact = square || shareFormat == ShareFormat.post;
+    final size = square ? 14.5 : (compact ? 15.0 : 16.0);
+    Widget row(int index) => Row(
+      children: [
+        Expanded(
+          child: Text(labels[index], style: _style(locale, size, palette.ink)),
+        ),
+        Text(
+          _formattedTime(data.adjusted(times, _keys[index]), format),
+          style: _style(locale, size, palette.accentInk, bold: true),
+        ),
+      ],
+    );
+    final divider = Divider(
+      color: palette.inkMuted.withValues(alpha: .18),
+      height: 1,
+    );
     return BrandedShareFrame(
       palette: palette,
       sectionLabel: l10n.prayerTimes,
       sectionIcon: Icons.calendar_month_rounded,
       title: format.date(date, 'yMMMMd'),
       subtitle: format.weekday(date),
+      frameWidth: ShareFormat.width,
+      height: fixed ? shareFormat.height : null,
+      compact: compact,
+      padding: switch (shareFormat) {
+        // The header and the times stay between the Story's overlay zones
+        // (nothing under the top 250 px); the brand footer rests in the
+        // bottom zone.
+        ShareFormat.story => EdgeInsets.fromLTRB(
+          24,
+          shareFormat.safeTop + 4,
+          24,
+          shareFormat.safeBottom - 98,
+        ),
+        ShareFormat.post => const EdgeInsets.fromLTRB(20, 20, 20, 14),
+        ShareFormat.square => const EdgeInsets.fromLTRB(16, 14, 16, 10),
+        ShareFormat.card => const EdgeInsets.fromLTRB(20, 26, 20, 20),
+      },
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: fixed ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             location,
             textAlign: TextAlign.center,
-            style: _style(locale, 17, palette.ink, bold: true),
+            maxLines: square ? 1 : 2,
+            overflow: TextOverflow.ellipsis,
+            style: _style(locale, square ? 15 : 17, palette.ink, bold: true),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 6 : 16),
           for (var index = 0; index < _keys.length; index++) ...[
-            if (index > 0)
-              Divider(
-                color: palette.inkMuted.withValues(alpha: .18),
-                height: 1,
+            if (index > 0) divider,
+            if (fixed)
+              Expanded(child: Center(child: row(index)))
+            else
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                child: row(index),
               ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      labels[index],
-                      style: _style(locale, 16, palette.ink),
-                    ),
-                  ),
-                  Text(
-                    _formattedTime(data.adjusted(times, _keys[index]), format),
-                    style: _style(locale, 16, palette.accentInk, bold: true),
-                  ),
-                ],
-              ),
-            ),
           ],
-          const SizedBox(height: 12),
+          SizedBox(height: compact ? 6 : 12),
           _Metadata(
             data: data,
             l10n: l10n,
             locale: locale,
             palette: palette,
             compact: true,
+            line: square,
           ),
         ],
       ),
@@ -294,12 +389,16 @@ class _Metadata extends StatelessWidget {
     required this.locale,
     required this.palette,
     this.compact = false,
+    this.line = false,
   });
   final PrayerCalendarData data;
   final AppLocalizations l10n;
   final String locale;
   final ShareImagePalette palette;
   final bool compact;
+
+  /// All entries on one line (the Square format).
+  final bool line;
 
   @override
   Widget build(BuildContext context) {
@@ -316,6 +415,15 @@ class _Metadata extends StatelessWidget {
       ),
       (l10n.prayerCalendarTimeZone, data.timeZoneId),
     ];
+    if (line) {
+      return Text(
+        entries.map((entry) => entry.$2).join(' · '),
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: _style(locale, 10.5, palette.inkMuted),
+      );
+    }
     return compact
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
