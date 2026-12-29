@@ -8,218 +8,318 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/athkar/athkar_identity.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/share/share_image_frame.dart';
+import 'package:huda/presentation/widgets/share/share_pagination.dart';
+import 'package:huda/presentation/widgets/share/share_style.dart';
 
-class AthkarShareCard extends StatelessWidget {
-  const AthkarShareCard({
-    super.key,
-    required this.title,
-    required this.arabicText,
-    this.translatedText,
-    required this.repeatCount,
-  });
-
-  final String title;
-  final String arabicText;
-
-  final String? translatedText;
-  final int repeatCount;
-
-  static const double width = BrandedShareFrame.width;
-
-  static double cardRatio({required String arabic, String? translation}) {
-    final t = translation?.trim() ?? '';
-    final fit = AthkarCardFit.card(arabic: arabic, translation: t);
-    final text = _Text(
-      arabic,
-      t,
-    ).height(AthkarCardFit._cardRoom.width, fit.arabic, fit.translation);
-    final content = fit.sun / 2 + 4 + 1.5 + fit.gap + text;
-    const chrome = width - 172;
-    return math.max(width, chrome + content) / width;
-  }
-
-  static const _medallion = 64.0;
+/// The Athkar share look (interim, phase 1): the pointed arch fills the
+/// page, the rising sun sits in the arch head, the chapter title sits
+/// inside under the spring line, and the ×N medallion straddles the arch
+/// base between the page number and the gilt Huda mark. Square drops the
+/// eyebrow. In a Story the text room ends on the 400 px line and the foot
+/// rests in the bottom overlay zone.
+class AthkarShareStyle extends ShareStyle {
+  const AthkarShareStyle();
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
-    child: Material(
-      type: MaterialType.transparency,
-      child: Builder(builder: _card),
-    ),
-  );
+  String get id => 'athkar-arch';
 
-  String get _translation => translatedText?.trim() ?? '';
+  @override
+  bool fits(ShareContent content) => content is AthkarShareContent;
 
-  Widget _field(BuildContext context) {
+  /// Space between the dhikr and its translation (the petal divider).
+  static const double blockGap = 14 + 16 + 12;
+
+  static const _medallion = 56.0;
+  static const _side = 16.0;
+  static const _inner = 18.0;
+
+  /// The arch's inner padding under the text (room for the medallion).
+  static const _archFoot = _medallion / 2 + 8;
+
+  /// The foot under the arch base: half the medallion and the source line.
+  static const _footHeight = _medallion / 2 + 3 + 16;
+
+  @override
+  ShareBlock block(
+    BuildContext context,
+    ShareFormat format,
+    ShareContent content,
+    int index,
+  ) {
     final tokens = context.tokens;
-    return Positioned.fill(
-      child: Ornament(
-        painter: StarFieldPainter(
-          style: OrnamentStyle.of(context, onChrome: true).copyWith(
-            color: tokens.gilt.withValues(alpha: 0.1),
-            stroke: tokens.stroke.hairline,
-            render: OrnamentRender.line,
-          ),
-          module: 40,
-        ),
+    final text = content.texts[index];
+    final role = shareRoleOf(text);
+    if (role == ShareTextRole.sacred) {
+      final dhikr = shareResolve(context, context.type.dhikr);
+      return ShareBlock(
+        role: role,
+        text: text.text,
+        direction: TextDirection.rtl,
+        range: ShareTypeScale.of(format, role),
+        gapBefore: blockGap,
+        style: (s) => dhikr.copyWith(fontSize: s, color: tokens.onChrome),
+      );
+    }
+    final body = shareResolve(context, Theme.of(context).textTheme.bodyMedium);
+    return ShareBlock(
+      role: role,
+      text: text.text,
+      direction: text.direction,
+      range: ShareTypeScale.of(format, role),
+      gapBefore: blockGap,
+      style: (s) => body.copyWith(
+        fontSize: s,
+        color: tokens.onChromeMuted,
+        height: role == ShareTextRole.arabicProse ? 1.8 : 1.55,
       ),
     );
   }
 
-  Widget _eyebrow(BuildContext context) => Text(
-    AppLocalizations.of(context)!.athkar.toUpperCase(),
-    textAlign: TextAlign.center,
-    style: context.type.eyebrow.copyWith(color: context.tokens.gilt),
+  @override
+  Widget separator(
+    BuildContext context,
+    ShareContent content,
+    int index,
+    double height,
+  ) => const Padding(
+    padding: EdgeInsets.only(top: 14, bottom: 12),
+    child: _PetalDivider(),
   );
 
-  Widget _title(BuildContext context, {int maxLines = 2}) => Text(
-    title,
-    key: const ValueKey('athkar_share_title'),
-    textAlign: TextAlign.center,
-    textDirection: shareTextDirection(title),
-    maxLines: maxLines,
-    overflow: TextOverflow.ellipsis,
-    style: Theme.of(
-      context,
-    ).textTheme.titleMedium?.copyWith(color: context.tokens.onChrome),
-  );
-
-  Widget _medallionOn(Widget arch) => Stack(
-    clipBehavior: Clip.none,
-    children: [
-      arch,
-      Positioned(
-        left: 0,
-        right: 0,
-        bottom: -_medallion / 2,
-        child: Center(child: _RepetitionMedallion(times: repeatCount)),
-      ),
-    ],
-  );
-
-  Widget _card(BuildContext context) {
+  @override
+  Widget page(BuildContext context, SharePageSpec spec, Widget text) {
+    final content = spec.content as AthkarShareContent;
+    final format = spec.format;
+    final square = format == ShareFormat.square;
+    final story = format == ShareFormat.story;
+    final head = story ? 0.2 : (square ? 0.12 : 0.16);
+    final top = story ? 24.0 : (square ? 12.0 : 16.0);
+    final sun = square ? 34.0 : (story ? 50.0 : 44.0);
+    final bottom = story
+        ? format.safeBottom - _footHeight - _archFoot
+        : (square ? 8.0 : 12.0);
     final tokens = context.tokens;
     final gilt = OrnamentStyle.of(context, onChrome: true);
-    final fit = AthkarCardFit.card(
-      arabic: arabicText,
-      translation: _translation,
-    );
-    final arch = _medallionOn(
-      CustomPaint(
-        painter: _ArchPanelPainter(
-          fill: tokens.onChrome.withValues(alpha: 0.05),
-          style: gilt,
-          head: 0.27,
+    final l10n = AppLocalizations.of(context)!;
+    final header = [
+      if (!square) ...[
+        Text(
+          l10n.athkar.toUpperCase(),
+          textAlign: TextAlign.center,
+          style: context.type.eyebrow.copyWith(color: tokens.gilt),
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(30, 28, 30, _medallion / 2 + 12),
-          child: Center(
+        const SizedBox(height: 2),
+      ],
+      Text(
+        content.chapter,
+        key: const ValueKey('athkar_share_title'),
+        textAlign: TextAlign.center,
+        textDirection: shareTextDirection(content.chapter),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(
+          context,
+        ).textTheme.titleSmall?.copyWith(color: tokens.onChrome),
+      ),
+    ];
+    final arch = LayoutBuilder(
+      builder: (context, c) {
+        final s = gilt.stroke;
+        final headH = math.min(
+          (c.maxWidth - 2 * s) * head,
+          (c.maxHeight - 2 * s) * 0.38,
+        );
+        return CustomPaint(
+          painter: _ArchPanelPainter(
+            fill: tokens.onChrome.withValues(alpha: 0.05),
+            style: gilt,
+            head: head,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(_inner, 0, _inner, _archFoot),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               children: [
+                // The rising sun rests on the spring line, inside the head.
                 SizedBox(
-                  height: fit.sun / 2 + 4,
-                  child: ClipRect(
-                    child: OverflowBox(
-                      alignment: Alignment.topCenter,
-                      maxHeight: fit.sun,
-                      child: SizedBox.square(
-                        dimension: fit.sun,
-                        child: Ornament(painter: AthkarSunPainter(style: gilt)),
+                  height: s + headH,
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: SizedBox(
+                      height: sun / 2 + 2,
+                      child: ClipRect(
+                        child: OverflowBox(
+                          alignment: Alignment.topCenter,
+                          maxHeight: sun,
+                          child: SizedBox.square(
+                            dimension: sun,
+                            child: Ornament(
+                              painter: AthkarSunPainter(style: gilt),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
                 Container(height: tokens.stroke.fine, color: tokens.gilt),
-                SizedBox(height: fit.gap),
-                _DhikrText(
-                  arabic: arabicText,
-                  translation: _translation,
-                  fit: fit,
-                ),
+                SizedBox(height: square ? 6 : 8),
+                ...header,
+                SizedBox(height: square ? 8 : 10),
+                Expanded(child: Center(child: text)),
               ],
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: width),
-      child: IntrinsicHeight(
-        child: DecoratedBox(
-          decoration: BoxDecoration(gradient: tokens.chromeGradient),
-          child: Stack(
-            children: [
-              _field(context),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(26, 22, 26, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _eyebrow(context),
-                    const SizedBox(height: 6),
-                    _title(context),
-                    const SizedBox(height: 12),
-                    Expanded(child: arch),
-                    const SizedBox(height: _medallion / 2 + 8),
-                    _Attribution(
-                      source: AppLocalizations.of(context)!.athkarSource,
-                      color: tokens.onChromeMuted,
-                      mark: tokens.gilt,
-                    ),
-                  ],
-                ),
+    // Below the arch base: the medallion straddles the base with the
+    // source inscribed under it; the page number sits at the start, the
+    // gilt Huda mark at the end.
+    final foot = SizedBox(
+      height: _footHeight,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: -_medallion / 2,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: _RepetitionMedallion(
+                times: content.showRepeat ? content.repeatCount : null,
               ),
-            ],
+            ),
           ),
-        ),
+          Positioned(
+            top: _medallion / 2 + 3,
+            left: 0,
+            right: 0,
+            child: Text(
+              l10n.athkarSource,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: tokens.onChromeMuted),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (spec.count > 1)
+            PositionedDirectional(
+              top: 9,
+              start: 2,
+              child: SharePageMark(
+                index: spec.index,
+                count: spec.count,
+                color: tokens.onChrome,
+                line: tokens.gilt.withValues(alpha: 0.7),
+              ),
+            ),
+          PositionedDirectional(
+            top: 8,
+            end: 2,
+            child: _BrandMark(color: tokens.gilt, logo: 18),
+          ),
+        ],
       ),
     );
-  }
-}
-
-class _DhikrText extends StatelessWidget {
-  const _DhikrText({
-    required this.arabic,
-    required this.translation,
-    required this.fit,
-  });
-
-  final String arabic;
-  final String translation;
-  final AthkarCardFit fit;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          arabic,
-          key: const ValueKey('athkar_share_arabic'),
-          textAlign: TextAlign.center,
-          textDirection: TextDirection.rtl,
-          style: context.type.dhikr.copyWith(
-            fontSize: fit.arabic,
-            color: tokens.onChrome,
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: tokens.chromeGradient),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Ornament(
+              painter: StarFieldPainter(
+                style: gilt.copyWith(
+                  color: tokens.gilt.withValues(alpha: 0.1),
+                  stroke: tokens.stroke.hairline,
+                  render: OrnamentRender.line,
+                ),
+                module: 40,
+              ),
+            ),
           ),
-        ),
-        if (translation.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          _PetalDivider(color: tokens.gilt),
-          const SizedBox(height: 12),
-          Text(
-            translation,
-            textAlign: TextAlign.center,
-            textDirection: shareTextDirection(translation),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontSize: fit.translation,
-              color: tokens.onChromeMuted,
-              height: 1.55,
+          if (story) ..._storyLight(context),
+          Padding(
+            padding: EdgeInsets.fromLTRB(_side, top, _side, bottom),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: arch),
+                foot,
+              ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Story only: the overlay zones carry no text, just soft lantern light
+  /// at the arch head and five-petal rosettes resting in the bottom zone.
+  List<Widget> _storyLight(BuildContext context) {
+    final glow = context.tokens.gilt;
+    return [
+      Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(0, -0.92),
+              radius: 0.55,
+              colors: [glow.withValues(alpha: 0.18), glow.withValues(alpha: 0)],
+            ),
+          ),
+        ),
+      ),
+      Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(0, 1.1),
+              radius: 0.55,
+              colors: [glow.withValues(alpha: 0.1), glow.withValues(alpha: 0)],
+            ),
+          ),
+        ),
+      ),
+      const Positioned(
+        left: 0,
+        right: 0,
+        bottom: 12,
+        child: Center(child: _RosetteRow()),
+      ),
+    ];
+  }
+}
+
+class _RosetteRow extends StatelessWidget {
+  const _RosetteRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final gilt = context.tokens.gilt;
+    Widget rosette(double s, double a) => SizedBox.square(
+      dimension: s,
+      child: Ornament(
+        painter: RosettePainter(
+          style: OrnamentStyle(
+            color: gilt.withValues(alpha: a),
+            render: OrnamentRender.line,
+            stroke: 1,
+          ),
+          count: 5,
+          rings: 1,
+        ),
+      ),
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        rosette(10, 0.35),
+        const SizedBox(width: 14),
+        rosette(18, 0.55),
+        const SizedBox(width: 14),
+        rosette(10, 0.35),
       ],
     );
   }
@@ -271,12 +371,11 @@ class _ArchPanelPainter extends CustomPainter {
 }
 
 class _PetalDivider extends StatelessWidget {
-  const _PetalDivider({required this.color});
-
-  final Color color;
+  const _PetalDivider();
 
   @override
   Widget build(BuildContext context) {
+    final color = context.tokens.gilt;
     final line = Expanded(
       child: Container(height: 1, color: color.withValues(alpha: 0.45)),
     );
@@ -312,13 +411,18 @@ class _PetalDivider extends StatelessWidget {
 class _RepetitionMedallion extends StatelessWidget {
   const _RepetitionMedallion({required this.times});
 
-  final int times;
+  final int? times;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final gilt = OrnamentStyle(
+      color: tokens.gilt,
+      render: OrnamentRender.line,
+      stroke: tokens.stroke.fine,
+    );
     return SizedBox.square(
-      dimension: 64,
+      dimension: AthkarShareStyle._medallion,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -331,26 +435,30 @@ class _RepetitionMedallion extends StatelessWidget {
             ),
           ),
           Positioned.fill(
-            child: Ornament(
-              painter: _StarMedallionPainter(
-                style: OrnamentStyle(
-                  color: tokens.gilt,
-                  render: OrnamentRender.line,
-                  stroke: tokens.stroke.fine,
+            child: Ornament(painter: _StarMedallionPainter(style: gilt)),
+          ),
+          if (times case final count?)
+            Text(
+              '×${context.hudaFormat.number(math.max(1, count))}',
+              key: const ValueKey('athkar_share_repeat'),
+              textDirection: TextDirection.ltr,
+              style: context.hudaFormat.style(
+                Theme.of(
+                  context,
+                ).textTheme.labelLarge!.copyWith(color: tokens.onChrome),
+              ),
+            )
+          else
+            SizedBox.square(
+              dimension: 28,
+              child: Ornament(
+                painter: RosettePainter(
+                  style: gilt,
+                  count: athkarPetals,
+                  rings: 0,
                 ),
               ),
             ),
-          ),
-          Text(
-            '×${context.hudaFormat.number(math.max(1, times))}',
-            key: const ValueKey('athkar_share_repeat'),
-            textDirection: TextDirection.ltr,
-            style: context.hudaFormat.style(
-              Theme.of(
-                context,
-              ).textTheme.labelLarge!.copyWith(color: tokens.onChrome),
-            ),
-          ),
         ],
       ),
     );
@@ -380,40 +488,10 @@ class _StarMedallionPainter extends CustomPainter {
   bool shouldRepaint(_StarMedallionPainter old) => old.style != style;
 }
 
-class _Attribution extends StatelessWidget {
-  const _Attribution({
-    required this.source,
-    required this.color,
-    required this.mark,
-  });
-
-  final String source;
-  final Color color;
-  final Color mark;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      Expanded(
-        child: Text(
-          source,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-      const SizedBox(width: 12),
-      _BrandMark(color: mark, logo: 22),
-    ],
-  );
-}
-
 class _BrandMark extends StatelessWidget {
   const _BrandMark({required this.color, required this.logo});
 
   final Color color;
-
   final double logo;
 
   @override
@@ -440,7 +518,6 @@ class _GiltLogo extends StatelessWidget {
   const _GiltLogo({required this.color, required this.height});
 
   final Color color;
-
   final double height;
 
   static const _glyphWidth = 830 / 1024;
@@ -486,77 +563,5 @@ class _GiltLogo extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-@immutable
-class AthkarCardFit {
-  const AthkarCardFit._({
-    required this.arabic,
-    required this.translation,
-    required this.sun,
-    required this.gap,
-  });
-
-  factory AthkarCardFit.card({
-    required String arabic,
-    required String translation,
-  }) {
-    const gap = 18.0;
-    final text = _Text(arabic, translation);
-    for (final (sun, from, to) in [(76.0, 34.0, 30.0), (52.0, 29.5, 22.0)]) {
-      for (var size = from; size >= to; size -= 0.5) {
-        final t = (size * 0.55).clamp(13.0, 16.0);
-        final fixed = sun / 2 + 4 + 1.5 + gap;
-        if (fixed + text.height(_cardRoom.width, size, t) <= _cardRoom.height) {
-          return AthkarCardFit._(
-            arabic: size,
-            translation: t,
-            sun: sun,
-            gap: gap,
-          );
-        }
-      }
-    }
-    return const AthkarCardFit._(
-      arabic: 22,
-      translation: 13,
-      sun: 76,
-      gap: gap,
-    );
-  }
-
-  final double arabic;
-  final double translation;
-
-  final double sun;
-
-  final double gap;
-
-  static const _cardRoom = Size(308, 172);
-}
-
-class _Text {
-  _Text(String arabic, this.translation)
-    : letters = arabic.replaceAll(_harakat, '').length;
-
-  final int letters;
-  final String translation;
-
-  static final _harakat = RegExp('[\u064B-\u065F\u0670\u06D6-\u06ED]');
-
-  static int _lines(int chars, double em, double size, double width) =>
-      math.max(1, (chars * em * size * 1.08 / width).ceil());
-
-  double height(double width, double arabic, double translation) {
-    var h = _lines(letters, 0.37, arabic, width) * arabic * 1.9;
-    if (this.translation.isNotEmpty) {
-      h +=
-          42 +
-          _lines(this.translation.length, 0.45, translation, width) *
-              translation *
-              1.55;
-    }
-    return h;
   }
 }

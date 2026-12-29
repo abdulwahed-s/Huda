@@ -1,18 +1,75 @@
-import 'dart:async';
-
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/data/models/athkar_detail_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
-import 'package:huda/presentation/widgets/athkar%20details/athkar_share_card.dart';
-import 'package:huda/presentation/widgets/design/huda_motion.dart';
-import 'package:huda/presentation/widgets/design/huda_sheet.dart';
-import 'package:huda/presentation/widgets/design/huda_toast.dart';
+import 'package:huda/presentation/widgets/athkar%20details/athkar_count_notes.dart';
 import 'package:huda/presentation/widgets/share/huda_share_sheet.dart';
-import 'package:huda/presentation/widgets/share/share_image_capture.dart';
-import 'package:huda/presentation/widgets/share/share_image_saver.dart';
+import 'package:huda/presentation/widgets/share/share_style.dart';
+import 'package:huda/presentation/widgets/share/styles/catalogue.dart';
 import 'package:share_plus/share_plus.dart';
+
+// Pair ordinary parentheses first. Only adjacent pairs with matching depths
+// form a Hisn quotation. Some records also contain an orphan double delimiter.
+String _quoted(String text) {
+  final stack = <int>[];
+  final pairs = <int, int>{};
+  for (var i = 0; i < text.length; i++) {
+    if (text[i] == '(') stack.add(i);
+    if (text[i] == ')' && stack.isNotEmpty) {
+      final open = stack.removeLast();
+      pairs[open] = i;
+      pairs[i] = open;
+    }
+  }
+  final result = StringBuffer();
+  final closes = <int>{};
+  for (var i = 0; i < text.length; i++) {
+    final c = text[i];
+    if (closes.contains(i)) {
+      result.write('»');
+      i++;
+      continue;
+    }
+    if ((c == '(' || c == ')') && i + 1 < text.length && text[i + 1] == c) {
+      final end = pairs[i];
+      if (end == null && pairs[i + 1] == null) {
+        i++;
+        continue;
+      }
+      if (c == '(' && end != null && pairs[i + 1] == end - 1) {
+        result.write('«');
+        closes.add(end - 1);
+        i++;
+        continue;
+      }
+    }
+    result.write(c);
+  }
+  return result.toString();
+}
+
+AthkarShareContent athkarImageContent({
+  required String chapter,
+  required String arabic,
+  required String translation,
+  required bool showTranslation,
+  required int repeat,
+}) {
+  // Decide on both original texts before changing the quote delimiters.
+  final image = AthkarCountNotes.decide([arabic, translation], repeat: repeat);
+  return AthkarShareContent(
+    chapter: chapter,
+    repeatCount: repeat,
+    showRepeat: image.showRepeat,
+    texts: [
+      ShareText(ShareTextKind.dhikr, _quoted(image.texts.first)),
+      if (showTranslation)
+        ShareText(ShareTextKind.translation, _quoted(image.texts[1])),
+    ],
+  );
+}
 
 Future<void> shareAthkar(
   BuildContext context, {
@@ -22,10 +79,9 @@ Future<void> shareAthkar(
   required String titleEn,
 }) {
   final l10n = AppLocalizations.of(context)!;
-  return showHudaSheet<void>(
+  return showQuickShareSheet(
     context: context,
     title: l10n.shareDhikr,
-    maxDialogWidth: 760,
     builder: (_) => AthkarShareSheet(
       screenContext: context,
       dhikr: dhikr,
@@ -59,42 +115,6 @@ class AthkarShareSheet extends StatefulWidget {
 class _AthkarShareSheetState extends State<AthkarShareSheet> {
   bool? _withTranslation;
 
-  final _renders = <bool, Future<Uint8List>>{};
-  Timer? _ahead;
-
-  @override
-  void initState() {
-    super.initState();
-    _renderAhead(const Duration(milliseconds: 450));
-  }
-
-  @override
-  void dispose() {
-    _ahead?.cancel();
-    super.dispose();
-  }
-
-  void _renderAhead([Duration delay = const Duration(milliseconds: 300)]) {
-    _ahead?.cancel();
-    _ahead = Timer(delay, () {
-      if (mounted) _render().ignore();
-    });
-  }
-
-  Future<Uint8List> _render() {
-    _ahead?.cancel();
-    final key = _showTranslation;
-    final rendered = _renders[key];
-    if (rendered != null) return rendered;
-    final render = ShareImageCapture.capturePng(
-      context: widget.screenContext,
-      card: _card,
-    );
-    _renders[key] = render;
-    render.then<void>((_) {}, onError: (Object _) => _renders.remove(key));
-    return render;
-  }
-
   String get _translation => (widget.dhikr.translatedText ?? '').trim();
 
   bool get _arabicUi => Localizations.localeOf(context).languageCode == 'ar';
@@ -106,67 +126,41 @@ class _AthkarShareSheetState extends State<AthkarShareSheet> {
       ? widget.title
       : widget.titleEn;
 
-  AthkarShareCard get _card => AthkarShareCard(
-    key: ValueKey(_showTranslation),
-    title: _chapter,
-    arabicText: widget.dhikr.arabicText ?? '',
-    translatedText: _showTranslation ? _translation : null,
-    repeatCount: widget.dhikr.repeat ?? 1,
+  /// The image drops repeat-count notes («(ثلاث مرات)», "(three times)")
+  /// only where the ×N medallion says the same; shared and copied text keep
+  /// them.
+  AthkarShareContent get _content => athkarImageContent(
+    chapter: _chapter,
+    arabic: widget.dhikr.arabicText ?? '',
+    translation: _translation,
+    showTranslation: _showTranslation,
+    repeat: widget.dhikr.repeat ?? 1,
   );
 
-  String get _text {
+  String _text({required bool showRepeat}) {
     final l10n = AppLocalizations.of(context)!;
+    final original = [widget.dhikr.arabicText ?? '', if (_showTranslation) _translation];
+    // The image can replace a trailing note with a badge. Text keeps the
+    // note and only needs a generated count if no visible note replaced it.
+    final decision = AthkarCountNotes.decide(
+      original,
+      repeat: widget.dhikr.repeat ?? 1,
+    );
     return [
-      widget.dhikr.arabicText ?? '',
-      if (_showTranslation) _translation,
-      context.hudaFormat.localize(l10n.athkarShareRepeatCount(widget.dhikr.repeat ?? 0)),
-      l10n.sharedViaHuda,
+      ...original,
+      if (showRepeat && listEquals(original, decision.texts))
+        context.hudaFormat.localize(
+          l10n.athkarShareRepeatCount(widget.dhikr.repeat ?? 0),
+        ),
+      l10n.shareDownload,
     ].join('\n\n');
   }
 
-  String get _fileName => 'athkar_${widget.index}';
-
-  Future<void> _shareImage() async {
-    final shown = Stopwatch()..start();
-    final l10n = AppLocalizations.of(context)!;
-    final screen = widget.screenContext;
-    void failed(Object _) {
-      if (screen.mounted) {
-        showHudaToast(
-          screen,
-          message: l10n.failedToShareImage,
-          kind: HudaToastKind.failed,
-        );
-      }
-    }
-
-    final Uint8List png;
-    try {
-      png = await _render();
-    } catch (error) {
-      failed(error);
-      return;
-    }
-    if (!screen.mounted) return;
-    unawaited(
-      ShareImageCapture.sharePng(
-        context: screen,
-        pngBytes: png,
-        fileName: '$_fileName.png',
-        text: '$_chapter\n\n${l10n.sharedViaHuda}',
-      ).catchError(failed),
-    );
-    final rest = _loadingHold - shown.elapsed;
-    if (rest > Duration.zero) await Future<void>.delayed(rest);
-  }
-
-  static const _loadingHold = Duration(milliseconds: 900);
-
-  void _shareText() {
+  void _shareText(String text) {
     final size = MediaQuery.sizeOf(context);
     SharePlus.instance.share(
       ShareParams(
-        text: _text,
+        text: text,
         sharePositionOrigin: Rect.fromCenter(
           center: Offset(size.width / 2, size.height / 2),
           width: 1,
@@ -176,44 +170,30 @@ class _AthkarShareSheetState extends State<AthkarShareSheet> {
     );
   }
 
-  Future<ShareImageSaveResult> _saveImage() async {
-    try {
-      final png = await _render();
-      return ShareImageSaver.save(png, name: _fileName);
-    } catch (_) {
-      return ShareImageSaveResult.failed;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final controls = _translation.isEmpty
+    final toggle = _translation.isEmpty
         ? null
-        : HudaTickOption(
-            key: const ValueKey('athkar_share_translation'),
-            label: l10n.shareIncludeTranslation,
+        : ShareToggle(
+            label: l10n.translation,
             icon: Icons.translate_rounded,
             value: _showTranslation,
-            onChanged: (value) {
-              HudaHaptics.selection(context);
-              setState(() => _withTranslation = value);
-              _renderAhead();
-            },
+            onChanged: (value) => setState(() => _withTranslation = value),
           );
+    final content = _content;
+    final text = _text(showRepeat: content.showRepeat);
     return HudaShareSheetBody(
-      card: _card,
-      cardWidth: AthkarShareCard.width,
-      cardAspect: AthkarShareCard.cardRatio(
-        arabic: widget.dhikr.arabicText ?? '',
-        translation: _showTranslation ? _translation : null,
-      ),
+      captureContext: widget.screenContext,
+      content: content,
+      style: ShareCatalogue.fallback(ShareContentKind.athkar),
+      catalogue: true,
+      fileName: 'athkar_${widget.index}',
+      imageText: '$_chapter\n\n${l10n.shareDownload}',
       previewLabel: l10n.shareDhikr,
-      controls: controls,
-      onShareImage: _shareImage,
-      onShareText: _shareText,
-      onCopyText: () => Clipboard.setData(ClipboardData(text: _text)),
-      onSaveImage: _saveImage,
+      toggle: toggle,
+      onShareText: () => _shareText(text),
+      onCopyText: () => Clipboard.setData(ClipboardData(text: text)),
     );
   }
 }
