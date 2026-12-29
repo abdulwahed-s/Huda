@@ -6,333 +6,524 @@ import 'package:huda/data/models/counseling_response_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/huda_ai/huda_ai_identity.dart';
-import 'package:huda/presentation/widgets/huda_ai/huda_ai_text.dart';
 import 'package:huda/presentation/widgets/share/share_image_frame.dart';
+import 'package:huda/presentation/widgets/share/share_pagination.dart';
+import 'package:huda/presentation/widgets/share/share_style.dart';
 
-class HudaAiShareCard extends StatelessWidget {
-  const HudaAiShareCard({super.key, required this.messageText, this.question});
-
-  final String messageText;
-
-  final String? question;
-
-  static const double width = BrandedShareFrame.width;
-
-  static double cardRatio({required String answer, String? question}) {
-    final text =
-        _lines(answer, 15) * 15 * 1.55 +
-        (question == null ? 0 : _lines(question, 17) * 17 * 1.35 + 40);
-    return math.max(width, _chrome + text) / width;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final question = this.question;
-    return _NoorPage(
-      eyebrow: l10n.hudaAI,
-      asked: question == null || question.trim().isEmpty
-          ? null
-          : (l10n.hudaAiYouAsked, question.trim()),
-      sections: [
-        Builder(
-          builder: (context) => HudaAiMarkdown(
-            messageText,
-            selectable: false,
-            key: const ValueKey('huda_ai_share_answer'),
-            body: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(height: 1.55),
-          ),
+/// A Huda AI answer as share content: the question, then the answer's
+/// markdown as paragraphs, headings and list items.
+HudaAiShareContent hudaAiAnswerContent(
+  AppLocalizations l10n, {
+  required String answer,
+  String? question,
+}) {
+  final asked = question?.trim() ?? '';
+  return HudaAiShareContent(
+    texts: [
+      if (asked.isNotEmpty) ...[
+        ShareText(ShareTextKind.label, l10n.hudaAiYouAsked, keepWithNext: true),
+        ShareText(
+          ShareTextKind.question,
+          asked,
+          lead: ShareLead.line,
+          keepWithNext: true,
         ),
       ],
-    );
-  }
+      ...hudaAiMarkdownTexts(answer),
+    ],
+  );
 }
 
-class CounselingShareCard extends StatelessWidget {
-  const CounselingShareCard({super.key, required this.response, this.feeling});
-
-  final CounselingResponse response;
-  final String? feeling;
-
-  static const double width = BrandedShareFrame.width;
-
-  static double cardRatio(CounselingResponse response, {String? feeling}) {
-    double arabic(String s) => s.isEmpty ? 0 : _lines(s, 20) * 20 * 2 + 40;
-    double latin(String s) => s.isEmpty ? 0 : _lines(s, 15) * 15 * 1.55 + 20;
-    final text =
-        latin(response.counselingText) +
-        arabic(response.ayah) +
-        latin(response.ayahTranslation) +
-        arabic(response.duaa) +
-        latin(response.duaaTranslation) +
-        (feeling == null ? 0 : _lines(feeling, 17) * 17 * 1.35 + 40) +
-        3 * 70;
-    return math.max(width, _chrome + text) / width;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final feeling = this.feeling;
-    final r = response;
-    return _NoorPage(
-      eyebrow: '${l10n.hudaAI} · ${l10n.counseling}',
-      asked: feeling == null || feeling.trim().isEmpty
-          ? null
-          : (l10n.hudaAiYouShared, feeling.trim()),
-      sections: [
-        if (r.counselingText.trim().isNotEmpty)
-          _Section(
-            title: l10n.guidance,
-            children: [_Latin(r.counselingText.trim())],
+/// A counselling response as share content: what the person shared, then
+/// guidance, Quranic wisdom and a du'a as titled sections.
+HudaAiShareContent hudaAiCounselContent(
+  AppLocalizations l10n,
+  CounselingResponse r, {
+  String? feeling,
+}) {
+  final shared = feeling?.trim() ?? '';
+  final sections = <List<ShareText>>[
+    if (r.counselingText.trim().isNotEmpty)
+      [
+        ShareText(ShareTextKind.heading, l10n.guidance, keepWithNext: true),
+        ...hudaAiMarkdownTexts(r.counselingText.trim(), lead: ShareLead.line),
+      ],
+    if (r.ayah.trim().isNotEmpty)
+      [
+        ShareText(
+          ShareTextKind.heading,
+          l10n.quranicWisdom,
+          keepWithNext: true,
+        ),
+        ShareText(ShareTextKind.ayah, r.ayah.trim(), lead: ShareLead.line),
+        if (r.ayahTranslation.trim().isNotEmpty)
+          ShareText(
+            ShareTextKind.translation,
+            r.ayahTranslation.trim(),
+            lead: ShareLead.line,
           ),
-        if (r.ayah.trim().isNotEmpty)
-          _Section(
-            title: l10n.quranicWisdom,
-            children: [
-              _Arabic(r.ayah.trim()),
-              if (r.ayahTranslation.trim().isNotEmpty)
-                _Latin(r.ayahTranslation.trim(), centered: true),
-              if (r.ayahReference.trim().isNotEmpty)
-                _Reference(r.ayahReference.trim()),
-            ],
-          ),
-        if (r.duaa.trim().isNotEmpty)
-          _Section(
-            title: l10n.duaa,
-            children: [
-              _Arabic(r.duaa.trim()),
-              if (r.duaaTranslation.trim().isNotEmpty)
-                _Latin(r.duaaTranslation.trim(), centered: true),
-            ],
+        if (r.ayahReference.trim().isNotEmpty)
+          ShareText(
+            ShareTextKind.label,
+            r.ayahReference.trim(),
+            lead: ShareLead.line,
           ),
       ],
+    if (r.duaa.trim().isNotEmpty)
+      [
+        ShareText(ShareTextKind.heading, l10n.duaa, keepWithNext: true),
+        ShareText(ShareTextKind.dhikr, r.duaa.trim(), lead: ShareLead.line),
+        if (r.duaaTranslation.trim().isNotEmpty)
+          ShareText(
+            ShareTextKind.translation,
+            r.duaaTranslation.trim(),
+            lead: ShareLead.line,
+          ),
+      ],
+  ];
+  return HudaAiShareContent(
+    counsel: true,
+    texts: [
+      if (shared.isNotEmpty) ...[
+        ShareText(
+          ShareTextKind.label,
+          l10n.hudaAiYouShared,
+          keepWithNext: true,
+        ),
+        ShareText(
+          ShareTextKind.question,
+          shared,
+          lead: ShareLead.line,
+          keepWithNext: true,
+        ),
+      ],
+      for (var i = 0; i < sections.length; i++)
+        for (var j = 0; j < sections[i].length; j++)
+          j == 0 && (i > 0 || shared.isNotEmpty)
+              ? _withLead(
+                  sections[i][j],
+                  i > 0 ? ShareLead.divider : ShareLead.paragraph,
+                )
+              : sections[i][j],
+    ],
+  );
+}
+
+ShareText _withLead(ShareText t, ShareLead lead) => ShareText(
+  t.kind,
+  t.text,
+  runs: t.runs,
+  lead: lead,
+  marker: t.marker,
+  quiet: t.quiet,
+  keepWithNext: t.keepWithNext,
+);
+
+/// Markdown (as Huda AI writes it) to share texts: paragraphs, headings and
+/// list items, with bold and italic runs. Links keep their text; code
+/// keeps its characters.
+List<ShareText> hudaAiMarkdownTexts(
+  String data, {
+  ShareLead lead = ShareLead.paragraph,
+}) {
+  final out = <ShareText>[];
+  final paragraph = <String>[];
+  var list = false;
+  var code = false;
+  ShareLead next() => out.isEmpty ? lead : ShareLead.paragraph;
+  void flush() {
+    if (paragraph.isEmpty) return;
+    out.add(
+      ShareText(
+        ShareTextKind.prose,
+        '',
+        runs: _inline(paragraph.join(' ')),
+        lead: next(),
+      ),
     );
+    paragraph.clear();
+    list = false;
   }
+
+  final heading = RegExp(r'^#{1,6}\s+(.*?)\s*#*$');
+  final bullet = RegExp(r'^[-*+•]\s+(.*)$');
+  final numbered = RegExp(r'^(\d+)[.)]\s+(.*)$');
+  final quote = RegExp(r'^>\s?(.*)$');
+  final rule = RegExp(r'^(?:-{3,}|\*{3,}|_{3,})$');
+  for (final raw in data.replaceAll('\r\n', '\n').split('\n')) {
+    final line = raw.trim();
+    if (line.startsWith('```')) {
+      flush();
+      code = !code;
+      continue;
+    }
+    if (code) {
+      if (line.isNotEmpty) paragraph.add(line);
+      continue;
+    }
+    if (line.isEmpty || rule.hasMatch(line)) {
+      flush();
+      continue;
+    }
+    if (heading.firstMatch(line) case final m?) {
+      flush();
+      out.add(
+        ShareText(
+          ShareTextKind.heading,
+          '',
+          runs: _inline(m.group(1)!),
+          lead: next(),
+          keepWithNext: true,
+        ),
+      );
+      continue;
+    }
+    final item = bullet.firstMatch(line);
+    final number = item == null ? numbered.firstMatch(line) : null;
+    if (item != null || number != null) {
+      final wasList = list;
+      flush();
+      out.add(
+        ShareText(
+          ShareTextKind.prose,
+          '',
+          runs: _inline(item?.group(1) ?? number!.group(2)!),
+          lead: wasList ? ShareLead.line : next(),
+          marker: item != null ? '•' : '${number!.group(1)}.',
+        ),
+      );
+      list = true;
+      continue;
+    }
+    if (list && raw.startsWith(RegExp(r'\s{2,}')) && out.isNotEmpty) {
+      // A list item's continuation line.
+      final last = out.removeLast();
+      out.add(
+        ShareText(
+          last.kind,
+          '',
+          runs: [...last.runs!, const ShareTextRun(' '), ..._inline(line)],
+          lead: last.lead,
+          marker: last.marker,
+        ),
+      );
+      continue;
+    }
+    list = false;
+    paragraph.add(quote.firstMatch(line)?.group(1) ?? line);
+  }
+  flush();
+  return out;
 }
 
-const double _margin = 28;
-const double _chrome = 250;
+final _inlinePattern = RegExp(
+  r'\*\*(.+?)\*\*|__(.+?)__|(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?!\w)|`([^`]+)`|\[([^\]]+)\]\([^)]*\)',
+);
 
-int _lines(String text, double size) {
-  const room = BrandedShareFrame.width - 2 * _margin;
-  return math.max(1, (text.length * 0.5 * size / room).ceil()) +
-      '\n'.allMatches(text).length;
+List<ShareTextRun> _inline(String text) {
+  final runs = <ShareTextRun>[];
+  var at = 0;
+  for (final m in _inlinePattern.allMatches(text)) {
+    if (m.start > at) runs.add(ShareTextRun(text.substring(at, m.start)));
+    if (m.group(1) ?? m.group(2) case final strong?) {
+      runs.add(ShareTextRun(strong, const {ShareMark.strong}));
+    } else if (m.group(3) case final em?) {
+      runs.add(ShareTextRun(em, const {ShareMark.emphasis}));
+    } else {
+      runs.add(ShareTextRun(m.group(4) ?? m.group(5)!));
+    }
+    at = m.end;
+  }
+  if (at < text.length) runs.add(ShareTextRun(text.substring(at)));
+  return runs.isEmpty ? [ShareTextRun(text)] : runs;
 }
 
-class _NoorPage extends StatelessWidget {
-  const _NoorPage({
-    required this.eyebrow,
-    required this.asked,
-    required this.sections,
-  });
-
-  final String eyebrow;
-  final (String, String)? asked;
-  final List<Widget> sections;
+/// The Huda AI share look (its house style, kept): a calm page lit by noor
+/// motes in the top corner, the gilt eyebrow, the question, the answer, and
+/// the AI disclaimer with the Huda mark at the foot.
+class HudaAiShareStyle extends ShareStyle {
+  const HudaAiShareStyle();
 
   @override
-  Widget build(BuildContext context) {
+  String get id => 'huda-ai-noor';
+
+  @override
+  bool fits(ShareContent content) => content is HudaAiShareContent;
+
+  static const _margin = 28.0;
+
+  /// The question column leaves the top corner to the noor.
+  static const _questionEnd = 76.0;
+  static const _listIndent = 22.0;
+  static const _sacredMax = 26.0;
+  static const _foot = 40.0;
+
+  double _gap(ShareContent content, int index) {
+    final text = content.texts[index];
+    if (index > 0 && content.texts[index - 1].kind == ShareTextKind.question) {
+      return 22;
+    }
+    return switch (text.lead) {
+      ShareLead.divider => 18 + 14 + 18,
+      ShareLead.paragraph => text.kind == ShareTextKind.heading ? 16 : 12,
+      ShareLead.line => switch (text.kind) {
+        ShareTextKind.question => 4,
+        _ when text.marker != null => 6,
+        _ => 10,
+      },
+    };
+  }
+
+  @override
+  ShareBlock block(
+    BuildContext context,
+    ShareFormat format,
+    ShareContent content,
+    int index,
+  ) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final type = theme.textTheme;
+    final text = content.texts[index];
+    final role = shareRoleOf(text);
+    final rtl = text.direction == TextDirection.rtl;
+    TextStyle? mark(Set<ShareMark> marks) => marks.isEmpty
+        ? null
+        : TextStyle(
+            fontWeight: marks.contains(ShareMark.strong)
+                ? FontWeight.w700
+                : null,
+            fontStyle: marks.contains(ShareMark.emphasis) && !rtl
+                ? FontStyle.italic
+                : null,
+          );
+    final runs = text.runs == null
+        ? null
+        : [for (final r in text.runs!) ShareRun(r.text, mark(r.marks))];
+    ShareBlock fixed(
+      TextStyle? style, {
+      double insetEnd = 0,
+      TextAlign? align,
+    }) {
+      final resolved = shareResolve(context, style);
+      return ShareBlock(
+        role: role,
+        text: text.text,
+        runs: runs,
+        direction: text.direction,
+        textAlign: align ?? TextAlign.start,
+        range: SizeRange.fixed(resolved.fontSize ?? 14),
+        gapBefore: _gap(content, index),
+        keepWithNext: text.keepWithNext,
+        insetEnd: insetEnd,
+        style: (s) => resolved.copyWith(fontSize: s),
+      );
+    }
+
+    final counsel = (content as HudaAiShareContent).counsel;
+    switch (text.kind) {
+      case ShareTextKind.label
+          when index + 1 < content.texts.length &&
+              content.texts[index + 1].kind == ShareTextKind.question:
+        return fixed(
+          type.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+          insetEnd: _questionEnd,
+        );
+      case ShareTextKind.label:
+        return fixed(
+          type.labelMedium?.copyWith(color: scheme.tertiary),
+          align: TextAlign.center,
+        );
+      case ShareTextKind.question:
+        return fixed(
+          type.titleMedium?.copyWith(color: scheme.onSurface),
+          insetEnd: _questionEnd,
+        );
+      case ShareTextKind.heading:
+        return fixed(
+          counsel
+              ? type.labelLarge?.copyWith(color: scheme.primary)
+              : type.titleSmall?.copyWith(color: scheme.onSurface),
+        );
+      case ShareTextKind.ayah || ShareTextKind.dhikr || ShareTextKind.hadith:
+        final arabic = shareResolve(
+          context,
+          context.type.hadith.copyWith(height: 2, color: scheme.onSurface),
+        );
+        final scale = ShareTypeScale.of(format, ShareTextRole.sacred);
+        return ShareBlock(
+          role: ShareTextRole.sacred,
+          text: text.text,
+          direction: TextDirection.rtl,
+          range: SizeRange(scale.min, math.min(scale.max, _sacredMax)),
+          gapBefore: _gap(content, index),
+          style: (s) => arabic.copyWith(fontSize: s),
+        );
+      default:
+        final translation = text.kind == ShareTextKind.translation;
+        final body = shareResolve(
+          context,
+          type.bodyMedium?.copyWith(
+            height: role == ShareTextRole.arabicProse ? 1.8 : 1.55,
+            color: translation ? scheme.onSurfaceVariant : scheme.onSurface,
+          ),
+        );
+        return ShareBlock(
+          role: role,
+          text: text.text,
+          runs: runs,
+          direction: text.direction,
+          textAlign: translation ? TextAlign.center : TextAlign.start,
+          range: ShareTypeScale.of(format, role),
+          gapBefore: _gap(content, index),
+          keepWithNext: text.keepWithNext,
+          insetStart: text.marker == null ? 0 : _listIndent,
+          noCutAt: shareLeadNoCut(text),
+          style: (s) => body.copyWith(fontSize: s),
+        );
+    }
+  }
+
+  @override
+  Widget separator(
+    BuildContext context,
+    ShareContent content,
+    int index,
+    double height,
+  ) => content.texts[index].lead == ShareLead.divider
+      ? const Center(child: HudaAiMoteDivider())
+      : const SizedBox.shrink();
+
+  @override
+  Widget marker(
+    BuildContext context,
+    ShareBlock block,
+    double size,
+    String marker,
+  ) => Text(
+    marker,
+    textScaler: TextScaler.noScaling,
+    style: block
+        .style(size)
+        .copyWith(
+          color: marker == '•' ? context.tokens.ornament : null,
+          fontWeight: marker == '•' ? null : FontWeight.w700,
+        ),
+  );
+
+  @override
+  Widget page(BuildContext context, SharePageSpec spec, Widget text) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context)!;
     final dark = theme.brightness == Brightness.dark;
+    final format = spec.format;
+    final counsel = (spec.content as HudaAiShareContent).counsel;
+    final eyebrow = counsel
+        ? '${l10n.hudaAI} · ${l10n.counseling}'
+        : l10n.hudaAI;
     final page = dark
         ? scheme.surfaceContainerLow
         : scheme.surfaceContainerLowest;
-    final asked = this.asked;
-    return MediaQuery.withNoTextScaling(
-      child: Material(
-        type: MaterialType.transparency,
-        child: Container(
-          width: HudaAiShareCard.width,
-          constraints: const BoxConstraints(minHeight: HudaAiShareCard.width),
-          decoration: BoxDecoration(
-            color: page,
-            gradient: RadialGradient(
-              center: AlignmentDirectional.topEnd.resolve(
-                Directionality.of(context),
-              ),
-              radius: 1.1,
-              colors: [
-                Color.alphaBlend(
-                  tokens.ornament.withValues(alpha: dark ? 0.12 : 0.08),
-                  page,
+    final square = format == ShareFormat.square;
+    // The full noor only where the question column leaves its corner free
+    // (the first page of an answer with a question); later pages start
+    // with full-width text, so the light draws back into the corner.
+    final texts = spec.content.texts;
+    final corner =
+        spec.index == 0 &&
+        texts.length > 1 &&
+        texts[1].kind == ShareTextKind.question;
+    final noor = corner ? 250.0 : 150.0;
+    // Story: the eyebrow starts below the 250 px line, and the foot (with
+    // the AI disclaimer, which must stay readable) ends on the 400 px line.
+    final top = math.max(square ? 24.0 : 32.0, format.safeTop);
+    final bottom = math.max(square ? 18.0 : 24.0, format.safeBottom);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: page,
+        gradient: RadialGradient(
+          center: AlignmentDirectional.topEnd.resolve(
+            Directionality.of(context),
+          ),
+          radius: 1.1,
+          colors: [
+            Color.alphaBlend(
+              tokens.ornament.withValues(alpha: dark ? 0.12 : 0.08),
+              page,
+            ),
+            page,
+          ],
+        ),
+      ),
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            top: corner ? -96 : -78,
+            end: corner ? -96 : -78,
+            child: Ornament(
+              size: Size.square(noor),
+              painter: HudaAiNoorPainter(style: OrnamentStyle.of(context)),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(_margin, top, _margin, bottom),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  eyebrow.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.type.eyebrow.copyWith(color: scheme.tertiary),
                 ),
-                page,
+                SizedBox(height: square ? 14 : 20),
+                Expanded(
+                  child: Align(alignment: Alignment.topCenter, child: text),
+                ),
+                SizedBox(height: square ? 14 : 20),
+                SizedBox(
+                  height: _foot,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (spec.count > 1) ...[
+                        SharePageMark(
+                          index: spec.index,
+                          count: spec.count,
+                          color: scheme.onSurfaceVariant,
+                          line: tokens.ornament.withValues(alpha: 0.7),
+                        ),
+                        const SizedBox(width: 12),
+                      ],
+                      Expanded(
+                        child: Text(
+                          l10n.aiGeneratedDisclaimer,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      _Logo(ink: scheme.primary),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-          child: Stack(
-            children: [
-              PositionedDirectional(
-                top: -96,
-                end: -96,
-                child: Ornament(
-                  size: const Size.square(250),
-                  painter: HudaAiNoorPainter(style: OrnamentStyle.of(context)),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(_margin, 32, _margin, 24),
-                child: IntrinsicHeight(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: HudaAiShareCard.width - 56,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          eyebrow.toUpperCase(),
-                          style: context.type.eyebrow.copyWith(
-                            color: scheme.tertiary,
-                          ),
-                        ),
-                        if (asked != null) ...[
-                          const SizedBox(height: 20),
-                          FractionallySizedBox(
-                            alignment: AlignmentDirectional.centerStart,
-                            widthFactor: 0.74,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  asked.$1,
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  asked.$2,
-                                  key: const ValueKey('huda_ai_share_asked'),
-                                  textDirection: hudaAiTextDirection(asked.$2),
-                                  maxLines: 5,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: scheme.onSurface,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 22),
-                        for (var i = 0; i < sections.length; i++) ...[
-                          if (i > 0)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 18),
-                              child: HudaAiMoteDivider(),
-                            ),
-                          sections[i],
-                        ],
-                        const Spacer(),
-                        const SizedBox(height: 24),
-                        _Foot(
-                          color: scheme.onSurfaceVariant,
-                          ink: scheme.primary,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children});
+class _Logo extends StatelessWidget {
+  const _Logo({required this.ink});
 
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          title,
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.primary,
-          ),
-        ),
-        for (final child in children) ...[const SizedBox(height: 10), child],
-      ],
-    );
-  }
-}
-
-class _Latin extends StatelessWidget {
-  const _Latin(this.text, {this.centered = false});
-
-  final String text;
-  final bool centered;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Text(
-      text,
-      textAlign: centered ? TextAlign.center : TextAlign.start,
-      textDirection: hudaAiTextDirection(text),
-      style: theme.textTheme.bodyMedium?.copyWith(
-        height: 1.55,
-        color: centered
-            ? theme.colorScheme.onSurfaceVariant
-            : theme.colorScheme.onSurface,
-      ),
-    );
-  }
-}
-
-class _Arabic extends StatelessWidget {
-  const _Arabic(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    textAlign: TextAlign.center,
-    textDirection: TextDirection.rtl,
-    style: context.type.hadith.copyWith(
-      fontSize: 20,
-      height: 2,
-      color: Theme.of(context).colorScheme.onSurface,
-    ),
-  );
-}
-
-class _Reference extends StatelessWidget {
-  const _Reference(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    textAlign: TextAlign.center,
-    textDirection: hudaAiTextDirection(text),
-    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-      color: Theme.of(context).colorScheme.tertiary,
-    ),
-  );
-}
-
-class _Foot extends StatelessWidget {
-  const _Foot({required this.color, required this.ink});
-
-  final Color color;
   final Color ink;
 
   static const _glyphWidth = 830 / 1024;
@@ -341,46 +532,32 @@ class _Foot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
     const side = _height / _glyphHeight;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return Column(
+      key: const ValueKey('huda_ai_share_logo'),
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: Text(
-            l10n.aiGeneratedDisclaimer,
-            style: theme.textTheme.bodySmall?.copyWith(color: color),
-          ),
-        ),
-        const SizedBox(width: 20),
-        Column(
-          key: const ValueKey('huda_ai_share_logo'),
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: side * _glyphWidth,
-              height: _height,
-              child: OverflowBox(
-                maxWidth: side,
-                maxHeight: side,
-                child: ColorFiltered(
-                  colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
-                  child: Image.asset(
-                    BrandedShareFrame.logoAsset,
-                    width: side,
-                    height: side,
-                    filterQuality: FilterQuality.medium,
-                  ),
-                ),
+        SizedBox(
+          width: side * _glyphWidth,
+          height: _height,
+          child: OverflowBox(
+            maxWidth: side,
+            maxHeight: side,
+            child: ColorFiltered(
+              colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
+              child: Image.asset(
+                BrandedShareFrame.logoAsset,
+                width: side,
+                height: side,
+                filterQuality: FilterQuality.medium,
               ),
             ),
-            const SizedBox(height: 3),
-            Text(
-              'Huda',
-              style: theme.textTheme.labelSmall?.copyWith(color: ink),
-            ),
-          ],
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          'Huda',
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: ink),
         ),
       ],
     );
