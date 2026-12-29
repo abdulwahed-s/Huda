@@ -14,6 +14,7 @@ import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/hijri_calendar/hijri_calendar_cubit.dart';
 import 'package:huda/data/models/hijri_event.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/cards/card_invitation.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
@@ -263,6 +264,8 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreenNew> {
           occasions: IslamicCalendarEvents.forDate(_selected),
         ),
       ),
+      if (calendarCards(_selected) case final ids when ids.isNotEmpty)
+        CardEntry(ids: ids),
       SizedBox(height: space.lg),
       HudaReveal(
         index: 2,

@@ -10,6 +10,7 @@ import 'package:huda/core/layout/window_class.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/ramadan/ramadan_cubit.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/cards/card_invitation.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_states.dart';
@@ -62,14 +63,23 @@ class _RamadanScreenState extends State<RamadanScreen> {
     stateKey: state is RamadanLoaded,
     child: state is RamadanLoaded
         ? HudaReveal(
-            child: RamadanPlate(
-              isRamadan: state.isRamadan,
-              currentDay: state.currentDay,
-              daysUntilRamadan: state.daysUntilRamadan,
-              hijriYear: state.hijriYear,
-              fajrTime: state.fajrTime,
-              maghribTime: state.maghribTime,
-              clock: widget.debugClock,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RamadanPlate(
+                  isRamadan: state.isRamadan,
+                  currentDay: state.currentDay,
+                  daysUntilRamadan: state.daysUntilRamadan,
+                  hijriYear: state.hijriYear,
+                  fajrTime: state.fajrTime,
+                  maghribTime: state.maghribTime,
+                  clock: widget.debugClock,
+                ),
+                RamadanCardEntry(
+                  clock: widget.debugClock ?? DateTime.now,
+                  day: state.currentDay,
+                ),
+              ],
             ),
           )
         : const RamadanPlateSkeleton(),
@@ -120,12 +130,15 @@ class _RamadanScreenState extends State<RamadanScreen> {
           if (failure != null && (state is RamadanError || _retrying)) {
             return HudaScaffold(
               title: l10n.ramadan,
-              body: HudaErrorState(
+              body: HudaStateView(
                 identity: calendarIdentity,
+                mark: HudaStateMark.alert,
                 title: l10n.setupLocationFailedTitle,
                 message: l10n.ramadanLocationError,
-                onRetry: _retry,
-                retrying: _retrying,
+                actions: [
+                  HudaRetryButton(onRetry: _retry, retrying: _retrying),
+                  RamadanCardEntry(clock: widget.debugClock ?? DateTime.now, day: 0),
+                ],
               ),
             );
           }

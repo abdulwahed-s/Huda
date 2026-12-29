@@ -4,6 +4,7 @@ import 'package:huda/core/routes/app_route.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/data/models/home/home_preferences.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/cards/cards_screen.dart';
 
 class HomeFeatureDefinition {
   const HomeFeatureDefinition({
@@ -67,6 +68,13 @@ class HomeFeatureCatalog {
         id: HomeFeatureId.hijriCalendar,
         title: l10n.hijriCalendar,
         onTap: () => route(AppRoute.hijriCalendar),
+      ),
+      HomeFeatureDefinition(
+        id: HomeFeatureId.cards,
+        title: l10n.cardsTitle,
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const CardsScreen()),
+        ),
       ),
       if (PlatformUtils.isMobile)
         HomeFeatureDefinition(

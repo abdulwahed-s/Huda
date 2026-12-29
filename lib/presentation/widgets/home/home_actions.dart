@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:huda/data/models/islamic_event_config.dart';
 
@@ -34,6 +36,40 @@ abstract final class HomeClock {
   static DateTime Function() debugNow = DateTime.now;
 
   static DateTime now() => debugNow();
+
+  static final Listenable minutes = _MinuteTick();
+}
+
+/// One minute-aligned wake-up shared by the prayer hero and invitations.
+class _MinuteTick extends ChangeNotifier {
+  Timer? _timer;
+
+  @override
+  void addListener(VoidCallback listener) {
+    super.addListener(listener);
+    _timer ??= _schedule();
+  }
+
+  Timer _schedule() {
+    final now = HomeClock.now();
+    final wait = Duration(
+      seconds: 60 - now.second,
+      milliseconds: -now.millisecond + 50,
+    );
+    return Timer(wait, () {
+      _timer = _schedule();
+      notifyListeners();
+    });
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    super.removeListener(listener);
+    if (!hasListeners) {
+      _timer?.cancel();
+      _timer = null;
+    }
+  }
 }
 
 abstract final class HomeSpecialEventPreview {

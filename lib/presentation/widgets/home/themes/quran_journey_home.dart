@@ -8,6 +8,7 @@ import 'package:huda/core/layout/window_class.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/home/home_cubit.dart';
+import 'package:huda/data/models/home/home_preferences.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
@@ -194,7 +195,10 @@ class _QuranJourneyHomeState extends State<QuranJourneyHome> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        HomeEventCard(padding: EdgeInsets.only(bottom: gap)),
+        HomeEventCard(
+          theme: HomeThemeId.quranJourney,
+          padding: EdgeInsets.only(bottom: gap),
+        ),
         HudaEyebrow(l10n.quran),
         SizedBox(height: space.sm),
         HomeGallery(

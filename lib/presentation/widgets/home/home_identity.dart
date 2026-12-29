@@ -7,6 +7,7 @@ import 'package:huda/data/models/home/home_preferences.dart';
 import 'package:huda/presentation/widgets/athkar/athkar_identity.dart';
 import 'package:huda/presentation/widgets/audio/audiobooks_identity.dart';
 import 'package:huda/presentation/widgets/books/books_identity.dart';
+import 'package:huda/presentation/widgets/cards/cards_identity.dart';
 import 'package:huda/presentation/widgets/checklist/checklist_identity.dart';
 import 'package:huda/presentation/widgets/design/feature_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
@@ -38,6 +39,7 @@ HeaderArtBuilder homeToolArt(HomeFeatureId id) => switch (id) {
   HomeFeatureId.hadith => hadithIdentity.headerArt,
   HomeFeatureId.athkar => athkarIdentity.headerArt,
   HomeFeatureId.hijriCalendar => calendarIdentity.headerArt,
+  HomeFeatureId.cards => cardsIdentity.headerArt,
   HomeFeatureId.miqaatLock => miqaatLockIdentity.headerArt,
   HomeFeatureId.books => booksIdentity.headerArt,
   HomeFeatureId.audios => audiobooksIdentity.headerArt,

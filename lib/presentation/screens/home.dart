@@ -95,7 +95,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       await WhatsNewService.checkAndShow(context);
 
       await Future.delayed(const Duration(milliseconds: 1500));
-      if (!mounted) return;
+      if (!mounted || !_wasCurrent) return;
       await RatingService.instance.checkAndShowRatingDialog(context);
     } finally {
       _isStartupDialogSequenceRunning = false;
@@ -108,7 +108,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     _isRatingCheckScheduled = true;
     try {
       await Future.delayed(const Duration(seconds: 5));
-      if (mounted) {
+      // Only over Home itself, never over a video, the reader or a sheet.
+      if (mounted && _wasCurrent) {
         await RatingService.instance.checkAndShowRatingDialog(context);
       }
     } finally {

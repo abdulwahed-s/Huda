@@ -13,6 +13,7 @@ import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/home/home_cubit.dart';
+import 'package:huda/data/models/home/home_preferences.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
@@ -204,7 +205,10 @@ class _PrayerTodayHomeState extends State<PrayerTodayHome> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (line) _PageLine(gap: gap),
-        HomeEventCard(padding: EdgeInsets.only(bottom: gap)),
+        HomeEventCard(
+          theme: HomeThemeId.prayerToday,
+          padding: EdgeInsets.only(bottom: gap),
+        ),
         _ContinueReading(actions: widget.actions, gap: gap),
         HomeGallery(
           key: const ValueKey('home-tools'),
