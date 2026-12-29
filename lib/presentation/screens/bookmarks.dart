@@ -126,7 +126,10 @@ class _BookmarksPageState extends State<BookmarksPage> {
               textDirection: TextDirection.rtl,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: sheetContext.type.ayah.copyWith(fontSize: 20),
+              style: sheetContext.type.ayah.copyWith(
+                fontSize: 20,
+                locale: const Locale('ar'),
+              ),
             ),
             SizedBox(height: space.md),
             TextField(

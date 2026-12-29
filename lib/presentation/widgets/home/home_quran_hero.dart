@@ -150,6 +150,7 @@ class _HomeTodayAyahState extends State<HomeTodayAyah>
     final eyebrow = context.type.eyebrow.copyWith(color: tokens.gilt);
     final words = text.split(' ');
     final ayahStyle = context.type.ayah.copyWith(
+      locale: const Locale('ar'),
       color: tokens.onChrome,
       fontSize: widget.fontSize,
       height: 1.85,

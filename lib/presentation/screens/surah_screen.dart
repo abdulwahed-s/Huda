@@ -422,18 +422,21 @@ class _SurahScreenState extends State<SurahScreen> with WidgetsBindingObserver {
         key: const ValueKey('quran-index-button'),
         tooltip: l10n.surahsLabel,
         onPressed: () => _showIndex(context),
-        icon: const Icon(Icons.format_list_bulleted_rounded),
+        icon: Icon(
+          Icons.format_list_bulleted_rounded,
+          semanticLabel: l10n.surahsLabel,
+        ),
       ),
       IconButton(
         key: const ValueKey('quran-display-button'),
         tooltip: l10n.quranDisplay,
         onPressed: () => _showDisplay(context),
-        icon: const Icon(Icons.tune_rounded),
+        icon: Icon(Icons.tune_rounded, semanticLabel: l10n.quranDisplay),
       ),
       PopupMenuButton<String>(
         key: const ValueKey('quran-more-button'),
         tooltip: l10n.quranMore,
-        icon: const Icon(Icons.more_vert_rounded),
+        icon: Icon(Icons.more_vert_rounded, semanticLabel: l10n.quranMore),
         onSelected: (item) => switch (item) {
           'memorize' => _showMemorize(context),
           _ => _showKhatma(context),

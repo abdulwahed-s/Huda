@@ -204,14 +204,15 @@ class QuranSurahTile extends StatelessWidget {
       if (showTranslation) translation,
       surah.meta(l10n, context.hudaFormat),
     ].join(', ');
-    return Semantics(
+    return Builder(
+      builder: (tileContext) => Semantics(
       key: ValueKey('quran-surah-${surah.number}'),
       button: true,
       selected: selected,
       label: semantics,
       excludeSemantics: true,
-      child: Builder(
-        builder: (tileContext) => dense
+      onTap: () => onTap(tileContext),
+      child: dense
             ? Material(
                 type: MaterialType.transparency,
                 child: InkWell(
@@ -331,13 +332,14 @@ class QuranAyahHitTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final reference = '${surah.title} · ${context.hudaFormat.localize(l10n.ayahNumber(ayah))}';
-    return Semantics(
+    return Builder(
+      builder: (tileContext) => Semantics(
       key: ValueKey('quran-hit-${surah.number}-$ayah'),
       button: true,
       label: '$reference. $text',
       excludeSemantics: true,
-      child: Builder(
-        builder: (tileContext) => HudaCard(
+      onTap: () => onTap(tileContext),
+      child: HudaCard(
           onTap: () => onTap(tileContext),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -366,6 +368,7 @@ class QuranAyahHitTile extends StatelessWidget {
                     marks: excerpt.marks,
                     maxLines: 4,
                     style: context.type.ayah.copyWith(
+                      locale: const Locale('ar'),
                       fontSize: 22,
                       color: scheme.onSurface,
                     ),
@@ -399,14 +402,15 @@ class QuranContinueCard extends StatelessWidget {
     final space = tokens.space;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Semantics(
+    return Builder(
+      builder: (cardContext) => Semantics(
       key: const ValueKey('quran-continue'),
       button: true,
       label:
           '${l10n.sectionContinueReading}: ${surah.title}, ${context.hudaFormat.localize(l10n.ayahNumber(ayah))}',
       excludeSemantics: true,
-      child: Builder(
-        builder: (cardContext) => HudaCard(
+      onTap: () => onTap(cardContext),
+      child: HudaCard(
           onTap: () => onTap(cardContext),
           padding: EdgeInsets.zero,
           child: Padding(

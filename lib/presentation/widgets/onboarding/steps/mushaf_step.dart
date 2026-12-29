@@ -210,6 +210,7 @@ class _MushafPreview extends StatelessWidget {
               overflow: TextOverflow.clip,
               textScaler: TextScaler.noScaling,
               style: context.type.ayah.copyWith(
+                locale: const Locale('ar'),
                 fontSize: 13,
                 height: 1.6,
                 color: scheme.onSurface,

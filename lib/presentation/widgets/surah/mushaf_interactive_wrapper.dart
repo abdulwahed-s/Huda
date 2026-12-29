@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/services/mushaf_pack_service.dart';
 import 'package:huda/core/services/service_locator.dart';
+import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
@@ -415,7 +416,7 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
     final l10n = AppLocalizations.of(context)!;
     final language = Localizations.localeOf(context).languageCode;
     return '${QuranSurahRef.number(surah, language).title} · '
-        '${l10n.ayahNumber(ayah)}';
+        '${context.hudaFormat.localize(l10n.ayahNumber(ayah))}';
   }
 
   void _showAyahBottomSheet(int index) async {
@@ -542,8 +543,15 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
                         surah: widget.surahNumber,
                         ayah: ayah.numberInSurah ?? index + 1,
                         text: ayah.text ?? '',
+                        verses: widget.surah.ayahs?.map((a) => a.text ?? '').toList(),
+                        edition: currentTranslation,
+                        selectedEdition: selectedTranslationId,
+                        loading: isLoadingTranslation,
+                        readerPack: _pack,
+                        printedReader: widget.mode.pack != null,
                         translation: translation,
                         tafsir: tafsir,
+                        readerId: selectedReaderId,
                       );
                     },
                         ayah: ayah,
@@ -683,8 +691,14 @@ class _MushafInteractiveWrapperState extends State<MushafInteractiveWrapper>
                         surah: surahNum,
                         ayah: verseNum,
                         text: ayah.text ?? '',
+                        readerPack: _pack,
+                        printedReader: widget.mode.pack != null,
+                        edition: currentTranslation,
+                        selectedEdition: selectedTranslationId,
+                        loading: isLoadingTranslation,
                         translation: translation,
                         tafsir: tafsir,
+                        readerId: selectedReaderId,
                       );
                     },
                     ayah: ayah,

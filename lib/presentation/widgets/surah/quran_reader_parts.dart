@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_identity.dart';
@@ -132,6 +133,7 @@ class QuranSurahHeader extends StatelessWidget {
                 textDirection: TextDirection.rtl,
                 style: context.type.ayah.copyWith(
                   fontFamily: fontFamily,
+                  locale: fontFamily == 'uthmanic' ? const Locale('ar') : null,
                   fontSize: (context.type.ayah.fontSize ?? 28) * scale,
                   color: colors.ink,
                   height: 1.6,
@@ -189,6 +191,7 @@ class QuranAyahBlock extends StatelessWidget {
     final base = context.type.ayah;
     final ayahStyle = base.copyWith(
       fontFamily: fontFamily,
+      locale: fontFamily == 'uthmanic' ? const Locale('ar') : null,
       color: colors.ink,
       fontSize: (base.fontSize ?? 28) * scale,
     );
@@ -267,9 +270,10 @@ class QuranAyahBlock extends StatelessWidget {
       button: true,
       selected: playing,
       label:
-          '${l10n.ayahNumber(number)}. ${hidden ? '' : text}'
+          '${DigitSystem.of(context).localize(l10n.ayahNumber(number))}. ${hidden ? '' : text}'
           '${translation == null || hidden ? '' : '\n$translation'}',
       excludeSemantics: true,
+      onTap: onTap,
       child: AnimatedContainer(
         duration: tokens.motion.of(context, tokens.motion.medium),
         curve: tokens.motion.standard,
