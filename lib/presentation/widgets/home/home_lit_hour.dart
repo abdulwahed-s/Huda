@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -289,45 +288,16 @@ HomeNextPrayer? homeLitMoment(HomePrayerDay? day, HomeNextPrayer? next) {
 
 /// Rebuilds [builder] at each minute boundary, so "started N min ago" and
 /// the lit petal stay true while nothing else changes.
-class HomeMinuteTick extends StatefulWidget {
+class HomeMinuteTick extends StatelessWidget {
   const HomeMinuteTick({super.key, required this.builder});
 
   final WidgetBuilder builder;
 
   @override
-  State<HomeMinuteTick> createState() => _HomeMinuteTickState();
-}
-
-class _HomeMinuteTickState extends State<HomeMinuteTick> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _schedule();
-  }
-
-  void _schedule() {
-    final now = HomeClock.now();
-    final wait = Duration(
-      seconds: 60 - now.second,
-      milliseconds: -now.millisecond + 50,
-    );
-    _timer = Timer(wait, () {
-      if (!mounted) return;
-      setState(() {});
-      _schedule();
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.builder(context);
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: HomeClock.minutes,
+    builder: (context, _) => builder(context),
+  );
 }
 
 /// How near the next prayer is, from 0 (an hour and a half or more) to 1.

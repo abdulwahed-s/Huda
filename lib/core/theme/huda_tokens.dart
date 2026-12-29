@@ -56,6 +56,10 @@ class HudaMotion {
   /// A screen-level change (entering, a header collapsing into place).
   Duration get long => const Duration(milliseconds: 400);
 
+  /// One turn of a calm loop that never asks for attention (an occasion's
+  /// light breathing on Home). Loops stop with reduce motion.
+  Duration get ambient => const Duration(seconds: 6);
+
   Curve get standard => Curves.easeOutCubic;
   Curve get emphasized => Curves.easeInOutCubicEmphasized;
 
