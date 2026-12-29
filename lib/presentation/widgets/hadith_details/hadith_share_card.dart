@@ -10,61 +10,37 @@ import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/hadith/hadith_identity.dart';
 import 'package:huda/presentation/widgets/hadith_details/hadith_text.dart';
 import 'package:huda/presentation/widgets/share/share_image_frame.dart';
+import 'package:huda/presentation/widgets/share/share_pagination.dart';
+import 'package:huda/presentation/widgets/share/share_style.dart';
 
-class HadithShareCard extends StatelessWidget {
-  const HadithShareCard({
-    super.key,
-    required this.collection,
-    this.collectionArabic,
-    required this.number,
-    this.rubric,
-    required this.arabic,
-    this.translation = const [],
-    this.narrators = 0,
-    this.grade,
-    this.gradedBy,
-    this.quietArabic = false,
-  });
+/// A hadith's runs as share text runs (narrators, Quran quotes, bold).
+List<ShareTextRun> hadithShareRuns(List<HadithTextRun> runs) => [
+  for (final run in runs)
+    ShareTextRun(run.text, {
+      if (run.bold && !run.matn) ShareMark.strong,
+      if (run.italic) ShareMark.emphasis,
+      if (run.narrator) ShareMark.narrator,
+      if (run.quran) ShareMark.quran,
+    }),
+];
 
-  final String collection;
+/// The Hadith share look (interim, phase 1): a ruled paper page, the
+/// collection and chapter at the head, the chain-of-narrators ornament,
+/// the text, the grade colophon, and the collection's seal with the Huda
+/// mark at the foot. Always on light paper, as today.
+class HadithShareStyle extends ShareStyle {
+  const HadithShareStyle();
 
-  final String? collectionArabic;
-  final String number;
+  @override
+  String get id => 'hadith-paper';
 
-  final String? rubric;
-  final List<HadithTextRun> arabic;
+  @override
+  bool fits(ShareContent content) => content is HadithShareContent;
 
-  final List<HadithTextRun> translation;
-  final int narrators;
-  final String? grade;
-  final String? gradedBy;
+  /// Space between the Arabic and the translation (the rule band).
+  static const double blockGap = 14 + 10 + 14;
 
-  final bool quietArabic;
-
-  static const double width = BrandedShareFrame.width;
-
-  static double cardRatio({required String arabic, String translation = ''}) {
-    const room = width - 2 * (_margin + _inset);
-    int lines(int chars, double em, double size) =>
-        math.max(1, (chars * em * size * 1.08 / room).ceil());
-    final letters = arabic.replaceAll(_harakat, '').length;
-    var text = arabic.isEmpty
-        ? 0.0
-        : lines(letters, 0.37, _arabic) * _arabic * 2;
-    if (translation.isNotEmpty) {
-      text +=
-          40 +
-          lines(translation.length, 0.45, _translation) * _translation * 1.55;
-    }
-    const chrome = 300.0;
-    return math.max(width, chrome + text) / width;
-  }
-
-  static final _harakat = RegExp('[ً-ٰٟۖ-ۭ]');
-  static const _margin = 16.0;
-  static const _inset = 26.0;
-  static const _arabic = 22.0;
-  static const _translation = 15.0;
+  static const _sacredMax = 28.0;
 
   static ThemeData _paper(BuildContext context) {
     final theme = Theme.of(context);
@@ -82,67 +58,178 @@ class HadithShareCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
-    child: Theme(
-      data: _paper(context),
-      child: Material(
-        type: MaterialType.transparency,
-        child: Builder(builder: _card),
+  Widget scope(BuildContext context, Widget child) => Theme(
+    data: _paper(context),
+    child: DefaultTextStyle(
+      style: _paper(context).textTheme.bodyMedium!,
+      child: child,
+    ),
+  );
+
+  @override
+  ShareBlock block(
+    BuildContext context,
+    ShareFormat format,
+    ShareContent content,
+    int index,
+  ) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final tokens = context.tokens;
+    final text = content.texts[index];
+    final role = shareRoleOf(text);
+    TextStyle? mark(Set<ShareMark> marks) => marks.isEmpty
+        ? null
+        : TextStyle(
+            fontWeight: marks.contains(ShareMark.strong)
+                ? FontWeight.w700
+                : null,
+            fontStyle: marks.contains(ShareMark.emphasis)
+                ? FontStyle.italic
+                : null,
+            color: marks.contains(ShareMark.narrator)
+                ? scheme.primary
+                : marks.contains(ShareMark.quran)
+                ? tokens.ornament
+                : null,
+          );
+    final runs = text.runs == null
+        ? null
+        : [for (final r in text.runs!) ShareRun(r.text, mark(r.marks))];
+    final TextStyle base;
+    final SizeRange range;
+    if (text.kind == ShareTextKind.hadith) {
+      base = shareResolve(
+        context,
+        text.quiet
+            ? context.type.hadith.copyWith(
+                height: 1.9,
+                color: scheme.onSurfaceVariant,
+              )
+            : context.type.hadith.copyWith(height: 2, color: scheme.onSurface),
+      );
+      final scale = ShareTypeScale.of(format, role);
+      range = SizeRange(
+        scale.min,
+        role == ShareTextRole.sacred
+            ? math.min(scale.max, _sacredMax)
+            : scale.max,
+      );
+    } else {
+      base = shareResolve(
+        context,
+        theme.textTheme.bodyMedium!.copyWith(
+          height: role == ShareTextRole.arabicProse ? 1.8 : 1.55,
+          color: scheme.onSurface,
+        ),
+      );
+      range = ShareTypeScale.of(format, role);
+    }
+    return ShareBlock(
+      role: role,
+      text: text.text,
+      runs: runs,
+      direction: text.kind == ShareTextKind.hadith
+          ? TextDirection.rtl
+          : text.direction,
+      textAlign: TextAlign.start,
+      range: range,
+      gapBefore: blockGap,
+      style: (s) => base.copyWith(fontSize: s),
+    );
+  }
+
+  @override
+  Widget separator(
+    BuildContext context,
+    ShareContent content,
+    int index,
+    double height,
+  ) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 14),
+    child: Center(
+      child: SizedBox(
+        width: 110,
+        height: 10,
+        child: Ornament(
+          painter: RuleBandPainter(
+            style: _gilt(context),
+            textDirection: TextDirection.ltr,
+            points: 4,
+          ),
+        ),
       ),
     ),
   );
 
-  Widget _card(BuildContext context) {
+  static OrnamentStyle _gilt(BuildContext context) => OrnamentStyle(
+    color: context.tokens.ornament.withValues(alpha: 0.8),
+    render: OrnamentRender.line,
+    stroke: context.tokens.stroke.fine,
+  );
+
+  @override
+  Widget page(BuildContext context, SharePageSpec spec, Widget text) {
+    final content = spec.content as HadithShareContent;
+    final format = spec.format;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tokens = context.tokens;
     final ink = scheme.primary;
     final paper = Color.lerp(scheme.surfaceContainerLowest, tokens.gilt, 0.07)!;
-    final gilt = OrnamentStyle(
-      color: tokens.ornament.withValues(alpha: 0.8),
-      render: OrnamentRender.line,
-      stroke: tokens.stroke.fine,
-    );
-    final rubric = this.rubric;
-    final arabicStyle = quietArabic
-        ? context.type.hadith.copyWith(
-            fontSize: 17,
-            height: 1.9,
-            color: scheme.onSurfaceVariant,
+    final square = format == ShareFormat.square;
+    final compact = square || format == ShareFormat.post;
+    final margin = square ? 12.0 : 16.0;
+    final inset = square ? 20.0 : 24.0;
+    final seal = square ? 56.0 : (compact ? 64.0 : 76.0);
+    final topPad = square ? 18.0 : 24.0;
+    const bottomPad = 16.0;
+    const gap = 14.0;
+    final grade = content.grade;
+    final gradeHeight = grade == null ? 0.0 : 24.0 + 10;
+    final storyTop = format == ShareFormat.story
+        ? math.max(0.0, format.safeTop - margin - topPad)
+        : 0.0;
+    final storyBottom = format == ShareFormat.story
+        ? math.max(
+            0.0,
+            format.safeBottom - (gap + gradeHeight + seal + bottomPad + margin),
           )
-        : context.type.hadith.copyWith(
-            fontSize: _arabic,
-            height: 2,
-            color: scheme.onSurface,
-          );
-
+        : 0.0;
+    final rubric = content.rubric;
     final head = [
       Text(
-        collection,
+        content.collection,
         key: const ValueKey('hadith_share_collection'),
         textAlign: TextAlign.center,
-        textDirection: shareTextDirection(collection),
+        textDirection: shareTextDirection(content.collection),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: context.type.eyebrow.copyWith(color: scheme.tertiary),
       ),
       if (rubric != null) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Text(
           rubric,
           key: const ValueKey('hadith_share_rubric'),
           textAlign: TextAlign.center,
           textDirection: shareTextDirection(rubric),
-          maxLines: 3,
+          maxLines: square ? 1 : 2,
           overflow: TextOverflow.ellipsis,
           style: RegExp(r'[؀-ۿ]').hasMatch(rubric)
-              ? context.type.arabicTitle.copyWith(fontSize: 18, color: ink)
+              ? context.type.arabicTitle.copyWith(
+                  fontSize: 16,
+                  height: 1.5,
+                  color: ink,
+                )
               : theme.textTheme.titleSmall?.copyWith(color: ink),
         ),
       ],
-      if (narrators > 0) ...[
-        const SizedBox(height: 12),
+      if (content.narrators > 0 && !square) ...[
+        const SizedBox(height: 10),
         Center(
           child: SizedBox(
-            width: HadithChainPainter.widthFor(narrators),
+            width: HadithChainPainter.widthFor(content.narrators),
             height: 14,
             child: Ornament(
               painter: HadithChainPainter(
@@ -151,7 +238,7 @@ class HadithShareCard extends StatelessWidget {
                   render: OrnamentRender.line,
                   stroke: tokens.stroke.fine,
                 ),
-                nodes: narrators,
+                nodes: content.narrators,
                 textDirection: TextDirection.rtl,
               ),
             ),
@@ -159,128 +246,107 @@ class HadithShareCard extends StatelessWidget {
         ),
       ],
     ];
-
-    final text = [
-      if (arabic.isNotEmpty)
-        HadithRunsText(
-          key: const ValueKey('hadith_share_arabic'),
-          runs: arabic,
-          arabic: true,
-          style: arabicStyle,
-        ),
-      if (translation.isNotEmpty) ...[
-        if (arabic.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Center(
-              child: SizedBox(
-                width: 110,
-                height: 10,
-                child: Ornament(
-                  painter: RuleBandPainter(
-                    style: gilt,
-                    textDirection: TextDirection.ltr,
-                    points: 4,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        HadithRunsText(
-          key: const ValueKey('hadith_share_translated_text'),
-          runs: translation,
-          style: theme.textTheme.bodyMedium!.copyWith(
-            fontSize: _translation,
-            height: 1.55,
-            color: scheme.onSurface,
-          ),
-        ),
-      ],
-    ];
-
-    final grade = this.grade;
-    final foot = Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Transform.rotate(
-          angle: -0.12,
-          child: HadithSeal(
-            key: const ValueKey('hadith_share_seal'),
-            size: 84,
-            color: ink,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      collectionArabic ?? collection,
-                      textDirection: shareTextDirection(
-                        collectionArabic ?? collection,
-                      ),
-                      style: context.type.arabicLabel.copyWith(
-                        fontSize: 12,
-                        height: 1.3,
-                        fontWeight: FontWeight.w700,
-                        color: ink,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    number,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: ink,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const Spacer(),
-        _Mark(color: ink),
-      ],
-    );
-
-    return ColoredBox(
-      color: paper,
-      child: Padding(
-        padding: const EdgeInsets.all(_margin),
-        child: CustomPaint(
-          painter: RuledFramePainter(
-            style: gilt,
-            rules: const [0, 4, 10],
-            corners: CornerMark.square,
-          ),
-          child: IntrinsicHeight(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: width - 2 * _margin),
+    final foot = SizedBox(
+      height: seal,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Transform.rotate(
+            angle: -0.12,
+            child: HadithSeal(
+              key: const ValueKey('hadith_share_seal'),
+              size: seal,
+              color: ink,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(_inset, 30, _inset, 24),
+                padding: EdgeInsets.all(seal * 0.17),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    ...head,
-                    const SizedBox(height: 22),
-                    const Spacer(),
-                    ...text,
-                    if (grade != null) ...[
-                      const SizedBox(height: 22),
-                      HadithGrade(
-                        key: const ValueKey('hadith_share_grade'),
-                        grade: grade,
-                        gradedBy: gradedBy,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        content.collectionArabic ?? content.collection,
+                        textDirection: shareTextDirection(
+                          content.collectionArabic ?? content.collection,
+                        ),
+                        style: context.type.arabicLabel.copyWith(
+                          fontSize: 12,
+                          height: 1.3,
+                          fontWeight: FontWeight.w700,
+                          color: ink,
+                        ),
                       ),
-                    ],
-                    const Spacer(),
-                    const SizedBox(height: 22),
-                    foot,
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        content.number,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: ink,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
+            ),
+          ),
+          Expanded(
+            child: spec.count > 1
+                ? Center(
+                    child: SharePageMark(
+                      index: spec.index,
+                      count: spec.count,
+                      color: ink,
+                      line: tokens.ornament.withValues(alpha: 0.7),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          _Mark(color: ink),
+        ],
+      ),
+    );
+    return ColoredBox(
+      color: paper,
+      child: Padding(
+        padding: EdgeInsets.all(margin),
+        child: CustomPaint(
+          painter: RuledFramePainter(
+            style: _gilt(context),
+            rules: const [0, 4, 10],
+            corners: CornerMark.square,
+          ),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              inset,
+              topPad + storyTop,
+              inset,
+              bottomPad,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ...head,
+                const SizedBox(height: gap),
+                Expanded(child: Center(child: text)),
+                SizedBox(height: gap + storyBottom),
+                if (grade != null) ...[
+                  SizedBox(
+                    height: 24,
+                    child: Center(
+                      child: HadithGrade(
+                        key: const ValueKey('hadith_share_grade'),
+                        grade: grade,
+                        gradedBy: content.gradedBy,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                foot,
+              ],
             ),
           ),
         ),

@@ -15,6 +15,8 @@ class HadithEntry {
     this.narrators = 0,
     this.babTitle,
     this.babArabic,
+    this.titleRuns = const [],
+    this.arabicTitleRuns = const [],
     this.grade,
     this.gradedBy,
   });
@@ -54,10 +56,10 @@ class HadithEntry {
       }
       if (grade != null) break;
     }
-    String? clean(String? text) {
-      final plain = HadithTextFormatter.format(text ?? '').plainText.trim();
-      return plain.isEmpty ? null : plain;
-    }
+    final title = _trim(HadithTextFormatter.format(en?.chapterTitle ?? '').runs);
+    final arabicTitle = _trim(
+      HadithTextFormatter.format(ar?.chapterTitle ?? '').runs,
+    );
 
     return HadithEntry(
       number: data.hadithNumber?.trim() ?? '',
@@ -69,8 +71,10 @@ class HadithEntry {
       narrators: hadithNarratorCount(
         (isnad.isEmpty ? arabicRuns : isnad).map((run) => run.narrator),
       ),
-      babTitle: clean(en?.chapterTitle),
-      babArabic: clean(ar?.chapterTitle),
+      babTitle: title.isEmpty ? null : _plain(title),
+      babArabic: arabicTitle.isEmpty ? null : _plain(arabicTitle),
+      titleRuns: title,
+      arabicTitleRuns: arabicTitle,
       grade: grade,
       gradedBy: gradedBy == null || gradedBy.isEmpty ? null : gradedBy,
     );
@@ -86,6 +90,8 @@ class HadithEntry {
   final int narrators;
   final String? babTitle;
   final String? babArabic;
+  final List<HadithTextRun> titleRuns;
+  final List<HadithTextRun> arabicTitleRuns;
   final String? grade;
   final String? gradedBy;
 
@@ -104,6 +110,11 @@ class HadithEntry {
 
   String? bab({required bool arabicUi}) =>
       arabicUi ? babArabic ?? babTitle : babTitle ?? babArabic;
+
+  List<HadithTextRun> babRuns({required bool arabicUi}) =>
+      (arabicUi && babArabic != null) || babTitle == null
+      ? arabicTitleRuns
+      : titleRuns;
 
   static String _plain(List<HadithTextRun> runs) =>
       runs.map((run) => run.text).join().trim();
