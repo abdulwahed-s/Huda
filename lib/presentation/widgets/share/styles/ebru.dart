@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart' show getCrc32;
 import 'package:crypto/crypto.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../share_pagination.dart';
@@ -123,11 +124,14 @@ class EbruCache {
       // Auto-height cards can have hundreds of heights. Keep the latest
       // one per mood in addition to the three fixed-size pages.
       if (file.uri.pathSegments.last.contains('-card-')) {
-        final prefix = path.substring(0, path.lastIndexOf('-') + 1);
+        // Names, not paths: Windows lists with its own separators.
+        final name = p.basename(path);
+        final prefix = name.substring(0, name.lastIndexOf('-') + 1);
         for (final old in file.parent.listSync().whereType<File>()) {
-          if (old.path != path &&
-              old.path.startsWith(prefix) &&
-              !old.path.endsWith('.partial')) {
+          final other = p.basename(old.path);
+          if (other != name &&
+              other.startsWith(prefix) &&
+              !other.endsWith('.partial')) {
             old.deleteSync();
           }
         }
