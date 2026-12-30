@@ -1670,6 +1670,8 @@
   "prayerSetupAlertsOn": "Оповещения включены",
   "prayerSetupReliableIntro": "Android может задерживать оповещения ради экономии заряда. Разрешите Huda работать без ограничений батареи, чтобы каждое оповещение приходило вовремя.",
   "prayerSetupReliableOn": "Оповещения будут приходить вовремя",
+  "prayerSetupReliableSkipped": "Некоторые оповещения могут прийти не вовремя",
+  "prayerSetupReliableSkippedHint": "Вы пропустили шаг, который делает оповещения надёжными. Его можно завершить позже в разделе «Времена намазов».",
   "prayerHeroRemaining": "осталось",
   "prayerSunriseLabel": "Восход",
   "prayerCalendarFormatImage": "Отправляется как изображение",

@@ -1647,6 +1647,8 @@
   "prayerSetupAlertsOn": "Benachrichtigungen sind aktiv",
   "prayerSetupReliableIntro": "Android kann Benachrichtigungen zurückhalten, um Akku zu sparen. Lass Huda ohne Akkubeschränkungen laufen, damit jede Benachrichtigung pünktlich ankommt.",
   "prayerSetupReliableOn": "Benachrichtigungen kommen pünktlich an",
+  "prayerSetupReliableSkipped": "Manche Benachrichtigungen kommen möglicherweise nicht pünktlich an",
+  "prayerSetupReliableSkippedHint": "Du hast einen Schritt übersprungen, der Benachrichtigungen zuverlässig macht. Du kannst ihn später unter „Gebetszeiten“ nachholen.",
   "prayerHeroRemaining": "übrig",
   "prayerSunriseLabel": "Sonnenaufgang",
   "prayerCalendarFormatImage": "Wird als Bild geteilt",

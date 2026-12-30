@@ -2040,6 +2040,8 @@
   "prayerSetupAlertsOn": "التنبيهات مفعّلة",
   "prayerSetupReliableIntro": "قد يؤخر أندرويد التنبيهات لتوفير البطارية. اسمح لهدى بالعمل دون قيود البطارية ليصلك كل تنبيه في وقته.",
   "prayerSetupReliableOn": "ستصلك التنبيهات في وقتها",
+  "prayerSetupReliableSkipped": "قد لا تصلك بعض التنبيهات في وقتها",
+  "prayerSetupReliableSkippedHint": "لقد تخطيت خطوة تجعل التنبيهات موثوقة. يمكنك إكمالها لاحقًا من «أوقات الصلاة».",
   "prayerHeroRemaining": "متبقٍ",
   "prayerSunriseLabel": "الشروق",
   "prayerCalendarFormatImage": "تُشارك كصورة",

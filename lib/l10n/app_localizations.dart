@@ -8487,13 +8487,13 @@ abstract class AppLocalizations {
   /// No description provided for @prayerSetupReliableSkipped.
   ///
   /// In en, this message translates to:
-  /// **'Alerts arrive only while Huda is running'**
+  /// **'Some alerts may not arrive on time'**
   String get prayerSetupReliableSkipped;
 
   /// No description provided for @prayerSetupReliableSkippedHint.
   ///
   /// In en, this message translates to:
-  /// **'You skipped a step that keeps alerts working after Windows restarts. You can finish it later from Prayer Times.'**
+  /// **'You skipped a step that keeps alerts reliable. You can finish it later from Prayer Times.'**
   String get prayerSetupReliableSkippedHint;
 
   /// No description provided for @prayerHeroRemaining.

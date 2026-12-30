@@ -4628,12 +4628,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerSetupReliableOn => 'Alerts will arrive on time';
 
   @override
-  String get prayerSetupReliableSkipped =>
-      'Alerts arrive only while Huda is running';
+  String get prayerSetupReliableSkipped => 'Some alerts may not arrive on time';
 
   @override
   String get prayerSetupReliableSkippedHint =>
-      'You skipped a step that keeps alerts working after Windows restarts. You can finish it later from Prayer Times.';
+      'You skipped a step that keeps alerts reliable. You can finish it later from Prayer Times.';
 
   @override
   String get prayerHeroRemaining => 'left';

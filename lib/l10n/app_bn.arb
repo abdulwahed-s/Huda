@@ -1773,6 +1773,8 @@
   "prayerSetupAlertsOn": "সতর্কতা চালু আছে",
   "prayerSetupReliableIntro": "ব্যাটারি বাঁচাতে অ্যান্ড্রয়েড সতর্কতা আটকে রাখতে পারে। প্রতিটি সতর্কতা সময়মতো পেতে হুদাকে ব্যাটারি সীমাবদ্ধতা ছাড়া চলতে দিন।",
   "prayerSetupReliableOn": "সতর্কতা সময়মতো পৌঁছাবে",
+  "prayerSetupReliableSkipped": "কিছু সতর্কতা সময়মতো নাও পৌঁছাতে পারে",
+  "prayerSetupReliableSkippedHint": "আপনি এমন একটি ধাপ এড়িয়ে গেছেন, যা সতর্কতাগুলোকে নির্ভরযোগ্য রাখে। পরে ‘নামাজের সময়’ থেকে এটি শেষ করতে পারবেন।",
   "prayerHeroRemaining": "বাকি",
   "prayerSunriseLabel": "সূর্যোদয়",
   "prayerCalendarFormatImage": "ছবি হিসেবে শেয়ার হবে",

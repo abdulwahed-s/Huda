@@ -1686,6 +1686,8 @@
   "prayerSetupAlertsOn": "الرٹس آن ہیں",
   "prayerSetupReliableIntro": "اینڈرائیڈ بیٹری بچانے کے لیے الرٹس روک سکتا ہے۔ ہدیٰ کو بیٹری کی پابندیوں کے بغیر چلنے دیں تاکہ ہر الرٹ وقت پر پہنچے۔",
   "prayerSetupReliableOn": "الرٹس وقت پر پہنچیں گے",
+  "prayerSetupReliableSkipped": "ممکن ہے کچھ الرٹس وقت پر نہ پہنچیں",
+  "prayerSetupReliableSkippedHint": "آپ نے ایک ایسا مرحلہ چھوڑ دیا ہے جو الرٹس کو قابلِ اعتماد بناتا ہے۔ آپ اسے بعد میں ’نماز کے اوقات‘ سے مکمل کر سکتے ہیں۔",
   "prayerHeroRemaining": "باقی",
   "prayerSunriseLabel": "طلوع آفتاب",
   "prayerCalendarFormatImage": "تصویر کے طور پر شیئر ہوگا",

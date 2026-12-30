@@ -4646,11 +4646,11 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get prayerSetupReliableSkipped =>
-      'Alerts arrive only while Huda is running';
+      'Sesetengah peringatan mungkin tidak tiba tepat pada masanya';
 
   @override
   String get prayerSetupReliableSkippedHint =>
-      'You skipped a step that keeps alerts working after Windows restarts. You can finish it later from Prayer Times.';
+      'Anda telah melangkau satu langkah yang memastikan peringatan boleh diharap. Anda boleh melengkapkannya kemudian dari Waktu Solat.';
 
   @override
   String get prayerHeroRemaining => 'lagi';

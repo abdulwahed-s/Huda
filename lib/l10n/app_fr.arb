@@ -1674,6 +1674,8 @@
   "prayerSetupAlertsOn": "Les alertes sont activées",
   "prayerSetupReliableIntro": "Android peut retarder les alertes pour économiser la batterie. Laissez Huda fonctionner sans restriction de batterie pour que chaque alerte arrive à l'heure.",
   "prayerSetupReliableOn": "Les alertes arriveront à l'heure",
+  "prayerSetupReliableSkipped": "Certaines alertes pourraient ne pas arriver à l'heure",
+  "prayerSetupReliableSkippedHint": "Vous avez ignoré une étape qui rend les alertes fiables. Vous pourrez la terminer plus tard depuis Heures de prière.",
   "prayerHeroRemaining": "restant",
   "prayerSunriseLabel": "Lever du soleil",
   "prayerCalendarFormatImage": "Partagé en image",

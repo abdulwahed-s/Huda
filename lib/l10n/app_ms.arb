@@ -1757,6 +1757,8 @@
   "prayerSetupAlertsOn": "Peringatan dihidupkan",
   "prayerSetupReliableIntro": "Android mungkin menahan peringatan untuk menjimatkan bateri. Benarkan Huda berjalan tanpa sekatan bateri supaya setiap peringatan tiba tepat pada masanya.",
   "prayerSetupReliableOn": "Peringatan akan tiba tepat pada masanya",
+  "prayerSetupReliableSkipped": "Sesetengah peringatan mungkin tidak tiba tepat pada masanya",
+  "prayerSetupReliableSkippedHint": "Anda telah melangkau satu langkah yang memastikan peringatan boleh diharap. Anda boleh melengkapkannya kemudian dari Waktu Solat.",
   "prayerHeroRemaining": "lagi",
   "prayerSunriseLabel": "Syuruk",
   "prayerCalendarFormatImage": "Dikongsi sebagai imej",

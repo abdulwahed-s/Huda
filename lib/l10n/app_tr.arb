@@ -1670,6 +1670,8 @@
   "prayerSetupAlertsOn": "Uyarılar açık",
   "prayerSetupReliableIntro": "Android, pil tasarrufu için uyarıları geciktirebilir. Her uyarının zamanında gelmesi için Huda'nın pil kısıtlaması olmadan çalışmasına izin verin.",
   "prayerSetupReliableOn": "Uyarılar zamanında gelecek",
+  "prayerSetupReliableSkipped": "Bazı uyarılar zamanında gelmeyebilir",
+  "prayerSetupReliableSkippedHint": "Uyarıların güvenilir olmasını sağlayan bir adımı atladınız. Bu adımı daha sonra Namaz Vakitleri'nden tamamlayabilirsiniz.",
   "prayerHeroRemaining": "kaldı",
   "prayerSunriseLabel": "Güneş",
   "prayerCalendarFormatImage": "Görsel olarak paylaşılır",

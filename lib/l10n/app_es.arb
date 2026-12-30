@@ -1686,6 +1686,8 @@
   "prayerSetupAlertsOn": "Los avisos están activados",
   "prayerSetupReliableIntro": "Android puede retrasar los avisos para ahorrar batería. Deja que Huda funcione sin restricciones de batería para que cada aviso llegue a tiempo.",
   "prayerSetupReliableOn": "Los avisos llegarán a tiempo",
+  "prayerSetupReliableSkipped": "Es posible que algunos avisos no lleguen a tiempo",
+  "prayerSetupReliableSkippedHint": "Omitiste un paso que hace que los avisos sean fiables. Puedes completarlo más tarde desde Horarios de oración.",
   "prayerHeroRemaining": "restante",
   "prayerSunriseLabel": "Amanecer",
   "prayerCalendarFormatImage": "Se comparte como imagen",
