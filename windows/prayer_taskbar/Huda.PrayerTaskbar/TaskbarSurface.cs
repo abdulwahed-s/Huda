@@ -22,8 +22,8 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
     private BitmapIcon? _logo;
     private StackPanel? _content, _caption;
     private Ellipse? _lamp;
-    private readonly Odometer _line = new(), _time = new();
-    private readonly Leader _leader = new(5);
+    private Odometer _line = new(), _time = new();
+    private Leader _leader = new(5);
     private AlmanacCaption? _almanac;
     private string? _arrived;
     private readonly Microsoft.UI.Dispatching.DispatcherQueue _dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
@@ -171,13 +171,11 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
                 _lamp = new Ellipse { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center,
                     HorizontalAlignment = HorizontalAlignment.Center, Visibility = Visibility.Collapsed };
                 _caption = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-                foreach (var odometer in new[] { _line, _time })
-                {
-                    if (odometer.Panel.Parent is Panel old) old.Children.Remove(odometer.Panel);
-                    odometer.Reset();
-                    _caption.Children.Add(odometer.Panel);
-                }
-                if (_leader.Root.Parent is Panel previous) previous.Children.Remove(_leader.Root);
+                // New parts for every host: those of an island that went down
+                // with Explorer never let go of their old parent.
+                _line = new(); _time = new(); _leader = new(5);
+                _caption.Children.Add(_line.Panel);
+                _caption.Children.Add(_time.Panel);
                 _caption.Children.Add(_leader.Root);
                 _content = content;
                 content.Children.Add(_lamp);
@@ -279,7 +277,11 @@ internal sealed class TaskbarSurface(Action click) : IDisposable
     private void Hide() { if (_host is not null) NativeMethods.ShowWindow(_host.Handle, 0); Anchor = null; }
     private void DisposeHost()
     {
-        if (_source is not null) _source.SystemBackdrop = null;
+        // Explorer takes the host down with it when it restarts. The island's
+        // bridge is then gone too, and touching its backdrop is an access
+        // violation that ends the companion.
+        if (_source is not null && _host is not null && NativeMethods.IsWindow(_host.Handle))
+            _source.SystemBackdrop = null;
         _source?.Dispose(); _source = null; _button = null; _logo = null; _appearance = null;
         _content = null; _caption = null; _lamp = null; _arrived = null;
         _host?.Dispose(); _host = null; Anchor = null;

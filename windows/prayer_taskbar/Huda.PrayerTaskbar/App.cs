@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows.Input;
 using H.NotifyIcon;
@@ -32,7 +33,7 @@ public sealed partial class App : Application
     private ScheduleSnapshot? _schedule;
     private TaskbarConfiguration _configuration;
     private bool _stopping, _caughtUp;
-    private Instant _previousTick;
+    private Instant _previousTick, _nextTrayAttempt;
     private string? _runtimeError;
     private PrayerPlayback _playback = null!;
     private readonly PrayerFocus _focus = new();
@@ -133,7 +134,8 @@ public sealed partial class App : Application
                     NoLeftClickDelay = true, MenuActivation = PopupActivationMode.RightClick };
                 if (_prototype && Paths.InstanceSuffix.Length > 0)
                     _tray.Id = Guid.Parse(Paths.InstanceSuffix[1..]);
-                _tray.ForceCreate(enablesEfficiencyMode: false);
+                _nextTrayAttempt = default;
+                EnsureTray();
             }
             _tray.FlowDirection = _configuration.Presentation.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             _tray.RequestedTheme = TaskbarSurface.Theme(_configuration.Presentation.ThemeMode);
@@ -142,6 +144,26 @@ public sealed partial class App : Application
             ? TimeSpan.FromSeconds(1) : TimeSpan.FromSeconds(30);
         Tick(force: true);
         UpdatePlaybackControls();
+    }
+
+    /// Without a taskbar (Explorer restarting, or still starting at sign-in)
+    /// Windows refuses every call for the icon, which must not end the
+    /// countdown and the adhan. The icon is put back once the taskbar is there.
+    private void EnsureTray(string? tooltip = null)
+    {
+        if (_tray is null) return;
+        try
+        {
+            var now = SystemClock.Instance.GetCurrentInstant();
+            if (!_tray.IsCreated && now >= _nextTrayAttempt)
+            {
+                _nextTrayAttempt = now + NodaTime.Duration.FromSeconds(5);
+                _tray.ForceCreate(enablesEfficiencyMode: false);
+            }
+            if (tooltip is not null && _tray.ToolTipText != tooltip) _tray.ToolTipText = tooltip;
+        }
+        catch (Exception error) when (error is InvalidOperationException or COMException)
+        { Console.Error.WriteLine(error.Message); }
     }
 
     private void Tick(bool force = false)
@@ -175,7 +197,7 @@ public sealed partial class App : Application
         _taskbar.Update(_configuration, text, caption);
         var tooltip = _configuration.Location is { Verified: false }
             ? text + "\n" + _configuration.Presentation.Label("verifyLocation") : text;
-        if (_tray is not null && _tray.ToolTipText != tooltip) _tray.ToolTipText = tooltip;
+        EnsureTray(tooltip);
         if (_popup.Visible || force) _popup.Update(_configuration, _schedule, now);
         var deliverySchedule = _prototype && _testPrayer is { } test && _schedule is not null
             ? _schedule with { Events = [test] } : _schedule;
