@@ -138,7 +138,7 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
   @override
   bool get canStartPage => !_exporting && !_copying && !widget.validatingRange &&
       _pages.currentState?.scrolling != true &&
-      !_downloading && !_needed.any(_failedFonts.contains) &&
+      !_downloading &&
       !_series.failed(_format) && _series.layoutOf(_format)?.tooLong == false;
 
   @override
