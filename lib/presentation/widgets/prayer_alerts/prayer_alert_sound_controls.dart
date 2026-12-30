@@ -3,6 +3,7 @@ import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/services/prayer_alerts/prayer_alerts.dart';
 import 'package:huda/core/services/prayer_audio_library.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/design/slider_semantics.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_labels.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_sheet.dart';
 import 'package:huda/presentation/widgets/prayer_alerts/prayer_alert_sound_page.dart';
@@ -205,19 +206,22 @@ class _PrayerVolumeRowState extends State<PrayerVolumeRow> {
         children: [
           const Icon(Icons.volume_down_rounded, size: 20),
           Expanded(
-            child: Slider.adaptive(
-              key: const ValueKey('prayer-alert-volume'),
-              value: value.clamp(0, 1),
-              divisions: 20,
-              label: percent,
-              onChanged: (next) {
-                setState(() => _dragging = next);
-                library.setPreviewVolume(next);
-              },
-              onChangeEnd: (next) {
-                setState(() => _dragging = null);
-                widget.onChanged(next);
-              },
+            child: SliderSemantics(
+              adaptive: true,
+              child: Slider.adaptive(
+                key: const ValueKey('prayer-alert-volume'),
+                value: value.clamp(0, 1),
+                divisions: 20,
+                label: percent,
+                onChanged: (next) {
+                  setState(() => _dragging = next);
+                  library.setPreviewVolume(next);
+                },
+                onChangeEnd: (next) {
+                  setState(() => _dragging = null);
+                  widget.onChanged(next);
+                },
+              ),
             ),
           ),
           const Icon(Icons.volume_up_rounded, size: 20),
