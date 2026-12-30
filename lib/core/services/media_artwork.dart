@@ -13,6 +13,7 @@ import 'package:huda/core/services/service_locator.dart';
 import 'package:huda/core/services/widget_lantern_tokens.dart';
 import 'package:huda/core/theme/app_colors.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
+import 'package:path/path.dart' as p;
 
 /// The artwork of Huda's media notifications and lock-screen players, drawn
 /// on the phone: the palette's night, a gilt frame with four small rosettes,
@@ -48,7 +49,8 @@ class MediaArtwork {
     // Keep only the current look's cards.
     try {
       await for (final entry in root.list()) {
-        if (entry.path != dir.path) {
+        // Windows lists with its own separators: compare names, not paths.
+        if (p.basename(entry.path) != p.basename(dir.path)) {
           await entry.delete(recursive: true);
         }
       }
