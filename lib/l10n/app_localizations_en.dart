@@ -7689,6 +7689,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get windowsExitTaskbar => 'The prayer countdown leaves the taskbar.';
 
   @override
+  String get windowsExitVideo => 'The video being made will stop.';
+
+  @override
   String get windowsCloseTitle => 'Close Huda?';
 
   @override

@@ -276,6 +276,19 @@ PrayerTaskbarBridge::PrayerTaskbarBridge(flutter::BinaryMessenger* messenger, HW
       CloseNow();
       return;
     }
+    if (call.method_name() == "hide") {
+      // Closed while a video is being made: Huda works on without a window.
+      ShowWindow(window_, SW_HIDE);
+      result->Success();
+      return;
+    }
+    if (call.method_name() == "show") {
+      // Closed from the taskbar while minimised: the question must be visible.
+      if (IsIconic(window_) || !IsWindowVisible(window_)) ShowWindow(window_, SW_RESTORE);
+      SetForegroundWindow(window_);
+      result->Success();
+      return;
+    }
     if (call.method_name() == "openStartupSettings") {
       ShellExecuteW(window_, L"open", L"ms-settings:startupapps", nullptr, nullptr, SW_SHOWNORMAL);
       result->Success();

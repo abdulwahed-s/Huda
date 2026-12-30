@@ -7666,6 +7666,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get windowsExitTaskbar => 'Namaz geri sayımı görev çubuğundan kalkar.';
 
   @override
+  String get windowsExitVideo => 'Oluşturulan video durur.';
+
+  @override
   String get windowsCloseTitle => 'Huda kapatılsın mı?';
 
   @override

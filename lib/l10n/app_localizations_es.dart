@@ -7775,6 +7775,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'La cuenta atrás de la oración desaparece de la barra de tareas.';
 
   @override
+  String get windowsExitVideo => 'El vídeo que se está creando se detendrá.';
+
+  @override
   String get windowsCloseTitle => '¿Cerrar Huda?';
 
   @override

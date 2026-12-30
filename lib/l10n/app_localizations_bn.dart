@@ -7671,6 +7671,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get windowsExitTaskbar => 'টাস্কবার থেকে নামাজের কাউন্টডাউন সরে যাবে।';
 
   @override
+  String get windowsExitVideo => 'যে ভিডিওটি তৈরি হচ্ছে তা বন্ধ হয়ে যাবে।';
+
+  @override
   String get windowsCloseTitle => 'হুদার উইন্ডো বন্ধ করবেন?';
 
   @override

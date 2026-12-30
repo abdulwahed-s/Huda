@@ -109,7 +109,7 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   if (prayer_taskbar_bridge_) {
     // Sign-out, restart and installers never wait on the exit question.
     if (message == WM_QUERYENDSESSION || message == WM_ENDSESSION) {
-      prayer_taskbar_bridge_->AllowClose();
+      prayer_taskbar_bridge_->AllowClose(message == WM_QUERYENDSESSION || wparam != FALSE);
     } else if (message == WM_CLOSE && prayer_taskbar_bridge_->InterceptClose()) {
       return 0;
     }

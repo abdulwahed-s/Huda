@@ -7674,6 +7674,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get windowsExitTaskbar => 'نماز کی الٹی گنتی ٹاسک بار سے ہٹ جائے گی۔';
 
   @override
+  String get windowsExitVideo => 'بن رہی ویڈیو رک جائے گی۔';
+
+  @override
   String get windowsCloseTitle => 'ہدیٰ کی ونڈو بند کریں؟';
 
   @override

@@ -7758,6 +7758,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Обратный отсчёт до намаза исчезнет с панели задач.';
 
   @override
+  String get windowsExitVideo => 'Создание видео остановится.';
+
+  @override
   String get windowsCloseTitle => 'Закрыть Huda?';
 
   @override

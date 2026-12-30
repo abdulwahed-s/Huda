@@ -13500,6 +13500,12 @@ abstract class AppLocalizations {
   /// **'The prayer countdown leaves the taskbar.'**
   String get windowsExitTaskbar;
 
+  /// No description provided for @windowsExitVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'The video being made will stop.'**
+  String get windowsExitVideo;
+
   /// Title of the Windows dialog shown when the window's close button would stop audio or downloads
   ///
   /// In en, this message translates to:

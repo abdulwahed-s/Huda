@@ -7147,6 +7147,7 @@
   "windowsExitIntro": "When Huda exits:",
   "@windowsExitIntro": {"description": "Lead-in above the list of things that stop when Huda exits on Windows"},
   "windowsExitTaskbar": "The prayer countdown leaves the taskbar.",
+  "windowsExitVideo": "The video being made will stop.",
   "windowsCloseTitle": "Close Huda?",
   "@windowsCloseTitle": {"description": "Title of the Windows dialog shown when the window's close button would stop audio or downloads"},
   "windowsCloseConfirm": "Close",

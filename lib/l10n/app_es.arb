@@ -2713,6 +2713,7 @@
   "windowsExitConfirm": "Salir de Huda",
   "windowsExitIntro": "Al salir de Huda:",
   "windowsExitTaskbar": "La cuenta atrás de la oración desaparece de la barra de tareas.",
+  "windowsExitVideo": "El vídeo que se está creando se detendrá.",
   "windowsCloseTitle": "¿Cerrar Huda?",
   "windowsCloseConfirm": "Cerrar",
   "windowsCloseKeepsPrayers": "Los horarios y avisos de oración siguen desde la barra de tareas.",

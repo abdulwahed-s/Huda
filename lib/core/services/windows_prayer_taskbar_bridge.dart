@@ -406,6 +406,10 @@ abstract final class WindowsPrayerTaskbarBridge {
   /// The companion's folder, once installed; null elsewhere.
   static String? get storagePath => _storagePath;
 
+  /// The preferences as they are now, without waiting for the companion.
+  static WindowsPrayerTaskbarPreferences get currentPreferences =>
+      _preferences;
+
   static Future<WindowsPrayerTaskbarPreferences> getPreferences() async {
     await _installation;
     return _preferences;
@@ -1064,6 +1068,12 @@ abstract final class WindowsPrayerTaskbarBridge {
 
   /// Closes Huda without asking again.
   static Future<void> closeWindow() => channel.invokeMethod<void>('close');
+
+  /// Hides Huda's window; opening Huda again shows it.
+  static Future<void> hideWindow() => channel.invokeMethod<void>('hide');
+
+  /// Brings Huda's window back and to the front.
+  static Future<void> showWindow() => channel.invokeMethod<void>('show');
 
   static Future<void> openStartupSettings() =>
       channel.invokeMethod<void>('openStartupSettings');

@@ -7658,6 +7658,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'يختفي العدّ التنازلي للصلاة من شريط المهام.';
 
   @override
+  String get windowsExitVideo => 'سيتوقف صنع الفيديو الجاري.';
+
+  @override
   String get windowsCloseTitle => 'إغلاق هدى؟';
 
   @override

@@ -7798,6 +7798,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Gebets-Countdown verschwindet aus der Taskleiste.';
 
   @override
+  String get windowsExitVideo =>
+      'Das Video, das gerade erstellt wird, wird abgebrochen.';
+
+  @override
   String get windowsCloseTitle => 'Huda schließen?';
 
   @override

@@ -7710,6 +7710,9 @@ class AppLocalizationsMs extends AppLocalizations {
   String get windowsExitTaskbar => 'Kiraan detik solat hilang dari bar tugas.';
 
   @override
+  String get windowsExitVideo => 'Video yang sedang dibuat akan berhenti.';
+
+  @override
   String get windowsCloseTitle => 'Tutup Huda?';
 
   @override

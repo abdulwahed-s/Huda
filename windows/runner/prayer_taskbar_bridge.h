@@ -22,11 +22,13 @@ class PrayerTaskbarBridge {
   ~PrayerTaskbarBridge();
   bool HandleMessage(UINT message);
   // The window's close button and the tray's Exit both ask Huda first: Dart
-  // shows what would stop and calls back "close" once the user agrees. Returns
+  // shows what would stop and calls back "close" once the user agrees, or
+  // "hide" while a video still has to finish. Returns
   // false when the close should go ahead now (confirmed, or Dart not ready).
   bool InterceptClose();
-  // Windows is ending the session: never hold the window open.
-  void AllowClose() { close_confirmed_ = true; }
+  // Windows is ending the session: never hold the window open. False when the
+  // sign-out was cancelled, so the close button asks again.
+  void AllowClose(bool allow) { close_confirmed_ = allow; }
   static std::wstring UserSid();
   static bool ActivateExisting(const std::string& action);
   static std::string ActivationAction(const std::vector<std::string>& arguments);

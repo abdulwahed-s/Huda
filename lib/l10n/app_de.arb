@@ -2674,6 +2674,7 @@
   "windowsExitConfirm": "Huda beenden",
   "windowsExitIntro": "Wenn Huda beendet wird:",
   "windowsExitTaskbar": "Der Gebets-Countdown verschwindet aus der Taskleiste.",
+  "windowsExitVideo": "Das Video, das gerade erstellt wird, wird abgebrochen.",
   "windowsCloseTitle": "Huda schließen?",
   "windowsCloseConfirm": "Schließen",
   "windowsCloseKeepsPrayers": "Gebetszeiten und Erinnerungen laufen über die Taskleiste weiter.",

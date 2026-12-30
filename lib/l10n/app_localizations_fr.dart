@@ -7805,6 +7805,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le compte à rebours de la prière disparaît de la barre des tâches.';
 
   @override
+  String get windowsExitVideo =>
+      'La création de la vidéo en cours va s’arrêter.';
+
+  @override
   String get windowsCloseTitle => 'Fermer Huda ?';
 
   @override
