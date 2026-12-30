@@ -6,6 +6,7 @@ import 'dart:io' show Process;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/services/windows_notification_registration.dart';
+import 'package:huda/core/services/video/windows_real_path.dart';
 import 'package:huda/core/services/windows_prayer_notification_gateway.dart';
 
 import 'video_surface.dart';
@@ -266,7 +267,10 @@ class VideoBackground {
   Future<void> showInFolder(String path) async {
     if (!_windows) return;
     try {
-      await Process.start('explorer.exe', ['/select,', path]);
+      await Process.start('explorer.exe', [
+        '/select,',
+        await windowsRealPath(path),
+      ]);
     } catch (e) {
       debugPrint('Video jobs: no Explorer: $e');
     }
@@ -301,19 +305,25 @@ class VideoBackground {
     try {
       await WindowsNotificationRegistration.shared.ensureRegistered();
       final gateway = WindowsPrayerNotificationGateway(protectNearDue: false);
-      await gateway.initialize();
-      await gateway.scheduleToast(
-        id: id,
-        instantUtc: DateTime.now().toUtc().add(const Duration(seconds: 2)),
-        title: title,
-        body: body,
-        payload: payload,
-        image: cover,
-        actions: [
-          for (final (label, action) in actions)
-            (label, VideoBackground.payload(job, action: action)),
-        ],
-      );
+      try {
+        await gateway.initialize();
+        await gateway.scheduleToast(
+          id: id,
+          instantUtc: DateTime.now().toUtc().add(const Duration(seconds: 2)),
+          title: title,
+          body: body,
+          payload: payload,
+          image: cover == null ? null : await windowsRealPath(cover),
+          actions: [
+            for (final (label, action) in actions)
+              (label, VideoBackground.payload(job, action: action)),
+          ],
+        );
+      } finally {
+        // The snapshot holds the toast queue's lock. Kept, the prayer
+        // companion could neither add toasts nor stop until Huda closes.
+        await gateway.releasePendingSnapshot();
+      }
       return true;
     } catch (e) {
       debugPrint('Video jobs: Windows toast failed: $e');

@@ -945,6 +945,13 @@ class VideoRenderJobs {
   /// app); Open folder (Windows) shows the file in File Explorer.
   void openFromNotification(String id, {VideoOpenAction? action}) {
     if (action == VideoOpenAction.folder) {
+      if (!_restored) {
+        // The tap started Huda: the files are known once the jobs are back.
+        unawaited(
+          restore().then((_) => openFromNotification(id, action: action)),
+        );
+        return;
+      }
       final outputs = job(id)?.value.outputs ?? const <String>[];
       if (outputs.isNotEmpty) {
         unawaited(_background.showInFolder(outputs.first));

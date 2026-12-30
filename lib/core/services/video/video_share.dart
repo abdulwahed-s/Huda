@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:huda/core/services/video/windows_real_path.dart';
 
 /// What saving a video to the gallery did. Only [saved] means the platform
 /// confirmed it.
@@ -87,7 +88,7 @@ abstract final class VideoShare {
         return await channel.invokeMethod<bool>('playVideo', {'path': path}) ??
             false;
       }
-      return await launchUrl(Uri.file(path));
+      return await launchUrl(Uri.file(await windowsRealPath(path)));
     } on PlatformException {
       return false;
     } on MissingPluginException {
