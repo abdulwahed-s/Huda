@@ -5,6 +5,7 @@ import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/data/models/offline_book_model.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:huda/core/utils/text_utils.dart';
+import 'package:path/path.dart' as p;
 
 class OfflineBooksService {
   static const String _booksKey = 'offline_books';
@@ -301,7 +302,7 @@ class OfflineBooksService {
 
       await for (final entity in booksDir.list()) {
         if (entity is Directory) {
-          final dirName = entity.path.split('/').last;
+          final dirName = p.basename(entity.path);
           if (!validBookIds.contains(dirName)) {
             await entity.delete(recursive: true);
           }

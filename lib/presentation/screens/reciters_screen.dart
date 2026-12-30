@@ -22,6 +22,7 @@ import 'package:huda/presentation/widgets/reciter_surahs/reciter_recitation.dart
 import 'package:huda/presentation/widgets/reciters/reciter_catalog.dart';
 import 'package:huda/presentation/widgets/reciters/reciters_parts.dart';
 import 'package:huda/core/utils/text_utils.dart';
+import 'package:path/path.dart' as p;
 
 class RecitersScreen extends StatefulWidget {
   const RecitersScreen({super.key, this.source = const ReciterCatalogSource()});
@@ -115,7 +116,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
     final dir = _dir;
     if (dir == null || !Directory(dir).existsSync()) return;
     _files = {
-      for (final f in Directory(dir).listSync()) f.path.split('/').last,
+      for (final f in Directory(dir).listSync()) p.basename(f.path),
     };
   }
 
