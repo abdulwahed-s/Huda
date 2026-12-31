@@ -380,6 +380,7 @@ abstract final class HudaTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         shape: controlShape,
       ),
       tooltipTheme: TooltipThemeData(
