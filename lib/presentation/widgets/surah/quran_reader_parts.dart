@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:huda/core/quran/quran_display.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -201,7 +202,7 @@ class QuranAyahBlock extends StatelessWidget {
     final arabic = Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: '$text '),
+          TextSpan(text: '${quranDisplay(text, fontFamily)} '),
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: QuranAyahRosette(

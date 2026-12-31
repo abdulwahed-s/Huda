@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/quran/surah_builder.dart';
+import 'package:huda/core/quran/quran_display.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/core/utils/text_utils.dart';
 import 'package:huda/data/models/quran_model.dart';
@@ -508,6 +509,7 @@ class QuranMarkedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = quranDisplay(this.text, style.fontFamily);
     final label = Text(
       text,
       textDirection: TextDirection.rtl,

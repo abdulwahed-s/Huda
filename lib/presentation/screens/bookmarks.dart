@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/theme/huda_format.dart';
+import 'package:huda/core/quran/quran_display.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/insets.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
@@ -122,7 +123,10 @@ class _BookmarksPageState extends State<BookmarksPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              bookmark.ayahText,
+              quranDisplay(
+                bookmark.ayahText,
+                sheetContext.type.ayah.fontFamily,
+              ),
               textDirection: TextDirection.rtl,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,

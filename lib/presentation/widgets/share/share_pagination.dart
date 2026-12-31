@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:huda/core/quran/quran_display.dart';
 
 // ------------------------------------------------------------------ formats
 
@@ -222,13 +223,16 @@ class ShareBlock {
   }) {
     final children = <InlineSpan>[];
     final runs = this.runs;
+    final style = this.style(size);
     if (runs == null) {
       var value = text.substring(start, end);
       if (withMark && breakBeforeLastWord) {
         final at = value.trimRight().lastIndexOf(' ');
         if (at > 0) value = value.replaceRange(at, at + 1, '\n');
       }
-      children.add(TextSpan(text: shareImageText(value)));
+      children.add(
+        TextSpan(text: quranDisplay(shareImageText(value), style.fontFamily)),
+      );
     } else {
       var at = 0;
       for (final run in runs) {
@@ -237,7 +241,10 @@ class ShareBlock {
         if (from < to) {
           children.add(
             TextSpan(
-              text: shareImageText(text.substring(from, to)),
+              text: quranDisplay(
+                shareImageText(text.substring(from, to)),
+                run.style?.fontFamily ?? style.fontFamily,
+              ),
               style: run.style,
             ),
           );
@@ -256,7 +263,7 @@ class ShareBlock {
           ),
         );
     }
-    return TextSpan(style: style(size), children: children);
+    return TextSpan(style: style, children: children);
   }
 }
 

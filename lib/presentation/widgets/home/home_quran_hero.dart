@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
+import 'package:huda/core/quran/quran_display.dart';
 import 'package:huda/core/services/quran_audio_progress_service.dart';
 import 'package:huda/core/services/quran_radio_progress_service.dart';
 import 'package:huda/core/services/quran_widget_catalog.dart';
@@ -73,14 +74,12 @@ class _HomeTodayAyahState extends State<HomeTodayAyah>
     with SingleTickerProviderStateMixin {
   static bool _revealed = false;
 
-  late final AnimationController _reveal = AnimationController(
-    vsync: this,
-    value: _revealed ? 1 : 0,
-  );
+  late final AnimationController _reveal;
 
   @override
   void initState() {
     super.initState();
+    _reveal = AnimationController(vsync: this, value: _revealed ? 1 : 0);
     if (HomeTodayVerse.catalog == null && !HomeTodayVerse.failed) {
       HomeTodayVerse.load().then(
         (_) => mounted ? setState(() {}) : null,
@@ -148,13 +147,13 @@ class _HomeTodayAyahState extends State<HomeTodayAyah>
 
     final surahName = quran.getSurahNameLocalized(surah, language);
     final eyebrow = context.type.eyebrow.copyWith(color: tokens.gilt);
-    final words = text.split(' ');
     final ayahStyle = context.type.ayah.copyWith(
       locale: const Locale('ar'),
       color: tokens.onChrome,
       fontSize: widget.fontSize,
       height: 1.85,
     );
+    final words = quranDisplay(text, ayahStyle.fontFamily).split(' ');
 
     return Semantics(
       button: true,

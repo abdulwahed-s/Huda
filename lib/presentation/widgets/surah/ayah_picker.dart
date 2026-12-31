@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/quran/quran_display.dart';
 import 'package:huda/core/services/video/video_translations.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
@@ -358,7 +359,7 @@ class _AyahRow extends StatelessWidget {
     }
 
     final arabic = Text.rich(
-      marked(text, marks),
+      marked(quranDisplay(text, style.fontFamily), marks),
       maxLines: meaning == null ? 2 : 1,
       overflow: TextOverflow.ellipsis,
       textDirection: TextDirection.rtl,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:huda/core/theme/huda_format.dart';
+import 'package:huda/core/quran/quran_display.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/bookmark_model.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -107,7 +108,7 @@ class QuranBookmarkCard extends StatelessWidget {
             Padding(
               padding: EdgeInsetsDirectional.only(end: space.sm),
               child: Text(
-                bookmark.ayahText,
+                quranDisplay(bookmark.ayahText, context.type.ayah.fontFamily),
                 textDirection: TextDirection.rtl,
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,

@@ -29,6 +29,7 @@ import 'package:huda/presentation/widgets/surah/bookmark_section_widget.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/core/routes/app_route.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
+import 'package:huda/core/quran/quran_display.dart';
 
 class AyahBottomSheetModalTabbed extends StatefulWidget {
   final void Function(String? translation, String? tafsir)? onShare;
@@ -389,7 +390,7 @@ class _AyahBottomSheetModalTabbedState
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: '$text '),
+          TextSpan(text: '${quranDisplay(text, font)} '),
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: QuranAyahRosette(
@@ -763,7 +764,7 @@ class _AyahBottomSheetModalTabbedState
   Widget _buildHighlightedAyahText(String verse, List<dynamic> matchWords) {
     final scheme = Theme.of(context).colorScheme;
     final font = getQuranFonts();
-    final words = verse.split(' ');
+    final words = quranDisplay(verse, font).split(' ');
     final highlighted = <int>{};
     for (final range in matchWords) {
       if (range is! List || range.isEmpty) continue;
