@@ -84,3 +84,13 @@ docs/
 
 # Local secrets
 .env*
+
+# Local-only work: dev tests, fixtures, plans and handoff notes (not committed).
+/local/
+/dart_test.yaml
+__pycache__/
+
+# Claude Code local config
+/.claude/
+/.mcp.json
+/coverage/
