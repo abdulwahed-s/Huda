@@ -39,7 +39,11 @@ class NotificationAccess {
 
 class NotificationAccessController extends ChangeNotifier
     with WidgetsBindingObserver {
-  NotificationAccessController({required this.cubit, this.onAccessGained}) {
+  NotificationAccessController({
+    required this.cubit,
+    this.onAccessGained,
+    this.announceGranted = true,
+  }) {
     WidgetsBinding.instance.addObserver(this);
     PermissionHandlers.accessSettingsChanges.addListener(refresh);
     refresh();
@@ -49,10 +53,15 @@ class NotificationAccessController extends ChangeNotifier
 
   Future<void> Function()? onAccessGained;
 
+  /// Whether a granted permission also shows a toast. A page that shows the
+  /// new status itself doesn't need one on top of it.
+  final bool announceGranted;
+
   NotificationAccess? _access;
   bool _isRequestInProgress = false;
   bool _disposed = false;
   int _generation = 0;
+  Future<bool>? _latestRead;
   final Completer<void> _ready = Completer<void>();
 
   Future<void> get ready => _ready.future;
@@ -66,6 +75,15 @@ class NotificationAccessController extends ChangeNotifier
   }
 
   Future<void> refresh() async {
+    if (await _publish()) await onAccessGained?.call();
+  }
+
+  /// Reads and publishes the current access; true when alerts must be
+  /// scheduled again because of it. When a newer read overtakes this one, it
+  /// waits for that, so [access] is up to date once this completes.
+  Future<bool> _publish() => _latestRead = _read();
+
+  Future<bool> _read() async {
     final generation = ++_generation;
     final notificationsEnabled = await cubit.getIsNotificationEnabled();
     final exactAlarmsAllowed = PlatformUtils.isAndroid
@@ -91,8 +109,7 @@ class NotificationAccessController extends ChangeNotifier
           fullScreenAllowed = state.capabilities.fullScreen;
           flipSensorAvailable = state.capabilities.flipSensor;
         }
-      } catch (_) {
-      }
+      } catch (_) {}
     }
 
     final notificationNeedsSettings =
@@ -100,7 +117,11 @@ class NotificationAccessController extends ChangeNotifier
         await NotificationPermissions.state() ==
             NotificationPermissionState.settingsOnly;
 
-    if (_disposed || generation != _generation) return;
+    if (_disposed) return false;
+    if (generation != _generation) {
+      await _latestRead;
+      return false;
+    }
 
     final previous = _access;
     final shouldReschedule =
@@ -121,7 +142,7 @@ class NotificationAccessController extends ChangeNotifier
     if (!_ready.isCompleted) _ready.complete();
     notifyListeners();
 
-    if (shouldReschedule) await onAccessGained?.call();
+    return shouldReschedule;
   }
 
   Future<void> requestNotifications(
@@ -131,14 +152,19 @@ class NotificationAccessController extends ChangeNotifier
     () => PermissionHandlers.requestNotificationPermission(
       context,
       explain: explain,
+      announceGranted: announceGranted,
     ),
   );
 
   Future<void> openNotificationSettings() =>
       _request(NotificationPermissions.openSettings);
 
-  Future<void> requestBatteryOptimization(BuildContext context) =>
-      _request(() => PermissionHandlers.requestBatteryOptimization(context));
+  Future<void> requestBatteryOptimization(BuildContext context) => _request(
+    () => PermissionHandlers.requestBatteryOptimization(
+      context,
+      announceGranted: announceGranted,
+    ),
+  );
 
   Future<void> requestExactAlarms(BuildContext context) =>
       _request(() => PermissionHandlers.requestExactAlarmsPermission(context));
@@ -157,7 +183,8 @@ class NotificationAccessController extends ChangeNotifier
     try {
       await request();
     } finally {
-      if (!_disposed) await refresh();
+      // The answer is ready now; scheduling the alerts goes on after it.
+      if (!_disposed && await _publish()) unawaited(onAccessGained?.call());
     }
   }
 

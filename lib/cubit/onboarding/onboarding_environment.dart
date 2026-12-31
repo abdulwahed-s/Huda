@@ -72,6 +72,8 @@ class OnboardingEnvironment {
     createAccess: (cubit, onAccessGained) => NotificationAccessController(
       cubit: cubit,
       onAccessGained: onAccessGained,
+      // The steps show each answer themselves.
+      announceGranted: false,
     ),
     alerts: () => PrayerAlerts.shared,
   );

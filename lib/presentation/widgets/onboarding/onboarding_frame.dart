@@ -11,6 +11,7 @@ import 'package:huda/cubit/onboarding/onboarding_environment.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
+import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/notifications/notification_access_controller.dart';
 import 'package:huda/presentation/widgets/onboarding/art/illustration.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_stage.dart';
@@ -61,23 +62,11 @@ class OnboardingScope extends InheritedWidget {
       oldWidget.sheet != sheet;
 }
 
-void showOnboardingError(BuildContext context) {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.hideCurrentSnackBar();
-  messenger.showSnackBar(
-    SnackBar(
-      // Keep the primary action available for an immediate retry.
-      behavior: SnackBarBehavior.floating,
-      margin: EdgeInsets.fromLTRB(
-        16,
-        8,
-        16,
-        math.min(104, MediaQuery.sizeOf(context).height * .3),
-      ),
-      content: Text(AppLocalizations.of(context)!.somethingWentWrong),
-    ),
-  );
-}
+void showOnboardingError(BuildContext context) => showHudaToast(
+  context,
+  message: AppLocalizations.of(context)!.somethingWentWrong,
+  kind: HudaToastKind.failed,
+);
 
 class OnboardingSession {
   bool notificationsDeclined = false;

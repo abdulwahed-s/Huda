@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -190,23 +192,41 @@ class _OnboardingShellState extends State<OnboardingShell> {
       child: HudaChromeFrame(
         actions: [if (skip != null) _ColumnSkip(onPressed: skip)],
         columnForeground: tokens.onChrome,
-        child: Scaffold(
-          backgroundColor: tokens.chrome,
-          body: GestureDetector(
-            onHorizontalDragEnd: back == null
-                ? null
-                : (details) {
-                    final v = details.primaryVelocity ?? 0;
-                    final rtl = Directionality.of(context) == TextDirection.rtl;
-                    if ((rtl ? -v : v) > 450) back();
-                  },
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                body,
-                if (side != null && skip != null)
-                  _ColumnTab(side: side, color: tokens.chrome),
-              ],
+        // Toasts stand above the buttons (Continue, and Skip this step over
+        // it), not on top of them.
+        child: Theme(
+          data: Theme.of(context).copyWith(
+            snackBarTheme: Theme.of(context).snackBarTheme.copyWith(
+              insetPadding: EdgeInsets.fromLTRB(
+                16,
+                0,
+                16,
+                math.min(
+                  20 + MediaQuery.textScalerOf(context).scale(116),
+                  MediaQuery.sizeOf(context).height * .3,
+                ),
+              ),
+            ),
+          ),
+          child: Scaffold(
+            backgroundColor: tokens.chrome,
+            body: GestureDetector(
+              onHorizontalDragEnd: back == null
+                  ? null
+                  : (details) {
+                      final v = details.primaryVelocity ?? 0;
+                      final rtl =
+                          Directionality.of(context) == TextDirection.rtl;
+                      if ((rtl ? -v : v) > 450) back();
+                    },
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  body,
+                  if (side != null && skip != null)
+                    _ColumnTab(side: side, color: tokens.chrome),
+                ],
+              ),
             ),
           ),
         ),

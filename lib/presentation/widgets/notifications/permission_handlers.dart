@@ -34,6 +34,7 @@ class PermissionHandlers {
   static Future<bool> requestNotificationPermission(
     BuildContext context, {
     bool explain = true,
+    bool announceGranted = true,
   }) async {
     final l10n = AppLocalizations.of(context)!;
     var state = await NotificationPermissions.state();
@@ -58,11 +59,13 @@ class PermissionHandlers {
       _notifyAccessSettingsChanged();
       if (!context.mounted) return granted;
       if (granted) {
-        _showToast(
-          context,
-          message: l10n.notificationsEnabled,
-          kind: HudaToastKind.done,
-        );
+        if (announceGranted) {
+          _showToast(
+            context,
+            message: l10n.notificationsEnabled,
+            kind: HudaToastKind.done,
+          );
+        }
         return true;
       }
       state = await NotificationPermissions.state();
@@ -84,12 +87,15 @@ class PermissionHandlers {
     return false;
   }
 
-  static Future<bool> requestBatteryOptimization(BuildContext context) async {
+  static Future<bool> requestBatteryOptimization(
+    BuildContext context, {
+    bool announceGranted = true,
+  }) async {
     final cubit = context.read<NotificationsCubit>();
     final granted = await cubit.requestBatteryOptimizationExemption();
     _notifyAccessSettingsChanged();
 
-    if (context.mounted) {
+    if (context.mounted && (announceGranted || !granted)) {
       _showToast(
         context,
         message: granted

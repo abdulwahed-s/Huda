@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/routes/app_route.dart';
-import 'package:huda/core/services/get_current_location.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/localization/localization_cubit.dart';
@@ -16,7 +15,6 @@ import 'package:huda/presentation/widgets/onboarding/home_arrival.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_frame.dart';
 import 'package:huda/presentation/widgets/onboarding/onboarding_shell.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_alerts_ready_card.dart';
-import 'package:huda/presentation/widgets/prayer_times/prayer_setup_checklist.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -129,27 +127,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _syncMotion(state);
-    if (state != AppLifecycleState.resumed || !mounted) return;
-    if (_cubit.state.current != OnboardingStep.permissions &&
-        _cubit.state.current != OnboardingStep.location) {
-      return;
-    }
-    if (_prayer.state is PrayerTimesLoading) return;
-    final issue = prayerLocationIssueOf(
-      _prayer.state,
-      canOpenSettings: _cubit.environment.canOpenSettings,
-    );
-    if (issue == PrayerLocationIssue.denied ||
-        issue == PrayerLocationIssue.blocked ||
-        issue == PrayerLocationIssue.servicesOff) {
-      unawaited(_retryLocationIfAccessRestored());
-    }
-  }
-
-  Future<void> _retryLocationIfAccessRestored() async {
-    if (!await canLocateWithoutAsking() || !mounted) return;
-    if (_prayer.state is PrayerTimesLoading) return;
-    await _prayer.refreshLocationAndPrayerTimes();
   }
 
   // Sequence the preference writes, never the drawing. A second tap can

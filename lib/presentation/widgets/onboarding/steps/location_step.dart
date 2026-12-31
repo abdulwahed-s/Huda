@@ -58,12 +58,13 @@ class LocationStep extends StatefulWidget {
 }
 
 class _LocationStepState extends State<LocationStep> {
-  bool _working = false;
+  bool _locating = false;
+  bool _choosing = false;
 
   // Back from Settings with location now on and allowed: carry on.
   late final _lifecycle = AppLifecycleListener(
     onResume: () async {
-      if (!mounted || _working) return;
+      if (!mounted || _locating || _choosing) return;
       if (!locationAccessMayBeRestored(
         context.read<PrayerTimesCubit>().state,
       )) {
@@ -85,40 +86,37 @@ class _LocationStepState extends State<LocationStep> {
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() action) async {
-    if (_working) return;
-    setState(() => _working = true);
+  Future<void> _useLocation() async {
+    if (_locating || _choosing) return;
+    setState(() => _locating = true);
     try {
-      await action();
+      await context.read<PrayerTimesCubit>().refreshLocationAndPrayerTimes();
     } catch (error) {
       debugPrint('Onboarding location failed: $error');
     } finally {
-      if (mounted) setState(() => _working = false);
+      if (mounted) setState(() => _locating = false);
     }
   }
 
-  Future<void> _useLocation() =>
-      _run(context.read<PrayerTimesCubit>().refreshLocationAndPrayerTimes);
-
   Future<void> _searchCity() async {
-    if (_working) return;
+    if (_choosing) return;
     var shown = false;
     try {
       await pickPrayerCity(
         context,
         context.read<PrayerTimesCubit>(),
         onPicked: () {
-          if (mounted) setState(() => _working = true);
+          if (mounted) setState(() => _choosing = true);
         },
         // Show the city's times now; its alerts keep scheduling behind.
         onShown: () {
           shown = true;
-          if (mounted) setState(() => _working = false);
+          if (mounted) setState(() => _choosing = false);
         },
       );
     } finally {
       // Once shown, a newer action may own the busy state.
-      if (mounted && !shown) setState(() => _working = false);
+      if (mounted && !shown) setState(() => _choosing = false);
     }
   }
 
@@ -129,7 +127,12 @@ class _LocationStepState extends State<LocationStep> {
     final scope = OnboardingScope.of(context);
     final onboarding = context.read<OnboardingCubit>();
     final state = context.watch<PrayerTimesCubit>().state;
-    final locating = _working || state is PrayerTimesLoading;
+    // The times show before their alerts finish scheduling, which can take
+    // several seconds more; don't hold the step for that.
+    final locating =
+        _choosing ||
+        state is PrayerTimesLoading ||
+        (_locating && state is! PrayerTimesLoaded);
     final issue = locating
         ? null
         : prayerLocationIssueOf(

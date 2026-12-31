@@ -104,7 +104,11 @@ class _PermissionsStepState extends State<PermissionsStep> {
     return ListenableBuilder(
       listenable: scope.access,
       builder: (context, _) {
-        final locating = _locating || prayer is PrayerTimesLoading;
+        // The times show before their alerts finish scheduling, which can
+        // take several seconds more; don't hold the step for that.
+        final locating =
+            prayer is PrayerTimesLoading ||
+            (_locating && prayer is! PrayerTimesLoaded);
         final issue = locating
             ? null
             : prayerLocationIssueOf(
@@ -120,7 +124,11 @@ class _PermissionsStepState extends State<PermissionsStep> {
           locationDetail = l10n.setupLocating;
         } else if (found) {
           locationStatus = OnboardingPermissionStatus.allowed;
-          final place = onboardingPlaceName(prayer);
+          // The name can come a moment after the times; coordinates would
+          // only flash by in its place.
+          final place = context.read<PrayerTimesCubit>().placeNameKnown
+              ? onboardingPlaceName(prayer)
+              : null;
           // A city chosen by hand says so: it doesn't mean the system
           // granted location access.
           final how =
