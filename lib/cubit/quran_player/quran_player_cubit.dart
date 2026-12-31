@@ -231,6 +231,7 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
     required String suraNumber,
     required String url,
   }) async {
+    ActiveDownload? shown;
     try {
       final appDir = await _downloadDir;
       final fullPath =
@@ -245,12 +246,24 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
       downloadProgressCubit.updateSurahProgress(
           reciter.id, moshaf.id, suraNumber, 0.0);
 
+      final download = shown = ActiveDownloads.begin(
+        'surah-${reciter.id}-${moshaf.id}-$suraNumber',
+        surah: int.tryParse(suraNumber),
+        onRetry: () => downloadSurah(
+          reciter: reciter,
+          moshaf: moshaf,
+          suraNumber: suraNumber,
+          url: url,
+        ),
+      );
       final dio = Dio();
       await ActiveDownloads.track(() => dio.download(
         url,
         fullPath,
+        cancelToken: download.token,
         onReceiveProgress: (received, total) {
           if (total > 0) {
+            download.progress = received / total;
             downloadProgressCubit.updateSurahProgress(
               reciter.id,
               moshaf.id,
@@ -263,7 +276,9 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
 
       downloadProgressCubit.completeSurahDownload(
           reciter.id, moshaf.id, suraNumber);
+      download.finish();
     } catch (e) {
+      shown?.fail();
       downloadProgressCubit.removeSurahProgress(
           reciter.id, moshaf.id, suraNumber);
       debugPrint('Download error: $e');
@@ -274,6 +289,7 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
     required Reciter reciter,
     required Moshaf moshaf,
   }) async {
+    ActiveDownload? shown;
     try {
       List<String> surahNumbers = moshaf.surahList.toString().split(',');
       final appDir = await _downloadDir;
@@ -290,11 +306,18 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
       totalToDownload = toDownload.length;
       if (totalToDownload == 0) return;
 
+      final download = shown = ActiveDownloads.begin(
+        'reciter-${reciter.id}-${moshaf.id}',
+        title: '${reciter.name ?? ''}',
+        onRetry: () => downloadAllSurahs(reciter: reciter, moshaf: moshaf),
+      );
+      var missed = false;
       int completed = 0;
       downloadProgressCubit.updateBatchProgress(
           reciter.id, moshaf.id, 0, totalToDownload);
 
       for (var suraNumber in toDownload) {
+        if (download.stopped) break;
         final fullPath =
             '${appDir.path}/${_localFileName(reciter, moshaf, suraNumber)}';
         final url =
@@ -307,8 +330,11 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
           await ActiveDownloads.track(() => dio.download(
             url,
             fullPath,
+            cancelToken: download.token,
             onReceiveProgress: (received, total) {
               if (total > 0) {
+                download.progress =
+                    (completed + received / total) / totalToDownload;
                 downloadProgressCubit.updateSurahProgress(
                   reciter.id,
                   moshaf.id,
@@ -321,6 +347,7 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
           downloadProgressCubit.completeSurahDownload(
               reciter.id, moshaf.id, suraNumber);
         } catch (e) {
+          missed = true;
           downloadProgressCubit.removeSurahProgress(
               reciter.id, moshaf.id, suraNumber);
           debugPrint('Error downloading surah $suraNumber: $e');
@@ -331,7 +358,9 @@ class QuranPlayerCubit extends Cubit<QuranPlayerState>
       }
 
       downloadProgressCubit.completeBatch(reciter.id, moshaf.id);
+      if (!download.stopped) missed ? download.fail() : download.finish();
     } catch (e) {
+      shown?.fail();
       downloadProgressCubit.completeBatch(reciter.id, moshaf.id);
       debugPrint('Download all error: $e');
     }

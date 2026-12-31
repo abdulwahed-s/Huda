@@ -5,6 +5,7 @@ import 'package:huda/data/models/books_detail_model.dart';
 import 'package:huda/data/services/book_download_service.dart';
 import 'package:huda/data/services/offline_books_service.dart';
 import 'package:huda/core/mixins/safe_emit.dart';
+import 'package:huda/core/services/active_downloads.dart';
 
 part 'download_manager_state.dart';
 
@@ -26,6 +27,8 @@ class DownloadManagerCubit extends Cubit<DownloadManagerState> with SafeEmit<Dow
 
       await _downloadService.downloadBook(bookDetail, language);
       emit(DownloadCompleted(bookDetail.id!));
+    } on DownloadStopped {
+      emit(DownloadCancelled(bookDetail.id!));
     } catch (e) {
       emit(DownloadError(bookDetail.id!, e.toString()));
     }

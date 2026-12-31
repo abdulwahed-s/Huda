@@ -13,6 +13,9 @@ class BookDownloadService {
 
   Function(DownloadProgress)? onProgressUpdate;
 
+  /// What is downloading now, also shown by the light at the page's foot.
+  final _shown = <int, ActiveDownload>{};
+
   static bool get isSupported => !kIsWeb;
 
   BookDownloadService() {
@@ -24,6 +27,11 @@ class BookDownloadService {
     if (kIsWeb) {
       throw UnsupportedError('Book downloads not supported on web');
     }
+    final shown = _shown[bookDetail.id!] = ActiveDownloads.begin(
+      'book-${bookDetail.id}',
+      title: bookDetail.title ?? '',
+      onRetry: () => downloadBook(bookDetail, language).catchError((Object _) {}),
+    );
     try {
       final offlineBook = await _createOfflineBookModel(bookDetail, language);
 
@@ -42,6 +50,8 @@ class BookDownloadService {
 
       final List<OfflineAttachment> downloadedAttachments = [];
       for (int i = 0; i < offlineBook.attachments.length; i++) {
+        if (shown.stopped) throw const DownloadStopped();
+        shown.progress = i / offlineBook.attachments.length;
         final attachment = offlineBook.attachments[i];
 
         await _updateProgress(
@@ -53,7 +63,8 @@ class BookDownloadService {
             DownloadStatus.downloading);
 
         final downloadedAttachment =
-            await _downloadAttachment(offlineBook.id, attachment);
+            await _downloadAttachment(offlineBook.id, attachment,
+            (part) => shown.progress = (i + part) / offlineBook.attachments.length);
         downloadedAttachments.add(downloadedAttachment);
       }
 
@@ -69,10 +80,16 @@ class BookDownloadService {
       await _updateProgress(offlineBook.id, 'Download completed', 1.0, 1, 1,
           DownloadStatus.completed);
 
+      shown.finish();
       Future.delayed(const Duration(seconds: 3), () {
         _offlineBooksService.removeDownloadProgress(offlineBook.id);
       });
     } catch (e) {
+      if (shown.stopped) {
+        await cancelDownload(bookDetail.id!);
+        throw const DownloadStopped();
+      }
+      shown.fail();
       await _updateProgress(
           bookDetail.id!, 'Download failed', 0.0, 0, 1, DownloadStatus.failed,
           error: e.toString());
@@ -150,13 +167,16 @@ class BookDownloadService {
   }
 
   Future<OfflineAttachment> _downloadAttachment(
-      int bookId, OfflineAttachment attachment) async {
+      int bookId, OfflineAttachment attachment,
+      void Function(double) onPart) async {
     await ActiveDownloads.track(() => _dio.download(
       attachment.originalUrl,
       attachment.localPath,
+      cancelToken: _shown[bookId]?.token,
       onReceiveProgress: (received, total) {
         if (total > 0) {
           final progress = received / total;
+          onPart(progress);
           _updateProgress(
             bookId,
             'Downloading ${attachment.description}...',
@@ -197,6 +217,7 @@ class BookDownloadService {
   }
 
   Future<void> cancelDownload(int bookId) async {
+    _shown.remove(bookId)?.stop();
     try {
       await _updateProgress(
         bookId,

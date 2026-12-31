@@ -13,6 +13,9 @@ class AudiobookDownloadService {
 
   Function(DownloadProgress)? onProgressUpdate;
 
+  /// What is downloading now, also shown by the light at the page's foot.
+  final _shown = <int, ActiveDownload>{};
+
   static bool get isSupported => !kIsWeb;
 
   AudiobookDownloadService() {
@@ -25,6 +28,11 @@ class AudiobookDownloadService {
     if (kIsWeb) {
       throw UnsupportedError('Audiobook downloads not supported on web');
     }
+    final shown = _shown[detail.id!] = ActiveDownloads.begin(
+      'audiobook-${detail.id}',
+      title: detail.title ?? '',
+      onRetry: () => downloadAudiobook(detail, language).catchError((Object _) {}),
+    );
     try {
       final offline = await _createOfflineModel(detail, language);
 
@@ -42,10 +50,13 @@ class AudiobookDownloadService {
 
       final List<OfflineTrack> downloadedTracks = [];
       for (int i = 0; i < offline.tracks.length; i++) {
+        if (shown.stopped) throw const DownloadStopped();
+        shown.progress = i / offline.tracks.length;
         final track = offline.tracks[i];
         await _updateProgress(offline.id, 'Downloading ${track.description}...',
             i / offline.tracks.length, 0, 1, DownloadStatus.downloading);
-        downloadedTracks.add(await _downloadTrack(offline.id, track));
+        downloadedTracks.add(await _downloadTrack(offline.id, track,
+            (part) => shown.progress = (i + part) / offline.tracks.length));
       }
 
       final finalModel = offline.copyWith(
@@ -60,10 +71,16 @@ class AudiobookDownloadService {
       await _updateProgress(offline.id, 'Download completed', 1.0, 1, 1,
           DownloadStatus.completed);
 
+      shown.finish();
       Future.delayed(const Duration(seconds: 3), () {
         _offlineService.removeDownloadProgress(offline.id);
       });
     } catch (e) {
+      if (shown.stopped) {
+        await cancelDownload(detail.id!);
+        throw const DownloadStopped();
+      }
+      shown.fail();
       await _updateProgress(
           detail.id!, 'Download failed', 0.0, 0, 1, DownloadStatus.failed,
           error: e.toString());
@@ -134,12 +151,15 @@ class AudiobookDownloadService {
     return localPath;
   }
 
-  Future<OfflineTrack> _downloadTrack(int id, OfflineTrack track) async {
+  Future<OfflineTrack> _downloadTrack(
+      int id, OfflineTrack track, void Function(double) onPart) async {
     await ActiveDownloads.track(() => _dio.download(
       track.originalUrl,
       track.localPath,
+      cancelToken: _shown[id]?.token,
       onReceiveProgress: (received, total) {
         if (total > 0) {
+          onPart(received / total);
           _updateProgress(
             id,
             'Downloading ${track.description}...',
@@ -178,6 +198,7 @@ class AudiobookDownloadService {
   }
 
   Future<void> cancelDownload(int id) async {
+    _shown.remove(id)?.stop();
     try {
       await _updateProgress(
           id, 'Download cancelled', 0.0, 0, 1, DownloadStatus.cancelled);

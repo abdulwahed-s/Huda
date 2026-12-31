@@ -5,6 +5,7 @@ import 'package:huda/data/models/offline_audiobook_model.dart';
 import 'package:huda/data/services/audiobook_download_service.dart';
 import 'package:huda/data/services/offline_audiobooks_service.dart';
 import 'package:huda/core/mixins/safe_emit.dart';
+import 'package:huda/core/services/active_downloads.dart';
 
 part 'audiobook_download_state.dart';
 
@@ -63,6 +64,8 @@ class AudiobookDownloadCubit extends Cubit<AudiobookDownloadState> with SafeEmit
     try {
       await _downloadService.downloadAudiobook(detail, language);
       emit(state.copyWith(isDownloading: false, isDownloaded: true));
+    } on DownloadStopped {
+      emit(state.copyWith(isDownloading: false, progress: 0.0));
     } catch (e) {
       emit(state.copyWith(isDownloading: false, error: e.toString()));
     }
