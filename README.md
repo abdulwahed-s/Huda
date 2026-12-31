@@ -4,7 +4,7 @@
 # Huda - Islamic Companion App
 
 <p align="center">
-  <a href="https://github.com/abdulwahed-s/huda/releases/latest"><img src="https://img.shields.io/github/v/release/abdulwahed-s/huda?include_prereleases&amp;sort=semver" alt="Latest release"></a>
+  <a href="https://github.com/abdulwahed-s/huda/releases/latest"><img src="https://img.shields.io/github/v/release/abdulwahed-s/huda?sort=semver" alt="Latest release"></a>
   <a href="https://github.com/abdulwahed-s/huda/releases"><img src="https://img.shields.io/github/downloads/abdulwahed-s/huda/total?logo=Github" alt="GitHub downloads"></a>
   <img src="https://img.shields.io/badge/May%20Allah%20accept%20[good%20deeds]%20from%20us%20and%20you-8A2BE2" alt="May Allah accept good deeds from us and you">
 </p>

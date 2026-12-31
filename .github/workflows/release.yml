@@ -580,6 +580,21 @@ jobs:
           if-no-files-found: warn
           overwrite: true
 
+      # Zipped here because artifacts drop the symlinks inside frameworks.
+      - name: Zip the app for the DMG
+        run: |
+          mkdir -p build/macos/app
+          ditto -c -k --keepParent \
+            build/macos/Build/Products/Release/huda.app build/macos/app/huda.app.zip
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-app
+          path: build/macos/app/huda.app.zip
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+
       - name: Create installer pkg
         env:
           MACOS_INSTALLER_IDENTITY: ${{ secrets.MACOS_INSTALLER_IDENTITY }}
@@ -605,6 +620,103 @@ jobs:
       - name: Cleanup keychain
         if: always()
         run: security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" 2>/dev/null || true
+
+  # The same build as the App Store pkg, signed for download from GitHub.
+  build-macos-dmg:
+    name: Build · macOS DMG
+    needs: build-macos
+    if: >-
+      ${{
+        !cancelled() && needs.build-macos.result == 'success' &&
+        (github.event_name == 'push' || inputs.dry_run)
+      }}
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ env.RELEASE_SOURCE_REF }}
+
+      - uses: ruby/setup-ruby@12fd324f1d0b43274fdc8130f6980590a667c455 # v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: macos-app
+          path: macos-app
+
+      - name: Import the Developer ID certificate
+        env:
+          CERT_BASE64: ${{ secrets.MACOS_DEVELOPER_ID_CERT_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.MACOS_DEVELOPER_ID_CERT_PASSWORD }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/developer-id.keychain-db"
+          KEYCHAIN_PASSWORD=$(openssl rand -hex 32)
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          # Apple's intermediate, without which the certificate is not trusted.
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/DeveloperIDG2CA.cer" \
+            https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
+          echo "f16cd3c54c7f83cea4bf1a3e6a0819c8aaa8e4a1528fd144715f350643d2df3a  $RUNNER_TEMP/DeveloperIDG2CA.cer" \
+            | shasum -a 256 -c -
+          security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$KEYCHAIN_PATH"
+
+          echo "$CERT_BASE64" | base64 --decode > "$RUNNER_TEMP/developer-id.p12"
+          security import "$RUNNER_TEMP/developer-id.p12" \
+            -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          rm "$RUNNER_TEMP/developer-id.p12"
+
+          security set-key-partition-list -S apple-tool:,apple: \
+            -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" > /dev/null
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+
+      - name: Get the Developer ID profiles
+        working-directory: macos
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+        run: |
+          export PROFILE_DIR="$RUNNER_TEMP/profiles"
+          mkdir -p "$PROFILE_DIR"
+          bundle exec fastlane developer_id_profiles
+
+      - name: Sign, notarize and pack the DMG
+        env:
+          NOTARY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          NOTARY_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dmgbuild"
+          "$RUNNER_TEMP/dmgbuild/bin/pip" install --quiet dmgbuild==2.0.0
+          export DMGBUILD="$RUNNER_TEMP/dmgbuild/bin/dmgbuild"
+
+          export NOTARY_KEY="$RUNNER_TEMP/notary.p8"
+          (umask 077; echo "$NOTARY_KEY_BASE64" | base64 --decode > "$NOTARY_KEY")
+          export APP_PROFILE="$RUNNER_TEMP/profiles/app.provisionprofile"
+          export WIDGET_PROFILE="$RUNNER_TEMP/profiles/widget.provisionprofile"
+
+          ditto -x -k macos-app/huda.app.zip macos-app
+          macos/dmg/release_dmg.sh macos-app/huda.app Huda-macOS.dmg
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-dmg
+          path: Huda-macOS.dmg
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Cleanup signing files
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/notary.p8" "$RUNNER_TEMP/developer-id.p12"
+          security delete-keychain "$RUNNER_TEMP/developer-id.keychain-db" 2>/dev/null || true
 
   publish-macos-app-store:
     name: Publish · Apple App Store (macOS)
@@ -1045,13 +1157,14 @@ jobs:
   # ──────────────────────────────────────────────────────────
   create-release:
     name: Publish · GitHub Release
-    needs: [build-android, build-ios, build-macos, build-windows, build-linux]
+    needs: [build-android, build-ios, build-macos, build-macos-dmg, build-windows, build-linux]
     if: >-
       ${{
         !cancelled() &&
         needs.build-android.result == 'success' &&
         needs.build-ios.result == 'success' &&
         needs.build-macos.result == 'success' &&
+        needs.build-macos-dmg.result == 'success' &&
         needs.build-windows.result == 'success' &&
         needs.build-linux.result == 'success' &&
         github.event_name == 'push' &&
@@ -1067,57 +1180,59 @@ jobs:
         with:
           path: release-artifacts
 
+      # Only files people can install from GitHub. The MSIX, macOS pkg, IPA and
+      # snap work only through their stores, so they stay workflow artifacts.
       - name: Prepare release assets
         run: |
-          mkdir -p release-assets
+          mkdir -p release-assets symbol-assets
           VERSION=${GITHUB_REF_NAME#v}
 
-          if [ -d release-artifacts/android-apk ]; then
-            for flavor in gplay foss; do
-              for abi in armeabi-v7a arm64-v8a x86_64; do
-                source="release-artifacts/android-apk/app-${abi}-${flavor}-release.apk"
-                if [ ! -f "$source" ]; then
-                  echo "Missing expected release APK: $source" >&2
-                  exit 1
-                fi
-                cp "$source" "release-assets/Huda-${VERSION}-android-${flavor}-${abi}.apk"
-              done
+          for flavor in gplay foss; do
+            for abi in armeabi-v7a arm64-v8a x86_64; do
+              cp "release-artifacts/android-apk/app-${abi}-${flavor}-release.apk" \
+                "release-assets/Huda-${VERSION}-android-${flavor}-${abi}.apk"
             done
-          fi
+          done
 
-          find release-artifacts/windows-msix -name "*.msix" -exec \
-            cp {} "release-assets/Huda-${VERSION}-windows.msix" \; 2>/dev/null || true
+          cp release-artifacts/windows-installer/*.exe \
+            "release-assets/Huda-${VERSION}-windows-setup.exe"
 
-          find release-artifacts/windows-installer -name "*.exe" -exec \
-            cp {} "release-assets/Huda-${VERSION}-windows-setup.exe" \; 2>/dev/null || true
-
-          [ -f release-artifacts/macos-pkg/Huda-macOS.pkg ] && \
-            cp release-artifacts/macos-pkg/Huda-macOS.pkg "release-assets/Huda-${VERSION}-macOS.pkg"
-
-          find release-artifacts/linux-snap -name "*.snap" -exec \
-            cp {} "release-assets/Huda-${VERSION}-linux.snap" \; 2>/dev/null || true
-
-          find release-artifacts/linux-prayer-extension -name "*.zip" -exec \
-            cp {} "release-assets/Huda-${VERSION}-gnome-prayer-tray.zip" \; 2>/dev/null || true
+          cp release-artifacts/macos-dmg/Huda-macOS.dmg \
+            "release-assets/Huda-${VERSION}-macos.dmg"
 
           # Fixed names, so releases/latest/download/<name> always works:
           # install-huda-prayer-panel.sh downloads the panel from there.
-          find release-artifacts/linux-prayer-extension -name "*.zip" -exec \
-            cp {} release-assets/huda-gnome-prayer-panel.zip \; 2>/dev/null || true
-          find release-artifacts/linux-prayer-extension -name "install-huda-prayer-panel.sh" -exec \
-            cp {} release-assets/install-huda-prayer-panel.sh \; 2>/dev/null || true
+          cp release-artifacts/linux-prayer-extension/*.zip \
+            release-assets/huda-gnome-prayer-panel.zip
+          cp release-artifacts/linux-prayer-extension/install-huda-prayer-panel.sh \
+            release-assets/
 
-          find release-artifacts/ios-ipa -name "*.ipa" -exec \
-            cp {} "release-assets/Huda-${VERSION}-ios.ipa" \; 2>/dev/null || true
+          python3 tools/crash/archive_symbols.py merge release-artifacts symbol-assets "$VERSION"
 
-          python3 tools/crash/archive_symbols.py merge release-artifacts release-assets "$VERSION"
+          cat distribution/release-notes/github.md \
+            distribution/release-notes/github-downloads.md > release-body.md
 
-          echo "Release assets:"
-          ls -lh release-assets/
+          ls -lh release-assets/ symbol-assets/
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          body_path: distribution/release-notes/github.md
+          body_path: release-body.md
           files: release-assets/*
-          fail_on_unmatched_files: false
+          fail_on_unmatched_files: true
+
+      # Kept apart from the downloads. tools/crash/symbolicate.py finds this tag.
+      # It must point at the release commit: F-Droid reads every tag.
+      - name: Create symbols prerelease
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: symbols-${{ github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: Debug symbols for ${{ github.ref_name }}
+          body: >-
+            Debug symbols for reading Huda crash reports. There is no app here:
+            get Huda from the [${{ github.ref_name }} release](https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}).
+          prerelease: true
+          make_latest: 'false'
+          files: symbol-assets/*
+          fail_on_unmatched_files: true

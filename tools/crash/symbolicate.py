@@ -225,7 +225,11 @@ class Symbols:
                 if not asset.endswith(tail):
                     return None
                 tag = "v" + asset[len("Huda-"):-len(tail)]
-                self._download_release(tag, asset, manifest.parent)
+                try:
+                    self._download_release(f"symbols-{tag}", asset, manifest.parent)
+                except SymbolError:
+                    # Up to 5.2.1 the symbols were attached to the app release.
+                    self._download_release(tag, asset, manifest.parent)
             if archive.is_file():
                 pdb = record.get("pdb_path_in_zip")
                 if pdb:

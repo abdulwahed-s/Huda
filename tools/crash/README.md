@@ -58,7 +58,7 @@ Apple lookup uses the dSYM slice matching the UUID and adds the captured text-re
 
 ## Release and dry-run artifacts
 
-The platform build jobs upload their own ZIP and manifest fragment. A tag release collects them into `Huda-<version>-{android-symbols,ios-dSYMs,macos-dSYMs,windows-symbols,linux-symbols}.zip` and `Huda-<version>-symbols-manifest.json`. Apple Flutter engine dSYMs come from Flutter's engine archives. Missing symbols are reported in the build job. Android compares the merged native build IDs to the actual APK or AAB and treats an explicitly mismatched ID as a build failure.
+The platform build jobs upload their own ZIP and manifest fragment. A tag release collects them in a separate `symbols-v<version>` prerelease (up to 5.2.1 they were attached to the app release) as `Huda-<version>-{android-symbols,ios-dSYMs,macos-dSYMs,windows-symbols,linux-symbols}.zip` and `Huda-<version>-symbols-manifest.json`. Apple Flutter engine dSYMs come from Flutter's engine archives. Missing symbols are reported in the build job. Android compares the merged native build IDs to the actual APK or AAB and treats an explicitly mismatched ID as a build failure.
 
 For a manual `dry_run`, download the job artifacts and run the same merge command from the checkout built by that run:
 
