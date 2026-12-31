@@ -50,6 +50,36 @@ platform :mac do
     )
   end
 
+  # Profiles for the DMG on GitHub, saved as app.provisionprofile and
+  # widget.provisionprofile in PROFILE_DIR. An existing valid one is reused.
+  lane :developer_id_profiles do
+    api_key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
+      key_content: ENV["APP_STORE_CONNECT_KEY_P8"],
+      is_key_content_base64: true
+    )
+
+    {
+      "com.aw.huda" => "app",
+      "com.aw.huda.HudaMacWidget" => "widget"
+    }.each do |identifier, name|
+      get_provisioning_profile(
+        api_key: api_key,
+        app_identifier: identifier,
+        platform: "macos",
+        developer_id: true,
+        skip_install: true,
+        output_path: ENV.fetch("PROFILE_DIR")
+      )
+      # The action itself returns the UUID, not the path.
+      FileUtils.mv(
+        lane_context[SharedValues::SIGH_PROFILE_PATH],
+        File.join(ENV.fetch("PROFILE_DIR"), "#{name}.provisionprofile")
+      )
+    end
+  end
+
   lane :deploy do
     api_key = app_store_connect_api_key(
       key_id: ENV["APP_STORE_CONNECT_KEY_ID"],
