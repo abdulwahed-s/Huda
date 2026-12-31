@@ -501,12 +501,14 @@ class _BrandMark extends StatelessWidget {
       _GiltLogo(color: color, height: logo),
       SizedBox(height: logo / 5),
       Text(
-        'Huda',
+        BrandedShareFrame.markName(context),
         key: const ValueKey('athkar_share_attribution'),
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
           color: color,
           fontWeight: FontWeight.w700,
-          letterSpacing: 1.2,
+          letterSpacing: Directionality.of(context) == TextDirection.rtl
+              ? 0
+              : 1.2,
           height: 1,
         ),
       ),

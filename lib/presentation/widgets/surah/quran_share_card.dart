@@ -265,7 +265,7 @@ class _QuranLogo extends StatelessWidget {
       ),
       const SizedBox(height: 2),
       Text(
-        'Huda',
+        BrandedShareFrame.markName(context),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(color: gold),
       ),
     ],

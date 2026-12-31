@@ -512,7 +512,7 @@ class _PrayerPdfCover extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.appTitle,
+            l10n.huda,
             style: _style(locale, 18, palette.accentInk, bold: true),
           ),
           const SizedBox(height: 98),
@@ -543,7 +543,7 @@ class _PrayerPdfCover extends StatelessWidget {
           Divider(color: palette.inkMuted.withValues(alpha: .3)),
           const SizedBox(height: 52),
           Text(
-            l10n.appTitle,
+            l10n.huda,
             style: _style(locale, 17, palette.accentInk, bold: true),
           ),
           Text(
@@ -629,7 +629,7 @@ class _PrayerPdfTablePage extends StatelessWidget {
                 ),
                 const SizedBox(width: 9),
                 Text(
-                  l10n.appTitle,
+                  l10n.huda,
                   style: _style(locale, 15, palette.accentInk, bold: true),
                 ),
                 const Spacer(),

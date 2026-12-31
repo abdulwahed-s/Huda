@@ -56,6 +56,13 @@ class BrandedShareFrame extends StatelessWidget {
   static const double width = 420;
   static const String logoAsset = 'assets/images/huda.png';
 
+  static final _harakat = RegExp('[\u064B-\u0652]');
+
+  /// The app's name in the app's language for the small mark by the logo.
+  /// Harakat are left out: at that size they float into the logo.
+  static String markName(BuildContext context) =>
+      AppLocalizations.of(context)!.huda.replaceAll(_harakat, '');
+
   final ShareImagePalette palette;
   final String sectionLabel;
   final IconData sectionIcon;
@@ -346,7 +353,7 @@ class _BrandFooter extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    localizations.appTitle,
+                    localizations.huda,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 20,

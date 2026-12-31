@@ -68,7 +68,8 @@ class HudaGlyph extends StatelessWidget {
   }
 }
 
-/// Glyph + "Huda" in a row (the quiet brand line most styles use).
+/// Glyph + the app's name in the app's language, in a row (the quiet brand
+/// line most styles use). The glyph leads the name in either direction.
 class BrandLine extends StatelessWidget {
   const BrandLine({
     super.key,
@@ -80,26 +81,32 @@ class BrandLine extends StatelessWidget {
   final String family;
   final double size;
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    textDirection: TextDirection.ltr,
-    crossAxisAlignment: CrossAxisAlignment.center,
-    children: [
-      HudaGlyph(color: color, height: size * 1.05),
-      SizedBox(width: size * 0.5),
-      Text(
-        'Huda',
-        textDirection: TextDirection.ltr,
-        style: font(
-          family,
-          size: size,
-          color: color,
-          height: 1,
-          letterSpacing: 0.8,
+  Widget build(BuildContext context) {
+    final language = Localizations.localeOf(context).languageCode;
+    final rtl = const {'ar', 'ur'}.contains(language);
+    final direction = rtl ? TextDirection.rtl : TextDirection.ltr;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      textDirection: direction,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        HudaGlyph(color: color, height: size * 1.05),
+        SizedBox(width: size * 0.5),
+        Text(
+          BrandedShareFrame.markName(context),
+          textDirection: direction,
+          style: font(
+            family,
+            size: size,
+            color: color,
+            height: 1,
+            // Spacing would pull joined letters apart.
+            letterSpacing: rtl ? 0 : 0.8,
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 // ------------------------------------------------------------------ geometry helpers

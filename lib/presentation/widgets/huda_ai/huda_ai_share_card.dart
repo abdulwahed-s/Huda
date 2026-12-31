@@ -556,7 +556,7 @@ class _Logo extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          'Huda',
+          BrandedShareFrame.markName(context),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(color: ink),
         ),
       ],
