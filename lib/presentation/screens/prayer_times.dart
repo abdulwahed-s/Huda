@@ -182,7 +182,7 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
   }
 
   Future<void> _chooseCity() async {
-    if (_locating || _choosing) return;
+    if (_choosing) return;
     var shown = false;
     try {
       await pickPrayerCity(
@@ -296,7 +296,10 @@ class _PrayerTimesState extends State<PrayerTimes> with WidgetsBindingObserver {
       problem: prayerLocationProblemIn(state),
       canUseDeviceLocation: !cityOnly,
       canOpenSettings: !PlatformUtils.isLinux,
-      locating: _locating || (state is PrayerTimesLoading && !_choosing),
+      // The times show before their alerts finish scheduling.
+      locating:
+          (_locating && state is! PrayerTimesLoaded) ||
+          (state is PrayerTimesLoading && !_choosing),
       choosing: _choosing,
       onUseLocation: _useLocation,
       onChooseCity: _chooseCity,

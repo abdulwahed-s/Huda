@@ -153,6 +153,12 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
   int _updates = 0;
   Timer? _updatesSettling;
   int _displayEpoch = 0;
+  int _placeChanges = 0;
+  Future<PrayerLocationProblem?>? _deviceRefresh;
+  int? _deviceRefreshEpoch;
+  ({double latitude, double longitude, Future<List<Placemark>> result})?
+  _placeLookup;
+  ({double latitude, double longitude, String name})? _foundPlace;
   Timer? _dayRollover;
   int? _enrichmentAttemptRevision;
   bool _cachedVerificationAttempted = false;
@@ -364,14 +370,10 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
       activator: _notificationScheduler,
       timeZoneResolver: _timeZoneResolver,
       onDisplay: _acceptDisplay,
-      metadataResolver: (latitude, longitude) async {
-        final placemarks = await _resolvePlacemarks(
-          latitude,
-          longitude,
-          preserveCachedMetadata: false,
-        );
-        return PrayerLocationMetadata.fromPlacemarks(placemarks);
-      },
+      metadataResolver: (latitude, longitude) async =>
+          PrayerLocationMetadata.fromPlacemarks(
+            await _lookUpPlace(latitude, longitude),
+          ),
     );
   }
 
@@ -624,6 +626,60 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
       if (preserveCachedMetadata) return cached;
       return const [];
     }
+  }
+
+  /// Looks up the name of a place, once per place. The name shows as soon as
+  /// it's found; saving it waits for the alerts to finish scheduling.
+  Future<List<Placemark>> _lookUpPlace(double latitude, double longitude) {
+    final last = _placeLookup;
+    if (last != null &&
+        last.latitude == latitude &&
+        last.longitude == longitude) {
+      return last.result;
+    }
+    final result = _resolvePlacemarks(
+      latitude,
+      longitude,
+      preserveCachedMetadata: false,
+    ).timeout(const Duration(seconds: 10), onTimeout: () => const []);
+    final lookup = (latitude: latitude, longitude: longitude, result: result);
+    _placeLookup = lookup;
+    unawaited(
+      result.then((placemarks) {
+        final name = PrayerLocationMetadata.fromPlacemarks(placemarks).locality;
+        if (name == null || name.trim().isEmpty) {
+          // Nothing found, or offline: ask again next time.
+          if (_placeLookup == lookup) _placeLookup = null;
+          return;
+        }
+        _foundPlace = (
+          latitude: latitude,
+          longitude: longitude,
+          name: name.trim(),
+        );
+        if (_foundPlaceName(_display?.location) != null) _renderDisplay();
+      }),
+    );
+    return result;
+  }
+
+  String? _foundPlaceName(PrayerLocationGeneration? location) {
+    final found = _foundPlace;
+    return location != null &&
+            location.locality == null &&
+            found != null &&
+            found.latitude == location.latitude &&
+            found.longitude == location.longitude
+        ? found.name
+        : null;
+  }
+
+  /// False while the shown place has only its coordinates for a name.
+  bool get placeNameKnown {
+    final location = _display?.location;
+    return location == null ||
+        location.locality != null ||
+        _foundPlaceName(location) != null;
   }
 
   Future<void> _saveOrRemove(String key, String? value) async {
@@ -1048,11 +1104,22 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
     Future<void> Function() work,
   ) async {
     _lastProblem = null;
+    _placeChanges++;
     try {
       await _whileUpdating(work);
     } catch (error) {
       _lastProblem ??= prayerLocationProblemOf(error);
       debugPrint('Prayer location change failed: $error');
+    } finally {
+      // A superseded change leaves the page to the newer one. If none is
+      // left running, nothing else would end the loading state.
+      if (--_placeChanges == 0 && !isClosed && state is PrayerTimesLoading) {
+        _renderDisplay();
+        if (state is PrayerTimesLoading) {
+          _lastProblem ??= PrayerLocationProblem.unknown;
+          emit(PrayerTimesNeedsPlace(problem: _lastProblem));
+        }
+      }
     }
     return _lastProblem;
   }
@@ -1152,9 +1219,26 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
 
   /// Uses this device's location (automatic mode); this is the only call
   /// that may show the system's location prompt. Returns what stopped it,
-  /// or null once the times follow the device's place.
-  Future<PrayerLocationProblem?> refreshLocationAndPrayerTimes() =>
-      _reportingProblem(_refreshLocationAndPrayerTimes);
+  /// or null once the times follow the device's place and its alerts are
+  /// scheduled. The times show (a loaded state) before the scheduling ends.
+  ///
+  /// Asking again while a refresh runs joins it: two at once would each
+  /// cancel the other as outdated. A newer place change starts afresh.
+  Future<PrayerLocationProblem?> refreshLocationAndPrayerTimes() {
+    final running = _deviceRefresh;
+    if (running != null && _deviceRefreshEpoch == _displayEpoch) {
+      return running;
+    }
+    late final Future<PrayerLocationProblem?> refresh;
+    refresh = _reportingProblem(_refreshLocationAndPrayerTimes).whenComplete(
+      () {
+        if (identical(_deviceRefresh, refresh)) _deviceRefresh = null;
+      },
+    );
+    // The call above has already taken its epoch.
+    _deviceRefreshEpoch = _displayEpoch;
+    return _deviceRefresh = refresh;
+  }
 
   Future<void> _refreshLocationAndPrayerTimes() async {
     final epoch = ++_displayEpoch;
@@ -1166,6 +1250,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
     try {
       final position = await _currentLocationProvider();
       if (_coordinator != null) {
+        unawaited(_lookUpPlace(position.latitude, position.longitude));
         final result = await _coordinator!.submit(
           fix: _fixFromPosition(position),
           mode: PrayerLocationMode.automatic,
@@ -1959,6 +2044,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
           Placemark(
             locality:
                 location.locality ??
+                _foundPlaceName(location) ??
                 '${location.latitude.toStringAsFixed(3)}, ${location.longitude.toStringAsFixed(3)}',
             country:
                 _countryDisplayName(
