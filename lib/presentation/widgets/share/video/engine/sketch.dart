@@ -1,4 +1,5 @@
 import 'dart:math' hide e;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:ui' hide Gradient, Image, TextStyle, window;
 
@@ -84,6 +85,9 @@ Path d(String data) => _paths.putIfAbsent(data, () {
   }
   return pat;
 });
+
+/// Words that stand somewhere on the leaf for a while.
+typedef Standing = ({List<Rect> places, double from, double to});
 
 class Sketch {
   Sketch(FilmPalette palette)
@@ -367,6 +371,11 @@ class Sketch {
       max(1, (area.height * k).round()),
     );
     pic.dispose();
+    keep(id, area, image);
+  }
+
+  /// Makes [image] the layer [id], covering [area].
+  void keep(String id, Rect area, ui.Image image) {
     layers.remove(id)?.dispose();
     layers[id] = image;
     bounds[id] = area;
@@ -378,8 +387,32 @@ class Sketch {
   void begin(Canvas canvas, double time) {
     c = canvas;
     _hasCanvas = true;
+    _leaf = canvas.getTransform();
     t = time;
   }
+
+  late Float64List _leaf;
+
+  /// Takes a point of the present drawing to its place on the leaf.
+  Offset Function(double x, double y) get onLeaf {
+    final m = c.getTransform(), l = _leaf;
+    final whole = l[0] * l[5] - l[1] * l[4];
+    return (x, y) {
+      final dx = m[0] * x + m[4] * y + m[12] - l[12];
+      final dy = m[1] * x + m[5] * y + m[13] - l[13];
+      return p(
+        (l[5] * dx - l[4] * dy) / whole,
+        (l[0] * dy - l[1] * dx) / whole,
+      );
+    };
+  }
+
+  /// All words of the film at about this moment. The stars keep away from
+  /// them: beside a letter, one would look like a dot of it.
+  Iterable<Standing> get standing => const [];
+
+  /// While this is a list, every text that is drawn adds where it stands.
+  List<Rect>? told;
 
   void layer(String id, [double a = 1]) {
     var im = layers[id]!;

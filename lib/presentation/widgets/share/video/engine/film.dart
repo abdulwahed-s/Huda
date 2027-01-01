@@ -34,6 +34,80 @@ class FilmAudioCue {
   String toString() => 'FilmAudioCue($id @ $at + $seconds)';
 }
 
+/// The quiet sound of a painting's place, recorded in nature. Each is a small
+/// loop in `assets/audio/`; some have a beginning that is heard only once,
+/// when the film opens.
+enum NatureSound {
+  /// Water lapping at a quay.
+  harbour,
+
+  /// A blackbird in a garden, wind in its leaves.
+  birds(opens: true),
+
+  /// The same garden beside a stream.
+  fountain(opens: true),
+
+  /// Birds far away at the end of the day.
+  evening(opens: true),
+
+  /// A still, warm night.
+  night,
+
+  /// Water poured into a glass, then the night.
+  pour(opens: true, then: night),
+
+  /// Small waves at a shore by night.
+  shore,
+
+  /// Rain that ends beside a waterfall, then one bird.
+  waterfall(opens: true),
+
+  /// Wind over open land.
+  plain,
+
+  /// A small stream.
+  stream,
+
+  /// One wave after another on a beach.
+  waves,
+
+  /// Wind in the leaves of a tree.
+  leaves,
+
+  /// Rain on leaves.
+  rain,
+
+  /// Water at a lake's edge, and wind.
+  lake,
+
+  /// Wind high up.
+  height,
+
+  /// A page that is turned, then leaves at a window.
+  page(opens: true, then: leaves);
+
+  const NatureSound({this.opens = false, this.then});
+
+  /// It has a beginning of its own.
+  final bool opens;
+
+  /// The sound whose loop follows that beginning, when it isn't its own.
+  final NatureSound? then;
+
+  String get loop => 'assets/audio/nature_${(then ?? this).name}.mp3';
+  String? get opening => opens ? 'assets/audio/nature_${name}_first.mp3' : null;
+}
+
+/// Which sound a film's place has and where it may be heard: never while a
+/// voice is.
+class FilmNature {
+  const FilmNature(this.sound, this.spans);
+  final NatureSound sound;
+
+  /// Film time without a voice.
+  final List<(double, double)> spans;
+}
+
 /// A painted film: a duration, a sound plan and a picture for every time.
 ///
 /// [prepare] must complete before [paint]. Films that stream large assets
@@ -47,6 +121,9 @@ abstract class Film {
   /// Clips with their offsets. Empty for silent films.
   List<FilmAudioCue> get audio;
 
+  /// The sound of its place, when it has one.
+  FilmNature? get nature => null;
+
   /// Loads assets and bakes static layers at the output [width] (1080 is
   /// full quality; 720 bakes smaller).
   Future<void> prepare({int width = 1080});
@@ -57,6 +134,43 @@ abstract class Film {
   void paint(ui.Canvas canvas, ui.Size size, double t);
 
   void dispose();
+}
+
+/// The beginning of a film with its first [recordings] and then no more: what
+/// is played of a long one before it is made. Every picture is the film's own.
+class FilmOpening implements Film {
+  FilmOpening(this.whole, int recordings)
+    : audio = [...whole.audio.take(recordings)];
+  final Film whole;
+
+  @override
+  final List<FilmAudioCue> audio;
+
+  @override
+  double get duration =>
+      audio.length < whole.audio.length ? audio.last.end : whole.duration;
+
+  @override
+  FilmNature? get nature => switch (whole.nature) {
+    final nature? => FilmNature(nature.sound, [
+      for (final (from, to) in nature.spans)
+        if (from < duration) (from, to < duration ? to : duration),
+    ]),
+    null => null,
+  };
+
+  @override
+  Future<void> prepare({int width = 1080}) => whole.prepare(width: width);
+
+  @override
+  Future<void> ensure(double t) => whole.ensure(t);
+
+  @override
+  void paint(ui.Canvas canvas, ui.Size size, double t) =>
+      whole.paint(canvas, size, t);
+
+  @override
+  void dispose() => whole.dispose();
 }
 
 /// A film whose reading can be split at ayah ends (recitation and Mushaf).
@@ -89,8 +203,6 @@ class FilmPart {
 
   /// The part's real length with its opening and closing.
   final double duration;
-
-  bool get continuation => index > 0;
 
   @override
   String toString() =>
@@ -219,9 +331,67 @@ abstract class FilmStage extends Sketch {
     );
     canvas.restore();
   }
+}
 
-  /// Bakes at the output's resolution: 1 at 1080 × 1920.
-  void bakeFor(ui.Size size) => bakeQuality = size.width / 1080;
+/// A painting with its own length, words and sound: the body of a
+/// [SceneFilm].
+abstract class FilmScene extends FilmStage {
+  FilmScene(super.palette);
+
+  double get duration;
+  List<FilmAudioCue> get audio => const [];
+  FilmNature? get nature => null;
+
+  /// Bakes the still layers and sets the words.
+  Future<void> prepare();
+
+  /// Works out what the picture at [time] needs beyond them, for a painting
+  /// that can't be painted at once.
+  Future<void> ensure(double time) async {}
+  void paintScene();
+
+  /// Lighter than the older films: these paintings have their own texture.
+  @override
+  double get grainOpacity => .42;
+}
+
+/// A [FilmScene] as a film. Its first picture is the one a chat shows, so it
+/// is complete from the start.
+class SceneFilm extends Film {
+  SceneFilm(this.scene);
+  final FilmScene scene;
+
+  double _baked = 0;
+
+  @override
+  double get duration => scene.duration;
+  @override
+  List<FilmAudioCue> get audio => scene.audio;
+  @override
+  FilmNature? get nature => scene.nature;
+
+  @override
+  Future<void> prepare({int width = 1080}) async {
+    if (_baked == width / 1080) return;
+    scene
+      ..disposeLayers()
+      ..bakeQuality = width / 1080;
+    await scene.loadAssets();
+    await scene.prepare();
+    _baked = scene.bakeQuality;
+  }
+
+  @override
+  Future<void> ensure(double t) => scene.ensure(t);
+
+  @override
+  void paint(ui.Canvas canvas, ui.Size size, double t) {
+    assert(_baked > 0, 'prepare() first');
+    scene.paintFrame(canvas, size, t, scene.paintScene);
+  }
+
+  @override
+  void dispose() => scene.disposeLayers();
 }
 
 /// Renders a film's frames as tightly packed straight RGBA8888.
