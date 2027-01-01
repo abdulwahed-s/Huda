@@ -1,6 +1,6 @@
-part of 'art.dart';
+part of 'classic.dart';
 
-extension IznikArt on Scene {
+extension IznikArt on ClassicScene {
   void tulip(Canvas c, Offset o, double scale, double angle, bool carnation) {
     motif(c, o, angle, scale, () {
       final outline = m.dark ? m.light : m.deep;

@@ -12,6 +12,7 @@ import 'package:huda/presentation/widgets/share/share_pagination.dart';
 import 'package:huda/presentation/widgets/share/share_style.dart';
 import 'package:path_provider/path_provider.dart';
 import 'styles/mushaf_style.dart';
+import 'styles/print_style.dart';
 import 'styles/quran_layout.dart';
 
 /// The last format used for each kind of content, in the app's
@@ -85,44 +86,21 @@ class ShareSeriesLayout {
     required this.layout,
     required this.blocks,
     required this.room,
-    this.background,
+    this.used,
   });
 
   final ShareLayout layout;
   final List<ShareBlock> blocks;
   final Size room;
-  final MemoryImage? background;
+
+  /// The style the pages are drawn in, when it is not quite the one asked
+  /// for: the same design with less or more of its picture.
+  final ShareStyle? used;
 
   ShareFormat get format => layout.format;
   int get count => layout.pages.length;
   bool get tooLong => layout.tooLong;
   double get pageHeight => layout.pageHeight;
-
-  // Keep the decoded frame live through overlay insertion and rasterization,
-  // even when the image cache evicted a previously measured page.
-  Future<Uint8List> capture(
-    BuildContext context,
-    Future<Uint8List> Function() render,
-  ) async {
-    final image = background;
-    if (image == null) return render();
-    final stream = image.resolve(createLocalImageConfiguration(context));
-    final ready = Completer<void>();
-    final listener = ImageStreamListener((frame, _) {
-      frame.dispose();
-      if (!ready.isCompleted) ready.complete();
-    }, onError: (error, stack) {
-      if (!ready.isCompleted) ready.completeError(error, stack);
-    });
-    stream.addListener(listener);
-    try {
-      await ready.future;
-      if (!context.mounted) throw const ShareSeriesStale();
-      return await render();
-    } finally {
-      stream.removeListener(listener);
-    }
-  }
 
   /// Captures page [index] with what it paints from held (decoded print
   /// pages) for exactly as long as the capture takes.
@@ -136,40 +114,36 @@ class ShareSeriesLayout {
     final release = await style.holdPage(content, layout.pages[index]);
     try {
       if (!context.mounted) throw const ShareSeriesStale();
-      return await capture(context, render);
+      return await render();
     } finally {
       release();
     }
   }
 
   /// One page, exactly `360 × pageHeight` logical.
-  Widget page(ShareStyle style, ShareContent content, int index) =>
+  Widget page(ShareStyle asked, ShareContent content, int index) =>
+      _page(used ?? asked, content, index);
+
+  Widget _page(ShareStyle style, ShareContent content, int index) =>
       SharePageFrame(
         style: style,
         height: layout.pageHeight,
         child: Builder(
-          builder: (context) => DecoratedBox(
-            decoration: BoxDecoration(
-              image: background == null
-                  ? null
-                  : DecorationImage(image: background!, fit: BoxFit.fill),
+          builder: (context) => style.page(
+            context,
+            SharePageSpec(
+              format: layout.format,
+              height: layout.pageHeight,
+              content: content,
+              index: index,
+              count: count,
             ),
-            child: style.page(
-              context,
-              SharePageSpec(
-                format: layout.format,
-                height: layout.pageHeight,
-                content: content,
-                index: index,
-                count: count,
-              ),
-              ShareTextColumn(
-                style: style,
-                content: content,
-                page: layout.pages[index],
-                blocks: blocks,
-                sizes: layout.sizes,
-              ),
+            ShareTextColumn(
+              style: style,
+              content: content,
+              page: layout.pages[index],
+              blocks: blocks,
+              sizes: layout.sizes,
             ),
           ),
         ),
@@ -249,33 +223,41 @@ Future<ShareSeriesLayout> measureShareSeries({
           maxPages: limit,
           breath: breath,
         );
-  if (countOnly || result.tooLong) return result;
-  final art = style.background(format, result.pageHeight);
-  if (art == null) return result;
-  var image = await art;
-  for (var attempt = 0; ; attempt++) {
-    if (!context.mounted) throw const ShareSeriesStale();
-    Object? failure;
-    StackTrace? trace;
-    await precacheImage(image, context, onError: (error, stack) {
-      failure = error;
-      trace = stack;
-    });
-    if (failure == null) break;
-    await image.evict();
-    await style.invalidateBackground(format, result.pageHeight);
-    if (attempt == 1) {
-      Error.throwWithStackTrace(failure!, trace ?? StackTrace.current);
+  // The words come first: when a smaller picture saves an image, it is used.
+  // Then a square with short words is given back as much of the picture as
+  // costs it nothing: still one image, and no letter smaller.
+  if (style is PrintStyle && style.reach == null) {
+    Future<ShareSeriesLayout> as(PrintStyle other) async {
+      if (!context.mounted) throw const ShareSeriesStale();
+      final s = await measureShareSeries(
+        context: context,
+        style: other,
+        content: content,
+        format: format,
+        maxPages: maxPages,
+        breath: breath,
+        countOnly: countOnly,
+      );
+      return ShareSeriesLayout(layout: s.layout, blocks: s.blocks, room: s.room, used: other);
     }
-    if (!context.mounted) throw const ShareSeriesStale();
-    image = await style.background(format, result.pageHeight, retry: true)!;
+
+    var best = result;
+    final less = result.count > 1 || result.tooLong ? style.closer(format, content) : null;
+    if (less != null) {
+      final other = await as(less);
+      if (!other.tooLong && (result.tooLong || other.count < result.count)) best = other;
+    }
+    if (best.count == 1 && !best.tooLong) {
+      for (final more in style.openers(format, content, tried: less != null)) {
+        final other = await as(more);
+        final sizes = best.layout.sizes;
+        if (other.count == 1 && !other.tooLong && other.layout.sizes.indexed.every((e) => e.$2 >= sizes[e.$1])) return other;
+      }
+    }
+    if (!identical(best, result)) return best;
   }
-  return ShareSeriesLayout(
-    layout: result.layout,
-    blocks: resolved,
-    room: measured,
-    background: image,
-  );
+  if (countOnly || content is! CardShareContent || result.count != 1 || result.tooLong) return result;
+  return ShareSeriesLayout(layout: result.layout, blocks: evenShareBlocks(result), room: measured);
 }
 
 /// Paginates resolved [blocks] in a measured [room].
@@ -309,6 +291,76 @@ ShareBreath shareFrameBreath([
     if (watch.elapsed < budget) return null;
     return Future<void>.delayed(Duration.zero).then((_) => watch.reset());
   };
+}
+
+/// Where the last line of a card's text would be a leftover word or two, the
+/// same words are set in a narrower column with the same number of lines, so
+/// they come out even. Same words, same size, same height.
+List<ShareBlock> evenShareBlocks(ShareSeriesLayout s, {double under = .4}) => [
+  for (final (i, b) in s.blocks.indexed) _even(b, s.layout.sizes[i], s.room.width, under),
+];
+
+final _pause = RegExp(r'[،؛,;:.…؟?!—﴾٠-٩]\s*$');
+
+ShareBlock _even(ShareBlock b, double size, double room, double under) {
+  if (b.runs != null || b.endMark != null || b.textAlign != TextAlign.center && b.textAlign != TextAlign.start) return b;
+  final wide = room - b.insetStart - b.insetEnd;
+  final p = TextPainter(text: b.span(size, 0, b.text.length), locale: b.locale, textAlign: b.textAlign, textDirection: b.direction, textScaler: TextScaler.noScaling);
+  List<double> at(double w) {
+    p.layout(maxWidth: w);
+    return [for (final l in p.computeLineMetrics()) l.width];
+  }
+  List<String> broken() {
+    final all = p.text!.toPlainText(), out = <String>[];
+    var o = 0;
+    while (o < all.length) {
+      final r = p.getLineBoundary(TextPosition(offset: o));
+      if (r.end <= o) break;
+      out.add(all.substring(o, r.end).trim());
+      o = r.end + (r.end < all.length && all[r.end] == '\n' ? 1 : 0);
+    }
+    return out;
+  }
+
+  final lines = at(wide), most = lines.reduce((a, b) => a > b ? a : b);
+  final left = lines.last < most * under;
+  // Two lines that break in the middle of a phrase are moved to its comma or
+  // to the ayah's number, when there is such a place.
+  if (lines.length < 2 || !left && (lines.length > 2 || _pause.hasMatch(broken().first))) {
+    p.dispose();
+    return b;
+  }
+  // Every way the same number of lines can be set, from the widest column to
+  // the narrowest. A break after a comma, a stop or an ayah's number is worth
+  // most, a line that opens with a dash least; then the evenest wins.
+  final asSet = broken(), tall = p.height;
+  var best = double.negativeInfinity, width = wide, w = most - .1;
+  // As it stands it may already be the best: at a comma, and not too short.
+  var first = lines.last >= most * .25 && b.text.trim().split(' ').last.length < asSet.last.length;
+  if (first) w = wide;
+  while (w > wide * .4) {
+    final now = at(w);
+    if (now.length > lines.length || p.height > tall + .01) break;
+    final widest = now.reduce((a, b) => a > b ? a : b), rows = broken();
+    if ((first || now.last >= widest * .5) && (left || _pause.hasMatch(rows.first))) {
+      final score = [for (final r in rows.take(rows.length - 1)) if (_pause.hasMatch(r)) 1.0].length - [for (final r in rows.skip(1)) if (r.startsWith('—')) 1.0].length - (widest - now.last).abs() / widest * .4 - widest / wide * .1;
+      if (score > best) {
+        best = score;
+        width = w;
+      }
+    }
+    first = false;
+    w = widest - .1;
+  }
+  p.dispose();
+  if (best == double.negativeInfinity || width == wide) return b;
+  // Centred words keep their middle, words at the edge keep their edge.
+  final spare = wide - width, before = b.textAlign == TextAlign.center ? spare / 2 : 0.0;
+  return ShareBlock(
+    role: b.role, locale: b.locale, text: b.text, direction: b.direction, style: b.style, range: b.range,
+    textAlign: b.textAlign, breakBeforeLastWord: b.breakBeforeLastWord, gapBefore: b.gapBefore,
+    keepWithNext: b.keepWithNext, insetStart: b.insetStart + before, insetEnd: b.insetEnd + spare - before, noCutAt: b.noCutAt,
+  );
 }
 
 /// The result of saving a series: one honest answer for all its pages.
@@ -540,6 +592,21 @@ class ShareSeries extends ChangeNotifier {
     onProgress?.call(series.count, series.count);
   }
 
+  static bool _dropped = false;
+
+  /// Marbled paper was once stored as pictures; it is painted now, so what
+  /// an earlier version left behind goes.
+  static Future<void> _dropOldPaper() async {
+    if (_dropped) return;
+    _dropped = true;
+    try {
+      final old = Directory('${(await getApplicationSupportDirectory()).path}/share_ebru');
+      if (await old.exists()) await old.delete(recursive: true);
+    } catch (_) {
+      // Tried again the next time the app starts and shares.
+    }
+  }
+
   /// Every page of [format] written to a file, ready to share: rendered one
   /// at a time, so a series of hundreds never sits in memory. The files of
   /// recent shares may still be in use by the receiving app.
@@ -549,6 +616,7 @@ class ShareSeries extends ChangeNotifier {
     bool Function()? cancelled,
     void Function(int done, int total)? onProgress,
   }) async {
+    unawaited(_dropOldPaper());
     final base = await (debugDirectory ?? getTemporaryDirectory)();
     final folder = Directory('${base.path}/huda_share_series');
     await folder.create(recursive: true);

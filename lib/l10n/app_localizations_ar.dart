@@ -8037,16 +8037,202 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareSprigs => 'ليلة الفوانيس';
 
   @override
-  String get shareGarland => 'إكليل الفوانيس';
+  String get shareAlmondBlossom => 'زهر اللوز';
 
   @override
-  String get shareTiles => 'زليج أندلسي';
+  String get sharePressedFlowers => 'رسالة وزهر';
 
   @override
-  String get sharePlaster => 'نقش أندلسي بارز';
+  String get shareSadu => 'سدو';
 
   @override
-  String get shareEbru => 'الإبرو';
+  String get sharePaperGarden => 'حديقة الورق';
+
+  @override
+  String get shareAsiri => 'القَطّ العسيري';
+
+  @override
+  String get shareIznikGarden => 'بستان إزنيق';
+
+  @override
+  String get shareKhayamiya => 'خيّامية';
+
+  @override
+  String get shareMoonlit => 'بياض القمر';
+
+  @override
+  String get shareSpringSky => 'سماء الربيع';
+
+  @override
+  String get sharePomegranate => 'رمّان';
+
+  @override
+  String get shareAmberEvening => 'مساء كهرماني';
+
+  @override
+  String get shareSeaBlue => 'أزرق البحر';
+
+  @override
+  String get shareApricot => 'مشمش';
+
+  @override
+  String get shareFezBlue => 'أزرق فاس';
+
+  @override
+  String get shareMarrakesh => 'ورديّ مراكش';
+
+  @override
+  String get shareOlive => 'زيتوني';
+
+  @override
+  String get shareCharcoal => 'فحمي';
+
+  @override
+  String get shareRoseStone => 'حجر ورديّ';
+
+  @override
+  String get shareBasalt => 'بازلت';
+
+  @override
+  String get shareNightStone => 'حجر الليل';
+
+  @override
+  String get sharePistachio => 'فستقي';
+
+  @override
+  String get sharePlum => 'برقوقي';
+
+  @override
+  String get shareSage => 'مريميّة';
+
+  @override
+  String get shareIndigo => 'نيلي';
+
+  @override
+  String get shareTomatoRed => 'أحمر إزنيق';
+
+  @override
+  String get shareLavender => 'خزامى';
+
+  @override
+  String get shareEmerald => 'زمرّد';
+
+  @override
+  String get shareCream => 'قشدي';
+
+  @override
+  String get shareIvory => 'عاجي';
+
+  @override
+  String get sharePearl => 'لؤلؤ';
+
+  @override
+  String get shareGardenLight => 'ضوء البستان';
+
+  @override
+  String get shareMoonlight => 'ضوء القمر';
+
+  @override
+  String get shareLamplight => 'ضوء السراج';
+
+  @override
+  String get shareGypsum => 'جصّ أبيض';
+
+  @override
+  String get shareSkyBlue => 'أزرق السماء';
+
+  @override
+  String get shareOchre => 'أصفر ترابي';
+
+  @override
+  String get shareFreshMint => 'نعناع';
+
+  @override
+  String get shareWallRose => 'وردي';
+
+  @override
+  String get shareDeepGreen => 'أخضر عميق';
+
+  @override
+  String get shareRedClay => 'طين أحمر';
+
+  @override
+  String get shareMadder => 'أحمر الفوّة';
+
+  @override
+  String get shareCamel => 'وبر الجمل';
+
+  @override
+  String get shareBlackTent => 'بيت الشَّعر';
+
+  @override
+  String get shareCotton => 'قطن أبيض';
+
+  @override
+  String get shareTentRed => 'أحمر الخيمة';
+
+  @override
+  String get shareNileIndigo => 'نيل مصري';
+
+  @override
+  String get shareCanvas => 'قماش الخيمة';
+
+  @override
+  String get shareRoseCotton => 'قطن وردي';
+
+  @override
+  String get sharePalmGreen => 'أخضر النخيل';
+
+  @override
+  String get sharePoppy => 'شقائق النعمان';
+
+  @override
+  String get shareBlackSeed => 'زهر حبّة البركة';
+
+  @override
+  String get shareChamomile => 'بابونج';
+
+  @override
+  String get shareNightLetter => 'رسالة ليل';
+
+  @override
+  String get shareDamaskRose => 'ورد جوري';
+
+  @override
+  String get shareMimosa => 'سنط';
+
+  @override
+  String get shareWildRose => 'نسرين';
+
+  @override
+  String get shareSpringGreen => 'أخضر الربيع';
+
+  @override
+  String get shareLilacEvening => 'مساء ليلكي';
+
+  @override
+  String get shareCoral => 'مرجاني';
+
+  @override
+  String get shareBlueNight => 'ليل أزرق';
+
+  @override
+  String get shareSunflower => 'أصفر الشمس';
+
+  @override
+  String get shareWhiteMint => 'نعناع أبيض';
+
+  @override
+  String get shareGarland => 'عقد الفوانيس';
+
+  @override
+  String get shareTiles => 'زليج';
+
+  @override
+  String get sharePlaster => 'جصّ منقوش';
+
+  @override
+  String get shareEbru => 'إبرو';
 
   @override
   String get shareIznik => 'أزهار إزنيق';
@@ -8094,7 +8280,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareCeladon => 'الأخضر الخزفي';
 
   @override
-  String get shareDome => 'قبة النور';
+  String get shareDome => 'قبّة النور';
 
   @override
   String get shareMashrabiya => 'مشربية';

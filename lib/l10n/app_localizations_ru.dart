@@ -8130,13 +8130,199 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shareSprigs => 'Ночь фонарей';
 
   @override
+  String get shareAlmondBlossom => 'Цвет миндаля';
+
+  @override
+  String get sharePressedFlowers => 'Сухие цветы';
+
+  @override
+  String get shareSadu => 'Плетение саду';
+
+  @override
+  String get sharePaperGarden => 'Бумажный сад';
+
+  @override
+  String get shareAsiri => 'Роспись Асира';
+
+  @override
+  String get shareIznikGarden => 'Сад Изника';
+
+  @override
+  String get shareKhayamiya => 'Хаямия';
+
+  @override
+  String get shareMoonlit => 'Лунно-белый';
+
+  @override
+  String get shareSpringSky => 'Весеннее небо';
+
+  @override
+  String get sharePomegranate => 'Гранат';
+
+  @override
+  String get shareAmberEvening => 'Янтарный вечер';
+
+  @override
+  String get shareSeaBlue => 'Морской синий';
+
+  @override
+  String get shareApricot => 'Абрикос';
+
+  @override
+  String get shareFezBlue => 'Фесский синий';
+
+  @override
+  String get shareMarrakesh => 'Розовый Марракеш';
+
+  @override
+  String get shareOlive => 'Оливковый';
+
+  @override
+  String get shareCharcoal => 'Угольный';
+
+  @override
+  String get shareRoseStone => 'Розовый камень';
+
+  @override
+  String get shareBasalt => 'Базальт';
+
+  @override
+  String get shareNightStone => 'Ночной камень';
+
+  @override
+  String get sharePistachio => 'Фисташковый';
+
+  @override
+  String get sharePlum => 'Сливовый';
+
+  @override
+  String get shareSage => 'Шалфей';
+
+  @override
+  String get shareIndigo => 'Индиго';
+
+  @override
+  String get shareTomatoRed => 'Томатный';
+
+  @override
+  String get shareLavender => 'Лаванда';
+
+  @override
+  String get shareEmerald => 'Изумруд';
+
+  @override
+  String get shareCream => 'Кремовый';
+
+  @override
+  String get shareIvory => 'Слоновая кость';
+
+  @override
+  String get sharePearl => 'Жемчуг';
+
+  @override
+  String get shareGardenLight => 'Свет сада';
+
+  @override
+  String get shareMoonlight => 'Лунный свет';
+
+  @override
+  String get shareLamplight => 'Свет лампы';
+
+  @override
+  String get shareGypsum => 'Белый гипс';
+
+  @override
+  String get shareSkyBlue => 'Небесный';
+
+  @override
+  String get shareOchre => 'Охра';
+
+  @override
+  String get shareFreshMint => 'Свежая мята';
+
+  @override
+  String get shareWallRose => 'Нежно-розовый';
+
+  @override
+  String get shareDeepGreen => 'Тёмно-зелёный';
+
+  @override
+  String get shareRedClay => 'Красная глина';
+
+  @override
+  String get shareMadder => 'Мареновый';
+
+  @override
+  String get shareCamel => 'Верблюжья шерсть';
+
+  @override
+  String get shareBlackTent => 'Чёрный шатёр';
+
+  @override
+  String get shareCotton => 'Белый хлопок';
+
+  @override
+  String get shareTentRed => 'Красный шатёр';
+
+  @override
+  String get shareNileIndigo => 'Нильский индиго';
+
+  @override
+  String get shareCanvas => 'Светлый холст';
+
+  @override
+  String get shareRoseCotton => 'Розовый хлопок';
+
+  @override
+  String get sharePalmGreen => 'Пальмовый';
+
+  @override
+  String get sharePoppy => 'Мак';
+
+  @override
+  String get shareBlackSeed => 'Цвет чернушки';
+
+  @override
+  String get shareChamomile => 'Ромашка';
+
+  @override
+  String get shareNightLetter => 'Ночное письмо';
+
+  @override
+  String get shareDamaskRose => 'Дамасская роза';
+
+  @override
+  String get shareMimosa => 'Мимоза';
+
+  @override
+  String get shareWildRose => 'Белый шиповник';
+
+  @override
+  String get shareSpringGreen => 'Весенняя зелень';
+
+  @override
+  String get shareLilacEvening => 'Сиреневый вечер';
+
+  @override
+  String get shareCoral => 'Коралл';
+
+  @override
+  String get shareBlueNight => 'Синяя ночь';
+
+  @override
+  String get shareSunflower => 'Подсолнух';
+
+  @override
+  String get shareWhiteMint => 'Белая мята';
+
+  @override
   String get shareGarland => 'Гирлянда фонарей';
 
   @override
-  String get shareTiles => 'Андалусская мозаика';
+  String get shareTiles => 'Зеллидж';
 
   @override
-  String get sharePlaster => 'Андалусский рельеф';
+  String get sharePlaster => 'Резной стук';
 
   @override
   String get shareEbru => 'Эбру';

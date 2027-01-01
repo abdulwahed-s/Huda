@@ -14003,6 +14003,378 @@ abstract class AppLocalizations {
   /// **'Lantern night'**
   String get shareSprigs;
 
+  /// No description provided for @shareAlmondBlossom.
+  ///
+  /// In en, this message translates to:
+  /// **'Almond blossom'**
+  String get shareAlmondBlossom;
+
+  /// No description provided for @sharePressedFlowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressed flowers'**
+  String get sharePressedFlowers;
+
+  /// No description provided for @shareSadu.
+  ///
+  /// In en, this message translates to:
+  /// **'Sadu weaving'**
+  String get shareSadu;
+
+  /// No description provided for @sharePaperGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper garden'**
+  String get sharePaperGarden;
+
+  /// No description provided for @shareAsiri.
+  ///
+  /// In en, this message translates to:
+  /// **'Asiri wall'**
+  String get shareAsiri;
+
+  /// No description provided for @shareIznikGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Iznik garden'**
+  String get shareIznikGarden;
+
+  /// No description provided for @shareKhayamiya.
+  ///
+  /// In en, this message translates to:
+  /// **'Tentmakers’ cloth'**
+  String get shareKhayamiya;
+
+  /// No description provided for @shareMoonlit.
+  ///
+  /// In en, this message translates to:
+  /// **'Moonlit white'**
+  String get shareMoonlit;
+
+  /// No description provided for @shareSpringSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Spring sky'**
+  String get shareSpringSky;
+
+  /// No description provided for @sharePomegranate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pomegranate'**
+  String get sharePomegranate;
+
+  /// No description provided for @shareAmberEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber evening'**
+  String get shareAmberEvening;
+
+  /// No description provided for @shareSeaBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sea blue'**
+  String get shareSeaBlue;
+
+  /// No description provided for @shareApricot.
+  ///
+  /// In en, this message translates to:
+  /// **'Apricot'**
+  String get shareApricot;
+
+  /// No description provided for @shareFezBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Fez blue'**
+  String get shareFezBlue;
+
+  /// No description provided for @shareMarrakesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Marrakesh rose'**
+  String get shareMarrakesh;
+
+  /// No description provided for @shareOlive.
+  ///
+  /// In en, this message translates to:
+  /// **'Olive'**
+  String get shareOlive;
+
+  /// No description provided for @shareCharcoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Charcoal'**
+  String get shareCharcoal;
+
+  /// No description provided for @shareRoseStone.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose stone'**
+  String get shareRoseStone;
+
+  /// No description provided for @shareBasalt.
+  ///
+  /// In en, this message translates to:
+  /// **'Basalt'**
+  String get shareBasalt;
+
+  /// No description provided for @shareNightStone.
+  ///
+  /// In en, this message translates to:
+  /// **'Night stone'**
+  String get shareNightStone;
+
+  /// No description provided for @sharePistachio.
+  ///
+  /// In en, this message translates to:
+  /// **'Pistachio'**
+  String get sharePistachio;
+
+  /// No description provided for @sharePlum.
+  ///
+  /// In en, this message translates to:
+  /// **'Plum'**
+  String get sharePlum;
+
+  /// No description provided for @shareSage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sage'**
+  String get shareSage;
+
+  /// No description provided for @shareIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get shareIndigo;
+
+  /// No description provided for @shareTomatoRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomato red'**
+  String get shareTomatoRed;
+
+  /// No description provided for @shareLavender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender'**
+  String get shareLavender;
+
+  /// No description provided for @shareEmerald.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald'**
+  String get shareEmerald;
+
+  /// No description provided for @shareCream.
+  ///
+  /// In en, this message translates to:
+  /// **'Cream'**
+  String get shareCream;
+
+  /// No description provided for @shareIvory.
+  ///
+  /// In en, this message translates to:
+  /// **'Ivory'**
+  String get shareIvory;
+
+  /// No description provided for @sharePearl.
+  ///
+  /// In en, this message translates to:
+  /// **'Pearl'**
+  String get sharePearl;
+
+  /// No description provided for @shareGardenLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden light'**
+  String get shareGardenLight;
+
+  /// No description provided for @shareMoonlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Moonlight'**
+  String get shareMoonlight;
+
+  /// No description provided for @shareLamplight.
+  ///
+  /// In en, this message translates to:
+  /// **'Lamplight'**
+  String get shareLamplight;
+
+  /// No description provided for @shareGypsum.
+  ///
+  /// In en, this message translates to:
+  /// **'White gypsum'**
+  String get shareGypsum;
+
+  /// No description provided for @shareSkyBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky blue'**
+  String get shareSkyBlue;
+
+  /// No description provided for @shareOchre.
+  ///
+  /// In en, this message translates to:
+  /// **'Ochre'**
+  String get shareOchre;
+
+  /// No description provided for @shareFreshMint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh mint'**
+  String get shareFreshMint;
+
+  /// No description provided for @shareWallRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft rose'**
+  String get shareWallRose;
+
+  /// No description provided for @shareDeepGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep green'**
+  String get shareDeepGreen;
+
+  /// No description provided for @shareRedClay.
+  ///
+  /// In en, this message translates to:
+  /// **'Red clay'**
+  String get shareRedClay;
+
+  /// No description provided for @shareMadder.
+  ///
+  /// In en, this message translates to:
+  /// **'Madder red'**
+  String get shareMadder;
+
+  /// No description provided for @shareCamel.
+  ///
+  /// In en, this message translates to:
+  /// **'Camel wool'**
+  String get shareCamel;
+
+  /// No description provided for @shareBlackTent.
+  ///
+  /// In en, this message translates to:
+  /// **'Black tent'**
+  String get shareBlackTent;
+
+  /// No description provided for @shareCotton.
+  ///
+  /// In en, this message translates to:
+  /// **'White cotton'**
+  String get shareCotton;
+
+  /// No description provided for @shareTentRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tent red'**
+  String get shareTentRed;
+
+  /// No description provided for @shareNileIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Nile indigo'**
+  String get shareNileIndigo;
+
+  /// No description provided for @shareCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Bleached canvas'**
+  String get shareCanvas;
+
+  /// No description provided for @shareRoseCotton.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose cotton'**
+  String get shareRoseCotton;
+
+  /// No description provided for @sharePalmGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Palm green'**
+  String get sharePalmGreen;
+
+  /// No description provided for @sharePoppy.
+  ///
+  /// In en, this message translates to:
+  /// **'Poppy'**
+  String get sharePoppy;
+
+  /// No description provided for @shareBlackSeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Black seed flower'**
+  String get shareBlackSeed;
+
+  /// No description provided for @shareChamomile.
+  ///
+  /// In en, this message translates to:
+  /// **'Chamomile'**
+  String get shareChamomile;
+
+  /// No description provided for @shareNightLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Night letter'**
+  String get shareNightLetter;
+
+  /// No description provided for @shareDamaskRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Damask rose'**
+  String get shareDamaskRose;
+
+  /// No description provided for @shareMimosa.
+  ///
+  /// In en, this message translates to:
+  /// **'Mimosa'**
+  String get shareMimosa;
+
+  /// No description provided for @shareWildRose.
+  ///
+  /// In en, this message translates to:
+  /// **'White wild rose'**
+  String get shareWildRose;
+
+  /// No description provided for @shareSpringGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Spring green'**
+  String get shareSpringGreen;
+
+  /// No description provided for @shareLilacEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Lilac evening'**
+  String get shareLilacEvening;
+
+  /// No description provided for @shareCoral.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral'**
+  String get shareCoral;
+
+  /// No description provided for @shareBlueNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue night'**
+  String get shareBlueNight;
+
+  /// No description provided for @shareSunflower.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunflower'**
+  String get shareSunflower;
+
+  /// No description provided for @shareWhiteMint.
+  ///
+  /// In en, this message translates to:
+  /// **'White mint'**
+  String get shareWhiteMint;
+
   /// No description provided for @shareGarland.
   ///
   /// In en, this message translates to:
@@ -14012,13 +14384,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareTiles.
   ///
   /// In en, this message translates to:
-  /// **'Andalusian zellige'**
+  /// **'Zellige'**
   String get shareTiles;
 
   /// No description provided for @sharePlaster.
   ///
   /// In en, this message translates to:
-  /// **'Andalusian relief'**
+  /// **'Carved stucco'**
   String get sharePlaster;
 
   /// No description provided for @shareEbru.

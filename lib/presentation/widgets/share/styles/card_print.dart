@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../share_style.dart';
 import '../share_pagination.dart';
 import 'art.dart';
+import 'fit.dart';
 import 'kit.dart';
 import 'palette.dart';
 
@@ -10,11 +11,12 @@ Widget signature(
   Palette m,
   String sender, {
   String family = 'Amiri',
+  CustomPainter? knot,
 }) {
   Widget detail() => ClipRect(
     child: CustomPaint(
       size: const Size.square(12),
-      painter: Detail(d, m, divider: true),
+      painter: knot ?? Detail(d, m, divider: true),
     ),
   );
   Widget rule(double width) =>
@@ -51,13 +53,18 @@ Widget signature(
       mainAxisSize: MainAxisSize.min,
       children: [detail(), name],
     ),
-    Design.mashrabiya => row([name, space, rule(24), space, rule(5)]),
+    Design.mashrabiya || Design.sadu => row([name, space, rule(24), space, rule(5)]),
+    Design.letter => row([name, space, detail()]),
+    Design.paper || Design.asiri => row([detail(), space, name, space, detail()]),
+    Design.khayamiya => row([rule(20), space, name, space, rule(20)]),
   };
 
   return SizedBox(
     height: 42,
     child: Align(
-      alignment: d == Design.ebru
+      alignment: d.craft?.start ?? false
+          ? AlignmentDirectional.centerStart
+          : d == Design.ebru
           ? AlignmentDirectional.centerEnd
           : Alignment.center,
       child: FittedBox(fit: BoxFit.scaleDown, child: signature),
@@ -67,7 +74,8 @@ Widget signature(
 
 const _fallback = ['Amiri', 'HudaBengaliDigits', 'Kohinoor Bangla', 'Noto Sans Bengali'];
 
-ShareBlock cardBlock(CardShareContent card, int index, Palette m, bool signed) {
+/// [slim]: the spaces between the parts give a little to the picture.
+ShareBlock cardBlock(CardShareContent card, int index, Palette m, bool signed, {bool slim = false}) {
   final t = card.texts[index];
   final pair = card.paired;
   final q = t.kind == ShareTextKind.ayah;
@@ -108,11 +116,15 @@ ShareBlock cardBlock(CardShareContent card, int index, Palette m, bool signed) {
               ? 7
               : signed
               ? 9
+              : slim
+              ? 13
               : 16)
         : pair
         ? (sacred ? 24 : 7)
         : signed
         ? 22
+        : slim
+        ? 28
         : 34,
     textAlign: TextAlign.center,
     keepWithNext: t.keepWithNext,
@@ -163,60 +175,26 @@ Widget cardPage(
   LatticePattern pattern,
   bool ruqaa,
   String? sender,
-  String? recipient,
-) {
+  String? recipient, [
+  Reach? reach,
+]) {
   final ar = Localizations.localeOf(context).languageCode == 'ar';
-  final story = spec.format == ShareFormat.story,
-      square = spec.format == ShareFormat.square;
-  final pair = card.paired;
-  final dense = pair || card.texts.first.text.length > 135;
-  final signed = sender != null || recipient != null;
-  final head = story
-      ? 112.0
-      : d == Design.dome
-      ? (signed || square
-            ? 85.0
-            : dense
-            ? 91.0
-            : 118.0)
-      : square
-      ? 53.0
-      : 63.0;
-  final side = pair
-      ? 34.5
-      : [Design.sprigs, Design.dome, Design.mashrabiya].contains(d)
-      ? 32.0
-      : 43.0;
+  final fit = Fit.of(d, spec.format, card, signed: sender != null || recipient != null, reach: reach);
   final family = ar && ruqaa ? 'ArefRuqaa' : 'Amiri';
   return CustomPaint(
     painter: Scene(
       d,
       m,
       Directionality.of(context) == TextDirection.rtl,
-      head: head,
-      long: dense || signed,
       pattern: pattern,
+      fit: fit,
     ),
     child: Padding(
-      padding: EdgeInsets.fromLTRB(
-        side,
-        head - 18,
-        side,
-        story
-            ? 143
-            : square
-            ? 24
-            : 32,
-      ),
+      padding: EdgeInsetsDirectional.fromSTEB(fit.start, fit.top, fit.end, fit.bottom),
       child: Column(
         children: [
           SizedBox(
-            width: switch (d) {
-              Design.plaster => dense || signed ? 182 : 136,
-              Design.iznik => 148,
-              Design.sprigs || Design.garland => 190,
-              _ => 244,
-            },
+            width: fit.title,
             height: 36,
             child: Center(
               child: FittedBox(
@@ -225,23 +203,17 @@ Widget cardPage(
                   card.title,
                   style: font(
                     family,
-                    size: ar ? 19 : 18,
+                    size: ar ? 21 : 19,
                     weight: 700,
                     height: 1.4,
                     inherit: false,
-                    color: d == Design.plaster ? m.light : m.brass,
+                    color: m.brass,
                   ).copyWith(fontFamilyFallback: _fallback),
                 ),
               ),
             ),
           ),
-          SizedBox(
-            height: square
-                ? 2
-                : signed || pair
-                ? 5
-                : 15,
-          ),
+          SizedBox(height: fit.gap),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -253,13 +225,7 @@ Widget cardPage(
                       fit: BoxFit.scaleDown,
                       child: Text(
                         recipient,
-                        style: font(
-                          family,
-                          size: 17,
-                          color: m.brass,
-                          inherit: false,
-                          height: 1.4,
-                        ),
+                        style: font(family, size: 17, color: m.brass, inherit: false, height: 1.4),
                       ),
                     ),
                   ),
@@ -268,7 +234,7 @@ Widget cardPage(
               ],
             ),
           ),
-          SizedBox(height: square ? 2 : 10),
+          SizedBox(height: fit.tight ? 2 : 8),
           SizedBox(
             height: 24,
             child: Row(
@@ -278,12 +244,7 @@ Widget cardPage(
                   Text(
                     pageLabel(context, spec.index, spec.count),
                     key: const ValueKey('share_page_mark'),
-                    style: font(
-                      'Amiri',
-                      size: 12,
-                      color: m.brass,
-                      inherit: false,
-                    ),
+                    style: font('Amiri', size: 12, color: m.brass, inherit: false),
                   ),
                   const SizedBox(width: 12),
                 ],

@@ -1,14 +1,24 @@
 import 'dart:math';
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'blossom.dart';
+import 'fit.dart';
 import 'kit.dart';
+import 'lanterns.dart';
+import 'marble.dart';
 import 'palette.dart';
+import 'garden.dart';
+import 'relief.dart';
+import 'screen.dart';
+import 'vault.dart';
+import 'zellige.dart';
 
-part 'light.dart';
-part 'geometry.dart';
-part 'iznik.dart';
-part 'crown.dart';
-part 'mashrabiya.dart';
+// Outer envelope of chords joining vertex j to j+k in a regular n-gon.
+// Neighbouring chord intersections lie on the angular bisectors.
+double ratio(int n, int k) => cos(pi * k / n) / cos(pi * (k - 1) / n);
+Path star(Offset o, double r, int n, int k, {double turn = 0}) => poly([
+  for (var j = 0; j < 2 * n; j++)
+    polar(o, r * (j.isEven ? 1 : ratio(n, k)), turn + j * pi / n - pi / 2),
+]);
 
 Color mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
 
@@ -56,61 +66,43 @@ class Scene extends CustomPainter {
     this.d,
     this.m,
     this.rtl, {
-    this.long = false,
-    this.ai = false,
-    this.crop = false,
-    this.head = 0,
-    this.storyRange = false,
     this.pattern = LatticePattern.honeycomb,
+    this.fit = const Fit(),
   });
+  final Fit fit;
   final Design d;
   final Palette m;
-  final bool rtl, long, ai, crop, storyRange;
-  final double head;
+  final bool rtl;
   final LatticePattern pattern;
   @override
   void paint(Canvas c, Size s) {
-    if (d == Design.mashrabiya) {
-      CastLight.paint(this, c, s);
-      return;
-    }
-    final r = Offset.zero & s;
     c.save();
-    c.clipRect(r);
-    if (!rtl && d == Design.dome) {
-      c.translate(360, 0);
-      c.scale(-1, 1);
-    }
-    if (d != Design.ebru) {
-      c.drawRect(r, grad(r, [m.edge, m.base, m.base, m.edge]));
-    }
-    haze(
-      c,
-      Offset(180, s.height * .42),
-      255,
-      s.height * .7,
-      m.light,
-      m.dark ? 0.035 : .5,
-    );
-    if (!rtl && d != Design.dome) {
-      c.translate(360, 0);
+    c.clipRect(Offset.zero & s);
+    // The picture follows the reading side; the lit side of a carving does not.
+    final turn = !rtl && (d == Design.sprigs || d == Design.iznik) || rtl == false && d == Design.mashrabiya;
+    if (turn) {
+      c.translate(s.width, 0);
       c.scale(-1, 1);
     }
     switch (d) {
       case Design.sprigs:
+        Blossom(c, s, m, fit).paint();
       case Design.garland:
-        night(c, s);
+        Lanterns(c, s, m, fit).paint();
       case Design.tiles:
+        Zellige(c, s, m, fit).paint();
       case Design.plaster:
-        wall(c, s);
+        Relief(c, s, m, fit).paint();
       case Design.ebru:
-        paper(c, s);
+        Marble(c, s, m, fit).paint();
       case Design.iznik:
-        tileFlowers(c, s);
+        Garden(c, s, m, fit).paint();
       case Design.dome:
-        crown(c);
+        Vault(c, s, m, fit).paint();
       case Design.mashrabiya:
-        break; // Already painted with its own light and shade.
+        Screen(c, s, m, fit, pattern).paint();
+      case Design.letter || Design.sadu || Design.paper || Design.asiri || Design.khayamiya:
+        throw StateError('A craft paints its own page');
     }
     c.restore();
   }
@@ -121,11 +113,8 @@ class Scene extends CustomPainter {
       old.pattern != pattern ||
       old.m != m ||
       old.rtl != rtl ||
-      old.long != long ||
-      old.ai != ai ||
-      old.crop != crop ||
-      old.storyRange != storyRange ||
-      old.head != head;
+      old.fit.art != fit.art ||
+      old.fit.tight != fit.tight;
 }
 
 class Detail extends CustomPainter {
@@ -135,6 +124,10 @@ class Detail extends CustomPainter {
   final bool divider;
   @override
   void paint(Canvas c, Size s) {
+    if (d.craft case final craft?) {
+      divider ? craft.divider(c, s, m) : craft.mark(c, s, m);
+      return;
+    }
     final o = s.center(Offset.zero), r = s.shortestSide * .48;
     final g = m.gold;
     if (divider) {
@@ -146,8 +139,21 @@ class Detail extends CustomPainter {
         );
       }
     }
-    if (divider && (d == Design.sprigs || d == Design.garland)) {
-      rose(c, o, r, 0, m);
+    if (divider && d == Design.garland) {
+      final cup = [o + Offset(-r * .62, -r * .2), o + Offset(r * .62, -r * .2), o + Offset(r * .34, r * .55), o + Offset(0, r * .9), o + Offset(-r * .34, r * .55)];
+      glow(c, o, r * 2, m.mat[4], .4);
+      c.drawPath(poly(cup), fill(m.mat[4]));
+      c.drawPath(poly(cup), stroke(m.mat[1], .7));
+      c.drawPath(poly([o + Offset(0, -r * 1.0), o + Offset(r * .24, -r * .3), o + Offset(0, r * .05), o + Offset(-r * .24, -r * .3)]), fill(m.dark ? m.light : m.mat[3]));
+      return;
+    }
+    if (divider && d == Design.sprigs) {
+      for (var i = 0; i < 5; i++) {
+        final p = polar(o, r * .56, i * 2 * pi / 5 - pi / 2);
+        c.drawCircle(p, r * .44, fill(m.mat[2]));
+        c.drawCircle(p, r * .44, stroke(m.mat[1].at(.8), .4));
+      }
+      c.drawCircle(o, r * .24, fill(m.mat[6]));
       return;
     }
     switch (d) {
@@ -203,6 +209,8 @@ class Detail extends CustomPainter {
             );
           }
         }
+      default:
+        break;
     }
     if (divider) c.drawCircle(o, 1.65, fill(g));
   }

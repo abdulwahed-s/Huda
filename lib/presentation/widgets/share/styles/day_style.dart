@@ -5,23 +5,28 @@ import 'package:huda/l10n/app_localizations.dart';
 
 import '../share_pagination.dart';
 import '../share_style.dart';
-import 'art.dart';
+import 'art.dart' show Tint, grad, haze;
+import 'classic/classic.dart';
 import 'kit.dart';
 import 'palette.dart';
 
 enum DayDesign {
   almanac(null),
-  lanternNight(Design.sprigs),
-  blossoms(Design.iznik);
+  lanternNight(ClassicArt.sprigs),
+  blossoms(ClassicArt.iznik);
 
   const DayDesign(this.art);
-  final Design? art;
+  final ClassicArt? art;
   List<Palette> get moods => switch (this) {
     almanac => leaf,
     lanternNight => [lantern[1], lantern.first],
     blossoms => [flowers.first, flowers[1]],
   };
-  String label(AppLocalizations l) => art?.label(l) ?? l.shareAlmanac;
+  String label(AppLocalizations l) => switch (this) {
+    almanac => l.shareAlmanac,
+    lanternNight => l.shareSprigs,
+    blossoms => l.shareIznik,
+  };
 }
 
 class PrayerDayStyle extends ShareStyle {
@@ -392,7 +397,7 @@ class _DayCard extends StatelessWidget {
           SizedBox(height: square ? 3 : 8),
           CustomPaint(
             size: Size(86 * scale, 14 * scale),
-            painter: Detail(Design.sprigs, m, divider: true),
+            painter: ClassicDetail(m, divider: true),
           ),
         ],
       ],
@@ -440,7 +445,7 @@ class _DayCard extends StatelessWidget {
       child: CustomPaint(
         painter: leafCard
             ? PaperLeaf(m)
-            : Scene(style.design.art!, m, rtl, head: top, long: square),
+            : ClassicScene(style.design.art!, m, rtl, long: square),
         child: Padding(
           padding: EdgeInsets.fromLTRB(inset, top, inset, bottom),
           child: Column(

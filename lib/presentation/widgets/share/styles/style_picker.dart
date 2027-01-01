@@ -12,7 +12,7 @@ import '../share_image_capture.dart';
 import '../share_pagination.dart';
 import '../share_series.dart';
 import '../share_style.dart';
-import 'art.dart';
+import 'screen.dart';
 import 'catalogue.dart';
 import 'day_style.dart';
 import 'palette.dart';
@@ -359,7 +359,10 @@ class _ShareStylePickerState extends State<ShareStylePicker> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
-                          colors: [m.base, m.glaze],
+                          colors: [m.base, if (selected case PrintStyle(:final design)) design.drop(m) else m.glaze],
+                          // Cloth and paper keep a clean edge: blended, the
+                          // dark ones all turn the same grey.
+                          stops: selected is PrintStyle && selected.craft != null ? const [.6, .62] : null,
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -391,7 +394,7 @@ class _ShareStylePickerState extends State<ShareStylePicker> {
                         PrintStyle(lattice.design, lattice.mood, pattern: pattern),
                         CustomPaint(
                           size: const Size.square(24),
-                          painter: LatticeSwatch(pattern, lattice.mood),
+                          painter: LatticeTile(pattern, lattice.mood),
                         ),
                         fillCell: true,
                       ),

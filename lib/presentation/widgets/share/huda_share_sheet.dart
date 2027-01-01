@@ -215,7 +215,6 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
           choice.mood,
           pattern: choice.pattern,
           loaded: ShareFont.values.where(_fonts.ready).toSet(),
-          cache: choice.cache,
           sender: _sender,
           recipient: _recipient,
         )

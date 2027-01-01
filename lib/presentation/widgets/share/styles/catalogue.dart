@@ -5,7 +5,8 @@ import 'package:huda/presentation/widgets/huda_ai/huda_ai_share_card.dart';
 
 import '../share_series.dart';
 import '../share_style.dart';
-import 'art.dart';
+import 'art.dart' show Tint;
+import 'classic/classic.dart';
 import 'day_style.dart';
 import 'mushaf_style.dart';
 import 'palette.dart';
@@ -23,8 +24,8 @@ class LanternAiStyle extends HudaAiShareStyle {
   Widget scope(BuildContext context, Widget child) {
     final theme = Theme.of(context);
     return CustomPaint(
-      painter: Scene(
-        Design.sprigs,
+      painter: ClassicScene(
+        ClassicArt.sprigs,
         mood,
         Directionality.of(context) == TextDirection.rtl,
         ai: true,
@@ -105,10 +106,10 @@ abstract final class ShareCatalogue {
   }
 
   static ShareStyle fallback(ShareContentKind kind) => switch (kind) {
-    ShareContentKind.cards => PrintStyle(Design.sprigs, lantern.first),
-    ShareContentKind.quran => PrintStyle(Design.tiles, andalusian.first),
-    ShareContentKind.athkar => PrintStyle(Design.sprigs, lantern.first),
-    ShareContentKind.hadith => PrintStyle(Design.ebru, marble.first),
+    ShareContentKind.cards => PrintStyle(Design.sprigs, almond.first),
+    ShareContentKind.quran => PrintStyle(Design.tiles, mosaic.first),
+    ShareContentKind.athkar => PrintStyle(Design.sprigs, almond.first),
+    ShareContentKind.hadith => PrintStyle(Design.ebru, water.first),
     ShareContentKind.hudaAi => const HudaAiShareStyle(),
     ShareContentKind.prayerCalendar => PrayerDayStyle.standard,
   };

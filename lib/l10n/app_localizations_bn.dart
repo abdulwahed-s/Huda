@@ -8023,13 +8023,199 @@ class AppLocalizationsBn extends AppLocalizations {
   String get shareSprigs => 'ফানুসের রাত';
 
   @override
+  String get shareAlmondBlossom => 'বাদাম ফুল';
+
+  @override
+  String get sharePressedFlowers => 'চিঠি ও শুকনো ফুল';
+
+  @override
+  String get shareSadu => 'সাদু বুনন';
+
+  @override
+  String get sharePaperGarden => 'কাগজের বাগান';
+
+  @override
+  String get shareAsiri => 'আসিরি দেয়ালচিত্র';
+
+  @override
+  String get shareIznikGarden => 'ইজনিক বাগান';
+
+  @override
+  String get shareKhayamiya => 'খায়ামিয়া কাপড়';
+
+  @override
+  String get shareMoonlit => 'জোছনা সাদা';
+
+  @override
+  String get shareSpringSky => 'বসন্তের আকাশ';
+
+  @override
+  String get sharePomegranate => 'ডালিম';
+
+  @override
+  String get shareAmberEvening => 'অ্যাম্বার সন্ধ্যা';
+
+  @override
+  String get shareSeaBlue => 'সাগর নীল';
+
+  @override
+  String get shareApricot => 'এপ্রিকট';
+
+  @override
+  String get shareFezBlue => 'ফেজ নীল';
+
+  @override
+  String get shareMarrakesh => 'মারাকেশ গোলাপি';
+
+  @override
+  String get shareOlive => 'জলপাই';
+
+  @override
+  String get shareCharcoal => 'কাঠকয়লা';
+
+  @override
+  String get shareRoseStone => 'গোলাপি পাথর';
+
+  @override
+  String get shareBasalt => 'ব্যাসল্ট';
+
+  @override
+  String get shareNightStone => 'রাতের পাথর';
+
+  @override
+  String get sharePistachio => 'পেস্তা';
+
+  @override
+  String get sharePlum => 'বরই বেগুনি';
+
+  @override
+  String get shareSage => 'সেজ সবুজ';
+
+  @override
+  String get shareIndigo => 'নীল (ইন্ডিগো)';
+
+  @override
+  String get shareTomatoRed => 'টমেটো লাল';
+
+  @override
+  String get shareLavender => 'ল্যাভেন্ডার';
+
+  @override
+  String get shareEmerald => 'পান্না';
+
+  @override
+  String get shareCream => 'ক্রিম';
+
+  @override
+  String get shareIvory => 'আইভরি';
+
+  @override
+  String get sharePearl => 'মুক্তা';
+
+  @override
+  String get shareGardenLight => 'বাগানের আলো';
+
+  @override
+  String get shareMoonlight => 'চাঁদের আলো';
+
+  @override
+  String get shareLamplight => 'প্রদীপের আলো';
+
+  @override
+  String get shareGypsum => 'সাদা জিপসাম';
+
+  @override
+  String get shareSkyBlue => 'আকাশি';
+
+  @override
+  String get shareOchre => 'গেরুয়া হলুদ';
+
+  @override
+  String get shareFreshMint => 'তাজা পুদিনা';
+
+  @override
+  String get shareWallRose => 'হালকা গোলাপি';
+
+  @override
+  String get shareDeepGreen => 'গাঢ় সবুজ';
+
+  @override
+  String get shareRedClay => 'লাল মাটি';
+
+  @override
+  String get shareMadder => 'মঞ্জিষ্ঠা লাল';
+
+  @override
+  String get shareCamel => 'উটের পশম';
+
+  @override
+  String get shareBlackTent => 'কালো তাঁবু';
+
+  @override
+  String get shareCotton => 'সাদা তুলা';
+
+  @override
+  String get shareTentRed => 'তাঁবু লাল';
+
+  @override
+  String get shareNileIndigo => 'নীলনদ নীল';
+
+  @override
+  String get shareCanvas => 'তাঁবুর কাপড়';
+
+  @override
+  String get shareRoseCotton => 'গোলাপি তুলা';
+
+  @override
+  String get sharePalmGreen => 'খেজুরপাতা সবুজ';
+
+  @override
+  String get sharePoppy => 'পপি';
+
+  @override
+  String get shareBlackSeed => 'কালোজিরা ফুল';
+
+  @override
+  String get shareChamomile => 'ক্যামোমাইল';
+
+  @override
+  String get shareNightLetter => 'রাতের চিঠি';
+
+  @override
+  String get shareDamaskRose => 'দামেস্ক গোলাপ';
+
+  @override
+  String get shareMimosa => 'মিমোসা';
+
+  @override
+  String get shareWildRose => 'সাদা বুনো গোলাপ';
+
+  @override
+  String get shareSpringGreen => 'বসন্ত সবুজ';
+
+  @override
+  String get shareLilacEvening => 'লাইলাক সন্ধ্যা';
+
+  @override
+  String get shareCoral => 'প্রবাল';
+
+  @override
+  String get shareBlueNight => 'নীল রাত';
+
+  @override
+  String get shareSunflower => 'সূর্যমুখী';
+
+  @override
+  String get shareWhiteMint => 'সাদা পুদিনা';
+
+  @override
   String get shareGarland => 'ফানুসের মালা';
 
   @override
-  String get shareTiles => 'আন্দালুসীয় জেলিজ';
+  String get shareTiles => 'জেলিজ';
 
   @override
-  String get sharePlaster => 'আন্দালুসীয় খোদাই';
+  String get sharePlaster => 'খোদাই করা পলেস্তারা';
 
   @override
   String get shareEbru => 'এব্রু';

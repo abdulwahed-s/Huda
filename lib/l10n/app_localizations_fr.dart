@@ -8167,13 +8167,199 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shareSprigs => 'Nuit aux lanternes';
 
   @override
+  String get shareAlmondBlossom => 'Fleurs d’amandier';
+
+  @override
+  String get sharePressedFlowers => 'Fleurs séchées';
+
+  @override
+  String get shareSadu => 'Tissage sadou';
+
+  @override
+  String get sharePaperGarden => 'Jardin de papier';
+
+  @override
+  String get shareAsiri => 'Mur d’Asir';
+
+  @override
+  String get shareIznikGarden => 'Jardin d’İznik';
+
+  @override
+  String get shareKhayamiya => 'Toile des tentiers';
+
+  @override
+  String get shareMoonlit => 'Blanc de lune';
+
+  @override
+  String get shareSpringSky => 'Ciel de printemps';
+
+  @override
+  String get sharePomegranate => 'Grenade';
+
+  @override
+  String get shareAmberEvening => 'Soir d’ambre';
+
+  @override
+  String get shareSeaBlue => 'Bleu mer';
+
+  @override
+  String get shareApricot => 'Abricot';
+
+  @override
+  String get shareFezBlue => 'Bleu de Fès';
+
+  @override
+  String get shareMarrakesh => 'Rose de Marrakech';
+
+  @override
+  String get shareOlive => 'Olive';
+
+  @override
+  String get shareCharcoal => 'Charbon';
+
+  @override
+  String get shareRoseStone => 'Pierre rose';
+
+  @override
+  String get shareBasalt => 'Basalte';
+
+  @override
+  String get shareNightStone => 'Pierre de nuit';
+
+  @override
+  String get sharePistachio => 'Pistache';
+
+  @override
+  String get sharePlum => 'Prune';
+
+  @override
+  String get shareSage => 'Sauge';
+
+  @override
+  String get shareIndigo => 'Indigo';
+
+  @override
+  String get shareTomatoRed => 'Rouge tomate';
+
+  @override
+  String get shareLavender => 'Lavande';
+
+  @override
+  String get shareEmerald => 'Émeraude';
+
+  @override
+  String get shareCream => 'Crème';
+
+  @override
+  String get shareIvory => 'Ivoire';
+
+  @override
+  String get sharePearl => 'Perle';
+
+  @override
+  String get shareGardenLight => 'Lumière du jardin';
+
+  @override
+  String get shareMoonlight => 'Clair de lune';
+
+  @override
+  String get shareLamplight => 'Lueur de lampe';
+
+  @override
+  String get shareGypsum => 'Plâtre blanc';
+
+  @override
+  String get shareSkyBlue => 'Bleu ciel';
+
+  @override
+  String get shareOchre => 'Ocre';
+
+  @override
+  String get shareFreshMint => 'Menthe fraîche';
+
+  @override
+  String get shareWallRose => 'Rose tendre';
+
+  @override
+  String get shareDeepGreen => 'Vert profond';
+
+  @override
+  String get shareRedClay => 'Argile rouge';
+
+  @override
+  String get shareMadder => 'Rouge garance';
+
+  @override
+  String get shareCamel => 'Laine de chameau';
+
+  @override
+  String get shareBlackTent => 'Tente noire';
+
+  @override
+  String get shareCotton => 'Coton blanc';
+
+  @override
+  String get shareTentRed => 'Rouge de tente';
+
+  @override
+  String get shareNileIndigo => 'Indigo du Nil';
+
+  @override
+  String get shareCanvas => 'Toile écrue';
+
+  @override
+  String get shareRoseCotton => 'Coton rose';
+
+  @override
+  String get sharePalmGreen => 'Vert palmier';
+
+  @override
+  String get sharePoppy => 'Coquelicot';
+
+  @override
+  String get shareBlackSeed => 'Fleur de nigelle';
+
+  @override
+  String get shareChamomile => 'Camomille';
+
+  @override
+  String get shareNightLetter => 'Lettre de nuit';
+
+  @override
+  String get shareDamaskRose => 'Rose de Damas';
+
+  @override
+  String get shareMimosa => 'Mimosa';
+
+  @override
+  String get shareWildRose => 'Églantine blanche';
+
+  @override
+  String get shareSpringGreen => 'Vert printemps';
+
+  @override
+  String get shareLilacEvening => 'Soir lilas';
+
+  @override
+  String get shareCoral => 'Corail';
+
+  @override
+  String get shareBlueNight => 'Nuit bleue';
+
+  @override
+  String get shareSunflower => 'Tournesol';
+
+  @override
+  String get shareWhiteMint => 'Menthe blanche';
+
+  @override
   String get shareGarland => 'Guirlande de lanternes';
 
   @override
-  String get shareTiles => 'Zellige andalou';
+  String get shareTiles => 'Zellige';
 
   @override
-  String get sharePlaster => 'Relief andalou';
+  String get sharePlaster => 'Stuc sculpté';
 
   @override
   String get shareEbru => 'Ebru';

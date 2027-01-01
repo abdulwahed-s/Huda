@@ -1,4 +1,4 @@
-part of 'art.dart';
+part of 'classic.dart';
 
 void rose(Canvas c, Offset o, double r, double a, Palette m) {
   final petal = m.dark ? mix(m.blush, m.light, .5) : mix(m.blush, m.light, .24);
@@ -87,9 +87,9 @@ void spray(Canvas c, Palette m, Path path, int count, double radius, int seed) {
   }
 }
 
-extension LanternArt on Scene {
+extension LanternArt on ClassicScene {
   void night(Canvas c, Size s) {
-    final h = s.height, garland = d == Design.garland;
+    final h = s.height;
     final rect = Offset.zero & s;
     c.drawRect(
       rect,
@@ -109,37 +109,17 @@ extension LanternArt on Scene {
       m.dark ? 0.72 : .17,
     );
     haze(c, Offset(10, h * .21), 223, h * .42, m.blush, m.dark ? 0.24 : .26);
-    final lamp = Offset(
-      garland
-          ? 180
-          : ai
-          ? 210
-          : 68,
-      garland ? h * .51 : -8,
-    );
+    final lamp = Offset(ai ? 210 : 68, -8);
     haze(
       c,
       lamp,
-      garland ? 234 : 320,
+      320,
       h * .72,
       m.dark ? m.blush : m.light,
-      m.dark ? (garland ? 0.21 : .38) : .8,
+      m.dark ? .38 : .8,
     );
-    if (garland) {
-      for (final y in [h * .21, h * .79]) {
-        haze(
-          c,
-          Offset(180, y),
-          155,
-          73,
-          m.dark ? m.gold : m.light,
-          m.dark ? 0.16 : .83,
-        );
-      }
-    } else {
-      glow(c, lamp, 148, m.gold, .42);
-      glow(c, lamp, 77, m.light, ai ? .76 : .82);
-    }
+    glow(c, lamp, 148, m.gold, .42);
+    glow(c, lamp, 77, m.light, ai ? .76 : .82);
     final rng = Random(150);
     if (m.dark) {
       for (var i = 0; i < (ai ? 305 : 170); i++) {
@@ -175,74 +155,36 @@ extension LanternArt on Scene {
       }
       return;
     }
-    if (garland) {
-      for (var i = 0; i < 2; i++) {
-        c.save();
-        if (i == 1) {
-          c.translate(360, h);
-          c.rotate(pi);
-        }
-        final y = h == 640
-            ? 84.0
-            : long
-            ? 16.0
-            : h == 360
-            ? 15.0
-            : 32.0;
-        final x = long ? 11.0 : 22.0;
-        final p = Path()
-          ..moveTo(long ? 60 : 95, y)
-          ..cubicTo(x, y + 6, x - 3, h * .24, x, h * .5)
-          ..cubicTo(x + 2, h * .76, x, h - y - 12, long ? 60 : 95, h - y);
-        spray(c, m, p, long ? 13 : 15, long ? 6.1 : 10, 8 + i);
-        if (!long) {
-          for (final dy in [y]) {
-            glow(c, Offset(180, dy), 34, m.gold, .28);
-            rose(c, Offset(180, dy), 7, 0, m);
-          }
-        }
-        c.restore();
+    for (var i = 0; i < 2; i++) {
+      c.save();
+      if (i == 1) {
+        c.translate(360, h);
+        c.rotate(pi);
+        c.scale(.84);
       }
-    } else {
-      for (var i = 0; i < 2; i++) {
-        c.save();
-        if (i == 1) {
-          c.translate(360, h);
-          c.rotate(pi);
-          c.scale(.84);
-        }
-        if (long) c.scale(.52);
-        if (crop) c.scale(.83);
-        spray(
-          c,
-          m,
-          Path()
-            ..moveTo(-6, 142)
-            ..cubicTo(33, 95, 4, 14, 149, 8),
-          8,
-          18,
-          i + 9,
-        );
-        spray(
-          c,
-          m,
-          Path()
-            ..moveTo(-5, 46)
-            ..quadraticBezierTo(39, 40, 71, -6),
-          4,
-          9,
-          5 + i,
-        );
-        c.restore();
-      }
+      if (long) c.scale(.52);
+      if (crop) c.scale(.83);
+      spray(
+        c,
+        m,
+        Path()
+          ..moveTo(-6, 142)
+          ..cubicTo(33, 95, 4, 14, 149, 8),
+        8,
+        18,
+        i + 9,
+      );
+      spray(
+        c,
+        m,
+        Path()
+          ..moveTo(-5, 46)
+          ..quadraticBezierTo(39, 40, 71, -6),
+        4,
+        9,
+        5 + i,
+      );
+      c.restore();
     }
-  }
-
-  void paper(Canvas c, Size s) {
-    final p = (Offset.zero & s).deflate(22);
-    c.drawRect(p, fill(m.base));
-    c.drawRect(p, grad(p, [m.edge.at(.73), m.base, m.base, m.edge.at(.65)]));
-    c.drawRect(p, stroke(m.gold, 1.3));
-    c.drawRect(p.deflate(3), stroke(m.gold, .54));
   }
 }

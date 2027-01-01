@@ -130,14 +130,11 @@ mixin CardPrintPreview<T extends StatefulWidget> on State<T> {
                   return null;
                 }
                 if (layout.tooLong) return null;
-                return await layout.capture(
-                  context,
-                  () => ShareImageCapture.capturePng(
-                    context: context,
-                    card: layout.page(style, card, 0),
-                    width: 360,
-                    pixelRatio: .9,
-                  ),
+                return await ShareImageCapture.capturePng(
+                  context: context,
+                  card: layout.page(style, card, 0),
+                  width: 360,
+                  pixelRatio: .9,
                 );
               } catch (_) {
                 _prints.remove(key);

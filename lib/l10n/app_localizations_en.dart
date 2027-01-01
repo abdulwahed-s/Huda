@@ -8049,13 +8049,199 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareSprigs => 'Lantern night';
 
   @override
+  String get shareAlmondBlossom => 'Almond blossom';
+
+  @override
+  String get sharePressedFlowers => 'Pressed flowers';
+
+  @override
+  String get shareSadu => 'Sadu weaving';
+
+  @override
+  String get sharePaperGarden => 'Paper garden';
+
+  @override
+  String get shareAsiri => 'Asiri wall';
+
+  @override
+  String get shareIznikGarden => 'Iznik garden';
+
+  @override
+  String get shareKhayamiya => 'Tentmakers’ cloth';
+
+  @override
+  String get shareMoonlit => 'Moonlit white';
+
+  @override
+  String get shareSpringSky => 'Spring sky';
+
+  @override
+  String get sharePomegranate => 'Pomegranate';
+
+  @override
+  String get shareAmberEvening => 'Amber evening';
+
+  @override
+  String get shareSeaBlue => 'Sea blue';
+
+  @override
+  String get shareApricot => 'Apricot';
+
+  @override
+  String get shareFezBlue => 'Fez blue';
+
+  @override
+  String get shareMarrakesh => 'Marrakesh rose';
+
+  @override
+  String get shareOlive => 'Olive';
+
+  @override
+  String get shareCharcoal => 'Charcoal';
+
+  @override
+  String get shareRoseStone => 'Rose stone';
+
+  @override
+  String get shareBasalt => 'Basalt';
+
+  @override
+  String get shareNightStone => 'Night stone';
+
+  @override
+  String get sharePistachio => 'Pistachio';
+
+  @override
+  String get sharePlum => 'Plum';
+
+  @override
+  String get shareSage => 'Sage';
+
+  @override
+  String get shareIndigo => 'Indigo';
+
+  @override
+  String get shareTomatoRed => 'Tomato red';
+
+  @override
+  String get shareLavender => 'Lavender';
+
+  @override
+  String get shareEmerald => 'Emerald';
+
+  @override
+  String get shareCream => 'Cream';
+
+  @override
+  String get shareIvory => 'Ivory';
+
+  @override
+  String get sharePearl => 'Pearl';
+
+  @override
+  String get shareGardenLight => 'Garden light';
+
+  @override
+  String get shareMoonlight => 'Moonlight';
+
+  @override
+  String get shareLamplight => 'Lamplight';
+
+  @override
+  String get shareGypsum => 'White gypsum';
+
+  @override
+  String get shareSkyBlue => 'Sky blue';
+
+  @override
+  String get shareOchre => 'Ochre';
+
+  @override
+  String get shareFreshMint => 'Fresh mint';
+
+  @override
+  String get shareWallRose => 'Soft rose';
+
+  @override
+  String get shareDeepGreen => 'Deep green';
+
+  @override
+  String get shareRedClay => 'Red clay';
+
+  @override
+  String get shareMadder => 'Madder red';
+
+  @override
+  String get shareCamel => 'Camel wool';
+
+  @override
+  String get shareBlackTent => 'Black tent';
+
+  @override
+  String get shareCotton => 'White cotton';
+
+  @override
+  String get shareTentRed => 'Tent red';
+
+  @override
+  String get shareNileIndigo => 'Nile indigo';
+
+  @override
+  String get shareCanvas => 'Bleached canvas';
+
+  @override
+  String get shareRoseCotton => 'Rose cotton';
+
+  @override
+  String get sharePalmGreen => 'Palm green';
+
+  @override
+  String get sharePoppy => 'Poppy';
+
+  @override
+  String get shareBlackSeed => 'Black seed flower';
+
+  @override
+  String get shareChamomile => 'Chamomile';
+
+  @override
+  String get shareNightLetter => 'Night letter';
+
+  @override
+  String get shareDamaskRose => 'Damask rose';
+
+  @override
+  String get shareMimosa => 'Mimosa';
+
+  @override
+  String get shareWildRose => 'White wild rose';
+
+  @override
+  String get shareSpringGreen => 'Spring green';
+
+  @override
+  String get shareLilacEvening => 'Lilac evening';
+
+  @override
+  String get shareCoral => 'Coral';
+
+  @override
+  String get shareBlueNight => 'Blue night';
+
+  @override
+  String get shareSunflower => 'Sunflower';
+
+  @override
+  String get shareWhiteMint => 'White mint';
+
+  @override
   String get shareGarland => 'Lantern garland';
 
   @override
-  String get shareTiles => 'Andalusian zellige';
+  String get shareTiles => 'Zellige';
 
   @override
-  String get sharePlaster => 'Andalusian relief';
+  String get sharePlaster => 'Carved stucco';
 
   @override
   String get shareEbru => 'Ebru';

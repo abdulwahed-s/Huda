@@ -322,15 +322,6 @@ abstract class ShareStyle {
   /// Whether this style can draw [content] (kind, length, script).
   bool fits(ShareContent content);
 
-  /// Optional full-bleed art, prepared once at the final size after layout.
-  Future<MemoryImage>? background(
-    ShareFormat format,
-    double height, {
-    bool retry = false,
-  }) => null;
-
-  Future<void> invalidateBackground(ShareFormat format, double height) async {}
-
   /// Makes what [page] paints from ready (the Mushaf style's decoded print
   /// pages) and keeps it so until the returned release is called. A page is
   /// captured between the two. Most styles need nothing.

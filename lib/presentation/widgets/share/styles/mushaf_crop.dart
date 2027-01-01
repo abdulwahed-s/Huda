@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 import 'package:huda/core/quran/mushaf_pagination.dart';
 import 'package:huda/core/services/mushaf_pack_service.dart';
+import 'classic/classic.dart' show lantern;
 import 'palette.dart';
 
 /// Source coordinates stay integral until the final canvas transform.

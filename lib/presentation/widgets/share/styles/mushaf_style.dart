@@ -7,7 +7,8 @@ import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_index_widgets.dart';
 import '../share_pagination.dart';
 import '../share_style.dart';
-import 'art.dart';
+import 'art.dart' show Tint, haze;
+import 'classic/classic.dart';
 import 'card_print.dart' show signature;
 import 'kit.dart';
 import 'palette.dart';
@@ -95,7 +96,7 @@ class MushafStyle extends ShareStyle {
       : Center(
           child: CustomPaint(
             size: const Size.square(11),
-            painter: Detail(Design.sprigs, mood, divider: true),
+            painter: ClassicDetail(mood, divider: true),
           ),
         );
 
@@ -163,12 +164,11 @@ class MushafStyle extends ShareStyle {
       children: [
         Positioned.fill(
           child: CustomPaint(
-            painter: Scene(
-              Design.sprigs,
+            painter: ClassicScene(
+              ClassicArt.sprigs,
               mood,
               rtl,
               long: !short || square && leaf.chunks.isNotEmpty,
-              head: head,
               crop: true,
             ),
           ),
@@ -220,7 +220,7 @@ class MushafStyle extends ShareStyle {
             left: 32,
             right: 32,
             top: foot + 12,
-            child: signature(Design.sprigs, mood, sender!),
+            child: signature(Design.sprigs, mood, sender!, knot: ClassicDetail(mood, divider: true)),
           ),
         Positioned(
           left: 20,

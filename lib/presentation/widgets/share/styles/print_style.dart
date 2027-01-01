@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:huda/core/services/share_font_service.dart';
 import 'package:huda/core/theme/huda_format.dart';
@@ -10,7 +12,8 @@ import '../share_pagination.dart';
 import '../share_style.dart';
 import 'art.dart';
 import 'card_print.dart';
-import 'ebru.dart';
+import 'crafts/core.dart' show Art, CraftGround, Frame;
+import 'fit.dart';
 import 'kit.dart';
 import 'palette.dart';
 import 'quran_layout.dart';
@@ -23,15 +26,36 @@ class PrintStyle extends ShareStyle {
     this.mood, {
     this.loaded = const {},
     this.pattern = LatticePattern.honeycomb,
-    this.cache,
     this.sender,
     this.recipient,
+    this.reach,
   });
+
+  /// How much of the picture is shown; null lets the words decide.
+  final Reach? reach;
+
+  PrintStyle _as(Reach r) => PrintStyle(design, mood, loaded: loaded, pattern: pattern, sender: sender, recipient: recipient, reach: r);
+  bool _small(ShareFormat f, ShareContent c) => Fit.of(design, f, c, signed: signed || recipient != null, reach: reach).tight;
+
+  /// The same style with less picture, when these words would take fewer
+  /// images that way.
+  PrintStyle? closer(ShareFormat f, ShareContent c) => craft != null || reach != null || _small(f, c) ? null : _as(Reach.small);
+
+  /// The same style with more picture, largest first, for a square with
+  /// short words. [tried]: the full picture was measured and is too much.
+  List<PrintStyle> openers(ShareFormat f, ShareContent c, {bool tried = false}) => craft != null || reach != null || f != ShareFormat.square || !tried && !_small(f, c)
+      ? const []
+      : [
+          // The whole bough would put its moon behind the first line.
+          if (!tried && design != Design.sprigs) _as(Reach.full),
+          if (_middle.contains(design) && (c is CardShareContent || _short(c))) _as(Reach.middle),
+        ];
+  static const _middle = {Design.sprigs, Design.iznik, Design.dome, Design.mashrabiya};
   final Design design;
   final Palette mood;
+  Art? get craft => design.craft;
   final LatticePattern pattern;
   final Set<ShareFont> loaded;
-  final EbruCache? cache;
   final String? sender, recipient;
 
   @override
@@ -47,21 +71,6 @@ class PrintStyle extends ShareStyle {
       content is AthkarShareContent ||
       content is HadithShareContent ||
       content is CardShareContent;
-
-  @override
-  Future<MemoryImage>? background(
-    ShareFormat format,
-    double height, {
-    bool retry = false,
-  }) => design == Design.ebru
-      ? (cache ?? EbruCache.instance)
-            .margin(mood.id, format, height, retry: retry)
-            .then(MemoryImage.new)
-      : null;
-
-  @override
-  Future<void> invalidateBackground(ShareFormat format, double height) =>
-      (cache ?? EbruCache.instance).invalidate(mood.id, format, height);
 
   bool _short(ShareContent c) =>
       c is QuranShareContent &&
@@ -79,6 +88,7 @@ class PrintStyle extends ShareStyle {
     Design.tiles || Design.sprigs => ShareFont.kufi,
     Design.garland || Design.plaster || Design.iznik => ShareFont.ruqaa,
     Design.mashrabiya => ShareFont.messiri,
+    Design.letter || Design.sadu || Design.paper || Design.asiri || Design.khayamiya => ShareFont.ruqaa,
     Design.ebru || Design.dome => null,
   };
 
@@ -133,8 +143,37 @@ class PrintStyle extends ShareStyle {
     ShareContent content,
     int index,
   ) {
+    final b = _block(context, format, content, index);
+    final art = craft;
+    if (art == null || !art.start && art.reach == 1) return b;
+    // Words that begin at the edge, beside the band or on the letter.
+    return ShareBlock(
+      role: b.role,
+      locale: b.locale,
+      text: b.text,
+      direction: b.direction,
+      style: b.style,
+      range: b.role == ShareTextRole.sacred ? SizeRange(b.range.min, max(b.range.min, b.range.max * art.reach)) : b.range,
+      runs: b.runs,
+      textAlign: art.start ? TextAlign.start : b.textAlign,
+      endMark: b.endMark,
+      breakBeforeLastWord: b.breakBeforeLastWord,
+      noCutAt: b.noCutAt,
+      insetStart: art.start ? 0 : b.insetStart,
+      insetEnd: b.insetEnd,
+      gapBefore: art.start ? min(b.gapBefore, 24) : b.gapBefore,
+      keepWithNext: b.keepWithNext,
+    );
+  }
+
+  ShareBlock _block(
+    BuildContext context,
+    ShareFormat format,
+    ShareContent content,
+    int index,
+  ) {
     if (content is CardShareContent) {
-      return cardBlock(content, index, mood, sender != null || recipient != null);
+      return cardBlock(content, index, mood, sender != null || recipient != null, slim: reach == Reach.middle);
     }
     final t = content.texts[index];
     final range = content is QuranShareContent && content.range;
@@ -167,7 +206,7 @@ class PrintStyle extends ShareStyle {
       text: _phrases(content, t),
       locale: t.kind == ShareTextKind.hadith ? const Locale('ar') : null,
       direction: sacred ? TextDirection.rtl : t.direction,
-      gapBefore: design == Design.dome && format == ShareFormat.square
+      gapBefore: reach == Reach.middle || design == Design.dome && format == ShareFormat.square
           ? 16
           : long ? 20 : 24,
       endMark: verse ? (s) => range ? 26 : (s * 1.07).roundToDouble() : null,
@@ -232,7 +271,9 @@ class PrintStyle extends ShareStyle {
     int index,
     double height,
   ) => height <= 6 ||
-      content is CardShareContent && height < 18 ? SizedBox(height: height) : Center(
+      (content is CardShareContent || craft != null) && height < 18 ||
+      craft != null && content.texts[index].kind == ShareTextKind.label ? SizedBox(height: height) : Align(
+    alignment: craft?.start ?? false ? AlignmentDirectional.centerStart : Alignment.center,
     child: CustomPaint(
       size: const Size(88, 13),
       painter: Detail(design, mood, divider: true),
@@ -291,6 +332,8 @@ class PrintStyle extends ShareStyle {
 
   ShareFont? _headingFor(ShareContent c, String language, {String? title}) {
     if (_glyph(c, language)) return null;
+    // A craft writes only Arabic titles in Ruqaa.
+    if (craft != null && language != 'ar') return null;
     if (_heading == ShareFont.messiri &&
         _marksOrDigits.hasMatch(title ?? _headingText(c, language))) {
       return null;
@@ -321,9 +364,8 @@ class PrintStyle extends ShareStyle {
         ? 14.0
         : 19.0;
     final color = switch (design) {
-      Design.plaster => mood.light,
       Design.iznik when !mood.dark => mood.deep,
-      Design.iznik || Design.ebru => mood.glaze,
+      Design.iznik || Design.ebru => mood.clear(mood.glaze),
       _ => mood.brass,
     };
     return Text(
@@ -347,12 +389,12 @@ class PrintStyle extends ShareStyle {
     );
   }
 
-  Widget _footer(BuildContext context, SharePageSpec spec, Widget column) {
+  String _source(BuildContext context, SharePageSpec spec, Widget column) {
     final l = AppLocalizations.of(context)!;
     final f = context.hudaFormat;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final leaf = column is ShareTextColumn ? column.page : null;
-    final source = switch (spec.content) {
+    final leaf = _leafOf(column);
+    return switch (spec.content) {
       QuranShareContent c when leaf is AyahPage =>
         '${QuranSurahRef.number(c.surah, l.localeName).title}  ·  '
         '\u2066${f.number(leaf.first)}${leaf.last == leaf.first ? '' : '–${f.number(leaf.last)}'}\u2069',
@@ -366,6 +408,18 @@ class PrintStyle extends ShareStyle {
       ].join(' · '),
       _ => throw ArgumentError(spec.content),
     };
+  }
+
+  static AyahPage? _leafOf(Widget column) => switch (column) {
+    ShareTextColumn(:final AyahPage page) => page,
+    _ => null,
+  };
+
+  Widget _footer(BuildContext context, SharePageSpec spec, Widget column) {
+    final l = AppLocalizations.of(context)!;
+    final f = context.hudaFormat;
+    final leaf = _leafOf(column);
+    final source = _source(context, spec, column);
     final spaced = design == Design.dome || design == Design.mashrabiya;
     final spread = design == Design.ebru || spaced;
     return Row(
@@ -415,115 +469,202 @@ class PrintStyle extends ShareStyle {
   @override
   Widget page(BuildContext context, SharePageSpec spec, Widget text) {
     final c = spec.content;
+    if (craft case final art?) return _craftPage(context, spec, text, art);
     if (c is CardShareContent) {
       return cardPage(context, spec, c, text, design, mood, pattern,
-          loaded.contains(ShareFont.ruqaa), sender, recipient);
+          loaded.contains(ShareFont.ruqaa), sender, recipient, reach);
     }
     final language = Localizations.localeOf(context).languageCode;
     final long = !_short(c);
-    final square = spec.format == ShareFormat.square,
-        story = spec.format == ShareFormat.story;
-    final lattice = design == Design.mashrabiya;
-    final (head, foot, side) = switch (design) {
-      Design.sprigs => (long ? 39.0 : 49.0, long ? 30.0 : 42.0, 27.0),
-      Design.garland => (
-        long
-            ? 48.0
-            : square
-            ? 49.0
-            : 78.0,
-        long
-            ? 47.0
-            : square
-            ? 46.0
-            : 69.0,
-        29.0,
-      ),
-      Design.tiles => (long ? 49.0 : 63.0, long ? 44.0 : 56.0, 36.0),
-      Design.plaster => (long ? 45.0 : 58.0, long ? 44.0 : 56.0, 34.0),
-      Design.ebru => (long ? 52.0 : 66.0, long ? 47.0 : 58.0, 34.0),
-      Design.iznik => (long ? 48.0 : 58.0, long ? 38.0 : 58.0, 35.0),
-      Design.mashrabiya => (
-        story ? 123.0 : long ? 58.0 : square ? 56.0 : 70.0,
-        story ? 162.0 : 36.0,
-        28.0,
-      ),
-      Design.dome => (
-        long ? 77.0 : square || spec.format.autoHeight ? 85.0 : 129.0,
-        32.0,
-        24.0,
-      ),
-    };
-    final tileStory = story && design == Design.tiles &&
-        c is QuranShareContent && c.range;
-    final center = story && !lattice
-        ? (design == Design.dome && !long ? 170.0 : 128.0)
-        : head;
-    final inset = lattice && !long && !story ? (square ? 10.0 : 14.0) : 0.0;
-    final relief = design == Design.plaster;
-    final titleInset = relief ? (long ? 82.0 : 106.0) : 66.0;
+    final fit = Fit.of(design, spec.format, c, signed: sender != null, reach: reach);
     return CustomPaint(
       painter: Scene(
         design,
         mood,
         Directionality.of(context) == TextDirection.rtl,
-        long: long,
-        head: center,
-        storyRange: tileStory,
         pattern: pattern,
+        fit: fit,
       ),
       child: Padding(
-        padding: EdgeInsets.only(
-          // Let the heading and reference frame the full safe area.
-          // The paginator measures the remaining space between them.
-          top: tileStory ? spec.format.safeTop + 3 : center - 20,
-          bottom: tileStory ? spec.format.safeBottom + 3 : (story ? 162.0 : foot) - 16,
-        ),
+        padding: EdgeInsetsDirectional.fromSTEB(fit.start, fit.top, fit.end, fit.bottom),
         child: Column(
           children: [
             SizedBox(
-              height: 40,
+              height: 38,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(width: fit.title, child: _title(c, language, long)),
+                ),
+              ),
+            ),
+            // The words begin below the lowest lantern, as they do on a card.
+            SizedBox(height: design == Design.garland ? max(1, fit.gap - 2) : 1),
+            Expanded(child: Center(child: text)),
+            const SizedBox(height: 2),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 30),
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: relief ? 6 : 0),
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: SizedBox(
-                      width: 360 - 2 * titleInset,
-                      child: _title(c, language, long),
-                    ),
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: _footer(context, spec, text),
+              ),
+            ),
+            if (sender != null) signature(design, mood, sender!),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static final _loads = Expando<Map<(Design, ShareFormat, String, bool), int>>();
+
+  /// How little of its picture a craft shows: 0 much, 1 some, 2 little. The
+  /// most that still leaves the words all their room at a comfortable size.
+  int _load(BuildContext context, ShareFormat f, ShareContent c, Art art) {
+    final named = sender != null || recipient != null;
+    final key = (design, f, Localizations.localeOf(context).languageCode, named);
+    return (_loads[c] ??= {})[key] ??= () {
+      // Words that could never fit beside a large picture need no measuring.
+      if (c.texts.fold(0, (n, t) => n + t.text.length) > 1200) return 2;
+      final blocks = [for (var i = 0; i < c.texts.length; i++) block(context, f, c, i)];
+      double need(double width, double t) {
+        var h = (sender != null ? 42.0 : 0.0) + (recipient != null ? 30.0 : 0.0);
+        for (final (i, b) in blocks.indexed) {
+          final size = b.range.at(t), mark = b.endMark?.call(size);
+          final p = TextPainter(
+            text: b.span(size, 0, b.text.length, withMark: mark != null),
+            textAlign: b.textAlign,
+            textDirection: b.direction,
+            locale: b.locale,
+          );
+          if (mark != null) {
+            p.setPlaceholderDimensions([
+              PlaceholderDimensions(size: Size.square(mark), alignment: PlaceholderAlignment.middle),
+            ]);
+          }
+          p.layout(maxWidth: width - b.insetStart - b.insetEnd);
+          h += p.height + (i == 0 ? 0 : b.gapBefore);
+          p.dispose();
+        }
+        return h;
+      }
+
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      for (final (l, t, grown) in const [(0, .4, 200.0), (1, .2, 330.0)]) {
+        final r = art.room(Frame(Size(ShareFormat.width, f.height), f, rtl, l)).text;
+        if (need(r.width, t) <= (f.autoHeight ? grown : r.height)) return l;
+      }
+      return 2;
+    }();
+  }
+
+  Widget _craftPage(BuildContext context, SharePageSpec spec, Widget text, Art art) {
+    final c = spec.content;
+    final language = Localizations.localeOf(context).languageCode;
+    final fmt = context.hudaFormat;
+    final f = Frame(
+      Size(ShareFormat.width, spec.height),
+      spec.format,
+      Directionality.of(context) == TextDirection.rtl,
+      _load(context, spec.format, c, art),
+      cards: c is CardShareContent,
+      index: spec.index,
+    );
+    final r = art.room(f);
+    final title = c is CardShareContent ? c.title : _headingText(c, language);
+    final rtl = c is CardShareContent ? f.rtl : shareTextDirection(title) == TextDirection.rtl;
+    final heading = _family(_headingFor(c, language, title: title));
+    final source = c is CardShareContent ? null : _source(context, spec, text);
+    final side = art.start ? AlignmentDirectional.centerStart : Alignment.center;
+    final accent = font('Amiri', size: 12, height: 1.2, color: art.footInk(mood), inherit: false);
+    return CustomPaint(
+      painter: CraftGround(art, f, mood),
+      child: Stack(
+        children: [
+          Positioned.fromRect(
+            rect: r.title,
+            child: Align(
+              alignment: side,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  title,
+                  locale: c is QuranShareContent && language == 'ur' ? const Locale('ar') : null,
+                  textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+                  style: font(
+                    heading,
+                    size: rtl ? 20 : 18,
+                    weight: 700,
+                    height: 1.4,
+                    inherit: false,
+                    color: art.titleInk(mood),
                   ),
                 ),
               ),
             ),
-            SizedBox(
-              height: relief
-                  ? 9
-                  : long
-                  ? 1
-                  : 2,
+          ),
+          Positioned.fromRect(
+            rect: r.text,
+            // Who it is for, the words and who sends them stay together.
+            child: Align(
+              alignment: Alignment(0, r.sit),
+              child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (recipient case final who?)
+                  SizedBox(
+                    height: 30,
+                    child: Align(
+                      alignment: side,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(who, style: font(language == 'ar' ? _family(ShareFont.ruqaa) : 'Amiri', size: 17, color: art.titleInk(mood), inherit: false, height: 1.4)),
+                      ),
+                    ),
+                  ),
+                Flexible(child: text),
+                if (sender case final who?)
+                  signature(design, mood, who, family: language == 'ar' ? _family(ShareFont.ruqaa) : 'Amiri'),
+              ],
             ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: side, vertical: inset),
-                child: Center(child: text),
-              ),
             ),
-            SizedBox(height: long ? 2 : 3),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 32),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: side + 4),
-                child: _footer(context, spec, text),
-              ),
+          ),
+          Positioned.fromRect(
+            rect: r.foot,
+            child: Row(
+              mainAxisAlignment: r.footSpread || source != null
+                  ? MainAxisAlignment.spaceBetween
+                  : art.start
+                  ? MainAxisAlignment.start
+                  : MainAxisAlignment.center,
+              children: [
+                if (source != null)
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        source,
+                        locale: _leafOf(text) != null && language == 'ur' ? const Locale('ar') : null,
+                        style: font('Amiri', size: 12, height: 1.3, color: art.footQuiet(mood), inherit: false),
+                      ),
+                    ),
+                  ),
+                if (source != null) const SizedBox(width: 8),
+                if (c is AthkarShareContent && c.showRepeat)
+                  Text(
+                    '×${fmt.number(c.repeatCount)}',
+                    key: const ValueKey('athkar_share_repeat'),
+                    textDirection: TextDirection.ltr,
+                    style: accent,
+                  ),
+                if (spec.count > 1) Text(pageLabel(context, spec.index, spec.count), key: const ValueKey('share_page_mark'), style: accent),
+                if (spec.count > 1 && source == null && !r.footSpread) const SizedBox(width: 12),
+                BrandLine(color: art.footInk(mood), size: 11),
+              ],
             ),
-            if (sender != null)
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: side + 4),
-                child: signature(design, mood, sender!),
-              ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

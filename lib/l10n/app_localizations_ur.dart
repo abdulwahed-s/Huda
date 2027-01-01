@@ -8034,13 +8034,199 @@ class AppLocalizationsUr extends AppLocalizations {
   String get shareSprigs => 'فانوسوں کی رات';
 
   @override
+  String get shareAlmondBlossom => 'بادام کے پھول';
+
+  @override
+  String get sharePressedFlowers => 'خط اور پھول';
+
+  @override
+  String get shareSadu => 'سدو بُنائی';
+
+  @override
+  String get sharePaperGarden => 'کاغذ کا باغ';
+
+  @override
+  String get shareAsiri => 'عسیری دیوار';
+
+  @override
+  String get shareIznikGarden => 'ازنیک کا باغ';
+
+  @override
+  String get shareKhayamiya => 'خیامیہ';
+
+  @override
+  String get shareMoonlit => 'چاندنی سفید';
+
+  @override
+  String get shareSpringSky => 'بہار کا آسمان';
+
+  @override
+  String get sharePomegranate => 'انار';
+
+  @override
+  String get shareAmberEvening => 'عنبری شام';
+
+  @override
+  String get shareSeaBlue => 'سمندری نیلا';
+
+  @override
+  String get shareApricot => 'خوبانی';
+
+  @override
+  String get shareFezBlue => 'فاس نیلا';
+
+  @override
+  String get shareMarrakesh => 'مراکش گلابی';
+
+  @override
+  String get shareOlive => 'زیتونی';
+
+  @override
+  String get shareCharcoal => 'کوئلہ';
+
+  @override
+  String get shareRoseStone => 'گلابی پتھر';
+
+  @override
+  String get shareBasalt => 'بسالٹ';
+
+  @override
+  String get shareNightStone => 'رات کا پتھر';
+
+  @override
+  String get sharePistachio => 'پستئی';
+
+  @override
+  String get sharePlum => 'آلوبخارا';
+
+  @override
+  String get shareSage => 'سیج سبز';
+
+  @override
+  String get shareIndigo => 'نیل';
+
+  @override
+  String get shareTomatoRed => 'ٹماٹری سرخ';
+
+  @override
+  String get shareLavender => 'لیونڈر';
+
+  @override
+  String get shareEmerald => 'زمرد';
+
+  @override
+  String get shareCream => 'کریم';
+
+  @override
+  String get shareIvory => 'ہاتھی دانت';
+
+  @override
+  String get sharePearl => 'موتی';
+
+  @override
+  String get shareGardenLight => 'باغ کی روشنی';
+
+  @override
+  String get shareMoonlight => 'چاندنی';
+
+  @override
+  String get shareLamplight => 'چراغ کی روشنی';
+
+  @override
+  String get shareGypsum => 'سفید جپسم';
+
+  @override
+  String get shareSkyBlue => 'آسمانی';
+
+  @override
+  String get shareOchre => 'گیروا';
+
+  @override
+  String get shareFreshMint => 'تازہ پودینہ';
+
+  @override
+  String get shareWallRose => 'ہلکا گلابی';
+
+  @override
+  String get shareDeepGreen => 'گہرا سبز';
+
+  @override
+  String get shareRedClay => 'سرخ مٹی';
+
+  @override
+  String get shareMadder => 'مجیٹھ سرخ';
+
+  @override
+  String get shareCamel => 'اونٹ کی اون';
+
+  @override
+  String get shareBlackTent => 'سیاہ خیمہ';
+
+  @override
+  String get shareCotton => 'سفید کپاس';
+
+  @override
+  String get shareTentRed => 'خیمہ سرخ';
+
+  @override
+  String get shareNileIndigo => 'نیلِ مصر';
+
+  @override
+  String get shareCanvas => 'خیمے کا کپڑا';
+
+  @override
+  String get shareRoseCotton => 'گلابی کپاس';
+
+  @override
+  String get sharePalmGreen => 'کھجوری سبز';
+
+  @override
+  String get sharePoppy => 'گلِ لالہ';
+
+  @override
+  String get shareBlackSeed => 'کلونجی کا پھول';
+
+  @override
+  String get shareChamomile => 'بابونہ';
+
+  @override
+  String get shareNightLetter => 'رات کا خط';
+
+  @override
+  String get shareDamaskRose => 'دمشقی گلاب';
+
+  @override
+  String get shareMimosa => 'ببول';
+
+  @override
+  String get shareWildRose => 'نسرین';
+
+  @override
+  String get shareSpringGreen => 'بہاری سبز';
+
+  @override
+  String get shareLilacEvening => 'کاسنی شام';
+
+  @override
+  String get shareCoral => 'مرجانی';
+
+  @override
+  String get shareBlueNight => 'نیلی رات';
+
+  @override
+  String get shareSunflower => 'سورج مکھی';
+
+  @override
+  String get shareWhiteMint => 'سفید پودینہ';
+
+  @override
   String get shareGarland => 'فانوسوں کی لڑی';
 
   @override
-  String get shareTiles => 'اندلسی کاشی کاری';
+  String get shareTiles => 'زلیج';
 
   @override
-  String get sharePlaster => 'اندلسی ابھری نقاشی';
+  String get sharePlaster => 'نقش شدہ پلستر';
 
   @override
   String get shareEbru => 'ابرو سازی';

@@ -8020,13 +8020,199 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shareSprigs => 'Fener gecesi';
 
   @override
+  String get shareAlmondBlossom => 'Badem çiçeği';
+
+  @override
+  String get sharePressedFlowers => 'Kurutulmuş çiçekler';
+
+  @override
+  String get shareSadu => 'Sadu dokuması';
+
+  @override
+  String get sharePaperGarden => 'Kâğıt bahçe';
+
+  @override
+  String get shareAsiri => 'Asir duvarı';
+
+  @override
+  String get shareIznikGarden => 'İznik bahçesi';
+
+  @override
+  String get shareKhayamiya => 'Çadırcı kumaşı';
+
+  @override
+  String get shareMoonlit => 'Ay beyazı';
+
+  @override
+  String get shareSpringSky => 'Bahar göğü';
+
+  @override
+  String get sharePomegranate => 'Nar';
+
+  @override
+  String get shareAmberEvening => 'Kehribar akşam';
+
+  @override
+  String get shareSeaBlue => 'Deniz mavisi';
+
+  @override
+  String get shareApricot => 'Kayısı';
+
+  @override
+  String get shareFezBlue => 'Fes mavisi';
+
+  @override
+  String get shareMarrakesh => 'Marakeş pembesi';
+
+  @override
+  String get shareOlive => 'Zeytin';
+
+  @override
+  String get shareCharcoal => 'Kömür';
+
+  @override
+  String get shareRoseStone => 'Pembe taş';
+
+  @override
+  String get shareBasalt => 'Bazalt';
+
+  @override
+  String get shareNightStone => 'Gece taşı';
+
+  @override
+  String get sharePistachio => 'Fıstık yeşili';
+
+  @override
+  String get sharePlum => 'Mürdüm';
+
+  @override
+  String get shareSage => 'Adaçayı';
+
+  @override
+  String get shareIndigo => 'Çivit mavisi';
+
+  @override
+  String get shareTomatoRed => 'Domates kırmızısı';
+
+  @override
+  String get shareLavender => 'Lavanta';
+
+  @override
+  String get shareEmerald => 'Zümrüt';
+
+  @override
+  String get shareCream => 'Krem';
+
+  @override
+  String get shareIvory => 'Fildişi';
+
+  @override
+  String get sharePearl => 'İnci';
+
+  @override
+  String get shareGardenLight => 'Bahçe ışığı';
+
+  @override
+  String get shareMoonlight => 'Ay ışığı';
+
+  @override
+  String get shareLamplight => 'Kandil ışığı';
+
+  @override
+  String get shareGypsum => 'Beyaz alçı';
+
+  @override
+  String get shareSkyBlue => 'Gök mavisi';
+
+  @override
+  String get shareOchre => 'Aşı sarısı';
+
+  @override
+  String get shareFreshMint => 'Taze nane';
+
+  @override
+  String get shareWallRose => 'Yumuşak pembe';
+
+  @override
+  String get shareDeepGreen => 'Koyu yeşil';
+
+  @override
+  String get shareRedClay => 'Kızıl kil';
+
+  @override
+  String get shareMadder => 'Kök boya kırmızısı';
+
+  @override
+  String get shareCamel => 'Deve tüyü';
+
+  @override
+  String get shareBlackTent => 'Kara çadır';
+
+  @override
+  String get shareCotton => 'Beyaz pamuk';
+
+  @override
+  String get shareTentRed => 'Çadır kırmızısı';
+
+  @override
+  String get shareNileIndigo => 'Nil çividi';
+
+  @override
+  String get shareCanvas => 'Ağartılmış bez';
+
+  @override
+  String get shareRoseCotton => 'Pembe pamuk';
+
+  @override
+  String get sharePalmGreen => 'Palmiye yeşili';
+
+  @override
+  String get sharePoppy => 'Gelincik';
+
+  @override
+  String get shareBlackSeed => 'Çörek otu çiçeği';
+
+  @override
+  String get shareChamomile => 'Papatya';
+
+  @override
+  String get shareNightLetter => 'Gece mektubu';
+
+  @override
+  String get shareDamaskRose => 'Şam gülü';
+
+  @override
+  String get shareMimosa => 'Mimoza';
+
+  @override
+  String get shareWildRose => 'Beyaz yaban gülü';
+
+  @override
+  String get shareSpringGreen => 'Bahar yeşili';
+
+  @override
+  String get shareLilacEvening => 'Leylak akşamı';
+
+  @override
+  String get shareCoral => 'Mercan';
+
+  @override
+  String get shareBlueNight => 'Mavi gece';
+
+  @override
+  String get shareSunflower => 'Ayçiçeği';
+
+  @override
+  String get shareWhiteMint => 'Beyaz nane';
+
+  @override
   String get shareGarland => 'Fener dizisi';
 
   @override
-  String get shareTiles => 'Endülüs çinisi';
+  String get shareTiles => 'Zellij çinisi';
 
   @override
-  String get sharePlaster => 'Endülüs kabartması';
+  String get sharePlaster => 'Oyma alçı';
 
   @override
   String get shareEbru => 'Ebru';
