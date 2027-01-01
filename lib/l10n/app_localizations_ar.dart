@@ -464,6 +464,114 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cardsTitle43 => 'ابتسامة';
 
   @override
+  String get cardsTitle44 => 'أحبّه فأحبّه';
+
+  @override
+  String get cardsTitle45 => 'البركة والزيادة';
+
+  @override
+  String get cardsTitle46 => 'والله إني لأحبك';
+
+  @override
+  String get cardsTitle47 => 'زوّدك الله التقوى';
+
+  @override
+  String get cardsTitle48 => 'مرحبًا بابنتي';
+
+  @override
+  String get cardsTitle49 => 'يعقوب لولده البعيد';
+
+  @override
+  String get cardsTitle50 => 'يونس في الكرب';
+
+  @override
+  String get cardsTitle51 => 'أيوب في المرض';
+
+  @override
+  String get cardsTitle52 => 'موسى في الغربة';
+
+  @override
+  String get cardsTitle53 => 'سليمان في الشكر';
+
+  @override
+  String get cardsTitle54 => 'يوسف حين عفا';
+
+  @override
+  String get cardsTitle55 => 'أمي';
+
+  @override
+  String get cardsTitle56 => 'تعويذ الأبناء';
+
+  @override
+  String get cardsTitle57 => 'إلى زوجتي';
+
+  @override
+  String get cardsTitle58 => 'أبي';
+
+  @override
+  String get cardsTitle59 => 'معلّمي';
+
+  @override
+  String get cardsTitle60 => 'جاري';
+
+  @override
+  String get cardsTitle61 => 'مولودة جديدة';
+
+  @override
+  String get cardsTitle62 => 'خالتي';
+
+  @override
+  String get cardsTitle63 => 'جواب المحبة في الله';
+
+  @override
+  String get cardsTitle64 => 'ولك بمثل';
+
+  @override
+  String get cardsTitle65 => 'تشميت العاطس';
+
+  @override
+  String get cardsTitle66 => 'المطر';
+
+  @override
+  String get cardsTitle67 => 'الهلال';
+
+  @override
+  String get cardsTitle68 => 'الرعد';
+
+  @override
+  String get cardsTitle69 => 'أجرك جارٍ';
+
+  @override
+  String get cardsTitle70 => 'قضاء الدين';
+
+  @override
+  String get cardsTitle71 => 'أرحم من الأم';
+
+  @override
+  String get cardsTitle72 => 'الاستخارة';
+
+  @override
+  String get cardsTitle73 => 'إن العين تدمع';
+
+  @override
+  String get cardsTitle74 => 'دعاؤك يصلهم';
+
+  @override
+  String get cardsTitle75 => 'دعاء لفقيدكم';
+
+  @override
+  String get cardsTitle76 => 'ختم القرآن';
+
+  @override
+  String get cardsTitle77 => 'العودة من الحج';
+
+  @override
+  String get cardsTitle78 => 'من ترك شيئًا لله';
+
+  @override
+  String get cardsTitle79 => 'أبدأ بالسلام';
+
+  @override
   String get cardsShelfEid => 'العيد والحج';
 
   @override
@@ -471,6 +579,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cardsShelfFasts => 'الصيام والأشهر الحرم';
+
+  @override
+  String get cardsShelfDear => 'أهل الفضل';
+
+  @override
+  String get cardsShelfLoved => 'لمن أحبّهم ﷺ';
+
+  @override
+  String get cardsShelfProphets => 'كلمات الأنبياء';
+
+  @override
+  String get cardsShelfHeavy => 'لمن ضاق صدره';
+
+  @override
+  String get cardsShelfSky => 'المطر والهلال والرعد';
 
   @override
   String get cardsEyebrow => 'أرسل كلمة طيبة';

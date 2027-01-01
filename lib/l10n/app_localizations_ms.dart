@@ -467,6 +467,114 @@ class AppLocalizationsMs extends AppLocalizations {
   String get cardsTitle43 => 'Senyuman';
 
   @override
+  String get cardsTitle44 => 'Anak lelaki tersayang';
+
+  @override
+  String get cardsTitle45 => 'Pertambahan dan berkat';
+
+  @override
+  String get cardsTitle46 => 'Demi Allah, aku menyayangimu';
+
+  @override
+  String get cardsTitle47 => 'Kebaikan di mana sahaja';
+
+  @override
+  String get cardsTitle48 => 'Selamat datang, puteriku';
+
+  @override
+  String get cardsTitle49 => 'Nabi Yaakub, ketika anaknya jauh';
+
+  @override
+  String get cardsTitle50 => 'Nabi Yunus, dalam kesusahan';
+
+  @override
+  String get cardsTitle51 => 'Nabi Ayub, dalam sakit';
+
+  @override
+  String get cardsTitle52 => 'Nabi Musa, di perantauan';
+
+  @override
+  String get cardsTitle53 => 'Nabi Sulaiman, bersyukur';
+
+  @override
+  String get cardsTitle54 => 'Nabi Yusuf, ketika memaafkan';
+
+  @override
+  String get cardsTitle55 => 'Ibuku';
+
+  @override
+  String get cardsTitle56 => 'Perlindungan untuk anak';
+
+  @override
+  String get cardsTitle57 => 'Untuk isteriku';
+
+  @override
+  String get cardsTitle58 => 'Bapaku';
+
+  @override
+  String get cardsTitle59 => 'Guruku';
+
+  @override
+  String get cardsTitle60 => 'Jiranku';
+
+  @override
+  String get cardsTitle61 => 'Kelahiran puteri';
+
+  @override
+  String get cardsTitle62 => 'Ibu saudaraku';
+
+  @override
+  String get cardsTitle63 => 'Semoga Dia juga mencintaimu';
+
+  @override
+  String get cardsTitle64 => 'Amin, dan untukmu juga';
+
+  @override
+  String get cardsTitle65 => 'Kamu bersin';
+
+  @override
+  String get cardsTitle66 => 'Hujan';
+
+  @override
+  String get cardsTitle67 => 'Anak bulan';
+
+  @override
+  String get cardsTitle68 => 'Guruh';
+
+  @override
+  String get cardsTitle69 => 'Pahalamu berterusan';
+
+  @override
+  String get cardsTitle70 => 'Kelegaan daripada hutang';
+
+  @override
+  String get cardsTitle71 => 'Lebih penyayang daripada ibu';
+
+  @override
+  String get cardsTitle72 => 'Sebelum membuat keputusan';
+
+  @override
+  String get cardsTitle73 => 'Menangis itu dibolehkan';
+
+  @override
+  String get cardsTitle74 => 'Doamu sampai kepada mereka';
+
+  @override
+  String get cardsTitle75 => 'Untuk yang telah pergi';
+
+  @override
+  String get cardsTitle76 => 'Khatam al-Quran';
+
+  @override
+  String get cardsTitle77 => 'Pulang dari haji';
+
+  @override
+  String get cardsTitle78 => 'Ditinggalkan kerana Allah';
+
+  @override
+  String get cardsTitle79 => 'Aku mulakan salam';
+
+  @override
   String get cardsShelfEid => 'Hari Raya dan haji';
 
   @override
@@ -474,6 +582,21 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get cardsShelfFasts => 'Puasa dan bulan haram';
+
+  @override
+  String get cardsShelfDear => 'Insan tersayang';
+
+  @override
+  String get cardsShelfLoved => 'Kepada yang baginda ﷺ sayangi';
+
+  @override
+  String get cardsShelfProphets => 'Kata-kata para nabi';
+
+  @override
+  String get cardsShelfHeavy => 'Untuk hari yang berat';
+
+  @override
+  String get cardsShelfSky => 'Hujan, bulan dan guruh';
 
   @override
   String get cardsEyebrow => 'Kirim kata-kata baik';

@@ -463,6 +463,114 @@ class AppLocalizationsUr extends AppLocalizations {
   String get cardsTitle43 => 'مسکراہٹ';
 
   @override
+  String get cardsTitle44 => 'پیارا بیٹا';
+
+  @override
+  String get cardsTitle45 => 'اضافہ اور برکت';
+
+  @override
+  String get cardsTitle46 => 'اللہ کی قسم، تم سے محبت ہے';
+
+  @override
+  String get cardsTitle47 => 'جہاں بھی رہو، خیر';
+
+  @override
+  String get cardsTitle48 => 'خوش آمدید بیٹی';
+
+  @override
+  String get cardsTitle49 => 'یعقوب، جب بیٹا دور تھا';
+
+  @override
+  String get cardsTitle50 => 'یونس، پریشانی میں';
+
+  @override
+  String get cardsTitle51 => 'ایوب، بیماری میں';
+
+  @override
+  String get cardsTitle52 => 'موسیٰ، پردیس میں';
+
+  @override
+  String get cardsTitle53 => 'سلیمان، شکر میں';
+
+  @override
+  String get cardsTitle54 => 'یوسف، جب معاف کیا';
+
+  @override
+  String get cardsTitle55 => 'میری ماں';
+
+  @override
+  String get cardsTitle56 => 'بچے کے لیے پناہ';
+
+  @override
+  String get cardsTitle57 => 'میری بیوی کے نام';
+
+  @override
+  String get cardsTitle58 => 'میرے والد';
+
+  @override
+  String get cardsTitle59 => 'میرے استاد';
+
+  @override
+  String get cardsTitle60 => 'میرے پڑوسی';
+
+  @override
+  String get cardsTitle61 => 'بیٹی کی پیدائش';
+
+  @override
+  String get cardsTitle62 => 'میری خالہ';
+
+  @override
+  String get cardsTitle63 => 'وہ بھی تم سے محبت کرے';
+
+  @override
+  String get cardsTitle64 => 'آمین، تمہارے لیے بھی یہی';
+
+  @override
+  String get cardsTitle65 => 'چھینک کا جواب';
+
+  @override
+  String get cardsTitle66 => 'بارش';
+
+  @override
+  String get cardsTitle67 => 'نیا چاند';
+
+  @override
+  String get cardsTitle68 => 'گرج';
+
+  @override
+  String get cardsTitle69 => 'تمہارا اجر جاری ہے';
+
+  @override
+  String get cardsTitle70 => 'قرض سے نجات';
+
+  @override
+  String get cardsTitle71 => 'ماں سے زیادہ مہربان';
+
+  @override
+  String get cardsTitle72 => 'فیصلے سے پہلے';
+
+  @override
+  String get cardsTitle73 => 'آنسو بہانا جائز ہے';
+
+  @override
+  String get cardsTitle74 => 'تمہاری دعا ان تک پہنچتی ہے';
+
+  @override
+  String get cardsTitle75 => 'مرحوم کے لیے دعا';
+
+  @override
+  String get cardsTitle76 => 'ختمِ قرآن';
+
+  @override
+  String get cardsTitle77 => 'حج سے واپسی';
+
+  @override
+  String get cardsTitle78 => 'اللہ کے لیے چھوڑا';
+
+  @override
+  String get cardsTitle79 => 'سلام میں پہل';
+
+  @override
   String get cardsShelfEid => 'عید اور حج';
 
   @override
@@ -470,6 +578,21 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get cardsShelfFasts => 'روزے اور حرمت والے مہینے';
+
+  @override
+  String get cardsShelfDear => 'آپ کے عزیز';
+
+  @override
+  String get cardsShelfLoved => 'جن سے آپ ﷺ کو محبت تھی';
+
+  @override
+  String get cardsShelfProphets => 'انبیاء کے الفاظ';
+
+  @override
+  String get cardsShelfHeavy => 'مشکل دن کے لیے';
+
+  @override
+  String get cardsShelfSky => 'بارش، چاند اور گرج';
 
   @override
   String get cardsEyebrow => 'ایک اچھی بات بھیجیں';

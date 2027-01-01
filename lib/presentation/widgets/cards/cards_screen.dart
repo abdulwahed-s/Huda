@@ -45,6 +45,11 @@ String shelfTitle(AppLocalizations l, CardShelf shelf) => switch (shelf) {
   CardShelf.life => l.cardsLife,
   CardShelf.kind => l.cardsShelfKind,
   CardShelf.fasts => l.cardsShelfFasts,
+  CardShelf.dear => l.cardsShelfDear,
+  CardShelf.loved => l.cardsShelfLoved,
+  CardShelf.prophets => l.cardsShelfProphets,
+  CardShelf.heavy => l.cardsShelfHeavy,
+  CardShelf.sky => l.cardsShelfSky,
 };
 
 /// The timely cards for a Hijri day, most fitting first. Timed invitations
@@ -76,7 +81,7 @@ String todayCard(DateTime now, HijriDate? hijri) {
     return '01';
   }
   if (seasonal.isNotEmpty) return seasonal.first;
-  final kind = CardShelf.kind.ids;
+  final kind = dailyKind;
   final day = DateTime.utc(
     now.year,
     now.month,

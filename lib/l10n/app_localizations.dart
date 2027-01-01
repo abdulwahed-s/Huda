@@ -984,6 +984,222 @@ abstract class AppLocalizations {
   /// **'A smile'**
   String get cardsTitle43;
 
+  /// No description provided for @cardsTitle44.
+  ///
+  /// In en, this message translates to:
+  /// **'A beloved boy'**
+  String get cardsTitle44;
+
+  /// No description provided for @cardsTitle45.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase and blessing'**
+  String get cardsTitle45;
+
+  /// No description provided for @cardsTitle46.
+  ///
+  /// In en, this message translates to:
+  /// **'By Allah, I love you'**
+  String get cardsTitle46;
+
+  /// No description provided for @cardsTitle47.
+  ///
+  /// In en, this message translates to:
+  /// **'Goodness wherever you are'**
+  String get cardsTitle47;
+
+  /// No description provided for @cardsTitle48.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, my daughter'**
+  String get cardsTitle48;
+
+  /// No description provided for @cardsTitle49.
+  ///
+  /// In en, this message translates to:
+  /// **'Ya‘qub, when his child was far'**
+  String get cardsTitle49;
+
+  /// No description provided for @cardsTitle50.
+  ///
+  /// In en, this message translates to:
+  /// **'Yunus, in distress'**
+  String get cardsTitle50;
+
+  /// No description provided for @cardsTitle51.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayyub, in illness'**
+  String get cardsTitle51;
+
+  /// No description provided for @cardsTitle52.
+  ///
+  /// In en, this message translates to:
+  /// **'Musa, far from home'**
+  String get cardsTitle52;
+
+  /// No description provided for @cardsTitle53.
+  ///
+  /// In en, this message translates to:
+  /// **'Sulayman, in thanks'**
+  String get cardsTitle53;
+
+  /// No description provided for @cardsTitle54.
+  ///
+  /// In en, this message translates to:
+  /// **'Yusuf, when he forgave'**
+  String get cardsTitle54;
+
+  /// No description provided for @cardsTitle55.
+  ///
+  /// In en, this message translates to:
+  /// **'My mother'**
+  String get cardsTitle55;
+
+  /// No description provided for @cardsTitle56.
+  ///
+  /// In en, this message translates to:
+  /// **'Protection for a child'**
+  String get cardsTitle56;
+
+  /// No description provided for @cardsTitle57.
+  ///
+  /// In en, this message translates to:
+  /// **'To my wife'**
+  String get cardsTitle57;
+
+  /// No description provided for @cardsTitle58.
+  ///
+  /// In en, this message translates to:
+  /// **'My father'**
+  String get cardsTitle58;
+
+  /// No description provided for @cardsTitle59.
+  ///
+  /// In en, this message translates to:
+  /// **'My teacher'**
+  String get cardsTitle59;
+
+  /// No description provided for @cardsTitle60.
+  ///
+  /// In en, this message translates to:
+  /// **'My neighbour'**
+  String get cardsTitle60;
+
+  /// No description provided for @cardsTitle61.
+  ///
+  /// In en, this message translates to:
+  /// **'A daughter is born'**
+  String get cardsTitle61;
+
+  /// No description provided for @cardsTitle62.
+  ///
+  /// In en, this message translates to:
+  /// **'My mother’s sister'**
+  String get cardsTitle62;
+
+  /// No description provided for @cardsTitle63.
+  ///
+  /// In en, this message translates to:
+  /// **'May He love you too'**
+  String get cardsTitle63;
+
+  /// No description provided for @cardsTitle64.
+  ///
+  /// In en, this message translates to:
+  /// **'Ameen, and the same for you'**
+  String get cardsTitle64;
+
+  /// No description provided for @cardsTitle65.
+  ///
+  /// In en, this message translates to:
+  /// **'You sneezed'**
+  String get cardsTitle65;
+
+  /// No description provided for @cardsTitle66.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get cardsTitle66;
+
+  /// No description provided for @cardsTitle67.
+  ///
+  /// In en, this message translates to:
+  /// **'The new moon'**
+  String get cardsTitle67;
+
+  /// No description provided for @cardsTitle68.
+  ///
+  /// In en, this message translates to:
+  /// **'Thunder'**
+  String get cardsTitle68;
+
+  /// No description provided for @cardsTitle69.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reward goes on'**
+  String get cardsTitle69;
+
+  /// No description provided for @cardsTitle70.
+  ///
+  /// In en, this message translates to:
+  /// **'Relief from debt'**
+  String get cardsTitle70;
+
+  /// No description provided for @cardsTitle71.
+  ///
+  /// In en, this message translates to:
+  /// **'More merciful than a mother'**
+  String get cardsTitle71;
+
+  /// No description provided for @cardsTitle72.
+  ///
+  /// In en, this message translates to:
+  /// **'Before a decision'**
+  String get cardsTitle72;
+
+  /// No description provided for @cardsTitle73.
+  ///
+  /// In en, this message translates to:
+  /// **'Tears are allowed'**
+  String get cardsTitle73;
+
+  /// No description provided for @cardsTitle74.
+  ///
+  /// In en, this message translates to:
+  /// **'Your du’a reaches them'**
+  String get cardsTitle74;
+
+  /// No description provided for @cardsTitle75.
+  ///
+  /// In en, this message translates to:
+  /// **'For the one you lost'**
+  String get cardsTitle75;
+
+  /// No description provided for @cardsTitle76.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished the Quran'**
+  String get cardsTitle76;
+
+  /// No description provided for @cardsTitle77.
+  ///
+  /// In en, this message translates to:
+  /// **'Home from Hajj'**
+  String get cardsTitle77;
+
+  /// No description provided for @cardsTitle78.
+  ///
+  /// In en, this message translates to:
+  /// **'You left it for Allah'**
+  String get cardsTitle78;
+
+  /// No description provided for @cardsTitle79.
+  ///
+  /// In en, this message translates to:
+  /// **'I say salam first'**
+  String get cardsTitle79;
+
   /// No description provided for @cardsShelfEid.
   ///
   /// In en, this message translates to:
@@ -1001,6 +1217,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fasts & sacred months'**
   String get cardsShelfFasts;
+
+  /// No description provided for @cardsShelfDear.
+  ///
+  /// In en, this message translates to:
+  /// **'People dear to you'**
+  String get cardsShelfDear;
+
+  /// No description provided for @cardsShelfLoved.
+  ///
+  /// In en, this message translates to:
+  /// **'To those he ﷺ loved'**
+  String get cardsShelfLoved;
+
+  /// No description provided for @cardsShelfProphets.
+  ///
+  /// In en, this message translates to:
+  /// **'Words of the prophets'**
+  String get cardsShelfProphets;
+
+  /// No description provided for @cardsShelfHeavy.
+  ///
+  /// In en, this message translates to:
+  /// **'For a heavy day'**
+  String get cardsShelfHeavy;
+
+  /// No description provided for @cardsShelfSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain, moon and thunder'**
+  String get cardsShelfSky;
 
   /// Cards landing: the line above the title
   ///

@@ -467,6 +467,114 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cardsTitle43 => 'Улыбка';
 
   @override
+  String get cardsTitle44 => 'Любимому мальчику';
+
+  @override
+  String get cardsTitle45 => 'Прибавления и благодати';
+
+  @override
+  String get cardsTitle46 => 'Клянусь Аллахом, люблю тебя';
+
+  @override
+  String get cardsTitle47 => 'Блага, где бы ты ни был';
+
+  @override
+  String get cardsTitle48 => 'Добро пожаловать, дочь моя';
+
+  @override
+  String get cardsTitle49 => 'Якуб, когда сын был далеко';
+
+  @override
+  String get cardsTitle50 => 'Юнус, в беде';
+
+  @override
+  String get cardsTitle51 => 'Айюб, в болезни';
+
+  @override
+  String get cardsTitle52 => 'Муса, вдали от дома';
+
+  @override
+  String get cardsTitle53 => 'Сулейман, в благодарности';
+
+  @override
+  String get cardsTitle54 => 'Юсуф, когда простил';
+
+  @override
+  String get cardsTitle55 => 'Моя мама';
+
+  @override
+  String get cardsTitle56 => 'Защита для ребёнка';
+
+  @override
+  String get cardsTitle57 => 'Моей жене';
+
+  @override
+  String get cardsTitle58 => 'Мой отец';
+
+  @override
+  String get cardsTitle59 => 'Моему учителю';
+
+  @override
+  String get cardsTitle60 => 'Моему соседу';
+
+  @override
+  String get cardsTitle61 => 'Родилась дочь';
+
+  @override
+  String get cardsTitle62 => 'Сестре моей мамы';
+
+  @override
+  String get cardsTitle63 => 'Пусть и Он полюбит тебя';
+
+  @override
+  String get cardsTitle64 => 'Аминь, и тебе того же';
+
+  @override
+  String get cardsTitle65 => 'Ты чихнул';
+
+  @override
+  String get cardsTitle66 => 'Дождь';
+
+  @override
+  String get cardsTitle67 => 'Молодой месяц';
+
+  @override
+  String get cardsTitle68 => 'Гром';
+
+  @override
+  String get cardsTitle69 => 'Твоя награда продолжается';
+
+  @override
+  String get cardsTitle70 => 'Избавление от долга';
+
+  @override
+  String get cardsTitle71 => 'Милосерднее матери';
+
+  @override
+  String get cardsTitle72 => 'Перед решением';
+
+  @override
+  String get cardsTitle73 => 'Плакать можно';
+
+  @override
+  String get cardsTitle74 => 'Твоя мольба доходит до них';
+
+  @override
+  String get cardsTitle75 => 'За того, кого ты потерял';
+
+  @override
+  String get cardsTitle76 => 'Завершение Корана';
+
+  @override
+  String get cardsTitle77 => 'Возвращение с хаджа';
+
+  @override
+  String get cardsTitle78 => 'Оставлено ради Аллаха';
+
+  @override
+  String get cardsTitle79 => 'Первым даю салям';
+
+  @override
   String get cardsShelfEid => 'Ид и хадж';
 
   @override
@@ -474,6 +582,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardsShelfFasts => 'Посты и запретные месяцы';
+
+  @override
+  String get cardsShelfDear => 'Дорогие люди';
+
+  @override
+  String get cardsShelfLoved => 'Тем, кого он ﷺ любил';
+
+  @override
+  String get cardsShelfProphets => 'Слова пророков';
+
+  @override
+  String get cardsShelfHeavy => 'На тяжёлый день';
+
+  @override
+  String get cardsShelfSky => 'Дождь, луна и гром';
 
   @override
   String get cardsEyebrow => 'Отправьте доброе слово';

@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:math' as math;
 
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -68,6 +68,42 @@ import 'cards_identity.dart';
     '41' => (l.cardsTitle41, Design.iznik, 0),
     '42' => (l.cardsTitle42, Design.tiles, 1),
     '43' => (l.cardsTitle43, Design.ebru, 0),
+    '44' => (l.cardsTitle44, Design.paper, 5),
+    '45' => (l.cardsTitle45, Design.iznik, 5),
+    '46' => (l.cardsTitle46, Design.dome, 2),
+    '47' => (l.cardsTitle47, Design.sadu, 1),
+    '48' => (l.cardsTitle48, Design.letter, 4),
+    '49' => (l.cardsTitle49, Design.garland, 5),
+    '50' => (l.cardsTitle50, Design.ebru, 1),
+    '51' => (l.cardsTitle51, Design.sprigs, 3),
+    '52' => (l.cardsTitle52, Design.asiri, 3),
+    '53' => (l.cardsTitle53, Design.dome, 6),
+    '54' => (l.cardsTitle54, Design.iznik, 4),
+    '55' => (l.cardsTitle55, Design.letter, 5),
+    '56' => (l.cardsTitle56, Design.paper, 1),
+    '57' => (l.cardsTitle57, Design.sprigs, 6),
+    '58' => (l.cardsTitle58, Design.plaster, 1),
+    '59' => (l.cardsTitle59, Design.tiles, 3),
+    '60' => (l.cardsTitle60, Design.mashrabiya, 3),
+    '61' => (l.cardsTitle61, Design.khayamiya, 5),
+    '62' => (l.cardsTitle62, Design.garland, 6),
+    '63' => (l.cardsTitle63, Design.letter, 7),
+    '64' => (l.cardsTitle64, Design.iznik, 2),
+    '65' => (l.cardsTitle65, Design.paper, 7),
+    '66' => (l.cardsTitle66, Design.paper, 4),
+    '67' => (l.cardsTitle67, Design.mashrabiya, 5),
+    '68' => (l.cardsTitle68, Design.ebru, 6),
+    '69' => (l.cardsTitle69, Design.sprigs, 5),
+    '70' => (l.cardsTitle70, Design.sadu, 4),
+    '71' => (l.cardsTitle71, Design.dome, 0),
+    '72' => (l.cardsTitle72, Design.mashrabiya, 6),
+    '73' => (l.cardsTitle73, Design.letter, 3),
+    '74' => (l.cardsTitle74, Design.iznik, 1),
+    '75' => (l.cardsTitle75, Design.plaster, 5),
+    '76' => (l.cardsTitle76, Design.khayamiya, 3),
+    '77' => (l.cardsTitle77, Design.sadu, 5),
+    '78' => (l.cardsTitle78, Design.sprigs, 1),
+    '79' => (l.cardsTitle79, Design.asiri, 4),
     _ => throw ArgumentError.value(id),
   };
   return (title, PrintStyle(design, design.moods[mood]));
@@ -101,7 +137,7 @@ CardShareContent cardContent(BuildContext context, CardWording wording) {
       texts.add(
         ShareText(
           ShareTextKind.label,
-          sharedReference(context.hudaFormat, w.attribution(lang)),
+          sharedReference(context.hudaFormat, _tied(w.attribution(lang))),
         ),
       );
     }
@@ -112,6 +148,19 @@ CardShareContent cardContent(BuildContext context, CardWording wording) {
     title: cardPresentation(l, wording.cardId).$1,
     texts: texts,
   );
+}
+
+/// The line that says who said the words keeps its last few together, so
+/// that none of them is left alone under it.
+String _tied(String source) {
+  final lines = source.split('\n');
+  if (lines.length < 2) return source;
+  final words = lines.first.split(' ');
+  var end = words.removeLast();
+  while (end.length < 14 && words.length > 2) {
+    end = '${words.removeLast()}\u00a0$end';
+  }
+  return [[...words, end].join(' '), ...lines.skip(1)].join('\n');
 }
 
 String cardSharedText(CardShareContent card, AppLocalizations l) =>

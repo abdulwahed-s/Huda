@@ -465,6 +465,114 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cardsTitle43 => 'Una sonrisa';
 
   @override
+  String get cardsTitle44 => 'Un niño querido';
+
+  @override
+  String get cardsTitle45 => 'Abundancia y bendición';
+
+  @override
+  String get cardsTitle46 => 'Por Al-lah que te quiero';
+
+  @override
+  String get cardsTitle47 => 'El bien dondequiera que estés';
+
+  @override
+  String get cardsTitle48 => 'Bienvenida, hija mía';
+
+  @override
+  String get cardsTitle49 => 'Yaqub, con su hijo lejos';
+
+  @override
+  String get cardsTitle50 => 'Yunus, en la angustia';
+
+  @override
+  String get cardsTitle51 => 'Ayub, en la enfermedad';
+
+  @override
+  String get cardsTitle52 => 'Musa, lejos de su casa';
+
+  @override
+  String get cardsTitle53 => 'Sulaimán, agradecido';
+
+  @override
+  String get cardsTitle54 => 'Yusuf, cuando perdonó';
+
+  @override
+  String get cardsTitle55 => 'Mi madre';
+
+  @override
+  String get cardsTitle56 => 'Protección para un niño';
+
+  @override
+  String get cardsTitle57 => 'A mi esposa';
+
+  @override
+  String get cardsTitle58 => 'Mi padre';
+
+  @override
+  String get cardsTitle59 => 'Mi maestro';
+
+  @override
+  String get cardsTitle60 => 'Mi vecino';
+
+  @override
+  String get cardsTitle61 => 'Ha nacido una hija';
+
+  @override
+  String get cardsTitle62 => 'La hermana de mi madre';
+
+  @override
+  String get cardsTitle63 => 'Que Él también te ame';
+
+  @override
+  String get cardsTitle64 => 'Amín, y lo mismo para ti';
+
+  @override
+  String get cardsTitle65 => 'Has estornudado';
+
+  @override
+  String get cardsTitle66 => 'Lluvia';
+
+  @override
+  String get cardsTitle67 => 'La luna creciente';
+
+  @override
+  String get cardsTitle68 => 'El trueno';
+
+  @override
+  String get cardsTitle69 => 'Tu recompensa continúa';
+
+  @override
+  String get cardsTitle70 => 'Alivio de las deudas';
+
+  @override
+  String get cardsTitle71 => 'Más misericordioso que una madre';
+
+  @override
+  String get cardsTitle72 => 'Antes de decidir';
+
+  @override
+  String get cardsTitle73 => 'Llorar está permitido';
+
+  @override
+  String get cardsTitle74 => 'Tu súplica les llega';
+
+  @override
+  String get cardsTitle75 => 'Por quien has perdido';
+
+  @override
+  String get cardsTitle76 => 'Has completado el Corán';
+
+  @override
+  String get cardsTitle77 => 'De vuelta del Hayy';
+
+  @override
+  String get cardsTitle78 => 'Lo dejaste por Al-lah';
+
+  @override
+  String get cardsTitle79 => 'Saludo yo primero';
+
+  @override
   String get cardsShelfEid => 'Eid y Hayy';
 
   @override
@@ -472,6 +580,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cardsShelfFasts => 'Ayunos y meses sagrados';
+
+  @override
+  String get cardsShelfDear => 'Personas queridas';
+
+  @override
+  String get cardsShelfLoved => 'A quienes él ﷺ amaba';
+
+  @override
+  String get cardsShelfProphets => 'Palabras de los profetas';
+
+  @override
+  String get cardsShelfHeavy => 'Para un día difícil';
+
+  @override
+  String get cardsShelfSky => 'Lluvia, luna y trueno';
 
   @override
   String get cardsEyebrow => 'Envía una buena palabra';

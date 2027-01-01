@@ -464,6 +464,114 @@ class AppLocalizationsBn extends AppLocalizations {
   String get cardsTitle43 => 'একটি হাসি';
 
   @override
+  String get cardsTitle44 => 'আদরের ছেলে';
+
+  @override
+  String get cardsTitle45 => 'বৃদ্ধি ও বরকত';
+
+  @override
+  String get cardsTitle46 => 'আল্লাহর শপথ, তোমাকে ভালোবাসি';
+
+  @override
+  String get cardsTitle47 => 'যেখানেই থাকো, কল্যাণ';
+
+  @override
+  String get cardsTitle48 => 'স্বাগতম, মেয়ে আমার';
+
+  @override
+  String get cardsTitle49 => 'ইয়াকুব, সন্তান যখন দূরে';
+
+  @override
+  String get cardsTitle50 => 'ইউনুস, বিপদের মাঝে';
+
+  @override
+  String get cardsTitle51 => 'আইয়ুব, অসুস্থতায়';
+
+  @override
+  String get cardsTitle52 => 'মূসা, ঘর থেকে দূরে';
+
+  @override
+  String get cardsTitle53 => 'সুলাইমান, কৃতজ্ঞতায়';
+
+  @override
+  String get cardsTitle54 => 'ইউসুফ, যখন ক্ষমা করলেন';
+
+  @override
+  String get cardsTitle55 => 'আমার মা';
+
+  @override
+  String get cardsTitle56 => 'সন্তানের জন্য আশ্রয়';
+
+  @override
+  String get cardsTitle57 => 'আমার স্ত্রীকে';
+
+  @override
+  String get cardsTitle58 => 'আমার বাবা';
+
+  @override
+  String get cardsTitle59 => 'আমার শিক্ষক';
+
+  @override
+  String get cardsTitle60 => 'আমার প্রতিবেশী';
+
+  @override
+  String get cardsTitle61 => 'কন্যার জন্ম';
+
+  @override
+  String get cardsTitle62 => 'আমার খালা';
+
+  @override
+  String get cardsTitle63 => 'তিনিও তোমাকে ভালোবাসুন';
+
+  @override
+  String get cardsTitle64 => 'আমীন, তোমার জন্যও তাই';
+
+  @override
+  String get cardsTitle65 => 'তোমার হাঁচি';
+
+  @override
+  String get cardsTitle66 => 'বৃষ্টি';
+
+  @override
+  String get cardsTitle67 => 'নতুন চাঁদ';
+
+  @override
+  String get cardsTitle68 => 'বজ্রধ্বনি';
+
+  @override
+  String get cardsTitle69 => 'তোমার সওয়াব চলছে';
+
+  @override
+  String get cardsTitle70 => 'ঋণ থেকে মুক্তি';
+
+  @override
+  String get cardsTitle71 => 'মায়ের চেয়েও দয়ালু';
+
+  @override
+  String get cardsTitle72 => 'সিদ্ধান্তের আগে';
+
+  @override
+  String get cardsTitle73 => 'কাঁদায় দোষ নেই';
+
+  @override
+  String get cardsTitle74 => 'তোমার দোয়া তাঁদের কাছে পৌঁছায়';
+
+  @override
+  String get cardsTitle75 => 'হারানো প্রিয়জনের জন্য';
+
+  @override
+  String get cardsTitle76 => 'কুরআন খতম';
+
+  @override
+  String get cardsTitle77 => 'হজ থেকে ফেরা';
+
+  @override
+  String get cardsTitle78 => 'আল্লাহর জন্য ছেড়েছ';
+
+  @override
+  String get cardsTitle79 => 'আমিই আগে সালাম দিই';
+
+  @override
   String get cardsShelfEid => 'ঈদ ও হজ';
 
   @override
@@ -471,6 +579,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get cardsShelfFasts => 'রোজা ও সম্মানিত মাস';
+
+  @override
+  String get cardsShelfDear => 'তোমার প্রিয় মানুষ';
+
+  @override
+  String get cardsShelfLoved => 'যাঁদের তিনি ﷺ ভালোবাসতেন';
+
+  @override
+  String get cardsShelfProphets => 'নবীদের কথা';
+
+  @override
+  String get cardsShelfHeavy => 'ভারী দিনের জন্য';
+
+  @override
+  String get cardsShelfSky => 'বৃষ্টি, চাঁদ ও বজ্র';
 
   @override
   String get cardsEyebrow => 'একটি ভালো কথা পাঠান';

@@ -464,6 +464,114 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cardsTitle43 => 'Bir tebessüm';
 
   @override
+  String get cardsTitle44 => 'Sevilen bir oğul';
+
+  @override
+  String get cardsTitle45 => 'Bolluk ve bereket';
+
+  @override
+  String get cardsTitle46 => 'Vallahi seni seviyorum';
+
+  @override
+  String get cardsTitle47 => 'Nerede olursan ol hayır';
+
+  @override
+  String get cardsTitle48 => 'Hoş geldin kızım';
+
+  @override
+  String get cardsTitle49 => 'Yakub, evladı uzaktayken';
+
+  @override
+  String get cardsTitle50 => 'Yunus, darda iken';
+
+  @override
+  String get cardsTitle51 => 'Eyyub, hasta iken';
+
+  @override
+  String get cardsTitle52 => 'Musa, gurbette';
+
+  @override
+  String get cardsTitle53 => 'Süleyman, şükrederken';
+
+  @override
+  String get cardsTitle54 => 'Yusuf, affederken';
+
+  @override
+  String get cardsTitle55 => 'Annem';
+
+  @override
+  String get cardsTitle56 => 'Çocuk için korunma duası';
+
+  @override
+  String get cardsTitle57 => 'Eşime';
+
+  @override
+  String get cardsTitle58 => 'Babam';
+
+  @override
+  String get cardsTitle59 => 'Öğretmenim';
+
+  @override
+  String get cardsTitle60 => 'Komşum';
+
+  @override
+  String get cardsTitle61 => 'Bir kız çocuğu doğdu';
+
+  @override
+  String get cardsTitle62 => 'Teyzem';
+
+  @override
+  String get cardsTitle63 => 'O da seni sevsin';
+
+  @override
+  String get cardsTitle64 => 'Âmin, sana da aynısı';
+
+  @override
+  String get cardsTitle65 => 'Hapşırdın';
+
+  @override
+  String get cardsTitle66 => 'Yağmur';
+
+  @override
+  String get cardsTitle67 => 'Hilal';
+
+  @override
+  String get cardsTitle68 => 'Gök gürültüsü';
+
+  @override
+  String get cardsTitle69 => 'Sevabın sürüyor';
+
+  @override
+  String get cardsTitle70 => 'Borçtan kurtuluş';
+
+  @override
+  String get cardsTitle71 => 'Anneden daha merhametli';
+
+  @override
+  String get cardsTitle72 => 'Karardan önce';
+
+  @override
+  String get cardsTitle73 => 'Ağlamak serbest';
+
+  @override
+  String get cardsTitle74 => 'Duan onlara ulaşıyor';
+
+  @override
+  String get cardsTitle75 => 'Kaybettiğin için dua';
+
+  @override
+  String get cardsTitle76 => 'Kur’an’ı hatmettin';
+
+  @override
+  String get cardsTitle77 => 'Hacdan dönüş';
+
+  @override
+  String get cardsTitle78 => 'Allah için bıraktın';
+
+  @override
+  String get cardsTitle79 => 'Selamı ben veriyorum';
+
+  @override
   String get cardsShelfEid => 'Bayram ve hac';
 
   @override
@@ -471,6 +579,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cardsShelfFasts => 'Oruçlar ve haram aylar';
+
+  @override
+  String get cardsShelfDear => 'Sevdiklerin';
+
+  @override
+  String get cardsShelfLoved => 'Onun ﷺ sevdiklerine';
+
+  @override
+  String get cardsShelfProphets => 'Peygamberlerin sözleri';
+
+  @override
+  String get cardsShelfHeavy => 'Zor bir gün için';
+
+  @override
+  String get cardsShelfSky => 'Yağmur, hilal ve gök gürültüsü';
 
   @override
   String get cardsEyebrow => 'Güzel bir söz gönder';

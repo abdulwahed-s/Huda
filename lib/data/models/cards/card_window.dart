@@ -51,10 +51,14 @@ class CardWindow {
     this.cards, {
     this.choose = false,
     this.month,
+    this.day,
     this.fridayPeriod = FridayPeriod.day,
   });
 
   final int? month;
+
+  /// The day of the Hijri month, which turns at Maghrib.
+  final int? day;
   final FridayPeriod fridayPeriod;
   final bool choose;
   final String event;
@@ -133,6 +137,7 @@ class CardWindow {
           key ?? '$event/${h.year}',
           occasionCards(event, day: d, iftar: iftar),
           month: m,
+          day: d,
           fridayPeriod: fridayPeriod,
           choose: event == 'ramadan' && d > 3 && !iftar,
         ),

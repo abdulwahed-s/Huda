@@ -3028,4 +3028,2047 @@ const cardWordings = <CardWording>[
       ),
     },
   ),
+  CardWording(
+    id: "44",
+    arabic: "اللَّهُمَّ إِنِّي أُحِبُّهُ فَأَحِبَّهُ",
+    sourceLineAr: "متفق عليه",
+    sourceLineEn: "al-Bukhari and Muslim",
+    kind: WordingKind.hadith,
+    grading: "Sahih (agreed upon)",
+    about: {
+      "ar": "قالها النبي ﷺ في حفيده الحسن",
+      "en": "The Prophet ﷺ, about his grandson al-Hasan",
+      "bn": "নবী ﷺ, তাঁর নাতি হাসান সম্পর্কে",
+      "de": "Der Prophet ﷺ über seinen Enkel al-Hasan",
+      "es": "El Profeta ﷺ, sobre su nieto al-Hasan",
+      "fr": "Le Prophète ﷺ, à propos de son petit-fils al-Hasan",
+      "ms": "Nabi ﷺ, tentang cucu baginda al-Hasan",
+      "ru": "Пророк ﷺ — о своём внуке аль-Хасане",
+      "tr": "Peygamber ﷺ, torunu Hasan hakkında",
+      "ur": "نبی ﷺ، اپنے نواسے حسن کے بارے میں",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "O Allah, I do love him. So love him.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "হে আল্লাহ! আমি তাকে ভালোবাসি, অতএব আপনিও তাকে ভালোবাসুন।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "O Allah, ich liebe ihn, so liebe auch Du ihn.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "¡Oh Al-lah! Yo lo amo, así que ámalo Tú también.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Ô Allah ! Certes, je l’aime ! Aime-le !",
+        Review.hadeethEnc,
+      ),
+      "ms": CardMeaning(
+        "Ya Allah, sesungguhnya aku menyayanginya, maka sayangilah dia.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "О Аллах, поистине, я люблю его, полюби же его и Ты!",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Allah'ım! Ben bu çocuğu seviyorum, sen de onu sev.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "اے اللہ ! میں اس سے محبت کرتا ہوں، تو بھی اس سے محبت کر۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "45",
+    arabic: "اللَّهُمَّ أَكْثِرْ مَالَهُ وَوَلَدَهُ، وَبَارِكْ لَهُ فِيمَا أَعْطَيْتَهُ",
+    sourceLineAr: "متفق عليه",
+    sourceLineEn: "al-Bukhari and Muslim",
+    kind: WordingKind.hadith,
+    grading: "Sahih (agreed upon)",
+    about: {
+      "ar": "دعا به النبي ﷺ لأنس",
+      "en": "The Prophet ﷺ, for Anas",
+      "bn": "নবী ﷺ, আনাসের জন্য",
+      "de": "Der Prophet ﷺ für Anas",
+      "es": "El Profeta ﷺ, por Anas",
+      "fr": "Le Prophète ﷺ, pour Anas",
+      "ms": "Nabi ﷺ, untuk Anas",
+      "ru": "Пророк ﷺ — за Анаса",
+      "tr": "Peygamber ﷺ, Enes için",
+      "ur": "نبی ﷺ کی دعا، انس کے لیے",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "O Allah! Increase his wealth and offspring and bless (for him) whatever You give him.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "হে আল্লাহ! তার সম্পদ ও সন্তান বাড়িয়ে দিন এবং আপনি তাকে যা দিয়েছেন তাতে বরকত দান করুন।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "O Allah, mehre sein Vermögen und seine Kinder und segne ihn in dem, was Du ihm gegeben hast.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "¡Oh Al-lah! Aumenta sus bienes y sus hijos, y bendícelo en lo que le has dado.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Ô Allah, accorde-lui beaucoup de biens et d’enfants, et bénis pour lui ce que Tu lui as donné.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Ya Allah, perbanyakkanlah harta dan anaknya, dan berkatilah baginya apa yang Engkau kurniakan kepadanya.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "О Аллах, умножь его имущество и детей и сделай благодатным для него то, что Ты даровал ему.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Allah’ım! Onun malını ve çocuklarını çoğalt, ona verdiklerini bereketli kıl.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "اے اللہ! اس کے مال اور اولاد میں اضافہ فرما اور جو کچھ تو نے اسے دیا ہے اس میں برکت عطا فرما۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "46",
+    arabic: "يَا مُعَاذُ، وَاللَّهِ إِنِّي لَأُحِبُّكَ\nأُوصِيكَ يَا مُعَاذُ لَا تَدَعَنَّ فِي دُبُرِ كُلِّ صَلَاةٍ تَقُولُ: اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+    sourceLineAr: "رواه أبو داود ١٥٢٢",
+    sourceLineEn: "Abu Dawud 1522",
+    kind: WordingKind.hadith,
+    grading: "Sahih (al-Albani, Arna'ut)",
+    meanings: {
+      "en": CardMeaning(
+        "O Mu‘ādh, by Allah, I do love you.\nI advise you, O Mu‘ādh, never fail to say after each prayer: O Allah, help me remember You, thank You, and excellently worship You.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "হে মু’আয! আল্লাহর শপথ! আমি অবশ্যই তোমাকে ভালবাসি।\nহে মু’আয! আমি তোমাকে ওয়াসিয়াত করছি, তুমি প্রত্যেক সালাতের পর এ দু’আটি কখনো পরিহার করবে নাঃ হে আল্লাহ! আপনার জিকির- স্মরণে, আপনার কৃতজ্ঞতা প্রকাশে এবং আপনার উত্তম ’ইবাদাতে আমাকে সাহায্য করুন।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "O Mu'adh, wahrlich ich liebe dich.\nIch rate dir, o Mu'adh: Unterlasse es nicht, nach jedem Gebet zu sagen: O Allah, verhilf mir dazu, Dir zu gedenken, Dir zu danken und Dich auf beste Weise anzubeten.",
+        Review.hadeethEnc,
+      ),
+      "es": CardMeaning(
+        "¡Oh, Mu'adh, por Al-lah que te amo!\nTe aconsejo, Mu'adh, no dejar nunca de decir al final de cada rezo: ¡Oh, Al-lah!, ayúdame a recordarte, a serte agradecido y a adorarte de la mejor manera.",
+        Review.hadeethEnc,
+      ),
+      "fr": CardMeaning(
+        "Ô Mu‘âdh, par Allah, je t’aime.\nJe te recommande, ô Mu‘âdh, de ne jamais omettre de dire à la fin de chaque prière : Ô Allah, aide-moi à T’évoquer, à Te remercier et à T’adorer de la meilleure façon.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Wahai Mu‘az, demi Allah, sesungguhnya aku menyayangimu.\nAku berpesan kepadamu, wahai Mu‘az, janganlah engkau tinggalkan pada akhir setiap solat bacaan: Ya Allah, bantulah aku untuk mengingati-Mu, bersyukur kepada-Mu dan beribadah kepada-Mu dengan sebaik-baiknya.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "О, Муаз, клянусь Аллахом, я люблю тебя.\nЗавещаю тебе, Муаз, произносить, не оставляя, после каждой молитвы: О Аллах, помоги мне поминать Тебя, благодарить Тебя и поклоняться Тебе должным образом.",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Ey Muâz! Allah’a yemin ederim ki, ben seni gerçekten seviyorum.\nEy Muâz! Sana her namazın sonunda şu duayı hiç bırakmamanı tavsiye ediyorum: Allah’ım! Seni anmak, sana şükretmek ve sana güzelce kulluk etmekte bana yardım et.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "اے معاذ! اللہ کی قسم، میں تم سے محبت رکھتا ہوں۔\nاے معاذ! میں تم کو وصیت کرتا ہوں کہ ہر نماز کے بعد یہ دعا پڑھنا ہرگز نہ چھوڑنا : اے اللہ! اپنا ذکر کرنے، شکر کرنے اور بہتر انداز میں اپنی عبادت کرنے میں میری مدد فرما۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "47",
+    arabic: "زَوَّدَكَ اللَّهُ التَّقْوَى\nوَغَفَرَ ذَنْبَكَ\nوَيَسَّرَ لَكَ الْخَيْرَ حَيْثُمَا كُنْتَ",
+    sourceLineAr: "رواه الترمذي ٣٤٤٤",
+    sourceLineEn: "al-Tirmidhi 3444",
+    kind: WordingKind.hadith,
+    grading: "Hasan gharib (al-Tirmidhi); hasan sahih (al-Albani)",
+    about: {
+      "ar": "قالها النبي ﷺ لرجل أراد سفرًا",
+      "en": "The Prophet ﷺ, to a man setting out on a journey",
+      "bn": "নবী ﷺ, সফরে রওনা হওয়া এক ব্যক্তিকে",
+      "de": "Der Prophet ﷺ zu einem Mann vor seiner Reise",
+      "es": "El Profeta ﷺ, a un hombre que salía de viaje",
+      "fr": "Le Prophète ﷺ, à un homme qui partait en voyage",
+      "ms": "Nabi ﷺ, kepada seorang lelaki yang hendak bermusafir",
+      "ru": "Пророк ﷺ — человеку, собравшемуся в путь",
+      "tr": "Peygamber ﷺ, yola çıkan bir adama",
+      "ur": "نبی ﷺ، سفر پر جانے والے ایک شخص سے",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "May Allah grant you piety as your provision!\nAnd may He forgive your sin!\nAnd may He make goodness easy for you wherever you are!",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "আল্লাহ তোমাকে তাকওয়ার পাথেয় দান করুন।\nআল্লাহ তোমার অপরাধ ক্ষমা করুন।\nতুমি যেখানেই থাক, আল্লাহ যেন তোমার জন্য কল্যাণ সহজ ক’রে দেন।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "Möge Allah dir Gottesfurcht als Wegzehrung geben.\nUnd möge Er deine Sünde vergeben.\nUnd möge Er dir das Gute leicht machen, wo immer du bist.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Que Al-lah te provea de piedad.\nQue perdone tus faltas.\nY que te facilite el bien dondequiera que estés.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Qu’Allah t’approvisionne de piété !\nEt qu’Il te pardonne tes péchés !\nEt qu’Il te facilite le bien, où que tu sois !",
+        Review.hadeethEnc,
+      ),
+      "ms": CardMeaning(
+        "Semoga Allah membekalkanmu dengan ketakwaan.\nSemoga Dia mengampunkan dosamu.\nDan semoga Dia memudahkan kebaikan bagimu di mana sahaja engkau berada.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Да наделит тебя Аллах богобоязненностью!\nИ да простит Он тебе твой грех!\nИ да облегчит Он для тебя всякое благо, где бы ты ни был!",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Allah azığını takva etsin.\nAllah günahını bağışlasın!\nNerede olursan ol, Allah sana hayrı kolay kılsın!",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "اللہ تجھے تقویٰ کا زادِ راہ دے۔\nاور وہ تیرے گناہ معاف کرے۔\nتو جہاں بھی ہو اللہ تیرے لیے خیر کو آسان کر دے۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "48",
+    arabic: "مَرْحَبًا بِابْنَتِي",
+    sourceLineAr: "متفق عليه",
+    sourceLineEn: "al-Bukhari and Muslim",
+    kind: WordingKind.hadith,
+    grading: "Sahih (agreed upon)",
+    about: {
+      "ar": "قالها النبي ﷺ لابنته فاطمة",
+      "en": "The Prophet ﷺ, to his daughter Fatimah",
+      "bn": "নবী ﷺ, তাঁর মেয়ে ফাতিমাকে",
+      "de": "Der Prophet ﷺ zu seiner Tochter Fatima",
+      "es": "El Profeta ﷺ, a su hija Fátima",
+      "fr": "Le Prophète ﷺ, à sa fille Fatima",
+      "ms": "Nabi ﷺ, kepada puteri baginda Fatimah",
+      "ru": "Пророк ﷺ — своей дочери Фатиме",
+      "tr": "Peygamber ﷺ, kızı Fâtıma’ya",
+      "ur": "نبی ﷺ، اپنی بیٹی فاطمہ سے",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "Welcome, O my daughter!",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "স্বাগতম, হে আমার মেয়ে!",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Willkommen, meine Tochter!",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "¡Bienvenida, hija mía!",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Bienvenue, ma fille !",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Selamat datang, wahai puteriku!",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Добро пожаловать, дочь моя!",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Hoş geldin, kızım!",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "خوش آمدید، میری بیٹی!",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "49",
+    arabic: "فَٱللَّهُ خَيۡرٌ حَٰفِظٗاۖ وَهُوَ أَرۡحَمُ ٱلرَّٰحِمِينَ",
+    sourceLineAr: "يوسف: ٦٤",
+    sourceLineEn: "Yusuf 12:64",
+    kind: WordingKind.quran,
+    grading: "Quran",
+    about: {
+      "ar": "قول يعقوب عليه السلام",
+      "en": "The words of Ya‘qub, peace be upon him",
+      "bn": "ইয়াকুব আলাইহিস সালামের কথা",
+      "de": "Worte von Ya‘qub, Friede sei mit ihm",
+      "es": "Palabras de Yaqub, la paz sea con él",
+      "fr": "Paroles de Yacoub, paix sur lui",
+      "ms": "Kata-kata Nabi Yaakub, alaihissalam",
+      "ru": "Слова Якуба, мир ему",
+      "tr": "Yakub aleyhisselamın sözü",
+      "ur": "یعقوب علیہ السلام کے الفاظ",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "But Allah is the best guardian, and He is the most merciful of the merciful.",
+        Review.quran,
+      ),
+      "bn": CardMeaning(
+        "অতএব আল্লাহ উত্তম হেফাযতকারী এবং তিনিই সর্বাধিক দয়ালু।",
+        Review.quran,
+      ),
+      "de": CardMeaning(
+        "Allah ist besser als Behütender, und Er ist der Barmherzigste der Barmherzigen.",
+        Review.quran,
+      ),
+      "es": CardMeaning(
+        "Pero Alá es Quien cuida mejor y es la Suma Misericordia.",
+        Review.quran,
+      ),
+      "fr": CardMeaning(
+        "Mais Allah est le meilleur gardien, et Il est Le plus Miséricordieux des miséricordieux!",
+        Review.quran,
+      ),
+      "ms": CardMeaning(
+        "Allah jualah Penjaga yang sebaik-baiknya, dan Dia lah jua Yang Maha Mengasihani dari sesiapa sahaja yang menaruh belas kasihan.",
+        Review.quran,
+      ),
+      "ru": CardMeaning(
+        "Аллах охраняет лучше. Он - Милосерднейший из милосердных.",
+        Review.quran,
+      ),
+      "tr": CardMeaning(
+        "Ama Allah en iyi koruyandır, O merhametlilerin merhametlisidir.",
+        Review.quran,
+      ),
+      "ur": CardMeaning(
+        "سو خدا ہی بہتر نگہبان ہے۔ اور وہ سب سے زیادہ رحم کرنے والا ہے۔",
+        Review.quran,
+      ),
+    },
+  ),
+  CardWording(
+    id: "50",
+    arabic: "لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبۡحَٰنَكَ إِنِّي كُنتُ مِنَ ٱلظَّٰلِمِينَ",
+    sourceLineAr: "الأنبياء: ٨٧",
+    sourceLineEn: "Al-Anbiya' 21:87",
+    kind: WordingKind.quran,
+    grading: "Quran",
+    about: {
+      "ar": "قول يونس عليه السلام",
+      "en": "The words of Yunus, peace be upon him",
+      "bn": "ইউনুস আলাইহিস সালামের কথা",
+      "de": "Worte von Yunus, Friede sei mit ihm",
+      "es": "Palabras de Yunus, la paz sea con él",
+      "fr": "Paroles de Younous, paix sur lui",
+      "ms": "Kata-kata Nabi Yunus, alaihissalam",
+      "ru": "Слова Юнуса, мир ему",
+      "tr": "Yunus aleyhisselamın sözü",
+      "ur": "یونس علیہ السلام کے الفاظ",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.",
+        Review.quran,
+      ),
+      "bn": CardMeaning(
+        "তুমি ব্যতীত কোন উপাস্য নেই; তুমি নির্দোষ আমি গুনাহগার।",
+        Review.quran,
+      ),
+      "de": CardMeaning(
+        "Es gibt keinen Gott außer Dir! Preis sei Dir! Gewiß, ich gehöre zu den Ungerechten.",
+        Review.quran,
+      ),
+      "es": CardMeaning(
+        "¡No hay más dios que Tú! ¡Gloria a Ti! He sido de los impíos.",
+        Review.quran,
+      ),
+      "fr": CardMeaning(
+        "Pas de divinité à part Toi! Pureté à Toi! J'ai été vraiment du nombre des injustes.",
+        Review.quran,
+      ),
+      "ms": CardMeaning(
+        "Sesungguhnya tiada Tuhan (yang dapat menolong) melainkan Engkau (ya Allah)! Maha Suci Engkau (daripada melakukan aniaya, tolongkanlah daku)! Sesungguhnya aku adalah dari orang-orang yang menganiaya diri sendiri.",
+        Review.quran,
+      ),
+      "ru": CardMeaning(
+        "Нет божества, кроме Тебя! Пречист Ты! Воистину, я был одним из беззаконников!",
+        Review.quran,
+      ),
+      "tr": CardMeaning(
+        "Senden başka tanrı yoktur, Sen münezzehsin, doğrusu ben haksızlık edenlerdenim.",
+        Review.quran,
+      ),
+      "ur": CardMeaning(
+        "تیرے سوا کوئی معبود نہیں۔ تو پاک ہے (اور) بےشک میں قصوروار ہوں۔",
+        Review.quran,
+      ),
+    },
+  ),
+  CardWording(
+    id: "51",
+    arabic: "أَنِّي مَسَّنِيَ ٱلضُّرُّ وَأَنتَ أَرۡحَمُ ٱلرَّٰحِمِينَ",
+    sourceLineAr: "الأنبياء: ٨٣",
+    sourceLineEn: "Al-Anbiya' 21:83",
+    kind: WordingKind.quran,
+    grading: "Quran",
+    about: {
+      "ar": "قول أيوب عليه السلام",
+      "en": "The words of Ayyub, peace be upon him",
+      "bn": "আইয়ুব আলাইহিস সালামের কথা",
+      "de": "Worte von Ayyub, Friede sei mit ihm",
+      "es": "Palabras de Ayub, la paz sea con él",
+      "fr": "Paroles de Ayyoub, paix sur lui",
+      "ms": "Kata-kata Nabi Ayub, alaihissalam",
+      "ru": "Слова Айюба, мир ему",
+      "tr": "Eyyub aleyhisselamın sözü",
+      "ur": "ایوب علیہ السلام کے الفاظ",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "Indeed, adversity has touched me, and You are the Most Merciful of the merciful.",
+        Review.quran,
+      ),
+      "bn": CardMeaning(
+        "আমি দুঃখকষ্টে পতিত হয়েছি এবং আপনি দয়াবানদের চাইতেও সর্বশ্রেষ্ঠ দয়াবান।",
+        Review.quran,
+      ),
+      "de": CardMeaning(
+        "Mir ist gewiß Unheil widerfahren, doch Du bist der Barmherzigste der Barmherzigen.",
+        Review.quran,
+      ),
+      "es": CardMeaning(
+        "¡He sufrido una desgracia, pero Tú eres la Suma Misericordia!",
+        Review.quran,
+      ),
+      "fr": CardMeaning(
+        "Le mal m'a touché. Mais Toi, tu es le plus miséricordieux des miséricordieux!",
+        Review.quran,
+      ),
+      "ms": CardMeaning(
+        "Sesungguhnya aku ditimpa penyakit, sedang Engkaulah sahaja yang lebih mengasihani daripada segala (yang lain) yang mengasihani.",
+        Review.quran,
+      ),
+      "ru": CardMeaning(
+        "Воистину, меня коснулось зло, а ведь Ты - Милосерднейший из милосердных.",
+        Review.quran,
+      ),
+      "tr": CardMeaning(
+        "Başıma bir bela geldi, (Sana sığındım), Sen merhametlilerin merhametlisisin.",
+        Review.quran,
+      ),
+      "ur": CardMeaning(
+        "مجھے ایذا ہو رہی ہے اور تو سب سے بڑھ کر رحم کرنے والا ہے۔",
+        Review.quran,
+      ),
+    },
+  ),
+  CardWording(
+    id: "52",
+    arabic: "رَبِّ إِنِّي لِمَآ أَنزَلۡتَ إِلَيَّ مِنۡ خَيۡرٖ فَقِيرٞ",
+    sourceLineAr: "القصص: ٢٤",
+    sourceLineEn: "Al-Qasas 28:24",
+    kind: WordingKind.quran,
+    grading: "Quran",
+    about: {
+      "ar": "قول موسى عليه السلام",
+      "en": "The words of Musa, peace be upon him",
+      "bn": "মূসা আলাইহিস সালামের কথা",
+      "de": "Worte von Musa, Friede sei mit ihm",
+      "es": "Palabras de Musa, la paz sea con él",
+      "fr": "Paroles de Moussa, paix sur lui",
+      "ms": "Kata-kata Nabi Musa, alaihissalam",
+      "ru": "Слова Мусы, мир ему",
+      "tr": "Musa aleyhisselamın sözü",
+      "ur": "موسیٰ علیہ السلام کے الفاظ",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "My Lord, indeed I am, for whatever good You would send down to me, in need.",
+        Review.quran,
+      ),
+      "bn": CardMeaning(
+        "হে আমার পালনকর্তা, তুমি আমার প্রতি যে অনুগ্রহ নাযিল করবে, আমি তার মুখাপেক্ষী।",
+        Review.quran,
+      ),
+      "de": CardMeaning(
+        "Mein Herr, ich bin dessen bedürftig, was Du auch immer an Gutem zu mir herabsendest.",
+        Review.quran,
+      ),
+      "es": CardMeaning(
+        "¡Señor! Me hace mucha falta cualquier bien que quieras hacerme.",
+        Review.quran,
+      ),
+      "fr": CardMeaning(
+        "Seigneur, j'ai grand besoin du bien que tu feras descendre vers moi.",
+        Review.quran,
+      ),
+      "ms": CardMeaning(
+        "Wahai Tuhanku, sesungguhnya aku sangat berhajat kepada sebarang rezeki pemberian yang Engkau berikan.",
+        Review.quran,
+      ),
+      "ru": CardMeaning(
+        "Господи! Воистину, я нуждаюсь в любом благе, которое Ты ниспошлешь мне.",
+        Review.quran,
+      ),
+      "tr": CardMeaning(
+        "Rabbim! Doğrusu bana indireceğin hayra muhtacım.",
+        Review.quran,
+      ),
+      "ur": CardMeaning(
+        "پروردگار میں اس کا محتاج ہوں کہ تو مجھ پر اپنی نعمت نازل فرمائے۔",
+        Review.quran,
+      ),
+    },
+  ),
+  CardWording(
+    id: "53",
+    arabic: "رَبِّ أَوۡزِعۡنِيٓ أَنۡ أَشۡكُرَ نِعۡمَتَكَ ٱلَّتِيٓ أَنۡعَمۡتَ عَلَيَّ وَعَلَىٰ وَٰلِدَيَّ وَأَنۡ أَعۡمَلَ صَٰلِحٗا تَرۡضَىٰهُ وَأَدۡخِلۡنِي بِرَحۡمَتِكَ فِي عِبَادِكَ ٱلصَّٰلِحِينَ",
+    sourceLineAr: "النمل: ١٩",
+    sourceLineEn: "An-Naml 27:19",
+    kind: WordingKind.quran,
+    grading: "Quran",
+    about: {
+      "ar": "قول سليمان عليه السلام",
+      "en": "The words of Sulayman, peace be upon him",
+      "bn": "সুলাইমান আলাইহিস সালামের কথা",
+      "de": "Worte von Sulayman, Friede sei mit ihm",
+      "es": "Palabras de Sulaimán, la paz sea con él",
+      "fr": "Paroles de Soulayman, paix sur lui",
+      "ms": "Kata-kata Nabi Sulaiman, alaihissalam",
+      "ru": "Слова Сулеймана, мир ему",
+      "tr": "Süleyman aleyhisselamın sözü",
+      "ur": "سلیمان علیہ السلام کے الفاظ",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "My Lord, enable me to be grateful for Your favor which You have bestowed upon me and upon my parents and to do righteousness of which You approve. And admit me by Your mercy into [the ranks of] Your righteous servants.",
+        Review.quran,
+      ),
+      "bn": CardMeaning(
+        "হে আমার পালনকর্তা, তুমি আমাকে সামর্থ দাও যাতে আমি তোমার সেই নিয়ামতের কৃতজ্ঞতা প্রকাশ করতে পারি, যা তুমি আমাকে ও আমার পিতা-মাতাকে দান করেছ এবং যাতে আমি তোমার পছন্দনীয় সৎকর্ম করতে পারি এবং আমাকে নিজ অনুগ্রহে তোমার সৎকর্মপরায়ন বান্দাদের অন্তর্ভুক্ত কর।",
+        Review.quran,
+      ),
+      "de": CardMeaning(
+        "Mein Herr, veranlasse mich, für Deine Gunst zu danken, die Du mir und meinen Eltern erwiesen hast, und rechtschaffen zu handeln, womit Du zufrieden bist. Und lasse mich durch Deine Barmherzigkeit eingehen in die Reihen Deiner rechtschaffenen Diener.",
+        Review.quran,
+      ),
+      "es": CardMeaning(
+        "¡Señor! ¡Permíteme que Te agradezca la gracia que nos has dispensado, a mí y a mis padres! ¡Haz que haga obras buenas que Te plazcan! ¡Haz que entre a formar parte, por Tu misericordia, de Tus siervos justos!",
+        Review.quran,
+      ),
+      "fr": CardMeaning(
+        "Permets-moi Seigneur, de rendre grâce pour le bienfait dont Tu m'as comblé ainsi que mes père et mère, et que je fasse une bonne œuvre que tu agrées et fais-moi entrer, par Ta miséricorde, parmi Tes serviteurs vertueux.",
+        Review.quran,
+      ),
+      "ms": CardMeaning(
+        "Wahai Tuhanku, ilhamkanlah daku supaya tetap bersyukur akan nikmatMu yang Engkau kurniakan kepadaku dan kepada ibu bapaku, dan supaya aku tetap mengerjakan amal soleh yang Engkau redai; dan masukkanlah daku - dengan limpah rahmatMu - dalam kumpulan hamba-hambaMu yang soleh.",
+        Review.quran,
+      ),
+      "ru": CardMeaning(
+        "Господи! Внуши мне быть благодарным за Твою милость, которую Ты оказал мне и моим родителям, и совершать праведные деяния, которыми Ты будешь доволен. Введи меня по Своей милости в число Своих праведных рабов.",
+        Review.quran,
+      ),
+      "tr": CardMeaning(
+        "Rabbim! Bana ve ana babama verdiğin nimete şükürde, hoşnut olacağın işi yapmakta beni muvaffak kıl. Rahmetinle, beni iyi kullarının arasına koy.",
+        Review.quran,
+      ),
+      "ur": CardMeaning(
+        "اے پروردگار! مجھے توفیق عطا فرما کہ جو احسان تونے مجھ پر اور میرے ماں باپ پر کئے ہیں ان کا شکر کروں اور ایسے نیک کام کروں کہ تو ان سے خوش ہوجائے اور مجھے اپنی رحمت سے اپنے نیک بندوں میں داخل فرما۔",
+        Review.quran,
+      ),
+    },
+  ),
+  CardWording(
+    id: "54",
+    arabic: "لَا تَثۡرِيبَ عَلَيۡكُمُ ٱلۡيَوۡمَۖ يَغۡفِرُ ٱللَّهُ لَكُمۡۖ وَهُوَ أَرۡحَمُ ٱلرَّٰحِمِينَ",
+    sourceLineAr: "يوسف: ٩٢",
+    sourceLineEn: "Yusuf 12:92",
+    kind: WordingKind.quran,
+    grading: "Quran",
+    about: {
+      "ar": "قول يوسف عليه السلام",
+      "en": "The words of Yusuf, peace be upon him",
+      "bn": "ইউসুফ আলাইহিস সালামের কথা",
+      "de": "Worte von Yusuf, Friede sei mit ihm",
+      "es": "Palabras de Yusuf, la paz sea con él",
+      "fr": "Paroles de Youssouf, paix sur lui",
+      "ms": "Kata-kata Nabi Yusuf, alaihissalam",
+      "ru": "Слова Юсуфа, мир ему",
+      "tr": "Yusuf aleyhisselamın sözü",
+      "ur": "یوسف علیہ السلام کے الفاظ",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "No blame will there be upon you today. Allah will forgive you; and He is the most merciful of the merciful.",
+        Review.quran,
+      ),
+      "bn": CardMeaning(
+        "আজ তোমাদের বিরুদ্ধে কোন অভিযোগ নেই। আল্লাহ তোমাদেরকে ক্ষমা করুন। তিনি সব মেহেরবানদের চাইতে অধিক মেহেরবান।",
+        Review.quran,
+      ),
+      "de": CardMeaning(
+        "Keine Schelte soll heute über euch kommen. Allah vergibt euch, Er ist ja der Barmherzigste der Barmherzigen.",
+        Review.quran,
+      ),
+      "es": CardMeaning(
+        "¡Hoy no os reprochéis nada! ¡Alá os perdonará! Él es la Suma Misericordia.",
+        Review.quran,
+      ),
+      "fr": CardMeaning(
+        "Pas de récrimination contre vous aujourd'hui! Qu'Allah vous pardonne. C'est Lui Le plus Miséricordieux des miséricordieux.",
+        Review.quran,
+      ),
+      "ms": CardMeaning(
+        "Kamu pada hari ini tidak akan ditempelak atau disalahkan (tentang perbuatan kamu yang telah terlanjur itu), semoga Allah mengampunkan dosa kamu, dan Dia lah jua Yang Maha Mengasihani daripada segala yang lain yang mengasihani.",
+        Review.quran,
+      ),
+      "ru": CardMeaning(
+        "Сегодня я не стану укорять вас. Да простит вас Аллах, ибо Он - Милосерднейший из милосердных.",
+        Review.quran,
+      ),
+      "tr": CardMeaning(
+        "Bugün azarlanacak değilsiniz, Allah sizi bağışlar. O, merhametlilerin merhametlisidir.",
+        Review.quran,
+      ),
+      "ur": CardMeaning(
+        "آج کے دن سے تم پر کچھ عتاب (وملامت) نہیں ہے۔ خدا تم کو معاف کرے۔ اور وہ بہت رحم کرنے والا ہے۔",
+        Review.quran,
+      ),
+    },
+  ),
+  CardWording(
+    id: "55",
+    arabic: "فَالْزَمْهَا فَإِنَّ الْجَنَّةَ تَحْتَ رِجْلَيْهَا",
+    sourceLineAr: "رواه النسائي ٣١٠٤",
+    sourceLineEn: "an-Nasa'i 3104",
+    kind: WordingKind.hadith,
+    grading: "Hasan sahih (al-Albani)",
+    meanings: {
+      "en": CardMeaning(
+        "Then stay with her, for Paradise is beneath her feet.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "তবে তাঁর কাছেই থাকো, কেননা জান্নাত তাঁর দুই পায়ের নিচে।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "So bleibe bei ihr, denn das Paradies liegt unter ihren Füßen.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Entonces quédate junto a ella, pues el Paraíso está bajo sus pies.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Alors reste auprès d’elle, car le Paradis est sous ses pieds.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Maka tetaplah bersamanya, kerana syurga itu di bawah kedua-dua kakinya.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Так оставайся же с ней, ибо Рай — под её ногами.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Öyleyse onun yanından ayrılma; çünkü cennet onun ayaklarının altındadır.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "تو انہی کے پاس رہو، کیونکہ جنت ان کے قدموں کے نیچے ہے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "56",
+    arabic: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّةِ، مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لاَمَّةٍ",
+    sourceLineAr: "رواه البخاري ٣٣٧١",
+    sourceLineEn: "al-Bukhari 3371",
+    kind: WordingKind.hadith,
+    grading: "Sahih",
+    about: {
+      "ar": "كان النبي ﷺ يعوّذ بها الحسن والحسين",
+      "en": "The Prophet ﷺ, for al-Hasan and al-Husayn",
+      "bn": "নবী ﷺ, হাসান ও হুসাইনের জন্য",
+      "de": "Der Prophet ﷺ für al-Hasan und al-Husain",
+      "es": "El Profeta ﷺ, por al-Hasan y al-Husain",
+      "fr": "Le Prophète ﷺ, pour al-Hasan et al-Housayn",
+      "ms": "Nabi ﷺ, untuk al-Hasan dan al-Husain",
+      "ru": "Пророк ﷺ — для аль-Хасана и аль-Хусейна",
+      "tr": "Peygamber ﷺ, Hasan ve Hüseyin için",
+      "ur": "نبی ﷺ، حسن اور حسین کے لیے",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "I seek refuge in the perfect words of Allah from every devil and every poisonous creature, and from every evil eye.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "আমি আল্লাহর পরিপূর্ণ কালেমাসমূহের আশ্রয় চাই প্রত্যেক শয়তান ও বিষধর প্রাণী থেকে এবং প্রত্যেক অনিষ্টকর দৃষ্টি থেকে।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Ich suche Zuflucht bei den vollkommenen Worten Allahs vor jedem Satan und jedem giftigen Tier und vor jedem bösen Blick.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Me refugio en las palabras perfectas de Al-lah de todo demonio y de todo animal venenoso, y de todo mal de ojo.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Je cherche refuge dans les paroles parfaites d’Allah contre tout diable et toute bête venimeuse, et contre tout mauvais œil.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Aku berlindung dengan kalimah-kalimah Allah yang sempurna daripada setiap syaitan dan binatang berbisa, dan daripada setiap mata yang jahat.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Прибегаю к совершенным словам Аллаха от всякого шайтана и ядовитой твари и от всякого дурного глаза.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Her türlü şeytandan, zehirli hayvandan ve kem gözden Allah’ın eksiksiz kelimelerine sığınırım.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "میں اللہ کے کامل کلمات کی پناہ لیتا ہوں ہر شیطان اور زہریلے جانور سے، اور ہر نظرِ بد سے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "57",
+    arabic: "إِنِّي قَدْ رُزِقْتُ حُبَّهَا",
+    sourceLineAr: "رواه مسلم ٢٤٣٥",
+    sourceLineEn: "Muslim 2435",
+    kind: WordingKind.hadith,
+    grading: "Sahih",
+    about: {
+      "ar": "قالها النبي ﷺ في خديجة",
+      "en": "The Prophet ﷺ, about Khadijah",
+      "bn": "নবী ﷺ, খাদিজা সম্পর্কে",
+      "de": "Der Prophet ﷺ über Khadidscha",
+      "es": "El Profeta ﷺ, sobre Jadiya",
+      "fr": "Le Prophète ﷺ, à propos de Khadija",
+      "ms": "Nabi ﷺ, tentang Khadijah",
+      "ru": "Пророк ﷺ — о Хадидже",
+      "tr": "Peygamber ﷺ, Hatice hakkında",
+      "ur": "نبی ﷺ، خدیجہ کے بارے میں",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "I was granted love for her.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "আমাকে তাঁর ভালোবাসা দান করা হয়েছে।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Mir wurde die Liebe zu ihr geschenkt.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Me fue concedido el amor por ella.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "L’amour pour elle m’a été accordé.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Sesungguhnya aku telah dikurniakan cinta kepadanya.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Мне была дарована любовь к ней.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Bana onun sevgisi bahşedildi.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "مجھے ان کی محبت عطا کی گئی ہے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "58",
+    arabic: "الوَالِدُ أَوْسَطُ أَبْوَابِ الجَنَّةِ",
+    sourceLineAr: "رواه الترمذي ١٩٠٠",
+    sourceLineEn: "al-Tirmidhi 1900",
+    kind: WordingKind.hadith,
+    grading: "Sahih (al-Tirmidhi, al-Albani)",
+    meanings: {
+      "en": CardMeaning(
+        "The father is the middle gate to Paradise.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "পিতা জান্নাতের মধ্যম দরজা।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Der Vater ist das mittlere Tor des Paradieses.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "El padre es la puerta central del Paraíso.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Le père est la porte du milieu du Paradis.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Bapa ialah pintu syurga yang paling tengah.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Отец — средние врата Рая.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Baba, cennet kapılarının ortasında olanıdır.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "والد جنت کا درمیانی دروازہ ہے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "59",
+    arabic: "إِنَّ اللَّهَ وَمَلاَئِكَتَهُ وَأَهْلَ السَّمَوَاتِ وَالأَرْضِ حَتَّى النَّمْلَةَ فِي جُحْرِهَا وَحَتَّى الْحُوتَ لَيُصَلُّونَ عَلَى مُعَلِّمِ النَّاسِ الْخَيْرَ",
+    sourceLineAr: "رواه الترمذي ٢٦٨٥",
+    sourceLineEn: "al-Tirmidhi 2685",
+    kind: WordingKind.hadith,
+    grading: "Hasan sahih gharib (al-Tirmidhi); sahih (al-Albani)",
+    quotedPartOf: true,
+    meanings: {
+      "en": CardMeaning(
+        "Indeed Allah, His angels and the people of the heavens and the earth, even the ant in its hole and even the fish, send blessings upon the one who teaches people good.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "নিশ্চয়ই আল্লাহ, তাঁর ফেরেশতাগণ এবং আসমান ও জমিনের অধিবাসীরা, এমনকি গর্তের পিঁপড়া ও মাছ পর্যন্ত, মানুষকে কল্যাণ শিক্ষাদানকারীর ওপর সালাত (রহমত ও দোয়া) পাঠান।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Wahrlich, Allah, Seine Engel und die Bewohner der Himmel und der Erde, sogar die Ameise in ihrem Bau und sogar der Fisch, sprechen Segen über den, der die Menschen das Gute lehrt.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "En verdad, Al-lah, Sus ángeles y los habitantes de los cielos y de la tierra, hasta la hormiga en su hormiguero y hasta el pez, bendicen a quien enseña el bien a la gente.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Certes, Allah, Ses anges et les habitants des cieux et de la terre, jusqu’à la fourmi dans son trou et jusqu’au poisson, bénissent celui qui enseigne le bien aux gens.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Sesungguhnya Allah, para malaikat-Nya serta penghuni langit dan bumi, bahkan semut di dalam lubangnya dan bahkan ikan, berselawat ke atas orang yang mengajarkan kebaikan kepada manusia.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Поистине, Аллах, Его ангелы и обитатели небес и земли, даже муравей в своей норке и даже рыба, благословляют того, кто учит людей благому.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Şüphesiz Allah, melekleri, gökler ve yer ehli, hatta yuvasındaki karınca, hatta balık bile, insanlara hayrı öğretene salât eder.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "بے شک اللہ، اس کے فرشتے اور آسمانوں اور زمین والے، یہاں تک کہ اپنے بل میں چیونٹی اور یہاں تک کہ مچھلی بھی، لوگوں کو بھلائی سکھانے والے پر رحمت بھیجتے اور دعا کرتے ہیں۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "60",
+    arabic: "مَا زَالَ يُوصِينِي جِبْرِيلُ بِالْجَارِ، حَتَّى ظَنَنْتُ أَنَّهُ سَيُوَرِّثُهُ",
+    sourceLineAr: "متفق عليه",
+    sourceLineEn: "al-Bukhari and Muslim",
+    kind: WordingKind.hadith,
+    grading: "Sahih (agreed upon)",
+    meanings: {
+      "en": CardMeaning(
+        "Jibril kept urging me to be good to the neighbour, until I thought he would make him an heir.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "আমাকে জিবরীল ‘আলাইহিস সালাম সর্বদা প্রতিবেশীর ব্যাপারে অসীয়ত করতে থাকেন। এমনকি, আমার ধারণা হয়, শীঘ্রই তিনি প্রতিবেশীকে ওয়ারিস করে দিবেন।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "Jibril hörte nicht auf, mich (zur Güte) mit dem Nachbarn zu ermahnen, bis ich dachte, dass er ihn für erbberechtigt erklärt.",
+        Review.hadeethEnc,
+      ),
+      "es": CardMeaning(
+        "Tanto insistía el ángel Gabriel en que hiciera el bien al vecino, que llegué a pensar que lo haría heredar.",
+        Review.hadeethEnc,
+      ),
+      "fr": CardMeaning(
+        "Jibrîl (sur lui la paix) m'a tellement recommandé le voisin que j'ai pensé qu’il allait en faire un ayant droit à l’héritage.",
+        Review.hadeethEnc,
+      ),
+      "ms": CardMeaning(
+        "Jibril sentiasa berpesan kepadaku tentang jiran, sehingga aku menyangka bahawa dia akan menjadikannya pewaris.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Джибрил не прекращал давать мне наставления о необходимости хорошего отношения к соседу (так долго), что я даже подумал, что он включит его и в число наследников.",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Cibril, bana komşuya sahip çıkmam konusunda o kadar ısrar etti ki, komşuyu komşuya mirasçı kılacağını zannettim.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "جبریل مجھے پڑوسی کے (حق کے) بارے میں اس قدر وصیت کرتے رہے کہ مجھے خیال ہونے لگا کہ وہ پڑوسی کو وارث بنادیں گے۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "61",
+    arabic: "مَنْ يَلِي مِنْ هَذِهِ البَنَاتِ شَيْئًا، فَأَحْسَنَ إِلَيْهِنَّ، كُنَّ لَهُ سِتْرًا مِنَ النَّارِ",
+    sourceLineAr: "متفق عليه",
+    sourceLineEn: "al-Bukhari and Muslim",
+    kind: WordingKind.hadith,
+    grading: "Sahih (agreed upon)",
+    meanings: {
+      "en": CardMeaning(
+        "Whoever takes care of daughters and treats them kindly, they will be a screen for him from Hellfire.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "যে ব্যক্তি এই কন্যাদের কারও দায়িত্ব নেয় এবং তাদের সাথে ভালো ব্যবহার করে, তারা তার জন্য জাহান্নামের আগুন থেকে আড়াল হবে।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Wer für einige dieser Töchter sorgt und gut zu ihnen ist, für den werden sie ein Schutz vor dem Feuer sein.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Quien se hace cargo de estas hijas y las trata bien, ellas serán para él una protección contra el Fuego.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Quiconque prend soin de ces filles et les traite avec bonté, elles seront pour lui un écran contre le Feu.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Sesiapa yang memelihara anak-anak perempuan ini dan berbuat baik kepada mereka, mereka akan menjadi pelindung baginya daripada api neraka.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Кто заботится о дочерях и хорошо относится к ним, для того они станут защитой от Огня.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Kim bu kız çocuklarının bakım ve sorumluluğunu üstlenir de onlara güzel davranırsa, onlar kendisi için Cehennem ateşine karşı bir perde (koruyucu) olurlar.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "جو شخص ان بچیوں کی ذمہ داری اٹھائے اور ان کے ساتھ اچھا سلوک کرے، وہ اس کے لیے آگ سے آڑ بن جائیں گی۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "62",
+    arabic: "الْخَالَةُ بِمَنْزِلَةِ الأُمِّ",
+    sourceLineAr: "رواه البخاري ٢٦٩٩",
+    sourceLineEn: "al-Bukhari 2699",
+    kind: WordingKind.hadith,
+    grading: "Sahih",
+    meanings: {
+      "en": CardMeaning(
+        "The mother’s sister is in the place of the mother.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "খালা মায়ের মর্যাদার সমান।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Die Schwester der Mutter hat den Rang der Mutter.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "La hermana de la madre ocupa el lugar de la madre.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "La tante maternelle a le rang de la mère.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Ibu saudara sebelah ibu berkedudukan seperti ibu.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Сестра матери — как сама мать.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Teyze, anne konumundadır.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "خالہ ماں کے درجے میں ہے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "63",
+    arabic: "أَحَبَّكَ الَّذِي أَحْبَبْتَنِي لَهُ",
+    sourceLineAr: "رواه أبو داود ٥١٢٥",
+    sourceLineEn: "Abu Dawud 5125",
+    kind: WordingKind.hadith,
+    grading: "Hasan (al-Albani)",
+    about: {
+      "ar": "جواب من قال: إني أحبك في الله",
+      "en": "The answer to “I love you for Allah’s sake”",
+      "bn": "“আমি তোমাকে আল্লাহর জন্য ভালোবাসি”-র উত্তর",
+      "de": "Die Antwort auf „Ich liebe dich um Allahs willen“",
+      "es": "La respuesta a «Te quiero por Al-lah»",
+      "fr": "La réponse à « Je t’aime pour Allah »",
+      "ms": "Jawapan kepada “Aku menyayangimu kerana Allah”",
+      "ru": "Ответ на «Люблю тебя ради Аллаха»",
+      "tr": "“Seni Allah için seviyorum” sözünün cevabı",
+      "ur": "”میں اللہ کے لیے تم سے محبت کرتا ہوں“ کا جواب",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "May the One you love me for His sake love you!",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "যাঁর ওয়াস্তে তুমি আমাকে ভালবাস, তিনি তোমাকে ভালবাসুন।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "Möge Der dich lieben, um Dessentwillen du mich liebst.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "¡Que Aquel por el que me amas te ame a ti!",
+        Review.hadeethEnc,
+      ),
+      "fr": CardMeaning(
+        "Que Celui en qui tu m’as aimé t’aime !",
+        Review.hadeethEnc,
+      ),
+      "ms": CardMeaning(
+        "Semoga Dia, yang kerana-Nya engkau mencintaiku, mencintaimu pula.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Да полюбит тебя Тот, ради Которого ты полюбил меня!",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Beni kendisi için sevmiş olduğun Allah da seni sevsin.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "تم سے بھی وہ ذات محبت کرے، جس کی خاطر تم مجھ سے محبت کرتے ہو۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "64",
+    arabic: "آمِينَ وَلَكَ بِمِثْلٍ",
+    sourceLineAr: "رواه مسلم ٢٧٣٣",
+    sourceLineEn: "Muslim 2733",
+    kind: WordingKind.hadith,
+    grading: "Sahih",
+    about: {
+      "ar": "يقولها الملَك لمن دعا لأخيه بظهر الغيب",
+      "en": "What the angel says when you pray for someone who is away",
+      "bn": "অনুপস্থিত ভাইয়ের জন্য দোয়া করলে ফেরেশতা যা বলেন",
+      "de": "Was der Engel sagt, wenn du für einen Abwesenden betest",
+      "es": "Lo que dice el ángel cuando pides por alguien ausente",
+      "fr": "Ce que dit l’ange quand tu pries pour un absent",
+      "ms": "Ucapan malaikat apabila engkau mendoakan orang yang jauh",
+      "ru": "Слова ангела, когда ты молишься за отсутствующего",
+      "tr": "Yanında olmayan birine dua edince meleğin dediği",
+      "ur": "غائب بھائی کے لیے دعا کرنے پر فرشتے کے الفاظ",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "Amen, and likewise to you.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "আমীন এবং তোমার জন্যও অবিকল তাই।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "Amen, und dir das Gleiche.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "¡Amín y para ti lo mismo!",
+        Review.hadeethEnc,
+      ),
+      "fr": CardMeaning(
+        "Âmîn, et à toi de même.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Amin, dan bagimu seperti itu juga.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Аминь! И тебе то же самое.",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Âmîn, sana da aynısı olsun.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "آمین، اور تیرے لیے بھی اس کی مثل ہو۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "65",
+    arabic: "يَرْحَمُكَ اللَّهُ\nيَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ",
+    sourceLineAr: "رواه البخاري ٦٢٢٤",
+    sourceLineEn: "al-Bukhari 6224",
+    kind: WordingKind.hadith,
+    grading: "Sahih",
+    about: {
+      "ar": "لمن عطس، ثم جوابه",
+      "en": "To the one who sneezes, then the answer",
+      "bn": "হাঁচিদাতার জন্য, তারপর তার উত্তর",
+      "de": "Für den, der niest, dann seine Antwort",
+      "es": "A quien estornuda, y luego su respuesta",
+      "fr": "À celui qui éternue, puis sa réponse",
+      "ms": "Kepada orang yang bersin, kemudian jawapannya",
+      "ru": "Чихнувшему, затем его ответ",
+      "tr": "Hapşırana, sonra onun cevabı",
+      "ur": "چھینکنے والے کے لیے، پھر اس کا جواب",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "May Allah have mercy on you.\nMay Allah guide you and grant you well being.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "আল্লাহ তোমার প্রতি রহম করুন।\nআল্লাহ তোমাদের হেদায়েত দিন এবং তোমাদের অবস্থা সংশোধন করে দিন।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Möge Allah sich deiner erbarmen.\nMöge Allah euch rechtleiten und eure Lage bessern.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Que Al-lah tenga misericordia de ti.\nQue Al-lah os guíe y mejore vuestro estado.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Qu'Allah te fasse miséricorde !\nQu'Allah vous guide et améliore votre situation.",
+        Review.hadeethEnc,
+      ),
+      "ms": CardMeaning(
+        "Semoga Allah merahmatimu.\nSemoga Allah memberi petunjuk kepada kamu dan memperbaiki keadaan kamu.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Да помилует тебя Аллах!\nДа поведет вас Аллах правильным путем и да приведёт Он в порядок ваши дела!",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Allah sana merhamet etsin.\nAllah size hidayet versin ve hâlinizi düzeltsin.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "اللہ تم پر رحم فرمائے۔\nاللہ تمھیں ہدایت دے اور تمھارے حالات درست فرمائے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "66",
+    arabic: "اللَّهُمَّ صَيِّبًا نَافِعًا",
+    sourceLineAr: "رواه البخاري ١٠٣٢",
+    sourceLineEn: "al-Bukhari 1032",
+    kind: WordingKind.hadith,
+    grading: "Sahih",
+    about: {
+      "ar": "عند نزول المطر",
+      "en": "When you see the rain",
+      "bn": "বৃষ্টি দেখলে",
+      "de": "Wenn du den Regen siehst",
+      "es": "Al ver la lluvia",
+      "fr": "Quand tu vois la pluie",
+      "ms": "Ketika melihat hujan",
+      "ru": "Когда видишь дождь",
+      "tr": "Yağmuru görünce",
+      "ur": "بارش دیکھ کر",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "O Allah! Let it be a strong fruitful rain.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "হে আল্লাহ! একে উপকারী বৃষ্টি করুন।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "O Allah, lass es einen nützlichen Regen sein.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "¡Oh Al-lah! Que sea una lluvia beneficiosa.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Ô Allah, fais-en une pluie bénéfique.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Ya Allah, jadikanlah ia hujan yang bermanfaat.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "О Аллах, пусть это будет полезный дождь.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Allah’ım! Bunu faydalı bir yağmur eyle.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "اے اللہ! اسے نفع بخش بارش بنا دے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "66b",
+    arabic: "مُطِرْنَا بِفَضْلِ اللَّهِ وَرَحْمَتِهِ",
+    sourceLineAr: "متفق عليه",
+    sourceLineEn: "al-Bukhari and Muslim",
+    kind: WordingKind.hadith,
+    grading: "Sahih (agreed upon)",
+    about: {
+      "ar": "بعد نزول المطر",
+      "en": "After the rain",
+      "bn": "বৃষ্টির পরে",
+      "de": "Nach dem Regen",
+      "es": "Después de la lluvia",
+      "fr": "Après la pluie",
+      "ms": "Selepas hujan",
+      "ru": "После дождя",
+      "tr": "Yağmurdan sonra",
+      "ur": "بارش کے بعد",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "We were given rain by the grace of Allah and His mercy.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "আল্লাহর অনুগ্রহ ও তাঁর রহমতে আমাদের ওপর বৃষ্টি হয়েছে।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Durch die Huld Allahs und Seine Barmherzigkeit haben wir Regen bekommen.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Hemos recibido la lluvia por el favor de Al-lah y Su misericordia.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Nous avons reçu la pluie par la grâce d’Allah et Sa miséricorde.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Kami dikurniakan hujan dengan limpah kurnia Allah dan rahmat-Nya.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Нам был ниспослан дождь по щедрости Аллаха и Его милости.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Allah’ın lütfu ve rahmetiyle bize yağmur yağdı.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "اللہ کے فضل اور اس کی رحمت سے ہم پر بارش ہوئی۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "67",
+    arabic: "اللَّهُمَّ أَهْلِلْهُ عَلَيْنَا بِالْيُمْنِ وَالإِيمَانِ وَالسَّلاَمَةِ وَالإِسْلاَمِ رَبِّي وَرَبُّكَ اللَّهُ",
+    sourceLineAr: "رواه الترمذي ٣٤٥١",
+    sourceLineEn: "al-Tirmidhi 3451",
+    kind: WordingKind.hadith,
+    grading: "Hasan gharib (al-Tirmidhi); sahih (al-Albani); weak (Zubair Ali Zai)",
+    about: {
+      "ar": "عند رؤية الهلال",
+      "en": "When you see the crescent",
+      "bn": "নতুন চাঁদ দেখলে",
+      "de": "Wenn du die Mondsichel siehst",
+      "es": "Al ver la luna creciente",
+      "fr": "Quand tu vois le croissant",
+      "ms": "Ketika melihat anak bulan",
+      "ru": "Когда видишь молодой месяц",
+      "tr": "Hilali görünce",
+      "ur": "نیا چاند دیکھ کر",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "O Allah, bring it over us with blessing and faith, and security and Islam. My Lord and your Lord is Allah.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "হে আল্লাহ! একে আমাদের ওপর উদিত করুন বরকত ও ঈমান, নিরাপত্তা ও ইসলামের সাথে। আমার রব ও তোমার রব আল্লাহ।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "O Allah, lass ihn über uns aufgehen mit Segen und Glauben, mit Sicherheit und Islam. Mein Herr und dein Herr ist Allah.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "¡Oh Al-lah! Haz que aparezca sobre nosotros con bendición y fe, con seguridad e islam. Mi Señor y tu Señor es Al-lah.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Ô Allah, fais-le apparaître sur nous avec la bénédiction et la foi, la sécurité et l’islam. Mon Seigneur et ton Seigneur est Allah.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Ya Allah, terbitkanlah ia ke atas kami dengan keberkatan dan iman, kesejahteraan dan Islam. Tuhanku dan Tuhanmu ialah Allah.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "О Аллах, пусть он взойдёт над нами с благодатью и верой, с благополучием и исламом. Мой Господь и твой Господь — Аллах.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Allah’ım! Onu üzerimize bereket ve imanla, selamet ve İslam’la doğur. Benim Rabbim de senin Rabbin de Allah’tır.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "اے اللہ! اسے ہم پر برکت اور ایمان، سلامتی اور اسلام کے ساتھ طلوع فرما۔ میرا رب اور تیرا رب اللہ ہے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "68",
+    arabic: "سُبْحَانَ الَّذِي يُسَبِّحُ الرَّعْدُ بِحَمْدِهِ وَالْمَلائِكَةُ مِنْ خِيفَتِهِ",
+    sourceLineAr: "الأدب المفرد ٧٢٣",
+    sourceLineEn: "al-Adab al-Mufrad 723",
+    kind: WordingKind.athar,
+    grading: "Athar, sahih chain (an-Nawawi, al-Albani)",
+    quotedPartOf: true,
+    about: {
+      "ar": "كان ابن الزبير رضي الله عنهما يقولها إذا سمع الرعد",
+      "en": "The Companion Ibn az-Zubayr, on hearing thunder",
+      "bn": "সাহাবি ইবনুয যুবাইর রা., বজ্রধ্বনি শুনলে",
+      "de": "Der Gefährte Ibn az-Zubair, wenn er Donner hörte",
+      "es": "El compañero Ibn az-Zubair, al oír el trueno",
+      "fr": "Le Compagnon Ibn az-Zubayr, en entendant le tonnerre",
+      "ms": "Sahabat Ibn az-Zubair, ketika mendengar guruh",
+      "ru": "Сподвижник Ибн аз-Зубайр — услышав гром",
+      "tr": "Sahabi İbnü’z-Zübeyr, gök gürültüsünü duyunca",
+      "ur": "صحابی ابن الزبیر رضی اللہ عنہما، گرج سن کر",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "Glory be to Him whom the thunder glorifies with His praise, and the angels too, out of fear of Him.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "পবিত্র সেই সত্তা, বজ্র যাঁর প্রশংসাসহ পবিত্রতা ঘোষণা করে এবং ফেরেশতাগণও তাঁর ভয়ে।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Gepriesen sei Er, Den der Donner mit Seinem Lob preist und auch die Engel aus Furcht vor Ihm.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Gloria a Aquel a Quien el trueno glorifica con Su alabanza, y también los ángeles, por temor a Él.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Gloire à Celui que le tonnerre glorifie par Sa louange, ainsi que les anges, par crainte de Lui.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Maha Suci Dia yang guruh bertasbih dengan memuji-Nya, dan para malaikat juga kerana takut kepada-Nya.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Пречист Тот, Кого гром прославляет хвалой, и ангелы тоже — из страха перед Ним.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Gök gürültüsünün hamd ile, meleklerin de korkusundan tesbih ettiği Allah her eksiklikten uzaktır.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "پاک ہے وہ ذات جس کی گرج حمد کے ساتھ تسبیح کرتی ہے اور فرشتے بھی اس کے خوف سے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "69",
+    arabic: "إِذَا مَرِضَ الْعَبْدُ أَوْ سَافَرَ كُتِبَ لَهُ مِثْلُ مَا كَانَ يَعْمَلُ مُقِيمًا صَحِيحًا",
+    sourceLineAr: "رواه البخاري ٢٩٩٦",
+    sourceLineEn: "al-Bukhari 2996",
+    kind: WordingKind.hadith,
+    grading: "Sahih",
+    meanings: {
+      "en": CardMeaning(
+        "If a person falls ill or travels, he shall be credited with whatever good deeds he used to perform while being at home and in good health.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "যখন বান্দা অসুস্থ হয় কিংবা সফরে থাকে, তখন তার জন্য তা-ই লেখা হয়, যা সে স্বগৃহে অবস্থানকালে সুস্থ অবস্থায় আমল করত।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "Erkrankt der Diener oder verreist, erhält er denselben Lohn gutgeschrieben wie für das, was er zu tun pflegte, als er gesund und sesshaft war.",
+        Review.hadeethEnc,
+      ),
+      "es": CardMeaning(
+        "Cuando un siervo se enferma o viaja, se le sigue registrando lo que hacía cuando estaba en su lugar de residencia y gozaba de salud.",
+        Review.hadeethEnc,
+      ),
+      "fr": CardMeaning(
+        "Lorsque le serviteur est malade ou en voyage, il lui est écrit l'équivalent de ce qu'il faisait lorsqu'il était résident et en bonne santé !",
+        Review.hadeethEnc,
+      ),
+      "ms": CardMeaning(
+        "Apabila seorang hamba sakit atau dalam perjalanan, maka akan dicatatkan untuknya (pahala) seumpama amalan yang biasa dilakukannya ketika dia menetap dan sihat.",
+        Review.hadeethEnc,
+      ),
+      "ru": CardMeaning(
+        "Когда раб Аллаха болеет или находится в пути, ему записывается совершение того же, что он обычно делал в месте постоянного проживания, будучи здоровым.",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Bir kimse hastalanır veya yolculuğa çıktığından dolayı sürekli yaptığı ibadetleri yapamazsa, sağlıklı ve mukim iken yaptığı amellerin sevabı gibi kendisine sevap yazılır.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "بندہ جب بیمار ہوتا ہے یا سفر کرتا ہے، تو اس کے لیے ان عبادتوں کا ثواب لکھ دیا جاتا ہے، جنھیں وہ حالتِ اقامت یا صحت میں ادا کیا کرتا تھا۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "70",
+    arabic: "اللَّهُمَّ اكْفِنِي بِحَلاَلِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+    sourceLineAr: "رواه الترمذي ٣٥٦٣",
+    sourceLineEn: "al-Tirmidhi 3563",
+    kind: WordingKind.hadith,
+    grading: "Hasan (al-Tirmidhi, al-Albani)",
+    meanings: {
+      "en": CardMeaning(
+        "O Allah, suffice me with what You have made lawful against what You have made unlawful, and make me with Your bounty in no need of anyone besides You.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "হে আল্লাহ! তোমার হালালের মাধ্যমে আমাকে তোমার হারাম হতে বিরত রাখ বা দূরে রাখ এবং তোমার দয়ায় তুমি ব্যতীত অন্যের মুখাপেক্ষী হওয়া হতে আমাকে আত্মনির্ভরশীল কর।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "O Allah, lass mir das von Dir Erlaubte genügen, sodass ich das von Dir Verbotene nicht brauche, und mache mich durch Deine Huld unabhängig von allen außer Dir.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "¡Oh Al-lah! Haz que me baste lo que has hecho lícito y no necesite lo que has prohibido, y por Tu favor haz que no necesite a nadie más que a Ti.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Ô Allah, fais que ce que Tu as rendu licite me suffise et me détourne de ce que Tu as interdit, et par Ta grâce, fais que je n’aie besoin de personne d’autre que Toi.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Ya Allah, cukupkanlah aku dengan yang halal daripada-Mu sehingga aku tidak memerlukan yang haram, dan kayakanlah aku dengan kurniaan-Mu sehingga aku tidak memerlukan selain-Mu.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "О Аллах, даруй мне достаточно дозволенного Тобою, дабы мне не было потребности в запрещённом Тобою, и избавь меня по милости Твоей от потребности в ком-либо, кроме Тебя.",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Allah’ım! Helalinle yetindirerek beni haramından koru ve lütfunla beni Senden başkasına muhtaç etme.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "اے اللہ! جن اشیاء کو تو نے حرام کیا ان سے بچاتے ہوئے اپنی حلال کردہ اشیاء کو میرے لیے کافی کر دے اور اپنے فضل سے مجھے اپنے سوا ہر کسی سے بے نیاز کردے۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "71",
+    arabic: "لَلَّهُ أَرْحَمُ بِعِبَادِهِ مِنْ هَذِهِ بِوَلَدِهَا",
+    sourceLineAr: "متفق عليه",
+    sourceLineEn: "al-Bukhari and Muslim",
+    kind: WordingKind.hadith,
+    grading: "Sahih (agreed upon)",
+    about: {
+      "ar": "قالها النبي ﷺ حين رأى أمًّا تضمّ صبيًّا",
+      "en": "The Prophet ﷺ, on seeing a mother hold a child",
+      "bn": "নবী ﷺ, এক মাকে শিশু বুকে জড়াতে দেখে",
+      "de": "Der Prophet ﷺ, als eine Mutter ein Kind an sich drückte",
+      "es": "El Profeta ﷺ, al ver a una madre abrazar a un niño",
+      "fr": "Le Prophète ﷺ, en voyant une mère serrer un enfant",
+      "ms": "Nabi ﷺ, ketika melihat seorang ibu mendakap anak",
+      "ru": "Пророк ﷺ — увидев мать, прижавшую ребёнка",
+      "tr": "Peygamber ﷺ, çocuğu bağrına basan bir anneyi görünce",
+      "ur": "نبی ﷺ، ایک ماں کو بچہ سینے سے لگاتے دیکھ کر",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "Indeed, Allah is more merciful to His servants than this [woman] is to her child.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "এ স্ত্রীলোকটি তার সন্তানের উপর যতটা দয়ালু, আল্লাহ তাঁর বান্দার উপর তার চেয়েও অনেক বেশি দয়ালু।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "Wahrlich, Allah ist barmherziger zu Seinen Dienern als diese Frau zu ihrem Kind.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Al-lah es más misericordioso con sus siervos que esa mujer con su hijo.",
+        Review.hadeethEnc,
+      ),
+      "fr": CardMeaning(
+        "Certes, Allah est plus miséricordieux envers Ses serviteurs que cette femme envers son enfant.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Sesungguhnya Allah lebih penyayang terhadap hamba-hamba-Nya daripada wanita ini terhadap anaknya.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Поистине, Аллах сострадательнее и милостивее к Своим рабам, чем эта женщина к своему ребёнку.",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Allah’ın kullarına olan merhameti, bu kadının çocuğuna olan merhametinden daha büyüktür.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "بے شک اللہ اپنے بندوں پر اس سے زیادہ مہربان ہے جتنی یہ عورت اپنے بچے پر مہربان ہے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "72",
+    arabic: "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ",
+    sourceLineAr: "رواه البخاري ٦٣٨٢",
+    sourceLineEn: "al-Bukhari 6382",
+    kind: WordingKind.hadith,
+    grading: "Sahih",
+    quotedPartOf: true,
+    about: {
+      "ar": "أول دعاء الاستخارة، بعد صلاة ركعتين",
+      "en": "The opening of the istikharah du’a, after two rak’ahs",
+      "bn": "ইস্তিখারার দোয়ার শুরু, দুই রাকাত সালাতের পর",
+      "de": "Beginn des Istikhara-Bittgebets, nach zwei Rakʿas",
+      "es": "Inicio de la súplica de la istijara, tras dos rakas",
+      "fr": "Début de l’invocation de l’istikhara, après deux rak‘as",
+      "ms": "Permulaan doa istikharah, selepas dua rakaat",
+      "ru": "Начало мольбы истихара, после двух ракаатов",
+      "tr": "İstihare duasının başı, iki rekât namazdan sonra",
+      "ur": "دعائے استخارہ کی ابتدا، دو رکعت نماز کے بعد",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "O Allah, I consult You for Your knowledge, and I seek strength from You for Your power, and I ask You of Your great bounty.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "হে আল্লাহ! নিশ্চয় আমি আপনার নিকট আপনার ইলমের উসিলায় কল্যাণ প্রার্থনা করছি। আপনার কুদরতের উসিলায় শক্তি প্রার্থনা করছি এবং আপনার বিরাট অনুগ্রহ থেকে ভিক্ষা যাচনা করছি।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "O Allah, ich bitte Dich durch Dein Wissen um das Beste, ich bitte Dich durch Deine Macht um Kraft, und ich bitte Dich um etwas von Deiner gewaltigen Huld.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "¡Oh Al-lah! Te pido por Tu conocimiento que me guíes a lo mejor, Te pido fuerza por Tu poder, y Te pido de Tu inmenso favor.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Ô Allah, je Te demande par Ta science de me guider vers le meilleur, je Te demande la force par Ta puissance, et je Te demande de Ta grâce immense.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Ya Allah, sesungguhnya aku memohon pilihan yang terbaik dengan ilmu-Mu, aku memohon kemampuan dengan kekuasaan-Mu, dan aku memohon daripada limpah kurnia-Mu yang agung.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "О, Аллах! Поистине, я прошу Тебя о благе через Твоё знание и о способности через Твоё Могущество и прошу из Твоей великой милости.",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Allah’ım! Senin ilmine güvenerek senden hayırlısını istiyor ve senin kudretine sığınarak senden güç diliyorum. Senin o muazzam lütfundan ihsan buyurmanı niyaz ederim.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "اے اللہ ! میں تجھ سے بھلائی مانگتا ہوں تیرے علم کے واسطہ سے، تجھ سے قدرت مانگتا ہوں تیری قدرت کے واسطہ سے اور تیرا فضلِ عظیم چاہتا ہوں۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "73",
+    arabic: "إِنَّ الْعَيْنَ تَدْمَعُ، وَالْقَلْبَ يَحْزَنُ، وَلاَ نَقُولُ إِلاَّ مَا يَرْضَى رَبُّنَا",
+    sourceLineAr: "رواه البخاري ١٣٠٣",
+    sourceLineEn: "al-Bukhari 1303",
+    kind: WordingKind.hadith,
+    grading: "Sahih",
+    quotedPartOf: true,
+    about: {
+      "ar": "قالها النبي ﷺ عند وفاة ابنه إبراهيم",
+      "en": "The Prophet ﷺ, when his son Ibrahim was dying",
+      "bn": "নবী ﷺ, তাঁর ছেলে ইবরাহিমের মৃত্যুর সময়",
+      "de": "Der Prophet ﷺ, als sein Sohn Ibrahim starb",
+      "es": "El Profeta ﷺ, cuando moría su hijo Ibrahim",
+      "fr": "Le Prophète ﷺ, à la mort de son fils Ibrahim",
+      "ms": "Nabi ﷺ, ketika kewafatan putera baginda Ibrahim",
+      "ru": "Пророк ﷺ — когда умирал его сын Ибрахим",
+      "tr": "Peygamber ﷺ, oğlu İbrahim vefat ederken",
+      "ur": "نبی ﷺ، اپنے بیٹے ابراہیم کی وفات پر",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "Indeed, the eyes shed tears and the heart is grieved, and we do not say except what pleases our Lord.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "চোখ অশ্রুপাত করছে এবং অন্তর দুঃখিত হচ্ছে, তবে আমরা সে কথাই বলব, যা আল্লাহকে সন্তুষ্ট করবে।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "Das Auge weint und das Herz ist traurig, doch wir sagen nur, was unserem Herrn gefällt.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Ciertamente el ojo derrama lágrimas y el corazón se entristece, y no decimos sino lo que satisface a nuestro Señor.",
+        Review.hadeethEnc,
+      ),
+      "fr": CardMeaning(
+        "L’œil pleure, le cœur s’attriste, mais nous ne disons que ce qui satisfait notre Seigneur !",
+        Review.hadeethEnc,
+      ),
+      "ms": CardMeaning(
+        "Sesungguhnya mata menitiskan air mata dan hati berasa sedih, dan kami tidak mengucapkan melainkan apa yang diredai Tuhan kami.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Поистине, глаза плачут, а сердце печалится, но мы не говорим ничего, кроме угодного нашему Господу!",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Şüphesiz göz ağlar, kalp de mahzun olur. Biz ise, Rabbimizin razı olacağı sözden başka söz söylemeyiz.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "آنکھوں سے آنسو جاری ہیں اور دل غم سے نڈھال ہے پر زبان سے ہم وہی کہیں گے جو ہمارے پروردگار کو پسند ہے۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "74",
+    arabic: "إِنَّ الرَّجُلَ لَتُرْفَعُ دَرَجَتُهُ فِي الْجَنَّةِ فَيَقُولُ أَنَّى هَذَا فَيُقَالُ بِاسْتِغْفَارِ وَلَدِكَ لَكَ",
+    sourceLineAr: "رواه ابن ماجه ٣٦٦٠",
+    sourceLineEn: "Ibn Majah 3660",
+    kind: WordingKind.hadith,
+    grading: "Hasan (al-Albani, Zubair Ali Zai); graders differ",
+    meanings: {
+      "en": CardMeaning(
+        "A man will be raised in rank in Paradise and will say, “Where is this from?” It will be said, “From your child’s prayer for your forgiveness.”",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "জান্নাতে মানুষের মর্যাদা উঁচু করা হবে। তখন সে বলবে, ‘এটা কোথা থেকে?’ বলা হবে, ‘তোমার জন্য তোমার সন্তানের ক্ষমা প্রার্থনার কারণে।’",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Ein Mann wird im Paradies im Rang erhöht und sagt: „Woher kommt das?“ Da wird gesagt: „Weil dein Kind für dich um Vergebung gebeten hat.“",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "A un hombre se le elevará de grado en el Paraíso y dirá: «¿De dónde viene esto?». Se le dirá: «Del perdón que tu hijo pidió para ti».",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Un homme sera élevé en degré au Paradis et dira : « D’où cela vient-il ? » On lui dira : « Du pardon que ton enfant a demandé pour toi. »",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Seseorang akan diangkat darjatnya di syurga, lalu dia bertanya, “Dari manakah ini?” Maka dikatakan, “Dengan istighfar anakmu untukmu.”",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Человеку будет возвышена степень в Раю, и он спросит: «Откуда это?» Ему скажут: «Благодаря тому, что твой ребёнок просил для тебя прощения».",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Kişinin cennetteki derecesi yükseltilir, o da “Bu nereden?” der. Ona, “Çocuğunun senin için bağışlanma dilemesi sayesinde” denilir.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "جنت میں آدمی کا درجہ بلند کیا جائے گا تو وہ کہے گا: ”یہ کہاں سے ہے؟“ کہا جائے گا: ”تمہارے لیے تمہاری اولاد کے استغفار کی وجہ سے۔“",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "75",
+    arabic: "اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ وَأَكْرِمْ نُزُلَهُ وَوَسِّعْ مُدْخَلَهُ",
+    sourceLineAr: "رواه مسلم ٩٦٣",
+    sourceLineEn: "Muslim 963",
+    kind: WordingKind.hadith,
+    grading: "Sahih",
+    quotedPartOf: true,
+    about: {
+      "ar": "من دعاء صلاة الجنازة",
+      "en": "From the du’a of the funeral prayer",
+      "bn": "জানাজার সালাতের দোয়া থেকে",
+      "de": "Aus dem Bittgebet des Totengebets",
+      "es": "De la súplica de la oración fúnebre",
+      "fr": "De l’invocation de la prière funéraire",
+      "ms": "Daripada doa solat jenazah",
+      "ru": "Из мольбы погребальной молитвы",
+      "tr": "Cenaze namazının duasından",
+      "ur": "نمازِ جنازہ کی دعا سے",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "O Allah! Forgive him, have mercy upon him, give him peace and absolve him. Receive him with honour and make his grave spacious.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "হে আল্লাহ! তাকে ক্ষমা করুন, তার প্রতি রহম করুন, তাকে নিরাপদ রাখুন ও মার্জনা করুন, তার আতিথেয়তা সম্মানজনক করুন এবং তার প্রবেশস্থল প্রশস্ত করুন।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "O Allah, vergib ihm, erbarme Dich seiner, bewahre ihn und verzeihe ihm; nimm ihn ehrenvoll auf und mache seinen Eingang weit.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "¡Oh Al-lah! Perdónalo, ten misericordia de él, dale bienestar y absuélvelo; acógelo con honor y ensancha su entrada.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Ô Allah, pardonne-lui, fais-lui miséricorde, préserve-le et absous-le ; accueille-le avec honneur et élargis son entrée.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Ya Allah, ampunilah dia, rahmatilah dia, sejahterakanlah dia dan maafkanlah dia; muliakanlah tempat singgahnya dan luaskanlah tempat masuknya.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "О Аллах, прости его, помилуй его, избавь его от мучений и извини его; окажи ему достойный приём и сделай его могилу просторной.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Allah’ım! Onu bağışla, ona merhamet et, ona afiyet ver ve onu affet; onu ikramla karşıla ve kabrini genişlet.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "اے اللہ! اسے بخش دے، اس پر رحم فرما، اسے عافیت دے اور اسے معاف کر دے، اس کی باعزت مہمانی فرما اور اس کی قبر کشادہ کر دے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "75b",
+    arabic: "اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا، وَصَغِيرِنَا وَكَبِيرِنَا، وَذَكَرِنَا وَأُنْثَانَا، وَشَاهِدِنَا وَغَائِبِنَا",
+    sourceLineAr: "رواه أبو داود ٣٢٠١",
+    sourceLineEn: "Abu Dawud 3201",
+    kind: WordingKind.hadith,
+    grading: "Sahih (HadeethEnc)",
+    quotedPartOf: true,
+    about: {
+      "ar": "من دعاء صلاة الجنازة",
+      "en": "From the du’a of the funeral prayer",
+      "bn": "জানাজার সালাতের দোয়া থেকে",
+      "de": "Aus dem Bittgebet des Totengebets",
+      "es": "De la súplica de la oración fúnebre",
+      "fr": "De l’invocation de la prière funéraire",
+      "ms": "Daripada doa solat jenazah",
+      "ru": "Из мольбы погребальной молитвы",
+      "tr": "Cenaze namazının duasından",
+      "ur": "نمازِ جنازہ کی دعا سے",
+    },
+    meanings: {
+      "en": CardMeaning(
+        "O Allah, forgive those of us who are living and those of us who are dead, those of us who are young and those who are old, those of us who are males and those who are females, and those of us who are present and those who are absent.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "হে আল্লাহ! আমাদের জীবিত-মৃত, ছোট-বড়, নারী-পুরুষ, উপস্থিত ও অনুপস্থিত নির্বিশেষে সকলকে ক্ষমা করুন।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "O Allah, vergib unseren Lebenden und unseren Toten, unseren Jungen und unseren Alten, unseren Männern und unseren Frauen, unseren Anwesenden und unseren Abwesenden.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Al-lah, perdona tanto a nuestros vivos como a nuestros muertos, a nuestros pequeños y a nuestros mayores, a nuestros varones y a nuestras hembras, a los presentes y a los ausentes.",
+        Review.hadeethEnc,
+      ),
+      "fr": CardMeaning(
+        "Ô Allah ! Pardonne à ceux parmi nous qui sont encore vivants ainsi qu'à nos morts, à nos jeunes ainsi qu'à nos personnes âgées, à nos hommes ainsi qu'à nos femmes, aux personnes présentes ainsi qu'à celles qui sont absentes.",
+        Review.hadeethEnc,
+      ),
+      "ms": CardMeaning(
+        "Ya Allah, ampunilah yang hidup dan yang mati antara kami, yang kecil dan yang besar, yang lelaki dan yang perempuan, yang hadir dan yang tidak hadir.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "О Аллах, прости нашим живым и мёртвым, малым и старым, мужчинам и женщинам, присутствующим и отсутствующим.",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Allahım! Dirilerimizi ve ölülerimizi, küçüklerimizi ve büyüklerimizi, erkeklerimizi ve kadınlarımızı, burada bulunanlarımızı ve bulunmayanlarımızı bağışla!",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "اے اللہ! ہمارے زندہ اور مردہ کو، ہمارے چھوٹے اور بڑے کو، ہمارے مردوں اور عورتوں کو، ہمارے حاضر اور غائب سب کو بخش دے۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "76",
+    arabic: "يُقَالُ لِصَاحِبِ الْقُرْآنِ اقْرَأْ وَارْتَقِ وَرَتِّلْ كَمَا كُنْتَ تُرَتِّلُ فِي الدُّنْيَا فَإِنَّ مَنْزِلَكَ عِنْدَ آخِرِ آيَةٍ تَقْرَؤُهَا",
+    sourceLineAr: "رواه أبو داود ١٤٦٤ والترمذي ٢٩١٤",
+    sourceLineEn: "Abu Dawud 1464, al-Tirmidhi 2914",
+    kind: WordingKind.hadith,
+    grading: "Hasan sahih (al-Tirmidhi, al-Albani)",
+    meanings: {
+      "en": CardMeaning(
+        "It will be said to the one devoted to the Qur’an: Read, ascend, and recite with deliberation as you used to recite in the world. Your rank will be at the last verse you recite.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "কুরআনের ধারককে বলা হবে: তুমি পাঠ কর এবং উপরে উঠতে থাক। তারতীল সহকারে সুন্দর করে পাঠ করবে যেভাবে তুমি দুনিয়াতে তারতীল সহকারে সুন্দর করে পাঠ করতে। নিশ্চয় তোমার সর্বশেষ পাঠকৃত আয়াতের স্থানেই তোমার আবাসস্থল।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "Es wird zum Träger/Gefährten des Quran gesagt: ›Lies, steige empor und rezitiere, wie du im Diesseits zu rezitieren pflegtest, denn deine Stufe ist beim letzten Vers, den du liest.‹",
+        Review.hadeethEnc,
+      ),
+      "es": CardMeaning(
+        "Se le dirá al devoto del Corán: Lee, asciende y recita como solías recitar en el mundo. Tu rango estará en el último verso que recites.",
+        Review.hadeethEnc,
+      ),
+      "fr": CardMeaning(
+        "On dira au compagnon du Coran : \"Lis et monte ! Récite comme tu récitais en ce bas monde ! Ta position sera là où tu te trouves lors du dernier verset que tu récites !\"",
+        Review.hadeethEnc,
+      ),
+      "ms": CardMeaning(
+        "Dikatakan kepada sahabat al-Quran: Bacalah dan naiklah, serta bacalah al-Quran dengan tartil sepertimana kamu membacanya dengan tartil di dunia. Sesungguhnya kedudukanmu adalah pada ayat terakhir yang kamu baca.",
+        Review.hadeethEnc,
+      ),
+      "ru": CardMeaning(
+        "Знающему Коран будет сказано [в Судный день]: “Читай и возвышайся. Читай размеренно и хорошо, как читал ты в земной жизни, и место твоё будет там, где прочтёшь ты последний аят”.",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Her zaman Kur’an okuyan kimseye: Oku ve yüksel, dünyada tertil ile okuduğun gibi burada da tertil ile oku. Şüphesiz senin merteben, okuduğun son ayete kadardır, denilecektir.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "صاحب قرآن سے کہا جائے گا کہ پڑھتا جا اور چڑھتا جا اور اسی طرح ٹھہر ٹھہر کر پڑھ، جیسے کہ دنیا میں پڑھا کرتا تھا۔ جہاں آخری آیت ختم کرے گا، وہیں تیری منزل ہوگی۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
+  CardWording(
+    id: "77",
+    arabic: "مَنْ حَجَّ لِلهِ فَلَمْ يَرْفُثْ وَلَمْ يَفْسُقْ رَجَعَ كَيَوْمِ وَلَدَتْهُ أُمُّهُ",
+    sourceLineAr: "متفق عليه",
+    sourceLineEn: "al-Bukhari and Muslim",
+    kind: WordingKind.hadith,
+    grading: "Sahih (agreed upon)",
+    meanings: {
+      "en": CardMeaning(
+        "Whoever performs Hajj for Allah, and speaks no indecency and does no wrong, returns as he was on the day his mother gave birth to him.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "যে ব্যক্তি আল্লাহর উদ্দেশ্যে হজ্জ পালন করলো এবং অশালীন কথা-কর্ম ও গুনাহ থেকে বিরত রইল, সে এমনভাবে (নিষ্পাপ অবস্থায়) ফিরে যাবে, যেন তার মা তাকে ঐদিনে প্রসব করেছে।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "Wer den Hadsch für Allah vollzieht und dabei weder Unzüchtiges noch Frevelhaftes tut, kehrt zurück wie an dem Tag, an dem seine Mutter ihn gebar.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "Quien peregrina por Al-lah y no comete obscenidades ni transgresiones vuelve a su hogar como su madre lo dio a luz (libre de pecado).",
+        Review.hadeethEnc,
+      ),
+      "fr": CardMeaning(
+        "Quiconque accomplit le Hajj pour Allah, sans indécence ni désobéissance, revient comme au jour où sa mère l’a mis au monde.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Sesiapa yang mengerjakan haji kerana Allah dan tidak berkata buruk, dan tidak melakukan maksiat, maka dia kembali seperti hari dilahirkan oleh ibunya.",
+        Review.hadeethEnc,
+      ),
+      "ru": CardMeaning(
+        "Кто совершил хадж ради Аллаха, не совершая ничего непристойного и греховного, тот вернётся таким [же чистым от грехов], каким был он в тот день, когда его родила мать.",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "Kim Allah için hacceder de rafesten uzak durur ve büyük günah işlemezse, hacdan annesinden doğduğu günkü gibi (günahsız) olarak döner.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "جس نے اللہ کے لیے حج کیا اور اس میں نہ کوئی بے حیائی کی اور نہ گناہ، وہ ایسے لوٹتا ہے جیسے اس دن تھا جس دن اس کی ماں نے اسے جنا تھا۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "78",
+    arabic: "إِنَّكَ لَنْ تَدَعَ شَيْئًا لِلَّهِ عَزَّ وَجَلَّ إِلَّا بَدَّلَكَ اللَّهُ بِهِ مَا هُوَ خَيْرٌ لَكَ مِنْهُ",
+    sourceLineAr: "رواه أحمد ٢٣٠٧٤",
+    sourceLineEn: "Ahmad 23074",
+    kind: WordingKind.hadith,
+    grading: "Sahih chain (Arna'ut, al-Albani)",
+    meanings: {
+      "en": CardMeaning(
+        "You will not leave anything for the sake of Allah, the Mighty and Majestic, but that Allah will replace it for you with something better for you.",
+        Review.draft,
+      ),
+      "bn": CardMeaning(
+        "তুমি মহান ও পরাক্রমশালী আল্লাহর জন্য যা কিছুই ছেড়ে দেবে, আল্লাহ তার বদলে তোমাকে তোমার জন্য আরও উত্তম কিছু দেবেন।",
+        Review.draft,
+      ),
+      "de": CardMeaning(
+        "Du wirst nichts um Allahs willen, des Mächtigen und Erhabenen, aufgeben, ohne dass Allah es dir durch etwas ersetzt, das besser für dich ist.",
+        Review.draft,
+      ),
+      "es": CardMeaning(
+        "No dejarás nada por Al-lah, Poderoso y Majestuoso, sin que Al-lah te lo cambie por algo mejor para ti.",
+        Review.draft,
+      ),
+      "fr": CardMeaning(
+        "Tu ne délaisseras rien pour Allah, le Puissant et Majestueux, sans qu’Allah ne te le remplace par quelque chose de meilleur pour toi.",
+        Review.draft,
+      ),
+      "ms": CardMeaning(
+        "Sesungguhnya tidaklah engkau meninggalkan sesuatu kerana Allah Azza wa Jalla, melainkan Allah menggantikannya untukmu dengan sesuatu yang lebih baik bagimu.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Что бы ты ни оставил ради Аллаха, Могучего и Великого, Аллах непременно заменит тебе это тем, что лучше для тебя.",
+        Review.draft,
+      ),
+      "tr": CardMeaning(
+        "Azîz ve Celîl olan Allah için neyi bırakırsan bırak, Allah onun yerine sana mutlaka senin için daha hayırlısını verir.",
+        Review.draft,
+      ),
+      "ur": CardMeaning(
+        "تم اللہ عزوجل کے لیے جو چیز بھی چھوڑو گے، اللہ اس کے بدلے تمہیں وہ دے گا جو تمہارے لیے اس سے بہتر ہے۔",
+        Review.draft,
+      ),
+    },
+  ),
+  CardWording(
+    id: "79",
+    arabic: "وَخَيْرُهُمَا الَّذِي يَبْدَأُ بِالسَّلَامِ",
+    sourceLineAr: "متفق عليه",
+    sourceLineEn: "al-Bukhari and Muslim",
+    kind: WordingKind.hadith,
+    grading: "Sahih (agreed upon)",
+    quotedPartOf: true,
+    meanings: {
+      "en": CardMeaning(
+        "The best of them is the one who starts by greeting the other.",
+        Review.hadeethEnc,
+      ),
+      "bn": CardMeaning(
+        "তাদের মধ্যে যে সর্বপ্রথম সালামের সূচনা করবে, সেই উত্তম ব্যক্তি।",
+        Review.hadeethEnc,
+      ),
+      "de": CardMeaning(
+        "Der Beste von diesen beiden ist derjenige, der mit dem Friedensgruß beginnt.",
+        Review.hadeethEnc,
+      ),
+      "es": CardMeaning(
+        "El mejor de los dos será el primero en saludar.",
+        Review.hadeethEnc,
+      ),
+      "fr": CardMeaning(
+        "Et le meilleur des deux est celui qui salue l’autre en premier.",
+        Review.hadeethEnc,
+      ),
+      "ms": CardMeaning(
+        "Dan yang terbaik antara keduanya ialah yang memulakan salam.",
+        Review.draft,
+      ),
+      "ru": CardMeaning(
+        "Лучшим из этих двоих окажется тот, кто первым поприветствует другого.",
+        Review.hadeethEnc,
+      ),
+      "tr": CardMeaning(
+        "O ikisinin en hayırlısı önce selam verendir.",
+        Review.hadeethEnc,
+      ),
+      "ur": CardMeaning(
+        "ان دونوں میں بہتر وہ شخص ہے، جو سلام میں پہل کر لے۔",
+        Review.hadeethEnc,
+      ),
+    },
+  ),
 ];
