@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:huda/core/quran/quran.dart' as quran;
@@ -19,10 +20,41 @@ class VideoReciter {
 
   static const alafasyId = 'ar.alafasy';
 
+  /// Every recitation a video can carry, with its Arabic and its English
+  /// name as the reader lists them, for as long as the reader hasn't loaded
+  /// its own list.
+  static const known = <String, (String, String)>{
+    'ar.abdulbasitmurattal': ('عبد الباسط عبد الصمد المرتل', 'Abdul Basit'),
+    'ar.abdullahbasfar': ('عبد الله بصفر', 'Abdullah Basfar'),
+    'ar.abdurrahmaansudais': ('عبدالرحمن السديس', 'Abdurrahmaan As-Sudais'),
+    'ar.abdulsamad': ('عبدالباسط عبدالصمد', 'Abdul Samad'),
+    'ar.shaatree': ('أبو بكر الشاطري', 'Abu Bakr Ash-Shaatree'),
+    'ar.ahmedajamy': ('أحمد بن علي العجمي', 'Ahmed ibn Ali al-Ajamy'),
+    alafasyId: ('مشاري راشد العفاسي', 'Mishary Alafasy'),
+    'ar.hanirifai': ('هاني الرفاعي', 'Hani Rifai'),
+    'ar.husary': ('محمود خليل الحصري', 'Husary'),
+    'ar.husarymujawwad': ('محمود خليل الحصري (المجود)', 'Husary (Mujawwad)'),
+    'ar.hudhaify': ('علي بن عبدالرحمن الحذيفي', 'Hudhaify'),
+    'ar.ibrahimakhbar': ('إبراهيم الأخضر', 'Ibrahim Akhdar'),
+    'ar.mahermuaiqly': ('ماهر المعيقلي', 'Maher Al Muaiqly'),
+    'ar.minshawimujawwad': (
+      'محمد صديق المنشاوي (المجود)',
+      'Minshawy (Mujawwad)',
+    ),
+    'ar.muhammadayyoub': ('محمد أيوب', 'Muhammad Ayyoub'),
+    'ar.muhammadjibreel': ('محمد جبريل', 'Muhammad Jibreel'),
+    'ar.saoodshuraym': ('سعود الشريم', 'Saood bin Ibraaheem Ash-Shuraym'),
+    'ar.parhizgar': ('شهریار پرهیزگار', 'Parhizgar'),
+    'ar.aymanswoaid': ('أيمن سويد', 'Ayman Sowaid'),
+  };
+
+  /// `ar.husary-2` is `ar.husary` at another bitrate.
+  static String recitation(String id) => id.split('-').first;
+
   /// How slowly this edition recites, for lengths not measured yet: fitted
   /// to 57 ayat of each edition on the per-ayah CDN, short and long
   /// (`estimatedAyahSeconds`). Alternate bitrates share the edition's pace.
-  double get estimatedPace => switch (id.split('-').first) {
+  double get estimatedPace => switch (recitation(id)) {
     'ar.saoodshuraym' => 1.75,
     'ar.abdurrahmaansudais' => 2.0,
     'ar.mahermuaiqly' => 2.1,
@@ -83,11 +115,9 @@ class VideoReciter {
 
   static String _fallbackName(String id, String language) {
     final arabicScript = language == 'ar' || language == 'ur';
-    if (id.startsWith(alafasyId)) {
-      return arabicScript ? 'مشاري راشد العفاسي' : 'Mishary Alafasy';
-    }
-    // `ar.husarymujawwad-2` → `Husarymujawwad`: better than nothing; the
-    // app passes the real name.
+    final names = known[recitation(id)];
+    if (names != null) return arabicScript ? names.$1 : names.$2;
+    // `ar.newreciter-2` → `Newreciter`: better than nothing.
     final base = id.split('.').last.split('-').first;
     return base.isEmpty ? id : base[0].toUpperCase() + base.substring(1);
   }
@@ -176,12 +206,29 @@ class VideoAudioSource {
     p.join(cache.path, 'audio', reciter, '${globalAyah(a.surah, a.ayah)}.mp3'),
   );
 
+  /// Recordings that run on into the next ayah, and the second by which their
+  /// own is over: a film must not end on the start of another. Found by
+  /// measuring every recording of the cards' ayat (`local/tools/video/timings/`).
+  static const _over = {
+    'ar.parhizgar 80:39': 3.95,
+    'ar.hudhaify 17:24': 9.85,
+    'ar.husarymujawwad 3:31': 34.4,
+    'ar.husarymujawwad 4:36': 86.0,
+    'ar.husarymujawwad 65:3': 46.2,
+  };
+
+  static double? _overAt(String reciter, VideoAyah a) =>
+      _over['${VideoReciter.recitation(reciter)} ${a.surah}:${a.ayah}'];
+
   /// Reads local recordings in the same priority order as the render, without
   /// fetching audio or modifying a file while another job may be using it.
   Future<double?> cachedSeconds(String reciter, VideoAyah ayah) async {
     final own = documents == null ? null : _readerDownload(reciter, ayah);
-    return (own == null ? null : await _measure(own)) ??
+    final seconds =
+        (own == null ? null : await _measure(own)) ??
         await _measure(cached(reciter, ayah));
+    final over = _overAt(reciter, ayah);
+    return seconds == null || over == null ? seconds : min(seconds, over);
   }
 
   /// Clips for [ayat] (in order) by [reciter]. [progress] gets (ready,
@@ -227,6 +274,32 @@ class VideoAudioSource {
   }
 
   Future<VideoAudioClip> _clip(
+    HttpClient client,
+    String reciter,
+    VideoAyah a,
+  ) async {
+    final clip = await _whole(client, reciter, a);
+    final over = _overAt(reciter, a);
+    final file = File(p.setExtension(cached(reciter, a).path, '.ayah.mp3'));
+    final part = File('${file.path}.part');
+    try {
+      final whole = await File(clip.path).readAsBytes();
+      final bytes = over != null && clip.seconds > over
+          ? AudioDuration.until(whole, over)
+          : AudioDuration.mended(whole);
+      if (bytes == null) return clip;
+      await file.parent.create(recursive: true);
+      await part.writeAsBytes(bytes, flush: true);
+      await part.rename(file.path);
+      final seconds = AudioDuration.of(bytes);
+      return seconds == null ? clip : VideoAudioClip(a, file.path, seconds);
+    } on FileSystemException {
+      return clip;
+    }
+  }
+
+  /// The recording as it was published.
+  Future<VideoAudioClip> _whole(
     HttpClient client,
     String reciter,
     VideoAyah a,

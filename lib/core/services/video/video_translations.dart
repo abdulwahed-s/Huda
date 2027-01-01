@@ -141,6 +141,14 @@ abstract final class VideoTranslations {
     }
   }
 
+  /// The Bangla edition lost the start of some character codes before it got
+  /// to the API: `সামর্থ?2470;াও` was `সামর্থ &#2470;াও`, `প্রজ্জ?482;িত` was
+  /// `প্রজ্জ&#2482;িত`.
+  static final _brokenCode = RegExp(r'\?(2?)([45]\d\d);');
+  static String _mended(Match m) =>
+      '${m[1]!.isEmpty ? '' : ' '}'
+      '${String.fromCharCode(2000 + int.parse(m[2]!))}';
+
   /// The ayat of [surah] in [model], by number (positional when the API
   /// leaves numbers out), as the reader reads them.
   static Map<int, String> numbered(TafsirModel? model, int surah) {
@@ -154,7 +162,7 @@ abstract final class VideoTranslations {
     final values = <int, String>{};
     for (final (i, verse) in verses.indexed) {
       final number = positional ? i + 1 : verse.numberInSurah;
-      final text = verse.text?.trim();
+      final text = verse.text?.trim().replaceAllMapped(_brokenCode, _mended);
       if (number != null && text != null && text.isNotEmpty) {
         values[number] = text;
       }

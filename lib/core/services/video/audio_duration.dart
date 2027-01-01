@@ -69,9 +69,8 @@ abstract final class AudioDuration {
     return (length, samples, rate);
   }
 
-  /// Seconds of MPEG audio, counting every frame. A leading Xing/Info/VBRI
-  /// frame carries no audio and isn't counted.
-  static double? mp3(Uint8List b) {
+  /// Where the first MPEG frame begins, or -1.
+  static int _start(Uint8List b) {
     var i = 0;
     // ID3v2 tags (there may be more than one).
     while (i + 10 <= b.length &&
@@ -88,20 +87,58 @@ abstract final class AudioDuration {
     // Find the first frame whose successor also parses (a false sync in
     // tag padding or junk otherwise passes).
     final searchEnd = b.length < i + 65536 ? b.length : i + 65536;
-    var first = -1;
     for (var j = i; j < searchEnd; j++) {
       final f = _frame(b, j);
       if (f == null) continue;
       final next = j + f.$1;
-      if (next == b.length || _frame(b, next) != null) {
-        first = j;
-        break;
-      }
+      if (next == b.length || _frame(b, next) != null) return j;
     }
+    return -1;
+  }
+
+  /// The MPEG frames of [b] that are over by [seconds], without tags: they
+  /// would tell a decoder of the whole recording.
+  static Uint8List until(Uint8List b, double seconds) {
+    final first = _start(b);
+    if (first < 0) return b;
+    var from = first;
+    var f = _frame(b, first);
+    if (f != null && _isInfoFrame(b, first, f.$1)) from += f.$1;
+    var at = .0, i = from;
+    while ((f = _frame(b, i)) != null) {
+      at += f!.$2 / f.$3;
+      if (at > seconds) break;
+      i += f.$1;
+    }
+    return Uint8List.sublistView(b, from, i < b.length ? i : b.length);
+  }
+
+  /// Seconds of MPEG audio, counting every frame. A leading Xing/Info/VBRI
+  /// frame carries no audio and isn't counted.
+  static double? mp3(Uint8List b) => _sound(b)?.seconds;
+
+  /// [b] without a header that counts other frames than there are, or null
+  /// where nothing is wrong. Some recordings were cut out of a longer one and
+  /// still tell of that: Apple's reader fails at the end of those.
+  static Uint8List? mended(Uint8List b) {
+    final sound = _sound(b);
+    final told = sound?.told;
+    if (sound == null || told == null || (told - sound.frames).abs() <= 2) {
+      return null;
+    }
+    return Uint8List.sublistView(b, sound.from);
+  }
+
+  /// The sound in an MP3: where it begins, its frames, how many of them the
+  /// header tells of, and its length.
+  static ({int from, int frames, int? told, double seconds})? _sound(
+    Uint8List b,
+  ) {
+    final first = _start(b);
     if (first < 0) return null;
 
-    var samples = 0;
-    int? rate;
+    var samples = 0, frames = 0, from = first;
+    int? rate, told;
     var checkedInfo = false;
     // LAME's encoder delay + padding: decoders that honour the gapless tag
     // (AVFoundation, ffmpeg) play this many samples fewer.
@@ -134,9 +171,14 @@ abstract final class AudioDuration {
         continue;
       }
       final info = !checkedInfo && _isInfoFrame(b, j, f.$1);
-      if (info) trim = _lameTrim(b, j, f.$1);
+      if (info) {
+        trim = _lameTrim(b, j, f.$1);
+        told = _told(b, j);
+        from = j + f.$1;
+      }
       checkedInfo = true;
       if (!info) {
+        frames++;
         // (The Xing/Info/VBRI frame is silent metadata and isn't counted.)
         rate ??= f.$3;
         if (f.$3 == rate) samples += f.$2;
@@ -150,17 +192,37 @@ abstract final class AudioDuration {
         b.length - audioStart > 8192) {
       return null;
     }
-    return (samples > trim ? samples - trim : samples) / rate;
+    return (
+      from: from,
+      frames: frames,
+      told: told,
+      seconds: (samples > trim ? samples - trim : samples) / rate,
+    );
+  }
+
+  /// Where the Xing/Info header in the frame at [i] begins, or null.
+  static int? _xing(Uint8List b, int i) {
+    final mpeg1 = ((b[i + 1] >> 3) & 3) == 3;
+    final mono = (b[i + 3] >> 6) == 3;
+    final xing = i + 4 + (mpeg1 ? (mono ? 17 : 32) : (mono ? 9 : 17));
+    if (xing + 8 > b.length) return null;
+    final tag = String.fromCharCodes(b.sublist(xing, xing + 4));
+    return tag == 'Xing' || tag == 'Info' ? xing : null;
+  }
+
+  /// How many frames of sound a Xing/Info header tells of.
+  static int? _told(Uint8List b, int i) {
+    final xing = _xing(b, i);
+    if (xing == null || b[xing + 7] & 1 == 0 || xing + 12 > b.length) {
+      return null;
+    }
+    return ByteData.sublistView(b).getUint32(xing + 8);
   }
 
   /// Delay + padding from the LAME tag after a Xing/Info header, or 0.
   static int _lameTrim(Uint8List b, int i, int length) {
-    final mpeg1 = ((b[i + 1] >> 3) & 3) == 3;
-    final mono = (b[i + 3] >> 6) == 3;
-    final xing = i + 4 + (mpeg1 ? (mono ? 17 : 32) : (mono ? 9 : 17));
-    if (xing + 8 > b.length) return 0;
-    final tag = String.fromCharCodes(b.sublist(xing, xing + 4));
-    if (tag != 'Xing' && tag != 'Info') return 0;
+    final xing = _xing(b, i);
+    if (xing == null) return 0;
     final flags = b[xing + 7];
     var o = xing + 8;
     if (flags & 1 != 0) o += 4; // frames
