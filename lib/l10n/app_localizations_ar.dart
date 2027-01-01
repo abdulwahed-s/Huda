@@ -8480,40 +8480,49 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get videoTypeRecitation => 'تلاوة';
-
-  @override
-  String get videoTypeMushaf => 'متابعة في المصحف';
-
-  @override
-  String get videoTypeLoop => 'آية واحدة متكررة';
-
-  @override
   String get videoLook => 'المظهر';
 
   @override
-  String get videoLookHighPass => 'الممر الجبلي';
+  String get videoLookRose => 'وردة';
 
   @override
-  String get videoLookCaravanserai => 'الخان';
+  String get videoLookSea => 'البحر';
 
   @override
-  String get videoLookSunflowers => 'دوّار الشمس عند الغروب';
+  String get videoLookLight => 'ضوء العصر';
 
   @override
-  String get videoLookIznik => 'إزنيق';
+  String get videoLookRain => 'مطر في الحديقة';
 
   @override
-  String get videoLookDamask => 'الدمشقي';
+  String get videoLookLake => 'بحيرة الجبل';
 
   @override
-  String get videoLookRoseFountain => 'نافورة الورد';
+  String get videoLookDesert => 'صباح الصحراء';
+
+  @override
+  String get videoLookSunflowers => 'دوّار الشمس';
+
+  @override
+  String get videoLookStars => 'ليلة النجوم';
+
+  @override
+  String get videoLookAbove => 'فوق السحاب';
+
+  @override
+  String get videoLookMushaf => 'المصحف';
+
+  @override
+  String get videoLookPage => 'صفحة مزخرفة';
+
+  @override
+  String get videoLookPageNight => 'صفحة ليلية';
+
+  @override
+  String get videoLookQuiet => 'صفحة هادئة';
 
   @override
   String get videoOptions => 'الخيارات';
-
-  @override
-  String get videoClosingFrame => 'الإطار الختامي';
 
   @override
   String get videoQuality => 'الجودة';
@@ -8526,9 +8535,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get videoPreviewBusy => 'نرسم المعاينة…';
-
-  @override
-  String get videoPreviewLater => 'تعود المعاينة بعد انتهاء الفيديو الحالي.';
 
   @override
   String get videoPreviewFailed => 'تعذّر رسم المعاينة.';
@@ -8702,21 +8708,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get videoFilmRecitedBy => 'بصوت القارئ';
 
   @override
-  String videoFilmAyah(String number) {
-    return 'الآية $number';
-  }
-
-  @override
-  String videoFilmAyat(String first, String last) {
-    return 'الآيات $first–$last';
-  }
-
-  @override
-  String videoFilmPage(String number) {
-    return 'صفحة $number';
-  }
-
-  @override
   String get videoModeImage => 'صورة';
 
   @override
@@ -8740,19 +8731,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get videoForOneAyah => 'لآية واحدة';
-
-  @override
-  String get videoTooLongToLoop => 'أطول من أن تتكرر';
-
-  @override
   String get videoFaster => 'أسرع في الصنع';
 
   @override
-  String get videoRecited => 'بالتلاوة';
+  String get videoRecited => 'مع التلاوة';
 
   @override
-  String get videoSilent => 'بلا صوت';
+  String get videoSilent => 'بدون تلاوة';
+
+  @override
+  String get videoNature => 'الطبيعة';
+
+  @override
+  String get videoNatureSounds => 'أصوات الطبيعة';
 
   @override
   String get videoPreparingAudio => 'نجهّز التلاوة';

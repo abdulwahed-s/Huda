@@ -30,9 +30,13 @@ class VideoJobArt extends ChangeNotifier {
     if (art != null) _byJob[to] = art;
   }
 
-  /// [job]'s pictures (painted on first use).
+  /// [job]'s pictures (painted on first use). A video finished before the
+  /// films were painted anew keeps the cover it was made with.
   static VideoJobArt of(VideoJob job) => _byJob[job.id] ??= VideoJobArt._(
-    VideoRecipes.maker(job.recipe)?.snapshot(),
+    job.value.phase == VideoJobPhase.done &&
+            job.recipe?['v'] != VideoRecipes.version
+        ? null
+        : VideoRecipes.maker(job.recipe)?.snapshot(),
     job.cover,
   );
 
@@ -111,12 +115,12 @@ class VideoJobArt extends ChangeNotifier {
     ui.Image? poster;
     try {
       if (maker != null) {
-        await maker.ready;
+        await maker.settled;
         poster = await VideoStill.paint((
           'job-poster',
           maker.recipe().toString(),
           digits.system,
-        ), () => maker.film(l, digits, preview: true));
+        ), () => maker.firstFilm(l, digits));
       } else if (_cover != null && await File(_cover).exists()) {
         final bytes = await File(_cover).readAsBytes();
         final codec = await ui.instantiateImageCodec(bytes);
@@ -148,7 +152,7 @@ class VideoJobArt extends ChangeNotifier {
     final images = <ui.Image>[];
     Film? source;
     try {
-      await maker.ready;
+      await maker.settled;
       final film = source = maker.film(l, digits);
       if (film is! SplittableFilm) return;
       final plan =

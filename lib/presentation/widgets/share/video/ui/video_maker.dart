@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
@@ -7,9 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:huda/core/cache/cache_helper.dart';
 import 'package:huda/core/quran/quran.dart' as quran;
 import 'package:huda/core/services/mushaf_pack_service.dart';
+import 'package:huda/core/services/video/video_encoder.dart' show VideoClip;
 import 'package:huda/core/services/video/video_reciter_choice.dart';
 import 'package:huda/core/services/video/video_render_jobs.dart';
 import 'package:huda/core/services/video/video_translations.dart';
+import 'package:huda/core/services/video/word_times.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/cards/card_wording.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -110,43 +111,38 @@ class CardVideoSubject extends VideoSubject {
   int get hashCode => Object.hash(wording.id, title, from, to);
 }
 
-/// Why a kind of film can't be made for the selection.
-enum VideoUnavailable {
-  /// The Mushaf film needs a Mushaf edition installed.
-  needsMushaf,
-
-  /// The loop is one ayah.
-  singleAyah,
-
-  /// This ayah is too long to read well in the loop.
-  tooLong,
-}
-
 /// The choices on the video maker. Split is off by default (owner M2);
 /// its length is the user's.
 @immutable
 class VideoOptions {
   const VideoOptions({
-    required this.kind,
-    required this.look,
+    this.look,
     this.recited = true,
-    this.closingFrame = true,
+    this.nature = false,
     this.translated = true,
     this.quality = VideoQuality.full,
     this.split = false,
     this.splitSeconds = 60,
     this.mushaf,
   });
-  final VideoKind kind;
+
+  /// The picture of a Quran video; null for a card, which has its own.
   final QuranLook? look;
-  final bool recited, closingFrame, translated, split;
+  final bool recited, translated, split;
+
+  VideoKind get kind => switch (look) {
+    null => VideoKind.card,
+    final look => look.mushaf ? VideoKind.mushaf : VideoKind.recitation,
+  };
+
+  /// The sound of the film's place, where no one recites.
+  final bool nature;
   final VideoQuality quality;
 
   /// About how long each part is, when [split].
   final int splitSeconds;
 
-  /// The Mushaf edition picked for the Mushaf film; null follows the
-  /// reader's.
+  /// The edition picked for the printed page; null follows the reader's.
   final MushafPack? mushaf;
 
   /// What the render jobs get: off, or parts of about [splitSeconds].
@@ -154,20 +150,18 @@ class VideoOptions {
       split ? VideoSplit.every(splitSeconds) : VideoSplit.off;
 
   VideoOptions copyWith({
-    VideoKind? kind,
     QuranLook? look,
     bool? recited,
-    bool? closingFrame,
+    bool? nature,
     bool? translated,
     VideoQuality? quality,
     bool? split,
     int? splitSeconds,
     MushafPack? mushaf,
   }) => VideoOptions(
-    kind: kind ?? this.kind,
     look: look ?? this.look,
     recited: recited ?? this.recited,
-    closingFrame: closingFrame ?? this.closingFrame,
+    nature: nature ?? this.nature,
     translated: translated ?? this.translated,
     quality: quality ?? this.quality,
     split: split ?? this.split,
@@ -178,10 +172,9 @@ class VideoOptions {
   @override
   bool operator ==(Object other) =>
       other is VideoOptions &&
-      other.kind == kind &&
       other.look == look &&
       other.recited == recited &&
-      other.closingFrame == closingFrame &&
+      other.nature == nature &&
       other.translated == translated &&
       other.quality == quality &&
       other.split == split &&
@@ -190,10 +183,9 @@ class VideoOptions {
 
   @override
   int get hashCode => Object.hash(
-    kind,
     look,
     recited,
-    closingFrame,
+    nature,
     translated,
     quality,
     split,
@@ -219,10 +211,6 @@ double estimatedAyahSeconds(int surah, int ayah) {
 /// The studio, job view and system surfaces use the same settled leaf.
 double videoStillTime(Film film) => filmCoverTime(film);
 
-/// The loop check lives with the loop's typesetting.
-bool ayahLoopFits(int surah, int ayah) =>
-    loopFits(quran.getVerse(surah, ayah), ayah);
-
 /// The maker's state: what can be made for the selection, the reciter,
 /// the translation, the estimates and the render request.
 class VideoMaker extends ChangeNotifier {
@@ -232,10 +220,12 @@ class VideoMaker extends ChangeNotifier {
     VideoRenderJobs? jobs,
     bool liveTimings = true,
   }) : _subject = subject,
+       lookAyah = subject is QuranVideoSubject ? subject.first : null,
        _liveTimings = liveTimings,
        jobs = jobs ?? VideoRenderJobs.instance {
-    final first = kinds.first;
-    _options = VideoOptions(kind: first, look: looks(first).firstOrNull);
+    _options = VideoOptions(
+      look: subject is QuranVideoSubject ? QuranLook.shown.first : null,
+    );
     _reciter = VideoReciterChoice.resolve(
       readerId: switch (subject) {
         QuranVideoSubject(:final readerId) => readerId,
@@ -248,8 +238,12 @@ class VideoMaker extends ChangeNotifier {
       split: split.$1,
       splitSeconds: split.$2,
       quality: _readQuality(),
+      nature: _readNature(true),
     );
-    _ready = _loadTranslation();
+    _timesReady = _loadTimes();
+    _ready = subject is QuranVideoSubject
+        ? _loadTranslation()
+        : [_loadTranslation(), _timesReady].wait;
     if (_liveTimings) {
       this.jobs.timingsChanged.addListener(_updateTimings);
       _refreshTimings();
@@ -262,13 +256,16 @@ class VideoMaker extends ChangeNotifier {
     : language = other.language,
       jobs = other.jobs,
       _liveTimings = false,
+      lookAyah = other.lookAyah,
       _subject = other._subject {
     _options = other._options;
     _reciter = other._reciter;
     _translation = other._translation;
     _seconds = other._seconds;
+    _times = other._times;
     _translationLoading = false;
     _ready = Future.value();
+    _timesReady = _loadTimes();
   }
 
   VideoMaker snapshot() => VideoMaker._copy(this);
@@ -343,6 +340,47 @@ class VideoMaker extends ChangeNotifier {
     }());
   }
 
+  /// Nature sounds are off beside a recitation until someone wants them, and
+  /// on for a card without one, which would be silent. Each choice is
+  /// remembered on its own.
+  static String _natureKey(bool recited) =>
+      recited ? 'video_studio_nature_v1' : 'video_studio_nature_alone_v1';
+
+  static bool _readNature(bool recited) {
+    try {
+      return CacheHelper.sharedPreferences.getBool(_natureKey(recited)) ??
+          !recited;
+    } catch (_) {
+      return !recited;
+    }
+  }
+
+  void setNature(bool on) {
+    options = options.copyWith(nature: on);
+    unawaited(() async {
+      try {
+        await CacheHelper.sharedPreferences.setBool(
+          _natureKey(options.recited),
+          on,
+        );
+      } catch (_) {
+        // Preferences may be unavailable in headless previews.
+      }
+    }());
+  }
+
+  void setRecited(bool recited) => options = options.copyWith(
+    recited: recited,
+    nature: _readNature(recited),
+  );
+
+  /// The film's place has a sound of its own.
+  bool get hasNature => switch (_options.look) {
+    null => true,
+    final look => look.nature != null,
+  };
+
+  WordTimes _times = WordTimes.none;
   Map<VideoAyah, double> _seconds = const {};
   int _timingGeneration = 0;
 
@@ -386,7 +424,18 @@ class VideoMaker extends ChangeNotifier {
 
   double _ayahSeconds(int surah, int ayah) =>
       _seconds[(surah: surah, ayah: ayah)] ??
+      _times.seconds(_reciter.id, (surah: surah, ayah: ayah)) ??
+      _times.about(_reciter.id, (surah: surah, ayah: ayah)) ??
       estimatedAyahSeconds(surah, ayah) * _reciter.estimatedPace;
+
+  /// The words of the first ayah have their times.
+  bool get timed => switch (_timedAyat.firstOrNull) {
+    null => false,
+    final a =>
+      _times
+          .words(_reciter.id, a, _ayahSeconds(a.surah, a.ayah))
+          .isNotEmpty,
+  };
 
   bool _disposed = false;
 
@@ -396,25 +445,23 @@ class VideoMaker extends ChangeNotifier {
 
   /// Completes once the translation lookup is done.
   Future<void> get ready => _ready;
-  late Future<void> _ready;
+
+  /// Completes when it is known too when the words are recited. For a passage
+  /// that may have to be fetched, and nothing on the screen waits for it.
+  Future<void> get settled => [_ready, _timesReady].wait;
+  late Future<void> _ready, _timesReady;
 
   // ------------------------------------------------------------- range
 
-  /// The share sheet's From–To changed. A kind the new range can't be
-  /// falls back to the recitation, keeping the quality and split.
+  /// The share sheet's From–To changed.
   void setRange(int first, int last) {
     final s = _subject;
     if (s is! QuranVideoSubject || (s.first == first && s.last == last)) {
       return;
     }
     _subject = s.range(first, last);
+    _timesReady = _loadTimes();
     _refreshTimings();
-    if (reason(_options.kind) != null) {
-      _options = _options.copyWith(
-        kind: VideoKind.recitation,
-        look: QuranLook.highPass,
-      );
-    }
     final t = _translation;
     if (translatable &&
         ((t != null && !t.covers(first, last)) ||
@@ -457,36 +504,20 @@ class VideoMaker extends ChangeNotifier {
     _notify();
   }
 
-  // ------------------------------------------------------------- kinds
+  // ------------------------------------------------------------- looks
 
-  /// Every kind this subject shows (some may be unavailable, see
-  /// [reason]).
-  List<VideoKind> get kinds => switch (_subject) {
-    CardVideoSubject() => const [VideoKind.card],
-    QuranVideoSubject() => const [
-      VideoKind.recitation,
-      VideoKind.mushaf,
-      VideoKind.loop,
-    ],
-  };
+  /// Every look but the printed page can always be made; that one needs a
+  /// Mushaf on the device.
+  bool available(QuranLook look) => !look.mushaf || mushaf != null;
 
-  /// Why [kind] can't be made now, or null when it can:
-  /// - the Mushaf only with one of its editions installed;
-  /// - the loop only for a single ayah that the loop can set legibly.
-  VideoUnavailable? reason(VideoKind kind) {
-    final s = _subject;
-    if (s is! QuranVideoSubject) return null;
-    return switch (kind) {
-      VideoKind.mushaf =>
-        mushaf == null ? VideoUnavailable.needsMushaf : null,
-      VideoKind.loop =>
-        !s.single
-            ? VideoUnavailable.singleAyah
-            : _fits(s.surah, s.first)
-            ? null
-            : VideoUnavailable.tooLong,
-      _ => null,
-    };
+  /// The look chosen; another one if its Mushaf has gone meanwhile.
+  QuranLook get _look {
+    final look = _options.look!;
+    return available(look) ? look : QuranLook.shown.first;
+  }
+
+  void pickLook(QuranLook look) {
+    if (available(look)) options = _options.copyWith(look: look);
   }
 
   /// The installed Mushaf editions, one of each, Hafs first.
@@ -498,7 +529,7 @@ class VideoMaker extends ChangeNotifier {
     _ => const [],
   };
 
-  /// The edition the Mushaf film shows: the one picked, else the reader's
+  /// The edition whose pages are shown: the one picked, else the reader's
   /// (the first given), else any installed.
   MushafPackService? get mushaf {
     final ready = mushafs;
@@ -512,47 +543,22 @@ class VideoMaker extends ChangeNotifier {
     return of(_options.mushaf) ?? reader;
   }
 
-  /// The edition picked in Look, for the Mushaf film.
+  /// The edition picked for the printed page.
   void pickMushaf(MushafPack pack) =>
       options = _options.copyWith(mushaf: pack);
 
-  final _fitCache = <(int, int), bool>{};
-  bool _fits(int surah, int ayah) =>
-      _fitCache[(surah, ayah)] ??= ayahLoopFits(surah, ayah);
+  static final _sources = Expando<MushafSource>();
 
-  List<QuranLook> looks(VideoKind kind) => switch (kind) {
-    VideoKind.recitation => const [
-      QuranLook.highPass,
-      QuranLook.caravanserai,
-      QuranLook.sunflowers,
-    ],
-    VideoKind.mushaf => const [QuranLook.iznik, QuranLook.damask],
-    VideoKind.loop => const [QuranLook.roseFountain],
-    VideoKind.card => const [],
-  };
-
-  static VideoKind kindOf(QuranLook look) => look.mushaf
-      ? VideoKind.mushaf
-      : look.loop
-      ? VideoKind.loop
-      : VideoKind.recitation;
-
-  /// The look picked in Look; its kind follows.
-  void pickLook(QuranLook look) {
-    final kind = kindOf(look);
-    if (reason(kind) != null) return;
-    options = _options.copyWith(kind: kind, look: look);
+  /// The printed pages, kept with their layout: finding every ayah in it
+  /// takes a moment.
+  MushafSource? _printed(QuranLook look) {
+    final service = mushaf;
+    if (!look.mushaf || service == null) return null;
+    return _sources[service.layout!] ??= MushafSource.installed(service);
   }
 
-  /// The Mushaf film ends on its page and the loop has no end: only the
-  /// others close on Huda's mark.
-  bool get closes =>
-      _options.kind != VideoKind.loop && _options.kind != VideoKind.mushaf;
-
-  /// Split only applies to recitation and Mushaf films.
-  bool get splittable =>
-      _options.kind == VideoKind.recitation ||
-      _options.kind == VideoKind.mushaf;
+  /// Long recitations can be cut into parts, each a video of its own ayat.
+  bool get splittable => _subject is QuranVideoSubject;
 
   // ------------------------------------------------------------ reciter
 
@@ -569,6 +575,7 @@ class VideoMaker extends ChangeNotifier {
       language: language,
     );
     unawaited(VideoReciterChoice.remember(id));
+    _timesReady = _loadTimes();
     _refreshTimings();
     _notify();
   }
@@ -587,6 +594,24 @@ class VideoMaker extends ChangeNotifier {
   bool get translatable => language != 'ar';
 
   int _translationGeneration = 0;
+
+  int _timesGeneration = 0;
+
+  /// When each word is recited. Until that is here, and without it, an ayah
+  /// is lit as a whole.
+  Future<void> _loadTimes() async {
+    final generation = ++_timesGeneration;
+    final times = _subject is QuranVideoSubject
+        ? await WordTimes.of(_reciter.id, _timedAyat)
+        : await WordTimes.load();
+    if (_disposed ||
+        generation != _timesGeneration ||
+        identical(times, _times)) {
+      return;
+    }
+    _times = times;
+    _notify();
+  }
 
   Future<void> _loadTranslation() async {
     final generation = ++_translationGeneration;
@@ -644,23 +669,50 @@ class VideoMaker extends ChangeNotifier {
   Map<int, String> _translations(int first, int last) {
     final t = _translation;
     if (!_options.translated || !translatable || t == null) return const {};
+    if (!t.covers(first, last)) return const {};
     return {
       for (var a = first; a <= last; a++)
-        if (t.texts[a] case final text?) a: text,
+        if (t.texts[a] case final text?) a: text.trim(),
     };
   }
 
   // ------------------------------------------------------------- films
 
-  AppQuranFilmLabels _labels(
+  QuranFilm _quran(
     AppLocalizations l,
     VideoDigits digits,
-    String r,
-  ) => AppQuranFilmLabels(l, digits, reciter: r, language: language);
+    QuranLook look,
+    int first,
+    int last, {
+    bool bare = false,
+  }) {
+    final surah = (_subject as QuranVideoSubject).surah;
+    final meaning = bare || look.mushaf
+        ? const <int, String>{}
+        : _translations(first, last);
+    return QuranFilm(
+      look,
+      QuranWords(
+        language: language,
+        surah: surah,
+        ayat: [
+          for (var a = first; a <= last; a++)
+            _times.spoken(_reciter.id, (
+              surah: surah,
+              ayah: a,
+            ), _ayahSeconds(surah, a)),
+        ],
+        refer: (a, b) => videoReference(digits, language, surah, a, b),
+        recitedBy: bare ? '' : videoRecitedBy(l, _reciter.name),
+        translation: [...meaning.values],
+      ),
+      mushaf: _printed(look),
+    );
+  }
 
   /// The film with estimated clip lengths: for the preview, the length
-  /// badge and the planned parts. [preview] keeps only the first ayat.
-  Film film(AppLocalizations l, VideoDigits digits, {bool preview = false}) {
+  /// badge and the planned parts.
+  Film film(AppLocalizations l, VideoDigits digits) {
     final o = _options;
     switch (_subject) {
       case CardVideoSubject c:
@@ -676,90 +728,105 @@ class VideoMaker extends ChangeNotifier {
                     _ayahSeconds(e.surah, a),
                 ]
               : null,
+          times: [
+            for (var a = e.firstAyah; a <= e.lastAyah; a++)
+              _times.words(_reciter.id, (
+                surah: e.surah,
+                ayah: a,
+              ), _ayahSeconds(e.surah, a)),
+          ],
           translation: cardTranslation,
           reference: cardReference(digits),
           signature: c.from == null ? null : l.cardsFrom(c.from!),
           to: c.to == null ? null : l.cardsTo(c.to!),
         );
       case QuranVideoSubject s:
-        final last = preview ? min(s.last, s.first + 2) : s.last;
-        final passage = QuranPassage.of(
-          s.surah,
-          s.first,
-          last,
-          language: language,
-          translations: _translations(s.first, last),
-          seconds: {
-            for (var a = s.first; a <= last; a++) a: _ayahSeconds(s.surah, a),
-          },
-        );
-        final labels = _labels(l, digits, _reciter.name);
-        return switch (o.kind) {
-          VideoKind.mushaf => QuranFilm.mushaf(
-            look: o.look!,
-            passage: passage,
-            mushaf: MushafSource.installed(mushaf!),
-            labels: labels,
-          ),
-          VideoKind.loop => QuranFilm.loop(
-            verse: passage.verses.first,
-            surah: s.surah,
-            title: passage.title,
-            silent: !o.recited,
-            labels: labels,
-          ),
-          _ => QuranFilm.recitation(
-            look: o.look!,
-            passage: passage,
-            labels: labels,
-            closingFrame: o.closingFrame,
-          ),
-        };
+        return _quran(l, digits, _look, s.first, s.last);
     }
   }
 
-  /// A film of [look] for its thumbnail in Look (the selection's first
-  /// ayah, as the film would open).
-  Film lookFilm(AppLocalizations l, VideoDigits digits, QuranLook look) {
-    final s = _subject as QuranVideoSubject;
-    final passage = QuranPassage.of(
-      s.surah,
-      s.first,
-      s.first,
-      language: language,
-      translations: _translations(s.first, s.first),
-      seconds: {s.first: _ayahSeconds(s.surah, s.first)},
-    );
-    final labels = _labels(l, digits, _reciter.name);
-    if (look.mushaf) {
-      return QuranFilm.mushaf(
-        look: look,
-        passage: passage,
-        mushaf: MushafSource.installed(mushaf!),
-        labels: labels,
-      );
+  /// The film whose first picture someone gets to see first: all of it, or
+  /// its first part.
+  Film firstFilm(AppLocalizations l, VideoDigits digits) {
+    final whole = film(l, digits);
+    if (!_options.split || !splittable || whole is! SplittableFilm) {
+      return whole;
     }
-    if (look.loop) {
-      return QuranFilm.loop(
-        verse: passage.verses.first,
-        surah: s.surah,
-        title: passage.title,
-        labels: labels,
-      );
-    }
-    return QuranFilm.recitation(look: look, passage: passage, labels: labels);
+    final parts = _parts(whole);
+    if (parts.length < 2) return whole;
+    final first = whole.part(parts.first);
+    whole.dispose();
+    return first;
   }
+
+  List<FilmPart> _parts(SplittableFilm film) =>
+      film.planParts(target: _options.splitSeconds.toDouble());
+
+  /// The film for the studio's stage with everything it lets hear, at the
+  /// real lengths of its recordings. When those can't be had it plays without
+  /// sound, and [onSilent] says so.
+  Future<(Film, List<VideoClip>)> preview(
+    AppLocalizations l,
+    VideoDigits digits, {
+    required VoidCallback onSilent,
+  }) async {
+    await ready;
+    // Of a long passage the first ayat are enough. A card is played whole:
+    // its message comes after its ayat.
+    Film opening() {
+      final film = firstFilm(l, digits);
+      return _subject is CardVideoSubject ? film : FilmOpening(film, 3);
+    }
+
+    final draft = opening();
+    final ayat = [for (final c in draft.audio) (surah: c.surah, ayah: c.ayah)];
+    draft.dispose();
+    try {
+      // Measured first, so that the film keeps their pace.
+      await [
+        _timesReady,
+        if (ayat.isNotEmpty) jobs.recordings(_reciter.id, ayat),
+      ].wait;
+      final paced = opening();
+      return (
+        paced,
+        await jobs.sound(
+          paced,
+          _reciter.id,
+          nature: _options.nature && hasNature,
+        ),
+      );
+    } catch (e) {
+      debugPrint('Video preview sound: $e');
+      onSilent();
+      return (opening(), const <VideoClip>[]);
+    }
+  }
+
+  /// The recording that lets [reciter] be heard: the video's first ayah.
+  Future<List<VideoClip>> sample(String reciter) async => [
+    for (final clip in await jobs.recordings(reciter, [_timedAyat.first]))
+      VideoClip(clip.path, 0),
+  ];
+
+  /// The ayah on the small pictures of the looks. They stay as they are when
+  /// other verses are chosen.
+  final int? lookAyah;
+
+  /// A film of [look] for its small picture: one ayah and nothing else.
+  Film lookFilm(AppLocalizations l, VideoDigits digits, QuranLook look) =>
+      _quran(l, digits, look, lookAyah!, lookAyah!, bare: true);
 
   /// `Al-Baqarah · 5` for a card's recited ayah, in the reader's digits.
   String cardReference(VideoDigits digits) {
     final e = (_subject as CardVideoSubject).entry!;
-    final name = quran.getSurahNameLocalized(e.surah, language);
-    final span = e.firstAyah == e.lastAyah
-        ? digits.n(e.firstAyah)
-        : '${digits.n(e.firstAyah)}–${digits.n(e.lastAyah)}';
-    return digits.arabicScript || language == 'ar' || language == 'ur'
-        ? '$name $span'
-        : '$name · $span';
+    return videoReference(
+      digits,
+      language,
+      e.surah,
+      e.firstAyah,
+      e.lastAyah,
+    );
   }
 
   Object? _planKey;
@@ -777,6 +844,7 @@ class VideoMaker extends ChangeNotifier {
       _translation,
       _reciter.id,
       _seconds,
+      _times,
       l.localeName,
       digits.system,
     );
@@ -784,12 +852,7 @@ class VideoMaker extends ChangeNotifier {
     final f = film(l, digits);
     try {
       final parts = splittable && _options.split && f is SplittableFilm
-          ? [
-              for (final p in f.planParts(
-                target: _options.splitSeconds.toDouble(),
-              ))
-                p.duration,
-            ]
+          ? [for (final p in _parts(f)) p.duration]
           : <double>[f.duration];
       _plan = (
         seconds: parts.length > 1 ? parts.reduce((a, b) => a + b) : f.duration,
@@ -804,16 +867,25 @@ class VideoMaker extends ChangeNotifier {
 
   /// About how long it takes to make on this device, from earlier jobs
   /// here; null until this device has made one of this kind.
-  Duration? makeTime(double seconds) =>
-      jobs.estimate(_options.kind, _options.quality, seconds);
+  Duration? makeTime(double seconds) => jobs.estimate(
+    _options.kind,
+    _options.quality,
+    seconds,
+    painting: switch (_subject) {
+      CardVideoSubject(:final wording) => wording.cardId,
+      _ => _options.look?.name,
+    },
+  );
 
   // ----------------------------------------------------------- request
 
   /// The file and notification title.
   String title(AppLocalizations l, VideoDigits digits) => switch (_subject) {
     CardVideoSubject c => c.title,
-    QuranVideoSubject s => _labels(l, digits, _reciter.name).reference(
-      quran.getSurahNameLocalized(s.surah, language),
+    QuranVideoSubject s => videoReference(
+      digits,
+      language,
+      s.surah,
       s.first,
       s.last,
     ),
@@ -824,12 +896,12 @@ class VideoMaker extends ChangeNotifier {
   Map<String, Object?> recipe() {
     final o = _options;
     final common = <String, Object?>{
-      'v': 1,
+      'v': VideoRecipes.version,
       'language': language,
       'reciter': _reciter.id,
       'quality': o.quality.name,
-      'closing': o.closingFrame,
       'recited': o.recited,
+      'nature': o.nature,
     };
     return switch (_subject) {
       CardVideoSubject c => {
@@ -847,7 +919,7 @@ class VideoMaker extends ChangeNotifier {
         'first': s.first,
         'last': s.last,
         'look': o.look?.name,
-        if (o.kind == VideoKind.mushaf) 'mushaf': mushaf?.pack.name,
+        if (o.look?.mushaf ?? false) 'mushaf': mushaf?.pack.name,
         'translated': o.translated,
         'translation': _translation?.identifier ?? s.translationId,
         if (o.split && splittable) 'split': o.splitSeconds,
@@ -857,7 +929,6 @@ class VideoMaker extends ChangeNotifier {
 
   VideoRenderRequest request(AppLocalizations l, VideoDigits digits) {
     final o = _options;
-    QuranFilmLabels labels(String name) => _labels(l, digits, name);
     final title = this.title(l, digits);
     final VideoRenderRequest request;
     switch (_subject) {
@@ -868,6 +939,7 @@ class VideoMaker extends ChangeNotifier {
           greeting: cardGreeting(l, c.wording.cardId),
           language: language,
           recited: o.recited,
+          nature: o.nature && hasNature,
           translation: cardTranslation,
           reference: cardReference(digits),
           signature: c.from == null ? null : l.cardsFrom(c.from!),
@@ -877,51 +949,26 @@ class VideoMaker extends ChangeNotifier {
           reciterName: _reciter.name,
         );
       case QuranVideoSubject s:
-        final translations = _translations(s.first, s.last);
-        final split = splittable ? o.videoSplit : VideoSplit.off;
-        request = switch (o.kind) {
-          VideoKind.mushaf => VideoRenderRequest.mushaf(
-            look: o.look!,
-            surah: s.surah,
-            first: s.first,
-            last: s.last,
-            title: title,
-            mushaf: MushafSource.installed(mushaf!),
-            language: language,
-            labels: labels,
-            quality: o.quality,
-            split: split,
-            reciterId: _reciter.id,
-            reciterName: _reciter.name,
-          ),
-          VideoKind.loop => VideoRenderRequest.loop(
-            surah: s.surah,
-            ayah: s.first,
-            title: title,
-            language: language,
-            translation: translations[s.first],
-            silent: !o.recited,
-            labels: labels,
-            quality: o.quality,
-            reciterId: _reciter.id,
-            reciterName: _reciter.name,
-          ),
-          _ => VideoRenderRequest.recitation(
-            look: o.look!,
-            surah: s.surah,
-            first: s.first,
-            last: s.last,
-            title: title,
-            language: language,
-            translations: translations,
-            labels: labels,
-            closingFrame: o.closingFrame,
-            quality: o.quality,
-            split: split,
-            reciterId: _reciter.id,
-            reciterName: _reciter.name,
-          ),
-        };
+        final look = _look;
+        request = VideoRenderRequest.quran(
+          look: look,
+          surah: s.surah,
+          first: s.first,
+          last: s.last,
+          title: title,
+          refer: (a, b) => videoReference(digits, language, s.surah, a, b),
+          recitedBy: (name) => videoRecitedBy(l, name),
+          mushaf: _printed(look),
+          language: language,
+          translations: look.mushaf
+              ? const {}
+              : _translations(s.first, s.last),
+          nature: o.nature && hasNature,
+          quality: o.quality,
+          split: o.videoSplit,
+          reciterId: _reciter.id,
+          reciterName: _reciter.name,
+        );
     }
     return request.withRecipe(recipe());
   }
@@ -941,13 +988,19 @@ abstract final class VideoRecipes {
   static Iterable<MushafPackService> Function() packs = () =>
       QuranRange.registered;
 
+  /// Recipes made now. Those of version 1 are from before the films were
+  /// painted anew: they are made again as the new ones.
+  static const version = 2;
+
   /// A maker set up as [recipe] describes, or null when it can't be (the
   /// card or the Mushaf pack is gone).
   static VideoMaker? maker(
     Map<String, Object?>? recipe, {
     VideoRenderJobs? jobs,
   }) {
-    if (recipe == null || recipe['v'] != 1) return null;
+    if (recipe == null || !const [1, version].contains(recipe['v'])) {
+      return null;
+    }
     try {
       final language = recipe['language'] as String? ?? 'en';
       final quality = VideoQuality.values.firstWhere(
@@ -969,20 +1022,22 @@ abstract final class VideoRecipes {
             to: recipe['to'] as String?,
           );
         case 'quran':
-          final look = QuranLook.values.firstWhere(
-            (l) => l.name == recipe['look'],
-            orElse: () => QuranLook.highPass,
-          );
           // Videos made before the choice of edition were Hafs. The same
           // edition or none: never another print under the same video.
           final edition =
               MushafPack.values.asNameMap()[recipe['mushaf']] ??
               MushafPack.hafs;
-          final pack = look.mushaf
-              ? packs()
-                    .where((m) => m.isReady && m.pack == edition)
-                    .firstOrNull
-              : null;
+          final pack = packs()
+              .where((m) => m.isReady && m.pack == edition)
+              .firstOrNull;
+          final look = switch (QuranLook.values.asNameMap()[recipe['look']]) {
+            null || QuranLook.roseFountain => QuranLook.rose,
+            // The first videos of the printed page had a decorated frame.
+            QuranLook.iznik || QuranLook.damask
+                when recipe['v'] == 1 && pack != null =>
+              QuranLook.mushafPage,
+            final look => look,
+          };
           if (look.mushaf && pack == null) return null;
           subject = QuranVideoSubject(
             surah: recipe['surah'] as int,
@@ -993,7 +1048,6 @@ abstract final class VideoRecipes {
           );
           final split = recipe['split'] as int?;
           options = VideoOptions(
-            kind: VideoMaker.kindOf(look),
             look: look,
             split: split != null,
             splitSeconds: split ?? 60,
@@ -1009,8 +1063,9 @@ abstract final class VideoRecipes {
       );
       maker._options = (options ?? maker.options).copyWith(
         quality: quality,
-        closingFrame: recipe['closing'] as bool? ?? true,
         recited: recipe['recited'] as bool? ?? true,
+        // Videos made before there were nature sounds have none.
+        nature: recipe['nature'] as bool? ?? false,
         translated: recipe['translated'] as bool? ?? true,
       );
       if (recipe['reciter'] case final String id) {
@@ -1059,7 +1114,6 @@ class VideoStill extends StatefulWidget {
     required this.stillKey,
     required this.film,
     this.time = videoStillTime,
-    this.blocked = false,
     this.width = 540,
     this.radius,
   });
@@ -1069,13 +1123,14 @@ class VideoStill extends StatefulWidget {
   final Film Function() film;
   final double Function(Film film) time;
 
-  /// Painting must wait (a Mushaf job is rendering the same pages).
-  final bool blocked;
   final int width;
   final double? radius;
 
   static final _cache = <Object, ui.Image>{};
   static Future<void> _queue = Future.value();
+
+  /// Pixels kept: eight large pictures, or many small ones (about 46 MB).
+  static const _most = 8 * 900 * 1600;
 
   /// Paints (or returns the cached) still.
   static Future<ui.Image> paint(
@@ -1101,9 +1156,11 @@ class VideoStill extends StatefulWidget {
           height: (width * 16 / 9).round(),
         ).picture(time(film));
         _cache[key] = image;
-        while (_cache.length > 16) {
-          final old = _cache.keys.first;
-          _cache.remove(old)!.dispose();
+        int held = _cache.values.fold(0, (n, i) => n + i.width * i.height);
+        while (held > _most && _cache.length > 1) {
+          final old = _cache.remove(_cache.keys.first)!;
+          held -= old.width * old.height;
+          old.dispose();
         }
         // Each caller gets its own handle: evicting the cache's copy never
         // blanks a still or a job's poster that is still showing.
@@ -1137,25 +1194,26 @@ class _VideoStillState extends State<VideoStill> {
   ui.Image? _image;
   Object? _shown;
   bool _busy = false, _failed = false;
+
+  /// The first picture had to be waited for, so it comes in softly.
+  bool _arrives = false;
   Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
     _schedule(first: true);
+    _arrives = _image == null;
   }
 
   @override
   void didUpdateWidget(VideoStill old) {
     super.didUpdateWidget(old);
-    if (old.stillKey != widget.stillKey || old.blocked != widget.blocked) {
-      _schedule();
-    }
+    if (old.stillKey != widget.stillKey) _schedule();
   }
 
   void _schedule({bool first = false}) {
     _debounce?.cancel();
-    if (widget.blocked) return;
     final cached = VideoStill.cached(widget.stillKey);
     if (cached != null) {
       _image?.dispose();
@@ -1215,11 +1273,7 @@ class _VideoStillState extends State<VideoStill> {
     final l = AppLocalizations.of(context)!;
     final image = _image;
     final stale = _shown != widget.stillKey;
-    final message = widget.blocked
-        ? l.videoPreviewLater
-        : _failed
-        ? l.videoPreviewFailed
-        : null;
+    final message = _failed ? l.videoPreviewFailed : null;
     final radius = BorderRadius.circular(widget.radius ?? tokens.radius.sm);
     return AspectRatio(
       aspectRatio: 9 / 16,
@@ -1231,12 +1285,17 @@ class _VideoStillState extends State<VideoStill> {
             fit: StackFit.expand,
             children: [
               if (image != null)
-                AnimatedOpacity(
-                  opacity: stale && (_busy || message != null) ? .55 : 1,
+                TweenAnimationBuilder<double>(
+                  tween: Tween(
+                    begin: _arrives ? 0 : 1,
+                    end: stale && (_busy || message != null) ? .55 : 1,
+                  ),
                   duration: tokens.motion.of(context, tokens.motion.short),
+                  builder: (context, opacity, child) =>
+                      Opacity(opacity: opacity, child: child),
                   child: RawImage(image: image, fit: BoxFit.cover),
                 ),
-              if (_busy && !widget.blocked && image == null)
+              if (_busy && image == null)
                 Center(
                   child: Semantics(
                     label: l.videoPreviewBusy,

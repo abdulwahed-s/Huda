@@ -8478,40 +8478,49 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get videoTypeRecitation => 'تلاوت';
-
-  @override
-  String get videoTypeMushaf => 'مصحف کے ساتھ';
-
-  @override
-  String get videoTypeLoop => 'ایک آیت، بار بار';
-
-  @override
   String get videoLook => 'انداز';
 
   @override
-  String get videoLookHighPass => 'بلند درّہ';
+  String get videoLookRose => 'گلاب';
 
   @override
-  String get videoLookCaravanserai => 'کاروان سرائے';
+  String get videoLookSea => 'سمندر';
 
   @override
-  String get videoLookSunflowers => 'شام کے سورج مکھی';
+  String get videoLookLight => 'عصر کی روشنی';
 
   @override
-  String get videoLookIznik => 'ازنیق';
+  String get videoLookRain => 'باغ میں بارش';
 
   @override
-  String get videoLookDamask => 'دمشقی';
+  String get videoLookLake => 'پہاڑی جھیل';
 
   @override
-  String get videoLookRoseFountain => 'گلاب کا فوارہ';
+  String get videoLookDesert => 'صحرا کی صبح';
+
+  @override
+  String get videoLookSunflowers => 'سورج مکھی';
+
+  @override
+  String get videoLookStars => 'تاروں بھری رات';
+
+  @override
+  String get videoLookAbove => 'بادلوں کے اوپر';
+
+  @override
+  String get videoLookMushaf => 'مصحف';
+
+  @override
+  String get videoLookPage => 'آراستہ صفحہ';
+
+  @override
+  String get videoLookPageNight => 'رات کا صفحہ';
+
+  @override
+  String get videoLookQuiet => 'پُرسکون صفحہ';
 
   @override
   String get videoOptions => 'اختیارات';
-
-  @override
-  String get videoClosingFrame => 'اختتامی فریم';
 
   @override
   String get videoQuality => 'معیار';
@@ -8524,10 +8533,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get videoPreviewBusy => 'پیش منظر بن رہا ہے…';
-
-  @override
-  String get videoPreviewLater =>
-      'موجودہ ویڈیو مکمل ہونے پر پیش منظر واپس آئے گا۔';
 
   @override
   String get videoPreviewFailed => 'پیش منظر نہیں بن سکا۔';
@@ -8696,21 +8701,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get videoFilmRecitedBy => 'بآوازِ قاری';
 
   @override
-  String videoFilmAyah(String number) {
-    return 'آیت $number';
-  }
-
-  @override
-  String videoFilmAyat(String first, String last) {
-    return 'آیات $first–$last';
-  }
-
-  @override
-  String videoFilmPage(String number) {
-    return 'صفحہ $number';
-  }
-
-  @override
   String get videoModeImage => 'تصویر';
 
   @override
@@ -8734,19 +8724,19 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get videoForOneAyah => 'ایک آیت کے لیے';
-
-  @override
-  String get videoTooLongToLoop => 'دہرانے کے لیے بہت لمبی';
-
-  @override
   String get videoFaster => 'جلدی بنتی ہے';
 
   @override
   String get videoRecited => 'تلاوت کے ساتھ';
 
   @override
-  String get videoSilent => 'بغیر آواز';
+  String get videoSilent => 'بغیر تلاوت';
+
+  @override
+  String get videoNature => 'فطرت';
+
+  @override
+  String get videoNatureSounds => 'فطرت کی آوازیں';
 
   @override
   String get videoPreparingAudio => 'تلاوت تیار ہو رہی ہے';

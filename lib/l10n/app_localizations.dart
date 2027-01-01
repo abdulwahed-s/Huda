@@ -14888,74 +14888,92 @@ abstract class AppLocalizations {
   /// Video sharing (phase 4)
   ///
   /// In en, this message translates to:
-  /// **'Recitation'**
-  String get videoTypeRecitation;
-
-  /// Video sharing (phase 4b)
-  ///
-  /// In en, this message translates to:
-  /// **'Mushaf follow-along'**
-  String get videoTypeMushaf;
-
-  /// Video sharing (phase 4b)
-  ///
-  /// In en, this message translates to:
-  /// **'Single-ayah loop'**
-  String get videoTypeLoop;
-
-  /// Video sharing (phase 4)
-  ///
-  /// In en, this message translates to:
   /// **'Look'**
   String get videoLook;
 
-  /// Video sharing (phase 4)
+  /// A look for Quran videos, under its small picture. A rose that opens
   ///
   /// In en, this message translates to:
-  /// **'High pass'**
-  String get videoLookHighPass;
+  /// **'Rose'**
+  String get videoLookRose;
 
-  /// Video sharing (phase 4)
+  /// A look for Quran videos, under its small picture. The sea at sunset
   ///
   /// In en, this message translates to:
-  /// **'Caravanserai'**
-  String get videoLookCaravanserai;
+  /// **'Sea'**
+  String get videoLookSea;
 
-  /// Video sharing (phase 4)
+  /// A look for Quran videos, under its small picture. Light through a window in the late afternoon
   ///
   /// In en, this message translates to:
-  /// **'Sunflowers at dusk'**
+  /// **'Afternoon light'**
+  String get videoLookLight;
+
+  /// A look for Quran videos, under its small picture. Rain on leaves and a lantern
+  ///
+  /// In en, this message translates to:
+  /// **'Rain in the garden'**
+  String get videoLookRain;
+
+  /// A look for Quran videos, under its small picture. A lake between mountains in the morning
+  ///
+  /// In en, this message translates to:
+  /// **'Mountain lake'**
+  String get videoLookLake;
+
+  /// A look for Quran videos, under its small picture. Dunes and palms in the morning
+  ///
+  /// In en, this message translates to:
+  /// **'Desert morning'**
+  String get videoLookDesert;
+
+  /// A look for Quran videos, under its small picture. A field of sunflowers
+  ///
+  /// In en, this message translates to:
+  /// **'Sunflowers'**
   String get videoLookSunflowers;
 
-  /// Video sharing (phase 4)
+  /// A look for Quran videos, under its small picture. Stars over a dark horizon
   ///
   /// In en, this message translates to:
-  /// **'Iznik'**
-  String get videoLookIznik;
+  /// **'Starry night'**
+  String get videoLookStars;
 
-  /// Video sharing (phase 4)
+  /// A look for Quran videos, under its small picture. A sea of clouds from above
   ///
   /// In en, this message translates to:
-  /// **'Damask'**
-  String get videoLookDamask;
+  /// **'Above the clouds'**
+  String get videoLookAbove;
 
-  /// Video sharing (phase 4)
+  /// A look for Quran videos, under its small picture. The printed page of the Quran
   ///
   /// In en, this message translates to:
-  /// **'Rose fountain'**
-  String get videoLookRoseFountain;
+  /// **'Mushaf'**
+  String get videoLookMushaf;
+
+  /// A look for Quran videos, under its small picture. An illuminated page with flowers and gold
+  ///
+  /// In en, this message translates to:
+  /// **'Decorated page'**
+  String get videoLookPage;
+
+  /// A look for Quran videos, under its small picture. The same page by night
+  ///
+  /// In en, this message translates to:
+  /// **'Night page'**
+  String get videoLookPageNight;
+
+  /// A look for Quran videos, under its small picture. Plain paper with the words alone
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet page'**
+  String get videoLookQuiet;
 
   /// Video sharing (phase 4)
   ///
   /// In en, this message translates to:
   /// **'Options'**
   String get videoOptions;
-
-  /// Video sharing (phase 4)
-  ///
-  /// In en, this message translates to:
-  /// **'Closing frame'**
-  String get videoClosingFrame;
 
   /// Video sharing (phase 4)
   ///
@@ -14980,12 +14998,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Painting the preview…'**
   String get videoPreviewBusy;
-
-  /// Video sharing (phase 4)
-  ///
-  /// In en, this message translates to:
-  /// **'The preview returns when the current video is done.'**
-  String get videoPreviewLater;
 
   /// Video sharing (phase 4)
   ///
@@ -15227,29 +15239,11 @@ abstract class AppLocalizations {
   /// **'Paused. Open Huda to continue'**
   String get videoNotifyPausedOpen;
 
-  /// Painted on the video's closing frame above the reciter's name
+  /// Painted at the end of a video, before the reciter's name on one line
   ///
   /// In en, this message translates to:
   /// **'Recited by'**
   String get videoFilmRecitedBy;
-
-  /// Painted on the video's closing frame: one ayah
-  ///
-  /// In en, this message translates to:
-  /// **'Ayah {number}'**
-  String videoFilmAyah(String number);
-
-  /// Painted on the video's closing frame: a range of ayat
-  ///
-  /// In en, this message translates to:
-  /// **'Ayat {first}–{last}'**
-  String videoFilmAyat(String first, String last);
-
-  /// Painted on the Mushaf video: the printed page number
-  ///
-  /// In en, this message translates to:
-  /// **'Page {number}'**
-  String videoFilmPage(String number);
 
   /// Share sheet title row: the Image side of the Image | Video switch
   ///
@@ -15296,32 +15290,32 @@ abstract class AppLocalizations {
   /// Video sharing (phase 4b)
   ///
   /// In en, this message translates to:
-  /// **'For a single ayah'**
-  String get videoForOneAyah;
-
-  /// Video sharing (phase 4b)
-  ///
-  /// In en, this message translates to:
-  /// **'Too long to loop'**
-  String get videoTooLongToLoop;
-
-  /// Video sharing (phase 4b)
-  ///
-  /// In en, this message translates to:
   /// **'Faster to make'**
   String get videoFaster;
 
   /// Video sharing (phase 4b)
   ///
   /// In en, this message translates to:
-  /// **'Recited'**
+  /// **'With recitation'**
   String get videoRecited;
 
   /// Video sharing (phase 4b)
   ///
   /// In en, this message translates to:
-  /// **'Silent'**
+  /// **'Without recitation'**
   String get videoSilent;
+
+  /// Card video: a short name for the button that switches nature sounds on and off
+  ///
+  /// In en, this message translates to:
+  /// **'Nature'**
+  String get videoNature;
+
+  /// Card video: the switch for soft sounds of the place, like water, before and after the recitation
+  ///
+  /// In en, this message translates to:
+  /// **'Nature sounds'**
+  String get videoNatureSounds;
 
   /// Video sharing (phase 4b)
   ///

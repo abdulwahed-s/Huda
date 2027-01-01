@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:huda/core/cache/cache_helper.dart';
@@ -20,14 +18,14 @@ import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/design/huda_toast.dart';
 import 'package:huda/presentation/widgets/share/huda_share_sheet.dart';
 import 'package:huda/presentation/widgets/share/share_names.dart';
-import 'package:huda/presentation/widgets/share/video/engine/film.dart'
-    hide FilmStage;
-import 'package:huda/presentation/widgets/share/video/quran/quran_film.dart';
+import 'package:huda/presentation/widgets/share/video/quran/quran_look.dart';
 import 'package:huda/presentation/widgets/surah/quran_range.dart';
 
+import 'film_player.dart';
 import 'video_art.dart';
 import 'video_job_view.dart';
 import 'video_kit.dart';
+import 'video_looks.dart';
 import 'video_maker.dart';
 import 'video_texts.dart';
 
@@ -183,7 +181,8 @@ class VideoStudio extends StatefulWidget {
   State<VideoStudio> createState() => _VideoStudioState();
 }
 
-class _VideoStudioState extends State<VideoStudio> {
+class _VideoStudioState extends State<VideoStudio>
+    with TickerProviderStateMixin {
   VideoRenderJobs get _jobs => widget.jobs ?? VideoRenderJobs.instance;
   VideoMaker? _maker;
   VideoMaker get maker => _maker!;
@@ -191,11 +190,20 @@ class _VideoStudioState extends State<VideoStudio> {
   /// Ticks when anything changes, so an open tool sheet follows.
   final _changes = ValueNotifier<int>(0);
   String? _open;
-  bool _playing = false, _starting = false;
+  bool _starting = false;
+
+  final _audio = StudioAudio();
+  FilmPlayer? _player;
+  bool _muted = false;
+
+  /// What the stage shows, for telling a real change from a measured length.
+  Object? _shown;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Image is in front, or the video is being made.
+    if (!TickerMode.valuesOf(context).enabled) _stop(rebuild: false);
     final language = Localizations.localeOf(context).languageCode;
     if (_maker?.language == language) return;
     final old = _maker;
@@ -218,7 +226,10 @@ class _VideoStudioState extends State<VideoStudio> {
   void initState() {
     super.initState();
     widget.names?.addListener(_namesChanged);
+    _lifecycle = AppLifecycleListener(onHide: _stop);
   }
+
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void didUpdateWidget(VideoStudio old) {
@@ -252,8 +263,77 @@ class _VideoStudioState extends State<VideoStudio> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _changed());
       return;
     }
-    setState(() => _playing = false);
+    final shown = _stillKey(
+      AppLocalizations.of(context)!,
+      VideoDigits.of(context),
+    );
+    if (shown != _shown) _stop(rebuild: false);
+    _shown = shown;
+    setState(() {});
     _changes.value++;
+  }
+
+  // ---------------------------------------------------------- preview
+
+  void _play() {
+    if (_player case final player?) return player.toggle();
+    final l = AppLocalizations.of(context)!;
+    final digits = VideoDigits.of(context);
+    HudaHaptics.selection(context);
+    final player = FilmPlayer(
+      vsync: this,
+      audio: _audio,
+      muted: _muted,
+      onEnd: _stop,
+    );
+    _shown = _stillKey(l, digits);
+    setState(() => _player = player..addListener(_played));
+    unawaited(
+      player.start(
+        () => maker.preview(
+          l,
+          digits,
+          onSilent: () {
+            if (mounted && _player == player) {
+              showHudaToast(context, message: l.videoFailOffline);
+            }
+          },
+        ),
+        title: maker.title(l, digits),
+      ),
+    );
+  }
+
+  /// A film that is playing starts again, so that the choice is seen or
+  /// heard.
+  void _choose(VoidCallback change) {
+    final player = _player;
+    final playing = player != null && (player.film == null || player.playing);
+    _stop();
+    change();
+    if (playing) _play();
+  }
+
+  void _setNature(bool on) => _choose(() => maker.setNature(on));
+
+  void _setLook(QuranLook look) {
+    if (look != maker.options.look) _choose(() => maker.pickLook(look));
+  }
+
+  void _played() {
+    if (mounted) setState(() {});
+  }
+
+  void _stop({bool rebuild = true}) {
+    final player = _player;
+    if (player == null) return;
+    _player = null;
+    player
+      ..removeListener(_played)
+      ..stop();
+    // The stage may still be painting it in this frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => player.dispose());
+    if (rebuild && mounted) setState(() {});
   }
 
   @override
@@ -263,15 +343,14 @@ class _VideoStudioState extends State<VideoStudio> {
       ?..removeListener(_changed)
       ..dispose();
     _changes.dispose();
+    _lifecycle.dispose();
+    _player?.dispose();
+    _player = null;
+    _audio.dispose();
     super.dispose();
   }
 
   bool get _card => maker.subject is CardVideoSubject;
-
-  /// Painting the same Mushaf pages as a running Mushaf job waits for it.
-  bool get _blocked =>
-      maker.options.kind == VideoKind.mushaf &&
-      _jobs.current?.kind == VideoKind.mushaf;
 
   // ------------------------------------------------------------- make
 
@@ -280,10 +359,8 @@ class _VideoStudioState extends State<VideoStudio> {
     final l = AppLocalizations.of(context)!;
     final digits = VideoDigits.of(context);
     HudaHaptics.selection(context);
-    setState(() {
-      _starting = true;
-      _playing = false;
-    });
+    _stop();
+    setState(() => _starting = true);
     try {
       do {
         await maker.ready;
@@ -340,42 +417,36 @@ class _VideoStudioState extends State<VideoStudio> {
   // ------------------------------------------------------------ tools
 
   List<VideoTool> _tools(AppLocalizations l) => [
-    if (_card) ...[
+    if (_card)
       VideoTool(
         'names',
         l.cardsNames,
         Icons.person_outline_rounded,
         on: _open == 'names',
-      ),
+      )
+    else if ((widget.range?.count ?? 0) > 1)
       VideoTool(
-        'sound',
-        l.videoSound,
-        maker.options.recited
-            ? Icons.volume_up_outlined
-            : Icons.volume_off_outlined,
-        on: _open == 'sound',
+        'verses',
+        l.shareVerses,
+        Icons.format_list_numbered_rounded,
+        on: _open == 'verses',
       ),
-    ] else ...[
-      VideoTool(
-        'look',
-        l.videoLook,
-        Icons.palette_outlined,
-        on: _open == 'look',
-      ),
-      if ((widget.range?.count ?? 0) > 1)
-        VideoTool(
-          'verses',
-          l.shareVerses,
-          Icons.format_list_numbered_rounded,
-          on: _open == 'verses',
-        ),
+    if (maker.options.recited)
       VideoTool(
         'reciter',
         l.videoReciter,
         Icons.record_voice_over_outlined,
         on: _open == 'reciter',
       ),
-    ],
+    VideoTool(
+      'nature',
+      l.videoNature,
+      Icons.water_drop_outlined,
+      on: maker.options.nature && maker.hasNature,
+      semantics: l.videoNatureSounds,
+      toggle: true,
+      enabled: maker.hasNature,
+    ),
     VideoTool(
       'options',
       l.videoOptions,
@@ -384,15 +455,13 @@ class _VideoStudioState extends State<VideoStudio> {
     ),
   ];
 
-  /// Look and Reciter are tall pickers; the others are small sheets over
-  /// the studio.
+  /// Reciter is a tall picker; the others are small sheets over the studio.
   Future<void> _openTool(VideoTool tool) async {
     if (_open != null) return;
-    final tall = tool.id == 'look' || tool.id == 'reciter';
-    setState(() {
-      _open = tool.id;
-      _playing = false;
-    });
+    if (tool.id == 'nature') return _setNature(!maker.options.nature);
+    final tall = tool.id == 'reciter';
+    _stop();
+    setState(() => _open = tool.id);
     try {
       await showHudaSheet<void>(
         context: context,
@@ -409,19 +478,19 @@ class _VideoStudioState extends State<VideoStudio> {
         ),
       );
     } finally {
+      _audio.stopSample();
       if (mounted) setState(() => _open = null);
     }
   }
 
   Widget _panel(BuildContext context, String id, {bool sheet = false}) =>
       switch (id) {
-        'look' => _LookPanel(maker: maker, blocked: _blocked),
         'verses' => _versesPanel(context),
         'reciter' => _ReciterPanel(
           maker: maker,
+          audio: _audio,
           onPicked: sheet ? () => Navigator.of(context).maybePop() : null,
         ),
-        'sound' => _soundPanel(context),
         'names' => ShareNames(
           allowRecipient: true,
           enabled: true,
@@ -515,20 +584,34 @@ class _VideoStudioState extends State<VideoStudio> {
     ]);
   }
 
-  Widget _closingRow(BuildContext context) {
+  /// The Mushaf whose pages are shown, when there are more than one.
+  Widget _editionRow(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final o = maker.options;
-    void toggle(bool v) => maker.options = o.copyWith(closingFrame: v);
+    final editions = [for (final m in maker.mushafs) m.pack];
     return SettingsCard([
       HudaSettingsRow(
-        icon: Icons.auto_awesome_outlined,
-        title: l.videoClosingFrame,
-        trailing: Switch(
-          key: const ValueKey('video_closing'),
-          value: o.closingFrame,
-          onChanged: toggle,
+        icon: Icons.menu_book_outlined,
+        title: l.videoLookMushaf,
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+        child: SizedBox(
+          width: double.infinity,
+          child: VideoSegments<MushafPack>(
+            key: const ValueKey('video_mushaf'),
+            values: editions,
+            labels: [
+              for (final pack in editions)
+                switch (pack) {
+                  MushafPack.hafs => l.videoMushafHafs,
+                  MushafPack.tajweed => l.videoMushafTajweed,
+                  MushafPack.indopak => l.videoMushafIndopak,
+                },
+            ],
+            selected: maker.mushaf!.pack,
+            onChanged: maker.pickMushaf,
+          ),
         ),
-        onTap: () => toggle(!o.closingFrame),
       ),
     ]);
   }
@@ -543,8 +626,12 @@ class _VideoStudioState extends State<VideoStudio> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if ((o.look?.mushaf ?? false) && maker.mushafs.length > 1) ...[
+          _editionRow(context),
+          SizedBox(height: space.md),
+        ],
         _qualityRow(context),
-        if (!_card && maker.splittable) ...[
+        if (maker.splittable) ...[
           SizedBox(height: space.md),
           SettingsCard([
             HudaSettingsRow(
@@ -576,38 +663,45 @@ class _VideoStudioState extends State<VideoStudio> {
               ),
           ], footer: o.split ? l.videoSplitHint : null),
         ],
-        if (maker.closes) ...[
-          SizedBox(height: space.md),
-          _closingRow(context),
-        ],
       ],
     );
   }
 
+  /// A card with its ayah recited, or its message alone.
+  Widget _recitedChoice(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return SizedBox(
+      width: double.infinity,
+      child: VideoSegments<bool>(
+        key: const ValueKey('video_sound'),
+        values: const [true, false],
+        labels: [l.videoRecited, l.videoSilent],
+        selected: maker.options.recited,
+        onChanged: maker.setRecited,
+      ),
+    );
+  }
+
+  /// Wide windows: with or without the recitation (a card), the reciter and
+  /// the nature sounds together.
   Widget _soundPanel(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final o = maker.options;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final nature = maker.hasNature ? _setNature : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: double.infinity,
-          child: VideoSegments<bool>(
-            key: const ValueKey('video_sound'),
-            values: const [true, false],
-            labels: [l.videoRecited, l.videoSilent],
-            selected: o.recited,
-            onChanged: (v) => maker.options = o.copyWith(recited: v),
-          ),
-        ),
-        if (o.recited) ...[
+        if (_card) ...[
+          _recitedChoice(context),
           SizedBox(height: context.tokens.space.md),
-          SettingsCard([
+        ],
+        SettingsCard([
+          if (o.recited)
             HudaSettingsRow(
-              key: const ValueKey('video_reciter_row'),
-              icon: Icons.record_voice_over_rounded,
+              key: const ValueKey('video_tool_reciter'),
+              icon: Icons.record_voice_over_outlined,
               title: l.videoReciter,
               subtitle: maker.reciter.name,
               trailing: Icon(
@@ -616,15 +710,25 @@ class _VideoStudioState extends State<VideoStudio> {
               ),
               onTap: () => unawaited(_reciterSheet(context)),
             ),
-          ]),
-        ],
+          HudaSettingsRow(
+            icon: Icons.water_drop_outlined,
+            title: l.videoNatureSounds,
+            trailing: Switch(
+              key: const ValueKey('video_nature'),
+              value: o.nature && maker.hasNature,
+              onChanged: nature,
+            ),
+            onTap: nature == null ? null : () => nature(!o.nature),
+          ),
+        ]),
       ],
     );
   }
 
-  Future<void> _reciterSheet(BuildContext context) {
+  Future<void> _reciterSheet(BuildContext context) async {
     final l = AppLocalizations.of(context)!;
-    return showHudaSheet<void>(
+    _stop();
+    await showHudaSheet<void>(
       context: context,
       title: l.videoReciter,
       expand: true,
@@ -635,11 +739,13 @@ class _VideoStudioState extends State<VideoStudio> {
           title: l.videoReciter,
           child: _ReciterPanel(
             maker: maker,
+            audio: _audio,
             onPicked: () => Navigator.of(sheet).maybePop(),
           ),
         ),
       ),
     );
+    _audio.stopSample();
   }
 
   // ------------------------------------------------------------ stage
@@ -649,11 +755,11 @@ class _VideoStudioState extends State<VideoStudio> {
     return (
       'studio',
       maker.subject,
-      o.kind,
       (o.look, maker.mushaf?.pack),
+      // Its first part has a reference of its own.
+      o.split && maker.splittable ? o.splitSeconds : null,
       o.translated,
       o.recited,
-      o.closingFrame,
       maker.translation?.identifier,
       maker.reciter.id,
       digits.system,
@@ -669,48 +775,67 @@ class _VideoStudioState extends State<VideoStudio> {
     final parts = plan == null || !maker.options.split || !maker.splittable
         ? 1
         : plan.parts.length;
-    final blocked = _blocked;
     final Widget picture;
     if (maker.translationLoading) {
       picture = ColoredBox(
         color: Theme.of(context).colorScheme.surfaceContainerHigh,
         child: Center(child: HudaLampSpinner(size: 22, color: tokens.ornament)),
       );
-    } else if (_playing && !blocked) {
-      picture = _LiveFilm(
-        key: ValueKey(_stillKey(l, digits)),
-        film: () => maker.film(l, digits, preview: true),
-        onEnd: () {
-          if (mounted) setState(() => _playing = false);
-        },
-      );
     } else {
-      picture = VideoStill(
-        key: const ValueKey('video_still'),
-        stillKey: _stillKey(l, digits),
-        film: () => maker.film(l, digits, preview: true),
-        blocked: blocked,
-        radius: 0,
+      // As sharp as the film that starts on top of it.
+      picture = LayoutBuilder(
+        builder: (context, box) => VideoStill(
+          key: const ValueKey('video_still'),
+          // Where a page turns depends on when the words are recited.
+          stillKey: (_stillKey(l, digits), maker.timed),
+          film: () => maker.firstFilm(l, digits),
+          width: (box.maxWidth * MediaQuery.devicePixelRatioOf(context))
+              .clamp(540, 900)
+              .round(),
+          radius: 0,
+        ),
       );
     }
+    final player = _player, film = player?.film;
+    final playing = player?.playing ?? false;
+    final total = plan == null ? null : videoClock(digits, plan.seconds);
     return FilmStage(
-      start: blocked || maker.translationLoading
+      onTap: total == null ? null : _play,
+      tapLabel: playing ? l.pause : null,
+      start: total == null
           ? null
-          : StagePill(
+          : film == null
+          ? StagePill(
               key: const ValueKey('video_preview'),
-              icon: _playing ? Icons.stop_rounded : Icons.play_arrow_rounded,
-              text: _playing ? l.stop : l.videoPreview,
-              onTap: () {
-                HudaHaptics.selection(context);
-                setState(() => _playing = !_playing);
-              },
+              icon: Icons.play_arrow_rounded,
+              busy: player != null,
+              text: total,
+              tabular: true,
+              label: l.videoPreview,
+              onTap: _play,
+            )
+          : ValueListenableBuilder(
+              valueListenable: player!.time,
+              builder: (context, t, _) => StagePill(
+                key: const ValueKey('video_playing'),
+                icon: !playing
+                    ? Icons.play_arrow_rounded
+                    : _muted
+                    ? Icons.volume_off_rounded
+                    : Icons.volume_up_rounded,
+                text: '${videoClock(digits, t, down: true)} / $total',
+                tabular: true,
+                label: playing ? l.videoSound : l.videoPreview,
+                toggled: playing ? !_muted : null,
+                onTap: playing ? () => player.muted = _muted = !_muted : _play,
+              ),
             ),
       end: [
         if (parts > 1) StagePill(text: digits.text(l.videoPartsCount(parts))),
-        if (plan != null)
-          StagePill(text: videoClock(digits, plan.seconds), tabular: true),
       ],
-      child: picture,
+      child: film == null
+          ? picture
+          : Stack(fit: StackFit.expand, children: [picture, FilmView(player!)]),
     );
   }
 
@@ -779,12 +904,27 @@ class _VideoStudioState extends State<VideoStudio> {
   Widget _compact(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final space = context.tokens.space;
-    final tools = Padding(
-      padding: EdgeInsets.fromLTRB(space.md, space.md, space.md, space.md),
-      child: ToolRow(
-        tools: _tools(l),
-        onTap: _starting ? null : (t) => unawaited(_openTool(t)),
-      ),
+    final tools = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_card)
+          Padding(
+            padding: EdgeInsets.fromLTRB(space.xl, space.md, space.xl, 0),
+            child: _recitedChoice(context),
+          )
+        else
+          Padding(
+            padding: EdgeInsets.only(top: space.sm),
+            child: LookStrip(maker: maker, onChosen: _setLook),
+          ),
+        Padding(
+          padding: EdgeInsets.all(space.md),
+          child: ToolRow(
+            tools: _tools(l),
+            onTap: _starting ? null : (t) => unawaited(_openTool(t)),
+          ),
+        ),
+      ],
     );
     final stage = Padding(
       padding: EdgeInsets.fromLTRB(space.md, space.sm, space.md, 0),
@@ -820,17 +960,16 @@ class _VideoStudioState extends State<VideoStudio> {
     );
   }
 
-  /// Wide windows: the film beside one column (Verses and Reciter as rows
-  /// that open their sheets, Look and Options in place).
+  /// Wide windows: the film beside one column with everything else.
   Widget _side(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final digits = VideoDigits.of(context);
     final space = context.tokens.space;
     final sections = <(String, Widget)>[
-      if (_card) ...[
-        (l.cardsNames, _panel(context, 'names')),
-        (l.videoSound, _soundPanel(context)),
-      ] else ...[
+      if (_card)
+        (l.cardsNames, _panel(context, 'names'))
+      else ...[
+        (l.videoLook, LookGrid(maker: maker, onChosen: _setLook)),
         if ((widget.range?.count ?? 0) > 1)
           (
             l.shareVerses,
@@ -849,17 +988,8 @@ class _VideoStudioState extends State<VideoStudio> {
               ),
             ),
           ),
-        (
-          l.videoReciter,
-          VideoDisclosure(
-            key: const ValueKey('video_tool_reciter'),
-            icon: Icons.record_voice_over_outlined,
-            label: maker.reciter.name,
-            onTap: () => unawaited(_reciterSheet(context)),
-          ),
-        ),
-        (l.videoLook, _LookPanel(maker: maker, blocked: _blocked, maxTile: 96)),
       ],
+      (l.videoSound, _soundPanel(context)),
       (l.videoOptions, _optionsPanel(context)),
     ];
     return Column(
@@ -991,283 +1121,26 @@ class _TallPanel extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------- look
-
-/// Look: every painted world at once, grouped by the kind of film. The
-/// kind follows the look picked; a kind that can't be made for this
-/// selection stays in place, quieted, and says why in a few words.
-class _LookPanel extends StatelessWidget {
-  const _LookPanel({
-    required this.maker,
-    required this.blocked,
-    this.maxTile = 120,
-  });
-  final VideoMaker maker;
-  final bool blocked;
-  final double maxTile;
-
-  static const _grey = ColorFilter.matrix([
-    .33, .59, .11, 0, 0, //
-    .33, .59, .11, 0, 0,
-    .33, .59, .11, 0, 0,
-    0, 0, 0, .5, 0,
-  ]);
-
-  String _kindName(AppLocalizations l, VideoKind kind) => switch (kind) {
-    VideoKind.mushaf => l.videoTypeMushaf,
-    VideoKind.loop => l.videoTypeLoop,
-    _ => l.videoTypeRecitation,
-  };
-
-  String _reason(AppLocalizations l, VideoUnavailable r) => switch (r) {
-    VideoUnavailable.needsMushaf => l.videoNeedsMushaf,
-    VideoUnavailable.singleAyah => l.videoForOneAyah,
-    VideoUnavailable.tooLong => l.videoTooLongToLoop,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final digits = VideoDigits.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final tokens = context.tokens;
-    final dark = theme.brightness == Brightness.dark;
-    final accent = dark ? tokens.gilt : scheme.primary;
-    final s = maker.subject as QuranVideoSubject;
-
-    Object key(QuranLook look) => (
-      'look',
-      (look, look.mushaf ? maker.mushaf?.pack : null),
-      s.surah,
-      s.first,
-      maker.options.translated,
-      maker.translation?.identifier,
-      digits.system,
-      l.localeName,
-    );
-
-    return LayoutBuilder(
-      builder: (context, box) {
-        final gap = tokens.space.sm;
-        final tile = math.min(maxTile, (box.maxWidth - gap * 2) / 3);
-
-        Widget tileOf(QuranLook look) {
-          final selected = maker.options.look == look;
-          final name = videoLookName(l, look);
-          void choose() {
-            HudaHaptics.selection(context);
-            maker.pickLook(look);
-          }
-
-          return SizedBox(
-            width: tile,
-            child: Semantics(
-              // No `button` flag: desktop engines rank it above checked
-              // state, so macOS read a plain button with no selection.
-              container: true,
-              selected: selected,
-              checked: selected,
-              inMutuallyExclusiveGroup: true,
-              onTap: choose,
-              label: name,
-              excludeSemantics: true,
-              child: InkWell(
-                key: ValueKey('video_look_${look.name}'),
-                borderRadius: BorderRadius.circular(9),
-                onTap: choose,
-                child: Column(
-                  children: [
-                    Stack(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(9),
-                            border: Border.all(
-                              color: selected ? accent : Colors.transparent,
-                              width: 2,
-                            ),
-                          ),
-                          child: VideoStill(
-                            stillKey: key(look),
-                            film: () => maker.lookFilm(l, digits, look),
-                            blocked: blocked && look.mushaf,
-                            width: 200,
-                            radius: 5,
-                          ),
-                        ),
-                        if (selected)
-                          PositionedDirectional(
-                            top: 9,
-                            end: 9,
-                            child: Container(
-                              width: 22,
-                              height: 22,
-                              decoration: BoxDecoration(
-                                color: accent,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: scheme.surface,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.check_rounded,
-                                size: 15,
-                                color: dark ? tokens.chrome : scheme.onPrimary,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      name,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: selected ? accent : scheme.onSurface,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }
-
-        Widget head(VideoKind kind, {bool quiet = false}) => Padding(
-          padding: EdgeInsets.only(bottom: tokens.space.sm),
-          child: Text(
-            _kindName(l, kind),
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: quiet ? scheme.onSurfaceVariant : scheme.onSurface,
-            ),
-          ),
-        );
-
-        Widget unavailable(VideoKind kind, VideoUnavailable reason) {
-          // Mushaf pages can't be painted without the pack; the loop shows
-          // its world quieted when the first ayah can be set.
-          final thumbs =
-              kind == VideoKind.loop &&
-                  reason == VideoUnavailable.singleAyah &&
-                  ayahLoopFits(s.surah, s.first)
-              ? maker.looks(kind)
-              : const <QuranLook>[];
-          return Column(
-            key: ValueKey('video_kind_off_${kind.name}'),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              head(kind, quiet: true),
-              Row(
-                children: [
-                  for (final look in thumbs) ...[
-                    SizedBox(
-                      width: 36,
-                      child: ColorFiltered(
-                        colorFilter: _grey,
-                        child: VideoStill(
-                          stillKey: key(look),
-                          film: () => maker.lookFilm(l, digits, look),
-                          width: 120,
-                          radius: 4,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                  ],
-                  Icon(
-                    Icons.info_outline_rounded,
-                    size: 18,
-                    color: tokens.ornament,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _reason(l, reason),
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          );
-        }
-
-        // The Mushaf film's edition, when more than one is on the device.
-        final editions = [for (final m in maker.mushafs) m.pack];
-        Widget edition() => Padding(
-          padding: EdgeInsets.only(bottom: tokens.space.sm),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: VideoSegments<MushafPack>(
-              key: const ValueKey('video_mushaf'),
-              values: editions,
-              labels: [
-                for (final pack in editions)
-                  switch (pack) {
-                    MushafPack.hafs => l.videoMushafHafs,
-                    MushafPack.tajweed => l.videoMushafTajweed,
-                    MushafPack.indopak => l.videoMushafIndopak,
-                  },
-              ],
-              selected: maker.mushaf!.pack,
-              onChanged: (pack) {
-                HudaHaptics.selection(context);
-                maker.pickMushaf(pack);
-              },
-            ),
-          ),
-        );
-
-        final kinds = maker.kinds;
-        final open = [
-          for (final k in kinds)
-            if (maker.reason(k) == null) k,
-        ];
-        final closed = [
-          for (final k in kinds)
-            if (maker.reason(k) != null) k,
-        ];
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, kind) in open.indexed) ...[
-              if (i > 0) SizedBox(height: tokens.space.lg),
-              head(kind),
-              if (kind == VideoKind.mushaf && editions.length > 1) edition(),
-              Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [for (final look in maker.looks(kind)) tileOf(look)],
-              ),
-            ],
-            for (final kind in closed) ...[
-              SizedBox(height: tokens.space.md),
-              Divider(
-                height: 1,
-                color: scheme.outlineVariant.withValues(alpha: .6),
-              ),
-              SizedBox(height: tokens.space.md),
-              unavailable(kind, maker.reason(kind)!),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
 // ------------------------------------------------------------ reciters
 
 /// The reciters a video can use (Arabic editions with ayah-by-ayah audio),
-/// in the reader's order and names; the chosen one first when the reader's
-/// list isn't on this device yet.
+/// each recitation once, in the reader's order and names. Until the reader
+/// has loaded its list, the ones Huda knows by itself.
 List<(String, String)> videoReciters(String language, VideoReciter chosen) {
   final out = <(String, String)>[];
+  void add(String id) {
+    final same = VideoReciter.recitation(id);
+    if (out.any((r) => VideoReciter.recitation(r.$1) == same)) return;
+    final reciter = same == VideoReciter.recitation(chosen.id)
+        ? chosen
+        : VideoReciter.resolve(
+            id,
+            language: language,
+            name: VideoReciterChoice.nameOf(id, language),
+          );
+    out.add((reciter.id, reciter.name));
+  }
+
   try {
     final raw = CacheHelper.sharedPreferences.getString(
       VideoReciterChoice.readersKey,
@@ -1276,216 +1149,159 @@ List<(String, String)> videoReciters(String language, VideoReciter chosen) {
     if (data is List) {
       for (final e in data) {
         final id = e is Map ? e['identifier'] : null;
-        if (id is! String || !VideoReciter.hasPerAyahAudio(id)) continue;
-        if (out.any((r) => r.$1 == id)) continue;
-        final name = id == chosen.id
-            ? chosen.name
-            : VideoReciter.resolve(
-                id,
-                language: language,
-                name: VideoReciterChoice.nameOf(id, language),
-              ).name;
-        out.add((id, name));
+        if (id is String && VideoReciter.hasPerAyahAudio(id)) add(id);
       }
     }
   } catch (_) {}
+  if (out.isEmpty) VideoReciter.known.keys.forEach(add);
   if (!out.any((r) => r.$1 == chosen.id)) {
     out.insert(0, (chosen.id, chosen.name));
   }
-  if (!out.any((r) => r.$1 == VideoReciter.alafasyId)) {
-    final alafasy = VideoReciter.resolve(null, language: language);
-    out.add((alafasy.id, alafasy.name));
-  }
+  add(VideoReciter.alafasyId);
   return out;
 }
 
-/// Reciter: the reader's own list style (outlined rows, a voice icon, the
-/// name, a check on the chosen one).
+/// Reciter: the reader's own list style (outlined rows, a check on the chosen
+/// one). Each can be heard reciting the video's first ayah before it is
+/// chosen.
 class _ReciterPanel extends StatelessWidget {
-  const _ReciterPanel({required this.maker, this.onPicked});
+  const _ReciterPanel({
+    required this.maker,
+    required this.audio,
+    this.onPicked,
+  });
   final VideoMaker maker;
+  final StudioAudio audio;
   final VoidCallback? onPicked;
+
+  Future<void> _hear(BuildContext context, String id, String name) async {
+    HudaHaptics.selection(context);
+    final message = AppLocalizations.of(context)!.videoFailOffline;
+    final heard = await audio.toggleSample(
+      id,
+      () => maker.sample(id),
+      title: name,
+    );
+    if (!heard && context.mounted) showHudaToast(context, message: message);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final tokens = context.tokens;
     final space = tokens.space;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final reciters = videoReciters(maker.language, maker.reciter);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final (i, (id, name)) in reciters.indexed) ...[
-          if (i > 0) SizedBox(height: space.xs),
-          Semantics(
-            button: true,
-            selected: id == maker.reciter.id,
-            child: Material(
-              color: id == maker.reciter.id
-                  ? scheme.primary.withValues(alpha: 0.08)
-                  : scheme.surfaceContainerLowest,
-              shape: RoundedRectangleBorder(
-                borderRadius: tokens.radius.control,
-                side: BorderSide(
-                  color: id == maker.reciter.id
-                      ? scheme.primary
-                      : scheme.outlineVariant,
-                  width: id == maker.reciter.id
-                      ? tokens.stroke.fine
-                      : tokens.stroke.hairline,
-                ),
+
+    Widget row(String id, String name) {
+      final chosen = id == maker.reciter.id, heard = audio.sample == id;
+      final button = heard
+          ? IconButton.filled(
+              key: ValueKey('video_hear_$id'),
+              tooltip: l.stop,
+              onPressed: () => unawaited(_hear(context, id, name)),
+              icon: audio.sampleLoading
+                  ? HudaLampSpinner(size: 18, color: scheme.onPrimary)
+                  : const Icon(Icons.stop_rounded),
+            )
+          : IconButton.filledTonal(
+              key: ValueKey('video_hear_$id'),
+              tooltip: l.play,
+              onPressed: () => unawaited(_hear(context, id, name)),
+              icon: const Icon(Icons.play_arrow_rounded),
+            );
+      return Material(
+        color: chosen
+            ? scheme.primary.withValues(alpha: 0.08)
+            : scheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: tokens.radius.control,
+          side: BorderSide(
+            color: chosen ? scheme.primary : scheme.outlineVariant,
+            width: chosen ? tokens.stroke.fine : tokens.stroke.hairline,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          children: [
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                space.xs,
+                space.xs,
+                0,
+                space.xs,
               ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                key: ValueKey('video_reciter_$id'),
-                onTap: () {
-                  HudaHaptics.selection(context);
-                  maker.pickReciter(id);
-                  onPicked?.call();
-                },
-                child: Padding(
-                  padding: EdgeInsets.all(space.sm),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.record_voice_over_rounded,
-                        color: id == maker.reciter.id
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
+              child: button,
+            ),
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: chosen,
+                child: InkWell(
+                  key: ValueKey('video_reciter_$id'),
+                  onTap: () {
+                    HudaHaptics.selection(context);
+                    maker.pickReciter(id);
+                    onPicked?.call();
+                  },
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: space.sm,
+                        vertical: space.xs,
                       ),
-                      SizedBox(width: space.sm),
-                      Expanded(
-                        child: Text(name, style: theme.textTheme.labelLarge),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(name, style: theme.textTheme.labelLarge),
+                                if (heard) ...[
+                                  const SizedBox(height: 6),
+                                  ExcludeSemantics(
+                                    child: LinearProgressIndicator(
+                                      value: audio.progress,
+                                      minHeight: 3,
+                                      borderRadius: BorderRadius.circular(2),
+                                      backgroundColor: scheme.outlineVariant,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          if (chosen) ...[
+                            SizedBox(width: space.sm),
+                            Icon(Icons.check_rounded, color: scheme.primary),
+                          ],
+                        ],
                       ),
-                      if (id == maker.reciter.id)
-                        Icon(Icons.check_rounded, color: scheme.primary),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-// ------------------------------------------------------------- preview
-
-/// The film playing silently on the stage (its first ayat), once through.
-class _LiveFilm extends StatefulWidget {
-  const _LiveFilm({super.key, required this.film, required this.onEnd});
-  final Film Function() film;
-  final VoidCallback onEnd;
-
-  @override
-  State<_LiveFilm> createState() => _LiveFilmState();
-}
-
-class _LiveFilmState extends State<_LiveFilm>
-    with SingleTickerProviderStateMixin {
-  late final Film _film = widget.film();
-  late final Ticker _ticker;
-  final _time = ValueNotifier<double>(0);
-  bool _ready = false, _ensuring = false, _disposed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _ticker = createTicker(_tick);
-    unawaited(_prepare());
-  }
-
-  Future<void> _prepare() async {
-    try {
-      await _film.prepare(width: 540);
-      if (_disposed) return;
-      await _film.ensure(0);
-      if (_disposed) return;
-      setState(() => _ready = true);
-      unawaited(_ticker.start());
-    } catch (e) {
-      debugPrint('Video preview: $e');
-      if (!_disposed) {
-        _film.dispose();
-        widget.onEnd();
-      }
-    } finally {
-      if (_disposed) _film.dispose();
-    }
-  }
-
-  void _tick(Duration elapsed) {
-    final t = elapsed.inMicroseconds / 1e6;
-    if (t >= _film.duration) {
-      _ticker.stop();
-      widget.onEnd();
-      return;
-    }
-    if (_ensuring) return;
-    _ensuring = true;
-    _film
-        .ensure(t)
-        .then(
-          (_) {
-            if (!_disposed) _time.value = t;
-          },
-          onError: (Object _) {
-            if (!_disposed) {
-              _ticker.stop();
-              widget.onEnd();
-            }
-          },
-        )
-        .whenComplete(() {
-          _ensuring = false;
-          if (_disposed) _film.dispose();
-        });
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    _ticker.dispose();
-    _time.dispose();
-    // A pending prepare/ensure owns the layers until its last await.
-    if (_ready && !_ensuring) _film.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_ready) {
-      return ColoredBox(
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
-        child: Center(
-          child: HudaLampSpinner(size: 22, color: context.tokens.ornament),
+          ],
         ),
       );
     }
-    return RepaintBoundary(
-      child: CustomPaint(
-        painter: _FilmPainter(_film, _time),
-        size: Size.infinite,
+
+    return ListenableBuilder(
+      listenable: audio,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, (id, name)) in reciters.indexed) ...[
+            if (i > 0) SizedBox(height: space.xs),
+            row(id, name),
+          ],
+        ],
       ),
     );
   }
-}
-
-class _FilmPainter extends CustomPainter {
-  _FilmPainter(this.film, this.time) : super(repaint: time);
-  final Film film;
-  final ValueListenable<double> time;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.clipRect(Offset.zero & size);
-    film.paint(canvas, size, time.value);
-  }
-
-  @override
-  bool shouldRepaint(_FilmPainter old) => old.film != film;
 }

@@ -8607,40 +8607,49 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get videoTypeRecitation => 'Rezitation';
-
-  @override
-  String get videoTypeMushaf => 'Mit dem Mushaf';
-
-  @override
-  String get videoTypeLoop => 'Ein Vers in Schleife';
-
-  @override
   String get videoLook => 'Aussehen';
 
   @override
-  String get videoLookHighPass => 'Hoher Pass';
+  String get videoLookRose => 'Rose';
 
   @override
-  String get videoLookCaravanserai => 'Karawanserei';
+  String get videoLookSea => 'Meer';
 
   @override
-  String get videoLookSunflowers => 'Sonnenblumen in der Dämmerung';
+  String get videoLookLight => 'Licht am Nachmittag';
 
   @override
-  String get videoLookIznik => 'Iznik';
+  String get videoLookRain => 'Regen im Garten';
 
   @override
-  String get videoLookDamask => 'Damast';
+  String get videoLookLake => 'Bergsee';
 
   @override
-  String get videoLookRoseFountain => 'Rosenbrunnen';
+  String get videoLookDesert => 'Morgen in der Wüste';
+
+  @override
+  String get videoLookSunflowers => 'Sonnenblumen';
+
+  @override
+  String get videoLookStars => 'Sternennacht';
+
+  @override
+  String get videoLookAbove => 'Über den Wolken';
+
+  @override
+  String get videoLookMushaf => 'Mushaf';
+
+  @override
+  String get videoLookPage => 'Verzierte Seite';
+
+  @override
+  String get videoLookPageNight => 'Nachtseite';
+
+  @override
+  String get videoLookQuiet => 'Ruhige Seite';
 
   @override
   String get videoOptions => 'Optionen';
-
-  @override
-  String get videoClosingFrame => 'Schlussbild';
 
   @override
   String get videoQuality => 'Qualität';
@@ -8653,10 +8662,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get videoPreviewBusy => 'Vorschau wird erstellt…';
-
-  @override
-  String get videoPreviewLater =>
-      'Die Vorschau kommt zurück, wenn das aktuelle Video fertig ist.';
 
   @override
   String get videoPreviewFailed => 'Die Vorschau konnte nicht erstellt werden.';
@@ -8828,21 +8833,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get videoFilmRecitedBy => 'Rezitiert von';
 
   @override
-  String videoFilmAyah(String number) {
-    return 'Vers $number';
-  }
-
-  @override
-  String videoFilmAyat(String first, String last) {
-    return 'Verse $first–$last';
-  }
-
-  @override
-  String videoFilmPage(String number) {
-    return 'Seite $number';
-  }
-
-  @override
   String get videoModeImage => 'Bild';
 
   @override
@@ -8866,19 +8856,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get videoForOneAyah => 'Für einen einzelnen Vers';
-
-  @override
-  String get videoTooLongToLoop => 'Zu lang für eine Schleife';
-
-  @override
   String get videoFaster => 'Schneller erstellt';
 
   @override
   String get videoRecited => 'Mit Rezitation';
 
   @override
-  String get videoSilent => 'Ohne Ton';
+  String get videoSilent => 'Ohne Rezitation';
+
+  @override
+  String get videoNature => 'Natur';
+
+  @override
+  String get videoNatureSounds => 'Naturgeräusche';
 
   @override
   String get videoPreparingAudio => 'Rezitation wird vorbereitet';

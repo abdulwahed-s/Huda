@@ -8464,40 +8464,49 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get videoTypeRecitation => 'Tilavet';
-
-  @override
-  String get videoTypeMushaf => 'Mushaf’tan takip';
-
-  @override
-  String get videoTypeLoop => 'Tek ayet döngüsü';
-
-  @override
   String get videoLook => 'Görünüm';
 
   @override
-  String get videoLookHighPass => 'Yüksek geçit';
+  String get videoLookRose => 'Gül';
 
   @override
-  String get videoLookCaravanserai => 'Kervansaray';
+  String get videoLookSea => 'Deniz';
 
   @override
-  String get videoLookSunflowers => 'Alacakaranlıkta ayçiçekleri';
+  String get videoLookLight => 'İkindi ışığı';
 
   @override
-  String get videoLookIznik => 'İznik';
+  String get videoLookRain => 'Bahçede yağmur';
 
   @override
-  String get videoLookDamask => 'Şam işi';
+  String get videoLookLake => 'Dağ gölü';
 
   @override
-  String get videoLookRoseFountain => 'Gül çeşmesi';
+  String get videoLookDesert => 'Çölde sabah';
+
+  @override
+  String get videoLookSunflowers => 'Ayçiçekleri';
+
+  @override
+  String get videoLookStars => 'Yıldızlı gece';
+
+  @override
+  String get videoLookAbove => 'Bulutların üstünde';
+
+  @override
+  String get videoLookMushaf => 'Mushaf';
+
+  @override
+  String get videoLookPage => 'Süslü sayfa';
+
+  @override
+  String get videoLookPageNight => 'Gece sayfası';
+
+  @override
+  String get videoLookQuiet => 'Sakin sayfa';
 
   @override
   String get videoOptions => 'Seçenekler';
-
-  @override
-  String get videoClosingFrame => 'Kapanış karesi';
 
   @override
   String get videoQuality => 'Kalite';
@@ -8510,9 +8519,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get videoPreviewBusy => 'Önizleme hazırlanıyor…';
-
-  @override
-  String get videoPreviewLater => 'Önizleme, mevcut video bitince geri gelir.';
 
   @override
   String get videoPreviewFailed => 'Önizleme hazırlanamadı.';
@@ -8680,21 +8686,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get videoFilmRecitedBy => 'Okuyan';
 
   @override
-  String videoFilmAyah(String number) {
-    return 'Ayet $number';
-  }
-
-  @override
-  String videoFilmAyat(String first, String last) {
-    return 'Ayetler $first–$last';
-  }
-
-  @override
-  String videoFilmPage(String number) {
-    return 'Sayfa $number';
-  }
-
-  @override
   String get videoModeImage => 'Görsel';
 
   @override
@@ -8718,19 +8709,19 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get videoForOneAyah => 'Tek bir ayet için';
-
-  @override
-  String get videoTooLongToLoop => 'Döngü için çok uzun';
-
-  @override
   String get videoFaster => 'Daha hızlı hazırlanır';
 
   @override
   String get videoRecited => 'Tilavetli';
 
   @override
-  String get videoSilent => 'Sessiz';
+  String get videoSilent => 'Tilavetsiz';
+
+  @override
+  String get videoNature => 'Doğa';
+
+  @override
+  String get videoNatureSounds => 'Doğa sesleri';
 
   @override
   String get videoPreparingAudio => 'Tilavet hazırlanıyor';

@@ -234,17 +234,6 @@ class Sketch {
   void path(Object shape, Object k, [double w = 0, double a = 1]) =>
       c.drawPath(shape is String ? d(shape) : shape as Path, brush(k, w, a));
 
-  void trace(Path path0, double progress, Object k, double w, [double a = 1]) {
-    if (progress <= 0) return;
-    if (progress >= 1) {
-      path(path0, k, w, a);
-      return;
-    }
-    for (var m in path0.computeMetrics()) {
-      path(m.extractPath(0, m.length * progress), k, w, a);
-    }
-  }
-
   void mask(Path pat, void Function() f) {
     group(() {
       c.clipPath(pat);
@@ -265,67 +254,6 @@ class Sketch {
   ]) {
     path(shape, fill);
     path(shape, border, width);
-  }
-
-  /// Reveals [f] behind a short, uneven ink edge that travels across
-  /// [bounds] (from the left, or from the right for [right]-to-left
-  /// writing, or downwards).
-  void wash(
-    Rect bounds,
-    double progress,
-    void Function() f, {
-    bool right = false,
-    bool down = false,
-    bool narrow = false,
-  }) {
-    if (progress <= 0) return;
-    if (progress >= 1) {
-      f();
-      return;
-    }
-    final b = bounds.inflate(1);
-    final dist = down ? b.height : b.width;
-    final span = min(
-      dist * .3,
-      down
-          ? 42.0
-          : narrow
-          ? 4.0
-          : 10.0,
-    );
-    final at = (dist + span * 1.6) * progress - span * .8;
-    final edge = Path()..moveTo(-2, -2);
-    final wide = down ? b.width : b.height;
-    edge.lineTo(at, -2);
-    for (double y = 0; y <= wide + 4; y += 1.5) {
-      edge.lineTo(
-        at +
-            span *
-                (.35 * sin(y * .047) +
-                    .17 * cos(.16 * y) +
-                    .07 * sin(1.92 * y)),
-        y,
-      );
-    }
-    edge
-      ..lineTo(-2, wide + 5)
-      ..close();
-    group(() {
-      c.translate(right ? b.right : b.left, b.top);
-      if (right) c.scale(-1.0, 1.0);
-      if (down) {
-        c.rotate(pi / 2);
-        c.scale(1.0, -1.0);
-      }
-      c.clipPath(edge);
-      if (down) {
-        c.scale(1.0, -1.0);
-        c.rotate(-pi / 2);
-      }
-      if (right) c.scale(-1.0, 1.0);
-      c.translate(-(right ? b.right : b.left), -b.top);
-      f();
-    });
   }
 
   final layers = <String, ui.Image>{};

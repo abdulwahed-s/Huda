@@ -8508,40 +8508,49 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get videoTypeRecitation => 'Bacaan';
-
-  @override
-  String get videoTypeMushaf => 'Ikut dalam Mushaf';
-
-  @override
-  String get videoTypeLoop => 'Satu ayat berulang';
-
-  @override
   String get videoLook => 'Rupa';
 
   @override
-  String get videoLookHighPass => 'Laluan tinggi';
+  String get videoLookRose => 'Mawar';
 
   @override
-  String get videoLookCaravanserai => 'Karavanserai';
+  String get videoLookSea => 'Laut';
 
   @override
-  String get videoLookSunflowers => 'Bunga matahari waktu senja';
+  String get videoLookLight => 'Cahaya petang';
 
   @override
-  String get videoLookIznik => 'Iznik';
+  String get videoLookRain => 'Hujan di taman';
 
   @override
-  String get videoLookDamask => 'Damsyik';
+  String get videoLookLake => 'Tasik gunung';
 
   @override
-  String get videoLookRoseFountain => 'Pancutan mawar';
+  String get videoLookDesert => 'Pagi di gurun';
+
+  @override
+  String get videoLookSunflowers => 'Bunga matahari';
+
+  @override
+  String get videoLookStars => 'Malam berbintang';
+
+  @override
+  String get videoLookAbove => 'Di atas awan';
+
+  @override
+  String get videoLookMushaf => 'Mushaf';
+
+  @override
+  String get videoLookPage => 'Halaman berhias';
+
+  @override
+  String get videoLookPageNight => 'Halaman malam';
+
+  @override
+  String get videoLookQuiet => 'Halaman tenang';
 
   @override
   String get videoOptions => 'Pilihan';
-
-  @override
-  String get videoClosingFrame => 'Bingkai penutup';
 
   @override
   String get videoQuality => 'Kualiti';
@@ -8555,10 +8564,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get videoPreviewBusy => 'Menyediakan pratonton…';
-
-  @override
-  String get videoPreviewLater =>
-      'Pratonton kembali apabila video semasa siap.';
 
   @override
   String get videoPreviewFailed => 'Pratonton tidak dapat disediakan.';
@@ -8725,21 +8730,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get videoFilmRecitedBy => 'Dibacakan oleh';
 
   @override
-  String videoFilmAyah(String number) {
-    return 'Ayat $number';
-  }
-
-  @override
-  String videoFilmAyat(String first, String last) {
-    return 'Ayat $first–$last';
-  }
-
-  @override
-  String videoFilmPage(String number) {
-    return 'Halaman $number';
-  }
-
-  @override
   String get videoModeImage => 'Imej';
 
   @override
@@ -8763,19 +8753,19 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get videoForOneAyah => 'Untuk satu ayat';
-
-  @override
-  String get videoTooLongToLoop => 'Terlalu panjang untuk diulang';
-
-  @override
   String get videoFaster => 'Lebih cepat dibuat';
 
   @override
   String get videoRecited => 'Dengan bacaan';
 
   @override
-  String get videoSilent => 'Tanpa bunyi';
+  String get videoSilent => 'Tanpa bacaan';
+
+  @override
+  String get videoNature => 'Alam';
+
+  @override
+  String get videoNatureSounds => 'Bunyi alam';
 
   @override
   String get videoPreparingAudio => 'Menyediakan bacaan';

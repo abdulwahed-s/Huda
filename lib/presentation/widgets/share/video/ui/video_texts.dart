@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:huda/core/quran/quran.dart' as quran;
 import 'package:huda/core/services/video/video_render_jobs.dart';
 import 'package:huda/core/theme/huda_numerals.dart';
 import 'package:huda/l10n/app_localizations.dart';
@@ -103,43 +104,27 @@ String? _firstWords(AppLocalizations l, String cardId) => switch (cardId) {
   _ => null,
 };
 
-/// The films' own words in the reader's language and Numerals.
-class AppQuranFilmLabels extends QuranFilmLabels {
-  AppQuranFilmLabels(
-    this.l,
-    this.digits, {
-    required super.reciter,
-    required super.language,
-  });
-
-  final AppLocalizations l;
-  final VideoDigits digits;
-
-  @override
-  String get recitedBy => l.videoFilmRecitedBy;
-
-  @override
-  String range(int first, int last) => first == last
-      ? l.videoFilmAyah(digits.n(first))
-      : l.videoFilmAyat(digits.n(first), digits.n(last));
-
-  @override
-  String reference(String title, int first, [int? last]) {
-    final span = last == null || last == first
-        ? digits.n(first)
-        : '${digits.n(first)}–${digits.n(last)}';
-    return digits.arabicScript || language == 'ar' || language == 'ur'
-        ? '$title $span'
-        : '$title · $span';
-  }
-
-  @override
-  String page(int page) => l.videoFilmPage(digits.n(page));
-
-  @override
-  String part(int index, int count) =>
-      l.videoPartOf(digits.n(index + 1), digits.n(count));
+/// Ayat by name in the reader's language and digits: `Al-Baqarah · 255–257`.
+/// Beside Arabic-script digits a middle dot would read as a zero.
+String videoReference(
+  VideoDigits digits,
+  String language,
+  int surah,
+  int first,
+  int last,
+) {
+  final name = quran.getSurahNameLocalized(surah, language);
+  final span = first == last
+      ? digits.n(first)
+      : '${digits.n(first)}–${digits.n(last)}';
+  return digits.arabicScript || language == 'ar' || language == 'ur'
+      ? '$name $span'
+      : '$name · $span';
 }
+
+/// `Recited by Mishary Alafasy`, under the ayat when he has finished.
+String videoRecitedBy(AppLocalizations l, String reciter) =>
+    '${l.videoFilmRecitedBy} $reciter';
 
 /// The notification words in the reader's language.
 class AppVideoJobTexts extends VideoJobTexts {
@@ -261,8 +246,9 @@ String videoFailureMessage(AppLocalizations l, VideoJobFailure? f) =>
     };
 
 /// A film's length as a clock: `0:28`, `2:05:21`, in the reader's digits.
-String videoClock(VideoDigits digits, double seconds) {
-  final s = seconds.round();
+/// [down] for a running clock, which has not reached the next second yet.
+String videoClock(VideoDigits digits, double seconds, {bool down = false}) {
+  final s = down ? seconds.floor() : seconds.round();
   final zero = digits.n(0);
   String two(int v) => digits.n(v).padLeft(2, zero);
   if (s >= 3600) {
@@ -286,10 +272,17 @@ String videoPercent(AppLocalizations l, VideoDigits digits, double progress) {
 }
 
 String videoLookName(AppLocalizations l, QuranLook look) => switch (look) {
-  QuranLook.highPass => l.videoLookHighPass,
-  QuranLook.caravanserai => l.videoLookCaravanserai,
+  QuranLook.rose || QuranLook.roseFountain => l.videoLookRose,
+  QuranLook.sea => l.videoLookSea,
+  QuranLook.light => l.videoLookLight,
+  QuranLook.rain => l.videoLookRain,
+  QuranLook.highPass => l.videoLookLake,
+  QuranLook.caravanserai => l.videoLookDesert,
   QuranLook.sunflowers => l.videoLookSunflowers,
-  QuranLook.iznik => l.videoLookIznik,
-  QuranLook.damask => l.videoLookDamask,
-  QuranLook.roseFountain => l.videoLookRoseFountain,
+  QuranLook.stars => l.videoLookStars,
+  QuranLook.above => l.videoLookAbove,
+  QuranLook.mushafPage => l.videoLookMushaf,
+  QuranLook.iznik => l.videoLookPage,
+  QuranLook.damask => l.videoLookPageNight,
+  QuranLook.quiet => l.videoLookQuiet,
 };

@@ -5,18 +5,36 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 
-/// One tool under the stage (Look, Verses, Reciter, Options; Names, Sound,
-/// Options on cards).
+/// One tool under the stage: Verses (Names on a card), Reciter, Nature,
+/// Options.
 class VideoTool {
-  const VideoTool(this.id, this.label, this.icon, {this.on = false});
+  const VideoTool(
+    this.id,
+    this.label,
+    this.icon, {
+    this.on = false,
+    this.toggle = false,
+    this.enabled = true,
+    this.semantics,
+  });
   final String id, label;
   final IconData icon;
 
-  /// Its sheet is open (the stadium fills).
+  /// Its sheet is open, or it is switched on (the stadium fills).
   final bool on;
+
+  /// It switches something on and off instead of opening a sheet.
+  final bool toggle;
+
+  /// Off where it has no use; it keeps its place.
+  final bool enabled;
+
+  /// Said instead of [label], where the row only has room for a short word.
+  final String? semantics;
 }
 
 /// The studio's tools on one row: icon above label in equal columns, the
@@ -47,16 +65,23 @@ class ToolRow extends StatelessWidget {
       final fill = t.on
           ? (theme.chipTheme.selectedColor ?? tokens.lit)
           : scheme.surfaceContainerHigh;
+      final onTap = t.enabled ? this.onTap : null;
+      final quiet = t.enabled ? 1.0 : .38;
       return Semantics(
-        button: true,
-        selected: t.on,
+        button: !t.toggle,
+        enabled: t.enabled,
+        toggled: t.toggle ? t.on : null,
+        selected: t.toggle ? null : t.on,
+        label: t.semantics,
+        excludeSemantics: t.semantics != null,
+        onTap: t.semantics == null || onTap == null ? null : () => onTap(t),
         child: InkWell(
           key: ValueKey('video_tool_${t.id}'),
           onTap: onTap == null
               ? null
               : () {
                   HudaHaptics.selection(context);
-                  onTap!(t);
+                  onTap(t);
                 },
           borderRadius: BorderRadius.circular(tokens.radius.lg),
           child: Padding(
@@ -77,7 +102,8 @@ class ToolRow extends StatelessWidget {
                   child: Icon(
                     t.icon,
                     size: 20,
-                    color: t.on ? tokens.onChrome : scheme.onSurface,
+                    color: (t.on ? tokens.onChrome : scheme.onSurface)
+                        .withValues(alpha: quiet),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -86,7 +112,8 @@ class ToolRow extends StatelessWidget {
                   maxLines: 1,
                   softWrap: false,
                   style: style.copyWith(
-                    color: t.on ? scheme.onSurface : scheme.onSurfaceVariant,
+                    color: (t.on ? scheme.onSurface : scheme.onSurfaceVariant)
+                        .withValues(alpha: quiet),
                     fontWeight: t.on ? FontWeight.w700 : null,
                   ),
                 ),
@@ -179,11 +206,21 @@ class StagePill extends StatelessWidget {
     this.icon,
     this.onTap,
     this.tabular = false,
+    this.busy = false,
+    this.label,
+    this.toggled,
   });
   final IconData? icon;
   final String text;
   final VoidCallback? onTap;
   final bool tabular;
+
+  /// A lamp turns in place of the icon.
+  final bool busy;
+
+  /// What tapping it does, for screen readers, when [text] is only a time.
+  final String? label;
+  final bool? toggled;
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +235,12 @@ class StagePill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: tokens.gilt),
+            SizedBox.square(
+              dimension: 18,
+              child: busy
+                  ? Center(child: HudaLampSpinner(size: 13, color: tokens.gilt))
+                  : Icon(icon, size: 18, color: tokens.gilt),
+            ),
             const SizedBox(width: 2),
           ],
           Flexible(
@@ -223,8 +265,10 @@ class StagePill extends StatelessWidget {
           ? body
           : Semantics(
               container: true,
-              button: true,
-              label: text,
+              button: toggled == null,
+              toggled: toggled,
+              label: label ?? text,
+              value: label == null ? null : text,
               onTap: onTap,
               excludeSemantics: true,
               child: InkWell(
@@ -244,7 +288,7 @@ class StagePill extends StatelessWidget {
 
 /// The film on the stage at 9:16, as large as the room allows, with its
 /// marks along the bottom: [start] (Preview / Play) and [end] (parts,
-/// length).
+/// length). The film itself can be tapped too ([onTap]).
 class FilmStage extends StatelessWidget {
   const FilmStage({
     super.key,
@@ -252,8 +296,15 @@ class FilmStage extends StatelessWidget {
     this.start,
     this.end = const [],
     this.lift = 1,
+    this.onTap,
+    this.tapLabel,
   });
   final Widget child;
+  final VoidCallback? onTap;
+
+  /// What a tap on the film does, for screen readers; null where [start]
+  /// already says and does the same.
+  final String? tapLabel;
   final Widget? start;
   final List<Widget> end;
   final double lift;
@@ -290,7 +341,17 @@ class FilmStage extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  ClipRRect(borderRadius: radius, child: child),
+                  Semantics(
+                    button: tapLabel == null ? null : true,
+                    label: tapLabel,
+                    onTap: tapLabel == null ? null : onTap,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTap: onTap,
+                      child: ClipRRect(borderRadius: radius, child: child),
+                    ),
+                  ),
                   if (start != null || end.isNotEmpty)
                     PositionedDirectional(
                       bottom: 10,
@@ -401,7 +462,8 @@ class VideoSegments<T> extends StatelessWidget {
       for (final (i, v) in values.indexed)
         ButtonSegment(
           value: v,
-          label: Text(labels[i], maxLines: 1, softWrap: false),
+          // Two lines where large text leaves too little room for one.
+          label: Text(labels[i], maxLines: 2, textAlign: TextAlign.center),
         ),
     ],
     selected: {selected},

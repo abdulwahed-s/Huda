@@ -8466,40 +8466,49 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get videoTypeRecitation => 'তিলাওয়াত';
-
-  @override
-  String get videoTypeMushaf => 'মুসহাফে অনুসরণ';
-
-  @override
-  String get videoTypeLoop => 'একটি আয়াতের লুপ';
-
-  @override
   String get videoLook => 'রূপ';
 
   @override
-  String get videoLookHighPass => 'উঁচু গিরিপথ';
+  String get videoLookRose => 'গোলাপ';
 
   @override
-  String get videoLookCaravanserai => 'সরাইখানা';
+  String get videoLookSea => 'সমুদ্র';
 
   @override
-  String get videoLookSunflowers => 'গোধূলিতে সূর্যমুখী';
+  String get videoLookLight => 'বিকেলের আলো';
 
   @override
-  String get videoLookIznik => 'ইজনিক';
+  String get videoLookRain => 'বাগানে বৃষ্টি';
 
   @override
-  String get videoLookDamask => 'দামেস্কি';
+  String get videoLookLake => 'পাহাড়ি হ্রদ';
 
   @override
-  String get videoLookRoseFountain => 'গোলাপ ফোয়ারা';
+  String get videoLookDesert => 'মরুভূমির সকাল';
+
+  @override
+  String get videoLookSunflowers => 'সূর্যমুখী';
+
+  @override
+  String get videoLookStars => 'তারাভরা রাত';
+
+  @override
+  String get videoLookAbove => 'মেঘের উপরে';
+
+  @override
+  String get videoLookMushaf => 'মুসহাফ';
+
+  @override
+  String get videoLookPage => 'নকশা করা পাতা';
+
+  @override
+  String get videoLookPageNight => 'রাতের পাতা';
+
+  @override
+  String get videoLookQuiet => 'শান্ত পাতা';
 
   @override
   String get videoOptions => 'বিকল্প';
-
-  @override
-  String get videoClosingFrame => 'সমাপনী ফ্রেম';
 
   @override
   String get videoQuality => 'মান';
@@ -8512,9 +8521,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get videoPreviewBusy => 'প্রিভিউ তৈরি হচ্ছে…';
-
-  @override
-  String get videoPreviewLater => 'বর্তমান ভিডিও শেষ হলে প্রিভিউ ফিরে আসবে।';
 
   @override
   String get videoPreviewFailed => 'প্রিভিউ তৈরি করা যায়নি।';
@@ -8681,21 +8687,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get videoFilmRecitedBy => 'ক্বারী';
 
   @override
-  String videoFilmAyah(String number) {
-    return 'আয়াত $number';
-  }
-
-  @override
-  String videoFilmAyat(String first, String last) {
-    return 'আয়াত $first–$last';
-  }
-
-  @override
-  String videoFilmPage(String number) {
-    return 'পৃষ্ঠা $number';
-  }
-
-  @override
   String get videoModeImage => 'ছবি';
 
   @override
@@ -8719,19 +8710,19 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get videoForOneAyah => 'একটি আয়াতের জন্য';
-
-  @override
-  String get videoTooLongToLoop => 'লুপের জন্য অনেক লম্বা';
-
-  @override
   String get videoFaster => 'দ্রুত তৈরি হয়';
 
   @override
   String get videoRecited => 'তিলাওয়াতসহ';
 
   @override
-  String get videoSilent => 'নীরব';
+  String get videoSilent => 'তিলাওয়াত ছাড়া';
+
+  @override
+  String get videoNature => 'প্রকৃতি';
+
+  @override
+  String get videoNatureSounds => 'প্রকৃতির শব্দ';
 
   @override
   String get videoPreparingAudio => 'তিলাওয়াত প্রস্তুত হচ্ছে';

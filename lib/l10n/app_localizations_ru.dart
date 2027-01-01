@@ -8573,40 +8573,49 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get videoTypeRecitation => 'Чтение';
-
-  @override
-  String get videoTypeMushaf => 'По мусхафу';
-
-  @override
-  String get videoTypeLoop => 'Один аят по кругу';
-
-  @override
   String get videoLook => 'Стиль';
 
   @override
-  String get videoLookHighPass => 'Горный перевал';
+  String get videoLookRose => 'Роза';
 
   @override
-  String get videoLookCaravanserai => 'Караван-сарай';
+  String get videoLookSea => 'Море';
 
   @override
-  String get videoLookSunflowers => 'Подсолнухи в сумерках';
+  String get videoLookLight => 'Предвечерний свет';
 
   @override
-  String get videoLookIznik => 'Изник';
+  String get videoLookRain => 'Дождь в саду';
 
   @override
-  String get videoLookDamask => 'Дамаск';
+  String get videoLookLake => 'Горное озеро';
 
   @override
-  String get videoLookRoseFountain => 'Фонтан роз';
+  String get videoLookDesert => 'Утро в пустыне';
+
+  @override
+  String get videoLookSunflowers => 'Подсолнухи';
+
+  @override
+  String get videoLookStars => 'Звёздная ночь';
+
+  @override
+  String get videoLookAbove => 'Над облаками';
+
+  @override
+  String get videoLookMushaf => 'Мусхаф';
+
+  @override
+  String get videoLookPage => 'Узорная страница';
+
+  @override
+  String get videoLookPageNight => 'Ночная страница';
+
+  @override
+  String get videoLookQuiet => 'Спокойная страница';
 
   @override
   String get videoOptions => 'Опции';
-
-  @override
-  String get videoClosingFrame => 'Заключительный кадр';
 
   @override
   String get videoQuality => 'Качество';
@@ -8619,10 +8628,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get videoPreviewBusy => 'Готовим предпросмотр…';
-
-  @override
-  String get videoPreviewLater =>
-      'Превью вернётся, когда текущее видео будет готово.';
 
   @override
   String get videoPreviewFailed => 'Не удалось подготовить предпросмотр.';
@@ -8794,21 +8799,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get videoFilmRecitedBy => 'Читает';
 
   @override
-  String videoFilmAyah(String number) {
-    return 'Аят $number';
-  }
-
-  @override
-  String videoFilmAyat(String first, String last) {
-    return 'Аяты $first–$last';
-  }
-
-  @override
-  String videoFilmPage(String number) {
-    return 'Страница $number';
-  }
-
-  @override
   String get videoModeImage => 'Фото';
 
   @override
@@ -8832,19 +8822,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get videoForOneAyah => 'Для одного аята';
-
-  @override
-  String get videoTooLongToLoop => 'Слишком длинный для повтора';
-
-  @override
   String get videoFaster => 'Создаётся быстрее';
 
   @override
   String get videoRecited => 'С чтением';
 
   @override
-  String get videoSilent => 'Без звука';
+  String get videoSilent => 'Без чтения';
+
+  @override
+  String get videoNature => 'Природа';
+
+  @override
+  String get videoNatureSounds => 'Звуки природы';
 
   @override
   String get videoPreparingAudio => 'Готовим чтение';

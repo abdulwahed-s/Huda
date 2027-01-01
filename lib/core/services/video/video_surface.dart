@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:huda/presentation/widgets/share/video/engine/film.dart';
-import 'package:huda/presentation/widgets/share/video/quran/quran_film.dart';
 
 import 'video_render_state.dart';
 
@@ -387,21 +386,6 @@ class VideoSurfaceThrottle {
   }
 }
 
-/// The moment a film's cover (poster) is taken from: the first leaf fully
-/// written, the card's message signed, or the loop's world in full.
-double filmCoverTime(Film film) => switch (film) {
-  SceneFilm _ => 0,
-  QuranFilm f when f.look.loop => min(2.4, f.duration / 2),
-  QuranFilm f when f.look.recitation && f.passage.verses.isNotEmpty =>
-    f.posterTime,
-  QuranFilm f => min(
-    f.duration - .5,
-    f.base +
-        max(
-          1.0,
-          (f.passage.verses.isEmpty ? 2.0 : f.passage.verses.first.seconds) *
-              .78,
-        ),
-  ),
-  _ => film.duration / 2,
-};
+/// The moment a film's cover (poster) is taken from: the first picture, which
+/// is complete and the one a chat shows.
+double filmCoverTime(Film film) => film is SceneFilm ? 0 : film.duration / 2;

@@ -3,7 +3,6 @@ import 'package:huda/data/models/cards/card_wording.dart';
 import 'package:huda/presentation/widgets/share/video/cards/card_catalog.dart';
 import 'package:huda/presentation/widgets/share/video/cards/card_film.dart';
 import 'package:huda/presentation/widgets/share/video/engine/film.dart';
-import 'package:huda/presentation/widgets/share/video/engine/recited.dart' show SpokenAyah;
 import 'package:huda/presentation/widgets/share/video/quran/quran_film.dart';
 
 import 'video_audio.dart';
@@ -12,7 +11,7 @@ import 'word_times.dart';
 export 'video_audio.dart' show VideoAyah, VideoReciter;
 
 /// What a video is of. The names are saved with the videos people have made;
-/// [loop] repeats a single ayah.
+/// [loop] was the repeated ayah, which is not made any more.
 enum VideoKind { card, recitation, mushaf, loop }
 
 /// Output size. Both are 9:16 at 30 fps (owner decision 6).
@@ -89,8 +88,8 @@ typedef VideoFilmBuilder = Film Function(VideoFilmInputs inputs);
 /// A video to render: what to recite, how to build the film from the
 /// measured clips, and the output settings.
 ///
-/// Use the typed factories for cards and Quran films. The plain constructor
-/// is for tests and new types.
+/// Use the typed factories ([VideoRenderRequest.card], [.quran]); the plain
+/// constructor is for tests and new types.
 class VideoRenderRequest {
   VideoRenderRequest({
     required this.kind,
@@ -184,30 +183,31 @@ class VideoRenderRequest {
     );
   }
 
-  /// A recitation of [surah] [first]–[last] in [look] (High pass,
-  /// Caravanserai or Sunflowers). [translations] are the reader's, by ayah.
-  /// [labels] builds the film's words for the reciter's display name (the
-  /// default is English, or Arabic for `ar`).
-  factory VideoRenderRequest.recitation({
+  /// Ayat [first]–[last] of [surah] in [look]. [translations] are the
+  /// reader's, by ayah; without all of them the ayat stand alone. [refer]
+  /// names a range of them and [recitedBy] the reciter. The look of the
+  /// printed page needs [mushaf], from `MushafSource.installed`.
+  factory VideoRenderRequest.quran({
     required QuranLook look,
     required int surah,
     required int first,
     required int last,
     required String title,
+    required String Function(int first, int last) refer,
+    required String Function(String reciter) recitedBy,
+    MushafSource? mushaf,
     String language = 'en',
     Map<int, String> translations = const {},
-    QuranFilmLabels Function(String reciter)? labels,
-    bool closingFrame = true,
+    bool nature = false,
     VideoQuality quality = VideoQuality.full,
     VideoSplit split = VideoSplit.off,
     String? reciterId,
     String? reciterName,
     String? fileName,
   }) {
-    assert(look.recitation);
     final ayat = [for (var a = first; a <= last; a++) (surah: surah, ayah: a)];
     return VideoRenderRequest(
-      kind: VideoKind.recitation,
+      kind: look.mushaf ? VideoKind.mushaf : VideoKind.recitation,
       title: title,
       ayat: ayat,
       quality: quality,
@@ -215,117 +215,23 @@ class VideoRenderRequest {
       reciterId: reciterId,
       reciterName: reciterName,
       language: language,
+      nature: nature,
+      painting: look.name,
       fileName: fileName,
-      build: (inputs) => QuranFilm.recitation(
-        look: look,
-        passage: QuranPassage.of(
-          surah,
-          first,
-          last,
+      build: (inputs) => QuranFilm(
+        look,
+        QuranWords(
           language: language,
-          translations: translations,
-          seconds: {for (final a in ayat) a.ayah: inputs.of(surah, a.ayah)},
-        ),
-        labels:
-            labels?.call(inputs.reciter.name) ??
-            QuranFilmLabels(reciter: inputs.reciter.name, language: language),
-        closingFrame: closingFrame,
-      ),
-    );
-  }
-
-  /// The Mushaf follow-along on the installed pack ([mushaf], from
-  /// `MushafSource.installed`), in Iznik or Damask.
-  factory VideoRenderRequest.mushaf({
-    required QuranLook look,
-    required int surah,
-    required int first,
-    required int last,
-    required String title,
-    required MushafSource mushaf,
-    String language = 'en',
-    QuranFilmLabels Function(String reciter)? labels,
-    VideoQuality quality = VideoQuality.full,
-    VideoSplit split = VideoSplit.off,
-    String? reciterId,
-    String? reciterName,
-    String? fileName,
-  }) {
-    assert(look.mushaf);
-    final ayat = [for (var a = first; a <= last; a++) (surah: surah, ayah: a)];
-    return VideoRenderRequest(
-      kind: VideoKind.mushaf,
-      title: title,
-      ayat: ayat,
-      quality: quality,
-      split: split,
-      reciterId: reciterId,
-      reciterName: reciterName,
-      language: language,
-      fileName: fileName,
-      build: (inputs) => QuranFilm.mushaf(
-        look: look,
-        passage: QuranPassage.of(
-          surah,
-          first,
-          last,
-          language: language,
-          seconds: {for (final a in ayat) a.ayah: inputs.of(surah, a.ayah)},
+          surah: surah,
+          ayat: [for (final a in ayat) inputs.spoken(a)],
+          refer: refer,
+          recitedBy: recitedBy(inputs.reciter.name),
+          translation: ayat.every((a) => translations.containsKey(a.ayah))
+              ? [for (final a in ayat) translations[a.ayah]!]
+              : const [],
         ),
         mushaf: mushaf,
-        labels:
-            labels?.call(inputs.reciter.name) ??
-            QuranFilmLabels(reciter: inputs.reciter.name, language: language),
       ),
-    );
-  }
-
-  /// The single-ayah loop under the rose fountain. [silent] makes the 12 s
-  /// loop with no recitation (no download).
-  factory VideoRenderRequest.loop({
-    required int surah,
-    required int ayah,
-    required String title,
-    String language = 'en',
-    String? translation,
-    bool silent = false,
-    QuranFilmLabels Function(String reciter)? labels,
-    VideoQuality quality = VideoQuality.full,
-    String? reciterId,
-    String? reciterName,
-    String? fileName,
-  }) {
-    final ayat = silent
-        ? const <VideoAyah>[]
-        : <VideoAyah>[(surah: surah, ayah: ayah)];
-    return VideoRenderRequest(
-      kind: VideoKind.loop,
-      title: title,
-      ayat: ayat,
-      quality: quality,
-      reciterId: reciterId,
-      reciterName: reciterName,
-      language: language,
-      fileName: fileName,
-      build: (inputs) {
-        final passage = QuranPassage.of(
-          surah,
-          ayah,
-          ayah,
-          language: language,
-          translations: {if (translation != null) ayah: translation},
-          seconds: {ayah: inputs.of(surah, ayah)},
-        );
-        return QuranFilm.loop(
-          verse: passage.verses.single,
-          surah: surah,
-          title: passage.title,
-          silent: silent,
-          labels:
-              labels?.call(inputs.reciter.name) ??
-              QuranFilmLabels(reciter: inputs.reciter.name, language: language),
-        );
-      },
     );
   }
 
