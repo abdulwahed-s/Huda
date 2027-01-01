@@ -25,6 +25,52 @@ Future<void> showQuickShareSheet({
         ),
 );
 
+/// Opens a card's maker, which draws its own [ShareSheetHead]. A window
+/// with room gives it a dialog as big as fits, so the card is big too.
+Future<void> showCardSheet({
+  required BuildContext context,
+  required String title,
+  required WidgetBuilder builder,
+}) {
+  if (context.windowClass.isCompact || FoldInfo.of(context).avoided) {
+    return showHudaSheet<void>(
+      context: context,
+      title: title,
+      expand: true,
+      maxDialogWidth: 860,
+      builder: builder,
+    );
+  }
+  final tokens = context.tokens;
+  final motion = tokens.motion;
+  return showDialog<void>(
+    context: context,
+    barrierColor: tokens.chrome.withValues(alpha: .55),
+    animationStyle: motion.of(context, motion.long) == Duration.zero
+        ? AnimationStyle.noAnimation
+        : null,
+    builder: (context) => Padding(
+      padding: SideChrome.clearance(context),
+      child: Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 1120,
+            maxHeight: MediaQuery.sizeOf(context).width < 1000 ? 1040 : 880,
+          ),
+          child: HudaSheetFrame(
+            title: title,
+            dialog: true,
+            expand: true,
+            reachesBottom: true,
+            child: Builder(builder: builder),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// A tall sheet shows no title of its own; this one matches the sheets
 /// that do, with a close button in a dialog. [trailing] sits at the end
 /// of the title row; [below] takes its own line under the title (the
@@ -118,13 +164,11 @@ class ShareToggle {
   final ValueChanged<bool>? onChanged;
 }
 
-/// What a card share adds to the body: its wordings, and the card rising
-/// out of its envelope as the sheet opens.
+/// What a card share adds to the body: its wordings.
 class ShareStudio {
   const ShareStudio({
     this.words,
     this.wordsLabel = '',
-    this.arrival,
     this.chooseFirst = false,
   });
 
@@ -136,10 +180,6 @@ class ShareStudio {
   /// wording), so there is no Words chip.
   final Widget? words;
   final String wordsLabel;
-
-  /// Plays once as the sheet opens, around the preview. [arrival] runs 0→1
-  /// (it is already 1 with reduce motion).
-  final Widget Function(Animation<double> arrival, Widget preview)? arrival;
 }
 
 /// Marks a choice opened in its own small sheet. A pick that finishes the
@@ -459,15 +499,40 @@ extension _StudioBody on _HudaShareSheetBodyState {
       ),
     ];
 
+    if (!card) {
+      return _StudioFrame(
+        preview: (height) => _preview(context, height),
+        choices: choices,
+        changes: _changes,
+        status: status,
+        footer: footer,
+      );
+    }
     // The card rises once, when its final page is known (a card too long
     // for a post moves to the card format first), so it never shows twice.
     final settled =
         _series.failed(_format) ||
         _renderFailed ||
-        (series != null && (!tooLong || !card || _format == ShareFormat.card));
-    return _StudioFrame(
-      preview: (height) => _preview(context, height),
-      arrival: studio.arrival,
+        (series != null && (!tooLong || _format == ShareFormat.card));
+    final paper = switch (_series.style) {
+      final PrintStyle style => CardPaper(
+        ground: style.mood.base,
+        edge: style.mood.edge,
+        gold: style.mood.gold,
+      ),
+      _ => CardPaper(
+        ground: scheme.surface,
+        edge: scheme.outlineVariant,
+        gold: context.tokens.gilt,
+      ),
+    };
+    return _CardFrame(
+      preview: (height, frame) => _preview(context, height, frame: frame),
+      paper: paper,
+      dress: switch (widget.content) {
+        CardShareContent card => EnvelopeDress.of(card.cardId),
+        _ => EnvelopeDress.jumuah,
+      },
       settled: settled,
       choices: choices,
       changes: _changes,
@@ -522,14 +587,9 @@ class _StudioFrame extends StatefulWidget {
     required this.changes,
     required this.status,
     required this.footer,
-    this.arrival,
-    this.settled = true,
   });
 
-  /// Whether the preview shows its final page; the arrival waits for it.
-  final bool settled;
   final Widget Function(double maxHeight) preview;
-  final Widget Function(Animation<double>, Widget)? arrival;
   final List<_Choice> choices;
   final Listenable changes;
   final List<Widget> status;
@@ -539,53 +599,8 @@ class _StudioFrame extends StatefulWidget {
   State<_StudioFrame> createState() => _StudioFrameState();
 }
 
-class _StudioFrameState extends State<_StudioFrame>
-    with SingleTickerProviderStateMixin {
-  // Made up front: a lazy controller first touched in dispose() would look
-  // up TickerMode on a deactivated element.
-  late final AnimationController _arrival;
-  bool _started = false;
+class _StudioFrameState extends State<_StudioFrame> {
   String? _open;
-
-  @override
-  void initState() {
-    super.initState();
-    _arrival = AnimationController(vsync: this);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _arrive();
-  }
-
-  @override
-  void didUpdateWidget(_StudioFrame oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _arrive();
-  }
-
-  /// Plays the arrival once the preview is settled. The signature finishes
-  /// within about 1.2 s; reduce motion shows its end state.
-  void _arrive() {
-    if (_started || !widget.settled) return;
-    _started = true;
-    final motion = context.tokens.motion;
-    final duration = motion.of(context, motion.long * 2.75);
-    if (duration == Duration.zero || widget.arrival == null) {
-      _arrival.value = 1;
-    } else {
-      _arrival
-        ..duration = duration
-        ..forward();
-    }
-  }
-
-  @override
-  void dispose() {
-    _arrival.dispose();
-    super.dispose();
-  }
 
   _Choice? _latest(String id) {
     if (!mounted) return null;
@@ -630,20 +645,12 @@ class _StudioFrameState extends State<_StudioFrame>
         if (height < 96 || box.maxWidth < 96) {
           return const SizedBox.expand();
         }
-        final arrival = widget.arrival;
-        // With an arrival, the envelope stays closed while the card is
-        // prepared; only the finished card rises out of it.
-        final preview = Padding(
-          padding: EdgeInsets.all(pad),
-          child: Center(
-            child: arrival != null && !_started
-                ? const SizedBox.shrink()
-                : widget.preview(height),
-          ),
-        );
         return ClipRect(
           child: SizedBox.expand(
-            child: arrival == null ? preview : arrival(_arrival, preview),
+            child: Padding(
+              padding: EdgeInsets.all(pad),
+              child: Center(child: widget.preview(height)),
+            ),
           ),
         );
       },
@@ -845,6 +852,401 @@ class _StudioFrameState extends State<_StudioFrame>
             child: _stage(context),
           ),
           secondary: _side(context),
+        );
+      },
+    );
+  }
+}
+
+/// Builds the preview at a height, with the card's own frame around it.
+typedef _CardPreview = Widget Function(
+  double height,
+  Widget Function(Size size, Widget page, double under) frame,
+);
+
+/// A card's maker: the card standing on its envelope, and its choices
+/// beside or below it wherever the window has room for them.
+class _CardFrame extends StatefulWidget {
+  const _CardFrame({
+    required this.preview,
+    required this.paper,
+    required this.dress,
+    required this.settled,
+    required this.choices,
+    required this.changes,
+    required this.status,
+    required this.footer,
+  });
+  final _CardPreview preview;
+  final CardPaper paper;
+  final EnvelopeDress dress;
+
+  /// Whether the preview shows its final page; the arrival waits for it.
+  final bool settled;
+  final List<_Choice> choices;
+  final Listenable changes;
+  final List<Widget> status;
+  final Widget footer;
+
+  @override
+  State<_CardFrame> createState() => _CardFrameState();
+}
+
+class _CardFrameState extends State<_CardFrame>
+    with SingleTickerProviderStateMixin {
+  // Made up front: a lazy controller first touched in dispose() would look
+  // up TickerMode on a deactivated element.
+  late final AnimationController _arrival;
+  bool _started = false;
+  String? _open;
+
+  @override
+  void initState() {
+    super.initState();
+    _arrival = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _arrive();
+  }
+
+  @override
+  void didUpdateWidget(_CardFrame old) {
+    super.didUpdateWidget(old);
+    _arrive();
+  }
+
+  /// The card rises out of its envelope once; with reduced motion it is
+  /// already out.
+  void _arrive() {
+    if (_started || !widget.settled) return;
+    _started = true;
+    final motion = context.tokens.motion;
+    final duration = motion.of(context, motion.long * 3.5);
+    if (duration == Duration.zero) {
+      _arrival.value = 1;
+    } else {
+      _arrival
+        ..duration = duration
+        ..forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _arrival.dispose();
+    super.dispose();
+  }
+
+  _Choice? _of(String id) =>
+      widget.choices.where((c) => c.id == id).firstOrNull;
+
+  /// One choice in its own small sheet over the card, following the body.
+  Future<void> _openChoice(_Choice choice) async {
+    if (_open != null) return;
+    HudaHaptics.selection(context);
+    _open = choice.id;
+    try {
+      await showHudaSheet<void>(
+        context: context,
+        title: choice.label,
+        builder: (sheet) => ShareChoiceSheet(
+          child: ListenableBuilder(
+            listenable: widget.changes,
+            builder: (context, _) =>
+                (mounted ? _of(choice.id)?.panel?.call(context) : null) ??
+                const SizedBox.shrink(),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) _open = null;
+    }
+  }
+
+  /// The card as big as it goes with its envelope around it.
+  Widget _stage(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      // With the keyboard up on a phone the stage has no room; the choices
+      // keep the space and the card returns after.
+      if (box.maxHeight < 120 || box.maxWidth < 96) {
+        return const SizedBox.expand();
+      }
+      final tokens = context.tokens;
+      final corner = BorderRadius.circular(tokens.radius.sm);
+      // The envelope shows a little at each side of the card, and a tenth
+      // of its height below it.
+      final width = box.maxWidth / 1.12;
+      final height = (box.maxHeight - 10) / 1.12;
+      Widget frame(Size size, Widget page, double under) {
+        final room = box.maxHeight - under;
+        final fit = ArrivalPose.fit(size, Size(box.maxWidth, room));
+        return Transform.translate(
+          // From the middle of the stage to its own place in it.
+          offset: Offset(0, fit.top + (fit.size.height - room) / 2),
+          child: OverflowBox(
+            minWidth: fit.size.width,
+            maxWidth: fit.size.width,
+            minHeight: fit.size.height,
+            maxHeight: fit.size.height,
+            child: CardArrivalStage(
+              arrival: _arrival,
+              size: fit.size,
+              paper: widget.paper,
+              ready: _started,
+              radius: tokens.radius.sm,
+              spread: fit.spread,
+              dress: widget.dress,
+              // A new look fades in on the same sheet of paper, so the
+              // envelope never shows through it.
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: widget.paper.ground,
+                  borderRadius: corner,
+                ),
+                child: AnimatedSwitcher(
+                  duration: _arrival.isCompleted
+                      ? tokens.motion.of(context, tokens.motion.medium)
+                      : Duration.zero,
+                  child: page,
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      return RepaintBoundary(
+        child: SizedBox.expand(
+          child: Center(
+            child: SizedBox(
+              width: width,
+              child: Center(child: widget.preview(height, frame)),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _status(BuildContext context) => HudaAnimatedSize(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final banner in widget.status)
+          Padding(
+            padding: EdgeInsets.only(top: context.tokens.space.xs),
+            child: banner,
+          ),
+      ],
+    ),
+  );
+
+  Widget _chips(BuildContext context) {
+    final tokens = context.tokens, space = tokens.space;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: space.xs,
+      runSpacing: space.xs,
+      children: [
+        for (final c in widget.choices)
+          FilterChip(
+            key: ValueKey('share_choice_${c.id}'),
+            avatar: Icon(c.icon, size: 18, color: c.on ? tokens.onChrome : null),
+            label: Text(c.label),
+            selected: c.on,
+            showCheckmark: false,
+            onSelected: (_) => _openChoice(c),
+          ),
+      ],
+    );
+  }
+
+  Widget _section(BuildContext context, _Choice c) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Padding(
+        padding: EdgeInsets.only(bottom: context.tokens.space.xs),
+        child: Semantics(
+          header: true,
+          child: Text(c.label, style: Theme.of(context).textTheme.titleSmall),
+        ),
+      ),
+      c.panel!(context),
+    ],
+  );
+
+  /// The card, its chips under it and the bar.
+  Widget _compact(BuildContext context, {Widget? stage}) {
+    final space = context.tokens.space;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        stage ?? const Spacer(),
+        Padding(
+          padding: EdgeInsets.fromLTRB(space.md, space.xs, space.md, space.md),
+          child: _chips(context),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: space.md),
+          child: _status(context),
+        ),
+        if (stage == null) const Spacer(),
+        widget.footer,
+      ],
+    );
+  }
+
+  /// The words and names scroll; the looks stay whole above the bar.
+  Widget _side(BuildContext context) {
+    final space = context.tokens.space;
+    final look = _of('look')!;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final apart =
+            _of('words') != null &&
+            box.maxHeight >= 720 &&
+            MediaQuery.textScalerOf(context).scale(10) <= 13;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (r) => LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: const [Colors.black, Colors.black, Colors.transparent],
+                  stops: [0, math.max(0, 1 - 18 / r.height), 1],
+                ).createShader(r),
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(space.lg, space.xs, space.lg, space.lg),
+                  children: [
+                    for (final c in widget.choices)
+                      if (c.id != 'look') ...[
+                        _section(context, c),
+                        SizedBox(height: space.md),
+                      ],
+                    if (!apart) _section(context, look),
+                    _status(context),
+                  ],
+                ),
+              ),
+            ),
+            if (apart)
+              Padding(
+                padding: EdgeInsets.fromLTRB(space.lg, 0, space.lg, space.sm),
+                child: _section(context, look),
+              ),
+            widget.footer,
+          ],
+        );
+      },
+    );
+  }
+
+  /// A tall window: the card above, its choices in two columns below.
+  Widget _tall(BuildContext context, double room) {
+    final space = context.tokens.space;
+    final words = _of('words'), names = _of('names');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: space.lg),
+            child: _stage(context),
+          ),
+        ),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: math.min(MediaQuery.sizeOf(context).height * .40, room * .62),
+          ),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(space.lg, space.sm, space.lg, space.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (words != null) ...[
+                        _section(context, words),
+                        SizedBox(height: space.md),
+                      ],
+                      if (names != null) _section(context, names),
+                    ],
+                  ),
+                ),
+                SizedBox(width: space.lg),
+                Expanded(child: _section(context, _of('look')!)),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: space.lg),
+          child: _status(context),
+        ),
+        widget.footer,
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fold = context.fold;
+    final space = context.tokens.space;
+    if (fold.isTabletop) {
+      // The card above the fold, the choices and the bar below it.
+      return TabletopSplit(
+        top: Padding(padding: EdgeInsets.all(space.sm), child: _stage(context)),
+        bottom: _compact(context),
+      );
+    }
+    // By the window, not by what the keyboard leaves of it: a name being
+    // typed keeps its place.
+    final tall = MediaQuery.sizeOf(context).height >= 960;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final stage = Padding(
+          padding: EdgeInsets.symmetric(horizontal: space.md),
+          child: _stage(context),
+        );
+        if (!box.hasBoundedHeight) {
+          // Placed in a scrolling column: the card gets a height of its own.
+          final screen = MediaQuery.sizeOf(context).height;
+          return _compact(
+            context,
+            stage: SizedBox(
+              height: (screen * .45).clamp(220.0, 460.0),
+              child: stage,
+            ),
+          );
+        }
+        if (box.maxWidth < 640) {
+          return _compact(context, stage: Expanded(child: stage));
+        }
+        if (tall && box.maxWidth < 960) return _tall(context, box.maxHeight);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(space.lg, 0, space.sm, space.md),
+                child: _stage(context),
+              ),
+            ),
+            SizedBox(
+              width: (box.maxWidth * .42).clamp(320.0, 440.0),
+              child: _side(context),
+            ),
+          ],
         );
       },
     );

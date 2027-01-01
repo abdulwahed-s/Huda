@@ -17,6 +17,7 @@ Future<T?> showHudaSheet<T>({
   double maxDialogWidth = 560,
   bool sideSheet = false,
   bool expand = false,
+  bool hug = false,
   WidgetBuilder? footer,
   Widget Function(BuildContext context, Widget frame)? backdrop,
 }) {
@@ -184,6 +185,7 @@ Future<T?> showHudaSheet<T>({
                 title: title,
                 dialog: true,
                 expand: expand,
+                hug: hug,
                 footer: footer?.call(context),
                 backdrop: backdrop,
                 child: builder(context),
@@ -205,6 +207,7 @@ class HudaSheetFrame extends StatelessWidget {
     this.reachesBottom,
     this.dragHandle = false,
     this.expand = false,
+    this.hug = false,
     this.footer,
     this.backdrop,
   });
@@ -221,6 +224,10 @@ class HudaSheetFrame extends StatelessWidget {
   final Widget? footer;
 
   final bool expand;
+
+  /// An [expand] dialog no taller than its child, for a page that can be
+  /// short. The child must size itself.
+  final bool hug;
   final Widget child;
   final bool dialog;
 
@@ -249,13 +256,15 @@ class HudaSheetFrame extends StatelessWidget {
             maxHeight: dialog && !edge ? 760 : double.infinity,
           ),
           child: SizedBox(
-            height: double.infinity,
+            height: hug && dialog ? null : double.infinity,
             child: Column(
+              mainAxisSize: hug && dialog ? MainAxisSize.min : MainAxisSize.max,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (dragHandle)
                   const _SheetHandle(),
-                Expanded(
+                Flexible(
+                  fit: hug && dialog ? FlexFit.loose : FlexFit.tight,
                   child: edge
                       ? child
                       : MediaQuery.removePadding(

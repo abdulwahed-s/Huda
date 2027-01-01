@@ -1,17 +1,15 @@
 import 'dart:async';
 
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:huda/core/services/share_font_service.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
-import 'package:huda/data/models/cards/card_shelves.dart';
 import 'package:huda/data/models/cards/card_wording.dart';
+import 'package:huda/data/models/cards/card_shelves.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import '../design/huda_motion.dart';
-import '../design/ornament/ornaments.dart';
 import '../share/huda_share_sheet.dart';
 import '../share/share_style.dart';
 import '../share/shared_text.dart';
@@ -21,7 +19,6 @@ import '../share/video/cards/card_catalog.dart';
 import '../share/video/ui/video_job_view.dart';
 import '../share/video/ui/video_maker.dart';
 import '../share/video/ui/video_studio.dart';
-import 'cards_identity.dart';
 
 (String, PrintStyle) cardPresentation(AppLocalizations l, String id) {
   final (title, design, mood) = switch (id) {
@@ -171,9 +168,8 @@ String cardSharedText(CardShareContent card, AppLocalizations l) =>
       l.shareDownload,
     ].join('\n\n');
 
-
 /// Opens a card ready to send: the finished card, its quiet choices and
-/// the send bar (see [showQuickShareSheet]).
+/// the send bar (see [showCardSheet]).
 Future<void> openCard(
   BuildContext context,
   String id, {
@@ -204,10 +200,9 @@ Future<void> openCardSheet(
     orElse: () => options.first,
   );
   final sheetTitle = title ?? cardPresentation(l, first.cardId).$1;
-  return showQuickShareSheet(
+  return showCardSheet(
     context: context,
     title: sheetTitle,
-    ownHead: true,
     builder: (_) => CardEditor(
       title: sheetTitle,
       captureContext: context,
@@ -305,8 +300,6 @@ class _CardEditorState extends State<CardEditor> {
                   if (w != selected) setState(() => selected = w);
                 },
               ),
-        arrival: (arrival, preview) =>
-            CardArrival(arrival: arrival, child: preview),
       ),
       onDelivered: () => unawaited(RecentCards.add(selected.id)),
       names: _names,
@@ -462,101 +455,4 @@ class CardWordings extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The cards signature: the card rises out of its envelope as the maker
-/// opens. Painter parameters only; reduce motion starts at the end.
-class CardArrival extends StatelessWidget {
-  const CardArrival({super.key, required this.arrival, required this.child});
-  final Animation<double> arrival;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = OrnamentStyle.of(context);
-    final ground = Theme.of(context).colorScheme.surfaceContainerLow;
-    return LayoutBuilder(
-      builder: (context, box) => RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: arrival,
-          child: child,
-          builder: (context, child) {
-            final t = arrival.value;
-            final rise = Curves.easeOutCubic.transform(
-              ((t - .3) / .7).clamp(0, 1),
-            );
-            final pocket =
-                1 - Curves.easeIn.transform(((t - .78) / .22).clamp(0, 1));
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                Transform.translate(
-                  offset: Offset(0, (1 - rise) * box.maxHeight * .62),
-                  child: child,
-                ),
-                IgnorePointer(
-                  child: CustomPaint(
-                    painter: _Pocket(style, ground, t, pocket),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _Pocket extends CustomPainter {
-  _Pocket(this.style, this.ground, this.t, this.alpha);
-  final OrnamentStyle style;
-  final Color ground;
-  final double t, alpha;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (alpha <= 0) return;
-    final w = math.min(size.width * .86, size.height * .9);
-    final h = w * .62;
-    final left = (size.width - w) / 2, top = size.height - h + 2;
-    final flapT = Curves.easeInOutCubic.transform((t / .35).clamp(0, 1));
-    final pocket = Path()
-      ..moveTo(left, top)
-      ..lineTo(left + w / 2, top + h * .55)
-      ..lineTo(left + w, top)
-      ..lineTo(left + w, top + h)
-      ..lineTo(left, top + h)
-      ..close();
-    final flap = Path()
-      ..moveTo(left, top)
-      ..lineTo(left + w / 2, top + h * (.62 - flapT))
-      ..lineTo(left + w, top);
-    final st = style.copyWith(
-      color: style.color.withValues(alpha: style.color.a * alpha),
-    );
-    final paper = Paint()..color = ground.withValues(alpha: ground.a * alpha);
-    canvas.drawPath(pocket, paper);
-    canvas.drawPath(pocket, st.fill(.08));
-    st.draw(canvas, pocket);
-    st.draw(
-      canvas,
-      Path()
-        ..moveTo(left, top + h)
-        ..lineTo(left + w * .38, top + h * .45)
-        ..moveTo(left + w, top + h)
-        ..lineTo(left + w * .62, top + h * .45),
-      closed: false,
-    );
-    if (flapT < .5) {
-      final closed = Path.from(flap)..close();
-      canvas.drawPath(closed, paper);
-      canvas.drawPath(closed, st.fill(.12));
-    }
-    st.draw(canvas, flap, closed: false);
-    st.draw(canvas, jasmine(Offset(left + w / 2, top + h * .58), w * .045));
-  }
-
-  @override
-  bool shouldRepaint(_Pocket old) => old.t != t || old.alpha != alpha;
 }

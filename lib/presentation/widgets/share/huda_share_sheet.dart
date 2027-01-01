@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:huda/core/layout/adaptive_layout.dart';
 import 'package:huda/core/layout/fold.dart';
 import 'package:huda/core/layout/tabletop_split.dart';
+import 'package:huda/core/layout/window_class.dart';
 import 'package:huda/core/services/share_font_service.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_lantern_border.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/core/utils/platform_utils.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/presentation/widgets/cards/envelope.dart';
 import 'package:huda/presentation/widgets/design/huda_app_bars.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
@@ -706,7 +708,10 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
     onChanged: _exporting || pending ? null : _select,
     counts: {
       for (final f in ShareFormat.values)
-        if (_series.countOf(f) case final s? when !s.tooLong) f: s.count,
+        // A card is one page; only a rare second one is worth a number.
+        if (_series.countOf(f) case final s?
+            when !s.tooLong && (_card == null || s.count > 1))
+          f: s.count,
     },
     status: {
       for (final f in ShareFormat.values)
@@ -994,8 +999,13 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
 
   /// The series preview: the pages at the format's aspect, swipeable, with
   /// a page indicator; a quiet panel while measuring, when the content is
-  /// too long, or after a failure.
-  Widget _preview(BuildContext context, double maxHeight) {
+  /// too long, or after a failure. A card's [frame] goes around its page
+  /// and stays while the page changes.
+  Widget _preview(
+    BuildContext context,
+    double maxHeight, {
+    Widget Function(Size size, Widget page, double under)? frame,
+  }) {
     final l10n = AppLocalizations.of(context)!;
     final tokens = context.tokens;
     final motion = tokens.motion;
@@ -1063,14 +1073,17 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
             ),
           );
         }
+        final framed = frame != null && !failed && series?.tooLong != true;
+        final page = ClipRRect(
+          key: framed ? ValueKey(stateKey) : null,
+          borderRadius: BorderRadius.circular(tokens.radius.sm),
+          child: body,
+        );
         final box = SizedBox(
-          key: ValueKey(stateKey),
+          key: ValueKey(framed ? 'framed' : stateKey),
           width: width,
           height: height,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(tokens.radius.sm),
-            child: body,
-          ),
+          child: framed ? frame(Size(width, height), page, indicator) : page,
         );
         return Semantics(
           label: [
@@ -1082,6 +1095,8 @@ class _HudaShareSheetBodyState extends State<HudaShareSheetBody>
           child: _EaseSize(
             duration: change,
             curve: motion.standard,
+            // A card's envelope is wider than its page.
+            clip: frame == null ? Clip.hardEdge : Clip.none,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1445,17 +1460,24 @@ class _EaseSize extends StatelessWidget {
   const _EaseSize({
     required this.duration,
     required this.curve,
+    this.clip = Clip.hardEdge,
     required this.child,
   });
 
   final Duration duration;
   final Curve curve;
+  final Clip clip;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => duration == Duration.zero
       ? child
-      : AnimatedSize(duration: duration, curve: curve, child: child);
+      : AnimatedSize(
+          duration: duration,
+          curve: curve,
+          clipBehavior: clip,
+          child: child,
+        );
 }
 
 class HudaTickOption extends StatelessWidget {

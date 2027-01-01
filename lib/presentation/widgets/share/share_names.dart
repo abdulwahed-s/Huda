@@ -286,8 +286,34 @@ class _ShareNamesState extends State<ShareNames> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (widget.allowRecipient) ...[field(false), SizedBox(height: space.sm)],
-        field(true),
+        if (!widget.allowRecipient)
+          field(true)
+        else
+          // To and from share a line where both labels fit.
+          LayoutBuilder(
+            builder: (context, box) {
+              final beside =
+                  box.maxWidth >=
+                  320 * MediaQuery.textScalerOf(context).scale(10) / 10;
+              return Flex(
+                direction: beside ? Axis.horizontal : Axis.vertical,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    flex: beside ? 1 : 0,
+                    fit: beside ? FlexFit.tight : FlexFit.loose,
+                    child: field(false),
+                  ),
+                  SizedBox(width: space.xs, height: beside ? 0 : space.sm),
+                  Flexible(
+                    flex: beside ? 1 : 0,
+                    fit: beside ? FlexFit.tight : FlexFit.loose,
+                    child: field(true),
+                  ),
+                ],
+              );
+            },
+          ),
         if (_failed)
           Row(
             children: [
