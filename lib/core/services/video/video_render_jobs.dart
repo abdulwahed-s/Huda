@@ -11,13 +11,16 @@ import 'package:huda/presentation/widgets/share/video/engine/film.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'film_sounds.dart';
 import 'video_audio.dart';
 import 'video_background.dart';
+import 'video_credits.dart';
 import 'video_encoder.dart';
 import 'video_eta.dart';
 import 'video_render_request.dart';
 import 'video_render_state.dart';
 import 'video_surface.dart';
+import 'word_times.dart';
 
 export 'video_render_request.dart';
 export 'video_render_state.dart';
@@ -710,8 +713,12 @@ class VideoRenderJobs {
   /// up old files. Call once at launch (enqueue also calls it).
   Future<void> restore() => _restoring ??= _restore();
 
+  static bool _credited = false;
+
   Future<void> _restore() async {
     if (_restored) return;
+    if (!_credited) LicenseRegistry.addLicense(videoCredits);
+    _credited = true;
     _wire();
     final dirs = await _dirs;
     final records = <VideoJob>[];
@@ -808,6 +815,56 @@ class VideoRenderJobs {
 
   double? knownAyahSeconds(String reciter, VideoAyah ayah) =>
       _audioTimings[(reciter, ayah)];
+
+  /// The recordings of [ayat], for the studio's preview: from the same places
+  /// as a render, which then finds them here.
+  Future<List<VideoAudioClip>> recordings(
+    String reciter,
+    List<VideoAyah> ayat,
+  ) async {
+    final clips = await _audioSource(
+      _resolvedPaths ?? await _paths(),
+    ).prepare(reciter, ayat);
+    var changed = false;
+    for (final clip in clips) {
+      final key = (reciter, clip.ayah);
+      changed |= _audioTimings[key] != clip.seconds;
+      _audioTimings[key] = clip.seconds;
+    }
+    if (changed) _timingsChanged.value++;
+    return clips;
+  }
+
+  /// Counts the previews, so that one never writes into a file which the last
+  /// may still be playing.
+  int _heard = 0;
+
+  /// Everything [film] lets hear, in order: its ayat by [reciter] and, with
+  /// [nature], the sound of its place.
+  Future<List<VideoClip>> sound(
+    Film film,
+    String reciter, {
+    required bool nature,
+  }) async {
+    final cues = film.audio;
+    final clips = cues.isEmpty
+        ? const <VideoAudioClip>[]
+        : await recordings(reciter, [
+            for (final c in cues) (surah: c.surah, ayah: c.ayah),
+          ]);
+    final dirs = _resolvedPaths ?? await _paths();
+    return [
+      for (final (i, cue) in cues.indexed) VideoClip(clips[i].path, cue.at),
+      if (nature)
+        ...await FilmSounds.write(
+          film,
+          await Directory(
+            p.join(dirs.cache.path, 'preview'),
+          ).create(recursive: true),
+          'nature${_heard++ % 3}',
+        ),
+    ]..sort((a, b) => a.at.compareTo(b.at));
+  }
 
   /// Looks up saved recordings in small batches. A changed studio selection
   /// cancels the scan without downloading anything.
@@ -971,9 +1028,14 @@ class VideoRenderJobs {
 
   /// A time estimate before starting, from earlier jobs on this device:
   /// [seconds] of film at [quality], or null when this device hasn't
-  /// rendered this kind yet.
-  Duration? estimate(VideoKind kind, VideoQuality quality, double seconds) {
-    final rate = _rate(kind, quality, seconds);
+  /// rendered this kind yet. A [painting] it has made before counts first.
+  Duration? estimate(
+    VideoKind kind,
+    VideoQuality quality,
+    double seconds, {
+    String? painting,
+  }) {
+    final rate = _rate(kind, quality, painting);
     if (rate == null) return null;
     final frames = (seconds * VideoQuality.fps).ceil();
     return Duration(
@@ -981,29 +1043,29 @@ class VideoRenderJobs {
     );
   }
 
-  // Short Android readings spend proportionally more time in the
-  // opening and closing. Learn them separately from multi-minute films.
-  bool _shortReading(VideoKind kind, double seconds) =>
-      defaultTargetPlatform == TargetPlatform.android &&
-      kind == VideoKind.recitation &&
-      seconds <= 30;
+  static List<String> _rateKeys(
+    VideoKind kind,
+    VideoQuality quality,
+    String? painting,
+  ) => [
+    if (painting != null) '${kind.name}.$painting/${quality.name}',
+    '${kind.name}/${quality.name}',
+  ];
 
+  /// Milliseconds for a picture, and for what each file takes besides.
   (double, double?)? _rate(
     VideoKind kind,
     VideoQuality quality,
-    double seconds,
+    String? painting,
   ) {
-    final key = '${kind.name}/${quality.name}';
-    final short = _shortReading(kind, seconds);
-    final learned = short ? _rates['$key/short'] : null;
-    final entry = learned ?? _rates[key];
-    if (entry is! Map) return null;
-    final ms = (entry['ms'] as num?)?.toDouble();
-    if (ms == null || !(ms > 0)) return null;
-    final rate = short && learned == null
-        ? RenderEta.shortPrior(ms, seconds)
-        : ms;
-    return (rate, (entry['overhead'] as num?)?.toDouble());
+    for (final key in _rateKeys(kind, quality, painting)) {
+      final entry = _rates[key];
+      if (entry is! Map) continue;
+      final ms = (entry['ms'] as num?)?.toDouble();
+      if (ms == null || !(ms > 0)) continue;
+      return (ms, (entry['overhead'] as num?)?.toDouble());
+    }
+    return null;
   }
 
   // ---------------------------------------------------------------- loop
@@ -1128,6 +1190,7 @@ class VideoRenderJobs {
       );
       await _save();
       var clips = const <VideoAudioClip>[];
+      final times = WordTimes.of(reciter.id, request.ayat);
       if (!request.silent) {
         try {
           clips = await _audioSource(dirs).prepare(
@@ -1157,6 +1220,7 @@ class VideoRenderJobs {
       final inputs = VideoFilmInputs(
         reciter: reciter,
         seconds: {for (final c in clips) c.id: c.seconds},
+        times: await times,
       );
 
       // 2. The film and its parts.
@@ -1179,7 +1243,7 @@ class VideoRenderJobs {
           FilmFrames(f, width: width, height: height, fps: fps).count,
       ];
       final total = counts.fold<int>(0, (a, b) => a + b);
-      final prior = _rate(request.kind, request.quality, total / fps);
+      final prior = _rate(request.kind, request.quality, request.painting);
       final eta = RenderEta(prior: prior?.$1, priorOverhead: prior?.$2);
       final base = request.silent ? 0.0 : .05;
       j._partFrames = counts.length > 1 ? List.unmodifiable(counts) : null;
@@ -1242,7 +1306,7 @@ class VideoRenderJobs {
 
       // 3. Done.
       if (j._cancelRequested) throw const _CancelledSignal();
-      _storeRate(request.kind, request.quality, eta, total / fps);
+      _storeRate(request, eta);
       _set(
         j,
         j.value.copyWith(
@@ -1437,6 +1501,14 @@ class VideoRenderJobs {
       }
       clips.add(VideoClip(path, cue.at));
     }
+    final nature = request.nature
+        ? await FilmSounds.write(
+            film,
+            Directory(p.dirname(output)),
+            'nature-$index',
+          )
+        : const <VideoClip>[];
+    clips.addAll(nature);
     final outFile = File(output);
     if (await outFile.exists()) await outFile.delete();
     if (j._cancelRequested) throw const _CancelledSignal();
@@ -1519,6 +1591,9 @@ class VideoRenderJobs {
         );
         if (steadySetup && finishEpoch == _lifecycleEpoch) {
           eta.partOverhead(overhead + finishing.elapsedMicroseconds / 1000);
+        }
+        for (final clip in nature) {
+          File(clip.path).delete().ignore();
         }
         break;
       } on VideoEncoderException catch (e) {
@@ -1837,21 +1912,21 @@ class VideoRenderJobs {
   /// Activity's 50 × 89 pt poster at 3×, the Windows toast).
   static const coverWidth = 216, coverHeight = 384;
 
-  void _storeRate(
-    VideoKind kind,
-    VideoQuality quality,
-    RenderEta eta,
-    double seconds,
-  ) {
+  void _storeRate(VideoRenderRequest request, RenderEta eta) {
     final ms = eta.learned;
     if (ms == null) return;
-    final suffix = _shortReading(kind, seconds) ? '/short' : '';
-    _rates['${kind.name}/${quality.name}$suffix'] = {
-      'ms': double.parse(ms.toStringAsFixed(2)),
-      if (eta.overhead != null)
-        'overhead': double.parse(eta.overhead!.toStringAsFixed(0)),
-      'at': DateTime.now().millisecondsSinceEpoch,
-    };
+    for (final key in _rateKeys(
+      request.kind,
+      request.quality,
+      request.painting,
+    )) {
+      _rates[key] = {
+        'ms': double.parse(ms.toStringAsFixed(2)),
+        if (eta.overhead != null)
+          'overhead': double.parse(eta.overhead!.toStringAsFixed(0)),
+        'at': DateTime.now().millisecondsSinceEpoch,
+      };
+    }
     unawaited(_writeJson('rates.json', _rates));
   }
 

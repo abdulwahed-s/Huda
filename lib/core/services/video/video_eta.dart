@@ -21,11 +21,6 @@ import 'dart:math';
 ///   the rate an earlier job measured on this device (blended out as
 ///   measurements arrive), or is null ("estimating…") when there is none.
 class RenderEta {
-  /// Cold prior only. Phase 6 measured 86 s vs 65 s for one short
-  /// reading. Fade the correction to zero by a 30 s film.
-  static double shortPrior(double ms, double seconds) =>
-      ms * (1 + .30 * ((30 - seconds) / 14).clamp(0.0, 1.0));
-
   RenderEta({
     this.prior,
     this.priorOverhead,
