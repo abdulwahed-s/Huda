@@ -2,14 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/core/quran/quran_display.dart';
 import 'package:huda/data/models/cards/card_wording.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/cards/card_editor.dart';
 import 'package:huda/presentation/widgets/cards/cards_identity.dart';
 import 'package:huda/presentation/widgets/cards/cards_screen.dart';
 import 'package:huda/presentation/widgets/design/huda_sheet.dart';
-import '../home_event_scene.dart';
-import 'event_ambient.dart';
+import '../home_event_scene.dart' show dim;
+import 'day/day_band.dart';
+import 'day/day_metrics.dart';
+import 'day/day_rule.dart';
+import 'day/day_stage.dart';
 import 'home_occasion.dart';
 
 final _openSheets = <NavigatorState>{};
@@ -29,12 +33,14 @@ Future<void> showHomeEventSheet(
       await openOccasionCard(context, day);
       return;
     }
+    final at = HomeDayStage.read(context)?.clock.value ?? 5;
     await showHudaSheet<void>(
       context: context,
       title: day.title(AppLocalizations.of(context)!),
       expand: true,
+      hug: true,
       maxDialogWidth: 680,
-      backdrop: (sheet, frame) => _SceneBackdrop(day: day, child: frame),
+      backdrop: (sheet, frame) => _DayBackdrop(day: day, at: at, child: frame),
       builder: (sheet) =>
           HomeEventSheetBody(day, onSend: () => openOccasionCard(context, day)),
     );
@@ -88,119 +94,54 @@ String occasionWordLabel(AppLocalizations l, CardWording w) => switch (w.id) {
   _ => cardPresentation(l, w.cardId).$1,
 };
 
-/// The head's measured height, from the body to the scene behind it.
-class _SceneScope extends InheritedWidget {
-  const _SceneScope({required this.head, required super.child});
-  final ValueNotifier<double> head;
-  static ValueNotifier<double>? of(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<_SceneScope>()?.head;
-  @override
-  bool updateShouldNotify(_SceneScope oldWidget) => head != oldWidget.head;
-}
+DayMetrics _headOf(BuildContext context, HomeOccasion day, double width) =>
+    DayMetrics.of(
+      context,
+      day,
+      DayPlace.sheet,
+      width: width,
+      // Under the handle; a dialog has its close button up there.
+      band: ModalRoute.of(context) is DialogRoute
+          ? 26
+          : kMinInteractiveDimension + 2,
+      inset: context.tokens.space.xl,
+    );
 
-/// Paints the occasion's scene behind the sheet's head (the handle, the
-/// title and the wish), then the page under it. The scene arrives as the
-/// sheet opens and keeps its calm light, like Home.
-class _SceneBackdrop extends StatefulWidget {
-  const _SceneBackdrop({required this.day, required this.child});
+/// The day itself behind the sheet's head, still moving, then the page.
+class _DayBackdrop extends StatelessWidget {
+  const _DayBackdrop({
+    required this.day,
+    required this.at,
+    required this.child,
+  });
   final HomeOccasion day;
+
+  /// The moment Home's own view was at.
+  final double at;
   final Widget child;
-  @override
-  State<_SceneBackdrop> createState() => _SceneBackdropState();
-}
-
-class _SceneBackdropState extends State<_SceneBackdrop>
-    with TickerProviderStateMixin, EventAmbientLoop {
-  final head = ValueNotifier<double>(0);
-  late final arrival = AnimationController(vsync: this);
-  bool started = false;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (started) return;
-    started = true;
-    final motion = context.tokens.motion;
-    final duration = motion.of(context, motion.long * 3);
-    if (duration == Duration.zero) {
-      arrival.value = 1;
-      startAmbient();
-    } else {
-      arrival.duration = duration;
-      arrival.forward(from: .25).whenCompleteOrCancel(() {
-        if (mounted) startAmbient();
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    head.dispose();
-    arrival.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tk = context.tokens;
-    final scheme = Theme.of(context).colorScheme;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    // A tall sheet on a phone has the handle above the head.
-    final handle = ModalRoute.of(context) is DialogRoute
-        ? 0.0
-        : kMinInteractiveDimension;
-    final tight = _tight(context);
-    return Stack(
-      children: [
-        Positioned.fill(child: ColoredBox(color: scheme.surface)),
-        ValueListenableBuilder<double>(
-          valueListenable: head,
-          builder: (context, height, _) => Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: handle + height,
-            child: RepaintBoundary(
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final w = box.maxWidth, h = box.maxHeight;
-                  // Where the scene puts its art (see the painter's tide).
-                  final size = math.min(w * .41, h * .97);
-                  final art = tight
-                      ? Offset(.5, 58 / math.max(h, 1))
-                      : Offset(rtl ? size * .59 / w : 1 - size * .59 / w, .46);
-                  return AnimatedBuilder(
-                    animation: arrival,
-                    builder: (context, _) => CustomPaint(
-                      size: Size(w, h),
-                      painter: HomeEventScenePainter(
-                        context,
-                        widget.day,
-                        arrival.value,
-                        header: true,
-                        artY: tight ? 58.0 : null,
-                      ),
-                      foregroundPainter: EventAmbientPainter(
-                        enter: arrival,
-                        loop: ambient,
-                        gilt: tk.gilt,
-                        light: tk.onChrome,
-                        art: art,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.passthrough,
+    children: [
+      Positioned.fill(
+        child: ColoredBox(color: Theme.of(context).colorScheme.surface),
+      ),
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: LayoutBuilder(
+          builder: (context, box) => HomeDayHead(
+            day: day,
+            at: at,
+            metrics: _headOf(context, day, box.maxWidth),
           ),
         ),
-        HudaSheetInk(
-          color: tk.onChrome,
-          child: _SceneScope(head: head, child: widget.child),
-        ),
-      ],
-    );
-  }
+      ),
+      HudaSheetInk(color: context.tokens.onChrome, child: child),
+    ],
+  );
 }
 
 bool _tight(BuildContext context) =>
@@ -220,25 +161,12 @@ class HomeEventSheetBody extends StatefulWidget {
 class _ReadingState extends State<HomeEventSheetBody> with CardPrintPreview {
   HomeOccasion get day => widget.day;
   final scroll = ScrollController();
-  final headKey = GlobalKey();
   late final cards = day.choices;
 
   @override
   void dispose() {
     scroll.dispose();
     super.dispose();
-  }
-
-  /// Tells the scene how tall the head is, after each layout.
-  void measure() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final box = headKey.currentContext?.findRenderObject();
-      final notifier = _SceneScope.of(context);
-      if (box is RenderBox && box.hasSize && notifier != null) {
-        notifier.value = box.size.height;
-      }
-    });
   }
 
   @override
@@ -250,61 +178,45 @@ class _ReadingState extends State<HomeEventSheetBody> with CardPrintPreview {
     final tight = _tight(c);
     final pad = tight ? s.md : s.xl;
     final dialog = ModalRoute.of(c) is DialogRoute;
-    measure();
-
+    // The greeting is painted with the view behind; here is its room, and
+    // what screen readers say.
     final head = LayoutBuilder(
-      builder: (c, b) => Padding(
-        key: headKey,
-        padding: EdgeInsetsDirectional.fromSTEB(
-          s.lg,
-          tight ? 118.0 : (dialog ? s.md : 0),
-          tight ? s.lg : b.maxWidth * .384,
-          tight ? s.lg : s.xl,
-        ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: tight ? 0 : 118),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.end,
-            crossAxisAlignment: CrossAxisAlignment.start,
+      builder: (c, b) {
+        final m = _headOf(c, day, b.maxWidth);
+        return SizedBox(
+          height: m.band + m.extra - (dialog ? 0 : kMinInteractiveDimension),
+          child: Stack(
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        day.title(l),
-                        style: type.headlineMedium!.copyWith(
-                          fontWeight: FontWeight.bold,
-                          height: 1.25,
-                          color: tk.onChrome,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (dialog)
-                    IconButton(
-                      tooltip: MaterialLocalizations.of(c).closeButtonTooltip,
-                      color: tk.onChrome,
-                      onPressed: () => Navigator.maybePop(c),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                ],
-              ),
-              SizedBox(height: s.xxs),
-              Text(
-                day.wish(l),
-                style: type.bodyLarge!.copyWith(
-                  height: 1.32,
-                  color: tk.onChromeMuted,
+              Positioned.fill(
+                child: Semantics(
+                  header: true,
+                  label: '${m.title}\n${m.wish}',
                 ),
               ),
+              if (dialog)
+                PositionedDirectional(
+                  top: s.xs,
+                  end: s.xs,
+                  child: IconButton(
+                    tooltip: MaterialLocalizations.of(c).closeButtonTooltip,
+                    color: tk.onChrome,
+                    // Lanterns and flags hang here on some days.
+                    style: IconButton.styleFrom(
+                      backgroundColor: tk.chrome.withValues(alpha: .62),
+                    ),
+                    onPressed: () => Navigator.maybePop(c),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      semanticLabel: MaterialLocalizations.of(
+                        c,
+                      ).closeButtonTooltip,
+                    ),
+                  ),
+                ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
 
     Widget reading(OccasionReading r) => Column(
@@ -312,7 +224,7 @@ class _ReadingState extends State<HomeEventSheetBody> with CardPrintPreview {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          r.text,
+          r.verse ? quranDisplay(r.text, c.type.ayah.fontFamily) : r.text,
           locale: const Locale('ar'),
           textDirection: TextDirection.rtl,
           textAlign: TextAlign.center,
@@ -357,7 +269,7 @@ class _ReadingState extends State<HomeEventSheetBody> with CardPrintPreview {
     final body = SingleChildScrollView(
       key: const PageStorageKey('occasion-reading'),
       controller: scroll,
-      padding: EdgeInsets.fromLTRB(pad, s.xl, pad, s.xl),
+      padding: EdgeInsets.fromLTRB(pad, s.xl + 18, pad, s.xl),
       child: SelectionArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -442,10 +354,15 @@ class _ReadingState extends State<HomeEventSheetBody> with CardPrintPreview {
 
     return Column(
       key: const ValueKey('special-event-dialog'),
+      mainAxisSize: dialog ? MainAxisSize.min : MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         head,
-        Expanded(child: body),
+        Flexible(
+          // A dialog is only as tall as the day's reading.
+          fit: dialog ? FlexFit.loose : FlexFit.tight,
+          child: ClipPath(clipper: const UnderDayFoot(), child: body),
+        ),
         ?send,
       ],
     );

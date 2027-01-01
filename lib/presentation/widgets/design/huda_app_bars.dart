@@ -297,6 +297,36 @@ class HudaScaffold extends StatelessWidget {
   }
 }
 
+/// Something a landing band can open onto: it lowers the band's foot and
+/// draws the band's ground, with the title staying where it was.
+abstract interface class HudaLandingScene {
+  Listenable get changes;
+
+  /// What to show now, or null for the plain band. [band] is the plain
+  /// band's height and [inset] the title's distance from the start edge.
+  HudaLandingView? view(
+    BuildContext context, {
+    required double width,
+    required double band,
+    required double inset,
+  });
+}
+
+/// A [HudaLandingScene] at one moment. Equal views build the same.
+abstract interface class HudaLandingView {
+  /// How much taller the band is.
+  double get extent;
+
+  /// A child of the band's [Stack]: [height] is the band's now, [floor] its
+  /// height as a toolbar, [scrolled] how far it has collapsed.
+  Widget build(
+    BuildContext context, {
+    required double height,
+    required double floor,
+    required double scrolled,
+  });
+}
+
 class HudaLandingScaffold extends StatelessWidget {
   const HudaLandingScaffold({
     super.key,
@@ -310,6 +340,7 @@ class HudaLandingScaffold extends StatelessWidget {
     this.leading,
     this.actions = const [],
     this.contentMaxWidth,
+    this.scene,
   });
 
   final String title;
@@ -324,6 +355,7 @@ class HudaLandingScaffold extends StatelessWidget {
   final Widget? leading;
   final List<Widget> actions;
   final double? contentMaxWidth;
+  final HudaLandingScene? scene;
 
   @override
   Widget build(BuildContext context) {
@@ -377,6 +409,7 @@ class HudaLandingScaffold extends StatelessWidget {
                     leading: leading,
                     actions: actions,
                     contentMaxWidth: contentMaxWidth,
+                    scene: scene,
                   ),
                   ...slivers,
                 ],
@@ -456,6 +489,7 @@ class HudaLandingAppBar extends StatelessWidget {
     this.leading,
     this.actions = const [],
     this.contentMaxWidth,
+    this.scene,
   });
 
   final String title;
@@ -471,9 +505,18 @@ class HudaLandingAppBar extends StatelessWidget {
   final List<Widget> actions;
 
   final double? contentMaxWidth;
+  final HudaLandingScene? scene;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => switch (scene) {
+    final scene? => ListenableBuilder(
+      listenable: scene.changes,
+      builder: (context, _) => _bar(context),
+    ),
+    null => _bar(context),
+  };
+
+  Widget _bar(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.tokens;
     final media = MediaQuery.of(context);
@@ -533,9 +576,19 @@ class HudaLandingAppBar extends StatelessWidget {
                   (airy ? tokens.space.xxxl : tokens.space.md);
 
         final inColumn = HudaChromeFrame.hasSideChrome(context);
+        final rtl = Directionality.of(context) == TextDirection.rtl;
         return SliverPersistentHeader(
           pinned: true,
           delegate: _LandingDelegate(
+            view: scene?.view(
+              context,
+              width: width,
+              band: maxExtent,
+              inset:
+                  gutter +
+                  inset +
+                  (rtl ? media.padding.right : media.padding.left),
+            ),
             title: title,
             eyebrow: eyebrow,
             art: art,
@@ -582,8 +635,11 @@ class _LandingDelegate extends SliverPersistentHeaderDelegate {
     required this.eyebrowStyle,
     required this.tokens,
     required this.scaler,
+    this.view,
   });
 
+  final HudaLandingView? view;
+  double get _more => view?.extent ?? 0;
   final String title;
   final String? eyebrow;
   final HeaderArtBuilder? art;
@@ -605,7 +661,7 @@ class _LandingDelegate extends SliverPersistentHeaderDelegate {
   double get minExtent => minHeight;
 
   @override
-  double get maxExtent => maxHeight;
+  double get maxExtent => maxHeight + _more;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
@@ -613,7 +669,7 @@ class _LandingDelegate extends SliverPersistentHeaderDelegate {
     final media = MediaQuery.of(context);
     final range = maxHeight - minHeight;
     final t = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
-    final height = math.max(minHeight, maxHeight - shrinkOffset);
+    final height = math.max(minHeight, maxExtent - shrinkOffset);
     final art = this.art;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final startInset = rtl ? media.padding.right : media.padding.left;
@@ -630,27 +686,36 @@ class _LandingDelegate extends SliverPersistentHeaderDelegate {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(gradient: tokens.bandGradient),
-              ),
-              Positioned.fill(
-                child: Opacity(
-                  opacity: 0.35,
-                  child: Ornament(
-                    painter: StarFieldPainter(
-                      style: onChromeArt.copyWith(
-                        color: tokens.gilt.withValues(alpha: 0.5),
-                        stroke: tokens.stroke.hairline,
-                        render: OrnamentRender.line,
-                      ),
-                      module: 44,
-                      fade: AlignmentDirectional.centerStart.resolve(
-                        Directionality.of(context),
+              if (view case final view?)
+                view.build(
+                  context,
+                  height: height,
+                  floor: minHeight,
+                  scrolled: shrinkOffset,
+                )
+              else ...[
+                DecoratedBox(
+                  decoration: BoxDecoration(gradient: tokens.bandGradient),
+                ),
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: 0.35,
+                    child: Ornament(
+                      painter: StarFieldPainter(
+                        style: onChromeArt.copyWith(
+                          color: tokens.gilt.withValues(alpha: 0.5),
+                          stroke: tokens.stroke.hairline,
+                          render: OrnamentRender.line,
+                        ),
+                        module: 44,
+                        fade: AlignmentDirectional.centerStart.resolve(
+                          Directionality.of(context),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
               if (art != null && artWidth > 0 && artHeight > 0)
                 PositionedDirectional(
                   end: gutter * 0.5 + endInset,
@@ -666,7 +731,7 @@ class _LandingDelegate extends SliverPersistentHeaderDelegate {
                 PositionedDirectional(
                   start: gutter + startInset,
                   end: gutter + endInset + artReserve,
-                  bottom: tokens.space.xl,
+                  bottom: tokens.space.xl + _more,
                   child: Opacity(
                     opacity: (1 - t * 1.8).clamp(0.0, 1.0),
                     child: MediaQuery(
@@ -749,6 +814,7 @@ class _LandingDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(_LandingDelegate old) =>
+      old.view != view ||
       old.title != title ||
       old.eyebrow != eyebrow ||
       old.art != art ||

@@ -13,7 +13,6 @@ import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/athan/prayer_times_cubit.dart';
 import 'package:huda/cubit/home/home_cubit.dart';
-import 'package:huda/data/models/home/home_preferences.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
@@ -21,13 +20,14 @@ import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/home/catalog/home_feature_catalog.dart';
 import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/home/home_content.dart';
-import 'package:huda/presentation/widgets/home/home_event.dart';
 import 'package:huda/presentation/widgets/home/home_gallery.dart';
 import 'package:huda/presentation/widgets/home/home_hero_frame.dart';
 import 'package:huda/presentation/widgets/home/home_identity.dart';
 import 'package:huda/presentation/widgets/home/home_lit_hour.dart';
 import 'package:huda/presentation/widgets/home/home_prayer_day.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_identity.dart';
+import 'package:huda/presentation/widgets/home/special_event/day/day_home.dart';
+import 'package:huda/presentation/widgets/home/special_event/day/day_moment.dart';
 
 /// Prayer today, "the lit hour" (owner's pick, 2026-12-11): the time left
 /// is the hero in a halo of five petals of light; the moment's line and the
@@ -79,6 +79,9 @@ class _PrayerTodayHomeState extends State<PrayerTodayHome> {
         top: _Hero(actions: widget.actions, mode: _HeroMode.tabletop),
         bottom: CustomScrollView(
           slivers: [
+            const SliverToBoxAdapter(
+              child: HomeDayStrip(opening: DayOpening.halo, pane: true),
+            ),
             homePageSliver(
               context,
               _page(context, spansFold: false, wide: true, line: true),
@@ -112,10 +115,7 @@ class _PrayerTodayHomeState extends State<PrayerTodayHome> {
             child: Column(
               children: [
                 if (media.padding.top > 0)
-                  Container(
-                    height: media.padding.top,
-                    decoration: BoxDecoration(gradient: tokens.chromeGradient),
-                  ),
+                  HomeDayStatus(height: media.padding.top),
                 Expanded(
                   child: MediaQuery.removePadding(
                     context: context,
@@ -127,21 +127,30 @@ class _PrayerTodayHomeState extends State<PrayerTodayHome> {
                         context,
                       ).copyWith(displayFeatures: const []),
                       child: SingleChildScrollView(
-                        child: Center(
-                          child: Padding(
-                            padding: context.scrollPadding(
-                              EdgeInsets.all(tokens.space.gutter(width)),
+                        child: Column(
+                          children: [
+                            const HomeDayStrip(
+                              opening: DayOpening.halo,
+                              pane: true,
+                              beside: true,
                             ),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 620),
-                              child: _page(
-                                context,
-                                spansFold: false,
-                                wide: true,
-                                line: context.windowClass.isCompactHeight,
+                            Padding(
+                              padding: context.scrollPadding(
+                                EdgeInsets.all(tokens.space.gutter(width)),
+                              ),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 620,
+                                ),
+                                child: _page(
+                                  context,
+                                  spansFold: false,
+                                  wide: true,
+                                  line: context.windowClass.isCompactHeight,
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ),
@@ -162,7 +171,12 @@ class _PrayerTodayHomeState extends State<PrayerTodayHome> {
               SliverToBoxAdapter(
                 child: _Hero(actions: widget.actions, mode: _HeroMode.column),
               ),
-              const SliverToBoxAdapter(child: HomeHeroCurve()),
+              const SliverToBoxAdapter(
+                child: HomeDayStrip(
+                  opening: DayOpening.halo,
+                  closed: HomeHeroCurve(),
+                ),
+              ),
               homePageSliver(
                 context,
                 Center(
@@ -186,8 +200,7 @@ class _PrayerTodayHomeState extends State<PrayerTodayHome> {
     );
   }
 
-  /// The page under (or beside) the hero: the event, the reading left off,
-  /// the tools, and on wide windows the "View More" tools shown inline.
+  /// The page under (or beside) the hero: the reading left off, the tools, and on wide windows the "View More" tools shown inline.
   Widget _page(
     BuildContext context, {
     required bool spansFold,
@@ -205,10 +218,6 @@ class _PrayerTodayHomeState extends State<PrayerTodayHome> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (line) _PageLine(gap: gap),
-        HomeEventCard(
-          theme: HomeThemeId.prayerToday,
-          padding: EdgeInsets.only(bottom: gap),
-        ),
         _ContinueReading(actions: widget.actions, gap: gap),
         HomeGallery(
           key: const ValueKey('home-tools'),

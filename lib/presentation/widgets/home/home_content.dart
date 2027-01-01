@@ -15,6 +15,8 @@ import 'package:huda/presentation/widgets/home/catalog/home_feature_catalog.dart
 import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/home/home_gallery.dart';
 import 'package:huda/presentation/widgets/home/home_identity.dart';
+import 'package:huda/presentation/widgets/home/special_event/day/day_home.dart';
+import 'package:huda/presentation/widgets/home/special_event/day/day_stage.dart';
 import 'package:huda/presentation/widgets/home/themes/classic_home.dart';
 import 'package:huda/presentation/widgets/home/themes/prayer_today_home.dart';
 import 'package:huda/presentation/widgets/home/themes/quran_journey_home.dart';
@@ -73,7 +75,10 @@ class HomeView extends StatelessWidget {
             actions: actions,
           ),
         };
-        return KeyedSubtree(key: ValueKey(theme), child: page);
+        return HomeDayStage(
+          theme: theme,
+          child: KeyedSubtree(key: ValueKey(theme), child: page),
+        );
       },
     );
   }
@@ -111,6 +116,10 @@ class HomeLanding extends StatelessWidget {
       child: HomeLogo(height: 22),
     ),
     contentMaxWidth: HomeView.maxContentWidth,
+    scene: switch (HomeDayStage.of(context)) {
+      final day? => HomeDayLanding(day),
+      null => null,
+    },
     slivers: [homePageSliver(context, body)],
   );
 
@@ -135,7 +144,7 @@ Widget homePageSliver(BuildContext context, Widget body) {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: HomeView.maxContentWidth),
-          child: body,
+          child: HomeDayPool(up: space.lg, child: body),
         ),
       ),
     ),

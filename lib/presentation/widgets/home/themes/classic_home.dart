@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:huda/presentation/widgets/home/catalog/home_feature_catalog.dart';
 import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/home/home_content.dart';
-import 'package:huda/presentation/widgets/home/home_event.dart';
 import 'package:huda/presentation/widgets/home/home_gallery.dart';
+import 'package:huda/presentation/widgets/home/special_event/day/day_stage.dart';
 
 class ClassicHome extends StatelessWidget {
   const ClassicHome({
@@ -19,8 +19,6 @@ class ClassicHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gap = homeBlockGap(context);
-    final event = HomeEventCard(padding: EdgeInsets.only(bottom: gap));
     HomeGallery gallery({int skip = 0, int? take}) => HomeGallery(
       tools: tools,
       more: more,
@@ -28,28 +26,30 @@ class ClassicHome extends StatelessWidget {
       skip: skip,
       take: take,
     );
-    int rows(BuildContext context, double width) =>
-        HomeGrid.columnsFor(context, width, spansFold: false) * 2;
+    // Above the fold: two rows of tools, or one under a special day.
+    Widget split(Widget Function(int count) gallery) {
+      Widget sized(int rows) => LayoutBuilder(
+        builder: (context, box) => gallery(
+          HomeGrid.columnsFor(context, box.maxWidth, spansFold: false) * rows,
+        ),
+      );
+      final two = sized(2), one = sized(1);
+      final day = HomeDayStage.of(context);
+      if (day == null) return two;
+      return ValueListenableBuilder(
+        valueListenable: day,
+        builder: (context, moment, _) => moment == null ? two : one,
+      );
+    }
+
     return HomeLanding(
-      body: Column(
+      body: KeyedSubtree(
         key: const ValueKey('classic-home'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [event, gallery()],
+        child: gallery(),
       ),
       tabletop: (
-        top: LayoutBuilder(
-          builder: (context, constraints) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              event,
-              gallery(take: rows(context, constraints.maxWidth)),
-            ],
-          ),
-        ),
-        bottom: LayoutBuilder(
-          builder: (context, constraints) =>
-              gallery(skip: rows(context, constraints.maxWidth)),
-        ),
+        top: split((count) => gallery(take: count)),
+        bottom: split((count) => gallery(skip: count)),
       ),
     );
   }

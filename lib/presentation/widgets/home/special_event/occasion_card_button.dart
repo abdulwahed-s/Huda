@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import '../../cards/envelope.dart';
 import '../home_event_scene.dart';
 
 // The height and the hit area stay constant while the paper unfolds.
@@ -116,7 +117,13 @@ class _OccasionCardButtonState extends State<OccasionCardButton> {
                             children: [
                               CustomPaint(
                                 size: const Size(37, 40),
-                                painter: _FoldedNote(tk, t, press, rtl),
+                                painter: EnvelopeMark(
+                                  EnvelopeInk.of(tk),
+                                  open: part(t, .18, .8),
+                                  press: press,
+                                  tilt: -.07,
+                                  rtl: rtl,
+                                ),
                               ),
                               const SizedBox(width: 9),
                               Flexible(
@@ -152,132 +159,4 @@ class _OccasionCardButtonState extends State<OccasionCardButton> {
       ),
     );
   }
-}
-
-// The back flap hinges first. A little rosette on the insert becomes
-// visible as it rises out of the pocket. All coordinates are local dp.
-class _FoldedNote extends CustomPainter {
-  const _FoldedNote(this.tk, this.t, this.press, this.rtl);
-  final HudaTokens tk;
-  final bool rtl;
-  final double t, press;
-  @override
-  void paint(Canvas c, Size size) {
-    final pine = tk.chrome, teal = tk.chromeEnd, gold = tk.gilt;
-    final ink = mix(pine, Colors.black, .52),
-        ivory = mix(gold, Colors.white, .85);
-    final opening = part(t, .22, .56);
-    final rise = part(t, .38, .88);
-    final top = 18.0 - 12 * rise - 3.4 * press;
-    final tip = 17 + math.cos(math.pi * opening) * 11;
-    c.save();
-    c.translate(size.width / 2, size.height / 2);
-    if (rtl) c.scale(-1, 1);
-    c.rotate(-.105 + .08 * press);
-    c.translate(-18.5, -20);
-    void solid(Path p, Color color) {
-      c.drawPath(p, Paint()..color = color);
-    }
-
-    void line(Path p, Color col, [double stroke = .84]) {
-      c.drawPath(
-        p,
-        Paint()
-          ..color = col
-          ..style = PaintingStyle.stroke
-          ..strokeJoin = StrokeJoin.round
-          ..strokeWidth = stroke
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-
-    void wash(Path path, List<Color> stops) {
-      if (path.getBounds().height < .01) return;
-      c.drawPath(
-        path,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: stops,
-          ).createShader(path.getBounds()),
-      );
-    }
-
-    final back = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(1.5, 16, 34, 21),
-          const Radius.circular(2.6),
-        ),
-      );
-    solid(back, ink);
-    final flap = Path()
-      ..moveTo(1.5, 17)
-      ..lineTo(16.4, tip)
-      ..quadraticBezierTo(18.5, tip + (opening > .5 ? -2 : 2), 20.6, tip)
-      ..lineTo(35.5, 17)
-      ..close();
-    if (opening > .5) {
-      wash(flap, [teal, ink]);
-      line(flap, gold);
-    }
-    c.save();
-    c.clipRect(const Rect.fromLTWH(-3, -6, 45, 40));
-    c.translate(18.5, top + 10);
-    c.rotate(.19 * rise - .08 * press);
-    final insert = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(-12, -10, 24, 22),
-          const Radius.circular(2),
-        ),
-      );
-    solid(insert, ivory);
-    line(insert, tk.ornament, .78);
-    final symbol = Path();
-    for (int i = 0; i < 5; i++) {
-      c.save();
-      c.rotate(i * 2 * math.pi / 5);
-      final petal = Path()
-        ..moveTo(0, 0)
-        ..cubicTo(-5, -7, 5, -7, 0, 0)
-        ..close();
-      solid(petal, teal);
-      c.restore();
-    }
-    symbol.addOval(const Rect.fromLTWH(-1.3, -1.3, 2.6, 2.6));
-    solid(symbol, tk.gilt);
-    c.restore();
-    final pocket = Path()
-      ..moveTo(1.5, 17)
-      ..lineTo(18.5, 28)
-      ..lineTo(35.5, 17)
-      ..lineTo(35.5, 34)
-      ..quadraticBezierTo(35.5, 37, 32, 37)
-      ..lineTo(4, 37)
-      ..quadraticBezierTo(1.5, 37, 1.5, 34)
-      ..close();
-    wash(pocket, [mix(teal, Colors.white, .27), pine, ink]);
-    line(pocket, gold);
-    final lower = Path()
-      ..moveTo(2.4, 35.7)
-      ..lineTo(16, 25.5)
-      ..quadraticBezierTo(18.5, 23.6, 21, 25.5)
-      ..lineTo(34.5, 35.7);
-    wash(lower, [teal, pine]);
-    line(lower, gold, .78);
-    if (opening <= .5) {
-      wash(flap, [teal, pine]);
-      line(flap, gold);
-    }
-    c.drawCircle(const Offset(18.5, 27.5), 2.65, Paint()..color = gold);
-    c.drawCircle(const Offset(18.5, 27.5), 1.6, Paint()..color = tk.ornament);
-    c.drawCircle(const Offset(18, 27), .7, Paint()..color = ivory);
-    c.restore();
-  }
-
-  @override
-  bool shouldRepaint(_FoldedNote old) =>
-      old.t != t || old.tk != tk || old.rtl != rtl || old.press != press;
 }

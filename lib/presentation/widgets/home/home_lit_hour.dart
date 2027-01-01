@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:huda/core/services/prayer_moment_resolver.dart';
@@ -17,6 +18,8 @@ import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/home/home_gallery.dart';
 import 'package:huda/presentation/widgets/home/home_identity.dart';
 import 'package:huda/presentation/widgets/home/home_prayer_day.dart';
+import 'package:huda/presentation/widgets/home/special_event/day/day_moment.dart';
+import 'package:huda/presentation/widgets/home/special_event/day/day_stage.dart';
 import 'package:huda/presentation/widgets/home/special_event/event_visual_identity.dart';
 import 'package:huda/presentation/widgets/prayer_times/prayer_identity.dart';
 import 'package:prayer_time_plus/prayer_time_plus.dart' show Prayer;
@@ -174,6 +177,7 @@ class HomePrayerHalo extends StatelessWidget {
                   levels: levels,
                   near: near,
                   lights: lights,
+                  day: HomeDayStage.of(context),
                   rtl: Directionality.of(context) == TextDirection.rtl,
                 ),
               ),
@@ -192,13 +196,17 @@ class _HaloPainter extends CustomPainter {
     required this.levels,
     required this.near,
     required this.lights,
+    required this.day,
     required this.rtl,
-  }) : super(repaint: Listenable.merge(lights));
+  }) : super(repaint: Listenable.merge([...lights, day]));
 
   final Color gilt;
   final List<double> levels;
   final double near;
   final List<Animation<double>> lights;
+
+  /// Before a special day opens, its light goes round the petals.
+  final ValueListenable<DayMoment?>? day;
   final bool rtl;
 
   @override
@@ -226,7 +234,12 @@ class _HaloPainter extends CustomPainter {
     );
     for (var i = 0; i < 5; i++) {
       final light = lights[i].value;
-      final k = levels[i] * light + 0.05 * (1 - light);
+      final k = math.min(
+        1.25,
+        levels[i] * light +
+            0.05 * (1 - light) +
+            0.95 * (day?.value?.petal(i) ?? 0),
+      );
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.rotate((rtl ? -1 : 1) * i * 2 * math.pi / 5);
@@ -256,6 +269,7 @@ class _HaloPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HaloPainter old) =>
+      old.day != day ||
       old.gilt != gilt ||
       old.near != near ||
       old.rtl != rtl ||

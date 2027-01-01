@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hijri_plus/hijri_plus.dart';
 import 'package:huda/core/theme/huda_format.dart';
@@ -38,6 +39,18 @@ class HomeOccasion {
   bool get night => window.fridayPeriod == FridayPeriod.eve;
   bool get afterAsr => window.fridayPeriod == FridayPeriod.afterAsr;
   List<String> get ids => window.cards;
+
+  /// Nothing Home shows would differ.
+  bool sameAs(HomeOccasion other) =>
+      other.theme == theme &&
+      other.thursday == thursday &&
+      other.window.event == window.event &&
+      other.window.key == window.key &&
+      other.window.month == window.month &&
+      other.window.day == window.day &&
+      other.window.choose == window.choose &&
+      other.window.fridayPeriod == window.fridayPeriod &&
+      listEquals(other.ids, ids);
   List<CardWording> get choices => [
     for (final id in ids) ...CardWording.available(id),
   ];
@@ -87,6 +100,7 @@ class HomeOccasion {
         identity,
         occasionCards(event.eventKey, day: day ?? 0),
         month: month,
+        day: day,
         choose:
             kind == IslamicEventKind.ramadan &&
             (day == null || day > 3 && day < 21),

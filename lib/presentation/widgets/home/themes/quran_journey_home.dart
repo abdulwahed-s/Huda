@@ -8,26 +8,26 @@ import 'package:huda/core/layout/window_class.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/cubit/home/home_cubit.dart';
-import 'package:huda/data/models/home/home_preferences.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/home/catalog/home_feature_catalog.dart';
 import 'package:huda/presentation/widgets/home/home_actions.dart';
 import 'package:huda/presentation/widgets/home/home_content.dart';
-import 'package:huda/presentation/widgets/home/home_event.dart';
 import 'package:huda/presentation/widgets/home/home_gallery.dart';
 import 'package:huda/presentation/widgets/home/home_hero_frame.dart';
 import 'package:huda/presentation/widgets/home/home_identity.dart';
 import 'package:huda/presentation/widgets/home/home_quran_hero.dart';
 import 'package:huda/presentation/widgets/home/home_reading.dart';
+import 'package:huda/presentation/widgets/home/special_event/day/day_home.dart';
+import 'package:huda/presentation/widgets/home/special_event/day/day_moment.dart';
 
 /// Quran journey, "today's ayah" (owner's pick F with Khatma C2,
 /// 2026-12-12): the Qur'an greets you with today's ayah, large, with its
 /// translation; right under it one bar holds the way back in (reading and
 /// listening, the radio under them), and the Khatma closes the hero as an
-/// illuminated band. The page under it holds the event and the tools: the
-/// Quran's four first, then the rest. A column on phones (the hero ending
+/// illuminated band. A special day opens between the hero and
+/// the page. The page holds the tools: the Quran's four first, then the rest. A column on phones (the hero ending
 /// on a soft curve), two panes split at the fold or beside the page on wide
 /// windows, and the ayah beside the way back in above the fold on a
 /// tabletop.
@@ -71,6 +71,9 @@ class _QuranJourneyHomeState extends State<QuranJourneyHome> {
         top: _Hero(actions: widget.actions, mode: _HeroMode.tabletop),
         bottom: CustomScrollView(
           slivers: [
+            const SliverToBoxAdapter(
+              child: HomeDayStrip(opening: DayOpening.leaf, pane: true),
+            ),
             homePageSliver(
               context,
               _page(context, spansFold: false, wide: true),
@@ -104,10 +107,7 @@ class _QuranJourneyHomeState extends State<QuranJourneyHome> {
             child: Column(
               children: [
                 if (media.padding.top > 0)
-                  Container(
-                    height: media.padding.top,
-                    decoration: BoxDecoration(gradient: tokens.chromeGradient),
-                  ),
+                  HomeDayStatus(height: media.padding.top),
                 Expanded(
                   child: MediaQuery.removePadding(
                     context: context,
@@ -118,21 +118,30 @@ class _QuranJourneyHomeState extends State<QuranJourneyHome> {
                       data: MediaQuery.of(
                         context,
                       ).copyWith(displayFeatures: const []),
-                      child: SingleChildScrollView(
-                        child: Center(
-                          child: Padding(
-                            padding: context.scrollPadding(
-                              EdgeInsets.all(tokens.space.gutter(width)),
+                      child: HomeLeafRoom(
+                        child: Column(
+                          children: [
+                            const HomeDayStrip(
+                              opening: DayOpening.leaf,
+                              pane: true,
+                              beside: true,
                             ),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 620),
-                              child: _page(
-                                context,
-                                spansFold: false,
-                                wide: true,
+                            Padding(
+                              padding: context.scrollPadding(
+                                EdgeInsets.all(tokens.space.gutter(width)),
+                              ),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 620,
+                                ),
+                                child: _page(
+                                  context,
+                                  spansFold: false,
+                                  wide: true,
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ),
@@ -150,10 +159,19 @@ class _QuranJourneyHomeState extends State<QuranJourneyHome> {
           CustomScrollView(
             controller: _scroll,
             slivers: [
+              // One sliver, so a turning leaf passes over the hero.
               SliverToBoxAdapter(
-                child: _Hero(actions: widget.actions, mode: _HeroMode.column),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _Hero(actions: widget.actions, mode: _HeroMode.column),
+                    const HomeDayStrip(
+                      opening: DayOpening.leaf,
+                      closed: HomeHeroCurve(),
+                    ),
+                  ],
+                ),
               ),
-              const SliverToBoxAdapter(child: HomeHeroCurve()),
               homePageSliver(
                 context,
                 Center(
@@ -177,15 +195,14 @@ class _QuranJourneyHomeState extends State<QuranJourneyHome> {
     );
   }
 
-  /// The page under (or beside) the hero: the event, the Quran's four tools,
-  /// then the rest (with "View More" inline on wide windows).
+  /// The page under (or beside) the hero: the Quran's four tools, then the
+  /// rest (with "View More" inline on wide windows).
   Widget _page(
     BuildContext context, {
     required bool spansFold,
     required bool wide,
   }) {
     final l10n = AppLocalizations.of(context)!;
-    final gap = homeBlockGap(context);
     final space = context.tokens.space;
     final compact = context.windowClass.isCompact;
     final inline = wide && widget.more.isNotEmpty;
@@ -195,10 +212,6 @@ class _QuranJourneyHomeState extends State<QuranJourneyHome> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        HomeEventCard(
-          theme: HomeThemeId.quranJourney,
-          padding: EdgeInsets.only(bottom: gap),
-        ),
         HudaEyebrow(l10n.quran),
         SizedBox(height: space.sm),
         HomeGallery(
