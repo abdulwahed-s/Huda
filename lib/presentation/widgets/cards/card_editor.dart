@@ -7,7 +7,7 @@ import 'package:huda/core/services/share_font_service.dart';
 import 'package:huda/core/theme/huda_format.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
 import 'package:huda/data/models/cards/card_wording.dart';
-import 'package:huda/data/models/cards/card_shelves.dart';
+import 'package:huda/data/models/cards/sent_cards.dart';
 import 'package:huda/l10n/app_localizations.dart';
 import '../design/huda_motion.dart';
 import '../share/huda_share_sheet.dart';
@@ -301,7 +301,7 @@ class _CardEditorState extends State<CardEditor> {
                 },
               ),
       ),
-      onDelivered: () => unawaited(RecentCards.add(selected.id)),
+      onDelivered: () => unawaited(SentCards.add(selected.id)),
       names: _names,
       onCopyText: () => Clipboard.setData(ClipboardData(text: text)),
       onShareText: shareText,

@@ -1278,6 +1278,24 @@ abstract class AppLocalizations {
   /// **'Sent recently'**
   String get cardsRecent;
 
+  /// No description provided for @cardsTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tree'**
+  String get cardsTree;
+
+  /// No description provided for @cardsSendAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get cardsSendAgain;
+
+  /// No description provided for @cardsSearchShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Search cards'**
+  String get cardsSearchShort;
+
   /// Cards: how many cards a shelf or a search has
   ///
   /// In en, this message translates to:

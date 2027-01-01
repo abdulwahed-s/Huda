@@ -614,6 +614,15 @@ class AppLocalizationsMs extends AppLocalizations {
   String get cardsRecent => 'Dihantar baru-baru ini';
 
   @override
+  String get cardsTree => 'Pokok anda';
+
+  @override
+  String get cardsSendAgain => 'Hantar semula';
+
+  @override
+  String get cardsSearchShort => 'Cari kad';
+
+  @override
   String cardsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

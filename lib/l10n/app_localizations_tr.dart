@@ -611,6 +611,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cardsRecent => 'Son gönderilenler';
 
   @override
+  String get cardsTree => 'Ağacın';
+
+  @override
+  String get cardsSendAgain => 'Tekrar gönder';
+
+  @override
+  String get cardsSearchShort => 'Kart ara';
+
+  @override
   String cardsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

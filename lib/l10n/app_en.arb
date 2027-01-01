@@ -213,6 +213,9 @@
   "cardsToday": "Today",
   "cardsMakeThis": "Make this card",
   "cardsRecent": "Sent recently",
+  "cardsTree": "Your tree",
+  "cardsSendAgain": "Send again",
+  "cardsSearchShort": "Search cards",
   "cardsCount": "{count, plural, =1{1 card} other{{count} cards}}",
   "@cardsCount": {
     "description": "Cards: how many cards a shelf or a search has",

@@ -614,6 +614,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cardsRecent => 'Недавно отправленные';
 
   @override
+  String get cardsTree => 'Ваше дерево';
+
+  @override
+  String get cardsSendAgain => 'Отправить ещё раз';
+
+  @override
+  String get cardsSearchShort => 'Поиск открыток';
+
+  @override
   String cardsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

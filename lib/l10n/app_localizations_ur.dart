@@ -610,6 +610,15 @@ class AppLocalizationsUr extends AppLocalizations {
   String get cardsRecent => 'حال ہی میں بھیجے گئے';
 
   @override
+  String get cardsTree => 'آپ کا درخت';
+
+  @override
+  String get cardsSendAgain => 'دوبارہ بھیجیں';
+
+  @override
+  String get cardsSearchShort => 'کارڈ تلاش کریں';
+
+  @override
   String cardsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
