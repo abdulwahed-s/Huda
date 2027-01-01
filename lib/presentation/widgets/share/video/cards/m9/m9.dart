@@ -5,15 +5,12 @@ library;
 import 'dart:math' hide e;
 import 'dart:ui' hide Gradient, Image, TextStyle, window;
 
-import '../../engine/ink.dart';
 import '../../engine/sketch.dart';
 import '../card_stage.dart';
 
 part 'flowers.dart';
-part 'folio.dart';
 part 'land.dart';
 part 'objects.dart';
-part 'opening.dart';
 part 'world.dart';
 
 const _gold = [
@@ -83,23 +80,4 @@ FilmPalette _palette(int id) => FilmPalette(
 
 class M9Stage extends CardStage {
   M9Stage(CardFilmSpec spec) : super(spec, _palette(spec.world.slot));
-
-  /// The card being shown: some families vary the light or the opening per
-  /// card (suhoor before dawn, safe travels without the key, the white days'
-  /// full moon).
-  String get card => spec.cardId;
-
-  @override
-  Future<void> prepare() => prepareFolio();
-
-  @override
-  void paintFilm() => paintFolio();
-
-  @override
-  void signatureFlower(double f) {
-    trace(d('M 325 875 Q 353 874 362 846'), f, gold, 1.25);
-    leaf(344, 869, 21 * f, -.2);
-    leaf(351, 862, 18 * f, 1.42, pale: true);
-    bloom(362, 846, 13, -.3, open: e(.32, 1, f));
-  }
 }

@@ -8874,4 +8874,94 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get videoPlayFailed => 'Video açılamadı';
+
+  @override
+  String get videoGreeting44 => 'Sevgili küçüğümüz';
+
+  @override
+  String get videoGreeting45 => 'Allah sana bereket versin';
+
+  @override
+  String get videoGreeting47 => 'Allah’ın bereketiyle yola çık';
+
+  @override
+  String get videoGreeting49 => 'Allah’a emanet ol';
+
+  @override
+  String get videoGreeting50 => 'Yunus’un duası';
+
+  @override
+  String get videoGreeting51 => 'Allah şifa versin';
+
+  @override
+  String get videoGreeting52 => 'Allah bol rızık versin';
+
+  @override
+  String get videoGreeting53 => 'Allah’tan bir nimet';
+
+  @override
+  String get videoGreeting54 => 'Seni affettim';
+
+  @override
+  String get videoGreeting55 => 'Anneme';
+
+  @override
+  String get videoGreeting56 => 'Allah’ın korumasında uyu';
+
+  @override
+  String get videoGreeting58 => 'Babama';
+
+  @override
+  String get videoGreeting59 => 'Öğretmenime';
+
+  @override
+  String get videoGreeting60 => 'Komşularımıza';
+
+  @override
+  String get videoGreeting61 => 'Bir kızınız oldu';
+
+  @override
+  String get videoGreeting62 => 'Teyzeme';
+
+  @override
+  String get videoGreeting63 => 'Ben de seni Allah için seviyorum';
+
+  @override
+  String get videoGreeting64 => 'Âmin, sana da aynısı';
+
+  @override
+  String get videoGreeting65 => 'Geçmiş olsun';
+
+  @override
+  String get videoGreeting66 => 'Yağmur yağıyor';
+
+  @override
+  String get videoGreeting67 => 'Hilal göründü';
+
+  @override
+  String get videoGreeting68 => 'Gök gürültüsünü duydun mu?';
+
+  @override
+  String get videoGreeting70 => 'Allah seni borcundan kurtarsın';
+
+  @override
+  String get videoGreeting71 => 'Umudunu kaybetme';
+
+  @override
+  String get videoGreeting72 => 'Önce Allah’a danış';
+
+  @override
+  String get videoGreeting73 => 'Ağlamakta bir sakınca yok';
+
+  @override
+  String get videoGreeting76 => 'Hatmin mübarek olsun';
+
+  @override
+  String get videoGreeting77 => 'Haccın mübarek olsun';
+
+  @override
+  String get videoGreeting78 => 'Allah için bıraktın';
+
+  @override
+  String get videoGreeting79 => 'Selamı ben veriyorum';
 }

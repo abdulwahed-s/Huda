@@ -1,68 +1,6 @@
 part of 'm7.dart';
 
 extension M7Nature on M7Stage {
-  // The two almond sprays frame a single rose. Keep a strip of dawn
-  // between the far hillside and the tips of the foreground leaves.
-  void almondGarden() {
-    path(
-      'M 64 375 Q 138 321 236 345 Q 316 354 477 283 L 474 449 L 60 447 Z',
-      grad(0, 310, 0, 401, [0x67a899, 0x276a6d, 0x113e50]),
-    );
-    for (int i = 0; i < 29; i++) {
-      final x = 83 + i * 13.0, y = 374 + 21 * sin(i * .36);
-      leaf(x, y, 31 + 11 * cos(i * 3.2), .77 * sin(i * 5.2), pale: i % 5 == 2);
-    }
-    const wood =
-        'M 315 399 Q 393 330 436 300 Q 469 274 477 223 L 490 233 Q 470 310 429 327 Q 371 359 340 405 Z';
-    outline(
-      wood,
-      grad(379, 319, 401, 349, [0xefb973, 0x88412e, 0x432330]),
-      0x662637,
-      1.4,
-    );
-    path('M 366 363 Q 438 318 458 290 M 343 380 Q 418 328 434 309', honey, 1);
-    path(
-      'M 410 326 C 382 276 418 189 454 146 M 400 262 Q 354 223 359 173 M 187 367 Q 71 301 78 160',
-      0x73352b,
-      4.8,
-    );
-    path(
-      'M 411 326 C 384 276 419 189 455 146 M 401 262 Q 355 223 360 173 M 188 367 Q 73 301 79 160',
-      honey,
-      1.25,
-    );
-    for (int i = 0; i < 18; i++) {
-      double x = 398 + 33 * cos(i * 2.5), y = 172 + i * 7;
-      leaf(
-        x,
-        y,
-        (x < 380 ? 26 : 37) + 8 * cos(i * 4),
-        i.isOdd ? -.84 : 1.2,
-        pale: i % 3 == 0,
-      );
-      if (i % 3 != 0) bloom(x, y, 12 + 3 * cos(i), i * .45, second: i.isEven);
-    }
-    for (int i = 0; i < 9; i++) {
-      leaf(90 + i * 4.0, 206 + 14.0 * i, 39, -.9 + sin(i * 3.5));
-      bloom(93 + 14 * cos(i), 213 + 14.0 * i, 14, i * .6);
-    }
-    roseStem();
-  }
-
-  void almondSpray() {
-    for (int i = 0; i < 11; i++) {
-      leaf(
-        137 + i * 21.0,
-        389 + 16 * cos(i),
-        34 + 12 * cos(i * 3),
-        i.isOdd ? -.98 : 1.1,
-      );
-    }
-    bloom(251, 383, 12, .48);
-    bloom(276, 374, 16, -.27, second: true);
-    bloom(298, 385, 10, .94);
-  }
-
   // The serrated leaves carry the cooler blues of the sky down to the stem.
   void roseLeaf(
     double x,
@@ -136,46 +74,6 @@ extension M7Nature on M7Stage {
     oval(x, y, r, r, 0xffefb8, .7, .89);
     dot(x + r * .27, y - r * .43, r * .26, 0xffffef, .94);
     oval(x - .23 * r, y + r * .6, r * .34, r * .13, 0xf0ffef, 0, .78);
-  }
-
-  void roseStem() {
-    outline(
-      'M 239 413 C 262 353 201 360 215 279 L 221 279 C 208 351 270 350 247 413 Z',
-      grad(216, 350, 249, 335, [0x092f3f, 0x145759, 0x499170, 0xbac069]),
-      0x403338,
-      1.22,
-    );
-    path(
-      'M 245 402 C 256 353 207 351 220 282 M 235 355 Q 253 314 323 288 M 227 342 Q 190 316 165 312 M 239 362 Q 251 349 274 343',
-      0x17454a,
-      4.2,
-    );
-    path(
-      'M 245 402 C 256 353 207 351 220 282 M 235 355 Q 253 314 323 288 M 227 342 Q 190 316 165 312 M 239 362 Q 251 349 274 343',
-      0xd8ce87,
-      1.15,
-    );
-    roseLeaf(180, 317, .72, -1.15, back: true);
-    roseLeaf(207, 331, .77, -1.78, wet: true);
-    roseLeaf(270, 317, .46, .35, back: true);
-    roseLeaf(295, 301, .72, .96, wet: true);
-    roseLeaf(246, 355, 1.08, 1.29, wet: true);
-    roseLeaf(280, 342, .72, 1.95, back: true);
-  }
-
-  void roseBed() {
-    place(241, 385, 1, .024 * sin(.95 * t), () {
-      roseLeaf(0, 0, .89, -1.05, back: true);
-      roseLeaf(-3, 1, .75, -1.49);
-      bloom(-47, -9, 12, .13);
-      bloom(-25, 0, 10, -.4, second: true);
-    });
-    place(316, 387, 1, -.035 * cos(.79 * t), () {
-      roseLeaf(0, 0, .95, 1.12);
-      roseLeaf(32, -9, .67, .27, back: true);
-      bloom(22, -17, 14, -.36);
-      bloom(42, -27, 10, .1, second: true);
-    });
   }
 
   // Pigment gathers at the foot of each petal. A fine warm line
@@ -483,66 +381,6 @@ extension M7Nature on M7Stage {
     bush(439, 335, 62, 0x2c6945);
   }
 
-  void spring() {
-    for (int i = 0; i < 2; i++) {
-      final x = 221.0 + i * 17, y = 243.0 + i * 62;
-      place(x, y, 1, 0, () {
-        const fall =
-            'M -9 0 Q 13 -4 36 0 L 62 -2 Q 84 -5 95 1 Q 89 31 106 62 Q 45 71 -10 60 Q 3 15 -9 0';
-        path(
-          fall,
-          grad(0, -1, 0, 63, [
-            0xe1f8e5,
-            0x88cecb,
-            0x518688,
-            0xb1ded0,
-            0xffffff,
-          ]),
-        );
-        mask(d(fall), () {
-          final r = Random(36);
-          for (int j = 0; j < 180; j++) {
-            double f = (r.nextDouble() + t * .75) % 1;
-            final xx = rand(r, -10, 106), yy = 67 * f * f;
-            line(
-              xx,
-              yy,
-              xx + f * (xx - 30) * .053,
-              yy + rand(r, 2, 18),
-              j % 4 == 0 ? 0x307c8b : 0xfaffde,
-              rand(r, .34, 2),
-              .55,
-            );
-          }
-        });
-        for (int j = 0; j < 44; j++) {
-          final x = -9 + j * 2.66;
-          dot(
-            x,
-            61 + 2 * sin(j * 2 + t * 4),
-            3 + 2 * cos(j * 8 - t * 2.3),
-            0xf8ffeb,
-            .61,
-          );
-        }
-      });
-    }
-    final r = Random(70);
-    for (int j = 0; j < 140; j++) {
-      final x = rand(r, 60, 466) + 4 * sin(t * 1.54 + j),
-          y = rand(r, 352, 420) + 1.23 * sin(t * 1.17 + j);
-      line(
-        x,
-        y,
-        x + rand(r, 2, 21),
-        y,
-        j.isEven ? 0xfaffd0 : 0x064d58,
-        .94,
-        .39,
-      );
-    }
-  }
-
   void irisBank() {
     mirror(() {
       rock(80, 410, 127, 58, 0x284b51);
@@ -571,15 +409,5 @@ extension M7Nature on M7Stage {
         bloom(x, y, 18 - 1.4 * j, .16 * j, second: j.isOdd);
       }
     });
-  }
-
-  void rain() {
-    final r = Random(29);
-    final q = 1 - e(2, 12);
-    for (int j = 0; j < 160 && q > 0; j++) {
-      final x = rand(r, 70, 470),
-          y = 60 + ((r.nextDouble() + t * .6) % 1) * 410;
-      line(x, y, x - 1.6, y + 10, 0xffffd3, .64, .6 * q);
-    }
   }
 }

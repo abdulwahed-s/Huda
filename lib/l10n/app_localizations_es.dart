@@ -8993,4 +8993,94 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get videoPlayFailed => 'No se pudo abrir el vídeo';
+
+  @override
+  String get videoGreeting44 => 'El pequeño que queremos';
+
+  @override
+  String get videoGreeting45 => 'Que Al-lah te bendiga';
+
+  @override
+  String get videoGreeting47 => 'Ve con la bendición de Al-lah';
+
+  @override
+  String get videoGreeting49 => 'Al cuidado de Al-lah';
+
+  @override
+  String get videoGreeting50 => 'La súplica de Yunus';
+
+  @override
+  String get videoGreeting51 => 'Que Al-lah te sane';
+
+  @override
+  String get videoGreeting52 => 'Que Al-lah te provea';
+
+  @override
+  String get videoGreeting53 => 'Un regalo de Al-lah';
+
+  @override
+  String get videoGreeting54 => 'Te he perdonado';
+
+  @override
+  String get videoGreeting55 => 'A mi madre';
+
+  @override
+  String get videoGreeting56 => 'Duerme al cuidado de Al-lah';
+
+  @override
+  String get videoGreeting58 => 'A mi padre';
+
+  @override
+  String get videoGreeting59 => 'A mi maestro';
+
+  @override
+  String get videoGreeting60 => 'A nuestros vecinos';
+
+  @override
+  String get videoGreeting61 => 'Ha llegado una niña';
+
+  @override
+  String get videoGreeting62 => 'A mi tía';
+
+  @override
+  String get videoGreeting63 => 'Yo también te quiero por Al-lah';
+
+  @override
+  String get videoGreeting64 => 'Amín, y lo mismo para ti';
+
+  @override
+  String get videoGreeting65 => 'Que te mejores pronto';
+
+  @override
+  String get videoGreeting66 => 'Está lloviendo';
+
+  @override
+  String get videoGreeting67 => 'Ha salido la luna creciente';
+
+  @override
+  String get videoGreeting68 => '¿Has oído el trueno?';
+
+  @override
+  String get videoGreeting70 => 'Que Al-lah salde tu deuda';
+
+  @override
+  String get videoGreeting71 => 'No pierdas la esperanza';
+
+  @override
+  String get videoGreeting72 => 'Consulta primero a Al-lah';
+
+  @override
+  String get videoGreeting73 => 'Está bien llorar';
+
+  @override
+  String get videoGreeting76 => 'Has completado el Corán';
+
+  @override
+  String get videoGreeting77 => 'Que tu Hayy sea aceptado';
+
+  @override
+  String get videoGreeting78 => 'Lo dejaste por Al-lah';
+
+  @override
+  String get videoGreeting79 => 'Saludo yo primero';
 }

@@ -8989,4 +8989,94 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get videoPlayFailed => 'Не удалось открыть видео';
+
+  @override
+  String get videoGreeting44 => 'Малыш, которого мы любим';
+
+  @override
+  String get videoGreeting45 => 'Да благословит тебя Аллах';
+
+  @override
+  String get videoGreeting47 => 'В путь с благословением Аллаха';
+
+  @override
+  String get videoGreeting49 => 'Под защитой Аллаха';
+
+  @override
+  String get videoGreeting50 => 'Мольба Юнуса';
+
+  @override
+  String get videoGreeting51 => 'Да исцелит тебя Аллах';
+
+  @override
+  String get videoGreeting52 => 'Да дарует тебе Аллах удел';
+
+  @override
+  String get videoGreeting53 => 'Дар от Аллаха';
+
+  @override
+  String get videoGreeting54 => 'Я тебя прощаю';
+
+  @override
+  String get videoGreeting55 => 'Моей маме';
+
+  @override
+  String get videoGreeting56 => 'Спи под защитой Аллаха';
+
+  @override
+  String get videoGreeting58 => 'Моему папе';
+
+  @override
+  String get videoGreeting59 => 'Моему учителю';
+
+  @override
+  String get videoGreeting60 => 'Нашим соседям';
+
+  @override
+  String get videoGreeting61 => 'Родилась девочка';
+
+  @override
+  String get videoGreeting62 => 'Моей тёте';
+
+  @override
+  String get videoGreeting63 => 'И я люблю тебя ради Аллаха';
+
+  @override
+  String get videoGreeting64 => 'Аминь, и тебе того же';
+
+  @override
+  String get videoGreeting65 => 'Выздоравливай скорее';
+
+  @override
+  String get videoGreeting66 => 'Идёт дождь';
+
+  @override
+  String get videoGreeting67 => 'Показался молодой месяц';
+
+  @override
+  String get videoGreeting68 => 'Слышишь гром?';
+
+  @override
+  String get videoGreeting70 => 'Да избавит тебя Аллах от долга';
+
+  @override
+  String get videoGreeting71 => 'Не теряй надежды';
+
+  @override
+  String get videoGreeting72 => 'Сначала обратись к Аллаху';
+
+  @override
+  String get videoGreeting73 => 'Плакать можно';
+
+  @override
+  String get videoGreeting76 => 'Поздравляем с хатмом Корана';
+
+  @override
+  String get videoGreeting77 => 'С возвращением с хаджа';
+
+  @override
+  String get videoGreeting78 => 'Оставлено ради Аллаха';
+
+  @override
+  String get videoGreeting79 => 'Первым даю салям';
 }

@@ -15538,6 +15538,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The video couldn’t be opened'**
   String get videoPlayFailed;
+
+  /// No description provided for @videoGreeting44.
+  ///
+  /// In en, this message translates to:
+  /// **'The little one we love'**
+  String get videoGreeting44;
+
+  /// No description provided for @videoGreeting45.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah bless you'**
+  String get videoGreeting45;
+
+  /// No description provided for @videoGreeting47.
+  ///
+  /// In en, this message translates to:
+  /// **'Go with Allah’s blessing'**
+  String get videoGreeting47;
+
+  /// No description provided for @videoGreeting49.
+  ///
+  /// In en, this message translates to:
+  /// **'In Allah’s keeping'**
+  String get videoGreeting49;
+
+  /// No description provided for @videoGreeting50.
+  ///
+  /// In en, this message translates to:
+  /// **'The du’a of Yunus'**
+  String get videoGreeting50;
+
+  /// No description provided for @videoGreeting51.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah heal you'**
+  String get videoGreeting51;
+
+  /// No description provided for @videoGreeting52.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah provide for you'**
+  String get videoGreeting52;
+
+  /// No description provided for @videoGreeting53.
+  ///
+  /// In en, this message translates to:
+  /// **'A gift from Allah'**
+  String get videoGreeting53;
+
+  /// No description provided for @videoGreeting54.
+  ///
+  /// In en, this message translates to:
+  /// **'I have forgiven you'**
+  String get videoGreeting54;
+
+  /// No description provided for @videoGreeting55.
+  ///
+  /// In en, this message translates to:
+  /// **'To my mother'**
+  String get videoGreeting55;
+
+  /// No description provided for @videoGreeting56.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep in Allah’s care'**
+  String get videoGreeting56;
+
+  /// No description provided for @videoGreeting58.
+  ///
+  /// In en, this message translates to:
+  /// **'To my father'**
+  String get videoGreeting58;
+
+  /// No description provided for @videoGreeting59.
+  ///
+  /// In en, this message translates to:
+  /// **'To my teacher'**
+  String get videoGreeting59;
+
+  /// No description provided for @videoGreeting60.
+  ///
+  /// In en, this message translates to:
+  /// **'To our neighbours'**
+  String get videoGreeting60;
+
+  /// No description provided for @videoGreeting61.
+  ///
+  /// In en, this message translates to:
+  /// **'A little girl is here'**
+  String get videoGreeting61;
+
+  /// No description provided for @videoGreeting62.
+  ///
+  /// In en, this message translates to:
+  /// **'To my aunt'**
+  String get videoGreeting62;
+
+  /// No description provided for @videoGreeting63.
+  ///
+  /// In en, this message translates to:
+  /// **'I love you for Allah’s sake too'**
+  String get videoGreeting63;
+
+  /// No description provided for @videoGreeting64.
+  ///
+  /// In en, this message translates to:
+  /// **'Ameen, and the same for you'**
+  String get videoGreeting64;
+
+  /// No description provided for @videoGreeting65.
+  ///
+  /// In en, this message translates to:
+  /// **'Get well soon'**
+  String get videoGreeting65;
+
+  /// No description provided for @videoGreeting66.
+  ///
+  /// In en, this message translates to:
+  /// **'It is raining'**
+  String get videoGreeting66;
+
+  /// No description provided for @videoGreeting67.
+  ///
+  /// In en, this message translates to:
+  /// **'The new moon is here'**
+  String get videoGreeting67;
+
+  /// No description provided for @videoGreeting68.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you hear the thunder?'**
+  String get videoGreeting68;
+
+  /// No description provided for @videoGreeting70.
+  ///
+  /// In en, this message translates to:
+  /// **'May Allah clear your debt'**
+  String get videoGreeting70;
+
+  /// No description provided for @videoGreeting71.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not lose hope'**
+  String get videoGreeting71;
+
+  /// No description provided for @videoGreeting72.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Allah first'**
+  String get videoGreeting72;
+
+  /// No description provided for @videoGreeting73.
+  ///
+  /// In en, this message translates to:
+  /// **'It is alright to cry'**
+  String get videoGreeting73;
+
+  /// No description provided for @videoGreeting76.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished the Quran'**
+  String get videoGreeting76;
+
+  /// No description provided for @videoGreeting77.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome home from Hajj'**
+  String get videoGreeting77;
+
+  /// No description provided for @videoGreeting78.
+  ///
+  /// In en, this message translates to:
+  /// **'You left it for Allah'**
+  String get videoGreeting78;
+
+  /// No description provided for @videoGreeting79.
+  ///
+  /// In en, this message translates to:
+  /// **'I say salam first'**
+  String get videoGreeting79;
 }
 
 class _AppLocalizationsDelegate

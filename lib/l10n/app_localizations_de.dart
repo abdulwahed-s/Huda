@@ -9022,4 +9022,94 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get videoPlayFailed => 'Das Video konnte nicht geöffnet werden';
+
+  @override
+  String get videoGreeting44 => 'Der Kleine, den wir lieben';
+
+  @override
+  String get videoGreeting45 => 'Möge Allah dich segnen';
+
+  @override
+  String get videoGreeting47 => 'Geh mit Allahs Segen';
+
+  @override
+  String get videoGreeting49 => 'In Allahs Obhut';
+
+  @override
+  String get videoGreeting50 => 'Das Bittgebet des Yunus';
+
+  @override
+  String get videoGreeting51 => 'Möge Allah dich heilen';
+
+  @override
+  String get videoGreeting52 => 'Möge Allah dich versorgen';
+
+  @override
+  String get videoGreeting53 => 'Ein Geschenk von Allah';
+
+  @override
+  String get videoGreeting54 => 'Ich habe dir vergeben';
+
+  @override
+  String get videoGreeting55 => 'Für meine Mutter';
+
+  @override
+  String get videoGreeting56 => 'Schlaf in Allahs Obhut';
+
+  @override
+  String get videoGreeting58 => 'Für meinen Vater';
+
+  @override
+  String get videoGreeting59 => 'Für meinen Lehrer';
+
+  @override
+  String get videoGreeting60 => 'Für unsere Nachbarn';
+
+  @override
+  String get videoGreeting61 => 'Ein kleines Mädchen ist da';
+
+  @override
+  String get videoGreeting62 => 'Für meine Tante';
+
+  @override
+  String get videoGreeting63 => 'Ich liebe dich auch um Allahs willen';
+
+  @override
+  String get videoGreeting64 => 'Amin, und dir das Gleiche';
+
+  @override
+  String get videoGreeting65 => 'Gute Besserung';
+
+  @override
+  String get videoGreeting66 => 'Es regnet';
+
+  @override
+  String get videoGreeting67 => 'Die Mondsichel ist da';
+
+  @override
+  String get videoGreeting68 => 'Hast du den Donner gehört?';
+
+  @override
+  String get videoGreeting70 => 'Möge Allah deine Schulden tilgen';
+
+  @override
+  String get videoGreeting71 => 'Verlier die Hoffnung nicht';
+
+  @override
+  String get videoGreeting72 => 'Frag zuerst Allah';
+
+  @override
+  String get videoGreeting73 => 'Weinen ist in Ordnung';
+
+  @override
+  String get videoGreeting76 => 'Du hast den Quran vollendet';
+
+  @override
+  String get videoGreeting77 => 'Willkommen zurück vom Hadsch';
+
+  @override
+  String get videoGreeting78 => 'Du hast es für Allah gelassen';
+
+  @override
+  String get videoGreeting79 => 'Ich grüße zuerst';
 }

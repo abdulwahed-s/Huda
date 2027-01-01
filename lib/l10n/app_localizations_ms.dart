@@ -8919,4 +8919,94 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get videoPlayFailed => 'Video tidak dapat dibuka';
+
+  @override
+  String get videoGreeting44 => 'Si kecil yang kami sayangi';
+
+  @override
+  String get videoGreeting45 => 'Semoga Allah memberkatimu';
+
+  @override
+  String get videoGreeting47 => 'Pergilah dengan berkat Allah';
+
+  @override
+  String get videoGreeting49 => 'Dalam peliharaan Allah';
+
+  @override
+  String get videoGreeting50 => 'Doa Nabi Yunus';
+
+  @override
+  String get videoGreeting51 => 'Semoga Allah menyembuhkanmu';
+
+  @override
+  String get videoGreeting52 => 'Semoga Allah memberimu rezeki';
+
+  @override
+  String get videoGreeting53 => 'Nikmat daripada Allah';
+
+  @override
+  String get videoGreeting54 => 'Aku sudah memaafkanmu';
+
+  @override
+  String get videoGreeting55 => 'Untuk ibuku';
+
+  @override
+  String get videoGreeting56 => 'Tidurlah dalam jagaan Allah';
+
+  @override
+  String get videoGreeting58 => 'Untuk bapaku';
+
+  @override
+  String get videoGreeting59 => 'Untuk guruku';
+
+  @override
+  String get videoGreeting60 => 'Untuk jiran kami';
+
+  @override
+  String get videoGreeting61 => 'Puteri kecil telah lahir';
+
+  @override
+  String get videoGreeting62 => 'Untuk ibu saudaraku';
+
+  @override
+  String get videoGreeting63 => 'Aku juga menyayangimu kerana Allah';
+
+  @override
+  String get videoGreeting64 => 'Amin, dan untukmu juga';
+
+  @override
+  String get videoGreeting65 => 'Semoga cepat sembuh';
+
+  @override
+  String get videoGreeting66 => 'Hujan turun';
+
+  @override
+  String get videoGreeting67 => 'Anak bulan sudah kelihatan';
+
+  @override
+  String get videoGreeting68 => 'Dengar guruh tadi?';
+
+  @override
+  String get videoGreeting70 => 'Semoga Allah melunaskan hutangmu';
+
+  @override
+  String get videoGreeting71 => 'Jangan berputus asa';
+
+  @override
+  String get videoGreeting72 => 'Mohon petunjuk Allah dahulu';
+
+  @override
+  String get videoGreeting73 => 'Tidak mengapa menangis';
+
+  @override
+  String get videoGreeting76 => 'Tahniah, khatam al-Quran';
+
+  @override
+  String get videoGreeting77 => 'Selamat pulang dari haji';
+
+  @override
+  String get videoGreeting78 => 'Kamu tinggalkan kerana Allah';
+
+  @override
+  String get videoGreeting79 => 'Aku mulakan salam';
 }

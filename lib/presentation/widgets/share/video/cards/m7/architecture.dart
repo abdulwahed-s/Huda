@@ -154,15 +154,6 @@ extension M7Architecture on M7Stage {
     }
   }
 
-  void street() {
-    palm(125, 346, .97, 0x225c46, .16);
-    palm(414, 368, 1.06, 0x105648, -.17);
-    for (int i = 0; i < 4; i++) {
-      bush(64 + i * 23.0, 380, 31, 0x1c5841, flowers: true);
-      bush(361 + i * 33.0, 378, 30, 0x196756, flowers: true);
-    }
-  }
-
   // The open leaves are seen edge-on. A second, sunlit street recedes
   // behind them, leading straight into the first bend of the road.
   void openGate() {
@@ -314,32 +305,6 @@ extension M7Architecture on M7Stage {
     }
   }
 
-  void banners() {
-    for (int j = 0; j < 2; j++) {
-      final x = 164.0 + 217 * j;
-      line(x, 341, x, 243, 0x70301a, 2.1);
-      line(x + .63, 340, x + .63, 245, light, .63);
-      dot(x, 241, 3.3, honey);
-      place(x, 245, 1, 0, () {
-        final v = sin(t * 2 + j) * 4;
-        final cloth = Path()
-          ..moveTo(0, 0)
-          ..cubicTo(20, -8, 23, 13 + v, 49, 4 + v)
-          ..lineTo(40, 15 + v)
-          ..lineTo(48, 24 + v)
-          ..cubicTo(24, 32 + v, 20, 13, 0, 21)
-          ..close();
-        outline(
-          cloth,
-          grad(0, 0, 48, 0, [0x982320, 0xfa5122, 0xa8191a, 0xe5451d]),
-          light,
-          .8,
-        );
-        place(12, 10, 1, 0, () => path(star(6, 8), light));
-      });
-    }
-  }
-
   void tower(double x, double y, double z, bool nightView) {
     place(x, y, z, 0, () {
       final wall = grad(
@@ -429,306 +394,6 @@ extension M7Architecture on M7Stage {
     palm(442, 420, .84, 0x231633, -.11);
   }
 
-  double sag(double x) => 267 - 85 * pow((x - 270) / 200, 2).toDouble();
-
-  void lampCord() {
-    path('M 70 182 Q 270 352 470 182', 0x301531, 2.3);
-    path('M 70 181 Q 270 351 470 181', honey, .7);
-  }
-
-  void lighting() {
-    for (int i = 0; i < lights.length; i++) {
-      final x = lights[i].dx, y = lights[i].dy;
-      final q = .55 + .4 * sin(t * 1.07 + i);
-      dot(x, y, 14, radial(x, y, 13, [0xffb338, 0xff5c1d], [.39 * q, 0]));
-      oval(x, y, 1.5, 3, light, 0, q);
-    }
-  }
-
-  void lanterns() {
-    for (int i = 0; i < 7; i++) {
-      final x = 119 + 50.0 * i, y = sag(x);
-      place(x, y, i.isEven ? 1 : .65, .1 * sin(.93 * t + .04 * x), () {
-        line(0, 0, 0, 14, 0x3c1833, 1.55);
-        dot(0, 8, 2.3, honey);
-        dot(
-          0,
-          29,
-          31,
-          radial(0, 29, 31, [0xffcf69, 0xfa7a38, 0xff853d], [.9, .24, 0]),
-        );
-        outline(
-          'M 0 12 L -12 19 L -9 39 L 0 45 L 9 39 L 12 19 Z',
-          grad(-11, 0, 11, 0, [
-            0xe56825,
-            0xffcb43,
-            0xfff4b1,
-            0xff993d,
-            0xc03a19,
-          ]),
-          0x502035,
-          1.5,
-        );
-        path('M -11 20 L 11 20 L 0 12 Z M -9 39 L 9 39 L 0 46 Z', 0x49213a);
-        path(
-          'M -11 20 L 11 20 M -9 39 L 9 39 M -5 20 L -4 39 M 5 20 L 4 39',
-          0x752c26,
-          1.3,
-        );
-        line(0, 43, 0, 50, honey, 1);
-        dot(0, 50, 2, light);
-      });
-    }
-  }
-
-  void prayerHall() {
-    tower(307, 325, 1.10, true);
-    rect(
-      26,
-      268,
-      480,
-      65,
-      grad(0, 269, 0, 334, [0x122548, 0x183758, 0x071a35]),
-    );
-    for (int j = 0; j < 2; j++) {
-      final x = 181 + j * 207.0;
-      rect(
-        x - 43,
-        237,
-        86,
-        95,
-        grad(x, 240, x + 30, 336, [0x295394, 0x011537]),
-      );
-      rule(x - 42, 235, 84, 92, honey, 1);
-      rect(x - 46, 232, 92, 5, 0x152843);
-      line(x - 46, 232, x + 46, 232, honey, 1);
-      pointed(x, 327, 64, 82, 0x112344, rim: light);
-      pointed(
-        x,
-        325,
-        52,
-        74,
-        grad(x, 251, x, 324, [0xac4a1b, 0xffb947, 0xfff2bd]),
-        rim: honey,
-      );
-      pointed(x, 326, 46, 68, 0x4a2f36);
-      for (int i = 0; i < 3; i++) {
-        pointed(
-          x - 15 + 15.0 * i,
-          327,
-          11,
-          48,
-          grad(0, 288, 0, 329, [0xffac2d, 0xffe476, 0xfff4cb]),
-        );
-      }
-      for (int i = 0; i < 8; i++) {
-        for (int k in [-1, 1]) {
-          place(
-            x + k * 36.0,
-            246 + i * 10.5,
-            1,
-            0,
-            () => path(star(4.5, 8), 0xabccd2, .7),
-          );
-        }
-      }
-      for (int i = 0; i < 12; i++) {
-        place(x - 39 + 7.0 * i, 232, 1, 0, () {
-          outline('M -3 0 L -3 -3 L 0 -7 L 3 -3 L 3 0', 0x335896, honey, .68);
-        });
-      }
-      for (int i = -1; i <= 1; i++) {
-        final u = x + i * 15;
-        for (int j = 0; j < 8; j++) {
-          place(u, 286 + 5 * j.toDouble(), 1, 0, () {
-            path(
-              'M -5 0 L 5 5 L -5 10 M 5 0 L -5 5 L 5 10',
-              0x773c2c,
-              .57,
-              .67,
-            );
-          });
-        }
-      }
-    }
-    for (int i = 0; i < 20; i++) {
-      final x = 45 + i * 23.0;
-      if ((x - 181).abs() < 53 || (x - 388).abs() < 53) continue;
-      pointed(
-        x,
-        325,
-        20,
-        45,
-        grad(x, 282, x, 325, [0xe07b2b, 0xffc856, 0xfff7cf]),
-        rim: honey,
-      );
-      line(x - 11, 281, x - 11, 326, light, 1.3);
-      line(x - 12, 272, x + 12, 272, light, 1);
-      rect(x - 13, 322, 4, 6, 0x0c1629);
-    }
-    rect(
-      36,
-      328,
-      463,
-      125,
-      grad(0, 328, 0, 425, [0x37548a, 0x1d467d, 0x0b2047]),
-    );
-    line(38, 328, 491, 328, honey, 1.7);
-  }
-
-  void reflection() {
-    for (int j = 0; j < 20; j++) {
-      final x = 45 + j * 23.0;
-      final gain = .62 + .09 * sin(t * .73 + j * 2);
-      final shape = Path()
-        ..moveTo(x - 10, 329)
-        ..lineTo(x + 10, 329)
-        ..lineTo(x + 10 + (x - 270) * .23, 441)
-        ..lineTo(x - 14 + (x - 270) * .23, 441)
-        ..close();
-      path(
-        shape,
-        grad(0, 329, 0, 425, [light, 0xf6a24d, 0x668adf], null, [gain, .28, 0]),
-      );
-    }
-  }
-
-  void tiles() {
-    for (int i = 0; i < 12; i++) {
-      double y = 331 + i * i * .86;
-      line(40, y, 504, y, 0x0b203a, .65, .6);
-      line(40, y + 1, 504, y + 1, 0xffeab5, .4, .51);
-    }
-    for (int j = -12; j <= 12; j++) {
-      line(270 + j * 19, 329, 270 + j * 63, 452, 0x0a2541, .6, .73);
-    }
-  }
-
-  void prayerLights() {
-    for (int i = 0; i < 7; i++) {
-      double x = 92 + i * 59.0, y = 320;
-      dot(
-        x,
-        y,
-        45,
-        radial(
-          x,
-          y,
-          44,
-          [0xffad4f, 0xef922c],
-          [.33 + .09 * sin(t * .9 + i * 3), 0],
-        ),
-      );
-    }
-  }
-
-  void pavilion() {
-    rect(
-      44,
-      310,
-      470,
-      121,
-      grad(0, 310, 0, 415, [0xc6ba66, 0x729954, 0x295c4c]),
-    );
-    for (int i = 0; i < 5; i++) {
-      rect(
-        155 + 5.0 * i,
-        340 - i * 6.0,
-        230 - 10.0 * i,
-        5,
-        grad(0, 330 - i * 6.0, 0, 344 - i * 6.0, [0x973c36, 0xffe695]),
-      );
-    }
-    rect(
-      181,
-      214,
-      178,
-      101,
-      grad(0, 217, 0, 316, [0x6c2738, 0xac3647, 0xff9266]),
-    );
-    rect(
-      178,
-      221,
-      183,
-      23,
-      grad(0, 220, 0, 244, [0x9b472d, 0xffdda5, 0xffe7b3]),
-    );
-    for (int i = 0; i < 20; i++) {
-      place(185 + i * 9.0, 235, 1, 0, () => path(star(4, 8), honey));
-    }
-
-    final marble = grad(200, 198, 306, 312, [
-      0xffeead,
-      0xffbb84,
-      0xce6558,
-      0xf7a574,
-    ]);
-    const roof =
-        'M 171 207 Q 192 197 203 175 Q 233 178 270 139 Q 307 178 337 175 Q 348 197 369 207 Z';
-    outline(
-      roof,
-      grad(176, 165, 369, 165, [
-        0x993446,
-        0xff9577,
-        0xffd47e,
-        0xf18c69,
-        0x922740,
-      ]),
-      light,
-    );
-    for (int j = 0; j < 19; j++) {
-      final x = 180 + j * 10.0;
-      path(
-        Path()
-          ..moveTo(x, 207)
-          ..quadraticBezierTo(
-            270 + (x - 270) * .68,
-            184,
-            270 + (x - 270) * .45,
-            171,
-          ),
-        light,
-        .94,
-      );
-    }
-    line(270, 147, 270, 122, bronze, 1.4);
-    dot(270, 136, 4, honey);
-    for (double y in [202, 208, 214, 222]) {
-      rect(172, y, 196, 5, grad(0, y, 0, y + 5, [light, 0xc3604c]));
-    }
-    for (int i = 0; i < 14; i++) {
-      place(181 + 13.8 * i, 218, 1, 0, () => path(star(4, 6), 0xb5403a));
-    }
-    for (int i = 0; i < 3; i++) {
-      double x = 210 + i * 60.0;
-      place(x, 315, i == 1 ? 1.12 : .87, 0, () {
-        const arch =
-            'M -29 0 L -29 -89 L 29 -89 L 29 0 L 24 0 L 24 -43 Q 30 -55 18 -58 Q 20 -68 9 -68 L 0 -74 L -9 -68 Q -20 -68 -18 -58 Q -30 -55 -24 -43 L -24 0 Z';
-        outline(arch, marble, light, 1.6);
-        path(
-          'M -24 -43 Q -15 -47 -8 -69 Q -11 -49 -24 -42 L -17 0 L -24 0 Z M 24 -43 Q 15 -47 8 -69 Q 11 -49 24 -42 L 17 0 L 24 0 Z',
-          0xcf2746,
-        );
-        line(0, -73, 0, -52, honey, 1);
-        dot(0, -51, 4, light);
-      }, i == 1 ? 1 : .82);
-    }
-    for (int i = 0; i < 4; i++) {
-      final x = 177.0 + i * 62;
-      rect(x, 227, 10, 91, grad(x, 0, x + 10, 0, [0xaf6143, light, 0xe88765]));
-      for (double h in [228, 234, 292, 311]) {
-        rect(x - 3, h, 16, 4, marble);
-      }
-    }
-    mirror(() {
-      for (int i = 0; i < 5; i++) {
-        final x = 135 + 11 * cos(i * 1.7);
-        line(124, 345, x + (i - 2) * 18, 230.0 + 13 * i, 0x432c32, 3.2);
-        bush(x + (i - 2) * 18, 241.0 + 13 * i, 28, 0x3d693e, flowers: true);
-      }
-    });
-  }
-
   void fountain() {
     oval(270, 365, 82, 18, 0xae5145);
     oval(270, 361, 82, 16, 0xffd587);
@@ -741,19 +406,20 @@ extension M7Architecture on M7Stage {
     oval(270, 316, 24, 5, light);
     oval(270, 316, 19, 3, 0x35958e);
     mirror(() {
+      final up = Path(), over = Path();
       for (int j = 0; j < 3; j++) {
         for (int i = 0; i < 22; i++) {
           final f = ((i / 22 + t * .9 + j * .25) % 1);
-          dot(
+          up.dot(
             270 - f * (9 + 4 * j),
             315 - (1 - f) * f * (118 - 30 * j),
             .92,
-            0xfff8d6,
-            .8,
           );
-          dot(254 - 23 * f - j * 4, 317 + 43 * f * f, 1, 0xfff7df, .72);
+          over.dot(254 - 23 * f - j * 4, 317 + 43 * f * f, 1);
         }
       }
+      path(up, 0xfff8d6, 0, .8);
+      path(over, 0xfff7df, 0, .72);
     });
   }
 

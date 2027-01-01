@@ -3,13 +3,16 @@ import 'package:huda/data/models/cards/card_wording.dart';
 import 'package:huda/presentation/widgets/share/video/cards/card_catalog.dart';
 import 'package:huda/presentation/widgets/share/video/cards/card_film.dart';
 import 'package:huda/presentation/widgets/share/video/engine/film.dart';
+import 'package:huda/presentation/widgets/share/video/engine/recited.dart' show SpokenAyah;
 import 'package:huda/presentation/widgets/share/video/quran/quran_film.dart';
 
 import 'video_audio.dart';
+import 'word_times.dart';
 
 export 'video_audio.dart' show VideoAyah, VideoReciter;
 
-/// The four video types (BUILD.md).
+/// What a video is of. The names are saved with the videos people have made;
+/// [loop] repeats a single ayah.
 enum VideoKind { card, recitation, mushaf, loop }
 
 /// Output size. Both are 9:16 at 30 fps (owner decision 6).
@@ -59,7 +62,11 @@ class VideoSplit {
 
 /// What the film builder gets once the clips are measured.
 class VideoFilmInputs {
-  const VideoFilmInputs({required this.reciter, required this.seconds});
+  const VideoFilmInputs({
+    required this.reciter,
+    required this.seconds,
+    this.times = WordTimes.none,
+  });
 
   /// The reciter actually used (after the Alafasy fallback).
   final VideoReciter reciter;
@@ -67,7 +74,14 @@ class VideoFilmInputs {
   /// Measured clip lengths by `surah:ayah`. Empty for silent films.
   final Map<String, double> seconds;
 
+  /// When each word is recited, where that is known.
+  final WordTimes times;
+
   double of(int surah, int ayah) => seconds['$surah:$ayah'] ?? 0;
+
+  /// The ayah as this reciter recites it.
+  SpokenAyah spoken(VideoAyah ayah) =>
+      times.spoken(reciter.id, ayah, of(ayah.surah, ayah.ayah));
 }
 
 typedef VideoFilmBuilder = Film Function(VideoFilmInputs inputs);
@@ -75,8 +89,8 @@ typedef VideoFilmBuilder = Film Function(VideoFilmInputs inputs);
 /// A video to render: what to recite, how to build the film from the
 /// measured clips, and the output settings.
 ///
-/// Use the typed factories ([VideoRenderRequest.card], [.recitation],
-/// [.mushaf], [.loop]); the plain constructor is for tests and new types.
+/// Use the typed factories for cards and Quran films. The plain constructor
+/// is for tests and new types.
 class VideoRenderRequest {
   VideoRenderRequest({
     required this.kind,
@@ -88,6 +102,8 @@ class VideoRenderRequest {
     this.reciterId,
     this.reciterName,
     this.language = 'en',
+    this.nature = false,
+    this.painting,
     String? fileName,
     this.recipe,
   }) : fileName = _fileName(fileName ?? title);
@@ -105,23 +121,26 @@ class VideoRenderRequest {
         reciterId: reciterId,
         reciterName: reciterName,
         language: language,
+        nature: nature,
+        painting: painting,
         fileName: fileName,
         recipe: recipe,
       );
 
-  /// An occasion card film. [recited] false makes the silent film (no ayah
-  /// chapter, no download). [title] is the localised card title; the rest
-  /// are as in [CardFilm.card].
+  /// An occasion card film. [recited] false makes the film without its ayah
+  /// (no download). [title] is the localised card title; the rest are as in
+  /// [CardFilm.card].
   factory VideoRenderRequest.card({
     required CardWording wording,
     required String title,
     required String language,
+    CardGreeting? greeting,
     bool recited = true,
-    String? translation,
+    bool nature = false,
+    List<String>? translation,
     String? reference,
     String? signature,
     String? to,
-    bool closingFrame = true,
     VideoQuality quality = VideoQuality.full,
     String? reciterId,
     String? reciterName,
@@ -145,19 +164,22 @@ class VideoRenderRequest {
       reciterId: reciterId,
       reciterName: reciterName,
       language: language,
+      nature: nature,
+      painting: wording.cardId,
       fileName: fileName,
       build: (inputs) => CardFilm.card(
         wording: wording,
         title: title,
+        greeting: greeting,
         language: language,
         clips: recited
             ? [for (final a in ayat) inputs.of(a.surah, a.ayah)]
             : null,
+        times: [for (final a in ayat) inputs.spoken(a).words],
         translation: translation,
         reference: reference,
         signature: signature,
         to: to,
-        closingFrame: closingFrame,
       ),
     );
   }
@@ -328,6 +350,13 @@ class VideoRenderRequest {
 
   /// The UI language (Alafasy's name script on fallback).
   final String language;
+
+  /// The sound of the film's place is heard where no one recites.
+  final bool nature;
+
+  /// Which painting it is, for telling how long it takes: some take several
+  /// times as long as others.
+  final String? painting;
 
   /// Output file base name, without extension; parts add ` (1 of 3)`.
   final String fileName;

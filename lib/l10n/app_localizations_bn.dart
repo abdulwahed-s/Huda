@@ -8875,4 +8875,94 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get videoPlayFailed => 'ভিডিওটি খোলা যায়নি';
+
+  @override
+  String get videoGreeting44 => 'আমাদের আদরের ছোট্ট সোনা';
+
+  @override
+  String get videoGreeting45 => 'আল্লাহ তোমাকে বরকত দিন';
+
+  @override
+  String get videoGreeting47 => 'আল্লাহর বরকতে যাত্রা করো';
+
+  @override
+  String get videoGreeting49 => 'আল্লাহর হেফাজতে';
+
+  @override
+  String get videoGreeting50 => 'দোয়া ইউনুস';
+
+  @override
+  String get videoGreeting51 => 'আল্লাহ তোমাকে সুস্থ করুন';
+
+  @override
+  String get videoGreeting52 => 'আল্লাহ তোমাকে রিজিক দিন';
+
+  @override
+  String get videoGreeting53 => 'আল্লাহর এক নিয়ামত';
+
+  @override
+  String get videoGreeting54 => 'তোমাকে ক্ষমা করে দিয়েছি';
+
+  @override
+  String get videoGreeting55 => 'আমার মাকে';
+
+  @override
+  String get videoGreeting56 => 'আল্লাহর হেফাজতে ঘুমাও';
+
+  @override
+  String get videoGreeting58 => 'আমার বাবাকে';
+
+  @override
+  String get videoGreeting59 => 'আমার শিক্ষককে';
+
+  @override
+  String get videoGreeting60 => 'আমাদের প্রতিবেশীদের';
+
+  @override
+  String get videoGreeting61 => 'ছোট্ট একটি মেয়ে এসেছে';
+
+  @override
+  String get videoGreeting62 => 'আমার খালাকে';
+
+  @override
+  String get videoGreeting63 => 'আমিও তোমাকে আল্লাহর জন্য ভালোবাসি';
+
+  @override
+  String get videoGreeting64 => 'আমীন, তোমার জন্যও তাই';
+
+  @override
+  String get videoGreeting65 => 'দ্রুত সুস্থ হয়ে ওঠো';
+
+  @override
+  String get videoGreeting66 => 'বৃষ্টি নেমেছে';
+
+  @override
+  String get videoGreeting67 => 'নতুন চাঁদ উঠেছে';
+
+  @override
+  String get videoGreeting68 => 'বজ্রধ্বনি শুনেছ?';
+
+  @override
+  String get videoGreeting70 => 'আল্লাহ তোমার ঋণ শোধ করে দিন';
+
+  @override
+  String get videoGreeting71 => 'আশা হারিয়ো না';
+
+  @override
+  String get videoGreeting72 => 'আগে আল্লাহর কাছে কল্যাণ চাও';
+
+  @override
+  String get videoGreeting73 => 'কাঁদায় দোষ নেই';
+
+  @override
+  String get videoGreeting76 => 'কুরআন খতমের মোবারকবাদ';
+
+  @override
+  String get videoGreeting77 => 'হজ থেকে ফেরায় স্বাগতম';
+
+  @override
+  String get videoGreeting78 => 'আল্লাহর জন্য ছেড়ে দিয়েছ';
+
+  @override
+  String get videoGreeting79 => 'আমিই আগে সালাম দিই';
 }

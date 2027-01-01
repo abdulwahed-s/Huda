@@ -5,15 +5,13 @@ library;
 import 'dart:math' hide e;
 import 'dart:ui' hide Gradient, Image, TextStyle, window;
 
-import '../../engine/ink.dart';
 import '../../engine/sketch.dart';
+import '../../engine/strokes.dart';
 import '../card_stage.dart';
 
 part 'architecture.dart';
 part 'flowers.dart';
-part 'folio.dart';
 part 'nature.dart';
-part 'opening.dart';
 part 'world.dart';
 
 const _gold = [0xb5701a, 0xd19453, 0xaaa584, 0xcf9e55, 0xb57149, 0x818252];
@@ -46,18 +44,4 @@ class M7Stage extends CardStage {
 
   /// Window lights on the Ramadan roofs, collected while baking.
   final lights = <Offset>[];
-
-  @override
-  Future<void> prepare() => prepareFolio();
-
-  @override
-  void paintFilm() => paintFolio();
-
-  @override
-  void signatureFlower(double f) {
-    trace(d('M 325 875 Q 353 874 362 846'), f, gold, 1.25);
-    leaf(344, 869, 21 * f, -.2);
-    leaf(351, 862, 18 * f, 1.42, pale: true);
-    bloom(362, 846, 13, -.3, open: e(.32, 1, f));
-  }
 }

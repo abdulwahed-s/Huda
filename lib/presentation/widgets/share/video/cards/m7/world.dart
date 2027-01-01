@@ -1,7 +1,5 @@
 part of 'm7.dart';
 
-const scene = Rect.fromLTWH(40, 56, 460, 400);
-
 extension M7World on M7Stage {
   List<int> get skies => const [
     [0x14858b, 0x92ccc4, 0xffce67, 0xff9956],
@@ -11,40 +9,6 @@ extension M7World on M7Stage {
     [0x8ebace, 0xf5d6bf, 0xffeeaf, 0xffb180],
     [0x7aafbd, 0xd0e0d6, 0xfff3cb, 0x81b1a8],
   ][id];
-
-  void sky() {
-    final r = Random(45 + id);
-    rect(30, 40, 500, 450, grad(0, 83, 0, id == 2 ? 353 : 307, skies));
-    if (id == 2 || id == 1) {
-      for (int i = 0; i < (id == 2 ? 3200 : 590); i++) {
-        final x = rand(r, 55, 480), y = rand(r, 66, 300);
-        final f = exp(-pow((x - 1.7 * y + 40) / 52, 2));
-        dot(
-          x,
-          y,
-          rand(r, .16, i % 53 == 0 ? 1 : .56),
-          i.isEven ? 0xffedaf : 0xcfebff,
-          rand(r, .21, .98) * (1 - e(126, 300, y)) * (.27 + .72 * f),
-        );
-      }
-      for (int j = 0; j < 22; j++) {
-        final x = rand(r, 118, 431), y = rand(r, 79, 204);
-        dot(x, y, rand(r, .48, 1.16), light, .88);
-      }
-    }
-    for (int i = 0; i < 360; i++) {
-      final x = rand(r, 50, 470), y = rand(r, 96, 313);
-      line(
-        x,
-        y,
-        x + rand(r, 7, 56),
-        y - .58,
-        0xfff5c4,
-        rand(r, .25, 1.1),
-        id == 2 ? .025 : .08,
-      );
-    }
-  }
 
   void cloud(double x, double y, double z, int col) {
     place(x, y, z, 0, () {
@@ -140,101 +104,5 @@ extension M7World on M7Stage {
     );
     dot(x, y, rad, grad(x, y - rad, x, y + rad, [0xfffcde, 0xffef95]));
     oval(x, y, rad + 2, rad + 2, light, .7, .77);
-  }
-
-  void crescent() {
-    final a = Path()..addOval(box(239, 144, 55, 55));
-    final b = Path()..addOval(box(244, 136, 53, 54));
-    final moon = Path.combine(PathOperation.difference, a, b);
-    shade(moon, 0, 0, 7, .53, 0xffcb73);
-    path(moon, grad(255, 144, 259, 199, [0xffcb7c, 0xfff9d8]));
-  }
-
-  Future<void> prepareWorld() async {
-    await bake('sky', scene, sky, 3);
-    await bake('hills', scene, () {
-      switch (id) {
-        case 0:
-          ridges(0xe98d46, 2, 224);
-          distantCity(243, 0xad5a37);
-          break;
-        case 1:
-          ridges(0x91425d, 2, 270);
-          distantCity(291, 0x61334e);
-          break;
-        case 2:
-          ridges(0x172952, 2, 295, amp: 11);
-          break;
-        case 3:
-          ridges(0x81a68d, 3, 230);
-          for (int i = 0; i < 30; i++) {
-            bush(45.0 + i * 16, 321, 35 + 11 * sin(i * 1.4), 0x3c7562);
-          }
-          break;
-        case 4:
-          ridges(0xe99872, 4, 239, amp: 31);
-          for (int i = 0; i < 23; i++) {
-            bush(42.0 + i * 21, 334 + 18 * cos(i * .57), 30, 0x629889);
-          }
-          break;
-        case 5:
-          ridges(0x619a98, 3, 203, amp: 43);
-          for (int i = 0; i < 18; i++) {
-            bush(50.0 + i * 26, 279 + 14 * sin(i * .55), 34, 0x417d74);
-          }
-          break;
-      }
-    }, 3);
-    await bake(
-      'main',
-      scene,
-      [eidTown, rooftops, prayerHall, pavilion, almondGarden, ravine][id],
-      3,
-    );
-    await bake(
-      'front',
-      scene,
-      [street, lampCord, tiles, roseGarden, almondSpray, irisBank][id],
-      3,
-    );
-  }
-
-  double get travel => sin((t - 4) * .136) + 1.6 * (1 - e(4, base));
-
-  void plane(String name, double delta) {
-    place(delta * travel, 0, 1, 0, () => layer(name));
-  }
-
-  void world() {
-    layer('sky');
-    if (id == 0) sun(334, 218 - 49 * e(3, 17), 26);
-    if (id == 1) crescent();
-    if (id == 4) sun(315, 209 - 34 * e(1, 25), 31);
-    if (id == 5) sun(287, 171, 20);
-    if (id == 2) {
-      final q = e(5, duration);
-      rect(
-        37,
-        160,
-        460,
-        164,
-        grad(0, 160, 0, 324, [0xc4bbff, 0xeca9a8, 0xffbb68], null, [0, .38, 1]),
-        q,
-      );
-    } else {
-      final dx = 23 * sin(t * .085);
-      cloud(124 + dx, 185, .78, skies[3]);
-      cloud(362 + dx, 206, .64, skies[3]);
-      cloud(211 + dx, 228, .45, skies[3]);
-    }
-    plane('hills', 1.7);
-    plane('main', 3.1);
-    place(travel * 3.1, 0, 1, 0, () {
-      [morning, lighting, reflection, fountain, firstRose, spring][id]();
-    });
-    plane('front', id == 4 || id == 2 ? 3.1 : 5.3);
-    place(travel * (id == 4 || id == 2 ? 3.1 : 5.3), 0, 1, 0, () {
-      [banners, lanterns, prayerLights, lampFlames, roseBed, rain][id]();
-    });
   }
 }

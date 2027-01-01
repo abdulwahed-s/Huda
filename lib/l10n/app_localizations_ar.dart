@@ -8904,4 +8904,94 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get videoPlayFailed => 'تعذّر فتح الفيديو';
+
+  @override
+  String get videoGreeting44 => 'الصغير الذي نحبّه';
+
+  @override
+  String get videoGreeting45 => 'بارك الله لك';
+
+  @override
+  String get videoGreeting47 => 'على بركة الله';
+
+  @override
+  String get videoGreeting49 => 'في حفظ الله';
+
+  @override
+  String get videoGreeting50 => 'دعوة ذي النون';
+
+  @override
+  String get videoGreeting51 => 'شفاك الله وعافاك';
+
+  @override
+  String get videoGreeting52 => 'رزقك الله من فضله';
+
+  @override
+  String get videoGreeting53 => 'نعمة من الله';
+
+  @override
+  String get videoGreeting54 => 'سامحتك';
+
+  @override
+  String get videoGreeting55 => 'إلى أمي';
+
+  @override
+  String get videoGreeting56 => 'نم بأمان الله';
+
+  @override
+  String get videoGreeting58 => 'إلى أبي';
+
+  @override
+  String get videoGreeting59 => 'إلى معلّمي';
+
+  @override
+  String get videoGreeting60 => 'إلى جيراننا';
+
+  @override
+  String get videoGreeting61 => 'رُزقتم بمولودة';
+
+  @override
+  String get videoGreeting62 => 'إلى خالتي';
+
+  @override
+  String get videoGreeting63 => 'وأنا أحبّك في الله';
+
+  @override
+  String get videoGreeting64 => 'آمين، ولك مثله';
+
+  @override
+  String get videoGreeting65 => 'سلامتك';
+
+  @override
+  String get videoGreeting66 => 'نزل المطر';
+
+  @override
+  String get videoGreeting67 => 'هلّ الهلال';
+
+  @override
+  String get videoGreeting68 => 'سمعت الرعد؟';
+
+  @override
+  String get videoGreeting70 => 'قضى الله دينك';
+
+  @override
+  String get videoGreeting71 => 'لا تيأس';
+
+  @override
+  String get videoGreeting72 => 'استخر الله';
+
+  @override
+  String get videoGreeting73 => 'لا بأس أن تبكي';
+
+  @override
+  String get videoGreeting76 => 'مبارك ختم القرآن';
+
+  @override
+  String get videoGreeting77 => 'حجّ مبرور';
+
+  @override
+  String get videoGreeting78 => 'تركته لله';
+
+  @override
+  String get videoGreeting79 => 'السلام عليكم';
 }

@@ -1,61 +1,158 @@
-/// The fifteen painted card worlds, one per family of occasion cards.
+/// The paintings of the occasion cards: one for each family of the first
+/// cards, and one for each card from 44 on.
 enum CardWorld {
-  /// M6: harbour mosque at dawn, from a presentation case.
-  jumuah(CardRound.m6, 0, 'To my family'),
+  /// Harbour mosque at dawn.
+  jumuah(0),
 
-  /// M6: moonlit garden pool under a dark arcade.
-  condolence(CardRound.m6, 1, null),
+  /// Moonlit garden pool under a dark arcade.
+  condolence(1),
 
-  /// M7: sunrise street through a lacquer sweet tin.
-  eid(CardRound.m7, 0, 'To my family'),
+  /// Sunrise over a festive street.
+  eid(0),
 
-  /// M7: dusk roofs through a brass lantern.
-  ramadan(CardRound.m7, 1, 'To my family'),
+  /// Dusk roofs and a brass lantern.
+  ramadan(1),
 
-  /// M7: the last ten nights, a lit prayer hall.
-  qadr(CardRound.m7, 2, null),
+  /// The last ten nights, a lit prayer hall.
+  qadr(2),
 
-  /// M7: rose pavilion and paired lamps behind embroidered silk.
-  wedding(CardRound.m7, 3, 'To the newlyweds'),
+  /// Rose pavilion and paired lamps.
+  wedding(3),
 
-  /// M7: a rose opening at dawn under a quilted cover.
-  baby(CardRound.m7, 4, 'To the new parents'),
+  /// A rose opening at dawn.
+  baby(4),
 
-  /// M7: a spring after rain, behind a rolling blind.
-  getWell(CardRound.m7, 5, null),
+  /// A spring after rain.
+  getWell(5),
 
-  /// M9: rooftop table at Maghrib; suhoor in the blue before dawn.
-  iftar(CardRound.m9, 0, 'To my family'),
+  /// Rooftop table at Maghrib; suhoor in the blue before dawn.
+  iftar(0),
 
-  /// M9: the plain at dawn from a rocky cleft.
-  hajj(CardRound.m9, 1, null),
+  /// The plain at dawn from a rocky cleft.
+  hajj(1),
 
-  /// M9: a moon garden through a paper volvelle.
-  fasts(CardRound.m9, 2, null),
+  /// A moon garden.
+  fasts(2),
 
-  /// M9: a winding road to a lit doorway, through a keyhole.
-  journeys(CardRound.m9, 3, 'To you'),
+  /// Someone comes home: a lit doorway at the end of the road.
+  journeys(3),
 
-  /// M9: an orchard in fruit from a woven basket.
-  gratitude(CardRound.m9, 4, 'To you'),
+  /// The road into the mountains.
+  travel,
 
-  /// M9: a window at night lit by one wick.
-  love(CardRound.m9, 5, null),
+  /// An orchard in fruit.
+  gratitude(4),
 
-  /// M9: first light over a valley through a sliding gate.
-  beginnings(CardRound.m9, 6, 'To you');
+  /// A window at night lit by one wick.
+  love(5),
 
-  const CardWorld(this.round, this.slot, this.defaultTo);
+  /// First light over a valley.
+  beginnings(6),
 
-  /// The approved round the world was designed in, and its index there.
-  final CardRound round;
+  /// A kite over the hills and a small one that follows it.
+  kite,
+
+  /// Garden beds that the water reaches one after the other.
+  beds,
+
+  /// A quiet mosque with coloured light on its rug.
+  room,
+
+  /// An old carved door that opens onto a garden.
+  door,
+
+  /// One lit house at night and the road to a far town.
+  litHouse,
+
+  /// A dark sea that calms under the rising moon.
+  nightSea,
+
+  /// Cracked land, and a spring that turns it green.
+  spring,
+
+  /// A well in the shade of a tree, from noon to evening.
+  well,
+
+  /// Ripe wheat in the wind.
+  wheat,
+
+  /// Ice that floats away and an almond branch in flower.
+  thaw,
+
+  /// A great tree with new flowers in its shade.
+  greatTree,
+
+  /// A night lamp that turns slow stars over a child's wall.
+  nightRoom,
+
+  /// A seat for two under roses.
+  arbour,
+
+  /// A garden wall with three gates, the middle one the highest.
+  arches,
+
+  /// A writing desk and the first letters.
+  desk,
+
+  /// Two doors side by side and a covered plate.
+  twoDoors,
+
+  /// A white curtain in the morning, roses at the window.
+  curtain,
+
+  /// Two roses stitched on one branch.
+  linen,
+
+  /// The valley of "I love you for Allah's sake", from the other house.
+  answer,
+
+  /// Snow outside, tea and a warm blanket inside.
+  snow,
+
+  /// Rain in a courtyard.
+  yard,
+
+  /// The thin crescent beside a palm.
+  hilal,
+
+  /// A storm far away that moves off.
+  storm,
+
+  /// A water wheel that keeps turning.
+  wheel,
+
+  /// A cold mountain and the way through it.
+  summit,
+
+  /// Waves that smooth the marks in the sand.
+  shore,
+
+  /// A road that parts at an old tree, and the mist lifts.
+  crossing,
+
+  /// Rain on a window while it slowly gets light.
+  pane,
+
+  /// An old olive tree with a young one at its root.
+  olive,
+
+  /// Stone steps through flowers, up to the clouds and the sun.
+  steps,
+
+  /// A house painted for the pilgrim who comes home.
+  mural,
+
+  /// The last old leaf falls and a flower opens in its place.
+  bud,
+
+  /// Two windows across a small street, one lamp and its answer.
+  lane;
+
+  const CardWorld([this.slot = 0]);
+
+  /// Which of its stage's older pictures this painting draws with.
   final int slot;
-
-  /// The dedication on the opening's tag, when the opening has one.
-  final String? defaultTo;
 }
-
-enum CardRound { m6, m7, m9 }
 
 enum CardTone { joyful, quiet, devotional, tender }
 
@@ -79,8 +176,8 @@ class CardEntry {
   /// once and writes it as the message.
   final bool reciteIsWording;
 
-  /// Offline English for the ayah, the fallback translation.
-  final String english;
+  /// Offline English of each ayah, the fallback translation.
+  final List<String> english;
 
   int get ayahCount => lastAyah - firstAyah + 1;
 }

@@ -245,24 +245,6 @@ class Sketch {
     }
   }
 
-  void shade(
-    Path shape,
-    double dx,
-    double dy,
-    double blur, [
-    double opacity = .4,
-    int col = 0x0c0d16,
-  ]) {
-    group(() {
-      c.translate(dx, dy);
-      c.drawPath(
-        shape,
-        brush(col, 0, opacity)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
-      );
-    });
-  }
-
   void mask(Path pat, void Function() f) {
     group(() {
       c.clipPath(pat);

@@ -8905,4 +8905,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoPlayFailed => 'The video couldn’t be opened';
+
+  @override
+  String get videoGreeting44 => 'The little one we love';
+
+  @override
+  String get videoGreeting45 => 'May Allah bless you';
+
+  @override
+  String get videoGreeting47 => 'Go with Allah’s blessing';
+
+  @override
+  String get videoGreeting49 => 'In Allah’s keeping';
+
+  @override
+  String get videoGreeting50 => 'The du’a of Yunus';
+
+  @override
+  String get videoGreeting51 => 'May Allah heal you';
+
+  @override
+  String get videoGreeting52 => 'May Allah provide for you';
+
+  @override
+  String get videoGreeting53 => 'A gift from Allah';
+
+  @override
+  String get videoGreeting54 => 'I have forgiven you';
+
+  @override
+  String get videoGreeting55 => 'To my mother';
+
+  @override
+  String get videoGreeting56 => 'Sleep in Allah’s care';
+
+  @override
+  String get videoGreeting58 => 'To my father';
+
+  @override
+  String get videoGreeting59 => 'To my teacher';
+
+  @override
+  String get videoGreeting60 => 'To our neighbours';
+
+  @override
+  String get videoGreeting61 => 'A little girl is here';
+
+  @override
+  String get videoGreeting62 => 'To my aunt';
+
+  @override
+  String get videoGreeting63 => 'I love you for Allah’s sake too';
+
+  @override
+  String get videoGreeting64 => 'Ameen, and the same for you';
+
+  @override
+  String get videoGreeting65 => 'Get well soon';
+
+  @override
+  String get videoGreeting66 => 'It is raining';
+
+  @override
+  String get videoGreeting67 => 'The new moon is here';
+
+  @override
+  String get videoGreeting68 => 'Did you hear the thunder?';
+
+  @override
+  String get videoGreeting70 => 'May Allah clear your debt';
+
+  @override
+  String get videoGreeting71 => 'Do not lose hope';
+
+  @override
+  String get videoGreeting72 => 'Ask Allah first';
+
+  @override
+  String get videoGreeting73 => 'It is alright to cry';
+
+  @override
+  String get videoGreeting76 => 'You finished the Quran';
+
+  @override
+  String get videoGreeting77 => 'Welcome home from Hajj';
+
+  @override
+  String get videoGreeting78 => 'You left it for Allah';
+
+  @override
+  String get videoGreeting79 => 'I say salam first';
 }

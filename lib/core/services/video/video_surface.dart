@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:huda/presentation/widgets/share/video/cards/card_film.dart';
 import 'package:huda/presentation/widgets/share/video/engine/film.dart';
 import 'package:huda/presentation/widgets/share/video/quran/quran_film.dart';
 
@@ -391,7 +390,7 @@ class VideoSurfaceThrottle {
 /// The moment a film's cover (poster) is taken from: the first leaf fully
 /// written, the card's message signed, or the loop's world in full.
 double filmCoverTime(Film film) => switch (film) {
-  CardFilm f => max(0, min(f.duration - .5, f.timing.signature + 2.4)),
+  SceneFilm _ => 0,
   QuranFilm f when f.look.loop => min(2.4, f.duration / 2),
   QuranFilm f when f.look.recitation && f.passage.verses.isNotEmpty =>
     f.posterTime,

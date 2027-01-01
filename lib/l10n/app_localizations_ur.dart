@@ -8890,4 +8890,94 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get videoPlayFailed => 'ویڈیو نہیں کھل سکی';
+
+  @override
+  String get videoGreeting44 => 'ہمارا ننھا لاڈلا';
+
+  @override
+  String get videoGreeting45 => 'اللہ تمہیں برکت دے';
+
+  @override
+  String get videoGreeting47 => 'اللہ کی برکت کے ساتھ جاؤ';
+
+  @override
+  String get videoGreeting49 => 'اللہ کی حفاظت میں';
+
+  @override
+  String get videoGreeting50 => 'دعائے یونس';
+
+  @override
+  String get videoGreeting51 => 'اللہ تمہیں شفا دے';
+
+  @override
+  String get videoGreeting52 => 'اللہ تمہیں رزق دے';
+
+  @override
+  String get videoGreeting53 => 'اللہ کی نعمت';
+
+  @override
+  String get videoGreeting54 => 'میں نے تمہیں معاف کیا';
+
+  @override
+  String get videoGreeting55 => 'میری ماں کے نام';
+
+  @override
+  String get videoGreeting56 => 'اللہ کی امان میں سو جاؤ';
+
+  @override
+  String get videoGreeting58 => 'میرے والد کے نام';
+
+  @override
+  String get videoGreeting59 => 'میرے استاد کے نام';
+
+  @override
+  String get videoGreeting60 => 'ہمارے پڑوسیوں کے نام';
+
+  @override
+  String get videoGreeting61 => 'ننھی بیٹی آئی ہے';
+
+  @override
+  String get videoGreeting62 => 'میری خالہ کے نام';
+
+  @override
+  String get videoGreeting63 => 'مجھے بھی تم سے اللہ کے لیے محبت ہے';
+
+  @override
+  String get videoGreeting64 => 'آمین، تمہارے لیے بھی یہی';
+
+  @override
+  String get videoGreeting65 => 'جلد صحت یاب ہو جاؤ';
+
+  @override
+  String get videoGreeting66 => 'بارش ہو رہی ہے';
+
+  @override
+  String get videoGreeting67 => 'نیا چاند نظر آ گیا';
+
+  @override
+  String get videoGreeting68 => 'بادلوں کی گرج سنی؟';
+
+  @override
+  String get videoGreeting70 => 'اللہ تمہیں قرض سے نجات دے';
+
+  @override
+  String get videoGreeting71 => 'مایوس نہ ہو';
+
+  @override
+  String get videoGreeting72 => 'پہلے اللہ سے خیر مانگو';
+
+  @override
+  String get videoGreeting73 => 'رونے میں کوئی حرج نہیں';
+
+  @override
+  String get videoGreeting76 => 'ختمِ قرآن مبارک ہو';
+
+  @override
+  String get videoGreeting77 => 'حج مبارک ہو';
+
+  @override
+  String get videoGreeting78 => 'تم نے اللہ کے لیے چھوڑا';
+
+  @override
+  String get videoGreeting79 => 'سلام میں پہل';
 }

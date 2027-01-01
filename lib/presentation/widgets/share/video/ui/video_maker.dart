@@ -629,17 +629,18 @@ class VideoMaker extends ChangeNotifier {
     _notify();
   }
 
-  /// The card's recited ayah in the UI language, joined.
-  String? get cardTranslation {
+  /// The card's recited ayat in the UI language, one by one.
+  List<String>? get cardTranslation {
     final c = _subject;
     final t = _translation;
     if (c is! CardVideoSubject || t == null) return null;
     final e = c.entry!;
     return [
       for (var a = e.firstAyah; a <= e.lastAyah; a++) t.texts[a]!.trim(),
-    ].join(' ');
+    ];
   }
 
+  /// The meaning of each of these ayat; empty when one has none.
   Map<int, String> _translations(int first, int last) {
     final t = _translation;
     if (!_options.translated || !translatable || t == null) return const {};
@@ -667,6 +668,7 @@ class VideoMaker extends ChangeNotifier {
         return CardFilm.card(
           wording: c.wording,
           title: c.title,
+          greeting: cardGreeting(l, e.id),
           language: language,
           clips: o.recited
               ? [
@@ -678,7 +680,6 @@ class VideoMaker extends ChangeNotifier {
           reference: cardReference(digits),
           signature: c.from == null ? null : l.cardsFrom(c.from!),
           to: c.to == null ? null : l.cardsTo(c.to!),
-          closingFrame: o.closingFrame,
         );
       case QuranVideoSubject s:
         final last = preview ? min(s.last, s.first + 2) : s.last;
@@ -864,13 +865,13 @@ class VideoMaker extends ChangeNotifier {
         request = VideoRenderRequest.card(
           wording: c.wording,
           title: c.title,
+          greeting: cardGreeting(l, c.wording.cardId),
           language: language,
           recited: o.recited,
           translation: cardTranslation,
           reference: cardReference(digits),
           signature: c.from == null ? null : l.cardsFrom(c.from!),
           to: c.to == null ? null : l.cardsTo(c.to!),
-          closingFrame: o.closingFrame,
           quality: o.quality,
           reciterId: _reciter.id,
           reciterName: _reciter.name,
