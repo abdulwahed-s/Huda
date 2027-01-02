@@ -8985,4 +8985,105 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get videoGreeting79 => 'السلام عليكم';
+
+  @override
+  String get lightMakingVideo => 'نصنع الفيديو';
+
+  @override
+  String get lightDownloading => 'جارٍ التنزيل';
+
+  @override
+  String get lightReady => 'جاهز';
+
+  @override
+  String get lightWaiting => 'بانتظار الإنترنت';
+
+  @override
+  String get lightShow => 'إظهار أزرار التحكم';
+
+  @override
+  String get lightDownloadStopped => 'توقف التنزيل';
+
+  @override
+  String get lightDownloadReady => 'اكتمل التنزيل';
+
+  @override
+  String lightDownloadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تنزيل',
+      many: '$count تنزيلًا',
+      few: '$count تنزيلات',
+      two: 'تنزيلان',
+      one: 'تنزيل واحد',
+      zero: 'لا تنزيلات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lightStopDownloadTitle => 'هل تريد إيقاف التنزيل؟';
+
+  @override
+  String get lightStopDownloadBody => 'يمكنك بدؤه من جديد في أي وقت.';
+
+  @override
+  String get lightKeepDownloading => 'متابعة التنزيل';
+
+  @override
+  String lightVideosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فيديو آخر في الانتظار',
+      many: '$count فيديو آخر في الانتظار',
+      few: '$count فيديوهات أخرى في الانتظار',
+      two: 'فيديوهان آخران في الانتظار',
+      one: 'فيديو آخر في الانتظار',
+      zero: 'لا شيء في الانتظار',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lightVideosReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فيديو جاهز',
+      many: '$count فيديو جاهز',
+      few: '$count فيديوهات جاهزة',
+      two: 'فيديوهان جاهزان',
+      one: 'فيديو جاهز',
+      zero: 'لا شيء جاهز',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lightVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فيديو',
+      many: '$count فيديو',
+      few: '$count فيديوهات',
+      two: 'فيديوهان',
+      one: 'فيديو واحد',
+      zero: 'لا فيديوهات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lightReadyVideos => 'الفيديوهات الجاهزة';
+
+  @override
+  String get lightOpen => 'فتح';
+
+  @override
+  String lightMushaf(String edition) {
+    return 'مصحف $edition';
+  }
 }

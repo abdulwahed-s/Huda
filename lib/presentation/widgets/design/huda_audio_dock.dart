@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:huda/core/theme/huda_system_ui.dart';
 import 'package:huda/core/theme/huda_tokens.dart';
+import 'package:huda/presentation/widgets/living_light/light_routes.dart';
 
 class HudaAudioDock extends StatelessWidget {
   const HudaAudioDock({
@@ -31,7 +32,8 @@ class HudaAudioDock extends StatelessWidget {
               top: Theme.of(context).brightness,
               bottom: Brightness.dark,
             ),
-            child: bar,
+            // The bar says it all: no light for the same audio here.
+            child: LightCover(child: bar),
           )
         : const SizedBox(width: double.infinity);
     return Column(

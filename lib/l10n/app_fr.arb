@@ -3069,5 +3069,22 @@
   "videoGreeting76": "Tu as terminé le Coran",
   "videoGreeting77": "Bon retour du Hajj",
   "videoGreeting78": "Tu l’as laissé pour Allah",
-  "videoGreeting79": "Je salue en premier"
+  "videoGreeting79": "Je salue en premier",
+  "lightMakingVideo": "Votre vidéo se prépare",
+  "lightDownloading": "Téléchargement",
+  "lightReady": "Prêt",
+  "lightWaiting": "En attente d’internet",
+  "lightShow": "Afficher les commandes",
+  "lightDownloadStopped": "Le téléchargement s’est arrêté",
+  "lightDownloadReady": "Téléchargement terminé",
+  "lightDownloadCount": "{count, plural, one{{count} téléchargement} other{{count} téléchargements}}",
+  "lightStopDownloadTitle": "Arrêter le téléchargement ?",
+  "lightStopDownloadBody": "Vous pourrez le relancer à tout moment.",
+  "lightKeepDownloading": "Continuer",
+  "lightVideosWaiting": "{count, plural, one{{count} autre en attente} other{{count} autres en attente}}",
+  "lightVideosReady": "{count, plural, one{{count} prête} other{{count} prêtes}}",
+  "lightVideoCount": "{count, plural, one{{count} vidéo} other{{count} vidéos}}",
+  "lightReadyVideos": "Vidéos prêtes",
+  "lightOpen": "Ouvrir",
+  "lightMushaf": "Mushaf {edition}"
 }

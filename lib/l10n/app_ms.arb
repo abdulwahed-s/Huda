@@ -3152,5 +3152,22 @@
   "videoGreeting76": "Tahniah, khatam al-Quran",
   "videoGreeting77": "Selamat pulang dari haji",
   "videoGreeting78": "Kamu tinggalkan kerana Allah",
-  "videoGreeting79": "Aku mulakan salam"
+  "videoGreeting79": "Aku mulakan salam",
+  "lightMakingVideo": "Video anda sedang dibuat",
+  "lightDownloading": "Memuat turun",
+  "lightReady": "Sedia",
+  "lightWaiting": "Menunggu internet",
+  "lightShow": "Tunjukkan kawalan",
+  "lightDownloadStopped": "Muat turun terhenti",
+  "lightDownloadReady": "Muat turun selesai",
+  "lightDownloadCount": "{count, plural, other{{count} muat turun}}",
+  "lightStopDownloadTitle": "Hentikan muat turun ini?",
+  "lightStopDownloadBody": "Anda boleh memulakannya semula pada bila-bila masa.",
+  "lightKeepDownloading": "Teruskan",
+  "lightVideosWaiting": "{count, plural, other{{count} lagi menunggu}}",
+  "lightVideosReady": "{count, plural, other{{count} sedia}}",
+  "lightVideoCount": "{count, plural, other{{count} video}}",
+  "lightReadyVideos": "Video yang sedia",
+  "lightOpen": "Buka",
+  "lightMushaf": "Mushaf {edition}"
 }

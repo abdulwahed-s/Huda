@@ -9,7 +9,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:huda/core/diagnostics/nav_observer.dart';
 import 'package:huda/core/notifications/notification_taps.dart';
 import 'package:huda/core/services/video/video_render_jobs.dart';
-import 'package:huda/presentation/widgets/share/video/ui/video_jobs_indicator.dart';
 import 'package:huda/core/routes/page_router.dart';
 import 'package:huda/core/services/quick_actions_service.dart';
 import 'package:huda/core/services/mac_prayer_menu_bridge.dart';
@@ -59,6 +58,16 @@ import 'package:huda/data/api/radio_services.dart';
 import 'package:huda/data/repository/radio_repository.dart';
 import 'package:huda/data/repository/chat_history_repository.dart';
 import 'package:huda/l10n/app_localizations.dart';
+import 'package:huda/core/services/mushaf_pack_service.dart';
+import 'package:huda/presentation/widgets/living_light/download_light.dart';
+import 'package:huda/presentation/widgets/living_light/light_routes.dart';
+import 'package:huda/presentation/widgets/living_light/light_source.dart';
+import 'package:huda/presentation/widgets/living_light/living_light.dart';
+import 'package:huda/presentation/widgets/living_light/recitation_light.dart';
+import 'package:huda/presentation/widgets/living_light/video_light.dart';
+import 'package:just_audio/just_audio.dart' show AudioPlayer;
+import 'package:huda/presentation/widgets/share/video/ui/video_job_view.dart'
+    show canMakeVideos;
 
 class App extends StatefulWidget {
   const App({super.key, required this.initialRoute});
@@ -71,6 +80,27 @@ class App extends StatefulWidget {
   @override
   State<App> createState() => _AppState();
 }
+
+/// Everything the light at the foot of the page can show.
+List<LightSource> _lightSources(BuildContext context) => [
+  if (canMakeVideos) VideoLight(),
+  DownloadLight(
+    packs: [
+      if (!kIsWeb)
+        for (final pack in MushafPack.values)
+          getIt<MushafPackService>(instanceName: pack.name),
+    ],
+  ),
+  RecitationLight(
+    player: getIt<AudioPlayer>(),
+    coordinator: getIt<AudioCoordinator>(),
+    quran: context.read<QuranPlayerCubit>(),
+    quranBar: context.read<PlayerBarCubit>(),
+    audiobook: context.read<AudiobookPlayerCubit>(),
+    audiobookBar: context.read<AudiobookBarCubit>(),
+    radio: context.read<QuranRadioCubit>(),
+  ),
+];
 
 class _AppState extends State<App> {
   final _navObserver = DiagnosticsNavigatorObserver();
@@ -243,7 +273,7 @@ class _AppState extends State<App> {
               builder: (context, localizationState) {
                 return MaterialApp(
                   navigatorKey: App.navigatorKey,
-                  navigatorObservers: [_navObserver, VideoJobsIndicator.observer],
+                  navigatorObservers: [_navObserver, LightRoutes.observer],
                   debugShowCheckedModeBanner: false,
                   initialRoute: widget.initialRoute,
                   themeMode: themeState.themeMode,
@@ -398,9 +428,10 @@ class _AppState extends State<App> {
                           ),
                         ),
                         child: IOSFoldDisplayFeatures(
-                          // Video renders stay reachable on every page.
-                          child: VideoJobsIndicator(
+                          // What still goes on stays reachable everywhere.
+                          child: LivingLight(
                             navigatorKey: App.navigatorKey,
+                            sources: _lightSources,
                             child: child ?? const SizedBox.shrink(),
                           ),
                         ),

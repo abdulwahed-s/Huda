@@ -3065,5 +3065,22 @@
   "videoGreeting76": "Hatmin mübarek olsun",
   "videoGreeting77": "Haccın mübarek olsun",
   "videoGreeting78": "Allah için bıraktın",
-  "videoGreeting79": "Selamı ben veriyorum"
+  "videoGreeting79": "Selamı ben veriyorum",
+  "lightMakingVideo": "Videon hazırlanıyor",
+  "lightDownloading": "İndiriliyor",
+  "lightReady": "Hazır",
+  "lightWaiting": "İnternet bekleniyor",
+  "lightShow": "Denetimleri göster",
+  "lightDownloadStopped": "İndirme durdu",
+  "lightDownloadReady": "İndirme tamamlandı",
+  "lightDownloadCount": "{count, plural, other{{count} indirme}}",
+  "lightStopDownloadTitle": "İndirme durdurulsun mu?",
+  "lightStopDownloadBody": "İstediğin zaman yeniden başlatabilirsin.",
+  "lightKeepDownloading": "İndirmeye devam et",
+  "lightVideosWaiting": "{count, plural, other{{count} video daha bekliyor}}",
+  "lightVideosReady": "{count, plural, other{{count} hazır}}",
+  "lightVideoCount": "{count, plural, other{{count} video}}",
+  "lightReadyVideos": "Hazır videolar",
+  "lightOpen": "Aç",
+  "lightMushaf": "{edition} Mushafı"
 }

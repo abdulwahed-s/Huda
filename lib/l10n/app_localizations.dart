@@ -15712,6 +15712,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I say salam first'**
   String get videoGreeting79;
+
+  /// The light at the foot of the page. Large garden, while a video is made
+  ///
+  /// In en, this message translates to:
+  /// **'Making your video'**
+  String get lightMakingVideo;
+
+  /// The light at the foot of the page. Large garden, while something downloads
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get lightDownloading;
+
+  /// The light at the foot of the page. Very large word when a video or download is finished
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get lightReady;
+
+  /// The light at the foot of the page. Audio has been loading for a while
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for internet'**
+  String get lightWaiting;
+
+  /// The light at the foot of the page. Screen readers: what a tap on the light does
+  ///
+  /// In en, this message translates to:
+  /// **'Show controls'**
+  String get lightShow;
+
+  /// The light at the foot of the page. Screen readers: a download failed
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped'**
+  String get lightDownloadStopped;
+
+  /// The light at the foot of the page. Screen readers: a download finished
+  ///
+  /// In en, this message translates to:
+  /// **'Download finished'**
+  String get lightDownloadReady;
+
+  /// The light at the foot of the page. Several downloads at once
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} download} other{{count} downloads}}'**
+  String lightDownloadCount(int count);
+
+  /// The light at the foot of the page. Asked before a download is stopped
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this download?'**
+  String get lightStopDownloadTitle;
+
+  /// The light at the foot of the page. Under the question
+  ///
+  /// In en, this message translates to:
+  /// **'You can start it again at any time.'**
+  String get lightStopDownloadBody;
+
+  /// The light at the foot of the page. Answer to the question: do not stop
+  ///
+  /// In en, this message translates to:
+  /// **'Keep downloading'**
+  String get lightKeepDownloading;
+
+  /// The light at the foot of the page. Under the video being made: how many others wait their turn
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} more waiting}}'**
+  String lightVideosWaiting(int count);
+
+  /// The light at the foot of the page. Button: open the finished videos while another is made
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} ready}}'**
+  String lightVideosReady(int count);
+
+  /// The light at the foot of the page. Several finished videos at once
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} video} other{{count} videos}}'**
+  String lightVideoCount(int count);
+
+  /// The light at the foot of the page. Title of the list of finished videos
+  ///
+  /// In en, this message translates to:
+  /// **'Ready videos'**
+  String get lightReadyVideos;
+
+  /// The light at the foot of the page. Button: open the finished video
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get lightOpen;
+
+  /// The light at the foot of the page. The Mushaf being downloaded; {edition} is Hafs, Tajweed or IndoPak
+  ///
+  /// In en, this message translates to:
+  /// **'{edition} Mushaf'**
+  String lightMushaf(String edition);
 }
 
 class _AppLocalizationsDelegate

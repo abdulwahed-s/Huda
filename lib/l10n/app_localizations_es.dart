@@ -9073,4 +9073,90 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get videoGreeting79 => 'Saludo yo primero';
+
+  @override
+  String get lightMakingVideo => 'Creando tu vídeo';
+
+  @override
+  String get lightDownloading => 'Descargando';
+
+  @override
+  String get lightReady => 'Listo';
+
+  @override
+  String get lightWaiting => 'Esperando internet';
+
+  @override
+  String get lightShow => 'Mostrar controles';
+
+  @override
+  String get lightDownloadStopped => 'La descarga se detuvo';
+
+  @override
+  String get lightDownloadReady => 'Descarga terminada';
+
+  @override
+  String lightDownloadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count descargas',
+      one: '$count descarga',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lightStopDownloadTitle => '¿Detener la descarga?';
+
+  @override
+  String get lightStopDownloadBody =>
+      'Puedes volver a empezarla cuando quieras.';
+
+  @override
+  String get lightKeepDownloading => 'Seguir descargando';
+
+  @override
+  String lightVideosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count más en espera',
+      one: '$count más en espera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lightVideosReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listos',
+      one: '$count listo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lightVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vídeos',
+      one: '$count vídeo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lightReadyVideos => 'Vídeos listos';
+
+  @override
+  String get lightOpen => 'Abrir';
+
+  @override
+  String lightMushaf(String edition) {
+    return 'Mushaf $edition';
+  }
 }

@@ -17,6 +17,7 @@ import 'package:huda/presentation/widgets/design/huda_motion.dart';
 import 'package:huda/presentation/widgets/design/huda_surfaces.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
 import 'package:huda/presentation/widgets/quran_home/quran_index_widgets.dart';
+import 'package:huda/presentation/widgets/living_light/light_routes.dart';
 import 'package:huda/presentation/widgets/quran_player/player_bar_widget.dart';
 import 'package:huda/presentation/widgets/quran_player/quran_audio_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_countdown_format.dart';
@@ -43,7 +44,7 @@ Future<void> showQuranAudioPlayer(BuildContext context) {
             BlocProvider.value(value: player),
             BlocProvider.value(value: bar),
           ],
-          child: const QuranAudioPlayerPage(),
+          child: const LightCover(child: QuranAudioPlayerPage()),
         ),
       ),
       transitionsBuilder: (context, animation, _, child) {

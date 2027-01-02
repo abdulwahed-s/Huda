@@ -3434,5 +3434,22 @@
   "videoGreeting76": "مبارك ختم القرآن",
   "videoGreeting77": "حجّ مبرور",
   "videoGreeting78": "تركته لله",
-  "videoGreeting79": "السلام عليكم"
+  "videoGreeting79": "السلام عليكم",
+  "lightMakingVideo": "نصنع الفيديو",
+  "lightDownloading": "جارٍ التنزيل",
+  "lightReady": "جاهز",
+  "lightWaiting": "بانتظار الإنترنت",
+  "lightShow": "إظهار أزرار التحكم",
+  "lightDownloadStopped": "توقف التنزيل",
+  "lightDownloadReady": "اكتمل التنزيل",
+  "lightDownloadCount": "{count, plural, zero{لا تنزيلات} one{تنزيل واحد} two{تنزيلان} few{{count} تنزيلات} many{{count} تنزيلًا} other{{count} تنزيل}}",
+  "lightStopDownloadTitle": "هل تريد إيقاف التنزيل؟",
+  "lightStopDownloadBody": "يمكنك بدؤه من جديد في أي وقت.",
+  "lightKeepDownloading": "متابعة التنزيل",
+  "lightVideosWaiting": "{count, plural, zero{لا شيء في الانتظار} one{فيديو آخر في الانتظار} two{فيديوهان آخران في الانتظار} few{{count} فيديوهات أخرى في الانتظار} many{{count} فيديو آخر في الانتظار} other{{count} فيديو آخر في الانتظار}}",
+  "lightVideosReady": "{count, plural, zero{لا شيء جاهز} one{فيديو جاهز} two{فيديوهان جاهزان} few{{count} فيديوهات جاهزة} many{{count} فيديو جاهز} other{{count} فيديو جاهز}}",
+  "lightVideoCount": "{count, plural, zero{لا فيديوهات} one{فيديو واحد} two{فيديوهان} few{{count} فيديوهات} many{{count} فيديو} other{{count} فيديو}}",
+  "lightReadyVideos": "الفيديوهات الجاهزة",
+  "lightOpen": "فتح",
+  "lightMushaf": "مصحف {edition}"
 }

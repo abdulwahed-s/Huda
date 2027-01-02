@@ -3042,5 +3042,22 @@
   "videoGreeting76": "Du hast den Quran vollendet",
   "videoGreeting77": "Willkommen zurück vom Hadsch",
   "videoGreeting78": "Du hast es für Allah gelassen",
-  "videoGreeting79": "Ich grüße zuerst"
+  "videoGreeting79": "Ich grüße zuerst",
+  "lightMakingVideo": "Dein Video wird erstellt",
+  "lightDownloading": "Wird heruntergeladen",
+  "lightReady": "Fertig",
+  "lightWaiting": "Wartet auf Internet",
+  "lightShow": "Steuerung zeigen",
+  "lightDownloadStopped": "Download gestoppt",
+  "lightDownloadReady": "Download fertig",
+  "lightDownloadCount": "{count, plural, one{{count} Download} other{{count} Downloads}}",
+  "lightStopDownloadTitle": "Download stoppen?",
+  "lightStopDownloadBody": "Du kannst ihn jederzeit neu starten.",
+  "lightKeepDownloading": "Weiter herunterladen",
+  "lightVideosWaiting": "{count, plural, one{{count} weiteres wartet} other{{count} weitere warten}}",
+  "lightVideosReady": "{count, plural, other{{count} fertig}}",
+  "lightVideoCount": "{count, plural, one{{count} Video} other{{count} Videos}}",
+  "lightReadyVideos": "Fertige Videos",
+  "lightOpen": "Öffnen",
+  "lightMushaf": "{edition}-Mushaf"
 }

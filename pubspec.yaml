@@ -175,6 +175,7 @@ flutter:
     - assets/geography/countries_50m.json
     - assets/images/
     - assets/images/onboarding/
+    - assets/images/living_light/
     - assets/json/
     - assets/audio/
     # assets/linux is installed only by Linux CMake/Snapcraft. Bundling its

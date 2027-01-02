@@ -3081,5 +3081,22 @@
   "videoGreeting76": "ختمِ قرآن مبارک ہو",
   "videoGreeting77": "حج مبارک ہو",
   "videoGreeting78": "تم نے اللہ کے لیے چھوڑا",
-  "videoGreeting79": "سلام میں پہل"
+  "videoGreeting79": "سلام میں پہل",
+  "lightMakingVideo": "آپ کی ویڈیو بن رہی ہے",
+  "lightDownloading": "ڈاؤن لوڈ ہو رہا ہے",
+  "lightReady": "تیار",
+  "lightWaiting": "انٹرنیٹ کا انتظار ہے",
+  "lightShow": "کنٹرول دکھائیں",
+  "lightDownloadStopped": "ڈاؤن لوڈ رک گیا",
+  "lightDownloadReady": "ڈاؤن لوڈ مکمل",
+  "lightDownloadCount": "{count, plural, other{{count} ڈاؤن لوڈ}}",
+  "lightStopDownloadTitle": "ڈاؤن لوڈ روکیں؟",
+  "lightStopDownloadBody": "آپ اسے کسی بھی وقت دوبارہ شروع کر سکتے ہیں۔",
+  "lightKeepDownloading": "جاری رکھیں",
+  "lightVideosWaiting": "{count, plural, other{مزید {count} انتظار میں}}",
+  "lightVideosReady": "{count, plural, other{{count} تیار}}",
+  "lightVideoCount": "{count, plural, one{{count} ویڈیو} other{{count} ویڈیوز}}",
+  "lightReadyVideos": "تیار ویڈیوز",
+  "lightOpen": "کھولیں",
+  "lightMushaf": "{edition} مصحف"
 }

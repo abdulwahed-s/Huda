@@ -3168,5 +3168,22 @@
   "videoGreeting76": "কুরআন খতমের মোবারকবাদ",
   "videoGreeting77": "হজ থেকে ফেরায় স্বাগতম",
   "videoGreeting78": "আল্লাহর জন্য ছেড়ে দিয়েছ",
-  "videoGreeting79": "আমিই আগে সালাম দিই"
+  "videoGreeting79": "আমিই আগে সালাম দিই",
+  "lightMakingVideo": "আপনার ভিডিও তৈরি হচ্ছে",
+  "lightDownloading": "ডাউনলোড হচ্ছে",
+  "lightReady": "প্রস্তুত",
+  "lightWaiting": "ইন্টারনেটের অপেক্ষায়",
+  "lightShow": "নিয়ন্ত্রণ দেখান",
+  "lightDownloadStopped": "ডাউনলোড থেমে গেছে",
+  "lightDownloadReady": "ডাউনলোড শেষ",
+  "lightDownloadCount": "{count, plural, other{{count}টি ডাউনলোড}}",
+  "lightStopDownloadTitle": "ডাউনলোড থামাবেন?",
+  "lightStopDownloadBody": "যেকোনো সময় আবার শুরু করতে পারবেন।",
+  "lightKeepDownloading": "চালিয়ে যান",
+  "lightVideosWaiting": "{count, plural, other{আরও {count}টি অপেক্ষায়}}",
+  "lightVideosReady": "{count, plural, other{{count}টি প্রস্তুত}}",
+  "lightVideoCount": "{count, plural, other{{count}টি ভিডিও}}",
+  "lightReadyVideos": "প্রস্তুত ভিডিও",
+  "lightOpen": "খুলুন",
+  "lightMushaf": "{edition} মুসহাফ"
 }

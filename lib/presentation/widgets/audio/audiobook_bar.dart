@@ -13,6 +13,7 @@ import 'package:huda/presentation/widgets/audio/audiobooks_identity.dart';
 import 'package:huda/presentation/widgets/design/huda_audio_dock.dart';
 import 'package:huda/presentation/widgets/design/huda_lamp.dart';
 import 'package:huda/presentation/widgets/design/ornament/ornaments.dart';
+import 'package:huda/presentation/widgets/living_light/light_routes.dart';
 
 Future<void> showAudiobookPlayer(BuildContext context) {
   final player = context.read<AudiobookPlayerCubit>();
@@ -32,7 +33,7 @@ Future<void> showAudiobookPlayer(BuildContext context) {
             BlocProvider.value(value: player),
             BlocProvider.value(value: bar),
           ],
-          child: const AudiobookNowPlayingScreen(),
+          child: const LightCover(child: AudiobookNowPlayingScreen()),
         ),
       ),
       transitionsBuilder: (context, animation, _, child) {

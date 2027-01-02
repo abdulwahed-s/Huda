@@ -3081,5 +3081,22 @@
   "videoGreeting76": "Has completado el Corán",
   "videoGreeting77": "Que tu Hayy sea aceptado",
   "videoGreeting78": "Lo dejaste por Al-lah",
-  "videoGreeting79": "Saludo yo primero"
+  "videoGreeting79": "Saludo yo primero",
+  "lightMakingVideo": "Creando tu vídeo",
+  "lightDownloading": "Descargando",
+  "lightReady": "Listo",
+  "lightWaiting": "Esperando internet",
+  "lightShow": "Mostrar controles",
+  "lightDownloadStopped": "La descarga se detuvo",
+  "lightDownloadReady": "Descarga terminada",
+  "lightDownloadCount": "{count, plural, one{{count} descarga} other{{count} descargas}}",
+  "lightStopDownloadTitle": "¿Detener la descarga?",
+  "lightStopDownloadBody": "Puedes volver a empezarla cuando quieras.",
+  "lightKeepDownloading": "Seguir descargando",
+  "lightVideosWaiting": "{count, plural, one{{count} más en espera} other{{count} más en espera}}",
+  "lightVideosReady": "{count, plural, one{{count} listo} other{{count} listos}}",
+  "lightVideoCount": "{count, plural, one{{count} vídeo} other{{count} vídeos}}",
+  "lightReadyVideos": "Vídeos listos",
+  "lightOpen": "Abrir",
+  "lightMushaf": "Mushaf {edition}"
 }

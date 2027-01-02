@@ -3065,5 +3065,22 @@
   "videoGreeting76": "Поздравляем с хатмом Корана",
   "videoGreeting77": "С возвращением с хаджа",
   "videoGreeting78": "Оставлено ради Аллаха",
-  "videoGreeting79": "Первым даю салям"
+  "videoGreeting79": "Первым даю салям",
+  "lightMakingVideo": "Видео создаётся",
+  "lightDownloading": "Загрузка",
+  "lightReady": "Готово",
+  "lightWaiting": "Ожидание интернета",
+  "lightShow": "Показать управление",
+  "lightDownloadStopped": "Загрузка остановилась",
+  "lightDownloadReady": "Загрузка завершена",
+  "lightDownloadCount": "{count, plural, one{{count} загрузка} few{{count} загрузки} many{{count} загрузок} other{{count} загрузки}}",
+  "lightStopDownloadTitle": "Остановить загрузку?",
+  "lightStopDownloadBody": "Её можно начать снова в любое время.",
+  "lightKeepDownloading": "Продолжить",
+  "lightVideosWaiting": "{count, plural, other{Ещё в очереди: {count}}}",
+  "lightVideosReady": "{count, plural, other{Готово: {count}}}",
+  "lightVideoCount": "{count, plural, other{{count} видео}}",
+  "lightReadyVideos": "Готовые видео",
+  "lightOpen": "Открыть",
+  "lightMushaf": "Мусхаф {edition}"
 }

@@ -8956,4 +8956,85 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get videoGreeting79 => 'আমিই আগে সালাম দিই';
+
+  @override
+  String get lightMakingVideo => 'আপনার ভিডিও তৈরি হচ্ছে';
+
+  @override
+  String get lightDownloading => 'ডাউনলোড হচ্ছে';
+
+  @override
+  String get lightReady => 'প্রস্তুত';
+
+  @override
+  String get lightWaiting => 'ইন্টারনেটের অপেক্ষায়';
+
+  @override
+  String get lightShow => 'নিয়ন্ত্রণ দেখান';
+
+  @override
+  String get lightDownloadStopped => 'ডাউনলোড থেমে গেছে';
+
+  @override
+  String get lightDownloadReady => 'ডাউনলোড শেষ';
+
+  @override
+  String lightDownloadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ডাউনলোড',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lightStopDownloadTitle => 'ডাউনলোড থামাবেন?';
+
+  @override
+  String get lightStopDownloadBody => 'যেকোনো সময় আবার শুরু করতে পারবেন।';
+
+  @override
+  String get lightKeepDownloading => 'চালিয়ে যান';
+
+  @override
+  String lightVideosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'আরও $countটি অপেক্ষায়',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lightVideosReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি প্রস্তুত',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lightVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ভিডিও',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lightReadyVideos => 'প্রস্তুত ভিডিও';
+
+  @override
+  String get lightOpen => 'খুলুন';
+
+  @override
+  String lightMushaf(String edition) {
+    return '$edition মুসহাফ';
+  }
 }

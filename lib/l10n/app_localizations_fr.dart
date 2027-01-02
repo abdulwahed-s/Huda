@@ -9106,4 +9106,89 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get videoGreeting79 => 'Je salue en premier';
+
+  @override
+  String get lightMakingVideo => 'Votre vidéo se prépare';
+
+  @override
+  String get lightDownloading => 'Téléchargement';
+
+  @override
+  String get lightReady => 'Prêt';
+
+  @override
+  String get lightWaiting => 'En attente d’internet';
+
+  @override
+  String get lightShow => 'Afficher les commandes';
+
+  @override
+  String get lightDownloadStopped => 'Le téléchargement s’est arrêté';
+
+  @override
+  String get lightDownloadReady => 'Téléchargement terminé';
+
+  @override
+  String lightDownloadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count téléchargements',
+      one: '$count téléchargement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lightStopDownloadTitle => 'Arrêter le téléchargement ?';
+
+  @override
+  String get lightStopDownloadBody => 'Vous pourrez le relancer à tout moment.';
+
+  @override
+  String get lightKeepDownloading => 'Continuer';
+
+  @override
+  String lightVideosWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres en attente',
+      one: '$count autre en attente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lightVideosReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prêtes',
+      one: '$count prête',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lightVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vidéos',
+      one: '$count vidéo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lightReadyVideos => 'Vidéos prêtes';
+
+  @override
+  String get lightOpen => 'Ouvrir';
+
+  @override
+  String lightMushaf(String edition) {
+    return 'Mushaf $edition';
+  }
 }
