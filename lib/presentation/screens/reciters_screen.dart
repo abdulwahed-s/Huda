@@ -21,7 +21,7 @@ import 'package:huda/presentation/widgets/quran_player/quran_audio_identity.dart
 import 'package:huda/presentation/widgets/reciter_surahs/reciter_recitation.dart';
 import 'package:huda/presentation/widgets/reciters/reciter_catalog.dart';
 import 'package:huda/presentation/widgets/reciters/reciters_parts.dart';
-import 'package:huda/core/utils/text_utils.dart';
+import 'package:huda/presentation/widgets/reciters/riwaya_filter.dart';
 import 'package:path/path.dart' as p;
 
 class RecitersScreen extends StatefulWidget {
@@ -41,6 +41,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
   bool _failed = false;
   bool _retrying = false;
   String _query = '';
+  Riwaya? _riwaya;
   String? _dir;
 
   Set<String> _files = const {};
@@ -125,29 +126,22 @@ class _RecitersScreenState extends State<RecitersScreen> {
     return _files.where((f) => f.startsWith(prefix)).length;
   }
 
-  List<Reciter> get _shown {
-    var base = _reciters;
-    if (_offline) {
-      base = [
-        for (final r in _reciters)
-          if (r.moshaf.any((m) => _downloadedCount(r, m) > 0))
-            Reciter(
-              id: r.id,
-              name: r.name,
-              letter: r.letter,
-              moshaf: [
-                for (final m in r.moshaf)
-                  if (_downloadedCount(r, m) > 0) m,
-              ],
-            ),
-      ];
-    }
-    if (_query.trim().isEmpty) return base;
-    return [
-      for (final r in base)
-        if (TextUtils.searchMatches(_query, [r.name?.toString()])) r,
-    ];
-  }
+  /// Everything there is to choose from: offline, only what's downloaded.
+  List<Reciter> get _available => !_offline
+      ? _reciters
+      : [
+          for (final r in _reciters)
+            if (r.moshaf.any((m) => _downloadedCount(r, m) > 0))
+              Reciter(
+                id: r.id,
+                name: r.name,
+                letter: r.letter,
+                moshaf: [
+                  for (final m in r.moshaf)
+                    if (_downloadedCount(r, m) > 0) m,
+                ],
+              ),
+        ];
 
   void _openRecitation(Reciter reciter, Moshaf moshaf) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -328,6 +322,10 @@ class _RecitersScreenState extends State<RecitersScreen> {
     );
 
     final hasList = !_loading && _reciters.isNotEmpty;
+    final available = hasList ? _available : const <Reciter>[];
+    final riwayat = riwayatOf(available);
+    // Offline can leave the chosen riwaya with nothing: show them all then.
+    final riwaya = riwayat.contains(_riwaya) ? _riwaya : null;
     final head = <Widget>[
       if (hasList || _loading)
         Padding(
@@ -338,6 +336,15 @@ class _RecitersScreenState extends State<RecitersScreen> {
               hintText: l10n.searchReciters,
               onChanged: (q) => setState(() => _query = q),
             ),
+          ),
+        ),
+      if (riwayat.length > 1)
+        Padding(
+          padding: EdgeInsets.only(top: space.sm),
+          child: RiwayaChips(
+            riwayat: riwayat,
+            selected: riwaya,
+            onSelected: (r) => setState(() => _riwaya = r),
           ),
         ),
       if (_offline && hasList)
@@ -385,7 +392,12 @@ class _RecitersScreenState extends State<RecitersScreen> {
         ),
       );
     } else {
-      final shown = _shown;
+      final shown = filterReciters(
+        available,
+        riwaya: riwaya,
+        query: _query,
+        languageCode: Localizations.localeOf(context).languageCode,
+      );
       if (shown.isEmpty) {
         body = SliverFillRemaining(
           hasScrollBody: true,
