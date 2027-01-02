@@ -6060,7 +6060,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get hadithSearchBooks => 'Поиск книг';
+  String get hadithSearchBooks => 'Поиск по названиям книг';
+
+  @override
+  String get hadithSearchTitlesOnly =>
+      'Поиск идёт только по названиям книг, а не по тексту хадисов.';
 
   @override
   String get hadithChooseBook => 'Выберите книгу, чтобы начать чтение';

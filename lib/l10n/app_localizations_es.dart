@@ -6092,7 +6092,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get hadithSearchBooks => 'Buscar libros';
+  String get hadithSearchBooks => 'Buscar títulos de libros';
+
+  @override
+  String get hadithSearchTitlesOnly =>
+      'Esta búsqueda abarca los títulos de los libros, no el texto de los hadices.';
 
   @override
   String get hadithChooseBook => 'Elige un libro para empezar a leer';

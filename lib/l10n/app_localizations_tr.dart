@@ -6017,7 +6017,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get hadithSearchBooks => 'Kitap ara';
+  String get hadithSearchBooks => 'Kitap adlarında ara';
+
+  @override
+  String get hadithSearchTitlesOnly =>
+      'Bu arama yalnızca kitap adlarını kapsar, hadis metinlerini değil.';
 
   @override
   String get hadithChooseBook => 'Okumaya başlamak için bir kitap seçin';

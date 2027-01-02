@@ -5157,9 +5157,13 @@
       }
     }
   },
-  "hadithSearchBooks": "Search books",
+  "hadithSearchBooks": "Search book titles",
   "@hadithSearchBooks": {
     "description": "Hadith: hint in the field that filters a collection's books"
+  },
+  "hadithSearchTitlesOnly": "This search covers book titles, not the text of the hadith.",
+  "@hadithSearchTitlesOnly": {
+    "description": "Hadith: under 'No results found' when no book title in the collection matches the search"
   },
   "hadithChooseBook": "Choose a book to start reading",
   "@hadithChooseBook": {

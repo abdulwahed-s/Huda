@@ -6022,7 +6022,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get hadithSearchBooks => 'কিতাব খুঁজুন';
+  String get hadithSearchBooks => 'কিতাবের নাম খুঁজুন';
+
+  @override
+  String get hadithSearchTitlesOnly =>
+      'এই অনুসন্ধান শুধু কিতাবের নামে হয়, হাদিসের পাঠে নয়।';
 
   @override
   String get hadithChooseBook => 'পড়া শুরু করতে একটি কিতাব বেছে নিন';

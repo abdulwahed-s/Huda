@@ -342,7 +342,7 @@ class _HadithChaptersState extends State<HadithChapters> {
             child: HudaEmptyState(
               identity: hadithIdentity,
               title: l10n.noResultsFound,
-              message: l10n.tryDifferentSearch,
+              message: l10n.hadithSearchTitlesOnly,
             ),
           ),
         ),

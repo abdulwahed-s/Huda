@@ -10857,8 +10857,14 @@ abstract class AppLocalizations {
   /// Hadith: hint in the field that filters a collection's books
   ///
   /// In en, this message translates to:
-  /// **'Search books'**
+  /// **'Search book titles'**
   String get hadithSearchBooks;
+
+  /// Hadith: under 'No results found' when no book title in the collection matches the search
+  ///
+  /// In en, this message translates to:
+  /// **'This search covers book titles, not the text of the hadith.'**
+  String get hadithSearchTitlesOnly;
 
   /// Hadith: wide windows, the reader pane before a book is chosen
   ///
