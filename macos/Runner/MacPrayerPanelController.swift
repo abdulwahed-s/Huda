@@ -240,7 +240,7 @@ private struct MacPrayerFocusView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .foregroundColor(ink)
     .clipShape(RoundedRectangle(cornerRadius: immersive ? 0 : 16, style: .continuous))
-    .overlayCompat {
+    .overlay {
       if !immersive {
         RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(outline, lineWidth: 1)
       }
@@ -273,10 +273,10 @@ private struct MacPrayerFocusView: View {
       ZStack {
         LinearGradient(colors: [tokens.chromeEnd.color, tokens.chrome.color],
                        startPoint: UnitPoint(x: 0.4, y: 0), endPoint: UnitPoint(x: 0.6, y: 1))
-        EllipticalGlow(colors: [tokens.gilt.color.opacity(0.16), .clear],
+        EllipticalGradient(colors: [tokens.gilt.color.opacity(0.16), .clear],
                        center: UnitPoint(x: 0.5, y: -0.1), startRadiusFraction: 0, endRadiusFraction: 0.7)
         // The lantern glow breathes slowly while Focus lasts.
-        EllipticalGlow(colors: [tokens.gilt.color.opacity(0.12), .clear],
+        EllipticalGradient(colors: [tokens.gilt.color.opacity(0.12), .clear],
                        center: UnitPoint(x: 0.5, y: 0), startRadiusFraction: 0, endRadiusFraction: 0.4)
           .opacity(breathing ? 0.35 : 1)
           .animation(reduceMotion ? nil : .easeInOut(duration: 3).repeatForever(autoreverses: true), value: breathing)
@@ -287,7 +287,7 @@ private struct MacPrayerFocusView: View {
     } else {
       ZStack {
         tokens.surfaceLow.mixed(with: tokens.chromeEnd, tint.surface).color
-        EllipticalGlow(colors: [tokens.chromeEnd.color.opacity(tint.glow), .clear],
+        EllipticalGradient(colors: [tokens.chromeEnd.color.opacity(tint.glow), .clear],
                        center: UnitPoint(x: rtl ? 0.12 : 0.88, y: -0.06),
                        startRadiusFraction: 0, endRadiusFraction: 0.85)
         engraving(reach: 90, corner: .bottomTrailing, inset: 6)
@@ -351,7 +351,7 @@ private struct MacPrayerFocusView: View {
         .rise(opened, 0.25)
       verse
         .padding(.top, immersive ? 30 : 16)
-        .overlayCompat(alignment: .top) { Rectangle().fill(outline).frame(height: 1) }
+        .overlay(alignment: .top) { Rectangle().fill(outline).frame(height: 1) }
         .padding(.top, immersive ? 34 : 18)
         .rise(opened, 0.55)
     }
@@ -367,7 +367,7 @@ private struct MacPrayerFocusView: View {
       .foregroundColor(strong)
       .lineLimit(1)
       .minimumScaleFactor(0.5)
-      .overlayCompat {
+      .overlay {
         GeometryReader { proxy in
           let band = proxy.size.width * 0.7
           let travel = rtl ? 1 - shine : shine
@@ -496,7 +496,7 @@ private struct MacPrayerFocusView: View {
     }
     .frame(maxWidth: .infinity, alignment: immersive ? .center : .leading)
     .padding(.top, immersive ? 30 : 12)
-    .overlayCompat(alignment: .top) {
+    .overlay(alignment: .top) {
       if !immersive { Rectangle().fill(outline).frame(height: 1) }
     }
     .padding(.top, immersive ? 0 : 14)

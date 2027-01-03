@@ -1057,7 +1057,7 @@ private struct PrayerMenuPopover: View {
     ZStack {
       surface.opacity(0.97)
       // A lantern glow of the palette behind the headline.
-      EllipticalGlow(
+      EllipticalGradient(
         colors: [tokens.chromeEnd.color.opacity(tint.glow), .clear],
         center: UnitPoint(x: rtl ? 0.12 : 0.88, y: -0.06),
         startRadiusFraction: 0,
@@ -1131,7 +1131,7 @@ private struct PrayerMenuPopover: View {
         }
       }
       .padding(.bottom, 10)
-      .overlayCompat(alignment: .bottom) { Rectangle().fill(outline).frame(height: 1) }
+      .overlay(alignment: .bottom) { Rectangle().fill(outline).frame(height: 1) }
       .padding(.top, -2)
       .padding(.bottom, 12)
     }
@@ -1241,7 +1241,7 @@ private struct PrayerMenuPopover: View {
       Text(prayerName(name))
         .font(font)
         .foregroundColor(strong)
-        .overlayCompat {
+        .overlay {
           GeometryReader { proxy in
             let band = proxy.size.width * 0.7
             let travel = rtl ? 1 - shine : shine
@@ -1440,7 +1440,7 @@ private struct PrayerMenuPopover: View {
     }
     .buttonStyle(PrayerMenuQuietButtonStyle(rest: soft, hover: ink))
     .padding(.top, 8)
-    .overlayCompat(alignment: .top) { Rectangle().fill(outline).frame(height: 1) }
+    .overlay(alignment: .top) { Rectangle().fill(outline).frame(height: 1) }
     .padding(.top, 10)
   }
 
@@ -1530,34 +1530,10 @@ struct PrayerMenuQuietButtonStyle: ButtonStyle {
   }
 }
 
-// MARK: macOS 11 compatibility
+// MARK: macOS 12 compatibility
 //
-// Huda ships to macOS 11, but the prayer surfaces use newer SwiftUI. These
+// Huda ships to macOS 12, but the prayer surfaces use newer SwiftUI. These
 // keep the macOS 14 look and give older systems a still version of it.
-
-/// `EllipticalGradient` (macOS 12): a radial gradient stretched to the frame.
-struct EllipticalGlow: View {
-  let colors: [Color]
-  let center: UnitPoint
-  var startRadiusFraction: CGFloat = 0
-  let endRadiusFraction: CGFloat
-
-  var body: some View {
-    if #available(macOS 12.0, *) {
-      EllipticalGradient(colors: colors, center: center,
-                         startRadiusFraction: startRadiusFraction, endRadiusFraction: endRadiusFraction)
-    } else {
-      GeometryReader { proxy in
-        let base = max(1, min(proxy.size.width, proxy.size.height))
-        RadialGradient(gradient: Gradient(colors: colors), center: center,
-                       startRadius: startRadiusFraction * base, endRadius: endRadiusFraction * base)
-          .frame(width: base, height: base)
-          .scaleEffect(x: proxy.size.width / base, y: proxy.size.height / base)
-          .frame(width: proxy.size.width, height: proxy.size.height)
-      }
-    }
-  }
-}
 
 /// `PhaseAnimator([false, true])` (macOS 14); before it, the same two
 /// phases as a repeating, reversing animation.
@@ -1595,11 +1571,6 @@ struct FitsOrScrolls<Content: View>: View {
 }
 
 extension View {
-  /// `overlay(alignment:content:)` (macOS 12) through the macOS 10.15 form.
-  func overlayCompat<V: View>(alignment: Alignment = .center, @ViewBuilder _ content: () -> V) -> some View {
-    overlay(content(), alignment: alignment)
-  }
-
   /// Rolling digits (macOS 13); earlier systems swap the text in place.
   @ViewBuilder func numericTransition(countsDown: Bool) -> some View {
     if #available(macOS 13.0, *) {
@@ -1609,7 +1580,7 @@ extension View {
     }
   }
 
-  /// The two-value `onChange` (macOS 14), falling back to the macOS 11 form.
+  /// The two-value `onChange` (macOS 14), falling back to the older form.
   @ViewBuilder func onChangeCompat<V: Equatable>(of value: V, perform action: @escaping (V) -> Void) -> some View {
     if #available(macOS 14.0, *) {
       onChange(of: value) { _, new in action(new) }

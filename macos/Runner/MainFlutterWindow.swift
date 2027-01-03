@@ -529,11 +529,9 @@ enum ReminderNotificationsChannel {
     content.title = title
     content.body = body
     content.sound = .default
-    if #available(macOS 12.0, *) {
-      let timeSensitive = arguments["timeSensitive"] as? Bool == true
-      content.interruptionLevel =
-        timeSensitive && MacPrayerService.supportsTimeSensitive ? .timeSensitive : .active
-    }
+    let timeSensitive = arguments["timeSensitive"] as? Bool == true
+    content.interruptionLevel =
+      timeSensitive && MacPrayerService.supportsTimeSensitive ? .timeSensitive : .active
     content.userInfo = [
       "NotificationId": id,
       "title": title,

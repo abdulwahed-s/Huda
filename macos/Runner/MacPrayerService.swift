@@ -90,7 +90,7 @@ final class MacPrayerService {
   /// The last prayer the system notification queue covers.
   var coverageEnd: Date? { coverage }
   static var supportsTimeSensitive: Bool {
-    guard #available(macOS 12.0, *), let task = SecTaskCreateFromSelf(nil) else { return false }
+    guard let task = SecTaskCreateFromSelf(nil) else { return false }
     return SecTaskCopyValueForEntitlement(task, "com.apple.developer.usernotifications.time-sensitive" as CFString, nil) as? Bool == true
   }
   func start() {
@@ -285,7 +285,7 @@ final class MacPrayerService {
     content.body = (config.strings["advanceBody"] ?? "{prayer} in {minutes} minutes.")
       .replacingOccurrences(of: "{prayer}", with: name).replacingOccurrences(of: "{minutes}", with: count)
     content.sound = nil
-    if #available(macOS 12.0, *) { content.interruptionLevel = .active }
+    content.interruptionLevel = .active
     content.userInfo = ["hudaPrayer": true, "hudaKind": "advance", "payload": event.payload(),
       "presentAlert": true, "presentBanner": true, "presentList": true, "presentBadge": false, "presentSound": false]
     var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(secondsFromGMT: 0)!
@@ -302,9 +302,7 @@ final class MacPrayerService {
     content.body = dictionary["body"] as? String ?? ""
     let short = config.legacyNotifications || config.experience.mode == .adhan && config.experience.delivery == .short
     content.sound = short ? sound.map { UNNotificationSound(named: UNNotificationSoundName($0)) } : nil
-    if #available(macOS 12.0, *) {
-      content.interruptionLevel = config.experience.timeSensitive && Self.supportsTimeSensitive ? .timeSensitive : .active
-    }
+    content.interruptionLevel = config.experience.timeSensitive && Self.supportsTimeSensitive ? .timeSensitive : .active
     if config.experience.playerAudio { content.categoryIdentifier = MacPrayerNotificationRouter.category }
     content.userInfo = ["hudaPrayer": true, "hudaEvent": dictionary, "hudaKey": event.key,
       "hudaSession": "prayer:\(event.key)", "payload": event.payload(),
@@ -316,7 +314,7 @@ final class MacPrayerService {
       trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
   }
   private func matches(_ old: UNNotificationRequest, _ desired: UNNotificationRequest) -> Bool {
-    if #available(macOS 12.0, *), old.content.interruptionLevel != desired.content.interruptionLevel { return false }
+    if old.content.interruptionLevel != desired.content.interruptionLevel { return false }
     return old.content.title == desired.content.title && old.content.body == desired.content.body &&
       old.content.sound == desired.content.sound && old.content.categoryIdentifier == desired.content.categoryIdentifier &&
       NSDictionary(dictionary: old.content.userInfo).isEqual(to: desired.content.userInfo) &&

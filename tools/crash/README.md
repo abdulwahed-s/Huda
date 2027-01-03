@@ -82,7 +82,7 @@ Set `VERSION` to the desired asset version without the `v` prefix. The merged ma
 | Android OEM task killers | `SIGNALED` and `USER_STOPPED` contribute to heartbeat exit counts. |
 | The app is never reopened | A background flush may send already queued data. Native callbacks or exit records that need the next launch can remain on the device. |
 | iOS and macOS MetricKit | Diagnostic reports arrive on a later launch and can depend on **Share with App Developers**. Compare crashed sessions with MetricKit payload counts and Xcode Organizer. Reported times are a window. Attribution can use a PID where available (iOS 17+) or captured process state. |
-| iOS simulator and macOS 11 | The simulator has no MetricKit diagnostics. macOS diagnostics require macOS 12. Dart-level recording and the unclean-exit heuristic remain available. |
+| iOS simulator | The simulator has no MetricKit diagnostics. Dart-level recording and the unclean-exit heuristic remain available. |
 | Apple jetsam | The unclean-foreground-exit heuristic records suspected OOMs. `MXAppExitMetric` supplies aggregate counts. |
 | Windows fast-fail, heap corruption and disabled WER | Fast-fail and heap corruption bypass in-process filters. Event 1000 can provide a code, module and offset. If WER is disabled by policy, the SEH filter is the remaining source. |
 | Windows Dart AOT | The Dart ELF loader can put frames outside PE modules. The collector may supply an allocation base and RVA. Those frames stay raw when the record lacks the exact `app.so` build ID. WER module versions likewise cannot identify exact symbols. |

@@ -169,7 +169,7 @@ final class MacPrayerDeviceVerification {
         soundName = directory.appendingPathComponent(name).path
       } else { soundName = name }
       content.sound = UNNotificationSound(named: UNNotificationSoundName(soundName))
-      if #available(macOS 12.0, *), service.status()["supportsTimeSensitive"] as? Bool == true {
+      if service.status()["supportsTimeSensitive"] as? Bool == true {
         content.interruptionLevel = .timeSensitive
       }
       UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "199900070", content: content,
@@ -239,7 +239,7 @@ final class MacPrayerDeviceVerification {
           sound == UNNotificationSound(named: UNNotificationSoundName($0))
         }
       } as Any? ?? NSNull()
-      if #available(macOS 12.0, *) { result["interruptionLevel"] = r.content.interruptionLevel.rawValue }
+      result["interruptionLevel"] = r.content.interruptionLevel.rawValue
       return result
     }
     UNUserNotificationCenter.current().getPendingNotificationRequests { pending in
@@ -248,7 +248,7 @@ final class MacPrayerDeviceVerification {
           DispatchQueue.main.async {
             var notificationSettings: [String: Any] = ["authorization": settings.authorizationStatus.rawValue,
               "alert": settings.alertSetting.rawValue, "sound": settings.soundSetting.rawValue]
-            if #available(macOS 12.0, *) { notificationSettings["timeSensitive"] = settings.timeSensitiveSetting.rawValue }
+            notificationSettings["timeSensitive"] = settings.timeSensitiveSetting.rawValue
             completion(["pid": ProcessInfo.processInfo.processIdentifier, "time": Date().timeIntervalSince1970,
               "launchContext": String(describing: MacPrayerLaunchClassifier.shared.context),
               "activationPolicy": NSApp.activationPolicy().rawValue, "active": NSApp.isActive,

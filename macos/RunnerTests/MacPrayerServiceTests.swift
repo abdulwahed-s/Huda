@@ -250,7 +250,6 @@ final class MacPrayerServiceTests: XCTestCase {
     XCTAssertEqual(renewed["pendingCount"] as? Int, 50)
   }
   func testQueueReadbackRepairsAnIncorrectInterruptionLevel() throws {
-    guard #available(macOS 12.0, *) else { return }
     let fake = FakePrayerNotifications()
     let service = MacPrayerService(directory: directory, notifications: fake)
     service.start(); defer { service.stop() }
