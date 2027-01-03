@@ -25,6 +25,11 @@ if (hudaSplitPerAbi) {
     project.extensions.extraProperties.set("split-per-abi", "false")
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
 
 android {
     namespace = "com.aw.huda"
@@ -36,10 +41,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
 
         coreLibraryDesugaringEnabled = true
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
     }
 
     buildFeatures {
@@ -120,8 +121,8 @@ androidComponents {
                     output.filters.find { it.filterType == FilterType.ABI }?.identifier
             ]
             if (abiVersionCode != null) {
-                def baseVersionCode = output.versionCode.get()
-                output.versionCode.set(baseVersionCode * 10 + abiVersionCode)
+                // Not output.versionCode: Flutter 3.50 may already have added its own ABI offset there.
+                output.versionCode.set(flutter.versionCode * 10 + abiVersionCode)
             }
         }
     }
@@ -145,7 +146,7 @@ dependencies {
     implementation project(':prayer_core')
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
-    implementation(platform("org.jetbrains.kotlin:kotlin-bom:2.2.20"))
+    implementation(platform("org.jetbrains.kotlin:kotlin-bom:2.4.20"))
 
     // home_widget 0.10 uses the generated widget preview APIs from Glance 1.2.
     implementation("androidx.glance:glance-appwidget:1.2.0")

@@ -35,12 +35,10 @@ abstract interface class PrayerReliabilityStorage {
 class AtomicPrayerReliabilityStorage implements PrayerReliabilityStorage {
   AtomicPrayerReliabilityStorage._(
     this.directory, {
-    required Duration lockTimeout,
-    required Duration staleLockAge,
+    required this._lockTimeout,
+    required this._staleLockAge,
     required bool? useValidationWorker,
-  }) : _lockTimeout = lockTimeout,
-       _staleLockAge = staleLockAge,
-       _useValidationWorkerOverride = useValidationWorker;
+  }) : _useValidationWorkerOverride = useValidationWorker;
 
   static const String fileName = 'prayer_reliability_state_v1.json';
   static const int storageSchemaVersion = 1;

@@ -14,10 +14,9 @@ class IslamicEventCubit extends Cubit<IslamicEventState> with SafeEmit<IslamicEv
   Future<void>? _activeLoad;
 
   IslamicEventCubit({
-    required IslamicEventService service,
+    required this._service,
     bool loadOnCreate = true,
-  })  : _service = service,
-        super(IslamicEventInitial()) {
+  })  : super(IslamicEventInitial()) {
     if (loadOnCreate) loadActiveEvent();
   }
 

@@ -111,10 +111,8 @@ enum TreeGrip { sky, crown, trunk, water, grass }
 /// header and the tree's page share one, so nothing starts over between
 /// them.
 class TreePlay extends ChangeNotifier {
-  TreePlay({required List<CardShelf> sent, required double count, required this.home, this.still = false})
-    : _sent = sent,
-      _count = count,
-      hour = home;
+  TreePlay({required this._sent, required this._count, required this.home, this.still = false})
+    : hour = home;
 
   final pose = TreePose(TreeShape());
 

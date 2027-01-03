@@ -15,8 +15,7 @@ class BookmarkService {
   Stream<BookmarkChange> get bookmarkChanges =>
       _bookmarkChangesController.stream;
 
-  BookmarkService({required CacheHelper cacheHelper})
-    : _cacheHelper = cacheHelper;
+  BookmarkService({required this._cacheHelper});
 
   Future<List<BookmarkModel>> getAllBookmarks() async {
     try {

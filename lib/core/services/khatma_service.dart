@@ -6,7 +6,7 @@ import 'package:huda/core/quran/quran.dart' as quran;
 class KhatmaService {
   final CacheHelper _cache;
 
-  KhatmaService({required CacheHelper cache}) : _cache = cache;
+  KhatmaService({required this._cache});
 
   final StreamController<void> _changesController =
       StreamController<void>.broadcast();

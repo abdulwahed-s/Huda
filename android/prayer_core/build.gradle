@@ -2,6 +2,7 @@ plugins {
     id 'com.android.library'
     id 'org.jetbrains.kotlin.android'
 }
+kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
 android {
     namespace 'com.aw.huda.prayer.core'
     compileSdk 37
@@ -11,7 +12,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
         coreLibraryDesugaringEnabled true
     }
-    kotlinOptions { jvmTarget = '17' }
     // Flutter gives every plugin module a `profile` build type with no
     // fallbacks, and huda_notifications depends on this module.
     buildTypes { profile { initWith release } }

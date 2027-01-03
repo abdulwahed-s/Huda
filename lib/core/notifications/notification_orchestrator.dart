@@ -54,23 +54,19 @@ class ReminderSyncResult {
 /// as one sync. Prayers keep their own reconciler.
 class NotificationOrchestrator {
   NotificationOrchestrator({
-    required CacheHelper cache,
+    required this._cache,
     ReminderBackend? backend,
-    NotificationCapacityPolicy? policy,
-    Future<List<CalendarReminder>> Function()? calendarReminders,
+    this._policy,
+    this._calendarReminders,
     Future<ReminderNotificationContent> Function()? content,
-    tz.TZDateTime Function()? now,
+    this._now,
     Future<void> Function(String reason)? onPrayerCapacityChanged,
     Future<void> Function(ReminderSyncResult result, int? athkarMinutes)?
     onAthkarScheduled,
     this.debounce = const Duration(milliseconds: 250),
     this.reshuffleWhileRunning = true,
-  }) : _cache = cache,
-       _backend = backend ?? ReminderBackend.forPlatform(),
-       _policy = policy,
-       _calendarReminders = calendarReminders,
+  }) : _backend = backend ?? ReminderBackend.forPlatform(),
        _content = content ?? ReminderNotificationContent.load,
-       _now = now,
        _onPrayerCapacityChanged = onPrayerCapacityChanged ?? _reconcilePrayers,
        _onAthkarScheduled = onAthkarScheduled ?? _cleanUpAthkarRenewal;
 

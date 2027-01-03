@@ -248,14 +248,13 @@ class MushafPackService {
   MushafPackState _currentState = const MushafPackState.idle();
 
   MushafPackService({
-    required CacheHelper cache,
+    required this._cache,
     required this.pack,
     Future<Directory> Function()? rootDirectory,
     Future<Directory> Function()? tempDirectory,
     Future<Map<String, dynamic>> Function(String url)? fetchJson,
     MushafPackDownloader? download,
-  }) : _cache = cache,
-       _rootDirectory = rootDirectory ?? getApplicationSupportDirectory,
+  }) : _rootDirectory = rootDirectory ?? getApplicationSupportDirectory,
        _tempDirectory = tempDirectory ?? getTemporaryDirectory,
        _fetchJson = fetchJson ?? _dioFetchJson,
        _download = download ?? _dioDownload;

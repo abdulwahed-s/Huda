@@ -15,14 +15,14 @@ class DotnetRecord {
     required this.timestampMs,
     required this.source,
     required this.fatal,
-    required _ManagedException? exception,
+    required this._exception,
     required this.scrubbed,
     required this.truncated,
     this.startedMs,
     this.version,
     this.build,
     this.restartCount,
-  }) : _exception = exception;
+  });
 
   final String file;
   final String process;

@@ -23,8 +23,8 @@ class NotificationCapacityPolicy {
     this.randomAthkarHorizon = const Duration(days: 7),
     this.calendarLimit = 0,
     this.repeatingAthkarLimit = 0,
-    int? prayerReservedPending,
-  }) : _prayerReservedPending = prayerReservedPending;
+    this._prayerReservedPending,
+  });
 
   final HudaNotificationPlatform platform;
   final int totalPendingLimit;

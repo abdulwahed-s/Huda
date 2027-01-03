@@ -18,10 +18,9 @@ class HijriCalendarCubit extends Cubit<HijriCalendarState> {
   HijriCalendarCubit({
     CacheHelper? cacheHelper,
     HijriCalendarService? calendarService,
-    NotificationOrchestrator? reminders,
+    this._reminders,
   })  : cacheHelper = cacheHelper ?? getIt<CacheHelper>(),
         calendarService = calendarService ?? getIt<HijriCalendarService>(),
-        _reminders = reminders,
         super(HijriCalendarState()) {
     _loadEvents();
   }

@@ -33,16 +33,14 @@ class WindowsReminderBackend implements ReminderBackend {
   WindowsReminderBackend({
     WindowsPrayerNotificationGateway? gateway,
     Future<void> Function()? prepare,
-    CacheHelper? cache,
+    this._cache,
     Future<bool> Function()? publish,
-    tz.TZDateTime Function()? now,
+    this._now,
     Random? random,
   }) : _gateway =
            gateway ?? WindowsPrayerNotificationGateway(protectNearDue: false),
        _prepare = prepare ?? _prepareWindows,
-       _cache = cache,
        _publish = publish ?? WindowsPrayerTaskbarBridge.publishReminderRules,
-       _now = now,
        _random = random ?? Random();
 
   static const datedHorizon = Duration(days: 60);

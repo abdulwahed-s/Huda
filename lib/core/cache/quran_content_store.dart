@@ -23,12 +23,10 @@ class StoredQuranContent {
 
 class QuranContentStore {
   QuranContentStore({
-    required CacheHelper cache,
-    String? storagePath,
-    Future<LazyBox<String>> Function()? openBox,
-  }) : _cache = cache,
-       _storagePath = storagePath,
-       _openBox = openBox;
+    required this._cache,
+    this._storagePath,
+    this._openBox,
+  });
 
   final CacheHelper _cache;
   final String? _storagePath;

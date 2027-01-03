@@ -234,8 +234,8 @@ class FilmPlayer extends ChangeNotifier {
     required this.audio,
     required this.onEnd,
     this.width = 720,
-    bool muted = false,
-  }) : _muted = muted {
+    this._muted = false,
+  }) {
     _ticker = vsync.createTicker(_tick);
   }
 

@@ -267,28 +267,22 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
 
   PrayerTimesCubit(
     this.cacheHelper, {
-    LocationService? locationService,
+    this._locationService,
     PrayerNotificationScheduler? notificationScheduler,
-    PrayerLocationRepository? locationRepository,
-    PrayerLocationMonitor? locationMonitor,
+    this._locationRepository,
+    this._locationMonitor,
     Future<Position> Function()? currentLocationProvider,
     Future<Position?> Function()? travelLocationProvider,
     Future<bool> Function()? silentLocationCheck,
     PrayerTimeZoneResolver? timeZoneResolver,
-    Future<List<Placemark>> Function(double, double)? placemarkProvider,
-    @visibleForTesting Stream<List<ConnectivityResult>>? connectivityChanges,
+    this._placemarkProvider,
+    @visibleForTesting this._connectivityChanges,
     @visibleForTesting
-    Future<List<ConnectivityResult>> Function()? connectivityCheck,
-    @visibleForTesting Duration networkRetryDelay = const Duration(seconds: 4),
-  }) : _connectivityChanges = connectivityChanges,
-       _connectivityCheck = connectivityCheck,
-       _networkRetryDelay = networkRetryDelay,
-       _notificationScheduler =
+    this._connectivityCheck,
+    @visibleForTesting this._networkRetryDelay = const Duration(seconds: 4),
+  }) : _notificationScheduler =
            notificationScheduler ??
            PrayerNotificationScheduler(cacheHelper: cacheHelper),
-       _locationRepository = locationRepository,
-       _locationMonitor = locationMonitor,
-       _locationService = locationService,
        _currentLocationProvider = currentLocationProvider ?? getCurrentLocation,
        // An injected provider (tests) answers without a prompt.
        _canLocateSilently =
@@ -300,7 +294,6 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState>
            travelLocationProvider ?? getCurrentLocationForTravelValidation,
        _timeZoneResolver =
            timeZoneResolver ?? PrayerLocationTimeZoneService.resolveExact,
-       _placemarkProvider = placemarkProvider,
        super(PrayerTimesInitial()) {
     _loadOffsets();
     _loadSettings();

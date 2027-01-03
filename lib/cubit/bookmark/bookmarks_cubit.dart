@@ -10,9 +10,8 @@ class BookmarksCubit extends Cubit<BookmarksState>
     with SafeEmit<BookmarksState> {
   final BookmarkService _bookmarkService;
 
-  BookmarksCubit({required BookmarkService bookmarkService})
-      : _bookmarkService = bookmarkService,
-        super(BookmarksInitial());
+  BookmarksCubit({required this._bookmarkService})
+      : super(BookmarksInitial());
 
   Future<void> loadBookmarks() async {
     try {

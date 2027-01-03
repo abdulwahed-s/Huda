@@ -218,10 +218,9 @@ class VideoMaker extends ChangeNotifier {
     required VideoSubject subject,
     required this.language,
     VideoRenderJobs? jobs,
-    bool liveTimings = true,
+    this._liveTimings = true,
   }) : _subject = subject,
        lookAyah = subject is QuranVideoSubject ? subject.first : null,
-       _liveTimings = liveTimings,
        jobs = jobs ?? VideoRenderJobs.instance {
     _options = VideoOptions(
       look: subject is QuranVideoSubject ? QuranLook.shown.first : null,

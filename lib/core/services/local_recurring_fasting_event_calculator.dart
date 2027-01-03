@@ -17,10 +17,9 @@ class FastingReminderWindow {
 
 class LocalRecurringFastingEventCalculator {
   LocalRecurringFastingEventCalculator({
-    required HijriDateResolver toHijri,
-    required FastingReminderWindowResolver reminderWindowFor,
-  }) : _toHijri = toHijri,
-       _reminderWindowFor = reminderWindowFor;
+    required this._toHijri,
+    required this._reminderWindowFor,
+  });
 
   static const whiteDaysFastingKey = 'white_days_fasting';
   static const mondayThursdayFastingKey = 'monday_thursday_fasting';

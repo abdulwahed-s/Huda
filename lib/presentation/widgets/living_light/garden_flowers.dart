@@ -291,8 +291,8 @@ enum Flower {
     this.heartSize = 0,
     this.up,
     this.core = 0,
-    required List<_Ring> rings,
-  }) : _rings = rings;
+    required this._rings,
+  });
 
   final double radius, face, leafFrom, leafTo, leafLength, leafWidth, leafOpen;
   final double heartSize, core;

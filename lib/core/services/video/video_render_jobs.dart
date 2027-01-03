@@ -429,7 +429,7 @@ class VideoRenderJobs {
     VideoEncoder? encoder,
     VideoBackground? background,
     VideoLifecycle? lifecycle,
-    VideoAudioSource Function(VideoJobPaths paths)? audio,
+    this._audio,
     bool? pausesInBackground,
     this.encoderTimeout = const Duration(seconds: 60),
     this.renderTimeout = const Duration(seconds: 120),
@@ -445,7 +445,6 @@ class VideoRenderJobs {
        _encoder = encoder ?? VideoEncoder.platform,
        _background = background ?? VideoBackground(),
        lifecycle = lifecycle ?? VideoLifecycle(),
-       _audio = audio,
        pausesInBackground =
            pausesInBackground ??
            (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);

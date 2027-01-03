@@ -22,16 +22,13 @@ class IslamicEventService {
   late final LocalRecurringFastingEventCalculator _localFastingCalculator;
 
   IslamicEventService({
-    required CacheHelper cacheHelper,
-    HijriCalendarService? hijriCalendarService,
-    HijriDateResolver? hijriDateResolver,
+    required this._cacheHelper,
+    this._hijriCalendarService,
+    this._hijriDateResolver,
     DateTime Function()? now,
     RemoteIslamicEventLoader? remoteEventLoader,
     LocalRecurringFastingEventCalculator? localFastingCalculator,
-  }) : _cacheHelper = cacheHelper,
-       _hijriCalendarService = hijriCalendarService,
-       _hijriDateResolver = hijriDateResolver,
-       _now = now ?? DateTime.now {
+  }) : _now = now ?? DateTime.now {
     _remoteEventLoader = remoteEventLoader ?? _fetchFromSupabase;
     _localFastingCalculator =
         localFastingCalculator ??

@@ -119,13 +119,11 @@ class PrayerLocationCoordinator {
     required this.cacheHelper,
     required this.repository,
     required this.activator,
-    required PrayerCoordinateTimeZoneResolver timeZoneResolver,
-    required PrayerLocationMetadataResolver metadataResolver,
+    required this._timeZoneResolver,
+    required this._metadataResolver,
     this.onDisplay,
     DateTime Function()? now,
-  }) : _timeZoneResolver = timeZoneResolver,
-       _metadataResolver = metadataResolver,
-       _now = now ?? DateTime.now;
+  }) : _now = now ?? DateTime.now;
 
   static const Duration maximumAutomaticFixAge = Duration(minutes: 30);
   static const Duration futureFixTolerance = Duration(minutes: 2);

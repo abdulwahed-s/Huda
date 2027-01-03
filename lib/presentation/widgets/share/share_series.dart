@@ -386,13 +386,12 @@ class ShareSeriesSaveResult {
 /// (rendered one at a time, written to a file or saved, then dropped).
 class ShareSeries extends ChangeNotifier {
   ShareSeries({
-    required BuildContext context,
+    required this._context,
     required this.style,
     required ShareContent content,
     int? maxPages,
     this.pngWindow = 6,
-  }) : _context = context,
-       _content = content,
+  }) : _content = content,
        maxPages = maxPages ?? shareSeriesLimit(content);
 
   final BuildContext _context;

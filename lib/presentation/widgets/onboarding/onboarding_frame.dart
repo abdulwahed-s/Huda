@@ -493,14 +493,11 @@ class _StageFill
 class _RenderStageFill extends RenderBox
     with SlottedContainerRenderObjectMixin<_FillSlot, RenderBox> {
   _RenderStageFill({
-    required bool expandStage,
-    required double viewport,
-    required Color surface,
-    required double radius,
-  }) : _expandStage = expandStage,
-       _viewport = viewport,
-       _surface = surface,
-       _radius = radius;
+    required this._expandStage,
+    required this._viewport,
+    required this._surface,
+    required this._radius,
+  });
 
   bool _expandStage;
   set expandStage(bool value) {

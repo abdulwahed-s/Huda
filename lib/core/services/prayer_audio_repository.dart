@@ -212,7 +212,7 @@ class PrayerAudioRepository {
         final bundled = _bundledCatalog ??= PrayerAudioCatalog(
           jsonDecode(await _bundledCatalogLoader()) as Map<String, dynamic>,
         );
-        return isReady(
+        return await isReady(
           bundled.reciters.firstWhere((r) => r.id == reciterId),
           'v1',
         );

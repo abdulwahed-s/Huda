@@ -23,10 +23,9 @@ class RamadanCubit extends Cubit<RamadanState> with SafeEmit<RamadanState> {
 
   RamadanCubit(
     this.cacheHelper, {
-    HijriCalendarService? hijriCalendarService,
+    this._hijriCalendarService,
     DateTime Function()? now,
-  })  : _hijriCalendarService = hijriCalendarService,
-        _now = now ?? DateTime.now,
+  })  : _now = now ?? DateTime.now,
         super(RamadanInitial());
 
   Future<void> loadRamadanData() async {

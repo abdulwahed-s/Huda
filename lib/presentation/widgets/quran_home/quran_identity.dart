@@ -244,11 +244,10 @@ String quranNumber(BuildContext context, int number) {
 class QuranStarPainter extends CustomPainter {
   QuranStarPainter({
     required this.style,
-    double draw = 1,
+    this._draw = 1,
     this.drawOf,
     this.foot = 0,
-  }) : _draw = draw,
-       super(repaint: drawOf);
+  }) : super(repaint: drawOf);
 
   final OrnamentStyle style;
   final double _draw;

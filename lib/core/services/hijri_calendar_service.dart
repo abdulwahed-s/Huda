@@ -42,11 +42,10 @@ enum HijriAdjustmentChoice {
 
 class HijriCalendarService extends ChangeNotifier {
   HijriCalendarService({
-    required CacheHelper cache,
+    required this._cache,
     VerifiedMonthStartProvider? automaticProvider,
     DateTime Function()? now,
-  }) : _cache = cache,
-       _automaticProvider =
+  }) : _automaticProvider =
            automaticProvider ?? OfficialUmmAlQuraTodayProvider(),
        _now = now ?? DateTime.now {
     _calendar = UmmAlQuraCalendar();
@@ -157,10 +156,9 @@ class HijriCalendarService extends ChangeNotifier {
 
 class _SharedPreferencesVerifiedCalendarStore implements VerifiedCalendarStore {
   const _SharedPreferencesVerifiedCalendarStore({
-    required CacheHelper cache,
-    required String cacheKey,
-  }) : _cache = cache,
-       _cacheKey = cacheKey;
+    required this._cache,
+    required this._cacheKey,
+  });
 
   final CacheHelper _cache;
   final String _cacheKey;

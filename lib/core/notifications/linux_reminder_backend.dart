@@ -12,11 +12,10 @@ import 'package:huda/core/services/service_locator.dart';
 /// what this backend holds is exactly what was last published.
 class LinuxReminderBackend implements ReminderBackend {
   LinuxReminderBackend({
-    CacheHelper? cache,
+    this._cache,
     Future<bool> Function()? publish,
     Future<void> Function()? prepare,
-  }) : _cache = cache,
-       _publish = publish ?? LinuxPrayerTrayBridge.publishReminderRules,
+  }) : _publish = publish ?? LinuxPrayerTrayBridge.publishReminderRules,
        _prepare = prepare ?? _refreshTimeZone;
 
   final CacheHelper? _cache;

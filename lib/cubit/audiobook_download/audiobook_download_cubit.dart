@@ -14,11 +14,9 @@ class AudiobookDownloadCubit extends Cubit<AudiobookDownloadState> with SafeEmit
   final OfflineAudiobooksService _offlineService;
 
   AudiobookDownloadCubit({
-    required AudiobookDownloadService downloadService,
-    required OfflineAudiobooksService offlineService,
-  })  : _downloadService = downloadService,
-        _offlineService = offlineService,
-        super(const AudiobookDownloadState());
+    required this._downloadService,
+    required this._offlineService,
+  })  : super(const AudiobookDownloadState());
 
   Future<void> checkStatus(int audiobookId) async {
     final isDownloaded =

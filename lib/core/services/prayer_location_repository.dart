@@ -23,10 +23,9 @@ class PrayerLocationStorageCorruptException implements Exception {
 class PrayerLocationRepository {
   PrayerLocationRepository({
     required this.cacheHelper,
-    PrayerReliabilityStorage? storage,
+    this._storage,
     DateTime Function()? now,
-  }) : _storage = storage,
-       _now = now ?? DateTime.now;
+  }) : _now = now ?? DateTime.now;
 
   static const String issuesProjectionKey = 'prayer_workflow_issues_v1';
   static const String displayProjectionKey = 'prayer_display_snapshot_v1';
@@ -321,12 +320,10 @@ class PrayerLocationRepository {
 
 class PrayerLocationRepositorySession {
   PrayerLocationRepositorySession._({
-    required PrayerLocationRepository repository,
-    required PrayerReliabilityStorage storage,
-    required PrayerReliabilityState state,
-  }) : _repository = repository,
-       _storage = storage,
-       _state = state;
+    required this._repository,
+    required this._storage,
+    required this._state,
+  });
 
   final PrayerLocationRepository _repository;
   final PrayerReliabilityStorage _storage;

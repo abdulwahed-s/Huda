@@ -43,11 +43,9 @@ class PrayerSoundStatus {
 class PrayerAudioLibrary extends ChangeNotifier {
   PrayerAudioLibrary({
     required Future<PrayerAudioRepository> Function() repository,
-    AudioPlayer? player,
-    AudioCoordinator? coordinator,
-  }) : _createRepository = repository,
-       _player = player,
-       _coordinator = coordinator;
+    this._player,
+    this._coordinator,
+  }) : _createRepository = repository;
 
   static PrayerAudioLibrary? _shared;
   static PrayerAudioLibrary get shared =>

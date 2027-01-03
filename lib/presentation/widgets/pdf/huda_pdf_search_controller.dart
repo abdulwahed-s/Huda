@@ -30,13 +30,11 @@ class HudaPdfSearchHit {
 
 class HudaPdfSearchController extends ChangeNotifier {
   HudaPdfSearchController({
-    required PdfDocument document,
-    required PdfViewerController viewerController,
+    required this._document,
+    required this._viewerController,
     PdfPageText Function(PdfDocument document, int pageIndex)? extractPageText,
     this.debounceDuration = const Duration(milliseconds: 180),
-  }) : _document = document,
-       _viewerController = viewerController,
-       _extractPageText = extractPageText ?? PdfTextExtractor.extract;
+  }) : _extractPageText = extractPageText ?? PdfTextExtractor.extract;
 
   final PdfDocument _document;
   final PdfViewerController _viewerController;

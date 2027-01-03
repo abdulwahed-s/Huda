@@ -36,7 +36,7 @@ class ChatHistoryStorageException implements Exception {
 }
 
 class HiveChatHistoryRepository implements ChatHistoryRepository {
-  HiveChatHistoryRepository({String? storagePath}) : _storagePath = storagePath;
+  HiveChatHistoryRepository({this._storagePath});
 
   static const _indexBoxName = 'huda_ai_history_index_v1';
   static const _sessionBoxName = 'huda_ai_history_sessions_v1';

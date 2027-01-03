@@ -32,10 +32,9 @@ class HadithFolioPainter extends CustomPainter {
     required this.style,
     this.nodes = 6,
     this.small = false,
-    double ink = 1,
+    this._ink = 1,
     this.inkOf,
-  }) : _ink = ink,
-       super(repaint: inkOf);
+  }) : super(repaint: inkOf);
 
   final OrnamentStyle style;
   final int nodes;

@@ -42,11 +42,9 @@ class AudiobookPlayerCubit extends Cubit<AudiobookPlayerState>
   int _trackCount = 0;
 
   AudiobookPlayerCubit({
-    required AudioProgressService progressService,
-    required OfflineAudiobooksService offlineService,
-  })  : _progressService = progressService,
-        _offlineService = offlineService,
-        super(AudiobookPlayerInitial()) {
+    required this._progressService,
+    required this._offlineService,
+  })  : super(AudiobookPlayerInitial()) {
     _coordinator.register(AudioCoordinator.audiobook, () {
       if (state is AudiobookPlayerPlaying || state is AudiobookPlayerLoading) {
         _saveCurrentPosition();

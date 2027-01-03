@@ -48,7 +48,7 @@ on:
         default: false
 
 env:
-  FLUTTER_VERSION: '3.44.7'
+  FLUTTER_VERSION: '3.50.4'
   RELEASE_SOURCE_REF: ${{ inputs.source_ref || github.sha }}
 
 permissions:

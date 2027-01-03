@@ -5,7 +5,7 @@ publish_to: "none"
 version: 5.2.1+59
 
 environment:
-  sdk: ^3.8.0
+  sdk: ^3.14.0
   flutter: ">=3.44.0"
 
 dependencies:
@@ -164,9 +164,9 @@ flutter_native_splash:
 
 flutter:
   config:
-    # Several Apple plugins in this project do not support Swift Package
-    # Manager yet; speech_to_text 7.3.0 also declares an invalid macOS 10.14
-    # SPM target. CocoaPods uses the package's correct macOS 11.0 target.
+    # The Podfiles choose which iOS permissions are compiled in, so Huda stays
+    # on CocoaPods. The plugins all support Swift Package Manager now, but a
+    # switch has not been tested.
     enable-swift-package-manager: false
   generate: true
   uses-material-design: true

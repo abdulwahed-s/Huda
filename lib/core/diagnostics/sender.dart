@@ -314,13 +314,12 @@ class DiagnosticsSender {
     this.stats,
     this.onDelivery,
     this.heartbeat,
-    bool Function()? allowed,
+    this._allowed,
     this.confirmAllowed,
     this.mutation,
     this.tuning = const SenderTuning(),
   }) : root = root,
        _clientFactory = clientFactory ?? HttpClient.new,
-       _allowed = allowed,
        _now = now ?? DateTime.now,
        _lease = SendLease(root, now: now, staleAfter: tuning.leaseStaleAfter);
 

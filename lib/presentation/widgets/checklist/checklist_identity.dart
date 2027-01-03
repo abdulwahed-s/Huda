@@ -139,9 +139,8 @@ class ChecklistStarPainter extends CustomPainter {
     this.fillets = true,
   }) : _style = null;
 
-  const ChecklistStarPainter.outline({required OrnamentStyle style})
-    : _style = style,
-      inlay = null,
+  const ChecklistStarPainter.outline({required OrnamentStyle this._style})
+    : inlay = null,
       progress = 0,
       heart = 0,
       glint = 0,

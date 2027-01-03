@@ -4,15 +4,16 @@ version = '0.1.0'
 buildscript {
     repositories { google(); mavenCentral() }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.1.1'
-        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20'
-        classpath 'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.2.20-2.0.4'
+        classpath 'com.android.tools.build:gradle:9.3.1'
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.20'
+        classpath 'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.16'
     }
 }
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 apply plugin: 'com.google.devtools.ksp'
 
+kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
 android {
     namespace 'com.aw.huda.prayer'
     compileSdk 37
@@ -26,7 +27,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
         coreLibraryDesugaringEnabled true
     }
-    kotlinOptions { jvmTarget = '17' }
     testOptions {
         unitTests.includeAndroidResources = true
         targetSdk = (project.findProperty('hudaPrayerTestTargetSdk') ?: '36').toInteger()

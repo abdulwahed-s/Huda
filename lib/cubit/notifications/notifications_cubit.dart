@@ -19,9 +19,8 @@ import 'package:huda/core/mixins/safe_emit.dart';
 part 'notifications_state.dart';
 
 class NotificationsCubit extends Cubit<NotificationsState> with SafeEmit<NotificationsState> {
-  NotificationsCubit({NotificationOrchestrator? reminders, SahurAlarmGateway? sahur})
-      : _reminders = reminders,
-        _sahur = sahur ?? const NativeSahurAlarmGateway(),
+  NotificationsCubit({this._reminders, SahurAlarmGateway? sahur})
+      : _sahur = sahur ?? const NativeSahurAlarmGateway(),
         super(NotificationsInitial());
 
   final CacheHelper cacheHelper = getIt<CacheHelper>();
