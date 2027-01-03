@@ -60,13 +60,13 @@ class SpeechService {
     try {
       await _speech.listen(
         onResult: onResult,
-        localeId: localeId,
         listenOptions: stt.SpeechListenOptions(
           cancelOnError: false,
           listenMode: stt.ListenMode.dictation,
           partialResults: true,
+          localeId: localeId,
+          pauseFor: const Duration(seconds: 5),
         ),
-        pauseFor: const Duration(seconds: 5),
       );
     } catch (e) {
       debugPrint('❌ [SpeechService] Listen Exception: $e');

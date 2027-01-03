@@ -7,6 +7,7 @@ String getDioErrorMessage(DioException error) {
     case DioExceptionType.sendTimeout:
       return "Server took too long to respond. Please try again.";
     case DioExceptionType.receiveTimeout:
+    case DioExceptionType.transformTimeout:
       return "Response timeout. Please check your connection and try again.";
     case DioExceptionType.badCertificate:
       return "There's a problem with the security certificate. Please try again later or contact support.";

@@ -33,7 +33,7 @@ void main() {
     });
     final supabase = await Supabase.initialize(
       url: 'https://example.invalid',
-      anonKey: 'fixture',
+      publishableKey: 'fixture',
       httpClient: client,
       authOptions: const FlutterAuthClientOptions(autoRefreshToken: false),
     );

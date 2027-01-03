@@ -1,7 +1,7 @@
 # Native prayer contract v1
 
 Source of truth: `pigeons/prayer_notifications_api.dart`. Regenerate Dart and
-Kotlin together with Pigeon 26.3.1. The Android runtime is application-scoped and
+Kotlin together with Pigeon 31.1.0. The Android runtime is application-scoped and
 independent of messenger/Activity attachment. The Dart facade explicitly returns
 `unsupportedPlatform` outside Android; standard/non-Android gateways keep their
 existing contracts.

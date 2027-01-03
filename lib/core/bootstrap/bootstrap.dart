@@ -247,6 +247,9 @@ Future<void> _guard(
 }
 
 Future<void> _initializeSupabase() async {
-  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+  await Supabase.initialize(
+    url: supabaseUrl,
+    publishableKey: supabaseAnonKey,
+  );
   CrashReporter.supabaseReady();
 }

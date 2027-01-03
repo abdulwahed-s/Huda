@@ -713,7 +713,7 @@ void main() {
     final response = Completer<http.Response>();
     final supabase = await Supabase.initialize(
       url: 'https://example.invalid',
-      anonKey: 'fixture',
+      publishableKey: 'fixture',
       httpClient: MockClient((request) {
         expect(request.url.path, '/functions/v1/hadith-proxy');
         requested.complete();

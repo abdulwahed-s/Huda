@@ -235,97 +235,97 @@ class ReminderBatch {
 
 @HostApi()
 abstract class PrayerHostApi {
-  @async
+  @asyncCallback
   RuntimeSnapshot initialize(int contractVersion);
-  @async
+  @asyncCallback
   CapabilityData getCapabilities();
-  @async
+  @asyncCallback
   RuntimeSnapshot getSnapshot();
-  @async
+  @asyncCallback
   PolicyData getPolicy();
-  @async
+  @asyncCallback
   PolicyData setPolicy(PolicyData policy, int expectedRevision);
-  @async
+  @asyncCallback
   int updateQuota(QuotaData quota);
-  @async
+  @asyncCallback
   PlanReceipt preparePlan(PlanRequest request);
-  @async
+  @asyncCallback
   PlanReceipt? getPlanReceipt(String operationId);
-  @async
+  @asyncCallback
   PlanReceipt activatePlan(String operationId, int expectedGeneration);
-  @async
+  @asyncCallback
   PlanReceipt finalizePlan(FinalizeRequest request);
-  @async
+  @asyncCallback
   PlanReceipt abortPlan(String operationId);
-  @async
+  @asyncCallback
   PlanReceipt acknowledgeLegacyCleanup(String operationId, List<int> ids);
-  @async
+  @asyncCallback
   HistoryPage getDeliveryHistory(int afterCursor, int limit);
-  @async
+  @asyncCallback
   void acknowledgeHistory(int cursor);
-  @async
+  @asyncCallback
   List<EventData> getLegacyInventory(List<int> ids);
-  @async
+  @asyncCallback
   void suppressUnmappedLegacy(List<int> ids);
   /// Lists stored plugin alarms. `prayer` is empty for a prayer, `standard` otherwise.
-  @async
+  @asyncCallback
   List<EventData> getLegacyNotifications();
   /// Cancels these old alarms and forgets them.
-  @async
+  @asyncCallback
   void cancelLegacyNotifications(List<int> ids);
-  @async
+  @asyncCallback
   void cancelOccurrences(List<int> ids, int expectedGeneration);
-  @async
+  @asyncCallback
   void resetPrayerBackend(bool clearHistory);
-  @async
+  @asyncCallback
   AudioStorageData getAudioStorage();
-  @async
+  @asyncCallback
   bool isAudioReady(String reciterId, String version);
-  @async
+  @asyncCallback
   void registerVerifiedAudio(List<AudioAssetData> pair);
-  @async
+  @asyncCallback
   List<String> removeUnreferencedAudio();
 
   /// Deletes one downloaded recording unless a prayer or a session uses it.
-  @async
+  @asyncCallback
   List<String> removeAudio(String reciterId, String version);
   /// Watches for a flip without playing anything (the settings' "Try it");
   /// false when the phone has no sensor. Progress arrives as `flipProbe`
   /// events with `state` waiting, armed, detected or stopped.
-  @async
+  @asyncCallback
   bool startFlipProbe();
-  @async
+  @asyncCallback
   void stopFlipProbe();
-  @async
+  @asyncCallback
   SessionData startPreview(String prayer);
-  @async
+  @asyncCallback
   void stopPreview(String sessionId);
-  @async
+  @asyncCallback
   EventData runDeliveryTest(String prayer, int delaySeconds);
-  @async
+  @asyncCallback
   void stopSession(String sessionId);
-  @async
+  @asyncCallback
   void dismissSession(String sessionId);
-  @async
+  @asyncCallback
   void setSessionGain(String sessionId, double gain);
-  @async
+  @asyncCallback
   void openAlarmOverview(String sessionId);
-  @async
+  @asyncCallback
   CapabilityData openSettings(String target);
-  @async
+  @asyncCallback
   void requestNotificationPermission();
   /// Applies a batch; returns the IDs the system did not accept.
-  @async
+  @asyncCallback
   List<int> applyReminders(ReminderBatch batch);
-  @async
+  @asyncCallback
   List<ReminderData> getReminders();
   /// The payload of a reminder tapped since the last call, once.
-  @async
+  @asyncCallback
   String? takeReminderTap();
 
   /// How the Adhan alarm screen looks and speaks (palette colours, digits,
   /// clock words and dated text), as JSON from Huda's settings. Kept in
   /// device-protected storage so the screen has it before the first unlock.
-  @async
+  @asyncCallback
   void setAlarmLook(String json);
 }

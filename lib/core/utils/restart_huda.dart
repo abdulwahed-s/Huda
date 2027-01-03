@@ -10,9 +10,10 @@ Future<bool> restartHuda() async {
     // Android must end the process: audio_service keeps one cached Flutter
     // engine per process, so a new activity alone reattaches to the same
     // Dart state and shows the same screen again.
-    return Restart.restartApp(
+    final result = await Restart.restartApp(
       forceKill: !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
     );
+    return result.success;
   }
   try {
     return await _diagnostics.invokeMethod<bool>('restartApp') ?? false;
